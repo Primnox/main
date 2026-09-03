@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
-import { initTheme } from './lib/themes'
+import { initTheme } from '@primnox/ui'
 import './styles/fonts.css'
 import './styles/tailwind.css'
 import './styles/themes.css'

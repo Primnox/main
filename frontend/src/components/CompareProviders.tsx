@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { api, type Capability } from '../lib/crs';
-import { EmptyState, SectionHeader } from './ui';
+import { EmptyState, SectionHeader } from '@primnox/ui';
 
 /* Which of my providers should I use for this?
  *

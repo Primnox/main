@@ -67,6 +67,14 @@ export class SessionStore {
     });
   }
 
+  signUpWithPassword(email: string, password: string): Promise<Session> {
+    return this.client.signUpWithPassword(email, password).then((s) => {
+      this.session = s;
+      this.set('authenticated');
+      return s;
+    });
+  }
+
   signInWithGitHub(redirectTo: string): Promise<void> {
     return this.client.signInWithOAuth('github', redirectTo);
   }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Check, Copy, Lock, ShieldAlert, Unlock } from 'lucide-react';
 import { API } from '../lib/crs';
-import { Button, Chip, SectionHeader } from './ui';
+import { Button, Chip, SectionHeader } from '@primnox/ui';
 
 type VaultStatus = { enabled: boolean; locked: boolean };
 

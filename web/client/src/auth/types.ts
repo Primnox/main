@@ -6,6 +6,8 @@ export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'expi
 
 export interface Session {
   userId: string;
+  /** the sign-in identity, shown in the sidebar; absent for some OAuth flows */
+  email?: string;
   accessToken: string;
   /** epoch seconds */
   expiresAt: number;
@@ -15,6 +17,9 @@ export interface AuthClient {
   getSession(): Promise<Session | null>;
   onChange(cb: (s: Session | null) => void): () => void;
   signInWithPassword(email: string, password: string): Promise<Session>;
+  /** create an email/password account. Resolves with a session when the
+      project auto-confirms; throws asking to check email otherwise. */
+  signUpWithPassword(email: string, password: string): Promise<Session>;
   /** redirects the browser; resolves only if the redirect could not start */
   signInWithOAuth(provider: 'github', redirectTo: string): Promise<void>;
   signOut(): Promise<void>;

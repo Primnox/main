@@ -1,7 +1,7 @@
 import {
   Circle, MessageSquare, SlidersHorizontal,
 } from 'lucide-react';
-import { ThemeCycle } from './ThemePicker';
+import { ThemeCycle } from '@primnox/ui';
 
 export type Section = 'chat' | 'settings';
 

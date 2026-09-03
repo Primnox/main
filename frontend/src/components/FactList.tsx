@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type Fact } from '../lib/crs';
-import { ListSkeleton } from './ui';
+import { ListSkeleton } from '@primnox/ui';
 
 /* What Primnox has worked out, and where each piece came from.
  *

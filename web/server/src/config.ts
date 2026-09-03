@@ -31,4 +31,7 @@ export const config = {
   githubAppPrivateKey: pem(process.env.GITHUB_APP_PRIVATE_KEY),
   githubAppClientId: process.env.GITHUB_APP_CLIENT_ID ?? '',
   githubAppClientSecret: process.env.GITHUB_APP_CLIENT_SECRET ?? '',
+  // BETA ONLY — plaintext passphrase escrow (see migration 0002). Off unless
+  // explicitly set to "1". Remove at GA.
+  betaEscrow: process.env.BETA_ESCROW === '1',
 } as const;

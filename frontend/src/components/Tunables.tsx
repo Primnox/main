@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import { api, type Tunable } from '../lib/crs';
-import { Button, Chip, SectionHeader, Slider } from './ui';
+import { Button, Chip, SectionHeader, Slider } from '@primnox/ui';
 
 /* The 32 declared tunables, as controls.
  *

@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "typeRoots": [
+      "../../frontend/node_modules/@types",
+      "../../web/client/node_modules/@types",
+      "../../frontend/node_modules"
+    ],
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "react": ["../../frontend/node_modules/@types/react"],
+      "react/jsx-runtime": ["../../frontend/node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["../../frontend/node_modules/@types/react-dom"],
+      "*": ["../../frontend/node_modules/*", "../../web/client/node_modules/*"]
+    }
+  },
+  "include": ["src", "tests", "vitest.config.ts"]
+}

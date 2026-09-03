@@ -1,10 +1,17 @@
 import { useMemo } from 'react';
 import { Check, Circle, Cpu, FileText, Loader2, Package, PanelRight, ShieldAlert, Terminal } from 'lucide-react';
-import { TERMINAL, type Turn } from '../lib/crs';
-import { STATUS_COPY } from '../lib/status';
+import { STATUS_COPY, TERMINAL, type Turn } from '@primnox/ui';
 
 /* The right-hand rail: what this conversation has produced and what the stream
    is doing.
+ *
+ * DELIBERATELY NOT SHARED. Every other component in this app comes from
+ * @primnox/ui; this one stays forked because the difference is the product,
+ * not drift. The package's version renders desktop-only truths — a sandbox
+ * status row, a Node.js warning, download links built from `host.apiBase` —
+ * and web has no execution backend and no asset endpoint, so each of those
+ * would be a claim about something that does not exist. Unifying them means
+ * building the features, not merging the files.
  *
  * Two sections of the desktop rail are absent rather than faked:
  *   - the sandbox line, because nothing executes on web at all. Desktop can

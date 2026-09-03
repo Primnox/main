@@ -49,8 +49,12 @@ export function createMockPrimnox(): PrimnoxClient {
     if (u.endsWith('/vault')) {
       const method = init?.method ?? 'GET';
       if (method === 'GET') return new Response(JSON.stringify(vaultBlob), { status: 200 });
-      if (method === 'PUT') {
+      if (method === 'POST') {
         vaultBlob = JSON.parse(init!.body as string);
+        return new Response('{}', { status: 200 });
+      }
+      if (method === 'DELETE') {
+        vaultBlob = null;
         return new Response('{}', { status: 200 });
       }
     }

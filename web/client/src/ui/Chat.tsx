@@ -3,14 +3,11 @@ import {
   AlertTriangle, ArrowUp, Loader2, PanelLeftOpen, PanelRight, Paperclip, RefreshCw, Square,
 } from 'lucide-react';
 import type { PrimnoxClient } from '../client';
-import { STATUS_COPY } from '../lib/status';
+import { HostContext, Panel, STATUS_COPY, TrackRow, TurnBlock, useHost } from '@primnox/ui';
 import { turnsOf } from '../runtime/reducer';
 import type { TurnRecord } from '../context/bundle';
 import { toTurn } from '../lib/crs';
-import { Panel } from '../components/ui';
 import { ContextRail } from '../components/ContextRail';
-import { TrackRow } from '../components/TrackRow';
-import { TurnBlock } from '../components/TurnBlock';
 import { useRuntime } from './hooks';
 
 const isDone = (s: string) => s === 'completed' || s === 'failed' || s === 'cancelled';
@@ -88,14 +85,29 @@ export function Chat({
     }
   };
 
+  /* The one host method web can genuinely answer, supplied where the answer
+     lives. TurnBlock's Retry reaches the host rather than a prop now, and only
+     this component holds the turn list `onRetry` needs to rebuild the history
+     that preceded the failed leg — so the app-wide host from App.tsx is
+     overridden here rather than being handed a callback it would have to store.
+     Everything else falls through to it unchanged. */
+  const base = useHost();
+  const host = useMemo(
+    () => ({ ...base, retry: async (turnId: string) => onRetry(turnId) }),
+    // Keyed on `turns` because that is what `onRetry` reads — a host held from
+    // an older render would resend against a stale transcript. `onRetry` itself
+    // is a new function every render and cannot be the dependency.
+    [base, turns],
+  );
+
   const fixIndex = fixId ? turns.findIndex((t) => t.id === fixId) : -1;
-  const keys = client.listProviderKeys();
-  const routed = keys[0];
+  const profiles = client.listProfiles();
+  const routed = profiles.find((p) => p.id === client.activeProfileId()) ?? profiles[0];
   const rendered = useMemo(() => turns.map(toTurn), [turns]);
   const liveTurn = open ? toTurn(open) : undefined;
 
   return (
-    <>
+    <HostContext.Provider value={host}>
     <main className="relative flex-1 flex flex-col min-w-0">
       {/* The ground the glass sits on. Glass only reads as glass when there is
           something behind it worth seeing through to. Coloured from --primary /
@@ -179,7 +191,9 @@ export function Chat({
                 drift={fixIndex === -1 ? i + 1 : Math.max(0, i - fixIndex)}
                 onFix={(id) => setFixId((cur) => (cur === id ? null : id))}
               >
-                <TurnBlock turn={turn} onRetry={onRetry} />
+                {/* Retry reaches this component through the host above, not
+                    through a prop — see the provider at the top of the file. */}
+                <TurnBlock turn={turn} />
               </TrackRow>
             );
           })}
@@ -250,7 +264,7 @@ export function Chat({
                 onClick={onOpenSettings}
                 title="Change the model or provider"
                 className="px-label px-1 rounded hover:text-on-surface hover:bg-on-surface/[0.06] transition duration-150 cursor-pointer">
-                {routed ? `${routed.model} · ${routed.provider}` : 'no provider — add a key'}
+                {routed ? `${routed.model} · ${routed.provider}` : 'no provider — add one in Settings'}
               </button>
               <div className="flex-1" />
               {/* Stop and Send coexist. Turns are independent objects, so a new
@@ -293,6 +307,6 @@ export function Chat({
         />
       </div>
     )}
-    </>
+    </HostContext.Provider>
   );
 }

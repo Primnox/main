@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, Loader2, RotateCw } from 'lucide-react';
 import { api, type OmniRouteStatus } from '../lib/crs';
-import { SectionHeader } from './ui';
+import { SectionHeader } from '@primnox/ui';
 import { GuideInline } from './GuideInline';
 
 /* OmniRoute — how Primnox reaches every hosted model.

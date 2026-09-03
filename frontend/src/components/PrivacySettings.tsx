@@ -1,5 +1,5 @@
 import { ShieldCheck } from 'lucide-react';
-import { Chip, Choice, SectionHeader } from './ui';
+import { Chip, Choice, SectionHeader } from '@primnox/ui';
 
 /* The Privacy Mirror toggle.
  *

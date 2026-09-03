@@ -2,20 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, ArrowUp, Check, ChevronRight, EyeOff, FileText, Folder, FolderPlus, Loader2, PanelLeftOpen, PanelRight, Paperclip, Pencil, PenSquare, Pin, RefreshCw, Search, Share2, Square, Trash2, X } from 'lucide-react';
 import { CrsSocket, TERMINAL, api, emptyState, reduce, turnsFromHistory, type ConversationState, type CrsEvent } from './lib/crs';
-import { CanvasContext, ChatsContext, ViewerContext, type ChatActions, type OpenAsset } from './lib/contexts';
-import { groupByDay } from './lib/groupByDay';
-import { AccountMenu } from './components/AccountMenu';
+import {
+  AccountMenu, Canvas, CanvasContext, ChatRow, ChatsContext, ContextRail, ContextSidebar,
+  HostContext, ListSkeleton, Panel, TrackRow, TurnBlock, ViewerContext, groupByDay,
+  type ChatActions, type OpenAsset,
+} from '@primnox/ui';
+import { desktopHost } from './lib/host';
 import { TitleBar } from './components/TitleBar';
 import { AssetViewer } from './components/AssetViewer';
-import { Canvas } from './components/Canvas';
-import { ChatRow } from './components/ChatRow';
-import { ContextRail } from './components/ContextRail';
-import { ContextSidebar } from './components/ContextSidebar';
-import { ListSkeleton, Panel } from './components/ui';
 import { GraphPanel } from './components/GraphPanel';
 import { SettingsPanel } from './components/SettingsPanel';
-import { TrackRow } from './components/TrackRow';
-import { TurnBlock } from './components/TurnBlock';
 
 /* Primnox V2 shell — the Dead Reckoning world (direction seed f80a4f36).
  *
@@ -484,6 +480,10 @@ export default function App() {
   });
 
   return (
+    /* Outermost, because everything below it is a shared component that may
+       ask the host for the loopback server — including the overlays, which
+       mount as siblings of the shell rather than inside it. */
+    <HostContext.Provider value={desktopHost}>
     <CanvasContext.Provider value={openCanvas}>
     <ViewerContext.Provider value={openAsset}>
     <ChatsContext.Provider value={chatActions}>
@@ -1210,6 +1210,7 @@ export default function App() {
     </ChatsContext.Provider>
     </ViewerContext.Provider>
     </CanvasContext.Provider>
+    </HostContext.Provider>
   );
 }
 

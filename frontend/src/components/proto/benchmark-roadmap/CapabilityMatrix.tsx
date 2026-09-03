@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
-import { Chip, Panel, SectionHeader } from '../../ui';
+import { Chip, Panel, SectionHeader } from '@primnox/ui';
 import {
   COMPETITORS,
   FILTERS,

@@ -9,10 +9,9 @@ import { MissionControl } from './MissionControl';
 import { CompareProviders } from './CompareProviders';
 import { PrivacySettings } from './PrivacySettings';
 import { RoutingHealth } from './RoutingHealth';
-import { ThemePicker } from './ThemePicker';
 import { Tunables } from './Tunables';
 import { VaultSettings } from './VaultSettings';
-import { Button, Choice, Field, SectionHeader } from './ui';
+import { Button, Choice, Field, SectionHeader, ThemePicker } from '@primnox/ui';
 
 /* Sub-navigated rather than one long scroll.
  *

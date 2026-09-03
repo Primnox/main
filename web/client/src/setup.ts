@@ -31,6 +31,8 @@ export function createPrimnox(): PrimnoxClient {
     config: {
       renderApiBase: config.renderApiBase,
       githubAppSlug: config.githubAppSlug,
+      githubClientId: config.githubClientId,
+      betaEscrow: config.betaEscrow,
       systemPrompt: SYSTEM_PROMPT,
     },
     auth,

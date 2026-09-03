@@ -10,7 +10,7 @@ import { config } from './config.js';
 import { registerRoutes } from './routes.js';
 import { pool } from './db.js';
 import { startWatchdog } from './watchdog.js';
-import { SyncQueue, type PendingRow } from './sync.js';
+import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 
 const app = Fastify({
@@ -44,6 +44,14 @@ const sync = new SyncQueue({
     );
     const head = rows.length ? Number(rows[rows.length - 1]!.sequence) : afterSeq;
     return { rows, head };
+  },
+  loadVault: async (userId) => {
+    const { rows } = await pool.query<VaultRow>(
+      `SELECT kdf, wrapped_dek, wrapped_dek_recovery, recovery_salt_b64, keys_ct, key_version
+         FROM vault WHERE user_id = $1`,
+      [userId],
+    );
+    return rows[0] ?? null;
   },
   writeState: async (userId, head, repoHead) => {
     await pool.query(

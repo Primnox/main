@@ -2,13 +2,53 @@
 
    After a turn reaches a terminal state, a debounced per-user job mirrors the
    new `events` rows into the user's repo as append-only NDJSON per conversation
-   (envelopes cleartext, payloads still ciphertext) plus a cleartext manifest.
-   All files land in one commit.
+   (envelopes cleartext, payloads still ciphertext), refreshes the `vault/` tree
+   (§9.2 — cleartext kdf params, ciphertext key wraps) when it has changed, and
+   writes a cleartext manifest + README. All files land in one commit.
 
    It is idempotent (keyed on `sync_state.last_synced_seq`) and MUST NEVER throw
    upward — a GitHub outage cannot fail a turn. */
 
 import type { GitHubClient, RepoFile } from './github.js';
+
+/** The sealed vault row, as stored by `PUT /vault`. Every field is ciphertext
+    or non-secret kdf metadata — safe to land in the repo verbatim (§W1). */
+export interface VaultRow {
+  kdf: unknown;
+  wrapped_dek: unknown;
+  wrapped_dek_recovery: unknown | null;
+  recovery_salt_b64: string | null;
+  keys_ct: unknown | null;
+  key_version: number;
+}
+
+const README =
+  '# Primnox data\n\n' +
+  'Encrypted archive written by Primnox Web. Event payloads and key wraps are\n' +
+  'AES-256-GCM ciphertext; only kdf parameters and envelope metadata are clear.\n' +
+  'Without the vault passphrase (or the recovery phrase) this data is unreadable.\n';
+
+function vaultFiles(v: VaultRow): RepoFile[] {
+  const files: RepoFile[] = [
+    {
+      path: 'vault/kdf.json',
+      content: JSON.stringify(
+        { kdf: v.kdf, recovery_salt_b64: v.recovery_salt_b64, key_version: v.key_version },
+        null,
+        2,
+      ),
+    },
+    { path: 'vault/dek.wrap', content: JSON.stringify(v.wrapped_dek) },
+    { path: 'README.md', content: README },
+  ];
+  if (v.wrapped_dek_recovery) {
+    files.push({ path: 'vault/dek.recovery.wrap', content: JSON.stringify(v.wrapped_dek_recovery) });
+  }
+  if (v.keys_ct) {
+    files.push({ path: 'vault/keys.enc', content: JSON.stringify(v.keys_ct) });
+  }
+  return files;
+}
 
 export interface PendingRow {
   event_id: string;
@@ -29,6 +69,8 @@ export interface SyncDeps {
   readLastSynced(userId: string): Promise<number>;
   /** events for the user with sequence > afterSeq, ascending, plus the head */
   loadPending(userId: string, afterSeq: number): Promise<{ rows: PendingRow[]; head: number }>;
+  /** the sealed vault row, so the `vault/` tree can be mirrored (§9.2) */
+  loadVault?(userId: string): Promise<VaultRow | null>;
   /** persist progress */
   writeState(userId: string, head: number, repoHead: string): Promise<void>;
   log?: (msg: string, extra?: unknown) => void;
@@ -85,22 +127,35 @@ export class SyncQueue {
 
     const lastSynced = await this.deps.readLastSynced(userId);
     const { rows, head } = await this.deps.loadPending(userId, lastSynced);
-    if (rows.length === 0) return;
-
-    const byConv = new Map<string, PendingRow[]>();
-    for (const row of rows) {
-      const key = row.conversation_id ?? '_system';
-      (byConv.get(key) ?? byConv.set(key, []).get(key)!).push(row);
-    }
 
     const files: RepoFile[] = [];
-    for (const [convId, evs] of byConv) {
-      const path = `conversations/${convId}/events.ndjson`;
-      const existing = (await gh.readFile(path)) ?? '';
-      const appended =
-        existing + evs.map((e) => JSON.stringify(e)).join('\n') + '\n';
-      files.push({ path, content: appended });
+
+    // vault tree (§9.2) — write only the files whose content actually changed
+    const vault = this.deps.loadVault ? await this.deps.loadVault(userId) : null;
+    if (vault) {
+      for (const f of vaultFiles(vault)) {
+        if ((await gh.readFile(f.path)) !== f.content) files.push(f);
+      }
     }
+
+    // new events, batched per conversation as append-only NDJSON
+    if (rows.length > 0) {
+      const byConv = new Map<string, PendingRow[]>();
+      for (const row of rows) {
+        const key = row.conversation_id ?? '_system';
+        (byConv.get(key) ?? byConv.set(key, []).get(key)!).push(row);
+      }
+      for (const [convId, evs] of byConv) {
+        const path = `conversations/${convId}/events.ndjson`;
+        const existing = (await gh.readFile(path)) ?? '';
+        files.push({
+          path,
+          content: existing + evs.map((e) => JSON.stringify(e)).join('\n') + '\n',
+        });
+      }
+    }
+
+    if (files.length === 0) return; // nothing changed since the last sync
 
     files.push({
       path: 'manifest.json',
@@ -116,12 +171,13 @@ export class SyncQueue {
       ),
     });
 
-    const { commitSha } = await gh.putFiles(
-      files,
-      `sync: events ${lastSynced + 1}..${head} (${rows.length})`,
-    );
+    const message =
+      rows.length > 0
+        ? `sync: events ${lastSynced + 1}..${head} (${rows.length})`
+        : 'sync: vault';
+    const { commitSha } = await gh.putFiles(files, message);
     await this.deps.writeState(userId, head, commitSha);
-    this.log(`synced ${rows.length} events for ${userId} -> ${commitSha.slice(0, 8)}`);
+    this.log(`synced ${rows.length} events + ${files.length} files for ${userId} -> ${commitSha.slice(0, 8)}`);
   }
 
   private log(msg: string, extra?: unknown): void {

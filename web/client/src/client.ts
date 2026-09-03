@@ -9,13 +9,14 @@ import {
   addRecovery,
   changePassphrase,
   createVault,
+  hasRecovery,
   unlockVault,
   unlockWithMnemonic,
   type Sealed,
   type VaultBlob,
 } from './crypto';
 import { newId } from './ids';
-import { ModelRouter, type ProviderId } from './model';
+import { ModelRouter } from './model';
 import { EventFeed } from './runtime/realtime';
 import type { RealtimeSource } from './runtime/realtime';
 import { RuntimeStore } from './runtime/store';
@@ -24,8 +25,8 @@ import type { Transport } from './runtime/transport';
 import { OfflineAwareTransport } from './runtime/offline';
 import type { LocalStore } from './storage/idb';
 import type { SessionStore } from './auth/session';
-import { ProviderKeyStore, type ProviderEntry } from './vault/keys';
-import { fetchVault, putVault, type VaultRemoteDeps } from './vault/remote';
+import { ProviderKeyStore, type Profile, type ProfileInput, type ProfilePatch } from './vault/keys';
+import { deleteVault, fetchVault, putVault, type VaultRemoteDeps } from './vault/remote';
 import type { TurnRecord } from './context/bundle';
 
 export type VaultState = 'no-vault' | 'locked' | 'unlocked';
@@ -42,6 +43,10 @@ export interface PrimnoxSnapshot {
 export interface PrimnoxConfig {
   renderApiBase: string;
   githubAppSlug: string;
+  /** GitHub App OAuth client id (not secret). Empty disables GitHub connect. */
+  githubClientId?: string;
+  /** BETA ONLY — escrow the passphrase with the server on vault creation. */
+  betaEscrow?: boolean;
   systemPrompt: string;
 }
 
@@ -90,6 +95,12 @@ export class PrimnoxClient {
   }
   get githubAppSlug(): string {
     return this.deps.config.githubAppSlug;
+  }
+  get githubClientId(): string {
+    return this.deps.config.githubClientId ?? '';
+  }
+  get betaEscrow(): boolean {
+    return this.deps.config.betaEscrow ?? false;
   }
   get renderApiBase(): string {
     return this.deps.config.renderApiBase;
@@ -149,15 +160,25 @@ export class PrimnoxClient {
 
   // ── vault ────────────────────────────────────────────────────────────
 
-  /** First run. Forces recovery-mnemonic capture (resolved Q9). */
+  /* First run. Forces recovery-mnemonic capture (resolved Q9).
+
+     Nothing is adopted until the server has the blob. A half-applied create —
+     in-memory DEK kept after a failed save — is what turns one bad network
+     moment into "wrong passphrase or corrupt vault" on the next visit: the
+     retry mints a different DEK, and whichever attempt eventually reached the
+     server is the only passphrase that still works. */
   async createVault(passphrase: string): Promise<{ mnemonic: string }> {
     const created = await createVault(passphrase);
     const withRecovery = await addRecovery(passphrase, created.blob);
+    const keys = new ProviderKeyStore();
+    const keysCt = await keys.seal(created.dek);
+
+    await putVault(this.vaultRemote(), withRecovery.blob, keysCt);
+
     this.vaultBlob = withRecovery.blob;
     this.dek = created.dek;
-    this.keys = new ProviderKeyStore();
-    this.keysCt = await this.keys.seal(this.dek);
-    await putVault(this.vaultRemote(), this.vaultBlob, this.keysCt);
+    this.keys = keys;
+    this.keysCt = keysCt;
     await this.startFeed();
     this.emit({ vault: 'unlocked', pendingRecovery: true });
     return { mnemonic: withRecovery.mnemonic };
@@ -178,6 +199,40 @@ export class PrimnoxClient {
     await this.afterUnlock(await unlockWithMnemonic(mnemonic, this.vaultBlob));
   }
 
+  hasRecovery(): boolean {
+    return !!this.vaultBlob && hasRecovery(this.vaultBlob);
+  }
+
+  /** BETA ONLY — send the plaintext passphrase to the server's escrow so a
+      locked-out tester can be recovered (config.betaEscrow gates it; the
+      endpoint 404s when the server flag is off). Best-effort: never blocks
+      vault creation. */
+  async betaEscrowPassphrase(passphrase: string): Promise<void> {
+    if (!this.deps.config.betaEscrow || !this.deps.config.renderApiBase) return;
+    try {
+      await fetch(`${this.deps.config.renderApiBase}/beta/escrow`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${await this.deps.auth.accessToken()}`,
+        },
+        body: JSON.stringify({ passphrase }),
+      });
+    } catch {
+      /* escrow is a convenience, not a gate */
+    }
+  }
+
+  /** Issue a fresh recovery mnemonic, invalidating the previous one. Returns
+      the new phrase to show once. */
+  async regenerateRecovery(passphrase: string): Promise<{ mnemonic: string }> {
+    if (!this.vaultBlob) throw new Error('no vault');
+    const { blob, mnemonic } = await addRecovery(passphrase, this.vaultBlob);
+    this.vaultBlob = blob;
+    await putVault(this.vaultRemote(), this.vaultBlob, this.keysCt);
+    return { mnemonic };
+  }
+
   async changePassphrase(oldPass: string, newPass: string): Promise<void> {
     if (!this.vaultBlob) throw new Error('no vault');
     this.vaultBlob = await changePassphrase(oldPass, newPass, this.vaultBlob);
@@ -190,6 +245,22 @@ export class PrimnoxClient {
     this.feed = null;
     this.keys = new ProviderKeyStore();
     this.emit({ vault: this.vaultBlob ? 'locked' : 'no-vault' });
+  }
+
+  /** Give up on the current vault: delete it server-side and locally and drop
+      back to first-run. For a lost passphrase with no recovery phrase — the
+      data is gone by design; this makes "start over" possible without the
+      console. The GitHub connection is left intact. */
+  async forgetVault(): Promise<void> {
+    await deleteVault(this.vaultRemote());
+    this.dek = null;
+    this.vaultBlob = null;
+    this.keysCt = null;
+    this.keys = new ProviderKeyStore();
+    this.feed?.stop();
+    this.feed = null;
+    await this.deps.store.set('cursor', 0);
+    this.emit({ vault: 'no-vault', pendingRecovery: false });
   }
 
   private async afterUnlock(dek: CryptoKey): Promise<void> {
@@ -218,32 +289,55 @@ export class PrimnoxClient {
     await this.feed.start(from);
   }
 
-  // ── provider keys ────────────────────────────────────────────────────
+  // ── model profiles ──────────────────────────────────────────────────
 
-  listProviderKeys(): ProviderEntry[] {
+  listProfiles(): Profile[] {
     return this.keys.list();
   }
 
-  async setProviderKey(entry: Omit<ProviderEntry, 'addedAt'>): Promise<void> {
+  async saveProfile(input: ProfileInput): Promise<Profile> {
     this.requireDek();
-    this.keys.set(entry);
+    const p = this.keys.save(input);
+    await this.persistKeys();
+    return p;
+  }
+
+  async deleteProfile(id: string): Promise<void> {
+    this.requireDek();
+    this.keys.remove(id);
     await this.persistKeys();
   }
 
-  async removeProviderKey(provider: ProviderId): Promise<void> {
+  activeProfileId(): string | null {
+    return this.keys.activeId() ?? null;
+  }
+
+  async activateProfile(id: string): Promise<void> {
     this.requireDek();
-    this.keys.remove(provider);
+    this.keys.setActive(id);
     await this.persistKeys();
+  }
+
+  async patchProfile(id: string, fields: ProfilePatch): Promise<void> {
+    this.requireDek();
+    this.keys.patch(id, fields);
+    await this.persistKeys();
+  }
+
+  exportProfiles(): Array<Omit<Profile, 'apiKey'>> {
+    return this.keys.exportProfiles();
+  }
+
+  async importProfiles(rows: Array<Partial<Profile>>): Promise<number> {
+    this.requireDek();
+    const n = this.keys.importProfiles(rows);
+    await this.persistKeys();
+    return n;
   }
 
   private async persistKeys(): Promise<void> {
     this.keysCt = await this.keys.seal(this.requireDek());
     if (this.vaultBlob) await putVault(this.vaultRemote(), this.vaultBlob, this.keysCt);
-  }
-
-  private defaultProvider(): ProviderId | null {
-    const order: ProviderId[] = ['openrouter', 'anthropic', 'gemini', 'groq'];
-    return order.find((p) => this.keys.has(p)) ?? null;
   }
 
   // ── chat ─────────────────────────────────────────────────────────────
@@ -252,17 +346,16 @@ export class PrimnoxClient {
     conversationId: string,
     userText: string,
     opts: {
-      provider?: ProviderId;
+      profileId?: string;
       history?: TurnRecord[];
       onEvent?: (e: LocalTurnEvent) => void;
     } = {},
   ): Promise<RunTurnResult> {
     const dek = this.requireDek();
-    const provider = opts.provider ?? this.defaultProvider();
-    if (!provider) {
-      return { ok: false, turnId: '', error: { code: 'provider_auth', message: 'add a model key first', retryable: false } };
+    const profile = this.keys.runnable(opts.profileId);
+    if (!profile) {
+      return { ok: false, turnId: '', error: { code: 'provider_auth', message: 'add a model profile first', retryable: false } };
     }
-    const profile = this.keys.profile(provider)!;
 
     const ac = new AbortController();
     const result = await runTurn(

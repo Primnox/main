@@ -23,11 +23,18 @@ export function supabase(): SupabaseClient {
 }
 
 const toSession = (s: {
-  user: { id: string };
+  user: { id: string; email?: string };
   access_token: string;
   expires_at?: number;
 } | null): Session | null =>
-  s ? { userId: s.user.id, accessToken: s.access_token, expiresAt: s.expires_at ?? 0 } : null;
+  s
+    ? {
+        userId: s.user.id,
+        email: s.user.email,
+        accessToken: s.access_token,
+        expiresAt: s.expires_at ?? 0,
+      }
+    : null;
 
 export class SupabaseAuthClient implements AuthClient {
   private readonly sb = supabase();
@@ -48,6 +55,14 @@ export class SupabaseAuthClient implements AuthClient {
     const { data, error } = await this.sb.auth.signInWithPassword({ email, password });
     const session = toSession(data.session);
     if (error || !session) throw new Error(error?.message ?? 'sign-in failed');
+    return session;
+  }
+
+  async signUpWithPassword(email: string, password: string): Promise<Session> {
+    const { data, error } = await this.sb.auth.signUp({ email, password });
+    if (error) throw new Error(error.message);
+    const session = toSession(data.session);
+    if (!session) throw new Error('Account created. Check your email to confirm, then sign in.');
     return session;
   }
 
@@ -80,11 +95,15 @@ export class MockAuthClient implements AuthClient {
   async signInWithPassword(email: string): Promise<Session> {
     this.session = {
       userId: `user_${email}`,
+      email,
       accessToken: `tok_${Date.now()}`,
       expiresAt: Math.floor(Date.now() / 1000) + 3600,
     };
     this.fire();
     return this.session;
+  }
+  signUpWithPassword(email: string): Promise<Session> {
+    return this.signInWithPassword(email);
   }
   async signInWithOAuth(): Promise<void> {
     // a real client would redirect; the mock just signs in

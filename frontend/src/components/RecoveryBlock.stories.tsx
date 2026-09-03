@@ -10,7 +10,7 @@
 
 import { useState } from 'react';
 import { type TurnError } from '../lib/crs';
-import { RecoveryBlock, RecoveryStatusLine } from './RecoveryBlock';
+import { RecoveryBlock, RecoveryStatusLine } from '@primnox/ui';
 
 // Example errors for each category
 const EXAMPLE_ERRORS: Record<string, TurnError> = {

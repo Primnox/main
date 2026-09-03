@@ -47,6 +47,11 @@ export default {
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
+    /* The shared components live outside this app now, and Tailwind only
+       generates a class it has literally seen in a scanned file. Leaving this
+       line out does not fail a build or a typecheck — it silently ships a
+       transcript with no colour, spacing or type on it. */
+    "../packages/ui/src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {

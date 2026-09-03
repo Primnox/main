@@ -71,15 +71,30 @@ export async function fetchVault(deps: VaultRemoteDeps): Promise<RemoteVault> {
   };
 }
 
+/** Forget everything: drop the local cache and ask the server to delete the
+    vault row + runtime state for this user. Used by "start over" when a
+    passphrase is lost and there is no recovery phrase. */
+export async function deleteVault(deps: VaultRemoteDeps): Promise<void> {
+  await deps.store.del(VAULT_CACHE);
+  await deps.store.del(KEYS_CACHE);
+  await fetch(`${deps.base}/vault`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${await deps.accessToken()}` },
+  });
+}
+
+/* The server write happens BEFORE the local cache, and the order is
+   load-bearing. Caching first means a failed save still leaves a blob on the
+   device: the next offline read serves a vault the server never accepted, so
+   the user is asked for a passphrase that unlocks nothing and told the vault is
+   corrupt. Cache only what the server has actually taken. */
 export async function putVault(
   deps: VaultRemoteDeps,
   blob: VaultBlob,
   keysCt: Sealed | null,
 ): Promise<void> {
-  await deps.store.set(VAULT_CACHE, blob);
-  if (keysCt) await deps.store.set(KEYS_CACHE, keysCt);
   const res = await fetch(`${deps.base}/vault`, {
-    method: 'PUT',
+    method: 'POST',
     headers: {
       'content-type': 'application/json',
       authorization: `Bearer ${await deps.accessToken()}`,
@@ -90,4 +105,6 @@ export async function putVault(
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(body.error ?? `vault save failed (${res.status})`);
   }
+  await deps.store.set(VAULT_CACHE, blob);
+  if (keysCt) await deps.store.set(KEYS_CACHE, keysCt);
 }

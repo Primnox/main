@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { FolderPlus, Pin, Plus, Search, X } from 'lucide-react';
 import { createPrimnox, isConfigured } from '../setup';
 import { createMockPrimnox } from '../dev/mock';
 import { config } from '../config';
-import { completeInstall, readInstallCallback, type InstallCallback } from '../github/connect';
-import { ChatsContext, type ChatActions } from '../lib/contexts';
-import { groupByDay } from '../lib/groupByDay';
+import { clearInstallCallback, completeInstall, readInstallCallback, type InstallCallback } from '../github/connect';
+import { ChatsContext, HostContext, type ChatActions, type UiHost } from '@primnox/ui';
 import { turnsOf } from '../runtime/reducer';
-import { AppRail, type Section } from '../components/AppRail';
-import { ContextSidebar } from '../components/ContextSidebar';
-import { ChatRow } from '../components/ChatRow';
-import { ListSkeleton } from '../components/ui';
+import { Sidebar, type Section } from '../components/Sidebar';
 import { AuthGate } from './AuthGate';
 import { VaultGate } from './VaultGate';
 import { Settings } from './Settings';
@@ -20,8 +15,82 @@ import { loadMeta, saveMeta, titleFrom, type ConversationMeta } from './conversa
 
 const MOCK = import.meta.env.VITE_MOCK === '1' || !isConfigured();
 
+/* What the shared components are allowed to ask this app for.
+ *
+ * The components in `@primnox/ui` render in two apps with different backends,
+ * so they never import a client — they read this. Desktop answers every method
+ * against its loopback server. Web is Phase 1 and answers most of them with
+ * nothing, which is stated here rather than discovered by a user pressing a
+ * control that looks live.
+ *
+ * REAL:
+ *   - `retry` — but not at this level. Retrying a turn means re-sending its
+ *     text with the history that preceded it, and only Chat holds the turn
+ *     list that reconstructs it, so Chat nests its own provider over this one
+ *     with the working implementation. The stub here is what a package
+ *     component OUTSIDE the transcript would get, and there is no such caller
+ *     today.
+ *
+ * STUBBED, and why — none of these is "not wired up yet" in the sense of a
+ * missing call; there is no server on the other end to call:
+ *   - `apiBase` is '' because web serves no asset endpoints at all. Components
+ *     build `${apiBase}/assets/...` hrefs from it; an empty base keeps those
+ *     relative and dead rather than pointing at a plausible-looking URL.
+ *   - `resolvePermission` — resolution travels as a sealed `permission.resolved`
+ *     event. The reducer folds one, but nothing on web PRODUCES one, so there
+ *     is no path from this button to a decision. It warns rather than throwing
+ *     because PermissionBlock does not await the promise, and an unhandled
+ *     rejection would be noise for a user who cannot act on it.
+ *   - `answerQuestion` — unreachable rather than merely unimplemented: CRS/1.0-W
+ *     defines no event carrying a model question, so `toTurn` hands every turn
+ *     an empty `questions` array and QuestionBlock never mounts. Implemented
+ *     anyway, and loudly, so that if a question ever does arrive the silence is
+ *     explained instead of looking like a swallowed click.
+ *   - `workspace` / `revert` — no workspace store. These REJECT on purpose:
+ *     Canvas catches and renders "That document could not be opened", whereas
+ *     resolving with `undefined` would crash it on the first property read.
+ *   - `preview` / `revertAsset` — no asset store, same reasoning; AssetPreview
+ *     catches and says so instead of spinning on "Reading…" forever.
+ *   - `assetVersions` — resolves an empty lineage rather than rejecting, which
+ *     is what "this file has no version history" looks like, and is true.
+ */
+const webHost: UiHost = {
+  apiBase: '',
+  async retry() {},
+  async resolvePermission() {
+    console.warn(
+      'Primnox Web cannot resolve permissions: nothing produces the permission.resolved event yet.',
+    );
+  },
+  async answerQuestion() {
+    console.warn('Primnox Web cannot answer model questions: CRS/1.0-W carries no question event.');
+  },
+  async workspace() {
+    throw new Error('Primnox Web has no workspace store.');
+  },
+  async revert() {
+    throw new Error('Primnox Web has no workspace store.');
+  },
+  async preview() {
+    throw new Error('Primnox Web has no asset store.');
+  },
+  async assetVersions() {
+    return { versions: [], head: '', retention: 'history' };
+  },
+  async revertAsset() {
+    throw new Error('Primnox Web has no asset store.');
+  },
+};
+
 export function App() {
-  return <Shell />;
+  /* Outermost, so every shared component has a host no matter which gate is
+     showing — a component with no provider falls back to the package's
+     `noopHost`, which is silent about being a no-op. */
+  return (
+    <HostContext.Provider value={webHost}>
+      <Shell />
+    </HostContext.Provider>
+  );
 }
 
 function Shell() {
@@ -36,7 +105,6 @@ function Shell() {
   const runtime = useRuntime(client);
 
   const [section, setSection] = useState<Section>('chat');
-  const [chatsOpen, setChats] = useState(true);
   const [chatQuery, setChatQuery] = useState('');
   const [conversationId, setConversationId] = useState<string>(() => client.newConversationId());
   const [meta, setMeta] = useState<Record<string, ConversationMeta>>(() => loadMeta());
@@ -59,21 +127,20 @@ function Shell() {
       return;
     }
     if (!cb) return;
+    clearInstallCallback(); // an authorization code is single-use
+    setBanner('Connecting GitHub…');
     void completeInstall(
-      { appSlug: config.githubAppSlug, renderApiBase: config.renderApiBase, accessToken: client.auth.accessToken },
+      { renderApiBase: config.renderApiBase, accessToken: client.auth.accessToken },
       cb,
     )
-      .then(({ repoFullName }) => {
-        setBanner(`GitHub connected: ${repoFullName}`);
-        window.history.replaceState({}, '', window.location.pathname);
-      })
-      .catch((e) => setBanner(String(e)));
+      .then(({ repoFullName }) => setBanner(`GitHub connected: ${repoFullName}`))
+      .catch((e) => setBanner(`GitHub connect failed: ${e instanceof Error ? e.message : String(e)}`));
   }, [session.status, client]);
 
   useEffect(() => {
     if (!MOCK || snap.vault !== 'unlocked') return;
-    if (client.listProviderKeys().length === 0) {
-      void client.setProviderKey({ provider: 'openrouter', model: 'echo', apiKey: 'mock' });
+    if (client.listProfiles().length === 0) {
+      void client.saveProfile({ name: 'Mock', provider: 'openrouter', model: 'echo', apiKey: 'mock' });
     }
   }, [snap.vault, client]);
 
@@ -205,118 +272,29 @@ function Shell() {
           scrolling inside them. */}
       <div className="flex flex-1 min-h-0 w-full overflow-clip">
 
-        <AppRail
+        <Sidebar
           section={section}
-          onSection={(s) => {
-            // Chats while already in Chats toggles the list. This is the only
-            // way back once it is collapsed, and it works because the rail is
-            // pinned and cannot scroll out of reach.
-            if (s === 'chat' && section === 'chat') setChats(!chatsOpen);
-            else { setSection(s); if (s === 'chat') setChats(true); }
-          }}
-          connected={snap.online} synced={snap.online} />
-
-        {section === 'chat' && (
-        <ContextSidebar title="Conversations"
-          open={chatsOpen} onClose={() => setChats(false)}
-          actions={
-            <button disabled title="Folders need a store Primnox Web does not have yet"
-              aria-label="New folder"
-              className="p-1.5 rounded-lg text-on-surface/50 disabled:opacity-30 disabled:cursor-not-allowed">
-              <FolderPlus size={13} />
-            </button>
-          }>
-          {/* The thing that ADDS to this list, at the top of the list it adds
-              to. It was in the rail, which is for destinations. */}
-          <div className="sticky top-0 z-10 bg-[var(--nav-bg)] px-3 pt-3 pb-2 space-y-2">
-            <button onClick={newChat}
-              className="px-interactive group/n w-full flex items-center justify-between
-                         rounded-lg border border-on-surface/[0.10] px-3 py-2 text-[13px]
-                         hover:border-on-surface/25 hover:bg-on-surface/[0.03]">
-              New chat
-              <Plus size={14} aria-hidden="true"
-                className="opacity-60 transition-transform duration-200 group-hover/n:rotate-90" />
-            </button>
-
-            <label htmlFor="chat-search" className="sr-only">Search chats</label>
-            <div className="flex items-center gap-2 rounded-lg border border-on-surface/[0.10]
-                            px-2.5 py-1.5 focus-within:border-on-surface/30">
-              <Search size={12} className="shrink-0 text-on-surface/50" aria-hidden="true" />
-              <input id="chat-search" type="search" value={chatQuery}
-                onChange={e => setChatQuery(e.target.value)}
-                placeholder="Search chats"
-                className="min-w-0 flex-1 bg-transparent text-[12px] outline-none
-                           placeholder:text-on-surface/50" />
-              {chatQuery && (
-                <button type="button" onClick={() => setChatQuery('')}
-                  aria-label="Clear search"
-                  className="px-interactive shrink-0 text-on-surface/50 hover:text-on-surface">
-                  <X size={12} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <nav className="px-2 pb-3">
-            {/* While searching, one flat list of hits. Day groups are a
-                browsing aid; during a search they scatter three matches across
-                three headings and hide how many there are. */}
-            {matches !== null ? (
-              <>
-                <p className="px-label mx-3 mb-1.5">
-                  {matches.length} {matches.length === 1 ? 'match' : 'matches'}
-                </p>
-                {matches.map(c => <ChatRow key={c.id} c={c} />)}
-                {matches.length === 0 && (
-                  <p className="px-3 py-4 text-xs text-on-surface/50">
-                    Nothing matches “{chatQuery.trim()}”.
-                  </p>
-                )}
-              </>
-            ) : snap.vault !== 'unlocked' ? (
-              <ListSkeleton count={5} lines={1} />
-            ) : (
-              <>
-                {pinned.length > 0 && (
-                  <>
-                    <p className="px-label mx-3 mb-1.5 flex items-center gap-1.5">
-                      <Pin size={9} aria-hidden="true" /> Pinned
-                    </p>
-                    {pinned.map(c => <ChatRow key={c.id} c={c} />)}
-                    <div className="h-3" />
-                  </>
-                )}
-                {/* The hairline marks where pinned ends and the run of chats
-                    begins. Desktop puts folders in this gap; web has none. */}
-                {pinned.length > 0 && loose.length > 0 && (
-                  <div className="mx-3 mt-2 mb-1 border-t border-on-surface/[0.07]" />
-                )}
-                {/* Grouped by day. Seventy rows of identical-looking titles is
-                    a wall, not a list — the date is the only thing that
-                    distinguishes one from another at a glance. */}
-                {groupByDay(loose).map(([label, group]) => (
-                  <div key={label}>
-                    {label && <p className="px-label px-3 pt-3 pb-1.5 text-on-surface/50">{label}</p>}
-                    {group.map((c: ConversationMeta) => <ChatRow key={c.id} c={c} />)}
-                  </div>
-                ))}
-                {rows.length === 0 && (
-                  <p className="px-3 py-4 text-xs text-on-surface/50">Nothing yet</p>
-                )}
-              </>
-            )}
-          </nav>
-        </ContextSidebar>
-        )}
+          onSection={setSection}
+          userName={session.session?.email ?? 'Primnox'}
+          connected={snap.online}
+          synced={snap.online}
+          vaultUnlocked={snap.vault === 'unlocked'}
+          chatQuery={chatQuery}
+          onChatQuery={setChatQuery}
+          onNewChat={newChat}
+          pinned={pinned}
+          loose={loose}
+          matches={matches}
+        />
 
         {section === 'chat' ? (
           <Chat
             client={client}
             conversationId={conversationId}
             title={activeTitle}
-            chatsOpen={chatsOpen}
+            chatsOpen
             connected={snap.online}
-            onShowChats={() => setChats(true)}
+            onShowChats={() => {}}
             onOpenSettings={() => setSection('settings')}
           />
         ) : (

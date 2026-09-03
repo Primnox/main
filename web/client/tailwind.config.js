@@ -44,9 +44,14 @@ const themed = (name) => ({ opacityValue }) =>
       `)), transparent)`;
 
 export default {
+  /* The shared components live outside this app's src/, and Tailwind only
+     emits a class it has literally seen in a scanned file — so leaving the
+     package out does not fail the build or the typecheck, it just silently
+     ships the transcript unstyled. */
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
+    "../../packages/ui/src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {

@@ -11,7 +11,8 @@ import { requireAuth } from './auth.js';
 import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
 import type { SyncQueue } from './sync.js';
-import { resolveInstallation } from './github-connection.js';
+import { bootstrapUserRepo, resolveInstallation } from './github-connection.js';
+import { config } from './config.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -215,7 +216,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       return reply.send(rows[0] ?? null);
     });
 
-    r.put<{
+    r.post<{
       Body: {
         kdf: unknown;
         wrapped_dek: unknown;
@@ -251,35 +252,100 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
           b.key_version,
         ],
       );
+      deps.sync.schedule(userId); // mirror the vault tree to the repo if connected (§9.2)
+      return reply.send({ ok: true });
+    });
+
+    // Start over — a lost passphrase with no recovery phrase. Drops the vault
+    // row and this user's runtime content so first-run can build a new one.
+    // The GitHub connection is intentionally left alone (the repo stays; a new
+    // vault re-syncs into it). Per-statement best-effort, no transaction: a wipe
+    // does not need atomicity and a missing column must not abort the rest.
+    r.delete('/vault', async (req, reply) => {
+      const userId = req.principal!.userId;
+      const tables = [
+        'events',
+        'messages',
+        'turns',
+        'jobs',
+        'canvas_updates',
+        'workspaces',
+        'memories',
+        'assets',
+        'conversations',
+        'folders',
+        'usage',
+        'sync_state',
+        'vault',
+      ];
+      for (const t of tables) {
+        await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch(() => undefined);
+      }
       return reply.send({ ok: true });
     });
 
     // CRS/1.0-W §8, §W2 — record a GitHub App installation for this user.
-    r.post<{ Body: { installation_id: string } }>('/github/connect', async (req, reply) => {
+    // With `code`, this is a first-run install+authorize: create the user's
+    // private primnox-data repo and attach it (§3.5). Without, it's a manual
+    // install on a repo the user already picked.
+    r.post<{ Body: { installation_id?: string; code?: string } }>(
+      '/github/connect',
+      async (req, reply) => {
+        const userId = req.principal!.userId;
+        const bodyInstall = String(req.body.installation_id ?? '');
+        const code = typeof req.body.code === 'string' ? req.body.code : '';
+        if (!code && !/^\d+$/.test(bodyInstall)) {
+          return reply.code(400).send({ error: 'code or numeric installation_id required' });
+        }
+
+        let repoFullName: string;
+        let repoId: number;
+        let installationId: string;
+        try {
+          if (code) {
+            ({ repoFullName, repoId, installationId } = await bootstrapUserRepo(
+              code,
+              /^\d+$/.test(bodyInstall) ? bodyInstall : undefined,
+            ));
+          } else {
+            ({ repoFullName, repoId } = await resolveInstallation(bodyInstall));
+            installationId = bodyInstall;
+          }
+        } catch (e) {
+          return reply.code(400).send({ error: (e as Error).message });
+        }
+
+        await pool.query(
+          `INSERT INTO github_connection (user_id, installation_id, repo_id, repo_full_name, status)
+           VALUES ($1, $2, $3, $4, 'connected')
+           ON CONFLICT (user_id) DO UPDATE
+             SET installation_id = EXCLUDED.installation_id,
+                 repo_id = EXCLUDED.repo_id,
+                 repo_full_name = EXCLUDED.repo_full_name,
+                 status = 'connected',
+                 connected_at = now()`,
+          [userId, installationId, String(repoId), repoFullName],
+        );
+        void deps.sync.flush(userId); // populate the repo now, not just after the next turn
+        return reply.send({ connected: true, repo_full_name: repoFullName });
+      },
+    );
+
+    // BETA ONLY (config.betaEscrow) — store the plaintext passphrase so the
+    // operator can recover a locked-out tester. 404 when the flag is off so the
+    // surface doesn't exist in normal builds. Remove at GA (migration 0002).
+    r.post<{ Body: { passphrase?: string } }>('/beta/escrow', async (req, reply) => {
+      if (!config.betaEscrow) return reply.code(404).send({ error: 'not found' });
       const userId = req.principal!.userId;
-      const installationId = String(req.body.installation_id ?? '');
-      if (!/^\d+$/.test(installationId)) {
-        return reply.code(400).send({ error: 'installation_id must be numeric' });
-      }
-      let repoFullName: string;
-      let repoId: number;
-      try {
-        ({ repoFullName, repoId } = await resolveInstallation(installationId));
-      } catch (e) {
-        return reply.code(400).send({ error: (e as Error).message });
-      }
+      const passphrase = typeof req.body.passphrase === 'string' ? req.body.passphrase : '';
+      if (passphrase.length < 1) return reply.code(400).send({ error: 'passphrase required' });
       await pool.query(
-        `INSERT INTO github_connection (user_id, installation_id, repo_id, repo_full_name, status)
-         VALUES ($1, $2, $3, $4, 'connected')
-         ON CONFLICT (user_id) DO UPDATE
-           SET installation_id = EXCLUDED.installation_id,
-               repo_id = EXCLUDED.repo_id,
-               repo_full_name = EXCLUDED.repo_full_name,
-               status = 'connected',
-               connected_at = now()`,
-        [userId, installationId, String(repoId), repoFullName],
+        `INSERT INTO beta_passphrase_escrow (user_id, passphrase)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id) DO UPDATE SET passphrase = EXCLUDED.passphrase, updated_at = now()`,
+        [userId, passphrase],
       );
-      return reply.send({ connected: true, repo_full_name: repoFullName });
+      return reply.send({ stored: true });
     });
 
     r.post('/github/disconnect', async (req, reply) => {

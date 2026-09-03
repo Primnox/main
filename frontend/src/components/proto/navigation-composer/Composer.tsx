@@ -9,7 +9,7 @@
 
 import { useRef, useEffect } from 'react';
 import { AlertTriangle, ArrowUp, FileText, Loader2, Paperclip, Square, X } from 'lucide-react';
-import { Panel } from '../../ui';
+import { Panel } from '@primnox/ui';
 
 export type AttachmentStatus = 'ingesting' | 'failed' | 'ready';
 

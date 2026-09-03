@@ -35,6 +35,8 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_RENDER_API_BASE: ${{ vars.VITE_RENDER_API_BASE }}
           VITE_GITHUB_APP_SLUG: ${{ vars.VITE_GITHUB_APP_SLUG }}
+          VITE_GITHUB_APP_CLIENT_ID: ${{ vars.VITE_GITHUB_APP_CLIENT_ID }}
+          VITE_BETA_ESCROW: ${{ vars.VITE_BETA_ESCROW }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/client/dist

@@ -10,7 +10,7 @@
 
 import { Brain, Circle, MessageSquare, SlidersHorizontal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { ThemeCycle } from '../../ThemePicker';
+import { ThemeCycle } from '@primnox/ui';
 
 export type RailSection = 'chat' | 'knowledge' | 'memory' | 'settings';
 

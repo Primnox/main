@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Download, FileText, X } from 'lucide-react';
 import { API } from '../lib/crs';
-import { AssetPreview } from './AssetPreview';
+import { AssetPreview } from '@primnox/ui';
 
 export function AssetViewer({ asset, onClose }: {
   asset: { id: string; name: string }; onClose: () => void;

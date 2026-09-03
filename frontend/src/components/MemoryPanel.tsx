@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Brain, Search, Trash2, X } from 'lucide-react';
 import { API } from '../lib/crs';
 import { FactList } from './FactList';
-import { Chip, Field, ListSkeleton } from './ui';
+import { Chip, Field, ListSkeleton } from '@primnox/ui';
 
 /* ── Permanent memory ───────────────────────────────────────────────────────
    What Primnox knows about you, as opposed to what it knows about your files.

@@ -5,7 +5,18 @@
 
 import { uuidv7 } from 'uuidv7';
 
-export type IdPrefix = 'conv' | 'fld' | 'turn' | 'msg' | 'evt' | 'job' | 'ws' | 'asset' | 'mem' | 'cu';
+export type IdPrefix =
+  | 'conv'
+  | 'fld'
+  | 'turn'
+  | 'msg'
+  | 'evt'
+  | 'job'
+  | 'ws'
+  | 'asset'
+  | 'mem'
+  | 'cu'
+  | 'prof';
 
 export function newId(prefix: IdPrefix): string {
   return `${prefix}_${uuidv7()}`;

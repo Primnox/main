@@ -3,7 +3,7 @@ import {
   Check, Download, Loader2, Pin, RefreshCw, StickyNote, Trash2, Upload, Zap,
 } from 'lucide-react';
 import { API, api, type ModelHealth } from '../lib/crs';
-import { Button, EmptyState, ListSkeleton, SectionHeader } from './ui';
+import { Button, EmptyState, ListSkeleton, SectionHeader } from '@primnox/ui';
 import { GuideInline } from './GuideInline';
 
 /* The providers you actually configured.

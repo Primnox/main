@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCw, ShieldAlert, Zap } from 'lucide-react';
 import { api, type Circuit, type ModelHealth, type RouteStep } from '../lib/crs';
-import { SectionHeader } from './ui';
+import { SectionHeader } from '@primnox/ui';
 import { GuideInline } from './GuideInline';
 
 /* Where a turn will actually go, and what happened to the ones that failed.

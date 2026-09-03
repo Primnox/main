@@ -1,4 +1,4 @@
-import { Chip, Panel, SectionHeader } from '../../ui';
+import { Chip, Panel, SectionHeader } from '@primnox/ui';
 
 /* The roadmap, rendered as three columns rather than one list.
  *
