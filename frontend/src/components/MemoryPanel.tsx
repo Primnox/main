@@ -161,11 +161,24 @@ export function MemoryPanel({ onClose, embedded }: {
                   : 'Nothing remembered yet. Tell Primnox something worth keeping in a chat — “remember that I prefer short answers” — and it appears here.'}
               </p>
             )}
-            {rows?.map(m => (
+            {rows?.map(m => {
+              // A memory this similar to a later one is treated as an update,
+              // not a second fact (cognition/conflict.py) — the old row stays
+              // in the store (findable, forgettable) but is no longer what
+              // Primnox believes. Shown here, not just excluded from prompts:
+              // a list that silently drops it looks like the memory vanished,
+              // and a list that shows it identically to a live fact looks like
+              // Primnox believes two contradictory things at once. Measured
+              // live — "I use Postgres" and "I use MySQL" rendered with
+              // identical styling, no way to tell which one was current.
+              const supersededByText = m.superseded_by
+                ? rows.find(r => r.id === m.superseded_by)?.text
+                : null;
+              return (
               <div key={m.id}
-                className="group flex items-start gap-3 px-4 py-3 rounded-xl border border-on-surface/[0.07] hover:border-on-surface/[0.16] transition duration-150">
+                className={`group flex items-start gap-3 px-4 py-3 rounded-xl border border-on-surface/[0.07] hover:border-on-surface/[0.16] transition duration-150 ${m.superseded_by ? 'opacity-55' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm leading-relaxed">{m.text}</p>
+                  <p className={`text-sm leading-relaxed ${m.superseded_by ? 'line-through decoration-on-surface/40' : ''}`}>{m.text}</p>
                   {/* Where a fact came from is the difference between a fact, a
                       guess, and someone else's data. Three values, not a
                       boolean: an `imported` memory falling through to "you said"
@@ -183,6 +196,13 @@ export function MemoryPanel({ onClose, embedded }: {
                       : m.provenance === 'imported'
                         ? <Chip tone="warn" detail="Loaded from an imported dataset. You never said it in a chat.">imported</Chip>
                         : <Chip tone="success" detail="You asked for this to be kept.">you said</Chip>}
+                    {m.superseded_by && (
+                      <Chip tone="neutral" detail={supersededByText
+                        ? `Replaced by a more recent, similar memory: "${supersededByText}". Kept here, not shown to Primnox.`
+                        : 'Replaced by a more recent, similar memory. Kept here, not shown to Primnox.'}>
+                        superseded
+                      </Chip>
+                    )}
                   </div>
                 </div>
                 <button onClick={() => forget(m.id)} aria-label={`Forget: ${m.text.slice(0, 40)}`}
@@ -190,7 +210,8 @@ export function MemoryPanel({ onClose, embedded }: {
                   <Trash2 size={13} />
                 </button>
               </div>
-            ))}
+              );
+            })}
           </section>
 
           {!!rows?.length && (
