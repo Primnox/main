@@ -186,6 +186,75 @@ def test_a_duplicate_check_ignores_an_already_superseded_exact_match(clean_memor
     assert "switched to Rust" not in prompt
 
 
+# ── session-fact priority (cognition/session.py Context Priority) ───────────
+def test_a_session_fact_overrides_a_similar_live_memory(clean_memory):
+    """The dormant piece wired in: session_fact outranks long_term_memory
+    (cognition/session.py's PRIORITY). A working fact from THIS conversation
+    that plausibly updates an existing memory hides it from the render —
+    not a supersession, the memory row is untouched, just not shown while a
+    fresher, unpromoted claim exists."""
+    memory.remember("I use Postgres for this project")
+    session_facts = [{"id": "sf_1", "text": "I use MySQL for this project"}]
+
+    prompt = memory.render_for_prompt(session_facts=session_facts)
+    assert "Postgres" not in prompt
+
+    # And the row itself is untouched — no supersession was recorded.
+    row = memory.live()[0]
+    assert row["superseded_by"] is None
+
+
+def test_render_for_prompt_is_unchanged_with_no_session_facts(clean_memory):
+    """Backward compatibility: every existing caller passes nothing."""
+    memory.remember("I prefer dark mode.")
+    assert memory.render_for_prompt() == memory.render_for_prompt(session_facts=None)
+    assert "dark mode" in memory.render_for_prompt()
+
+
+def test_an_unrelated_session_fact_does_not_hide_memory(clean_memory):
+    memory.remember("I use Postgres for this project")
+    session_facts = [{"id": "sf_1", "text": "The deploy window is Friday afternoons"}]
+
+    prompt = memory.render_for_prompt(session_facts=session_facts)
+    assert "Postgres" in prompt
+
+
+def test_a_broken_priority_check_still_shows_memory_unfiltered(clean_memory, monkeypatch):
+    """Arbitration is an enhancement, not a gate — a bug in it must cost only
+    the arbitration, never the render `_retrieve()`'s caller already had
+    working before this feature existed."""
+    from primnox2.cognition import conflict as conflict_module
+
+    memory.remember("I use Postgres for this project")
+
+    def _broken(*a, **k):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(conflict_module, "resolve", _broken)
+    prompt = memory.render_for_prompt(
+        session_facts=[{"id": "sf_1", "text": "I use MySQL for this project"}])
+    assert "Postgres" in prompt
+
+
+def test_a_session_working_fact_hides_a_conflicting_memory_from_the_real_prompt(
+    clean_memory, conversation,
+):
+    """End to end, through context.build() — the actual path a real turn
+    takes, not just the render function in isolation."""
+    from primnox2.cognition import session
+
+    memory.remember("I use Postgres for this project")
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("I use MySQL for this project", turn=1)
+
+    bundle = context.build(conversation, "what database do we use?")
+    injected = "\n".join(m["content"] for m in bundle.messages if m["role"] == "system")
+    assert "Postgres" not in injected
+    assert "I use MySQL for this project" in injected
+
+    session.drop_all()
+
+
 def test_forgetting_is_soft(clean_memory):
     """A memory the user removed must not come back through a re-import that no
     longer knows it was removed."""

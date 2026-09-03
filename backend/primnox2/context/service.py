@@ -335,6 +335,26 @@ def _retrieve(conversation_id: str, user_text: str,
     decision = cognition_router.route(user_text)
     candidates: list[Candidate] = []
 
+    # Session context is fetched first — not for its own candidate yet, but
+    # so memory's render below can check it for a Context Priority conflict
+    # (cognition/session.py's PRIORITY: session_fact outranks
+    # long_term_memory — see render_for_prompt()'s own docstring for what
+    # that means in practice). `session_ctx` stays None on any failure, and
+    # memory's own render call already treats "nothing to check against" as
+    # "render everything", so a broken session fetch costs the session
+    # block, never the memory one.
+    session_ctx = None
+    if "session" in decision.domains:
+        try:
+            from ..chat import turns as chat_turns
+            from ..cognition import session as session_context
+
+            session_ctx = session_context.for_conversation(conversation_id)
+            session_ctx.prune_expired(
+                current_turn=chat_turns.current_turn_number(conversation_id))
+        except Exception:
+            session_ctx = None
+
     # Permanent memory: who the user is. Injected whole, because it is small by
     # construction and filtering it by relevance would mean a preference only
     # applies to questions that happen to mention it.
@@ -342,7 +362,8 @@ def _retrieve(conversation_id: str, user_text: str,
         try:
             from ..memory import service as memory
 
-            block = memory.render_for_prompt()
+            facts = session_ctx.working_facts if session_ctx is not None else None
+            block = memory.render_for_prompt(session_facts=facts)
             if block:
                 candidates.append(Candidate(
                     domain="user_memory", source="memory", label="memory",
@@ -355,14 +376,9 @@ def _retrieve(conversation_id: str, user_text: str,
     # from the conversation graph just below: that is what the TEXT
     # mentioned, this is the task state derived from it. See
     # cognition/session.py's module docstring for the full distinction.
-    if "session" in decision.domains:
+    if "session" in decision.domains and session_ctx is not None:
         try:
-            from ..chat import turns as chat_turns
-            from ..cognition import session as session_context
-
-            ctx = session_context.for_conversation(conversation_id)
-            ctx.prune_expired(current_turn=chat_turns.current_turn_number(conversation_id))
-            block = ctx.render()
+            block = session_ctx.render()
             if block:
                 candidates.append(Candidate(
                     domain="session", source="session_context", label="session",

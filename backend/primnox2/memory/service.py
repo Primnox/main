@@ -358,7 +358,7 @@ def stats() -> dict:
     return {"total": total, "forgotten": forgotten, "by_category": by_cat}
 
 
-def render_for_prompt(limit: int = 40) -> str:
+def render_for_prompt(limit: int = 40, *, session_facts: list[dict] | None = None) -> str:
     """The block the context service injects. Empty string when there is none,
     so a user with no memories pays nothing for the feature.
 
@@ -367,8 +367,50 @@ def render_for_prompt(limit: int = 40) -> str:
     wants the history), but a memory that lost a conflict has no business in
     the one place that shapes what the model believes about the user right
     now.
+
+    `session_facts` are the CURRENT conversation's Working Facts
+    (cognition/session.py's SessionContext.working_facts) — a second,
+    independent exclusion, not the same mechanism as `superseded_by`
+    above. That column is a permanent judgement recorded in this table by
+    `remember()` itself; this is a per-render decision that never touches
+    a row. When a session fact is similar enough to an existing memory to
+    plausibly be about the same thing — reusing cognition/conflict.py's
+    own similarity judgement, the identical question it already answers
+    for "does this new memory update that old one" — Context Priority
+    (cognition/session.py's PRIORITY: session_fact outranks
+    long_term_memory) says the session's fresher, still-unpromoted claim
+    wins for THIS render. The memory reappears on its own the moment the
+    working fact expires or the conversation ends; nothing here is
+    permanent, unlike an actual supersession.
+
+    `higher_priority()` is called rather than the exclusion being
+    hardcoded so this stays correct if PRIORITY's order ever changes —
+    today it always resolves to session_fact, but the decision belongs to
+    that one ordered list, not to a second copy of its conclusion here.
     """
     rows = [r for r in live(limit=limit) if not r.get("superseded_by")]
+    if session_facts and rows:
+        # Arbitration is an enhancement on top of a render that already works
+        # without it — a bug here must cost only the arbitration, never fall
+        # all the way through to the caller's `except Exception: pass` and
+        # silently drop memory from the prompt entirely for the turn.
+        try:
+            from ..cognition import conflict
+            from ..cognition.session import higher_priority
+            from ..settings import tunables
+
+            if higher_priority("session_fact", "long_term_memory") == "session_fact":
+                threshold = tunables.get('memory.duplicate_threshold')
+                overridden: set[str] = set()
+                for fact in session_facts:
+                    result = conflict.resolve(
+                        fact.get("text", ""), rows, similarity=_similarity,
+                        duplicate_threshold=threshold)
+                    overridden.update(result.superseded_ids)
+                if overridden:
+                    rows = [r for r in rows if r["id"] not in overridden]
+        except Exception:
+            pass
     if not rows:
         return ""
     lines = "\n".join(f"- {r['text']}" for r in rows)
