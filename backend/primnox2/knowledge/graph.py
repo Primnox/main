@@ -280,15 +280,93 @@ def render(nodes: list[dict], edges: list[dict], *, token_budget: int | None = N
     return out
 
 
+# Measured live, 2026-08-30: a user asked an ordinary question about their
+# own uploaded files — "read these files for me", nothing to do with any
+# codebase — and the single-word fallback below tried "these" first (the
+# longest word), which happened to match exactly 2 nodes: two unrelated
+# docstring sentences that each contain the word "these" in passing
+# ("...none of these execute anything themselves", "...which of these
+# assets already have nodes..."). A LOW match count was read as "specific
+# enough" and both got walked into context anyway.
+#
+# The match-count guard below (added first, kept because it catches a
+# different failure) would not have stopped this one — "these" is not
+# common IN THIS CORPUS, it is a stopword, which is a property of the
+# word, not of how often it happens to appear. This is a closed, standard,
+# well-known set — the finite kind of list this file already trusts
+# elsewhere (see _NEVER_SCRUB / _COUNTRY_NAMES in privacy/mirror.py for
+# the same reasoning) — so filtered by membership, not by measuring this
+# corpus specifically.
+_STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being",
+    "this", "that", "these", "those", "here", "there",
+    "for", "with", "from", "into", "onto", "about", "over", "under",
+    "and", "or", "but", "not", "no", "nor",
+    "have", "has", "had", "do", "does", "did",
+    "will", "would", "can", "could", "should", "shall", "may", "might", "must",
+    "you", "your", "yours", "me", "my", "mine", "we", "our", "ours",
+    "it", "its", "they", "their", "them", "he", "him", "his", "she", "her",
+    "what", "which", "who", "whom", "whose", "when", "where", "why", "how",
+    "please", "just", "some", "any", "all", "each", "every", "other",
+}
+
+# A single-word fallback seed that alone matches more nodes than this isn't
+# naming anything specific — it's a common word that happens to appear all
+# over the indexed text (comments, docstrings, prose), and every match past
+# this is noise, not signal.
+#
+# Measured the same afternoon: the single-word fallback next tried "files",
+# which alone matched 48 nodes in THIS project's own indexed source
+# (builtins.py, registry.py, runtime.py...). The walk from those seeds
+# pulled Primnox's own internal function names into context, and the model
+# cited them back at the user as if they were relevant —
+# "_search_assets()", "builtins.py" — in a conversation that was never
+# about this codebase at all.
+#
+#   'files' 48   'read' 42   'data' 45   'work' 50   — measured, too generic
+#   'these' 2    'help' 2    'project' 4              — measured, specific enough
+#   ('these' is excluded above regardless, by the stopword list — a low
+#   count here does not mean a word is a meaningful seed, only that this
+#   particular corpus does not happen to repeat it often)
+#
+# 15 sits in the gap: comfortably above every specific term measured,
+# comfortably below every generic one. A real, narrow seed staying under it
+# is the common case — this only cuts off a word whose fan-out already says
+# it isn't one.
+_SEED_FALLBACK_MAX_MATCHES = 15
+
+# One more residual case, same afternoon: with both guards above in place,
+# "please help me with these files" STILL leaked — "help" survives both
+# (not a stopword, and only 2 matches, well under the ceiling), but both of
+# its matches are pure coincidence: a `rationale` sentence that happens to
+# contain the word "helper" mid-explanation, and one whose label is a
+# 60-character description, not a name. A low match count says a word is
+# rare in this corpus; it says nothing about whether the thing it rarely
+# matches is what the word actually meant.
+#
+# `rationale` nodes are prose BY CONSTRUCTION (a "why", not a "what" —
+# see privacy/mirror.py's own comments for the same shape of thing), so an
+# isolated common word landing inside one is close to guaranteed noise. The
+# PRIMARY search two lines up is left alone — the user's exact phrase
+# matching a rationale sentence in full is real signal, worth keeping — this
+# only narrows what a single bare fallback word is allowed to seed from.
+_FALLBACK_EXCLUDED_TYPES = {"rationale"}
+
+
 def query(question: str, *, scope: str | None = None, depth: int = 2,
           token_budget: int | None = None, relation: str | None = None) -> str:
     """The retrieval entry point: question in, citation lines out."""
     seeds = find_nodes(question, scope=scope)
     if not seeds:
-        for word in sorted(question.split(), key=len, reverse=True)[:3]:
+        words = [w for w in question.split() if w.lower().strip(".,!?;:'\"") not in _STOPWORDS]
+        for word in sorted(words, key=len, reverse=True)[:3]:
             if len(word) > 3:
-                seeds = find_nodes(word, scope=scope)
-                if seeds:
+                candidates = find_nodes(word, scope=scope, limit=_SEED_FALLBACK_MAX_MATCHES + 1)
+                if len(candidates) > _SEED_FALLBACK_MAX_MATCHES:
+                    continue  # too generic to be a real seed — see the note above
+                candidates = [c for c in candidates if c.get("type") not in _FALLBACK_EXCLUDED_TYPES]
+                if candidates:
+                    seeds = candidates
                     break
     if not seeds:
         return ""

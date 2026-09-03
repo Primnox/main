@@ -160,6 +160,30 @@ def test_query_returns_citations_for_a_known_symbol(fresh_db):
 
 
 @pytest.mark.skipif(not importer.available(), reason="graphify not installed")
+def test_an_ordinary_question_about_something_else_finds_nothing(fresh_db):
+    """Measured live: a user asked "read these files for me" about their OWN
+    uploaded documents, nothing to do with any codebase — and the
+    single-word fallback tried "files", which alone matched 48 nodes in
+    this project's own indexed source. The model cited Primnox's internal
+    function names back at the user in a conversation that was never about
+    this codebase. This repo's own source is exactly the fixture that
+    reproduces it — it is dense with the word "files"."""
+    importer.import_tree(REPO, scope="repo")
+    out = graph.query("read these files for me", token_budget=2000)
+    assert out == "", f"an ordinary sentence should not seed a codebase citation dump: {out!r}"
+
+
+@pytest.mark.skipif(not importer.available(), reason="graphify not installed")
+def test_a_specific_symbol_question_still_finds_it(fresh_db):
+    """The two guards above (stopwords, a match-count ceiling on fallback
+    seeds) must not swallow a real question just because it is short —
+    "update_workspace" is specific enough to seed on its own."""
+    importer.import_tree(REPO, scope="repo")
+    out = graph.query("what does update_workspace do", token_budget=2000)
+    assert "update_workspace" in out
+
+
+@pytest.mark.skipif(not importer.available(), reason="graphify not installed")
 def test_query_respects_its_token_budget(fresh_db):
     importer.import_tree(REPO, scope="repo")
     small = graph.query("service", token_budget=100)

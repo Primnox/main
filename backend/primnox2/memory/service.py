@@ -20,9 +20,11 @@ Three of V1's decisions are kept because they were right, and one is dropped:
 """
 from __future__ import annotations
 
+import json
 import re
 import time
 
+from ..cognition import conflict as memory_conflict
 from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
@@ -84,7 +86,10 @@ def _similarity(a: str, b: str) -> float:
 def remember(text: str, *, category: str = DEFAULT_CATEGORY,
              provenance: str = EXPLICIT, conversation_id: str | None = None,
              turn_id: str | None = None) -> dict:
-    """Store a fact. Returns {"id", "duplicate_of"} — duplicates are not stored.
+    """Store a fact. Returns {"id", "duplicate_of", "superseded"} — duplicates
+    are not stored, and a memory similar enough to be a real update
+    (cognition/conflict.py) supersedes what it updates rather than sitting
+    beside it forever.
 
     `conversation_id` and `turn_id` are ON DELETE SET NULL, not CASCADE: a fact
     the user asked to be remembered must outlive the conversation it was said
@@ -115,20 +120,41 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     if category not in CATEGORIES:
         category = DEFAULT_CATEGORY
 
-    for existing in live():
-        if _similarity(text, existing["text"]) >= _threshold():
+    existing_memories = live()
+    threshold = _threshold()
+    for existing in existing_memories:
+        if _similarity(text, existing["text"]) >= threshold:
             return {"id": existing["id"], "duplicate_of": existing["id"],
-                    "stored": False}
+                    "stored": False, "superseded": []}
+
+    # A duplicate (handled above) is the same fact restated; this is a
+    # DIFFERENT fact about the same thing — "prefers Python" then "switched
+    # to Rust" — which the check above cannot catch because the two
+    # sentences do not score as similar enough to be one restatement. Left
+    # alone, both memories sit in the store and both get injected into
+    # every future prompt with no indication either one is current. See
+    # cognition/conflict.py for why `remember()` always supersedes rather
+    # than the softer "auto" mode `v2/world_model.py` uses for inferred
+    # facts: this call is always an explicit user statement, not a weak
+    # guess to hedge against.
+    conflict = memory_conflict.resolve(
+        text, existing_memories, similarity=_similarity, duplicate_threshold=threshold)
 
     mem_id, ts = new_id(MEM), now_ms()
     pending = []
     with db.tx() as c:
         c.execute(
             "INSERT INTO memories (id,text,category,provenance,conversation_id,"
-            "                      turn_id,created_at,updated_at)"
-            " VALUES (?,?,?,?,?,?,?,?)",
-            (mem_id, text, category, provenance, conversation_id, turn_id, ts, ts),
+            "                      turn_id,supersedes,created_at,updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
+            (mem_id, text, category, provenance, conversation_id, turn_id,
+             json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None, ts, ts),
         )
+        if conflict.superseded_ids:
+            c.executemany(
+                "UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?",
+                [(mem_id, ts, old_id) for old_id in conflict.superseded_ids],
+            )
         # §4.2 — the row and its event commit together. Announced only when
         # there is a conversation to announce it to: `memory.written` is a
         # conversation-scoped kind (§3.2), and a memory stored outside a chat
@@ -146,7 +172,8 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
                 conversation_id=conversation_id, turn_id=turn_id, conn=c,
             ))
     bus.deferred_fanout(pending)
-    return {"id": mem_id, "duplicate_of": None, "stored": True}
+    return {"id": mem_id, "duplicate_of": None, "stored": True,
+            "superseded": conflict.superseded_ids}
 
 
 def import_many(rows: list[dict], *, provenance: str = IMPORTED,
@@ -314,8 +341,15 @@ def stats() -> dict:
 
 def render_for_prompt(limit: int = 40) -> str:
     """The block the context service injects. Empty string when there is none,
-    so a user with no memories pays nothing for the feature."""
-    rows = live(limit=limit)
+    so a user with no memories pays nothing for the feature.
+
+    Superseded memories are excluded — see cognition/conflict.py. Their rows
+    stay in the store (findable through `live()`/`search()` for anyone who
+    wants the history), but a memory that lost a conflict has no business in
+    the one place that shapes what the model believes about the user right
+    now.
+    """
+    rows = [r for r in live(limit=limit) if not r.get("superseded_by")]
     if not rows:
         return ""
     lines = "\n".join(f"- {r['text']}" for r in rows)

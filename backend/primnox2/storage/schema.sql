@@ -533,6 +533,15 @@ CREATE TABLE IF NOT EXISTS memories (
     conversation_id TEXT    REFERENCES conversations(id) ON DELETE SET NULL,
     turn_id         TEXT    REFERENCES turns(id)         ON DELETE SET NULL,
     embedding       BLOB,
+    -- Conflict lifecycle (cognition/conflict.py). Mirrors v2/world_model's
+    -- proven fields for the same reason it exists there: two memories this
+    -- similar are usually the same evolving fact, not two facts, and
+    -- rendering both to the model at once is how "prefers Python" and
+    -- "switched to Rust" reach the same prompt with no indication either one
+    -- is stale.
+    superseded_by   TEXT    REFERENCES memories(id) ON DELETE SET NULL,
+    supersedes      TEXT,                      -- JSON array of memory ids this one replaced
+    disputed        INTEGER NOT NULL DEFAULT 0,
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
     deleted_at      INTEGER

@@ -312,47 +312,71 @@ def _retrieve(conversation_id: str, user_text: str,
     Each source is guarded independently. Retrieval is an enhancement; a graph
     that fails to load must cost the answer its extra context, never the answer
     itself — and these run on the hot path of every single turn.
+
+    Routed and gated — see `cognition/router.py` and `cognition/relevance.py`.
+    The router decides which domains this turn may draw from BEFORE a source
+    runs (so an out-of-scope corpus lookup is skipped, not run and discarded),
+    and every source's output still passes the gate afterward. Two checkpoints
+    for the reason `cognition/__init__.py` gives: a source that is individually
+    well-behaved can still be the wrong thing to inject for THIS turn, and the
+    router's coarse "should corpus even run" call is a cheaper question than
+    the gate's per-candidate one — no need to pay for both on every source.
     """
-    out: list[tuple[str, str]] = []
+    from ..cognition import router as cognition_router
+    from ..cognition.relevance import Candidate, gate
+
+    decision = cognition_router.route(user_text)
+    candidates: list[Candidate] = []
 
     # Permanent memory: who the user is. Injected whole, because it is small by
     # construction and filtering it by relevance would mean a preference only
     # applies to questions that happen to mention it.
-    try:
-        from ..memory import service as memory
+    if "user_memory" in decision.domains:
+        try:
+            from ..memory import service as memory
 
-        block = memory.render_for_prompt()
-        if block:
-            out.append(("memory", _clip(block, _tune("context.memory_tokens"))))
-    except Exception:
-        pass
+            block = memory.render_for_prompt()
+            if block:
+                candidates.append(Candidate(
+                    domain="user_memory", source="memory", label="memory",
+                    text=_clip(block, _tune("context.memory_tokens"))))
+        except Exception:
+            pass
 
     # The conversation's own graph: what THIS chat has established.
-    try:
-        from ..knowledge import live
+    if "conversation" in decision.domains:
+        try:
+            from ..knowledge import live
 
-        graph = live.for_conversation(conversation_id)
-        block = graph.render(limit=12)
-        if block:
-            out.append(("conversation", _clip(
-                "Established in this conversation:\n" + block, _tune("context.live_tokens"))))
-    except Exception:
-        pass
+            live_graph = live.for_conversation(conversation_id)
+            block = live_graph.render(limit=12)
+            if block:
+                candidates.append(Candidate(
+                    domain="conversation", source="live_graph", label="conversation",
+                    text=_clip("Established in this conversation:\n" + block,
+                              _tune("context.live_tokens"))))
+        except Exception:
+            pass
 
     # The knowledge graph: what the indexed corpus says about the words the
-    # user actually used.
-    try:
-        from ..knowledge import graph as knowledge
+    # user actually used. Only even attempted when the router found a
+    # code/project signal — see `router.route()`'s docstring for why "files"
+    # alone is not one.
+    if "corpus" in decision.domains:
+        try:
+            from ..knowledge import graph as knowledge
 
-        hits = knowledge.query(user_text, token_budget=graph_budget)
-        if hits:
-            out.append(("graph",
-                        "Relevant code and documents, with citations. Cite the "
+            hits = knowledge.query(user_text, token_budget=graph_budget)
+            if hits:
+                candidates.append(Candidate(
+                    domain="corpus", source="knowledge_graph", label="graph",
+                    text="Relevant code and documents, with citations. Cite the "
                         "file and line when you use one:\n" + hits))
-    except Exception:
-        pass
+        except Exception:
+            pass
 
-    return out
+    result = gate(candidates, allowed_domains=decision.domains)
+    return [(c.label, c.text) for c in result.accepted]
 
 
 def _clip(text: str, token_budget: int) -> str:

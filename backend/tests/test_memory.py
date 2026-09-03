@@ -91,10 +91,48 @@ def test_a_near_duplicate_is_not_stored_twice(clean_memory):
 
 def test_similar_but_different_facts_are_both_kept(clean_memory):
     """The duplicate check must not merge facts that differ in the one token
-    that matters."""
+    that matters. Also the boundary that set cognition/conflict.py's
+    CONFLICT_FLOOR: these two share only stopwords (0.4 Jaccard) and must
+    stay independent, not just survive as two rows — neither may end up
+    marked superseded_by the other (see test_cognition_conflict.py for the
+    measured scores that picked the threshold)."""
     memory.remember("I use Postgres for the main database")
     memory.remember("I use Redis for the job queue")
-    assert len(memory.live()) == 2
+    rows = memory.live()
+    assert len(rows) == 2
+    assert all(not r["superseded_by"] for r in rows)
+
+
+def test_an_updated_preference_supersedes_the_old_one(clean_memory):
+    """The exact motivating case from cognition/conflict.py's docstring: a
+    preference that changed, not a second independent fact. The old memory
+    must stay in the store (findable, not deleted) but drop out of
+    render_for_prompt() so the model isn't told the user prefers two
+    things at once.
+
+    Uses the same wording as conflict.py's own worked example — the value
+    word ("Rust") stays shared between old and new text. Swapping in a
+    totally different value ("I prefer Python" -> "I switched to Rust")
+    was tried here first and does NOT supersede: it scores 0.444, below
+    the floor that keeps Postgres/Redis apart (see
+    test_similar_but_different_facts_are_both_kept and
+    test_cognition_conflict.py). Plain word-overlap can't tell "replaced
+    the object" from "replaced the value" when both drop the sentence's
+    only shared content word — it only catches an update that keeps
+    enough of the old phrasing, which is what this test exercises."""
+    first = memory.remember("I prefer Rust for this project")
+    second = memory.remember("I switched to Rust for this project")
+
+    assert second["superseded"] == [first["id"]]
+
+    rows = {r["id"]: r for r in memory.live()}
+    assert len(rows) == 2, "the old memory must not be deleted, only marked"
+    assert rows[first["id"]]["superseded_by"] == second["id"]
+    assert not rows[second["id"]]["superseded_by"]
+
+    prompt = memory.render_for_prompt()
+    assert "switched to Rust" in prompt
+    assert "I prefer Rust for this project" not in prompt
 
 
 def test_forgetting_is_soft(clean_memory):

@@ -27,7 +27,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 #
 # v7 persists per-conversation graphs into those same tables, which widens
 # knowledge_nodes' type CHECK and adds a conversation_id foreign key.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -387,11 +387,32 @@ def _m007_persist_conversation_graphs(conn: sqlite3.Connection) -> None:
         conn.execute(f"DROP TABLE IF EXISTS {table}")
 
 
+def _m008_memory_conflict_lifecycle(conn: sqlite3.Connection) -> None:
+    """v7 -> v8: give `memories` the same conflict lifecycle v2/world_model's
+    `facts` already has.
+
+    Plain ADD COLUMNs; no CHECK constraint touches the table, so no rebuild.
+    See cognition/conflict.py for what actually populates these — this
+    migration only makes room for it.
+    """
+    if not _has_table(conn, "memories"):
+        return  # fresh database: schema.sql will build it with these columns
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(memories)")}
+    if "superseded_by" not in existing:
+        conn.execute("ALTER TABLE memories ADD COLUMN superseded_by TEXT "
+                     "REFERENCES memories(id) ON DELETE SET NULL")
+    if "supersedes" not in existing:
+        conn.execute("ALTER TABLE memories ADD COLUMN supersedes TEXT")
+    if "disputed" not in existing:
+        conn.execute("ALTER TABLE memories ADD COLUMN disputed INTEGER NOT NULL DEFAULT 0")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
     (5, "pin_conversations", _m005_pin_conversations),
     (7, "persist_conversation_graphs", _m007_persist_conversation_graphs),
+    (8, "memory_conflict_lifecycle", _m008_memory_conflict_lifecycle),
 ]
 
 
