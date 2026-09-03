@@ -121,8 +121,20 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         category = DEFAULT_CATEGORY
 
     existing_memories = live()
+    # Only the LIVE head of each fact's chain is eligible to be duplicated or
+    # superseded again — never a row `superseded_by` has already pointed
+    # somewhere else. Without this filter, a third statement similar to a
+    # fact's ORIGINAL wording re-supersedes that already-dead row directly:
+    # remember("I use Postgres") -> remember("I use MySQL") [supersedes
+    # Postgres] -> remember("I use SQLite") scores 0.5 against "I use
+    # Postgres" too (shared "I use", nothing else) and, unfiltered, would
+    # overwrite Postgres's superseded_by from MySQL's id to SQLite's —
+    # silently erasing MySQL from the chain and leaving the record looking
+    # like SQLite replaced Postgres directly. Reproduced and confirmed
+    # before this filter existed.
+    active_memories = [m for m in existing_memories if not m.get("superseded_by")]
     threshold = _threshold()
-    for existing in existing_memories:
+    for existing in active_memories:
         if _similarity(text, existing["text"]) >= threshold:
             return {"id": existing["id"], "duplicate_of": existing["id"],
                     "stored": False, "superseded": []}
@@ -138,7 +150,7 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     # facts: this call is always an explicit user statement, not a weak
     # guess to hedge against.
     conflict = memory_conflict.resolve(
-        text, existing_memories, similarity=_similarity, duplicate_threshold=threshold)
+        text, active_memories, similarity=_similarity, duplicate_threshold=threshold)
 
     mem_id, ts = new_id(MEM), now_ms()
     pending = []
@@ -195,7 +207,14 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
     is epoch milliseconds.
     """
     threshold = _threshold()
-    known: list[set[str]] = [_tokens(r["text"]) for r in live(limit=1_000_000)]
+    # Same rule as remember()'s own active_memories filter, and for the same
+    # reason: a row already superseded is dead, and matching a new fact
+    # against its exact old wording reports "already known" against
+    # something nothing points to anymore, hiding what should be treated as
+    # new information (see remember()'s comment for the reproduced case).
+    known: list[set[str]] = [
+        _tokens(r["text"]) for r in live(limit=1_000_000) if not r.get("superseded_by")
+    ]
 
     def duplicate(tokens: set[str]) -> bool:
         if not tokens:

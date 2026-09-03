@@ -135,6 +135,57 @@ def test_an_updated_preference_supersedes_the_old_one(clean_memory):
     assert "I prefer Rust for this project" not in prompt
 
 
+def test_a_third_update_does_not_reach_back_and_stomp_an_earlier_link(clean_memory):
+    """Adversarial: a chain of updates, not just one. Each of these three
+    scores exactly 0.5 (the conflict floor) against ITS PREDECESSOR — but
+    "I use SQLite" ALSO scores 0.5 against "I use Postgres" directly (same
+    shared stopwords, same score), because plain word-overlap can't tell
+    "the current fact" from "an ancestor of it". Before existing_memories
+    was filtered down to only non-superseded rows, SQLite's remember() call
+    would supersede BOTH MySQL (correct — it's the live head) AND Postgres
+    (wrong — already dead, already pointing at MySQL), clobbering
+    Postgres's superseded_by from MySQL's id straight to SQLite's and
+    silently erasing MySQL from the chain. Reproduced and confirmed before
+    the fix in remember() (see its comment there)."""
+    r1 = memory.remember("I use Postgres")
+    r2 = memory.remember("I use MySQL")
+    r3 = memory.remember("I use SQLite")
+
+    assert r3["superseded"] == [r2["id"]], \
+        "the new fact must only supersede the LIVE head of the chain"
+
+    rows = {r["id"]: r for r in memory.live()}
+    assert rows[r1["id"]]["superseded_by"] == r2["id"], \
+        "Postgres's provenance was overwritten — MySQL was erased from the chain"
+    assert rows[r2["id"]]["superseded_by"] == r3["id"]
+    assert not rows[r3["id"]]["superseded_by"]
+
+
+def test_a_duplicate_check_ignores_an_already_superseded_exact_match(clean_memory):
+    """Restating the ORIGINAL wording of a fact that has since been updated
+    scores 1.0 against the now-dead row (exact text) but only 0.625 against
+    the live one — under the old, unfiltered candidate list, the exact
+    match against the DEAD row would win the duplicate check first and
+    report "already known", silently swallowing what is actually a real
+    reversion back to the original preference. The fix (same
+    active-memories filter as the chain-stomp fix) makes this reach the
+    live row instead, where 0.625 is a real update (superseding "switched
+    to Rust"), not a restatement."""
+    first = memory.remember("I prefer Rust for this project")
+    second = memory.remember("I switched to Rust for this project")
+
+    third = memory.remember("I prefer Rust for this project")
+    assert third["stored"] is True, \
+        "matched the dead row as a duplicate instead of updating the live one"
+    assert third["duplicate_of"] is None
+    assert third["superseded"] == [second["id"]], \
+        "should supersede the current live fact, not be silently dropped"
+
+    prompt = memory.render_for_prompt()
+    assert "prefer Rust" in prompt
+    assert "switched to Rust" not in prompt
+
+
 def test_forgetting_is_soft(clean_memory):
     """A memory the user removed must not come back through a re-import that no
     longer knows it was removed."""
@@ -407,6 +458,22 @@ def test_duplicates_inside_one_import_are_caught(clean_memory):
         {"text": "Devan writes mostly Python"},
     ])
     assert (result["stored"], result["duplicates"]) == (1, 1)
+
+
+def test_import_does_not_treat_an_already_superseded_row_as_current(clean_memory):
+    """Same rule as remember()'s active_memories filter, applied to the
+    other write path that shares its dedup contract (see this function's
+    own docstring: "the same rule remember() uses"). A fact restating an
+    ORIGINAL preference that has since been updated must reach the store as
+    new information, not silently match the dead row's exact wording and
+    report as a duplicate."""
+    memory.remember("I prefer Rust for this project")
+    memory.remember("I switched to Rust for this project")
+
+    result = memory.import_many([{"text": "I prefer Rust for this project"}])
+    assert result["stored"] == 1, \
+        "matched the superseded row as a duplicate instead of importing as new"
+    assert result["duplicates"] == 0
 
 
 def test_an_import_can_be_forgotten_like_anything_else(clean_memory):
