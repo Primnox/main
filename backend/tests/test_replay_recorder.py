@@ -92,6 +92,42 @@ def test_large_payloads_are_trimmed(conversation, scripted):
                 assert len(value) < 1000, "a trace entry stored an untrimmed payload"
 
 
+def test_a_watched_turn_records_why_it_retrieved_what_it_did(conversation, scripted):
+    """cognition/relevance.py's GateResult.trace() docstring names this exact
+    landing spot: "this is what observability... persists per turn." The
+    router's decision and the gate's per-candidate accounting are computed
+    on every turn already (context/service.py::_retrieve()) and were
+    previously thrown away the moment the function returned — this is the
+    only place "why did Primnox retrieve this" becomes answerable after
+    the fact instead of only inspectable by reading source."""
+    scripted("Traced retrieval.")
+    turn = turns.create_turn(conversation, "what does update_workspace do")
+    tid = turn["turn_id"]
+    recorder.watch(tid)
+
+    from primnox2.kernel import scheduler
+    scheduler.enqueue(tid, "chat.reply",
+                      {"conversation_id": conversation, "text": "what does update_workspace do"})
+    wait_for_turn(tid)
+
+    trace = recorder.dump(tid)
+    retrieval_entries = [e for e in trace["entries"] if e["category"] == "retrieval"]
+    assert retrieval_entries, "no retrieval decision was recorded for a traced turn"
+
+    entry = retrieval_entries[0]
+    # A snake_case identifier — corpus should have opened (cognition/router.py).
+    assert "corpus" in entry["domains"]
+    assert entry["reason"]
+    assert "trace" in entry
+
+
+def test_the_retrieval_note_is_never_recorded_for_an_unwatched_turn(conversation, scripted):
+    scripted("Not traced.")
+    tid = run_turn(conversation, "what does update_workspace do")
+    wait_for_turn(tid)
+    assert recorder.dump(tid) is None
+
+
 def test_trace_persists_to_disk(conversation, scripted):
     scripted("Persisted.")
     turn = turns.create_turn(conversation, "persist me")

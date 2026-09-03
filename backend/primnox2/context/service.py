@@ -212,7 +212,7 @@ def build(
                        min(_tune("context.graph_tokens_max"),
                            int((bundle.budget - spent) * _tune("context.graph_share"))))
     retrieval_blocks: list[str] = []
-    for label, text in _retrieve(conversation_id, user_text, graph_budget):
+    for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id):
         cost = estimate_tokens(text)
         if spent + cost > bundle.budget:
             continue
@@ -306,7 +306,8 @@ def _indexed_assets(asset_ids: set[str]) -> set[str]:
 
 
 def _retrieve(conversation_id: str, user_text: str,
-              graph_budget: int | None = None) -> list[tuple[str, str]]:
+              graph_budget: int | None = None,
+              turn_id: str | None = None) -> list[tuple[str, str]]:
     """Everything the runtime looks up on the user's behalf, before the model runs.
 
     Each source is guarded independently. Retrieval is an enhancement; a graph
@@ -321,6 +322,12 @@ def _retrieve(conversation_id: str, user_text: str,
     well-behaved can still be the wrong thing to inject for THIS turn, and the
     router's coarse "should corpus even run" call is a cheaper question than
     the gate's per-candidate one — no need to pay for both on every source.
+
+    The router's decision and the gate's per-candidate trace are recorded via
+    `kernel/trace.py`'s Replay Recorder — `GateResult.trace()`'s own docstring
+    already names this as where it was headed ("this is what observability...
+    persists per turn"). `recorder.note()` is a no-op unless this turn is
+    being traced, so this costs nothing on the hot path it runs on.
     """
     from ..cognition import router as cognition_router
     from ..cognition.relevance import Candidate, gate
@@ -396,6 +403,14 @@ def _retrieve(conversation_id: str, user_text: str,
             pass
 
     result = gate(candidates, allowed_domains=decision.domains)
+
+    try:
+        from ..kernel.trace import recorder
+        recorder.note(turn_id, "retrieval", domains=sorted(decision.domains),
+                     reason=decision.reason, trace=result.trace())
+    except Exception:  # pragma: no cover - a diagnostic must not cost the turn
+        pass
+
     return [(c.label, c.text) for c in result.accepted]
 
 

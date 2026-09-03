@@ -138,6 +138,8 @@ class ReplayRecorder:
                 detail = f' ({e.get("messages", "?")} messages, {e.get("tokens", "?")} tokens)'
             elif e["category"] == "sandbox":
                 detail = f' {e.get("runtime", "")} exit={e.get("exit_code")}'
+            elif e["category"] == "retrieval":
+                detail = f' domains={e.get("domains")} — {e.get("reason", "")}'
             out.append(f"{offset:>6}ms  {e['category']:<9} {label}{detail}")
         return out
 
