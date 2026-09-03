@@ -757,32 +757,15 @@ def _create_workspace(args: dict, ctx: ToolContext) -> dict:
         )
     except ValueError as exc:
         return {"status": "error", "summary": str(exc), "output": ""}
+    # The "files are stored, nothing ran" note used to be appended right
+    # here. It now comes from cognition/validator.py instead — the same
+    # note, applied generically after any tool's handler returns, which is
+    # what let update_workspace start carrying it too (see that module's
+    # docstring for why it had been missing there).
     return {"status": "success",
             "summary": f'created workspace "{args["title"]}" with {len(files)} file(s)',
-            "output": f'workspace {ws["workspace_id"]} v1: {", ".join(ws["paths"])}\n'
-                      + _saved_not_run(files),
+            "output": f'workspace {ws["workspace_id"]} v1: {", ".join(ws["paths"])}',
             "workspace_id": ws["workspace_id"]}
-
-
-def _saved_not_run(files: dict) -> str:
-    """Saving a script reads as finishing the job, and it is not.
-
-    Measured: asked for a slide deck, the model wrote correct code and filed it
-    in a workspace, then told the user the deck had been created successfully.
-    Nothing had run and no file existed. A success message that does not
-    mention this is how that happens.
-    """
-    note = ("The files are stored. NOTHING WAS EXECUTED — a workspace holds "
-            "text. If this code was meant to produce something, run it with "
-            "run_python.")
-    binaries = [p for p in files
-                if p.lower().endswith((".pdf", ".pptx", ".docx", ".xlsx", ".png",
-                                       ".jpg", ".zip"))]
-    if binaries:
-        note += (f" Note that {', '.join(binaries)} cannot be produced this way "
-                 "at all: a workspace stores text, so a file saved under that "
-                 "name is not a real document.")
-    return note
 
 
 register(ToolSpec(

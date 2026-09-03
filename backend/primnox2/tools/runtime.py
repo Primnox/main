@@ -857,6 +857,20 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     except Exception as exc:
         result = {"status": "error", "summary": f"{type(exc).__name__}: {exc}", "output": ""}
 
+    # cognition/validator.py — a deterministic check on what this result's
+    # own status/summary does not say (see that module's docstring for the
+    # measured case that motivated it: "the files are stored" and "the
+    # deck was created" read as the same claim to a small model, and are
+    # not). Applied after every handler, not just the one call site that
+    # originally caught this, so a future tool with the same gap is caught
+    # by adding a table entry rather than another one-off note.
+    from ..cognition.validator import validate as validate_result
+
+    notes = validate_result(name, arguments, result)
+    if notes:
+        result = dict(result)
+        result["output"] = "\n".join([result.get("output") or "", *notes]).strip()
+
     _promote_large_output(name, result, ctx)
 
     payload = {

@@ -965,17 +965,20 @@ class TestSkills:
         assert "run_python" in body, "the skill never names the tool that runs it"
 
     def test_saving_a_script_does_not_read_as_running_it(self):
-        from primnox2.tools import builtins
+        """Moved to cognition/validator.py (see test_cognition_validator.py) —
+        the same note, now applied generically after any tool's handler
+        returns rather than hand-called inside create_workspace alone."""
+        from primnox2.cognition.validator import _files_saved_not_run
 
-        note = builtins._saved_not_run({"main.py": "print(1)"})
+        note = _files_saved_not_run({"main.py": "print(1)"})
         assert "NOTHING WAS EXECUTED" in note
         assert "run_python" in note
 
     def test_saving_a_binary_name_to_a_workspace_is_called_out(self):
         """A workspace holds text, so `deck.pptx` saved into one is not a deck."""
-        from primnox2.tools import builtins
+        from primnox2.cognition.validator import _files_saved_not_run
 
-        note = builtins._saved_not_run({"deck.pptx": "..."})
+        note = _files_saved_not_run({"deck.pptx": "..."})
         assert "deck.pptx" in note and "not a real document" in note
 
     def test_a_category_word_resolves_to_a_theme_of_that_kind(self):
