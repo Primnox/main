@@ -27,7 +27,11 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 #
 # v7 persists per-conversation graphs into those same tables, which widens
 # knowledge_nodes' type CHECK and adds a conversation_id foreign key.
-SCHEMA_VERSION = 8
+#
+# v9 adds `session_context` (cognition/session.py) — a pure table addition
+# like v3 and v6, so it needs no migration function either; v8's ALTER TABLE
+# entries were the exception, not the rule.
+SCHEMA_VERSION = 9
 
 _local = threading.local()
 _db_path: Path | None = None

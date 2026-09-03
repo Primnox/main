@@ -9,6 +9,14 @@ def test_user_memory_and_conversation_are_always_in_scope():
     assert {"user_memory", "conversation"} <= decision.domains
 
 
+def test_session_context_is_always_in_scope():
+    """Same reasoning as user_memory/conversation: session context is, by
+    construction, already scoped to this one conversation, so it has none
+    of the "pulls in content from outside" failure mode corpus does."""
+    decision = route("what's the weather like")
+    assert "session" in decision.domains
+
+
 def test_the_exact_reported_bug_does_not_open_corpus_on_the_word_files_alone():
     """"files" was the exact word that seeded 48 nodes of Primnox's own
     source into an unrelated conversation. It is not, on its own, a code

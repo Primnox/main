@@ -24,12 +24,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-# The three domains `context/service.py::_retrieve()` currently has sources
-# for. `user_memory` and `conversation` are granted unconditionally below —
-# see the note on that in `route()` — so this list exists mainly to give
-# `corpus` something to be checked against, and to be the one place a fourth
-# domain gets added when a fourth source does.
-DOMAINS = {"user_memory", "conversation", "corpus"}
+# The domains `context/service.py::_retrieve()` currently has sources for.
+# `user_memory`, `conversation` and `session` are granted unconditionally
+# below — see the note on that in `route()` — so this list exists mainly to
+# give `corpus` something to be checked against, and to be the one place a
+# fifth domain gets added when a fifth source does.
+DOMAINS = {"user_memory", "conversation", "session", "corpus"}
 
 # Signals that a turn is plausibly ABOUT code or this project, not just
 # passing through an everyday word that happens to also be a common
@@ -65,16 +65,19 @@ class RoutingDecision:
 def route(user_text: str) -> RoutingDecision:
     """Which domains this turn's retrieval is allowed to touch.
 
-    `user_memory` and `conversation` are granted every turn, unconditionally
-    — restricting them would need the same kind of intent signal `corpus`
-    is checked for below, and neither has this bug's failure mode to begin
-    with: memory is small and injected whole (see the note in
-    `_retrieve()`), and the conversation graph is, by construction, already
-    scoped to the one conversation it came from. `corpus` is the only
-    domain that can pull in content from OUTSIDE what this conversation or
-    this user already established, which is exactly what went wrong.
+    `user_memory`, `conversation` and `session` are granted every turn,
+    unconditionally — restricting them would need the same kind of intent
+    signal `corpus` is checked for below, and none of the three has this
+    bug's failure mode to begin with: memory is small and injected whole
+    (see the note in `_retrieve()`), the conversation graph is, by
+    construction, already scoped to the one conversation it came from, and
+    session context (cognition/session.py) is smaller still — a goal, a
+    handful of open questions, a handful of working facts. `corpus` is the
+    only domain that can pull in content from OUTSIDE what this
+    conversation or this user already established, which is exactly what
+    went wrong.
     """
-    domains = {"user_memory", "conversation"}
+    domains = {"user_memory", "conversation", "session"}
     text = user_text.lower()
 
     if _CODE_SHAPE_RE.search(user_text):

@@ -63,6 +63,25 @@ def is_incognito(conversation_id: str | None) -> bool:
     return ephemeral.is_incognito(conversation_id)
 
 
+def current_turn_number(conversation_id: str) -> int:
+    """The highest real turn sequence reached so far, for either kind of
+    conversation. The one canonical "what turn is it" answer — deliberately
+    NOT `len(live.for_conversation(id).turn_index)` (`_observe_live` below
+    uses that, but it counts distinct turn-index BUCKETS the live graph has
+    seen, which advances roughly twice per real exchange since a user
+    message and its reply are each observed separately). Anything doing
+    turn-count arithmetic across a whole conversation — TTLs, in particular
+    (cognition/session.py) — needs the real count or its math silently runs
+    at the wrong scale.
+    """
+    if ephemeral.is_incognito(conversation_id):
+        return max((t["seq"] for t in ephemeral.history(conversation_id)), default=0)
+    row = db.connect().execute(
+        "SELECT COALESCE(MAX(seq_in_conversation), 0) AS n FROM turns"
+        " WHERE conversation_id = ?", (conversation_id,)).fetchone()
+    return row["n"] if row else 0
+
+
 def close_incognito(conversation_id: str) -> dict:
     """Forget an incognito conversation on request. Ordinary ones are archived
     and keep their rows; there is nothing here to archive."""

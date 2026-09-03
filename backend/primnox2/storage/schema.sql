@@ -551,6 +551,32 @@ CREATE INDEX IF NOT EXISTS idx_memories_live
     ON memories(created_at DESC) WHERE deleted_at IS NULL;
 
 
+-- ── Session Context ─────────────────────────────────────────────────────────
+-- cognition/session.py. One conversation's temporary cognitive workspace —
+-- goal, open questions, assumptions, working facts, task state — distinct
+-- from both `memories` (durable, cross-conversation, explicit) and
+-- `knowledge_nodes` (entities/decisions harvested from THIS chat's text).
+-- Session context is the layer above that text: not "what was said" but
+-- "what the assistant currently believes it is doing", and it is small
+-- enough that one JSON blob per conversation is the whole table — there is
+-- no per-item querying need the way there is for graph nodes.
+--
+-- Same DERIVED-and-SCOPED contract knowledge_nodes documents for the
+-- conversation graph: cascade-deleted with the conversation, rebuildable
+-- from nothing (an empty session context is just "nothing established
+-- yet", not a broken one), and never reached by anything outside this
+-- conversation. Promotion to `memories` is an explicit call
+-- (SessionContext.promote()) — never automatic — for the same reason
+-- knowledge_nodes' own docstring gives: a wrong inference made in passing
+-- must not become a permanent fact about the user on its own.
+CREATE TABLE IF NOT EXISTS session_context (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    state           TEXT    NOT NULL,          -- JSON: SessionContext.snapshot()
+    created_at      INTEGER NOT NULL,
+    updated_at      INTEGER NOT NULL
+);
+
+
 -- ── Settings ────────────────────────────────────────────────────────────────
 -- Secrets do NOT live here. They stay in keyring / the vault.
 

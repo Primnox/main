@@ -343,6 +343,26 @@ def _retrieve(conversation_id: str, user_text: str,
         except Exception:
             pass
 
+    # Session context: what the assistant currently believes it is doing —
+    # goal, open questions, unconfirmed assumptions, working facts. Distinct
+    # from the conversation graph just below: that is what the TEXT
+    # mentioned, this is the task state derived from it. See
+    # cognition/session.py's module docstring for the full distinction.
+    if "session" in decision.domains:
+        try:
+            from ..chat import turns as chat_turns
+            from ..cognition import session as session_context
+
+            ctx = session_context.for_conversation(conversation_id)
+            ctx.prune_expired(current_turn=chat_turns.current_turn_number(conversation_id))
+            block = ctx.render()
+            if block:
+                candidates.append(Candidate(
+                    domain="session", source="session_context", label="session",
+                    text=_clip(block, _tune("context.session_tokens"))))
+        except Exception:
+            pass
+
     # The conversation's own graph: what THIS chat has established.
     if "conversation" in decision.domains:
         try:

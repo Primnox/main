@@ -91,6 +91,9 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("context.live_tokens", 400, int, 0, 20_000,
        "Budget for the conversation's own graph.",
        "Too low and 'the option we picked earlier' stops resolving."),
+    _t("context.session_tokens", 250, int, 0, 20_000,
+       "Budget for session context (goal, open questions, working facts).",
+       "Small by construction — a handful of short lines, not a document."),
 
     # ── Knowledge ────────────────────────────────────────────────────────
     _t("knowledge.query_tokens", 2000, int, 100, 50_000,

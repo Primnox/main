@@ -419,6 +419,104 @@ register(ToolSpec(
 ))
 
 
+# ── Session context ──────────────────────────────────────────────────────────
+_SESSION_KINDS = {"goal", "question", "assumption", "fact", "task_state"}
+
+
+def _session_note(args: dict, ctx: ToolContext) -> dict:
+    """Track something about THIS task, as opposed to `remember` (a lasting
+    fact about the user, kept across every future conversation). See
+    cognition/session.py's module docstring for the full distinction —
+    the short version: `remember` outlives this chat, `session_note` does
+    not, unless something later calls SessionContext.promote() on it, and
+    that is never automatic.
+    """
+    from ..chat import ephemeral, turns as chat_turns
+    from ..cognition import session as session_context
+
+    if not ctx.conversation_id:
+        return {"status": "error", "summary": "no conversation",
+                "output": "Session context needs an active conversation."}
+
+    kind = (args.get("kind") or "").strip().lower()
+    if kind not in _SESSION_KINDS:
+        return {"status": "error", "summary": "unknown kind",
+                "output": f"kind must be one of: {', '.join(sorted(_SESSION_KINDS))}"}
+
+    text = (args.get("text") or "").strip()
+    if ctx.rehydrate is not None:
+        text = ctx.rehydrate(text)
+    if kind != "task_state" and not text:
+        return {"status": "error", "summary": "nothing to note",
+                "output": f"A {kind} needs text."}
+
+    turn = chat_turns.current_turn_number(ctx.conversation_id)
+    incognito = ephemeral.is_incognito(ctx.conversation_id)
+    session_ctx = session_context.for_conversation(
+        ctx.conversation_id, persistent=not incognito)
+
+    if kind == "goal":
+        session_ctx.set_goal(text, turn=turn)
+        output = f"Goal set: {text}"
+    elif kind == "question":
+        session_ctx.ask(text, turn=turn)
+        output = f"Open question noted: {text}"
+    elif kind == "assumption":
+        confidence = args.get("confidence")
+        try:
+            confidence = 0.5 if confidence is None else float(confidence)
+        except (TypeError, ValueError):
+            confidence = 0.5
+        session_ctx.assume(text, turn=turn, confidence=confidence)
+        output = f"Assumption noted (unconfirmed): {text}"
+    elif kind == "fact":
+        scope = args.get("scope") or session_context.TASK
+        if scope not in session_context.SCOPES:
+            scope = session_context.TASK
+        session_ctx.note_fact(text, turn=turn, scope=scope)
+        output = f"Noted for this session ({scope}): {text}"
+    else:  # task_state
+        state = (args.get("state") or "").strip().lower()
+        if not session_ctx.set_task_state(state):
+            return {"status": "error", "summary": "unknown state",
+                     "output": f"state must be one of: "
+                               f"{', '.join(sorted(session_context.TASK_STATES))}"}
+        output = f"Task state set to {state}"
+
+    session_ctx.save()
+    return {"status": "success", "summary": f"session {kind} noted", "output": output}
+
+
+register(ToolSpec(
+    name="session_note",
+    description=("Track something about the CURRENT task — a goal, a question "
+                 "you have not gotten an answer to yet, an assumption you are "
+                 "making but have not confirmed, or a fact that matters for "
+                 "this session but is not a lasting fact about the user. Use "
+                 "this instead of `remember` for anything that stops mattering "
+                 "once the task is done — 'the deploy is scheduled for Friday' "
+                 "belongs here, 'prefers concise answers' belongs in `remember`."),
+    parameters={
+        "kind": {"type": "string", "required": True,
+                 "description": "goal, question, assumption, fact, or task_state."},
+        "text": {"type": "string", "required": False,
+                 "description": "The goal/question/assumption/fact text. "
+                                "Required for every kind except task_state."},
+        "confidence": {"type": "number", "required": False,
+                       "description": "0.0-1.0. Only used for kind=assumption; "
+                                      "defaults to 0.5."},
+        "scope": {"type": "string", "required": False,
+                  "description": "global, task, subtask, or temporary. Only "
+                                 "used for kind=fact; defaults to task."},
+        "state": {"type": "string", "required": False,
+                  "description": "not_started, in_progress, blocked, or done. "
+                                 "Only used for kind=task_state."},
+    },
+    danger=LOW,
+    handler=_session_note,
+))
+
+
 # ── Knowledge graph ──────────────────────────────────────────────────────────
 def _graph_query(args: dict, ctx: ToolContext) -> dict:
     """Answer from the graph rather than from the corpus.
