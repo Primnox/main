@@ -123,3 +123,37 @@ def test_no_candidates_is_just_new():
     result = resolve("anything", [], similarity=_similarity, duplicate_threshold=0.85)
     assert result.action == "new"
     assert result.superseded_ids == []
+
+
+# ── overrides() — the many-callers form ──────────────────────────────────────
+def test_overrides_collects_ids_across_multiple_new_texts():
+    from primnox2.cognition.conflict import overrides
+
+    candidates = [
+        {"id": "m1", "text": "the project's database is Postgres"},
+        {"id": "m2", "text": "my favorite food is pizza"},
+    ]
+    ids = overrides(
+        ["the project's database is SQLite now", "my favorite food is sushi"],
+        candidates, similarity=_similarity, duplicate_threshold=0.85,
+    )
+    assert ids == {"m1", "m2"}
+
+
+def test_overrides_with_no_matches_is_empty():
+    from primnox2.cognition.conflict import overrides
+
+    ids = overrides(
+        ["something entirely unrelated"],
+        [{"id": "m1", "text": "the project's database is Postgres"}],
+        similarity=_similarity, duplicate_threshold=0.85,
+    )
+    assert ids == set()
+
+
+def test_overrides_with_no_new_texts_is_empty():
+    from primnox2.cognition.conflict import overrides
+
+    ids = overrides([], [{"id": "m1", "text": "anything"}],
+                    similarity=_similarity, duplicate_threshold=0.85)
+    assert ids == set()

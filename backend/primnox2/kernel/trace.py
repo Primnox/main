@@ -140,6 +140,8 @@ class ReplayRecorder:
                 detail = f' {e.get("runtime", "")} exit={e.get("exit_code")}'
             elif e["category"] == "retrieval":
                 detail = f' domains={e.get("domains")} — {e.get("reason", "")}'
+            elif e["category"] == "priority_override":
+                detail = f' hid {e.get("overridden")} — {e.get("reason", "")}'
             out.append(f"{offset:>6}ms  {e['category']:<9} {label}{detail}")
         return out
 

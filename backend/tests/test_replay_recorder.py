@@ -128,6 +128,41 @@ def test_the_retrieval_note_is_never_recorded_for_an_unwatched_turn(conversation
     assert recorder.dump(tid) is None
 
 
+def test_a_watched_turn_records_a_priority_override(conversation, scripted):
+    """When a session working fact hides a live memory (Context Priority —
+    memory/service.py::render_for_prompt()), that is exactly the kind of
+    thing "why did Primnox behave this way" needs an answer for, same as
+    the retrieval decision above — a memory that silently stopped being
+    mentioned is a much stranger bug report than a memory that was never
+    stored."""
+    from primnox2.memory import service as memory
+    from primnox2.cognition import session
+
+    memory.remember("I use Postgres for this project", conversation_id=conversation)
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("I use MySQL for this project", turn=1)
+
+    scripted("Noted.")
+    turn = turns.create_turn(conversation, "what database do we use?")
+    tid = turn["turn_id"]
+    recorder.watch(tid)
+
+    from primnox2.kernel import scheduler
+    scheduler.enqueue(tid, "chat.reply",
+                      {"conversation_id": conversation, "text": "what database do we use?"})
+    wait_for_turn(tid)
+
+    trace = recorder.dump(tid)
+    overrides = [e for e in trace["entries"] if e["category"] == "priority_override"]
+    assert overrides, "no priority_override was recorded for a turn that had one"
+    assert "I use Postgres for this project" in overrides[0]["overridden"]
+
+    session.drop_all()
+    from primnox2.storage import db
+    with db.tx() as c:
+        c.execute("DELETE FROM memories WHERE text=?", ("I use Postgres for this project",))
+
+
 def test_trace_persists_to_disk(conversation, scripted):
     scripted("Persisted.")
     turn = turns.create_turn(conversation, "persist me")

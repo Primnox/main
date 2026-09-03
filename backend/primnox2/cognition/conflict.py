@@ -87,3 +87,29 @@ def resolve(
             f"memor{'y' if len(superseded) == 1 else 'ies'} without matching "
             f"{'it' if len(superseded) == 1 else 'them'} exactly — treated as an update")
     return ConflictResult("new", [], "no existing memory is similar enough to conflict with")
+
+
+def overrides(
+    new_texts: list[str],
+    candidates: list[dict],
+    *,
+    similarity: Callable[[str, str], float],
+    duplicate_threshold: float,
+    conflict_floor: float = CONFLICT_FLOOR,
+) -> set[str]:
+    """Which of `candidates` at least one of `new_texts` plausibly updates.
+
+    The many-callers form of `resolve()` — for a caller checking SEVERAL new
+    statements against the same pool at once (a session's working facts,
+    typically) and wanting the union of everything any of them would
+    supersede, rather than resolving them one at a time and stitching the
+    results together itself. Each text is still judged independently through
+    the same `resolve()`; this only collects ids across more than one call,
+    it does not change what counts as a conflict.
+    """
+    overridden: set[str] = set()
+    for text in new_texts:
+        result = resolve(text, candidates, similarity=similarity,
+                         duplicate_threshold=duplicate_threshold, conflict_floor=conflict_floor)
+        overridden.update(result.superseded_ids)
+    return overridden

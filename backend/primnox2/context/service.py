@@ -363,7 +363,7 @@ def _retrieve(conversation_id: str, user_text: str,
             from ..memory import service as memory
 
             facts = session_ctx.working_facts if session_ctx is not None else None
-            block = memory.render_for_prompt(session_facts=facts)
+            block = memory.render_for_prompt(session_facts=facts, turn_id=turn_id)
             if block:
                 candidates.append(Candidate(
                     domain="user_memory", source="memory", label="memory",

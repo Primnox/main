@@ -358,7 +358,8 @@ def stats() -> dict:
     return {"total": total, "forgotten": forgotten, "by_category": by_cat}
 
 
-def render_for_prompt(limit: int = 40, *, session_facts: list[dict] | None = None) -> str:
+def render_for_prompt(limit: int = 40, *, session_facts: list[dict] | None = None,
+                      turn_id: str | None = None) -> str:
     """The block the context service injects. Empty string when there is none,
     so a user with no memories pays nothing for the feature.
 
@@ -387,6 +388,16 @@ def render_for_prompt(limit: int = 40, *, session_facts: list[dict] | None = Non
     hardcoded so this stays correct if PRIORITY's order ever changes —
     today it always resolves to session_fact, but the decision belongs to
     that one ordered list, not to a second copy of its conclusion here.
+
+    `turn_id`, if given, lets an actual override get recorded through
+    `kernel/trace.py`'s Replay Recorder — the same "why did this happen"
+    trail context/service.py already wires retrieval decisions into
+    (`_retrieve()`'s own "retrieval" category). Silently excluding a
+    memory with no record of it happening would make "why did Primnox
+    stop mentioning X" unanswerable from exactly the mechanism built to
+    answer that question for every other retrieval decision.
+    `recorder.note()` is a no-op unless the turn is being traced, so this
+    costs nothing when it isn't.
     """
     rows = [r for r in live(limit=limit) if not r.get("superseded_by")]
     if session_facts and rows:
@@ -401,14 +412,19 @@ def render_for_prompt(limit: int = 40, *, session_facts: list[dict] | None = Non
 
             if higher_priority("session_fact", "long_term_memory") == "session_fact":
                 threshold = tunables.get('memory.duplicate_threshold')
-                overridden: set[str] = set()
-                for fact in session_facts:
-                    result = conflict.resolve(
-                        fact.get("text", ""), rows, similarity=_similarity,
-                        duplicate_threshold=threshold)
-                    overridden.update(result.superseded_ids)
+                overridden = conflict.overrides(
+                    [f.get("text", "") for f in session_facts], rows,
+                    similarity=_similarity, duplicate_threshold=threshold)
                 if overridden:
+                    overridden_texts = [r["text"] for r in rows if r["id"] in overridden]
                     rows = [r for r in rows if r["id"] not in overridden]
+                    try:
+                        from ..kernel.trace import recorder
+                        recorder.note(turn_id, "priority_override",
+                                      overridden=overridden_texts,
+                                      reason="session_fact outranks long_term_memory")
+                    except Exception:
+                        pass
         except Exception:
             pass
     if not rows:
