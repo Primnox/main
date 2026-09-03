@@ -247,6 +247,44 @@ def test_forking_leaves_the_source_untouched(clean_session, conversation):
     session.drop("conv_forked_probe")
 
 
+def test_forking_onto_a_conversation_that_already_has_context_is_refused(clean_session, conversation):
+    """Adversarial: reproduced without this guard — forking A onto an
+    EXISTING conversation B silently discarded B's own goal and facts with
+    no error at all. A fresh conversation_id (the normal, intended use)
+    always starts empty, so this only fires on the destructive case."""
+    source = session.for_conversation(conversation)
+    source.set_goal("source goal", turn=1)
+
+    target_id = "conv_target_with_its_own_state"
+    target = session.for_conversation(target_id)
+    target.set_goal("target's own goal, already in progress", turn=1)
+    target.note_fact("target's own fact", turn=1)
+
+    with pytest.raises(ValueError, match="already has its own session context"):
+        session.fork(conversation, target_id)
+
+    # And the refusal must actually be a no-op — not a partial overwrite.
+    still_target = session.for_conversation(target_id)
+    assert still_target.goal == "target's own goal, already in progress"
+    assert len(still_target.working_facts) == 1
+
+    session.drop(target_id)
+
+
+def test_forking_with_overwrite_true_replaces_it_anyway(clean_session, conversation):
+    source = session.for_conversation(conversation)
+    source.set_goal("source goal", turn=1)
+
+    target_id = "conv_target_explicit_overwrite"
+    target = session.for_conversation(target_id)
+    target.set_goal("will be explicitly replaced", turn=1)
+
+    forked = session.fork(conversation, target_id, overwrite=True)
+    assert forked.goal == "source goal"
+
+    session.drop(target_id)
+
+
 # ── persistence ──────────────────────────────────────────────────────────────
 def test_state_survives_eviction_and_reload(clean_session, conversation):
     ctx = session.for_conversation(conversation)

@@ -288,6 +288,17 @@ class SessionContext:
         self.dirty = True
         return True
 
+    def is_empty(self) -> bool:
+        """True when nothing has been established yet — no goal, no
+        questions, no assumptions, no facts, and task_state is still at its
+        default. Used by `fork()` to refuse silently overwriting a
+        conversation that already has real session context of its own."""
+        return (
+            self.goal is None and not self.goal_history
+            and not self.open_questions and not self.assumptions
+            and not self.working_facts and self.task_state == NOT_STARTED
+        )
+
     # ── rendering ────────────────────────────────────────────────────────────
     def render(self) -> str:
         """A compact block for the context builder. Empty when there is
@@ -425,7 +436,7 @@ def drop(conversation_id: str) -> bool:
     return existed
 
 
-def fork(conversation_id: str, new_conversation_id: str) -> SessionContext:
+def fork(conversation_id: str, new_conversation_id: str, *, overwrite: bool = False) -> SessionContext:
     """Branch a session's context into a new conversation.
 
     Copies the CURRENT in-memory state (falling back to disk if this session
@@ -435,10 +446,25 @@ def fork(conversation_id: str, new_conversation_id: str) -> SessionContext:
     without losing where we are" — a new conversation continues with the
     same goal, questions and facts, and the two can diverge from there.
 
+    Refuses when `new_conversation_id` already has session context of its
+    own (`overwrite=True` to replace it anyway). Reproduced without this
+    guard: forking A onto an EXISTING conversation B silently discarded B's
+    own goal and working facts with no error and no warning — the fork
+    target was assumed empty and never checked. A brand-new conversation_id
+    (the intended, normal use) always has an empty context, so this never
+    fires on the path fork() is meant for; it only stops the destructive
+    case, which is exactly what should require an explicit flag.
+
     The new context is dirty by construction (it has never been saved under
     its own conversation_id) and is not saved here; the caller decides when.
     """
     source = for_conversation(conversation_id)
+    target = for_conversation(new_conversation_id, persistent=source.persistent)
+    if not overwrite and not target.is_empty():
+        raise ValueError(
+            f"{new_conversation_id!r} already has its own session context — "
+            "pass overwrite=True to replace it, or fork onto a fresh conversation_id")
+
     forked = SessionContext(new_conversation_id, persistent=source.persistent)
     forked.restore(source.snapshot())
     with _lock:
