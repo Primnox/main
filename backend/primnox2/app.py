@@ -718,6 +718,16 @@ async def list_assets() -> dict:
     return {"assets": assets.list_assets()}
 
 
+@app.post("/assets/reprocess")
+async def reprocess_assets() -> dict:
+    """One-time catch-up for assets uploaded before Office document
+    extraction existed — see assets/service.py::reprocess_unsupported()'s
+    own docstring. Safe to call more than once; a row already fixed is a
+    no-op on the next call.
+    """
+    return assets.reprocess_unsupported()
+
+
 @app.get("/assets/{asset_id}")
 async def get_asset(asset_id: str) -> dict:
     asset = assets.get(asset_id)

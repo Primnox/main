@@ -360,6 +360,82 @@ def _run_ingest(sched, job: dict) -> None:
     sched._finish(job["id"], "completed", result={"chars": len(text or ""), "chunks": len(chunks)})
 
 
+def reprocess_unsupported() -> dict:
+    """Re-run extraction for assets stored before Office document support
+    existed.
+
+    A one-time catch-up, not something a normal upload ever needs. Every
+    `.pptx`/`.docx`/`.xlsx` uploaded before the extraction branches above
+    existed was stamped `kind='other'` at upload time — `kind_for()`
+    hadn't been taught the extension yet — and stayed that way forever:
+    the schema migration that widened `assets.kind`'s CHECK constraint
+    only makes room for NEW uploads to be classified correctly, it cannot
+    reach back and reclassify a row that was already written with the old
+    answer. Measured against the real database: 18 `.pptx` files sitting
+    at `extracted_text: NULL` with no path back to being read, unless
+    something explicitly asks `kind_for()` again for their filename and
+    re-extracts.
+
+    Only touches a row that `kind_for(original_name)` now classifies
+    differently AND that reclassification actually yields text —
+    `kind_for()` alone is not enough of a test: `.zip` was always
+    `kind='archive'` rather than `'other'`, and `_extract_text()` has no
+    branch for "archive" either, so re-running it would have "corrected"
+    the stored kind while extracting nothing, and reported the row as
+    fixed when it was not. A row whose new kind cannot extract anything
+    is left exactly as it was — still `kind='other'`, still honestly
+    unread — so a second run does not think there is nothing left to do.
+    Applying the same reasoning to an already-successfully-reprocessed row
+    (its stored `kind` is no longer `'other'`) is what makes this safe to
+    call more than once.
+    """
+    rows = db.connect().execute("SELECT * FROM assets WHERE kind='other'").fetchall()
+    done: list[dict] = []
+    for row in rows:
+        new_kind = kind_for(row["original_name"])
+        if new_kind == row["kind"]:
+            continue
+        path = Path(row["path"])
+        if not path.is_file():
+            continue  # the bytes are gone; nothing here can be redone
+
+        text, meta = _extract_text(path, new_kind)
+        if not text:
+            continue  # the new kind classifies differently but still cannot be read
+
+        chunks = _chunk(text)
+        with db.tx() as c:
+            c.execute("DELETE FROM asset_chunks WHERE asset_id=?", (row["id"],))
+            for ordinal, chunk in enumerate(chunks):
+                c.execute(
+                    "INSERT INTO asset_chunks (id,asset_id,ordinal,text) VALUES (?,?,?,?)",
+                    (new_id("chunk"), row["id"], ordinal, chunk),
+                )
+            c.execute(
+                "UPDATE assets SET kind=?, extracted_text=?, metadata=?, ingested_at=?"
+                " WHERE id=?",
+                (new_kind, text, json.dumps(meta), now_ms(), row["id"]),
+            )
+
+        # Same best-effort, deliberately quiet indexing _run_ingest() does for
+        # a fresh upload — a reprocessed asset should not read to the model
+        # as a second-class citizen of one that was uploaded after this fix.
+        try:
+            from ..knowledge import importer as knowledge_importer
+            from ..knowledge import service as knowledge_service
+
+            if knowledge_importer.available():
+                knowledge_service.request_build(
+                    path, scope=knowledge_service.scope_for_asset(row["id"]),
+                    conversation_id=None, asset_id=row["id"],
+                )
+        except Exception:  # pragma: no cover - never block reprocessing
+            pass
+
+        done.append({"id": row["id"], "original_name": row["original_name"], "kind": new_kind})
+    return {"reprocessed": len(done), "assets": done}
+
+
 def fail_asset(asset_id: str, reason: str, conversation_id: str | None = None) -> None:
     with db.tx() as c:
         c.execute("UPDATE assets SET status='failed', metadata=? WHERE id=?",

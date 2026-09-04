@@ -12,9 +12,20 @@ should break a test, not a real user's next upload.
 """
 from __future__ import annotations
 
-import pytest
+import json
 
-from primnox2.assets.service import _extract_text, kind_for
+import pytest
+from fastapi.testclient import TestClient
+
+from primnox2.app import app
+from primnox2.assets.service import _extract_text, kind_for, reprocess_unsupported
+from primnox2.storage import db
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
 
 pptx_lib = pytest.importorskip("pptx", reason="python-pptx not installed")
 docx_lib = pytest.importorskip("docx", reason="python-docx not installed")
@@ -144,6 +155,93 @@ def test_an_empty_docx_asks_for_ocr(tmp_path):
     text, meta = _extract_text(out, "docx")
     assert text is None
     assert meta.get("ocr_required") is True
+
+
+# ── reprocess_unsupported() ─────────────────────────────────────────────────
+_ZTEST_COUNTER = [0]
+
+
+def _insert_stale(path, original_name: str) -> str:
+    """A row shaped exactly like the ones measured live: uploaded before
+    kind_for() knew this extension, stuck at kind='other' with no text."""
+    _ZTEST_COUNTER[0] += 1
+    aid = f"asset_ZTEST{_ZTEST_COUNTER[0]:04d}"
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO assets (id,kind,source,original_name,path,sha256,bytes,mime,"
+            "                    status,extracted_text,metadata,created_at)"
+            " VALUES (?,'other','upload',?,?,?,?,?,'ready',NULL,'{\"unsupported\": true}',?)",
+            (aid, original_name, str(path), aid, path.stat().st_size,
+             "application/octet-stream", 1),
+        )
+    return aid
+
+
+@pytest.fixture
+def clean_assets():
+    yield
+    with db.tx() as c:
+        c.execute("DELETE FROM asset_chunks WHERE asset_id LIKE 'asset_ZTEST%'")
+        c.execute("DELETE FROM assets WHERE id LIKE 'asset_ZTEST%'")
+
+
+def test_reprocess_extracts_a_stale_pptx(deck, clean_assets):
+    row_id = _insert_stale(deck, "old_deck.pptx")
+
+    result = reprocess_unsupported()
+    assert row_id in {a["id"] for a in result["assets"]}
+
+    row = db.connect().execute("SELECT * FROM assets WHERE id=?", (row_id,)).fetchone()
+    assert row["kind"] == "pptx"
+    assert "Quarterly Results" in row["extracted_text"]
+    assert "unsupported" not in json.loads(row["metadata"])
+
+
+def test_reprocess_creates_chunks_for_the_reprocessed_text(deck, clean_assets):
+    row_id = _insert_stale(deck, "old_deck3.pptx")
+    reprocess_unsupported()
+    chunks = db.connect().execute(
+        "SELECT COUNT(*) c FROM asset_chunks WHERE asset_id=?", (row_id,)).fetchone()
+    assert chunks["c"] > 0
+
+
+def test_reprocess_leaves_genuinely_unsupported_assets_alone(tmp_path, clean_assets):
+    other = tmp_path / "archive.zip"
+    other.write_bytes(b"PK\x03\x04fake zip bytes")
+    row_id = _insert_stale(other, "archive.zip")
+
+    result = reprocess_unsupported()
+    assert row_id not in {a["id"] for a in result["assets"]}
+    row = db.connect().execute("SELECT * FROM assets WHERE id=?", (row_id,)).fetchone()
+    assert row["kind"] == "other"
+
+
+def test_reprocess_is_a_no_op_the_second_time(deck, clean_assets):
+    row_id = _insert_stale(deck, "old_deck2.pptx")
+
+    first = reprocess_unsupported()
+    assert row_id in {a["id"] for a in first["assets"]}
+    second = reprocess_unsupported()
+    assert row_id not in {a["id"] for a in second["assets"]}, \
+        "a row already reprocessed (kind != 'other') was picked up again"
+
+
+def test_reprocess_endpoint_fixes_a_stale_pptx_over_http(client, deck, clean_assets):
+    row_id = _insert_stale(deck, "old_deck4.pptx")
+    result = client.post("/assets/reprocess").json()
+    assert row_id in {a["id"] for a in result["assets"]}
+
+
+def test_reprocess_skips_a_row_whose_file_is_gone(tmp_path, clean_assets):
+    gone = tmp_path / "vanished.pptx"
+    gone.write_bytes(b"placeholder")
+    row_id = _insert_stale(gone, "vanished.pptx")
+    gone.unlink()
+
+    result = reprocess_unsupported()   # must not raise
+    assert row_id not in {a["id"] for a in result["assets"]}
+    row = db.connect().execute("SELECT * FROM assets WHERE id=?", (row_id,)).fetchone()
+    assert row["kind"] == "other", "a row with no bytes behind it must not be marked fixed"
 
 
 # ── xlsx ─────────────────────────────────────────────────────────────────────
