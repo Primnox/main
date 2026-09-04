@@ -31,7 +31,10 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # v9 adds `session_context` (cognition/session.py) — a pure table addition
 # like v3 and v6, so it needs no migration function either; v8's ALTER TABLE
 # entries were the exception, not the rule.
-SCHEMA_VERSION = 9
+#
+# v10 widens assets.kind's CHECK to admit 'pptx', 'docx', 'xlsx' — a
+# constraint change like v2's, so it needs the same rebuild-and-copy dance.
+SCHEMA_VERSION = 10
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -411,12 +414,85 @@ def _m008_memory_conflict_lifecycle(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE memories ADD COLUMN disputed INTEGER NOT NULL DEFAULT 0")
 
 
+def _m010_widen_asset_kind_check(conn: sqlite3.Connection) -> None:
+    """v9 -> v10: let `assets.kind` hold 'pptx', 'docx', 'xlsx'.
+
+    Measured live: every .pptx ever uploaded landed as `{"unsupported":
+    True}` — assets/service.py::_extract_text() never had a branch for
+    Office documents, even though python-pptx/python-docx/openpyxl were
+    already declared dependencies and installed. Adding those branches
+    (and the matching `_EXT_KIND` entries) is a pure Python-side change,
+    but the very next real upload hit `sqlite3.IntegrityError: CHECK
+    constraint failed: kind IN (...)` — the CHECK here still only knew
+    the OLD nine kinds. Same rebuild `_m002` already established the
+    pattern for: SQLite cannot ALTER a CHECK in place, and `assets` holds
+    real uploaded files, not a derived cache, so this copies the data
+    across rather than dropping the table the way `_m007` could afford to
+    for `knowledge_nodes`.
+    """
+    if not _has_table(conn, "assets"):
+        return  # fresh database: schema.sql already builds the widened CHECK
+
+    ddl = conn.execute("SELECT sql FROM sqlite_master WHERE name='assets'").fetchone()
+    if ddl and "'pptx'" in (ddl["sql"] or ""):
+        return  # already at the new shape
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+    conn.execute("PRAGMA legacy_alter_table = ON")
+    try:
+        with tx() as c:
+            c.execute("ALTER TABLE assets RENAME TO assets_old")
+            c.execute("""
+                CREATE TABLE assets (
+                    id             TEXT    PRIMARY KEY,
+                    kind           TEXT    NOT NULL,
+                    source         TEXT    NOT NULL,
+                    original_name  TEXT    NOT NULL,
+                    path           TEXT    NOT NULL,
+                    sha256         TEXT    NOT NULL,
+                    bytes          INTEGER NOT NULL,
+                    mime           TEXT,
+                    status         TEXT    NOT NULL DEFAULT 'ingesting',
+                    extracted_text TEXT,
+                    page_count     INTEGER,
+                    metadata       TEXT,
+                    created_at     INTEGER NOT NULL,
+                    ingested_at    INTEGER,
+                    CHECK (kind IN ('pdf','image','audio','video','text','code','screenshot',
+                                    'transcript','archive','other','pptx','docx','xlsx')),
+                    CHECK (source IN ('upload','screenshot','recording','watch_folder','tool_output')),
+                    CHECK (status IN ('ingesting','ready','failed'))
+                )
+            """)
+            c.execute("""
+                INSERT INTO assets SELECT id, kind, source, original_name, path, sha256,
+                       bytes, mime, status, extracted_text, page_count, metadata,
+                       created_at, ingested_at
+                  FROM assets_old
+            """)
+            c.execute("DROP TABLE assets_old")
+            c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_assets_sha ON assets(sha256)")
+            c.execute("CREATE INDEX IF NOT EXISTS idx_assets_status"
+                      " ON assets(status) WHERE status != 'ready'")
+
+        broken = conn.execute("PRAGMA foreign_key_check").fetchall()
+        if broken:
+            raise RuntimeError(
+                f"migration 10 left {len(broken)} dangling reference(s) — refusing to "
+                f"mark it applied. First: {tuple(broken[0])}"
+            )
+    finally:
+        conn.execute("PRAGMA legacy_alter_table = OFF")
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
     (5, "pin_conversations", _m005_pin_conversations),
     (7, "persist_conversation_graphs", _m007_persist_conversation_graphs),
     (8, "memory_conflict_lifecycle", _m008_memory_conflict_lifecycle),
+    (10, "widen_asset_kind_check", _m010_widen_asset_kind_check),
 ]
 
 

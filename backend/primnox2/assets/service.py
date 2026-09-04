@@ -14,6 +14,7 @@ uploads of the same PDF cost one ingestion, and the second upload is instant.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import mimetypes
 import time
@@ -34,6 +35,7 @@ CHUNK_OVERLAP = 150
 
 _EXT_KIND = {
     ".pdf": "pdf",
+    ".pptx": "pptx", ".docx": "docx", ".xlsx": "xlsx",
     ".png": "image", ".jpg": "image", ".jpeg": "image", ".gif": "image",
     ".bmp": "image", ".webp": "image", ".tiff": "image",
     ".mp3": "audio", ".wav": "audio", ".m4a": "audio", ".flac": "audio",
@@ -154,6 +156,103 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
             return text, meta
         except Exception as exc:
             return None, {"ocr_required": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "pptx":
+        # Every uploaded .pptx measured live landed here as {"unsupported":
+        # True} — python-pptx was a declared dependency (requirements.txt),
+        # installed, and never called from this function. The model was
+        # correctly telling the truth when it said it had no file content:
+        # nothing had ever been extracted, regardless of what model was
+        # asked to read it.
+        #
+        # Plain text only, deliberately simpler than assets/preview.py's
+        # `_slides()` — that function exists to reproduce a slide's LAYOUT
+        # for the visual viewer (shape positions as fractions of the slide,
+        # run styling) and returns a rich per-shape structure built for
+        # that, not for a model. Re-flattening it back to text would carry
+        # geometry this call has no use for.
+        try:
+            from pptx import Presentation
+        except ImportError:
+            return None, {"unsupported": True, "reason": "python-pptx not installed"}
+        try:
+            deck = Presentation(str(path))
+            slides = []
+            for i, slide in enumerate(deck.slides, 1):
+                parts = []
+                for shape in slide.shapes:
+                    if shape.has_text_frame and shape.text_frame.text.strip():
+                        parts.append(shape.text_frame.text.strip())
+                    if shape.has_table:
+                        for row in shape.table.rows:
+                            cells = [c.text.strip() for c in row.cells]
+                            if any(cells):
+                                parts.append(" | ".join(cells))
+                if parts:
+                    slides.append(f"--- Slide {i} ---\n" + "\n".join(parts))
+            meta["slide_count"] = len(deck.slides)
+            text = "\n\n".join(slides).strip()
+            if not text:
+                # Slides with only images and no text frame — a photo deck,
+                # not a scan, but the same honest answer applies: there is
+                # content, this function cannot read it.
+                meta["ocr_required"] = True
+                return None, meta
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "docx":
+        try:
+            import docx
+        except ImportError:
+            return None, {"unsupported": True, "reason": "python-docx not installed"}
+        try:
+            document = docx.Document(str(path))
+            parts = [p.text.strip() for p in document.paragraphs if p.text.strip()]
+            for table in document.tables:
+                for row in table.rows:
+                    cells = [(c.text or "").strip() for c in row.cells]
+                    if any(cells):
+                        parts.append(" | ".join(cells))
+            text = "\n".join(parts).strip()
+            if not text:
+                meta["ocr_required"] = True
+                return None, meta
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "xlsx":
+        try:
+            import openpyxl
+        except ImportError:
+            return None, {"unsupported": True, "reason": "openpyxl not installed"}
+        try:
+            # Bytes, not the path — assets are stored content-addressed (no
+            # `.xlsx` on the file on disk) and openpyxl decides the format
+            # from the filename it is given, same reason preview.py's own
+            # `_spreadsheet()` reads it this way.
+            wb = openpyxl.load_workbook(
+                io.BytesIO(path.read_bytes()), read_only=True, data_only=True)
+            sheets = []
+            for ws in wb.worksheets:
+                rows = []
+                for row in ws.iter_rows(values_only=True):
+                    if row is None or all(v is None for v in row):
+                        continue
+                    rows.append(" | ".join("" if v is None else str(v) for v in row))
+                if rows:
+                    sheets.append(f"--- Sheet: {ws.title} ---\n" + "\n".join(rows))
+            wb.close()
+            meta["sheet_count"] = len(wb.sheetnames)
+            text = "\n\n".join(sheets).strip()
+            # An empty workbook is genuinely empty, not a scan — nothing
+            # here is analogous to a PDF page image or a photo-only slide,
+            # so this returns "" rather than asking for OCR.
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
 
     if kind in ("image", "screenshot"):
         # OCR belongs here (V1 has easyocr). Until it is bridged, the asset is

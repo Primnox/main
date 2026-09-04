@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS assets (
     ingested_at    INTEGER,
 
     CHECK (kind IN ('pdf','image','audio','video','text','code','screenshot',
-                    'transcript','archive','other')),
+                    'transcript','archive','other','pptx','docx','xlsx')),
     CHECK (source IN ('upload','screenshot','recording','watch_folder','tool_output')),
     CHECK (status IN ('ingesting','ready','failed'))
 );

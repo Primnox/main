@@ -120,6 +120,55 @@ def test_a_conversation_graph_cascades_with_its_conversation(at_version):
         "a conversation's graph outlived the conversation"
 
 
+# A v9 database: `assets` at the pre-Office-documents shape — the CHECK only
+# knows the original nine kinds, no 'pptx'/'docx'/'xlsx'.
+V9_ASSETS = """
+CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL,
+                                applied_at INTEGER NOT NULL);
+CREATE TABLE assets (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL,
+    original_name TEXT NOT NULL, path TEXT NOT NULL, sha256 TEXT NOT NULL,
+    bytes INTEGER NOT NULL, mime TEXT, status TEXT NOT NULL DEFAULT 'ingesting',
+    extracted_text TEXT, page_count INTEGER, metadata TEXT,
+    created_at INTEGER NOT NULL, ingested_at INTEGER,
+    CHECK (kind IN ('pdf','image','audio','video','text','code','screenshot',
+                    'transcript','archive','other')),
+    CHECK (source IN ('upload','screenshot','recording','watch_folder','tool_output')),
+    CHECK (status IN ('ingesting','ready','failed'))
+);
+INSERT INTO schema_migrations VALUES (9, 'current', 1);
+INSERT INTO assets VALUES ('asset_1','pdf','upload','report.pdf','/x/y','deadbeef',
+                           100,'application/pdf','ready','existing text',1,'{}',1,1);
+"""
+
+
+def test_v9_upgrades_the_asset_kind_check_without_raising(at_version):
+    """Regression: adding 'pptx'/'docx'/'xlsx' to _EXT_KIND on the Python side
+    with no matching migration meant the very next real upload hit
+    `sqlite3.IntegrityError: CHECK constraint failed: kind IN (...)` — a
+    v9 database (the shape every real install already had) still only knew
+    the original nine kinds."""
+    at_version(V9_ASSETS)
+    db.init()   # the bug was an exception on the first real .pptx upload
+
+    ddl = db.connect().execute(
+        "SELECT sql FROM sqlite_master WHERE name='assets'").fetchone()["sql"]
+    assert "'pptx'" in ddl and "'docx'" in ddl and "'xlsx'" in ddl
+
+
+def test_v9_upgrade_preserves_existing_assets(at_version):
+    """Unlike the derived knowledge-graph tables, `assets` holds real
+    uploaded files — the rebuild this migration does must carry every
+    row across, not drop and let it be silently gone."""
+    at_version(V9_ASSETS)
+    db.init()
+
+    row = db.connect().execute("SELECT * FROM assets WHERE id='asset_1'").fetchone()
+    assert row is not None, "an existing asset did not survive the migration"
+    assert row["extracted_text"] == "existing text"
+    assert row["sha256"] == "deadbeef"
+
+
 def test_a_newer_database_is_refused_rather_than_corrupted(at_version):
     """CRS §4.4.3 — refuse rather than corrupt."""
     at_version(V6)
