@@ -386,6 +386,35 @@ def _retrieve(conversation_id: str, user_text: str,
         except Exception:
             pass
 
+    # Documents attached somewhere in THIS conversation — not just the
+    # current turn's own attachments (those reach the prompt separately,
+    # below, via `_render_assets`/the knowledge-graph fair-share). A file
+    # attached three turns ago has no other way back into a later turn:
+    # `knowledge_service.request_build()` was the intended fallback and has
+    # never worked for any document (graphify is a source-code AST parser,
+    # not a prose indexer — measured: 0 of 33 asset indexing jobs, across
+    # this database's entire history, ever produced a graph node). See
+    # assets/service.py::search_conversation()'s own docstring for the
+    # full account.
+    if "documents" in decision.domains:
+        try:
+            from ..assets import service as assets
+
+            hits = assets.search_conversation(conversation_id, user_text)
+            if hits:
+                by_file: dict[str, list[str]] = {}
+                for h in hits:
+                    by_file.setdefault(h["original_name"], []).append(h["text"])
+                block = "From documents attached earlier in this conversation:\n" + "\n\n".join(
+                    f'--- {name} ---\n' + "\n...\n".join(chunks)
+                    for name, chunks in by_file.items()
+                )
+                candidates.append(Candidate(
+                    domain="documents", source="asset_chunks", label="documents",
+                    text=_clip(block, _tune("context.documents_tokens"))))
+        except Exception:
+            pass
+
     # The conversation's own graph: what THIS chat has established.
     if "conversation" in decision.domains:
         try:

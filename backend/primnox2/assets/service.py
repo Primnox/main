@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import mimetypes
+import re
 import time
 from pathlib import Path
 
@@ -544,6 +545,124 @@ def search(query: str, limit: int = 8) -> list[dict]:
         (f"%{query.strip()}%", limit),
     )
     return [dict(r) for r in rows]
+
+
+# Same vocabulary knowledge/graph.py's own _STOPWORDS uses, replicated here
+# rather than imported — that name is a private helper of a different
+# module's fallback path, and cognition/conflict.py's own docstring already
+# gives the reason this codebase keeps doing that rather than reaching
+# across a module boundary for it: "what's ported here is the judgement,
+# not the schema".
+_STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being",
+    "this", "that", "these", "those", "here", "there",
+    "for", "with", "from", "into", "onto", "about", "over", "under",
+    "and", "or", "but", "not", "no", "nor",
+    "have", "has", "had", "do", "does", "did",
+    "will", "would", "can", "could", "should", "shall", "may", "might", "must",
+    "you", "your", "yours", "me", "my", "mine", "we", "our", "ours",
+    "it", "its", "they", "their", "them", "he", "him", "his", "she", "her",
+    "what", "which", "who", "whom", "whose", "when", "where", "why", "how",
+    "please", "just", "some", "any", "all", "each", "every", "other",
+}
+
+# A generic word about DOCUMENT STRUCTURE, not about what a document
+# actually says. "slide" is the one that was measured causing a real,
+# live wrong answer: `_extract_text()`'s own "--- Slide N ---" headers
+# (this module's own formatting, not user content) put the word in EVERY
+# .pptx chunk regardless of topic, so a query merely mentioning "the slide
+# deck" matched every attached deck equally and let an unrelated file's
+# chunks crowd the relevant one out of the token budget. The rest of this
+# set is the same failure mode pre-empted rather than waited for — "file",
+# "document", "read" are exactly as generic across an asset library as
+# "slide" turned out to be across one conversation's decks.
+_STRUCTURAL_WORDS = {
+    "slide", "slides", "deck", "decks", "page", "pages",
+    "file", "files", "document", "documents", "attachment", "attachments",
+    "attached", "upload", "uploaded", "read", "say", "says", "said",
+    "tell", "show", "presentation", "pptx", "docx", "xlsx",
+}
+
+
+def _significant_terms(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [w for w in words
+            if len(w) > 2 and w not in _STOPWORDS and w not in _STRUCTURAL_WORDS]
+
+
+def search_conversation(conversation_id: str, query: str, limit: int = 8) -> list[dict]:
+    """Substring search over chunks, scoped to assets attached somewhere in
+    THIS conversation.
+
+    The missing half of `search()`'s own "boring first implementation": a
+    file attached three turns ago has no way back into a later turn's
+    context otherwise. `knowledge_service.request_build()` was the intended
+    fallback for that and has never worked for any document — graphify is a
+    source-code AST parser (tree-sitter across ~25 languages), not a prose
+    indexer, so asking it to index a slide deck's text was always going to
+    produce zero graph nodes regardless of extraction working correctly.
+    Measured against the real database: 0 of 33 asset indexing jobs, across
+    its entire history, ever produced a single node. Re-attaching the same
+    file to a new turn was the only path that ever worked.
+
+    Scoped to this conversation on purpose, unlike `search()` — an unscoped
+    match risks the exact failure this whole architecture pass started
+    from: a word from one document surfacing in an unrelated conversation.
+    A file the user attached HERE is fair game; one attached in a different
+    chat is not, no matter how well the words match. The join reaches
+    `turn_assets` -> `turns` rather than a denormalised `conversation_id`
+    on `asset_chunks` — the same conversation-scoping information already
+    exists through the tables that record what was actually attached where,
+    so nothing new needs to be kept in sync.
+
+    `query` is filtered to its significant terms rather than searched as one
+    literal substring or one arbitrary word: a whole sentence is almost
+    never a verbatim substring of its own answer (that would make every
+    real question return nothing), and a single unfiltered word is the
+    exact shape of the original bug this session traces back to — "files"
+    alone matched 48 nodes of Primnox's own source before the equivalent
+    fix in knowledge/graph.py existed. A chunk matching ANY significant term
+    is returned; the relevance gate downstream still gets the final say.
+
+    Results are RANKED by how many distinct terms actually matched — not
+    returned in whatever order SQLite happens to produce them. Measured
+    live: asked about "CO3_DT_Entropy... Gini Index" in a conversation with
+    nine attached decks, an unrelated one ("CO2 - Session 5") matched too
+    (both mention slide/deck structure — see `_STRUCTURAL_WORDS` above) and
+    its chunks, appearing first in id order, filled the whole token budget
+    before the actually-relevant deck's chunks were ever reached. A file
+    whose OWN NAME contains a query term is boosted further — a deck
+    literally named after the topic asked about is strong, cheap evidence
+    of relevance no chunk-text match alone captures.
+    """
+    terms = _significant_terms(query)
+    if not terms:
+        return []
+    conditions = " OR ".join(["c.text LIKE ?"] * len(terms))
+    params = [f"%{t}%" for t in terms]
+    # A wider candidate pool than `limit` — ranking needs something to rank.
+    # Bounded (not everything matching) for the same reason knowledge/
+    # graph.py's own fallback caps its seed count: a query that happens to
+    # match hundreds of chunks should still cost a fixed amount of work.
+    candidate_cap = max(limit * 10, 50)
+    rows = db.connect().execute(
+        "SELECT DISTINCT c.asset_id, c.ordinal, c.text, a.original_name"
+        "  FROM asset_chunks c"
+        "  JOIN assets a ON a.id = c.asset_id"
+        "  JOIN turn_assets ta ON ta.asset_id = c.asset_id"
+        "  JOIN turns t ON t.id = ta.turn_id"
+        f" WHERE t.conversation_id = ? AND a.status='ready' AND ({conditions})"
+        " ORDER BY c.asset_id, c.ordinal LIMIT ?",
+        [conversation_id, *params, candidate_cap],
+    ).fetchall()
+
+    def _score(row) -> int:
+        text = row["text"].lower()
+        name = row["original_name"].lower()
+        return sum(2 if t in name else 1 for t in terms if t in text)
+
+    ranked = sorted((dict(r) for r in rows), key=_score, reverse=True)
+    return ranked[:limit]
 
 
 scheduler.register("asset.ingest", _run_ingest)
