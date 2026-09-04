@@ -370,6 +370,29 @@ def test_forgetting_an_unknown_memory_is_404(client):
     assert client.delete("/memories/mem_nope").status_code == 404
 
 
+def test_contradictions_endpoint_is_queryable_with_no_turn_running(client, clean_memory, conversation):
+    """The whole point of the standing form: this is answerable at any
+    moment, not only reconstructable from a trace a turn happened to be
+    recorded under."""
+    from primnox2.cognition import session
+
+    client.post("/memories", json={"text": "the primary database runs on Postgres"})
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("the primary database runs on MySQL", turn=1)
+
+    found = client.get(f"/conversations/{conversation}/contradictions").json()["contradictions"]
+    assert len(found) == 1
+    assert found[0]["fact_text"] == "the primary database runs on MySQL"
+    assert "Postgres" in found[0]["memory_text"]
+
+    session.drop_all()
+
+
+def test_contradictions_endpoint_is_empty_when_nothing_disagrees(client, clean_memory, conversation):
+    found = client.get(f"/conversations/{conversation}/contradictions").json()["contradictions"]
+    assert found == []
+
+
 # ── memory is created in the conversation, not in a settings screen ──────────
 def test_the_model_can_save_a_memory_mid_chat(clean_memory, conversation):
     """The defect this closes: `remember` did not exist, so the ONLY way to save

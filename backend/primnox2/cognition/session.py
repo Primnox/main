@@ -49,6 +49,7 @@ all.
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -57,6 +58,25 @@ from ..ids import new_id
 from ..storage import db
 
 now_ms = lambda: int(time.time() * 1000)
+
+# Same Jaccard word-overlap memory/service.py and cognition/conflict.py both
+# use, replicated here rather than imported — memory/service.py's version is
+# a private implementation detail, and this module already reaches across
+# that boundary only through its public API everywhere else (remember()).
+# See cognition/conflict.py's own docstring: "What's ported here is the
+# judgement, not the schema."
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def _tokens(text: str) -> set[str]:
+    return set(_WORD.findall(text.lower()))
+
+
+def _similarity(a: str, b: str) -> float:
+    ta, tb = _tokens(a), _tokens(b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / len(ta | tb)
 
 QUESTION, ASSUMPTION, FACT = "sq", "sa", "sf"
 
@@ -298,6 +318,48 @@ class SessionContext:
             and not self.open_questions and not self.assumptions
             and not self.working_facts and self.task_state == NOT_STARTED
         )
+
+    # ── contradiction detection ─────────────────────────────────────────────
+    def contradictions(self, memories: list[dict]) -> list[dict]:
+        """Working facts that plausibly disagree with a live memory, right now.
+
+        `render_for_prompt()` (memory/service.py) already does the injection-
+        time half of this — it hides a memory a working fact outranks, and
+        `kernel/trace.py` records that IF the turn happens to be traced. Both
+        of those only fire as a side effect of a render actually happening.
+        This is the standing form: callable on its own, with no turn or
+        render required, so "does this conversation currently believe two
+        different things" is answerable at any moment — a settings screen
+        badge, a health check, a future tool the model calls to check its
+        own state — not only reconstructable after the fact from a trace
+        that had to have been switched on in advance.
+
+        Returns one record per (fact, memory) pair found, not just the ids
+        `cognition/conflict.py`'s own functions return — a caller showing
+        this to a person needs the text of both sides, not just a way to
+        look them up.
+        """
+        if not self.working_facts or not memories:
+            return []
+        from . import conflict
+        from ..settings import tunables
+
+        threshold = tunables.get('memory.duplicate_threshold')
+        memory_by_id = {m["id"]: m for m in memories}
+        found: list[dict] = []
+        for fact in self.working_facts:
+            result = conflict.resolve(
+                fact["text"], memories, similarity=_similarity,
+                duplicate_threshold=threshold)
+            for memory_id in result.superseded_ids:
+                mem = memory_by_id.get(memory_id)
+                if mem is None:
+                    continue
+                found.append({
+                    "fact_id": fact["id"], "fact_text": fact["text"],
+                    "memory_id": memory_id, "memory_text": mem["text"],
+                })
+        return found
 
     # ── rendering ────────────────────────────────────────────────────────────
     def render(self) -> str:

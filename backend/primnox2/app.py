@@ -25,6 +25,7 @@ from . import paths
 from .assets import preview
 from .assets import service as assets
 from .chat import turns
+from .cognition import session as session_context
 from .kernel import scheduler
 from .kernel.events import bus
 from .knowledge import facts
@@ -584,6 +585,20 @@ async def history(conversation_id: str) -> dict:
                                  for w in docs]
     return {"turns": rows, "head": bus.head(),
             "incognito": turns.is_incognito(conversation_id)}
+
+
+@app.get("/conversations/{conversation_id}/contradictions")
+async def contradictions(conversation_id: str) -> dict:
+    """The standing form of the Context Priority check — see
+    cognition/session.py::SessionContext.contradictions()'s own docstring
+    for why this exists as a callable endpoint and not only as a side
+    effect `render_for_prompt()` produces when a turn happens to run.
+    Answerable at any moment, no turn required — a session with nothing
+    noted, or nothing that disagrees with memory, returns an empty list;
+    that is the ordinary case, not an error.
+    """
+    ctx = session_context.for_conversation(conversation_id)
+    return {"contradictions": ctx.contradictions(memory.live())}
 
 
 @app.post("/conversations/{conversation_id}/turns")

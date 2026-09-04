@@ -172,6 +172,61 @@ def test_an_incognito_session_refuses_to_promote(clean_session, conversation):
     assert memory.live() == []
 
 
+# ── contradiction detection ──────────────────────────────────────────────────
+def test_a_conflicting_working_fact_is_reported_as_a_contradiction(clean_session, conversation):
+    """The standing form: callable on its own, no render or turn required."""
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("I use MySQL for this project", turn=1)
+    memories = [{"id": "m1", "text": "I use Postgres for this project"}]
+
+    found = ctx.contradictions(memories)
+    assert len(found) == 1
+    assert found[0]["fact_text"] == "I use MySQL for this project"
+    assert found[0]["memory_id"] == "m1"
+    assert found[0]["memory_text"] == "I use Postgres for this project"
+
+
+def test_an_unrelated_fact_is_not_a_contradiction(clean_session, conversation):
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("the deploy window is Friday afternoons", turn=1)
+    memories = [{"id": "m1", "text": "I use Postgres for this project"}]
+
+    assert ctx.contradictions(memories) == []
+
+
+def test_no_working_facts_is_no_contradictions(clean_session, conversation):
+    ctx = session.for_conversation(conversation)
+    assert ctx.contradictions([{"id": "m1", "text": "anything"}]) == []
+
+
+def test_no_memories_is_no_contradictions(clean_session, conversation):
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("I use MySQL for this project", turn=1)
+    assert ctx.contradictions([]) == []
+
+
+def test_multiple_facts_each_report_their_own_contradiction(clean_session, conversation):
+    """Adversarial: "I use X for Y" / "I use Z for Y" templates were tried
+    here first and dropped — a fact and an UNRELATED memory sharing the
+    same template score exactly 0.5 (the conflict floor, inclusive) purely
+    off shared scaffolding words ("I", "use", "for", "the"), the identical
+    trap the real CONFLICT_FLOOR value was tuned against. Measured before
+    trusting these: the two pairs below score 0.71 for their intended match
+    and 0.0 for every cross pair."""
+    ctx = session.for_conversation(conversation)
+    ctx.note_fact("the primary database runs on MySQL", turn=1)
+    ctx.note_fact("background jobs are queued through Redis", turn=1)
+    memories = [
+        {"id": "m1", "text": "the primary database runs on Postgres"},
+        {"id": "m2", "text": "background jobs are queued through RabbitMQ"},
+        {"id": "m3", "text": "my favorite color is blue"},
+    ]
+
+    found = ctx.contradictions(memories)
+    assert len(found) == 2
+    assert {f["memory_id"] for f in found} == {"m1", "m2"}
+
+
 def test_nothing_is_promoted_on_its_own(clean_session, conversation):
     """The whole point: a session can accumulate facts all conversation and
     Memory must stay untouched unless promote() is called."""
