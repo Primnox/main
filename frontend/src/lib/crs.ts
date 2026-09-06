@@ -655,6 +655,12 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model }),
     }).then(json),
+  /* The one call that actually changes what the next turn talks to — see
+     model_profiles.activate(). Global, not scoped to a conversation or turn
+     (it writes os.environ server-side), which is exactly why the composer's
+     picker has to say so rather than read like a per-message choice. */
+  activateModel: (name: string): Promise<any> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}/activate`, { method: 'POST' }).then(json),
 
   /* Probe an endpoint and key WITHOUT saving them. Finding out a credential is
      wrong should not cost a saved profile and a failed conversation. */

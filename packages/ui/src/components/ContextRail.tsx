@@ -6,21 +6,17 @@
 import { useMemo } from 'react';
 import { Check, Circle, Cpu, Download, FileText, Loader2, Package, PanelRight, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
 import { useHost } from '../host';
-import { TERMINAL, type ConversationState, type Turn } from '../types';
-import { STATUS_COPY } from '../lib/status';
+import { type ConversationState, type Turn } from '../types';
+import { progressSteps, STATUS_COPY } from '../lib/status';
 
 export function ContextRail({ state, liveTurn, health, onClose }:
   { state: ConversationState; liveTurn: Turn | undefined; health: any; onClose: () => void }) {
   const host = useHost();
   // One step per state the turn actually passes through, so Progress reflects
-  // the runtime rather than a hardcoded three-stage guess.
-  const ORDER = ['queued', 'building_context', 'thinking', 'streaming'];
-  const steps = liveTurn
-    ? ORDER.map((s, i) => ({
-        label: STATUS_COPY[s],
-        done: TERMINAL.includes(liveTurn.status) || ORDER.indexOf(liveTurn.status) > i,
-      }))
-    : [];
+  // the runtime rather than a hardcoded three-stage guess. Shared with
+  // TurnBlock's Level 2 status detail via lib/status.ts, so the sequence
+  // lives in one place.
+  const steps = liveTurn ? progressSteps(liveTurn.status) : [];
 
   // Everything this conversation produced, newest first. The rail used to be
   // six lines of diagnostics above 500px of black, while the generated file —

@@ -28,6 +28,7 @@ import {
   ContextSidebar,
   CopyButton,
   EmptyState,
+  ComputerBlock,
   ExecutionBlock,
   Field,
   FlowchartBlock,
@@ -35,6 +36,7 @@ import {
   IconButton,
   ListSkeleton,
   MenuItem,
+  ModelSwitcher,
   Panel,
   PermissionBlock,
   PlanBlock,
@@ -42,6 +44,7 @@ import {
   QuestionBlock,
   RecoveryBlock,
   RecoveryStatusLine,
+  RegenerateButton,
   Reveal,
   RowMenu,
   RowSkeleton,
@@ -104,7 +107,7 @@ const conversation = {
 };
 
 /* [name, element]. Named tuples rather than a describe-per-component so the
-   list reads as the inventory it is — 27 components and 8 primitives, all of
+   list reads as the inventory it is — 31 components and 8 primitives, all of
    them, in one place a reviewer can count. */
 const CASES: [string, ReactElement][] = [
   // ── Components ────────────────────────────────────────────────────────────
@@ -130,15 +133,32 @@ const CASES: [string, ReactElement][] = [
     </ContextSidebar>,
   ],
   ['CopyButton', <CopyButton text="hello" />],
+  ['ComputerBlock', <ComputerBlock session={{
+    id: 'cs_1', handle: 'win_1_1', label: 'Notepad — notepad.exe',
+    process: 'notepad.exe', scope: 'act', ttlS: 300,
+    startedAt: Date.now(), endedAt: null, endReason: null,
+    actions: [{ id: 'a1', kind: 'read', description: 'read 8 elements',
+                status: 'done', detail: '', at: Date.now() }],
+  }} />],
   ['ExecutionBlock', <ExecutionBlock execution={makeExecution()} />],
   ['FlowchartBlock', <FlowchartBlock source="graph TD; a-->b;" />],
   ['MenuItem', <MenuItem icon={null} onClick={vi.fn()}>Rename</MenuItem>],
+  [
+    'ModelSwitcher',
+    <ModelSwitcher
+      label="llama3.1 · local"
+      profiles={[{ name: 'ollama', model: 'llama3.1', active: true }]}
+      onSelect={vi.fn()}
+      onManage={vi.fn()}
+    />,
+  ],
   ['PermissionBlock', <PermissionBlock p={makePermission()} />],
   ['PlanBlock', <PlanBlock plan="1. read 2. total" />],
   ['PrivacyMirrorBlock', <PrivacyMirrorBlock items={[makeScrubItem()]} />],
   ['QuestionBlock', <QuestionBlock q={makeQuestion()} />],
   ['RecoveryBlock', <RecoveryBlock error={makeError()} onRetry={vi.fn()} />],
   ['RecoveryStatusLine', <RecoveryStatusLine error={makeError()} />],
+  ['RegenerateButton', <RegenerateButton turnId="t1" />],
   ['Reveal', <Reveal open><p>revealed</p></Reveal>],
   [
     'RowMenu',
@@ -206,7 +226,7 @@ describe('smoke — every exported component mounts', () => {
     const barrel = await import('../src/index');
     const NON_COMPONENTS = new Set([
       'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH',
-      'THEMES', 'DEFAULT_THEME', 'MD',
+      'THEMES', 'DEFAULT_THEME', 'MD', 'PROGRESS_ORDER',
       'HostContext', 'noopHost', 'useHost',
       'ViewerContext', 'ChatsContext', 'CanvasContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',

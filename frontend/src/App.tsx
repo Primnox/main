@@ -4,8 +4,8 @@ import { AlertTriangle, ArrowUp, Check, ChevronRight, EyeOff, FileText, Folder, 
 import { CrsSocket, TERMINAL, api, emptyState, reduce, turnsFromHistory, type ConversationState, type CrsEvent } from './lib/crs';
 import {
   AccountMenu, Canvas, CanvasContext, ChatRow, ChatsContext, ContextRail, ContextSidebar,
-  HostContext, ListSkeleton, Panel, TrackRow, TurnBlock, ViewerContext, groupByDay,
-  type ChatActions, type OpenAsset,
+  HostContext, ListSkeleton, ModelSwitcher, Panel, TrackRow, TurnBlock, ViewerContext, groupByDay,
+  type ChatActions, type ModelProfileSummary, type OpenAsset,
 } from '@primnox/ui';
 import { desktopHost } from './lib/host';
 import { TitleBar } from './components/TitleBar';
@@ -46,6 +46,13 @@ export default function App() {
   const [conversationsLoaded, setConversationsLoaded] = useState(false);
   const [draft, setDraft] = useState('');
   const [health, setHealth] = useState<any>(null);
+  // Saved provider profiles, for the composer's model picker. Fetched
+  // alongside `health` and refetched after a switch — the picker's checkmark
+  // and `health.model`'s label would otherwise disagree the moment either one
+  // updates without the other, which is exactly the kind of "which model am I
+  // actually talking to" confusion this control exists to prevent.
+  const [modelProfiles, setModelProfiles] = useState<ModelProfileSummary[]>([]);
+  const [modelSwitchBusy, setModelSwitchBusy] = useState<string | null>(null);
   const [attachments, setAttachments] = useState<{ id: string; name: string; status: string }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   // A thread that failed for one systemic reason (a backend restart, a dead
@@ -214,6 +221,39 @@ export default function App() {
     return conversations;
   }, []);
 
+  // Feeds the composer's model picker. Re-run after every switch — see
+  // ModelSwitcher's own comment for why the picker cannot be a fire-and-forget
+  // control: its checkmark has to track the same "active" flag `health.model`
+  // is derived from, or the two disagree about which model is actually live.
+  const refreshModels = useCallback(async () => {
+    try {
+      const { profiles } = await api.models();
+      setModelProfiles((profiles ?? []) as ModelProfileSummary[]);
+    } catch {
+      setModelProfiles([]);
+    }
+  }, []);
+
+  // The composer picker's only mutation. Identical to what ModelProfiles.tsx
+  // (Settings → Provider) does on its own "activate" click — same endpoint,
+  // same global effect. Both `health` and the profile list are re-read
+  // afterwards rather than patched optimistically, because activation can
+  // fail (see model_profiles.activate — a missing profile raises) and the
+  // composer button showing a model that isn't actually live would be worse
+  // than it briefly lagging by one request.
+  const switchModel = useCallback(async (name: string) => {
+    setModelSwitchBusy(name);
+    try {
+      await api.activateModel(name);
+      await Promise.all([api.health().then(setHealth), refreshModels()]);
+    } catch {
+      // The picker already shows what's active from the last successful
+      // read; a failed switch leaves that unchanged rather than guessing.
+    } finally {
+      setModelSwitchBusy(null);
+    }
+  }, [refreshModels]);
+
   useEffect(() => {
     const socket = new CrsSocket({
       onEvent: apply,
@@ -238,6 +278,7 @@ export default function App() {
     socket.connect();
 
     api.health().then(setHealth).catch(() => setHealth(null));
+    refreshModels();
 
     (async () => {
       const list = await refreshList();
@@ -246,7 +287,7 @@ export default function App() {
     })();
 
     return () => socket.close();
-  }, [apply, openConversation, refreshList]);
+  }, [apply, openConversation, refreshList, refreshModels]);
 
   // Follow the stream only while parked at the bottom — reading back through a
   // reply must not be yanked away by the next token flush.
@@ -768,7 +809,15 @@ export default function App() {
           longer a destination here at all; it moved into Settings as a tab. */}
       {overlay === 'knowledge' && <GraphPanel onClose={() => setOverlay('none')} />}
       {overlay === 'settings' && (
-        <SettingsPanel onClose={() => setOverlay('none')} initialTab={settingsTab} />
+        <SettingsPanel onClose={() => {
+          setOverlay('none');
+          // Settings' own Provider tab (ModelProfiles.tsx) can activate a
+          // profile too — its own "activate" button, same endpoint. Without
+          // this, closing Settings after switching there left the composer
+          // showing whatever model was live when the app first loaded.
+          api.health().then(setHealth).catch(() => undefined);
+          refreshModels();
+        }} initialTab={settingsTab} />
       )}
 
       {/* ── Transcript ────────────────────────────────────────────────── */}
@@ -1074,17 +1123,23 @@ export default function App() {
                   // A real control, not label text styled to look like one —
                   // it used to be a <span> with no onClick at all, which reads
                   // exactly like a model picker until you click it and nothing
-                  // happens. The one place to actually change the route is
-                  // Settings → Provider, so that is where this goes.
-                  <button
-                    type="button"
-                    onClick={() => { setSettingsTab('provider'); setOverlay('settings'); }}
-                    title="Change the model or provider"
-                    className="px-label px-1 rounded hover:text-on-surface hover:bg-on-surface/[0.06] transition duration-150 cursor-pointer">
-                    {health?.model
+                  // happens. It opens an inline picker now rather than only
+                  // Settings → Provider — but it is still that same global
+                  // switch underneath (see ModelSwitcher's own comment, and
+                  // .primnox/construction/open-questions.md): no per-message
+                  // override exists end to end, so this deliberately does not
+                  // claim to be one. "Manage providers…" inside the picker is
+                  // the old destination, still reachable for everything this
+                  // quick list doesn't cover (keys, testing, discovery).
+                  <ModelSwitcher
+                    label={health?.model
                       ? `${health.model.model} · ${health.model.local ? 'local' : 'cloud'}`
                       : 'connecting…'}
-                  </button>
+                    profiles={modelProfiles}
+                    busy={modelSwitchBusy}
+                    onSelect={switchModel}
+                    onManage={() => { setSettingsTab('provider'); setOverlay('settings'); }}
+                  />
                 )}
                 <div className="flex-1" />
                 {/* Stop and Send coexist. Turns are independent objects, so a

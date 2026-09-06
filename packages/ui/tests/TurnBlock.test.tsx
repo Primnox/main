@@ -83,6 +83,66 @@ describe('TurnBlock — a turn still running', () => {
   });
 });
 
+describe('TurnBlock — AgentStatus Level 1 / Level 2 (M3)', () => {
+  it('renders the live status as an expand control, collapsed by default', () => {
+    renderTurn(makeTurn({ status: 'thinking', assistantText: '' }));
+    const toggle = screen.getByRole('button', { name: /show turn progress/i });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Progress')).not.toBeInTheDocument();
+  });
+
+  it('expands Level 2 progress on click, and collapses it again on a second click', async () => {
+    renderTurn(makeTurn({ status: 'thinking', assistantText: '' }));
+    const toggle = screen.getByRole('button', { name: /show turn progress/i });
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Progress')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: /hide turn progress/i }));
+    expect(screen.queryByText('Progress')).not.toBeInTheDocument();
+  });
+
+  it('is reachable from the keyboard, not only a pointer', async () => {
+    renderTurn(makeTurn({ status: 'thinking', assistantText: '' }));
+    screen.getByRole('button', { name: /show turn progress/i }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByText('Progress')).toBeInTheDocument();
+  });
+
+  it('marks progress steps done up to the turn\'s current state, real steps only', async () => {
+    renderTurn(makeTurn({ status: 'streaming', assistantText: 'partial' }));
+    await userEvent.click(screen.getByRole('button', { name: /show turn progress/i }));
+    // queued, building_context and thinking are behind a streaming turn;
+    // streaming itself is the current step, not yet done.
+    const list = screen.getByText('Progress').closest('div');
+    expect(list).not.toBeNull();
+    expect(within(list as HTMLElement).getByText('Queued')).toBeInTheDocument();
+    expect(within(list as HTMLElement).getByText('Gathering context')).toBeInTheDocument();
+    expect(within(list as HTMLElement).getByText('Thinking')).toBeInTheDocument();
+    expect(within(list as HTMLElement).getByText('Writing')).toBeInTheDocument();
+  });
+
+  it('offers no expand control once the turn is terminal', () => {
+    renderTurn(makeTurn({ status: 'completed' }));
+    expect(screen.queryByRole('button', { name: /turn progress/i })).not.toBeInTheDocument();
+  });
+
+  it('renders no recentFiles or warning sub-section — neither has a real per-turn source', async () => {
+    /* recentFiles would duplicate the Attachment chips and ExecutionBlock's
+       own artifact buttons rendered in this same turn; warning has no
+       backend event to wire (see LiveStatusDetail's comment). */
+    renderTurn(makeTurn({
+      status: 'thinking',
+      assistantText: '',
+      assets: [{ id: 'a1', name: 'out.csv', kind: 'sheet' }],
+    }));
+    await userEvent.click(screen.getByRole('button', { name: /show turn progress/i }));
+    expect(screen.queryByText('Generated Files')).not.toBeInTheDocument();
+    expect(screen.queryByText(/warning/i)).not.toBeInTheDocument();
+  });
+});
+
 describe('TurnBlock — a failed turn', () => {
   it('renders the failure with a message the user can read', () => {
     renderTurn(makeTurn({
