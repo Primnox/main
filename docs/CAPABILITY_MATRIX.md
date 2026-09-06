@@ -77,7 +77,7 @@ This matrix tracks Primnox capabilities across versions (V2 → V3 → V4) and b
 | Chat history | ✓ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Long-term memory | ◐ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Knowledge graph | ◐ | ✓ | ✓ | ◐ | ◌ | ◌ | ◌ | ✓ | ◌ |
-| Desktop context (window) | ◌ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
+| Desktop context (window) | ✓ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Terminal context | ◌ | ◐ | ◐ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Clipboard awareness | ◌ | ◐ | ◐ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Code repository context | ◌ | ◐ | ◐ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
@@ -112,8 +112,8 @@ This matrix tracks Primnox capabilities across versions (V2 → V3 → V4) and b
 
 | Capability | Primnox V2 | Primnox V3 | Primnox V4 | Notion | TickTick | Google | Amie | Obsidian | Apple |
 |------------|-----------|-----------|-----------|--------|----------|--------|------|----------|-------|
-| Active window detection | ◌ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
-| Text selection awareness | ◌ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
+| Active window detection | ✓ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
+| Text selection awareness | ◐ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Clipboard read | ◌ | ◐ | ◐ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |
 | Keyboard shortcuts | ◐ | ✓ | ✓ | ◌ | ◌ | ◌ | ◌ | ◌ | ✓ |
 | Global hotkey | ◌ | ◐ | ◐ | ◌ | ◌ | ◌ | ◌ | ◌ | ◌ |

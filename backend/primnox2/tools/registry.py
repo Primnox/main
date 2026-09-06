@@ -177,6 +177,37 @@ DESKTOP_TOOLS = frozenset({
     "replay_workflow", "end_control",
 })
 
+# Tools that survive every narrowing, because hiding them contradicts the
+# prompt rather than merely trimming it.
+#
+# `focus` was written to stop `run_python` competing for click-and-type work,
+# and it does that well. But it was implemented as an ALLOWLIST, so it also
+# removed everything orthogonal — and three of those are tools the system
+# prompt explicitly instructs the model to call:
+#
+#   "Call `ask_user` with the real alternatives instead of picking one."
+#   "When the user tells you to remember something ... call `remember`."
+#
+# A prompt that mandates a tool and then does not list it is not a narrower
+# prompt, it is an incoherent one. The runtime's own "Do not invent tool
+# names" rule then guarantees a well-behaved model will not reach for it.
+#
+# Measured consequence, reported from the running app: with a control session
+# open, every retrieval tool disappeared and the model repeated the same two
+# calls until the step budget ran out. It had no way to ask what it had
+# already done, no way to ask the user which window was meant, and no way to
+# record anything — so it guessed again, identically. The grant lives 300s,
+# so this outlasted the desktop work that caused it.
+#
+# The line is competition, not category: these do not compete for "click the
+# Save button". `run_python` does, and stays narrowed away.
+ALWAYS_ADVERTISED = frozenset({
+    "ask_user",             # the prompt's answer to ambiguity
+    "remember",             # the prompt's standing instruction
+    "recall_memory",        # what the user already told us
+    "recall_conversation",  # what this turn already did — the loop-breaker
+})
+
 
 def describe_for_prompt(*, exclude_persistent: bool = False,
                         focus: "str | None" = None,
@@ -201,10 +232,16 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
     """
     specs = [s for s in all_specs() if not (exclude_persistent and s.persistent)]
     if focus == "desktop":
-        chosen = [s for s in specs if s.name in DESKTOP_TOOLS]
+        chosen = [s for s in specs
+                  if s.name in DESKTOP_TOOLS or s.name in ALWAYS_ADVERTISED]
         # Only narrow when there is something to narrow to. A build without
         # the desktop tools must not end up advertising nothing at all.
-        if chosen:
+        #
+        # Tested on the DESKTOP set rather than on `chosen`: with
+        # ALWAYS_ADVERTISED folded in, `chosen` is never empty, so the guard
+        # would stop guarding and a build with Computer Use absent would
+        # advertise four tools instead of all of them.
+        if any(s.name in DESKTOP_TOOLS for s in chosen):
             specs = chosen
     if only:
         # A shortlist from `retrieval.candidates`, which ranks tools against

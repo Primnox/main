@@ -85,6 +85,46 @@ def test_focusing_on_the_desktop_hides_the_general_purpose_tools():
     assert "run_python" not in focused
 
 
+def test_focusing_on_the_desktop_keeps_the_tools_the_prompt_mandates():
+    """Narrowing must not contradict the prompt that does the narrowing.
+
+    `focus` was an allowlist, so opening a control session removed everything
+    outside the desktop family — including three tools the system prompt gives
+    standing instructions to call ("call `ask_user` with the real
+    alternatives", "when the user tells you to remember something ... call
+    `remember`"). Combined with "Do not invent tool names", that told the model
+    to use tools it could not see.
+
+    Reported from the running app as "context retrieval is dead, it does the
+    same task on and on": with no way to recall what it had already tried and
+    no way to ask which window was meant, the model reissued the same two calls
+    until the step budget ran out. The grant lives 300s, so it outlasted the
+    desktop work that triggered it.
+    """
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not in this build, so there is no desktop "
+                    "family to narrow to")
+    focused = registry.describe_for_prompt(focus="desktop")
+    for tool in ("ask_user", "remember", "recall_memory", "recall_conversation"):
+        assert tool in focused, f"{tool} was narrowed away by focus=desktop"
+    # And the thing narrowing exists for is still narrowed away.
+    assert "run_python" not in focused
+    assert "create_workspace" not in focused
+
+
+def test_narrowing_still_narrows_when_the_desktop_family_is_absent():
+    """The empty-guard has to test the DESKTOP set, not the result.
+
+    With ALWAYS_ADVERTISED folded in, the chosen list is never empty, so a
+    guard written as `if chosen:` would stop guarding — and a build without
+    Computer Use would advertise four tools instead of its whole catalogue.
+    """
+    if runtime.COMPUTER_USE:
+        pytest.skip("this asserts the no-Computer-Use build's behaviour")
+    focused = registry.describe_for_prompt(focus="desktop")
+    assert "run_python" in focused, "narrowed to nothing on a build with no desktop family"
+
+
 def test_no_focus_shows_everything():
     """The turn where the model is deciding which family of work it is in
     needs to see both families."""
@@ -200,3 +240,144 @@ def test_the_three_call_sequence_survives():
              ("list_windows", "control_window", "type_into", "run_steps")]
     assert all(i > 0 for i in order), order
     assert order == sorted(order), "the taught sequence is out of order"
+
+
+# ── Truncation ──────────────────────────────────────────────────────────────
+
+def test_a_call_cut_off_inside_its_closing_tag_is_recovered():
+    """The most expensive two characters measured in this codebase.
+
+    qwen3.5:9b, desktop task, real run:
+
+        <tool name="list_windows">
+        {"query": "Primnox E2E 1788678637455203600"}
+        </
+
+    Right tool, valid JSON, correct argument — generation stopped inside the
+    closing tag. `_unterminated` exists for a block that never closed, but it
+    defers to `_looks_complete`, which ran `json.loads` on a body ending
+    `}\n</` and refused it. The turn reported "no tool call" and the model
+    looked as though it had narrated an intention instead of acting.
+
+    That misattribution was the real cost: from outside it is indistinguishable
+    from a model too weak to emit tool calls, which is exactly what was
+    concluded for several turns before the raw reply was read. Fixing it took
+    the same prompt from 0 tool calls to 2.
+    """
+    for tail in ("</", "</t", "</to", "</too", "</tool", "</tool>"):
+        text = '<tool name="list_windows">\n{"query": "x"}\n' + tail
+        call = runtime.parse_call(text)
+        assert call and not call.get("malformed"), f"lost the call ending {tail!r}"
+        assert call["name"] == "list_windows"
+        assert call["arguments"] == {"query": "x"}
+
+
+def test_truncated_json_is_still_refused():
+    """Only a PREFIX OF THE CLOSER is stripped, never arbitrary trailing text.
+
+    A body cut mid-JSON is a model that stopped partway through generating,
+    and running half of it executes the beginning of something larger.
+    """
+    call = runtime.parse_call('<tool name="list_windows">\n{"query": "x"')
+    assert call is None or call.get("malformed")
+
+
+def test_a_model_still_talking_is_still_refused():
+    call = runtime.parse_call(
+        '<tool name="list_windows">\n{"query": "x"}\nand then I will also')
+    assert call is None or call.get("malformed")
+
+
+# ── A blind window must not read as a failure ───────────────────────────────
+
+def test_a_blind_read_is_not_summarised_as_a_count(monkeypatch):
+    """"read 0 elements" is a count, and zero reads as a transient failure.
+
+    Measured on a live Opera window whose UIA tree comes back empty
+    (`BuildUpdatedCache failed after 3 attempts`):
+
+        control_window -> controlling "(343) ... - Opera"
+        read_window    -> read 0 elements
+        control_window -> controlling the same window again
+        read_window    -> read 0 elements
+
+    The read SUCCEEDED both times. A window with nothing to read is a
+    different fact from a read that went wrong, and the model can only act on
+    the difference if the SUMMARY says so — the advice in the body underneath
+    is not what a small model reaches for first.
+
+    Driven through `_read_window` itself rather than by re-asserting the
+    sentence, because a test that restates the string under test passes
+    whatever the code does.
+    """
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not in this build")
+
+    from primnox2.computer import targets, tree
+    from primnox2.tools import computer as computer_tools
+    from primnox2.tools.registry import ToolContext
+
+    window = targets.Target(
+        handle="win_9_9", hwnd=9, pid=9, title="Opera", window_class="X",
+        process="opera.exe", bounds=(0, 0, 800, 600), foreground=False,
+        minimized=False)
+
+    from primnox2.computer import vision
+
+    class FakeSession:
+        target = window
+        def capture(self):
+            # The real code catches CaptureError specifically; a blind window
+            # that also cannot be photographed is a real combination.
+            raise vision.CaptureError("no screenshot in this test")
+
+    blind = tree.Snapshot(handle=window.handle, title=window.title, elements=[])
+    assert blind.blind
+
+    monkeypatch.setattr(computer_tools, "_session", lambda ctx, args: FakeSession())
+    monkeypatch.setattr(computer_tools, "_read_for", lambda active, prefer=None: (blind, False))
+
+    result = computer_tools._read_window({}, ToolContext(conversation_id="c", turn_id="t"))
+    summary = result.get("summary") or ""
+
+    assert "0 elements" not in summary, f"a blind read still reads as a count: {summary}"
+    assert "no accessibility information" in summary
+    assert "again" in summary, "the summary must say retrying will not help"
+
+
+def test_a_normal_read_still_reports_its_count(monkeypatch):
+    """The blind wording must not swallow the ordinary case."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not in this build")
+
+    from primnox2.computer import targets, tree
+    from primnox2.tools import computer as computer_tools
+    from primnox2.tools.registry import ToolContext
+
+    window = targets.Target(
+        handle="win_9_9", hwnd=9, pid=9, title="Notepad", window_class="X",
+        process="notepad.exe", bounds=(0, 0, 800, 600), foreground=False,
+        minimized=False)
+    element = tree.Element(ref="e1", role="Button", name="Save", value="",
+                           patterns=["invoke"], bounds=(0, 0, 10, 10),
+                           enabled=True, depth=1, hwnd=9)
+    snapshot = tree.Snapshot(handle=window.handle, title=window.title,
+                             elements=[element])
+    assert not snapshot.blind
+
+    class FakeSession:
+        target = window
+        snapshot = None
+        previous = None
+        generation = 1
+        def capture(self):
+            from primnox2.computer import vision
+            raise vision.CaptureError("not needed")
+
+    monkeypatch.setattr(computer_tools, "_session", lambda ctx, args: FakeSession())
+    monkeypatch.setattr(computer_tools, "_read_for", lambda active, prefer=None: (snapshot, False))
+    monkeypatch.setattr(computer_tools, "_tree_or_delta",
+                        lambda active, snap, **kw: snap.render(only_actionable=True))
+
+    result = computer_tools._read_window({}, ToolContext(conversation_id="c", turn_id="t"))
+    assert "read 1 elements" in (result.get("summary") or "")

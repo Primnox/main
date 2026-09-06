@@ -2,15 +2,17 @@
    There is no global "thinking" indicator anywhere in this file (CRS §5.3). */
 import { Suspense, lazy, useContext, useState } from 'react';
 import { motion } from 'motion/react';
-import { Ban, Loader2, Terminal } from 'lucide-react';
+import { Ban, Check, ChevronRight, Loader2, Terminal } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useHost } from '../host';
 import { COMPUTER_TOOLS, TERMINAL, type Turn } from '../types';
 import { CanvasContext, ViewerContext } from '../lib/contexts';
 import { MD } from '../lib/md';
-import { STATUS_COPY } from '../lib/status';
+import { progressSteps, STATUS_COPY } from '../lib/status';
 import { Attachment } from './Attachment';
+import { ComputerBlock } from './ComputerBlock';
+import { RegenerateButton } from './RegenerateButton';
 /* Split out of the initial chunk. A document renders only when a turn
    produced one, and the viewer drags in the whole markdown/table/deck stack
    behind it — on a host with no workspaces that is pure weight on first
@@ -27,7 +29,10 @@ import { PrivacyMirrorBlock } from './PrivacyMirrorBlock';
 import { ToolRow } from './ToolRow';
 import { RecoveryBlock } from './RecoveryBlock';
 
-/* What a turn says about itself while it is still running.
+/* What a turn says about itself while it is still running — AgentStatus
+ * Level 1 (frontend/src/components/proto/agent-status/AgentStatus.tsx's
+ * `Level1Glance`): status word + elapsed time, always visible while the turn
+ * is live.
  *
  * The spinner alone could not do this job. It is a CSS animation, so it turns
  * at the same rate whether tokens are arriving, the provider has hung, or the
@@ -39,19 +44,87 @@ import { RecoveryBlock } from './RecoveryBlock';
  * `aria-live="polite"` with the seconds deliberately OUTSIDE it: announcing a
  * new number every second would make a screen reader unusable. The status word
  * is what gets announced, when it changes.
+ *
+ * `onToggle` is optional so the signature stays backward compatible with the
+ * bare `<LiveStatus turn={turn} />` call this used to be: omit it and this
+ * renders exactly as it always did, a plain live region with no expand
+ * affordance. The one call site below always supplies it, which is what
+ * turns Level 1 from a dead end into "always visible, click to go deeper" —
+ * the progression the prototype defines, wired to Level 2 underneath.
  */
-function LiveStatus({ turn }: { turn: Turn }) {
+function LiveStatus({ turn, expanded, onToggle }: {
+  turn: Turn; expanded?: boolean; onToggle?: () => void;
+}) {
   const seconds = useElapsed(turn.createdAt, true);
-  return (
-    <p className="px-label mb-2 flex items-center gap-1.5">
-      <Loader2 size={10} className="px-spin" aria-hidden="true" />
+  const content = (
+    <>
+      <Loader2 size={10} className="px-spin shrink-0" aria-hidden="true" />
       <span aria-live="polite">{STATUS_COPY[turn.status] ?? turn.status}</span>
       {seconds > 0 && (
         <span className="tabular-nums text-on-surface/50" aria-hidden="true">
           · {formatElapsed(seconds)}
         </span>
       )}
-    </p>
+      {onToggle && (
+        <ChevronRight size={11} aria-hidden="true"
+          className={`shrink-0 text-on-surface/30 transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`} />
+      )}
+    </>
+  );
+
+  if (!onToggle) {
+    return <p className="px-label mb-2 flex items-center gap-1.5">{content}</p>;
+  }
+
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={expanded}
+      aria-label={`${expanded ? 'Hide' : 'Show'} turn progress`}
+      className="px-label mb-2 flex items-center gap-1.5 hover:text-on-surface transition-colors duration-150">
+      {content}
+    </button>
+  );
+}
+
+/* Level 2 — AgentStatus's expand view, on demand from Level 1's chevron.
+ *
+ * Only the progress steps are wired here. The prototype's `Level2Expanded`
+ * also renders `recentFiles` and a `warning` block, and both are left out
+ * deliberately rather than fabricated:
+ *
+ * - `recentFiles` has a real source (this turn's own `executions[].artifacts`
+ *   and `assets`) but it is already rendered inline in this exact turn — the
+ *   `Attachment` chips below and each `ExecutionBlock`'s own artifact
+ *   buttons. A third listing here would repeat what is already on screen
+ *   rather than add anything.
+ * - `warning` has no real per-turn source. Nothing in
+ *   backend/primnox2/kernel/events.py's CONVERSATION_KINDS carries a
+ *   turn-scoped warning — sandbox/circuit-breaker/provider state is
+ *   conversation- or app-wide health (ContextRail's own Context section
+ *   reads it off `health`, which this component is never passed), not
+ *   something the runtime emits per turn. `turn.error` is the one thing that
+ *   is turn-scoped, and it already has RecoveryBlock below.
+ *
+ * Progress mirrors ContextRail's own Progress section exactly — same steps,
+ * same "done" rule — via the shared `progressSteps()` in lib/status.ts, so a
+ * turn's status while the rail is closed is not information you can only get
+ * by opening it.
+ */
+function LiveStatusDetail({ turn }: { turn: Turn }) {
+  const steps = progressSteps(turn.status);
+  return (
+    <div className="mb-2 rounded-xl border border-on-surface/[0.09] bg-on-surface/[0.02] px-3.5 py-3">
+      <p className="px-label mb-2">Progress</p>
+      <ol className="space-y-1.5">
+        {steps.map(s => (
+          <li key={s.label} className="flex items-center gap-2.5 text-[11px]">
+            {s.done
+              ? <Check size={12} className="text-primary shrink-0" aria-hidden="true" />
+              : <Loader2 size={12} className="text-on-surface/50 px-spin shrink-0" aria-hidden="true" />}
+            <span className={s.done ? 'text-on-surface/55' : 'text-on-surface/80'}>{s.label}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -61,6 +134,7 @@ export function TurnBlock({ turn }: { turn: Turn }) {
   const openAsset = useContext(ViewerContext);
   const openCanvas = useContext(CanvasContext);
   const [recoveryDismissed, setRecoveryDismissed] = useState(false);
+  const [statusExpanded, setStatusExpanded] = useState(false);
   /* The entrance uses the full transform string, not Motion's `y` shorthand.
      The shorthand is not hardware-accelerated: it runs on the main thread,
      and this is the one entrance that fires on every single turn, while
@@ -88,7 +162,13 @@ export function TurnBlock({ turn }: { turn: Turn }) {
         </div>
 
         <div className="flex-1 min-w-0">
-          {live && <LiveStatus turn={turn} />}
+          {live && (
+            <>
+              <LiveStatus turn={turn} expanded={statusExpanded}
+                onToggle={() => setStatusExpanded(e => !e)} />
+              {statusExpanded && <LiveStatusDetail turn={turn} />}
+            </>
+          )}
 
           {/* Before the reasoning and the reply, because it describes the
               request on its way OUT — what the model was given, which is the
@@ -98,11 +178,12 @@ export function TurnBlock({ turn }: { turn: Turn }) {
           {turn.plan && <PlanBlock plan={turn.plan} />}
           {turn.permissions.map(p => <PermissionBlock key={p.id} p={p} />)}
           {turn.questions.map(q => <QuestionBlock key={q.id} q={q} />)}
-          {/* Computer Use is not in this build. The desktop-tool filter below
-              stays: `crs.ts` still parses `computer.*` events into
-              `turn.computer`, so if the subsystem returns, restoring the one
-              line that renders it is the whole change. Filtering an empty set
-              costs nothing. */}
+          {/* Each approved window gets its own timeline. The desktop tools are
+              filtered out of the generic tool rows below because they are
+              already rendered here, as actions against the window they
+              happened in — a `type_into` row on its own says what was asked
+              for, not what it touched. */}
+          {turn.computer.map(s => <ComputerBlock key={s.id} session={s} />)}
           {turn.toolCalls
             .filter(c => !COMPUTER_TOOLS.has(c.name))
             .map((c, i) => <ToolRow key={`${c.name}-${i}`} call={c} />)}
@@ -143,11 +224,15 @@ export function TurnBlock({ turn }: { turn: Turn }) {
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>{turn.assistantText}</ReactMarkdown>
               {/* Only once the reply is finished. A copy button on a streaming
                   answer hands over half a sentence, and the button appearing
-                  mid-stream reads as the reply having ended. */}
+                  mid-stream reads as the reply having ended.
+                  Always visible, not hover-revealed: a hover-only action row
+                  has no equivalent on a touch device — there is no hover
+                  state to reveal it, so the action is unreachable, not just
+                  inconvenient. */}
               {!live && (
-                <div className="px-reveal-on-hover mt-1.5 -ml-2 opacity-0 group-hover/reply:opacity-100
-                                focus-within:opacity-100 transition-opacity duration-150">
+                <div className="mt-1.5 -ml-2 flex items-center gap-0.5">
                   <CopyButton text={turn.assistantText} label="Copy reply" />
+                  <RegenerateButton turnId={turn.id} />
                 </div>
               )}
             </div>

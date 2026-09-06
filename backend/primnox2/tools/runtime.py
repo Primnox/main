@@ -656,7 +656,14 @@ def parse_call(text: str) -> dict | None:
         # Last resort, and only when the BODY is complete — see `_unterminated`.
         opener = _unterminated().search(text)
         if opener is not None and _looks_complete(opener.group(2)):
-            return _parse_body(opener.group(1), opener.group(2))
+            # The cleaned body, not the raw one: `_looks_complete` just
+            # accepted it by stripping a half-written `</tool>`, and handing
+            # `_parse_body` the version with those characters still on the end
+            # would fail the same `json.loads` all over again and report the
+            # call as malformed — salvaging it in one function and discarding
+            # it in the next.
+            return _parse_body(opener.group(1),
+                               _without_partial_closer(opener.group(2).strip()))
     if not matches:
         return None
 
@@ -679,7 +686,7 @@ def _looks_complete(body: str) -> bool:
     the existing behaviour: a turn that says nothing fails with a retryable
     `empty_reply` rather than running half a call.
     """
-    body = body.strip()
+    body = _without_partial_closer(body.strip())
     if not body:
         return False
     if body.startswith("{"):
@@ -691,6 +698,47 @@ def _looks_complete(body: str) -> bool:
     if body.startswith("```"):
         return body.count("```") >= 2 and body.endswith("```")
     return False
+
+
+# Every prefix of the closing tag, longest first, so the longest match wins.
+_CLOSER_PREFIXES = tuple("</tool>"[:n] for n in range(len("</tool>"), 0, -1))
+
+
+def _without_partial_closer(body: str) -> str:
+    """Drop a closing tag that was cut off partway through.
+
+    Measured against qwen3.5:9b on a desktop task, and it is the most
+    expensive two characters in this file:
+
+        <tool name="list_windows">
+        {"query": "Primnox E2E 1788678637455203600"}
+        </
+
+    Right tool, valid JSON, correct argument — and generation stopped inside
+    the closing tag. `_unterminated` exists precisely for a block that never
+    closed, but it defers to `_looks_complete`, which ran `json.loads` on a
+    body ending `}
+</` and refused it. So a call the model got completely
+    right was discarded, the turn reported "no tool call", and the model
+    looked as though it had narrated an intention instead of acting.
+
+    That misattribution is the real cost. It is indistinguishable, from the
+    outside, from a model too weak to emit tool calls — which is exactly the
+    conclusion this was drawing for several turns before the raw reply was
+    read.
+
+    Only a PREFIX OF THE CLOSER is stripped, never arbitrary trailing text.
+    `}
+</to` is a cut-off tag; `}
+and then I will` is a model still
+    talking, and that must keep failing, because running the first half of a
+    longer generation is how you execute the beginning of something much
+    bigger.
+    """
+    for prefix in _CLOSER_PREFIXES:
+        if body.endswith(prefix):
+            return body[:-len(prefix)].rstrip()
+    return body
 
 
 def _unterminated() -> re.Pattern:

@@ -1,5 +1,118 @@
 # Changelog
 
+## Unreleased (2026-09-06)
+
+### 🖥️ Computer Use — restored, and the five faults that were hiding under it
+
+The subsystem was not in this build: `tools/runtime.py` imported a `computer`
+package that did not exist, so `COMPUTER_USE` was `False` and no desktop tool
+was ever registered. The implementation was recovered from an orphaned commit
+(`fd32777`, reachable only through the reflog after a `filter-branch`) —
+15 service modules, the tool registrations, `ComputerBlock`, and ~4,800 lines
+of tests. Every integration hook had been left in place, so this was a
+leaf-file restore rather than a merge, and needed **zero** changes to the
+wiring.
+
+What the restore then exposed, in the order it bit:
+
+- **COM was never initialised on worker threads.** `_ensure_uia()` guarded the
+  module-level settings and the per-thread COM init behind one flag, and left
+  COM to a lazy initialisation `uiautomation` does not perform. Whichever
+  thread ran the first read got COM for free from an earlier import; every
+  other pool thread got `WinError -2147221008`. It presented as a *random*
+  tool failure and is not random — it is first-read-wins. Tests missed it
+  because they read from the main thread; the new ones run their probe in a
+  subprocess, and one asserts the failure returns when the guard is removed.
+- **`focus="desktop"` hid the tools the prompt mandates.** The narrowing was an
+  allowlist, so opening a control session removed `ask_user`, `remember`,
+  `recall_memory` and `recall_conversation` — three of which the system prompt
+  gives standing instructions to call, alongside "do not invent tool names".
+  With no way to recall what it had tried and no way to ask which window was
+  meant, the model reissued the same call until the step budget ended the turn.
+- **`sessions.current()` rejected a title.** `control_window` accepts one; the
+  session lookup did not. So a grant issued for Arc was followed by
+  `read_window` reporting *"Currently controlled: Claude"* — true, useless, and
+  pointing away from the fix. The refusal now says what to do.
+- **A tool call cut off inside its closing tag was discarded.** Generation
+  stopping at `</` left a body ending `}
+</`, which failed `json.loads`, so
+  `_unterminated` refused a call that was otherwise perfect. From outside this
+  is indistinguishable from a model that cannot emit tool calls. Recovering it
+  took the same prompt from **0 tool calls to 2**. Only a prefix of `</tool>`
+  is stripped — truncated JSON and a model mid-sentence still fail.
+- **A blind window was summarised as a count.** `read 0 elements` reads as a
+  transient failure, so the model re-controlled and re-read forever. A window
+  with no accessibility provider is a *successful* read of something with
+  nothing in it, and now says so.
+
+### 🔌 Cua Driver as a second execution backend
+
+`computer/cua_driver.py` (transport) and `computer/cua.py` (adapter), modelled
+on the existing `chromium.py`: same pattern-getter interface, so `actions.py`
+was not touched. Refs are `c1@7`, sharing one generation counter with `e*` and
+`p*`.
+
+- Selectable via `PRIMNOX_COMPUTER_BACKEND=auto|cua|native`. Added because
+  "wired in" was true and useless — as a blind-window fallback the driver was
+  reachable only for windows exposing no accessibility data at all, and
+  measured against a live desktop the only ones that qualify are cua-driver's
+  own cursor overlays. A route nobody can select is not a route.
+- Element identity is index-then-ordinal, with the label demoted to a
+  confirming signal. A Win32 EDIT publishes its contents as its UIA Name, so a
+  successful `SetValue` renames the element the verifier is about to read back;
+  keying on the label reported `Stale` for writes that had landed.
+- `cua-driver call` exits 0 on failure and explains itself in prose, so whether
+  stdout parses as JSON *is* the error protocol. `Unavailable` and
+  `DriverError` are kept apart because the first means "use the other backend".
+
+### 🧠 Session memory
+
+Nearly half of everything recorded as an established decision was the
+assistant's own filler, replayed into every later prompt as settled ground.
+
+- `I'll help you ...` (offer) and `I'll explain / draw / turn this into ...`
+  (narration) are no longer harvested as decisions. The line is the object: an
+  explanation *is* the reply; `I'll extend DocumentLoader.java` names something
+  that exists afterwards.
+- Runtime identifiers are no longer entities. Every `list_windows` call was
+  turning **every window handle on the desktop** into a tracked node, alongside
+  result-store keys and element refs.
+- Icon-font glyphs are rejected — both a real private-use codepoint and its
+  escaped text form, which is what actually reached the working set.
+- The block is omitted entirely when there are no decisions and fewer than
+  three entities. A heading promising settled ground over two passing nouns
+  costs tokens and asserts something untrue.
+
+### 🧵 Context assembly
+
+- History could open on an **answer with no question**. Rows are selected
+  newest-first and assistant-before-user, so the budget cut could land between
+  a reply and the request it answered; reversed, the oldest message the model
+  received was 1,164 characters of assistant text replying to nothing. An
+  incomplete oldest turn is now dropped whole.
+
+### 🔒 Safety
+
+- The approval card warns when the model's stated reason names a **different
+  window** than the one being granted. Observed live: a reason reading
+  *"Reliability Monitor window identified from list_windows results"* directly
+  above *"Control (343) … - YouTube - Opera"*. Both lines true; the
+  juxtaposition is the hazard. A warning rather than a refusal — the model
+  often describes intent rather than a target.
+
+### 🧪 Tests & tooling
+
+- `pytest.ini` adds a `computer` marker, deselected by default, and
+  `conftest.py` refuses to *collect* those files when `win32api` is absent so a
+  CI runner without pywin32 never turns a missing import into a collection
+  error.
+- New: `scripts/bench_desktop_e2e.py` — a real model, through the real
+  `parse_call` / `execute` / `format_result` loop, against a real window, with
+  the verdict read back through UIA independently of what the model claimed.
+- `requirements.txt` finally lists `pywin32`, `uiautomation`, `comtypes`,
+  `Pillow` and `mss`. They had never been declared, so the subsystem worked on
+  exactly one machine and silently did not exist anywhere else.
+
 ## v1.2.0-beta (2026-08-07)
 
 ### 🏝️ Dynamic Island

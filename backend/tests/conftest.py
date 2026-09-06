@@ -8,6 +8,7 @@ to how the runtime actually runs.
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 import tempfile
@@ -21,6 +22,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Set before importing the tool package: the broker reads it at import time.
 os.environ.setdefault("PRIMNOX2_AUTO_APPROVE", "all")
+
+# Computer Use is the one subsystem whose TESTS cannot be gated by a mark alone.
+# `pytest.ini` deselects them by default, but deselection happens after
+# collection, and collection IMPORTS the module — so on a machine without
+# pywin32 (every CI runner: the workflow installs pytest and nothing else)
+# `from primnox2.computer import actions` raises during collection and the whole
+# run errors out instead of quietly skipping. Refusing to collect the files at
+# all is the only thing that happens early enough.
+#
+# `runtime.py` already survives this for the RUNTIME — it wraps the import and
+# falls back to COMPUTER_USE = False — which is exactly why the failure would
+# otherwise show up here and nowhere else.
+_COMPUTER_AVAILABLE = (
+    sys.platform == "win32"
+    and importlib.util.find_spec("win32api") is not None
+    and importlib.util.find_spec("uiautomation") is not None
+    and os.environ.get("PRIMNOX_SKIP_COMPUTER") != "1"
+)
+
+if not _COMPUTER_AVAILABLE:
+    collect_ignore_glob = ["test_computer_*.py", "test_tool_surface.py"]
+
+
+def pytest_collection_modifyitems(config, items):
+    """Mark the desktop tests by location rather than by editing twelve files.
+
+    Keeping the mark here means a restored or newly added `test_computer_*.py`
+    is gated the moment it lands, with no way to forget the decorator — and the
+    files stay byte-identical to the commit they were recovered from, which is
+    what makes them auditable against `fd32777`.
+    """
+    for item in items:
+        name = os.path.basename(str(item.fspath))
+        if name.startswith("test_computer_") or name == "test_tool_surface.py":
+            item.add_marker(pytest.mark.computer)
 
 # Set before ANY primnox2 import, because app.py resolves it at module scope:
 #

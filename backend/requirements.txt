@@ -34,3 +34,16 @@ python-pptx
 openpyxl
 reportlab
 matplotlib
+
+# Computer Use (primnox2/computer/) — Windows only, and the only block here
+# that is optional at runtime: tools/runtime.py wraps the import and degrades to
+# COMPUTER_USE = False, so a machine without these loses the desktop tools and
+# nothing else. Listed anyway because they were never listed before, and the
+# result was a subsystem that worked on exactly one machine — the one where the
+# packages happened to be in the shared dev venv — and silently did not exist
+# anywhere else, with no error to point at.
+pywin32; sys_platform == "win32"
+uiautomation; sys_platform == "win32"
+comtypes; sys_platform == "win32"
+Pillow
+mss
