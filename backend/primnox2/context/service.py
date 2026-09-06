@@ -267,6 +267,28 @@ def build(
         seen_turns.add(r["seq_in_conversation"])
         spent += cost
 
+    # The break above can land BETWEEN a turn's assistant message and its user
+    # message, because rows arrive assistant-first within a turn. Reversed,
+    # that leaves the history opening on an answer with no question — measured
+    # live, the oldest message a model received was 1,164 characters of
+    # assistant reply to a request that had been trimmed away.
+    #
+    # That is worse than a shorter history. A conversation beginning mid-answer
+    # reads as though the user said something the model cannot see, which is
+    # the same shape as the unanswered-question bug the SQL above already
+    # guards against, arriving from the opposite end.
+    #
+    # So the oldest turn is dropped WHOLE when it came through incomplete.
+    # Costing a turn to keep the boundary clean is the cheap side of this
+    # trade: the turn was already half-gone.
+    if selected:
+        oldest = selected[-1]["seq"]
+        kept = {r["role"] for r in selected if r["seq"] == oldest}
+        whole = {r["role"] for r in rows if r["seq_in_conversation"] == oldest}
+        if kept != whole:
+            selected = [r for r in selected if r["seq"] != oldest]
+            seen_turns.discard(oldest)
+
     all_turns = {r["seq_in_conversation"] for r in rows}
     bundle.dropped_turns = len(all_turns - seen_turns)
     bundle.included_turns = len(seen_turns)
@@ -405,9 +427,24 @@ def _retrieve(conversation_id: str, user_text: str,
                 by_file: dict[str, list[str]] = {}
                 for h in hits:
                     by_file.setdefault(h["original_name"], []).append(h["text"])
-                block = "From documents attached earlier in this conversation:\n" + "\n\n".join(
-                    f'--- {name} ---\n' + "\n...\n".join(chunks)
-                    for name, chunks in by_file.items()
+                # This block is the ONLY thing in the prompt that is a
+                # verbatim source quote rather than something the model (or
+                # an earlier turn of itself) said. Without saying so
+                # explicitly, a small model has no way to prefer this over a
+                # confident-sounding but stale claim sitting in the history
+                # below it — both are just text in the same context window.
+                # Cheap, deterministic evidence labeling, not a reasoning
+                # step: exactly the "Phase 1" fix, not a contradiction-
+                # detection subsystem.
+                block = (
+                    "SOURCE EVIDENCE — the original text of documents attached "
+                    "earlier in this conversation, not a summary or a memory of "
+                    "one. If this conflicts with something said earlier in this "
+                    "chat, trust this text over that earlier claim.\n" +
+                    "\n\n".join(
+                        f'--- {name} ---\n' + "\n...\n".join(chunks)
+                        for name, chunks in by_file.items()
+                    )
                 )
                 candidates.append(Candidate(
                     domain="documents", source="asset_chunks", label="documents",
@@ -504,5 +541,9 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 def _default_system() -> str:
     return (
         "You are Primnox, a local-first assistant. Be direct and concrete. "
-        "When you reference an attached document, name it."
+        "When you reference an attached document, name it. "
+        "Prior assistant messages in this conversation are history, not "
+        "established fact — if a SOURCE EVIDENCE block contradicts something "
+        "said earlier, the source evidence is right and the earlier claim was "
+        "not."
     )

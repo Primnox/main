@@ -50,6 +50,31 @@ class TestContextService:
                    and m["content"][1:].isdigit()]
         assert indices == sorted(indices), f"history reached the model out of order: {indices}"
 
+    def test_history_never_opens_on_an_answer_with_no_question(self, conversation):
+        """A budget cut must not orphan an assistant message.
+
+        Rows are selected newest-first and assistant-before-user within a turn,
+        so the "stop at the first message that does not fit" break can land
+        between a reply and the request it answered. Reversed into
+        chronological order, that puts the ANSWER first and drops the question,
+        and the model opens on a reply to something it cannot see.
+
+        Measured on a live conversation: the oldest message the model received
+        was 1,164 characters of assistant text with no preceding user turn.
+        Swept across budgets because the orphan only appears when the cut lands
+        on that exact boundary.
+        """
+        for i in range(20):
+            _completed_turn(conversation, f"question {i} " + "x" * 300,
+                            f"answer {i} " + "y" * 300)
+        for budget in (600, 900, 1200, 1500, 2000, 2600, 3400, 5000):
+            bundle = context.build(conversation, "now", budget=budget)
+            body = [m for m in bundle.messages if m["role"] != "system"]
+            assert body, f"budget {budget} produced no messages at all"
+            assert body[0]["role"] == "user", (
+                f"budget {budget}: history opens on a {body[0]['role']} message "
+                f"— an answer whose question was trimmed away")
+
     def test_current_prompt_never_dropped(self, conversation):
         for i in range(30):
             _completed_turn(conversation, "x" * 500, "y" * 500)
