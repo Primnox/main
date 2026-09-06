@@ -58,6 +58,10 @@ def _max_nodes() -> int:
 
 MAX_NODES = 400   # default; the live value comes from _max_nodes()
 
+# Below this, with no decisions recorded, the block says nothing worth the
+# heading above it and is omitted entirely.
+MIN_ENTITIES_WORTH_SAYING = 3
+
 _lock = threading.RLock()
 _graphs: dict[str, "LiveGraph"] = {}
 
@@ -70,11 +74,98 @@ _PATHLIKE = re.compile(r"\b[\w./\\-]+\.(?:py|ts|tsx|js|jsx|sql|md|json|yaml|yml|
 # plain [^.!?\n] run ends at the first period, which truncates the moment a
 # decision names a file or a version — "put it in storage/db.py" was recorded as
 # "put it in storage/db", losing the extension from the one token that mattered.
+# "I'll help you ..." is an OFFER, not a decision, and excluding it is the
+# difference between session memory recording what was settled and recording
+# the assistant's own politeness formula. Measured on a live conversation, the
+# established-decisions block read:
+#
+#   1. I'll help you take control of the Reliability Monitor window and
+#   3. I'll help you read the Reliability Monitor window
+#   4. I'll help you take control of the Reliability Monitor window
+#
+# Three near-duplicate openers replayed into every later prompt as things the
+# conversation had established. That is worse than recording nothing: the model
+# reads its own filler back as commitments it must honour, which is a feedback
+# loop pointed straight at the repetition it was already prone to.
+# `(?:'ll)?` because the alternation above matches bare `we`, leaving the
+# contraction unconsumed — without it "we'll help you ..." slips through while
+# "I'll help you ..." is caught, which is the kind of asymmetry nobody notices
+# until it is in the prompt.
+# Two families are excluded, and they are the same mistake at different
+# widths. An OFFER ("I'll help you ...") is politeness. NARRATION ("I'll
+# explain ...", "I'll draw ...") is the model announcing what it is about to
+# say. Neither settles anything, and both were being replayed into later
+# prompts as things the conversation had established.
+#
+# Measured on a live database: 13 decision nodes, of which 6 were offers and 5
+# more were narration. Two were real. A working set where 85% of the recorded
+# decisions are the assistant clearing its throat is not memory, it is an echo.
+#
+# The line is the OBJECT. "I'll explain photosynthesis" commits to nothing —
+# the explanation IS the reply. "I'll extend `DocumentLoader.java`" names a
+# thing that will still exist afterwards, and survives.
+_SPEECH_ACT = (r"explain|describe|summari[sz]e|outline|clarify|cover|"
+               r"walk (?:you )?through|go over|break (?:it |this )?down|"
+               r"draw|sketch|illustrate|show you|give you|turn this into|"
+               r"turn it into|put together a summary")
+
+_OFFER = (r"(?!(?:'ll)? (?:help|assist) (?:you|with)\b"
+          r"|(?:'ll)? be happy\b"
+          r"|(?:'ll)? (?:" + _SPEECH_ACT + r")\b)")
+
 _DECISION = re.compile(
     r"(?:^|[.!?]\s+)((?:we|let's|i'?ll|going to|decided to|use|pick|choose|go with)\b"
+    + _OFFER +
     r"(?:[^.!?\n]|[.!?](?=\S)){6,160})",
     re.IGNORECASE,
 )
+
+
+# Ids the runtime mints for its own bookkeeping: results, assets, windows,
+# memories, turns, conversations, permissions — plus bare hex blobs. They look
+# like names to a tokeniser and are meaningless to a reader.
+_IDENTIFIER = re.compile(
+    r"^(?:res|asset|mem|turn|conv|perm|job|ws)_[0-9a-f]{6,}$"
+    r"|^win_\d+_\d+$"          # window handles: win_<hwnd>_<pid>, decimal
+    r"|^[epc]\d+(?:@\d+)?$"     # element refs: e12, p3@7, c1@2
+    r"|^[0-9a-f]{16,}$"
+    # A unicode ESCAPE that arrived as literal text. The PUA range check below
+    # catches a real glyph; this catches its written form, which is what
+    # actually reached the working set: the six ASCII characters \ue90c, not
+    # the character they spell. Something upstream escaped an icon glyph on its
+    # way into the conversation and the harvester read the escape as a name.
+    r"|^\\+[uUx][0-9a-fA-F]{2,8}$",
+    re.IGNORECASE,
+)
+
+
+def _is_noise_label(label: str) -> bool:
+    """Reject labels that are glyphs rather than names.
+
+    Private-use codepoints (U+E000-U+F8FF and the two supplementary planes) are
+    icon-font glyphs. A WinUI toolbar is mostly made of them, `read_window` puts
+    their labels into the conversation, and `_BACKTICK` — which accepts any 2-60
+    characters between backticks — turned one into a tracked entity:
+
+        In play:
+           (entity, x1)
+
+    Nothing downstream can do anything with that, and it holds a slot in a
+    working set capped at MAX_NODES.
+    """
+    text = (label or "").strip()
+    if not text:
+        return True
+    # Runtime identifiers. `res_b6761c6a29be2a51` reached a live working set as
+    # a tracked entity — it is a result-store key, not a thing anybody can
+    # reason about, and it can never recur, so it occupies a slot under
+    # MAX_NODES forever while meaning nothing to the model that reads it.
+    if _IDENTIFIER.match(text):
+        return True
+    if any("" <= ch <= "" or ch >= "\U000f0000" for ch in text):
+        return True
+    # No letter and no digit anywhere: punctuation or symbol soup, never a name.
+    return not any(ch.isalnum() for ch in text)
 
 
 class LiveGraph:
@@ -92,7 +183,7 @@ class LiveGraph:
     # ── writes ──────────────────────────────────────────────────────────────
     def note(self, label: str, kind: str, *, turn: int = 0, detail: str = "") -> str | None:
         key = f"{kind}:{label.strip().lower()}"
-        if not label.strip():
+        if _is_noise_label(label):
             return None
         node = self.nodes.get(key)
         if node:
@@ -290,6 +381,20 @@ class LiveGraph:
                 lines.append(f"  {i}. {d['label']}")
         ents = sorted((n for n in self.nodes.values() if n["kind"] != DECISION),
                       key=lambda n: (-n["mentions"], -n["last_turn"]))[:limit]
+        # A working set of one or two passing nouns is not worth a heading.
+        # Measured live, the whole block read:
+        #
+        #     Established in this conversation:
+        #     In play:
+        #       YouTube (entity, x5)
+        #       res_b6761c6a29be2a51 (entity, x1)
+        #
+        # Zero decisions, one window title, one result-store id — under a
+        # header that promises the conversation established something. An
+        # empty block costs nothing; this one costs tokens AND tells the model
+        # there is settled ground where there is none.
+        if not dec and len(ents) < MIN_ENTITIES_WORTH_SAYING:
+            return ""
         if ents:
             lines.append("In play:")
             for n in ents:

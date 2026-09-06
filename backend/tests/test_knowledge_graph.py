@@ -591,3 +591,157 @@ def test_decision_links_survive_a_save_and_reload(fresh_db):
     subjects = {subject for _, subject in _relations(restored, "concerns")}
     assert "EventSourcing" in subjects, "the decision link did not survive a reload"
     live.drop_all()
+
+
+# ── Session memory: what gets recorded as established ───────────────────────
+
+def test_an_offer_is_not_a_decision():
+    """"I'll help you X" is politeness, not a commitment.
+
+    Measured on a live conversation, the established-decisions block read:
+
+        1. I'll help you take control of the Reliability Monitor window and
+        3. I'll help you read the Reliability Monitor window
+        4. I'll help you take control of the Reliability Monitor window
+
+    Three near-duplicate openers, replayed into every later prompt as things
+    the conversation had settled. Worse than recording nothing: the model reads
+    its own filler back as commitments it must honour, which is a feedback loop
+    aimed straight at the repetition it is already prone to.
+    """
+    from primnox2.knowledge import live
+
+    for offer in ("I'll help you take control of the Reliability Monitor window",
+                  "I'll help you read the window",
+                  "we'll help you with that shortly"):
+        assert not live._DECISION.findall(offer), f"offer recorded as decision: {offer}"
+
+
+def test_narration_is_not_a_decision():
+    """"I'll explain X" announces what the reply will contain; it settles
+    nothing. The line is the OBJECT: an explanation IS the reply, whereas
+    "I'll extend DocumentLoader.java" names something that exists afterwards.
+
+    Measured on a live database: 13 decisions, 6 offers, 5 narration, 2 real.
+    """
+    from primnox2.knowledge import live
+
+    for narration in ("I'll explain TCP congestion control in a way that clicks",
+                      "I'll draw the classic TCP sawtooth graph over time",
+                      "I'll turn this into short, scannable study notes",
+                      "I'll walk you through the migration step by step",
+                      "I'll summarise the findings for you"):
+        assert not live._DECISION.findall(narration), f"narration recorded: {narration}"
+
+
+def test_a_real_commitment_still_counts():
+    """The exclusion must not swallow decisions that happen to start with I'll."""
+    from primnox2.knowledge import live
+
+    for real in ("I'll extend `DocumentLoader.java` to handle every file format",
+                 "we'll use EventSourcing in storage/db.py for the audit trail",
+                 "let's go with the postgres backend instead of sqlite",
+                 "I'll write the migration first and then the repository",
+                 "decided to cap the retry budget at three attempts"):
+        assert live._DECISION.findall(real), f"real decision lost: {real}"
+
+
+def test_icon_glyphs_are_not_entities():
+    """`_BACKTICK` accepts any 2-60 characters between backticks, and a WinUI
+    toolbar is mostly private-use icon glyphs. One reached a live working set as
+
+        In play:
+           (entity, x1)
+
+    which nothing downstream can use and which holds a slot under MAX_NODES.
+    """
+    from primnox2.knowledge import live
+
+    assert live._is_noise_label("")
+    assert live._is_noise_label("")
+    assert live._is_noise_label("---")
+    assert live._is_noise_label("   ")
+    # and the things that must survive
+    assert not live._is_noise_label("EventSourcing")
+    assert not live._is_noise_label("storage/db.py")
+    assert not live._is_noise_label("type_into")
+
+
+def test_a_glyph_never_enters_the_working_set():
+    """End to end through `note`, which is the single funnel every harvest uses."""
+    from primnox2.knowledge import live
+
+    graph = live.LiveGraph("conv_glyph_test", persistent=False)
+    assert graph.note("", live.ENTITY, turn=1) is None
+    assert graph.note("EventSourcing", live.ENTITY, turn=1) is not None
+    labels = [n["label"] for n in graph.nodes.values()]
+    assert labels == ["EventSourcing"]
+
+
+def test_runtime_identifiers_are_not_entities():
+    """`res_b6761c6a29be2a51` reached a live working set as a tracked entity.
+
+    It is a result-store key. It can never recur, it means nothing to the model
+    reading it, and it holds a slot under MAX_NODES forever. Same class as the
+    icon glyph, different shape.
+    """
+    from primnox2.knowledge import live
+
+    for junk in ("res_b6761c6a29be2a51", "asset_01a072e80f1a7000",
+                 "win_263674_14016", "e12", "p3@7", "c1@2",
+                 "a3f9c2e18b7d4055"):
+        assert live._is_noise_label(junk), f"identifier kept as entity: {junk}"
+
+
+def test_ordinary_names_are_not_mistaken_for_identifiers():
+    """The ref pattern is anchored, so a name that merely starts like one —
+    `e2e testing` — must survive."""
+    from primnox2.knowledge import live
+
+    for real in ("YouTube", "EventSourcing", "storage/db.py", "type_into",
+                 "Reliability Monitor", "e2e testing"):
+        assert not live._is_noise_label(real), f"real label rejected: {real}"
+
+
+def test_a_thin_working_set_prints_nothing_at_all():
+    """A heading that promises settled ground over two passing nouns is worse
+    than silence.
+
+    Measured live, the entire session-context block was:
+
+        Established in this conversation:
+        In play:
+          YouTube (entity, x5)
+          res_b6761c6a29be2a51 (entity, x1)
+
+    Zero decisions, one window title, one result-store id — under a header
+    telling the model the conversation had established something.
+    """
+    from primnox2.knowledge import live
+
+    graph = live.LiveGraph("conv_thin", persistent=False)
+    graph.note("YouTube", live.ENTITY, turn=1)
+    graph.note("Opera", live.ENTITY, turn=1)
+    assert graph.render() == "", "a two-noun working set still printed a heading"
+
+
+def test_a_real_working_set_still_renders():
+    from primnox2.knowledge import live
+
+    graph = live.LiveGraph("conv_real", persistent=False)
+    for name in ("EventSourcing", "storage/db.py", "PostgresBackend", "Migration"):
+        graph.note(name, live.ENTITY, turn=1)
+    out = graph.render()
+    assert "In play:" in out and "EventSourcing" in out
+
+
+def test_a_single_decision_is_always_worth_printing():
+    """The threshold applies to a set with NO decisions. One real decision is
+    the thing this block exists to carry."""
+    from primnox2.knowledge import live
+
+    graph = live.LiveGraph("conv_dec", persistent=False)
+    graph.note("we'll use EventSourcing in storage/db.py", live.DECISION, turn=1)
+    graph.note("YouTube", live.ENTITY, turn=1)
+    out = graph.render()
+    assert "Decisions so far:" in out
