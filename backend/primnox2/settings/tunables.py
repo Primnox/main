@@ -85,9 +85,13 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Floor for the graph block.", "Below ~200 a hit arrives without its citations."),
     _t("context.graph_tokens_max", 4000, int, 0, 100_000,
        "Ceiling for the graph block.", "Guards a 200k model from spending it all on graph."),
-    _t("context.memory_tokens", 300, int, 0, 20_000,
+    _t("context.memory_tokens", 1500, int, 0, 20_000,
        "Budget for permanent memory.",
-       "Memory is small by construction; this rarely binds."),
+       "At 300 a store of ~20 facts already overflowed and older facts were "
+       "clipped from the prompt while the Memory tab still listed them. "
+       "render_for_prompt orders safety-bearing facts first so a clip cannot "
+       "drop an allergy, but the budget should still hold the whole store for "
+       "any ordinary user."),
     _t("context.live_tokens", 400, int, 0, 20_000,
        "Budget for the conversation's own graph.",
        "Too low and 'the option we picked earlier' stops resolving."),

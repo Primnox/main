@@ -284,6 +284,18 @@ register(ToolSpec(
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────
+# The user's own message opening with one of these is an unambiguous "keep
+# this", so the stored row should read "you said" regardless of what flag the
+# model passed. "remember to …" is deliberately excluded — that is a task, not
+# a request to file a fact.
+_REMEMBER_IMPERATIVE = re.compile(
+    r"^\s*(?:please\s+)?"
+    r"(?:remember\s+(?:that|this)|note\s+(?:that|this)|don'?t\s+forget|"
+    r"keep\s+in\s+mind|make\s+(?:a\s+)?note|for\s+the\s+record|save\s+this)\b",
+    re.I,
+)
+
+
 def _remember(args: dict, ctx: ToolContext) -> dict:
     """Save a durable fact about the user, from the conversation.
 
@@ -325,12 +337,26 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
                 "output": "This is an incognito chat — nothing here is saved, "
                           "including memories."}
 
+    # `asked_by_user` decides whether the Memory tab shows "you said" or
+    # "inferred", and a small model gets it wrong in both directions — it
+    # flags a passing mention as explicit, and files a literal "remember
+    # that …" as an inference. When the user's own message for this turn
+    # opens with a remember-imperative, that is not a judgement call: trust
+    # the message over the model's flag.
+    asked = bool(args.get("asked_by_user"))
+    if not asked and ctx.turn_id:
+        try:
+            from ..chat.turns import _user_text_of
+            if _REMEMBER_IMPERATIVE.match(_user_text_of(ctx.turn_id)):
+                asked = True
+        except Exception:
+            pass
+
     try:
         result = memory.remember(
             text,
             category=(args.get("category") or memory.DEFAULT_CATEGORY),
-            provenance=(memory.EXPLICIT if args.get("asked_by_user")
-                        else memory.INFERRED),
+            provenance=(memory.EXPLICIT if asked else memory.INFERRED),
             conversation_id=ctx.conversation_id,
             turn_id=ctx.turn_id,
         )
@@ -339,6 +365,11 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         # model, which can shorten and call again. A raised exception would
         # fail the turn over a fact that only needed distilling.
         return {"status": "error", "summary": "too long to be one fact",
+                "output": str(exc)}
+    except memory.MemoryRejected as exc:
+        # The store refused an imperative dressed as a fact. Hand the reason
+        # back so the model stops trying to file it and moves on.
+        return {"status": "error", "summary": "not a fact about the user",
                 "output": str(exc)}
     if not result["stored"]:
         return {"status": "success", "summary": "already known",
@@ -416,6 +447,54 @@ register(ToolSpec(
     },
     danger=LOW,
     handler=_recall_memory,
+))
+
+
+def _forget_memory(args: dict, ctx: ToolContext) -> dict:
+    """Remove stored facts about the user, from the conversation.
+
+    `remember` had no counterpart: the model could write memory from a chat
+    but never retract it, so "forget what I told you about X" could only be
+    answered with "I can't" and the user had to go to the Memory tab. This
+    closes that. It is a soft delete like the tab's own — the row is kept so
+    a re-import cannot resurrect it, and it can be restored there.
+    """
+    from ..memory import service as memory
+
+    query = (args.get("query") or "").strip()
+    if not query:
+        return {"status": "error", "summary": "nothing specified",
+                "output": "Say what to forget — a word or phrase from the "
+                          "fact. To clear everything, the user does that from "
+                          "the Memory tab."}
+    hits = memory.search(query, limit=int(args.get("limit") or 5))
+    if not hits:
+        return {"status": "success", "summary": "nothing matched",
+                "output": f"No stored fact matches {query!r}."}
+    forgotten = [h["text"] for h in hits if memory.forget(h["id"])]
+    if not forgotten:
+        return {"status": "success", "summary": "nothing matched",
+                "output": f"No stored fact matches {query!r}."}
+    listed = "\n".join(f"- {t}" for t in forgotten)
+    return {"status": "success", "summary": f"forgot {len(forgotten)}",
+            "output": f"Forgotten (restorable from the Memory tab):\n{listed}"}
+
+
+register(ToolSpec(
+    name="forget_memory",
+    description=("Remove a stored fact about the user when they ask you to "
+                "forget something — 'forget what I said about X', 'drop that'. "
+                "Give a word or phrase from the fact as the query. Soft "
+                "delete: recoverable from the Memory tab. Not for clearing "
+                "the whole store."),
+    parameters={
+        "query": {"type": "string", "required": True,
+                  "description": "A word or phrase from the fact to forget."},
+        "limit": {"type": "integer", "required": False,
+                  "description": "Max facts to forget in one call (default 5)."},
+    },
+    danger=LOW,
+    handler=_forget_memory,
 ))
 
 

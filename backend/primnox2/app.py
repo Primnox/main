@@ -1384,11 +1384,17 @@ async def create_memory(request: Request) -> dict:
     text = (body.get("text") or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
-    return memory.remember(
-        text,
-        category=body.get("category") or memory.DEFAULT_CATEGORY,
-        provenance=memory.EXPLICIT,
-    )
+    try:
+        return memory.remember(
+            text,
+            category=body.get("category") or memory.DEFAULT_CATEGORY,
+            provenance=memory.EXPLICIT,
+        )
+    except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
+        # Both carry a message the caller can act on — one says "shorten
+        # this", the other "this is not a fact". A 500 threw that away and
+        # the hand-add form showed nothing at all.
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.patch("/memories/{memory_id}")

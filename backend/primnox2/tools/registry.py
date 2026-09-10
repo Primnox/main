@@ -204,6 +204,7 @@ DESKTOP_TOOLS = frozenset({
 ALWAYS_ADVERTISED = frozenset({
     "ask_user",             # the prompt's answer to ambiguity
     "remember",             # the prompt's standing instruction
+    "forget_memory",        # its counterpart — "forget what I said about X"
     "recall_memory",        # what the user already told us
     "recall_conversation",  # what this turn already did — the loop-breaker
 })

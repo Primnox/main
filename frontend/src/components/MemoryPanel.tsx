@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Brain, Search, Trash2, X } from 'lucide-react';
+import { Brain, Check, Pencil, Search, Trash2, X } from 'lucide-react';
 import { API } from '../lib/crs';
 import { FactList } from './FactList';
 import { Chip, Field, ListSkeleton } from '@primnox/ui';
@@ -27,6 +27,8 @@ export function MemoryPanel({ onClose, embedded }: {
   const [busy, setBusy] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editText, setEditText] = useState('');
 
   const load = useCallback((q = '') => {
     const url = q.trim() ? `${API}/memories?q=${encodeURIComponent(q)}` : `${API}/memories`;
@@ -60,11 +62,32 @@ export function MemoryPanel({ onClose, embedded }: {
     load(query);
   }, [load, query]);
 
+  const saveEdit = useCallback(async (id: string) => {
+    const text = editText.trim();
+    if (!text) return;
+    await fetch(`${API}/memories/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    setEditId(null); setEditText('');
+    load(query);
+  }, [editText, load, query]);
+
   const wipe = useCallback(async () => {
-    await fetch(`${API}/memories`, { method: 'DELETE' });
-    setConfirmWipe(false); setNote('Everything forgotten.');
-    load();
-  }, [load]);
+    // A wipe issued from a filtered list forgets what the list shows, not the
+    // whole store. DELETE /memories takes no filter, so when a search is
+    // active this forgets the shown rows one by one instead — hitting "yes"
+    // under a search for "pistachio" must not clear everything else.
+    if (query.trim() && rows && rows.length) {
+      await Promise.all(rows.map(m =>
+        fetch(`${API}/memories/${m.id}`, { method: 'DELETE' })));
+      setConfirmWipe(false); setNote(`Forgot ${rows.length} matching.`);
+    } else {
+      await fetch(`${API}/memories`, { method: 'DELETE' });
+      setConfirmWipe(false); setNote('Everything forgotten.');
+    }
+    load(query);
+  }, [load, query, rows]);
 
   return (
     <div className={embedded
@@ -178,7 +201,21 @@ export function MemoryPanel({ onClose, embedded }: {
               <div key={m.id}
                 className={`group flex items-start gap-3 px-4 py-3 rounded-xl border border-on-surface/[0.07] hover:border-on-surface/[0.16] transition duration-150 ${m.superseded_by ? 'opacity-55' : ''}`}>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm leading-relaxed ${m.superseded_by ? 'line-through decoration-on-surface/40' : ''}`}>{m.text}</p>
+                  {editId === m.id ? (
+                    <textarea
+                      value={editText}
+                      onChange={e => setEditText(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit(m.id); }
+                        if (e.key === 'Escape') { setEditId(null); setEditText(''); }
+                      }}
+                      rows={2}
+                      autoFocus
+                      className="w-full resize-none bg-transparent text-sm leading-relaxed border border-on-surface/25 rounded-lg px-2 py-1.5 outline-none focus-visible:border-on-surface/50"
+                    />
+                  ) : (
+                    <p className={`text-sm leading-relaxed ${m.superseded_by ? 'line-through decoration-on-surface/40' : ''}`}>{m.text}</p>
+                  )}
                   {/* Where a fact came from is the difference between a fact, a
                       guess, and someone else's data. Three values, not a
                       boolean: an `imported` memory falling through to "you said"
@@ -203,12 +240,45 @@ export function MemoryPanel({ onClose, embedded }: {
                         superseded
                       </Chip>
                     )}
+                    {/* When it was kept, and — if the model changed it since —
+                        when that happened. A list with no dates cannot answer
+                        "is this still current". */}
+                    {m.created_at && (
+                      <span className="text-[11px] text-on-surface/40 self-center">
+                        {new Date(m.created_at).toLocaleDateString(undefined,
+                          { year: 'numeric', month: 'short', day: 'numeric' })}
+                        {m.updated_at && m.updated_at !== m.created_at
+                          ? ` · edited ${new Date(m.updated_at).toLocaleDateString(undefined,
+                              { month: 'short', day: 'numeric' })}`
+                          : ''}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <button onClick={() => forget(m.id)} aria-label={`Forget: ${m.text.slice(0, 40)}`}
-                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 p-1.5 rounded-lg text-on-surface/50 hover:text-warn hover:bg-warn/10 transition duration-150">
-                  <Trash2 size={13} />
-                </button>
+                {editId === m.id ? (
+                  <div className="flex items-start gap-1">
+                    <button onClick={() => saveEdit(m.id)} aria-label="Save edit"
+                      className="p-1.5 rounded-lg text-on-surface/60 hover:text-on-surface hover:bg-on-surface/[0.06] transition duration-150">
+                      <Check size={13} />
+                    </button>
+                    <button onClick={() => { setEditId(null); setEditText(''); }} aria-label="Cancel edit"
+                      className="p-1.5 rounded-lg text-on-surface/50 hover:text-on-surface hover:bg-on-surface/[0.05] transition duration-150">
+                      <X size={13} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition duration-150">
+                    <button onClick={() => { setEditId(m.id); setEditText(m.text); }}
+                      aria-label={`Edit: ${m.text.slice(0, 40)}`}
+                      className="p-1.5 rounded-lg text-on-surface/50 hover:text-on-surface hover:bg-on-surface/[0.06] transition duration-150">
+                      <Pencil size={13} />
+                    </button>
+                    <button onClick={() => forget(m.id)} aria-label={`Forget: ${m.text.slice(0, 40)}`}
+                      className="p-1.5 rounded-lg text-on-surface/50 hover:text-warn hover:bg-warn/10 transition duration-150">
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                )}
               </div>
               );
             })}
@@ -218,10 +288,14 @@ export function MemoryPanel({ onClose, embedded }: {
             <section className="pt-4 border-t border-on-surface/[0.07]">
               {confirmWipe ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-[13px] text-on-surface/70">Forget everything?</span>
+                  <span className="text-[13px] text-on-surface/70">
+                    {query.trim()
+                      ? `Forget the ${rows?.length ?? 0} shown, keep the rest?`
+                      : 'Forget everything?'}
+                  </span>
                   <button onClick={wipe}
                     className="px-3 py-1.5 rounded-lg border border-warn/40 text-warn text-[11px] uppercase tracking-[0.1em] hover:bg-warn/10 transition duration-150">
-                    Yes, forget all
+                    {query.trim() ? 'Yes, forget these' : 'Yes, forget all'}
                   </button>
                   <button onClick={() => setConfirmWipe(false)}
                     className="px-3 py-1.5 rounded-lg border border-on-surface/[0.12] text-[11px] uppercase tracking-[0.1em] hover:border-on-surface/25 transition duration-150">
@@ -231,7 +305,7 @@ export function MemoryPanel({ onClose, embedded }: {
               ) : (
                 <button onClick={() => setConfirmWipe(true)}
                   className="text-[12px] text-on-surface/50 hover:text-warn transition-colors duration-200">
-                  Forget everything
+                  {query.trim() ? `Forget the ${rows?.length ?? 0} shown` : 'Forget everything'}
                 </button>
               )}
             </section>

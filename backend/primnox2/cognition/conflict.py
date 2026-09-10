@@ -30,7 +30,72 @@ against for facts the SYSTEM inferred on its own.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 from typing import Callable
+
+# A reversal reuses almost none of the original's words — "prefers Python"
+# then "switched to Rust" — so Jaccard puts it far below CONFLICT_FLOOR and
+# the band check alone never sees it. These markers name the shape of an
+# update in plain language; paired with a shared subject word (below) they
+# let a reversal supersede without the lexical overlap the band needs.
+_REVERSAL = re.compile(
+    r"\b(no longer|not any\s?more|used to|no more|"
+    r"stopped|quit|gave up|dropped|abandoned|ditched|"
+    r"switched (?:from|to|away|over)|moved (?:from|to|away|off)|"
+    r"changed (?:from|to)|migrated (?:from|to|off)|went back to|"
+    r"replaced .+ with|instead of|rather than|"
+    r"isn't|aren't|is not|are not|doesn't|don't|does not|do not|"
+    r"never again|not anymore)\b",
+    re.I,
+)
+
+_WORD_RE = re.compile(r"[a-z0-9][a-z0-9+#.\-]*", re.I)
+_FILLER = frozenset(
+    "the a an and or but not no of to in on at for with from by as is are was "
+    "were be been being do does did have has had will would can could should "
+    "may might must i you he she it we they me my your his her our their this "
+    "that these those now then here there also just very more most any some "
+    "prefer prefers preferred like likes use uses using used".split())
+
+
+def _content(text: str) -> set:
+    return {w.lower() for w in _WORD_RE.findall(text)} - _FILLER
+
+
+def is_refinement(a: str, b: str) -> bool:
+    """`b` restates `a` with one extra qualifier — "uses Postgres" then "uses
+    Postgres 16". A refinement is new information, not a duplicate and not a
+    contradiction: both rows should survive. Recognised by the whole
+    difference between the two being tokens that carry a digit (a version, a
+    quantity, a year)."""
+    diff = _content(a) ^ _content(b)
+    return bool(diff) and all(any(ch.isdigit() for ch in w) for w in diff)
+
+
+# "my favourite X is Y", "my main database is Y", "my name is Y" — a small,
+# high-confidence set of shapes where two statements about the SAME key with
+# DIFFERENT values are a contradiction even when the values share no words
+# ("favourite language is Python" vs "favourite language is Rust").
+_SLOT_RE = re.compile(
+    r"^(?:my |the user's |user'?s? |i'?m? |i am )?"
+    r"(?P<key>favou?rite [a-z ]{2,25}?|name|"
+    r"(?:main |primary |default |preferred )?"
+    r"(?:language|editor|ide|database|db|browser|os|operating system|shell|"
+    r"distro|framework|city|country|location|timezone|time zone|role|title|"
+    r"job|company|employer|team|phone|email))"
+    r"\s*(?:is|are|=|:)\s+"
+    r"(?P<val>.+?)[.!?]*\s*$",
+    re.I,
+)
+
+
+def _slot(text: str):
+    m = _SLOT_RE.match(text.strip())
+    if not m:
+        return None
+    norm = lambda s: re.sub(r"\s+", " ", s.strip().lower())
+    return norm(m.group("key")), norm(m.group("val"))
+
 
 # Two memories in this band are plausibly about the same thing — close
 # enough to be a real update, not so close they're the restated-duplicate
@@ -76,16 +141,49 @@ def resolve(
     as a "conflict" would supersede a memory with an identical copy of
     itself.
     """
-    superseded = [
-        c["id"] for c in candidates
-        if conflict_floor <= similarity(new_text, c["text"]) < duplicate_threshold
-    ]
+    new_slot = _slot(new_text)
+    new_reversal = bool(_REVERSAL.search(new_text))
+    new_words = _content(new_text)
+
+    superseded: list[str] = []
+    for c in candidates:
+        old = c["text"]
+
+        # A refinement ("Postgres" -> "Postgres 16") is new information: it is
+        # neither the same fact nor a competing one, so it must not supersede.
+        if is_refinement(new_text, old):
+            continue
+
+        score = similarity(new_text, old)
+
+        # The original band: lexically close without being a restatement.
+        if conflict_floor <= score < duplicate_threshold:
+            superseded.append(c["id"])
+            continue
+
+        # Same slot, different value — "favourite editor is vim" then
+        # "favourite editor is helix". High precision: both sides have to
+        # match one of a short list of "key is value" shapes with the same
+        # key, so an unrelated sentence cannot land here.
+        old_slot = _slot(old)
+        if new_slot and old_slot and new_slot[0] == old_slot[0] \
+                and new_slot[1] != old_slot[1]:
+            superseded.append(c["id"])
+            continue
+
+        # A reversal in plain language ("switched to", "no longer", "quit")
+        # that still names something the old memory named. The shared word is
+        # what keeps "I quit my job" from sweeping away "I drink coffee" — a
+        # reversal with no subject in common with the candidate is left alone.
+        if new_reversal and score > 0 and (new_words & _content(old)):
+            superseded.append(c["id"])
+
     if superseded:
         return ConflictResult(
             "supersede", superseded,
-            f"similar to {len(superseded)} existing "
-            f"memor{'y' if len(superseded) == 1 else 'ies'} without matching "
-            f"{'it' if len(superseded) == 1 else 'them'} exactly — treated as an update")
+            f"updates {len(superseded)} existing "
+            f"memor{'y' if len(superseded) == 1 else 'ies'} about the same thing "
+            f"(reworded, a reversal, or the same fact with a different value)")
     return ConflictResult("new", [], "no existing memory is similar enough to conflict with")
 
 
