@@ -111,14 +111,28 @@ class Capabilities:
     vision: Support = "none"
     json_mode: bool = False
     streaming: bool = True
-    context_window: int = 8192
+    # The fallback window for a model id that matches nothing in `_REGISTRY`.
+    # It used to be 8192, which was a slow, invisible bug: an unrecognised model
+    # (any provider-prefixed id — `openrouter/z-ai/glm-5.2:free` — or any family
+    # not listed below) had its history budget capped near 6k tokens no matter
+    # how large its real window was, and `context/service.py` then dropped the
+    # oldest turns to fit. 32k is the smallest window any current chat model
+    # ships with, so an unknown model is far more likely to be starved by 8192
+    # than to overflow 32768 — and an overestimate degrades safely: the
+    # assembler still clips history, and a provider that genuinely cannot take
+    # the prompt answers 400, which the failover path already surfaces.
+    context_window: int = 32_768
     max_output: int = 4096
     parallel_tool_calls: bool = False
 
 
 # Static registry, overridden by runtime probes. Keyed by a substring of the
-# model id so a version bump does not silently fall back to defaults.
+# model id so a version bump does not silently fall back to defaults — and so a
+# provider prefix (`openrouter/…`, `together/…`) still resolves, since the match
+# is anywhere in the string. First hit wins, so order the entries most-specific
+# first where two could both match.
 _REGISTRY: list[tuple[str, Capabilities]] = [
+    ("gpt-oss",   Capabilities("native", "none", True, True, 128_000, 32_768, True)),
     ("gpt-4",     Capabilities("native", "native", True, True, 128_000, 16_384, True)),
     ("gpt-5",     Capabilities("native", "native", True, True, 400_000, 128_000, True)),
     ("claude",    Capabilities("native", "native", True, True, 200_000, 64_000, True)),
@@ -126,6 +140,13 @@ _REGISTRY: list[tuple[str, Capabilities]] = [
     ("llama",     Capabilities("native", "none", True, True, 128_000, 8_192, False)),
     ("qwen",      Capabilities("emulated", "none", True, True, 32_768, 8_192, False)),
     ("deepseek",  Capabilities("emulated", "none", True, True, 64_000, 8_192, False)),
+    ("glm",       Capabilities("native", "none", True, True, 200_000, 32_768, False)),
+    ("kimi",      Capabilities("emulated", "none", True, True, 128_000, 16_384, False)),
+    # `mixtral` before `mistral`: neither is a substring of the other, but
+    # keeping the sparse-MoE line above the dense one documents that they are
+    # different windows on purpose.
+    ("mixtral",   Capabilities("native", "none", True, True, 32_768, 8_192, False)),
+    ("mistral",   Capabilities("native", "none", True, True, 128_000, 16_384, False)),
     ("echo",      Capabilities("emulated", "none", False, True, 8_192, 4_096, False)),
 ]
 

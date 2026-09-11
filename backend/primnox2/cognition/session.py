@@ -78,6 +78,90 @@ def _similarity(a: str, b: str) -> float:
         return 0.0
     return len(ta & tb) / len(ta | tb)
 
+
+# ── stated-fact extraction ───────────────────────────────────────────────────
+# Deterministic, same discipline as LiveGraph's own harvester
+# (knowledge/live.py) — regex over the text, no model call. Exists because a
+# plain declarative statement ("a = 2", "the codeword is X") was measured,
+# repeatedly, this session, NOT to survive as bare conversation history: a
+# small model reliably answers from the labelled "Established this session" /
+# "Background facts" blocks and reliably fails to answer from unstructured
+# turns sitting a few messages back, no matter how the system prompt words
+# the instruction to trust them (tested — rewording made no measurable
+# difference). Promoting the SAME text into `working_facts` puts it in the
+# one channel that was actually observed to work, without waiting on the
+# model to notice it is worth a `session_note` call — which it usually does
+# not, for anything short of "the user's name".
+#
+# Deliberately narrow. This is not a general fact extractor; it is the
+# smallest heuristic that turns the two failure modes actually reproduced
+# (a bare `x = value` assignment, a labelled secret/codeword) into a working
+# fact. False negatives just mean this session falls back to today's
+# behaviour; false positives cost one extra bullet in a list capped at 15
+# and shown to the model, which is a wrong guess drowning in the noise
+# floor `render()` already keeps down to at most a page — not the failure
+# that mattered here.
+_ASSIGN = re.compile(
+    r"\b([A-Za-z_][A-Za-z0-9_]{0,23})\s*=\s*([^=,;\n]{1,60}?)"
+    r"(?=[.!?]|\s+(?:and|then|,)\b|$)"
+)
+_LABELLED = re.compile(
+    r"\b(codeword|password|passphrase|pin|secret code|access code|"
+    r"username|api key)\b\s*(?:is|was|:)?\s+"
+    r"([A-Za-z0-9][\w-]{2,40})",
+    re.IGNORECASE,
+)
+_MAX_FACTS_PER_MESSAGE = 3
+
+
+def extract_stated_facts(text: str) -> list[tuple[str, str]]:
+    """`[(subject, fact_text), ...]` for whatever this message plainly stated.
+
+    `subject` is what a later fact about the same name should supersede on —
+    lowercased so `note_stated_facts` can match "A = 2" against a prior
+    "a = 3" without the case of a one-letter variable mattering.
+    """
+    if not text or "=" not in text and not _LABELLED.search(text):
+        return []
+    out: list[tuple[str, str]] = []
+    seen_subjects: set[str] = set()
+    for name, value in _ASSIGN.findall(text):
+        value = value.strip().rstrip(".,;: ")
+        if not value or name.lower() in seen_subjects:
+            continue
+        seen_subjects.add(name.lower())
+        out.append((name.lower(), f"{name} = {value}"))
+    for label, value in _LABELLED.findall(text):
+        value = value.strip().rstrip(".,;: ")
+        key = label.lower()
+        if not value or key in seen_subjects:
+            continue
+        seen_subjects.add(key)
+        out.append((key, f"The {label} is {value}"))
+    return out[:_MAX_FACTS_PER_MESSAGE]
+
+
+def note_stated_facts(session_ctx: "SessionContext", text: str, *, turn: int = 0) -> list[str]:
+    """Extract and record, superseding any working fact with the same subject.
+
+    Supersession matters for the exact case this exists to fix: `a = 2` now,
+    `a = 5` two turns later — without it the render shows both and the model
+    has to guess which is current, which is a worse failure than the one
+    being fixed.
+    """
+    added: list[str] = []
+    for subject, fact_text in extract_stated_facts(text):
+        session_ctx.working_facts = [
+            f for f in session_ctx.working_facts
+            if not f["text"].lower().startswith(subject + " ")
+            and not f["text"].lower().startswith("the " + subject + " ")
+        ]
+        fid = session_ctx.note_fact(fact_text, turn=turn, scope=TASK)
+        if fid:
+            added.append(fid)
+    return added
+
+
 QUESTION, ASSUMPTION, FACT = "sq", "sa", "sf"
 
 NOT_STARTED, IN_PROGRESS, BLOCKED, DONE = "not_started", "in_progress", "blocked", "done"

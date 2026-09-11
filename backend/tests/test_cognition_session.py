@@ -377,3 +377,83 @@ def test_drop_removes_the_row_and_the_in_memory_copy(clean_session, conversation
     row = db.connect().execute(
         "SELECT 1 FROM session_context WHERE conversation_id=?", (conversation,)).fetchone()
     assert row is None
+
+
+# ── stated-fact extraction ────────────────────────────────────────────────────
+# The failure this closes: a bare `x = value` in plain conversation was
+# measured, repeatedly (real A/B against a live model, not a hunch), not to
+# survive as history the model actually leans on. `extract_stated_facts` is
+# the deterministic harvester; `note_stated_facts` is what actually writes.
+def test_a_bare_assignment_is_extracted():
+    assert session.extract_stated_facts("so if a = 2 then") == [("a", "a = 2")]
+
+
+def test_an_assignment_with_trailing_punctuation_is_extracted():
+    assert session.extract_stated_facts("a = 2. Just say OK.") == [("a", "a = 2")]
+
+
+def test_a_labelled_codeword_is_extracted_without_a_copula():
+    assert session.extract_stated_facts(
+        "Remember codeword PLATYPUS-7731. Reply with just: OK"
+    ) == [("codeword", "The codeword is PLATYPUS-7731")]
+
+
+def test_a_labelled_password_with_is_is_extracted():
+    assert session.extract_stated_facts("the password is hunter2, remember that") == [
+        ("password", "The password is hunter2"),
+    ]
+
+
+def test_an_equality_comparison_is_not_a_statement():
+    """`==` must never read as `x = value` — it is a question, not a fact."""
+    assert session.extract_stated_facts("is a == b?") == []
+
+
+def test_plain_english_with_no_equals_sign_extracts_nothing():
+    assert session.extract_stated_facts("what is a?") == []
+    assert session.extract_stated_facts("if that is the case then what") == []
+
+
+def test_a_name_sentence_is_out_of_scope_here():
+    """Identity facts ('my name is X') already work via the `remember` tool
+    the model reliably calls for them — this extractor exists for the
+    things it does NOT reliably call `remember` for."""
+    assert session.extract_stated_facts("My name is Zorblax. Just say OK.") == []
+
+
+def test_multiple_assignments_in_one_message_are_each_extracted():
+    assert session.extract_stated_facts("x = 5 and y = 10") == [
+        ("x", "x = 5"), ("y", "y = 10"),
+    ]
+
+
+def test_extraction_is_capped_per_message(clean_session):
+    text = " and ".join(f"v{i} = {i}" for i in range(10))
+    facts = session.extract_stated_facts(text)
+    assert len(facts) == session._MAX_FACTS_PER_MESSAGE
+
+
+def test_note_stated_facts_writes_into_working_facts(clean_session, conversation):
+    ctx = session.for_conversation(conversation)
+    added = session.note_stated_facts(ctx, "so if a = 2 then", turn=1)
+    assert len(added) == 1
+    assert ctx.working_facts[0]["text"] == "a = 2"
+    assert ctx.working_facts[0]["scope"] == session.TASK
+    assert "a = 2" in ctx.render()
+
+
+def test_a_later_assignment_supersedes_the_earlier_one_for_the_same_subject(
+    clean_session, conversation,
+):
+    ctx = session.for_conversation(conversation)
+    session.note_stated_facts(ctx, "a = 2", turn=1)
+    session.note_stated_facts(ctx, "actually a = 5 now.", turn=2)
+    a_facts = [f for f in ctx.working_facts if f["text"].lower().startswith("a ")]
+    assert len(a_facts) == 1
+    assert a_facts[0]["text"] == "a = 5 now"
+
+
+def test_note_stated_facts_is_a_noop_when_nothing_is_stated(clean_session, conversation):
+    ctx = session.for_conversation(conversation)
+    assert session.note_stated_facts(ctx, "what is a?", turn=1) == []
+    assert ctx.working_facts == []

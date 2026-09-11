@@ -547,6 +547,34 @@ def _observe_live(conversation_id: str | None, text: str, role: str) -> None:
         pass
 
 
+def _observe_session_facts(conversation_id: str | None, text: str) -> None:
+    """Feed the session's Working Facts from what the USER plainly stated.
+
+    Only the user's own message, never the assistant's: an assistant reply
+    can restate a value wrong or hedge ("I think a might be 2?"), and mining
+    its prose as fact would let a mistake the model made get promoted into
+    the one channel it actually trusts on the next turn — worse than the gap
+    this closes. See cognition/session.py's `extract_stated_facts` docstring
+    for why this exists at all: a bare `x = value` in plain conversation was
+    measured, repeatedly, not to survive as history the model leans on.
+
+    Never allowed to break a turn, same contract as `_observe_live` right
+    above it.
+    """
+    if not conversation_id or not text:
+        return
+    try:
+        from ..cognition import session as session_context
+
+        turn = current_turn_number(conversation_id)
+        ctx = session_context.for_conversation(
+            conversation_id, persistent=not ephemeral.is_incognito(conversation_id))
+        if session_context.note_stated_facts(ctx, text, turn=turn):
+            ctx.save()
+    except Exception:  # pragma: no cover - defensive
+        pass
+
+
 def _user_text_of(turn_id: str) -> str:
     """The text the user sent for this turn, read back after the fact."""
     if ephemeral.has_turn(turn_id):
@@ -583,8 +611,10 @@ def _observe_settled_turn(turn_id: str, assistant_text: str) -> None:
     conversation_id = conversation_of(turn_id)
     if not conversation_id:
         return
-    _observe_live(conversation_id, _user_text_of(turn_id), "user")
+    user_text = _user_text_of(turn_id)
+    _observe_live(conversation_id, user_text, "user")
     _observe_live(conversation_id, assistant_text, "assistant")
+    _observe_session_facts(conversation_id, user_text)
 
 
 def complete(turn_id: str, text: str, blocks: list | None = None, usage: dict | None = None) -> None:

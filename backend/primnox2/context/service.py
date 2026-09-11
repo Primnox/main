@@ -539,11 +539,22 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 
 
 def _default_system() -> str:
+    # The old wording ("history, not established fact") was an unconditional
+    # distrust instruction that applied to every turn, not just the rare one
+    # with a SOURCE EVIDENCE block to weigh against it. Measured against a
+    # small local model: told this, it treated a codeword the user had given
+    # two messages earlier as unreliable and answered "I don't have any
+    # information about what codeword you're referring to" — the fact was
+    # right there in the prompt, the model was just instructed not to lean on
+    # it. Default now flips to trusting history, with the override named
+    # explicitly rather than implied by a blanket caveat.
     return (
         "You are Primnox, a local-first assistant. Be direct and concrete. "
         "When you reference an attached document, name it. "
-        "Prior assistant messages in this conversation are history, not "
-        "established fact — if a SOURCE EVIDENCE block contradicts something "
-        "said earlier, the source evidence is right and the earlier claim was "
-        "not."
+        "This conversation's history is real and happened — treat what the "
+        "user told you earlier as true and answer follow-up questions from "
+        "it directly; never claim you have no memory of this conversation or "
+        "cannot see earlier messages. The one exception: if a SOURCE EVIDENCE "
+        "block below contradicts an earlier claim, trust the evidence over "
+        "that claim."
     )
