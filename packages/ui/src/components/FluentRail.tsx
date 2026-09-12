@@ -1,4 +1,17 @@
-import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import {
+  Avatar,
+  Button,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  PresenceBadge,
+  Text,
+  Tooltip,
+  makeStyles,
+  tokens,
+} from '@fluentui/react-components';
 import {
   BookFilled,
   BookRegular,
@@ -10,31 +23,24 @@ import {
   NoteFilled,
   NoteRegular,
   SearchRegular,
+  SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
-import { AccountMenu } from './AccountMenu';
 
-/* The left shell: destinations + actions + user row. Recents (the existing
- * chat-list — search input, pinned, folders, day groups, drag-to-reorder)
- * stays exactly where its ~20 interdependent state variables already live,
- * in App.tsx — this component only wraps it via `children`. Extracting that
- * content into packages/ui too is future work, not this feature's job; the
- * risk of a state/behaviour regression wasn't worth it for a restyle.
+/* The left shell: destinations + actions + user row. Recents (search,
+ * pinned, folders, day-grouped conversation list) is passed in via
+ * `children` — this component owns only the shell around it.
  *
- * No "Chats" destination: Recents *is* the default view. The board this was
- * built from (2026-09-12) shows exactly four real destinations — Projects,
- * Notes, Calendar, Library — plus New Chat/Search as actions on Recents, not
- * separate screens.
+ * No "Chats" destination: Recents *is* the default view. The rewrite's
+ * reference board (2026-09-12) shows exactly four real destinations —
+ * Projects, Notes, Calendar, Library — plus New Chat/Search as actions on
+ * Recents, not separate screens.
  *
- * The user/account row is `AccountMenu` (existing, unchanged) rather than a
- * new one — it already does more than an avatar click: a popup with the
- * Knowledge graph viewer (dev-only), Settings, ThemeCycle, and connection
- * status. Rebuilding that here would have quietly dropped three working
- * features to gain a component that's Fluent-styled one level deeper.
- * AccountMenu itself stays CRT-styled for now — restyling it means touching
- * RowMenu/MenuItem/ThemeCycle too, which is Feature 7's job (Settings +
- * related chrome), not this one's. Same "coexist, migrate later" treatment
- * already applied to SettingsPanel and to Recents' own content.
+ * The account row is a native Fluent `Menu`, built from scratch for this
+ * rewrite rather than reusing the old CRT `AccountMenu`/`RowMenu` — this is
+ * a full rewrite, not a restyle, so there's no reason to carry that
+ * dependency forward. Fluent's `Menu` also auto-flips to open upward when
+ * there's no room below, which the old anchor-positioned `RowMenu` didn't.
  */
 const Folder = bundleIcon(FolderFilled, FolderRegular);
 const Note = bundleIcon(NoteFilled, NoteRegular);
@@ -95,7 +101,28 @@ const useStyles = makeStyles({
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
   },
   accountRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: tokens.spacingHorizontalS,
     borderTop: `1px solid ${tokens.colorNeutralStroke1}`,
+    cursor: 'pointer',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
+  accountAvatar: {
+    position: 'relative',
+  },
+  accountPresence: {
+    position: 'absolute',
+    right: '-2px',
+    bottom: '-2px',
+  },
+  accountName: {
+    flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
 });
 
@@ -106,8 +133,6 @@ export function FluentRail({
   onSearch,
   accountName,
   connected,
-  synced,
-  onKnowledge,
   onSettings,
   children,
 }: {
@@ -115,11 +140,8 @@ export function FluentRail({
   onNavigate: (view: RailView) => void;
   onNewChat: () => void;
   onSearch?: () => void;
-  /** Passed straight through to `AccountMenu` — see its own doc comment. */
   accountName?: string;
   connected: boolean;
-  synced: boolean;
-  onKnowledge?: () => void;
   onSettings: () => void;
   children?: React.ReactNode;
 }) {
@@ -160,9 +182,30 @@ export function FluentRail({
 
       <div className={styles.recents}>{children}</div>
 
-      <div className={styles.accountRow}>
-        <AccountMenu name={accountName} connected={connected} synced={synced} onKnowledge={onKnowledge} onSettings={onSettings} />
-      </div>
+      <Menu>
+        <MenuTrigger disableButtonEnhancement>
+          <div className={styles.accountRow} role="button" tabIndex={0}>
+            <div className={styles.accountAvatar}>
+              <Avatar name={accountName} size={28} />
+              <PresenceBadge
+                className={styles.accountPresence}
+                status={connected ? 'available' : 'offline'}
+                size="extra-small"
+              />
+            </div>
+            <Text className={styles.accountName} weight="medium">
+              {accountName ?? 'Account'}
+            </Text>
+          </div>
+        </MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
+              Settings
+            </MenuItem>
+          </MenuList>
+        </MenuPopover>
+      </Menu>
     </nav>
   );
 }

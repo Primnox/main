@@ -150,7 +150,7 @@ const CASES: [string, ReactElement][] = [
   [
     'FluentRail',
     <PrimnoxFluentProvider>
-      <FluentRail activeView="chats" onNavigate={vi.fn()} onNewChat={vi.fn()} connected synced onSettings={vi.fn()}>
+      <FluentRail activeView="chats" onNavigate={vi.fn()} onNewChat={vi.fn()} connected onSettings={vi.fn()}>
         <p>recents</p>
       </FluentRail>
     </PrimnoxFluentProvider>,
