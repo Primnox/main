@@ -27,7 +27,7 @@ This is a direction reversal, not a refinement — `DESIGN.md` currently forbids
 | # | Feature | Status | Spec | Plan | Depends On |
 |---|---------|--------|------|------|------------|
 | 1 | Fluent v9 foundation & custom theme | done | [spec](../specs/fluent-v9-foundation-theme.md) | [plan](../plans/fluent-v9-foundation-theme.md) | — |
-| 2 | App shell: titlebar + NavigationView rail | spec | [spec](../specs/app-shell-titlebar-nav-rail.md) | — | #1 |
+| 2 | App shell: titlebar + NavigationView rail | planned | [spec](../specs/app-shell-titlebar-nav-rail.md) | [plan](../plans/app-shell-titlebar-nav-rail.md) | #1 |
 | 3 | Chat thread + composer | todo | — | — | #1, #2 |
 | 4 | Response surfaces (diagram/doc/code/data/research/image cards) | todo | — | — | #3 |
 | 5 | Study guide surface | todo | — | — | #3 |
