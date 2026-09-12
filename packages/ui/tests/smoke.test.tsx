@@ -40,6 +40,7 @@ import {
   Panel,
   PermissionBlock,
   PlanBlock,
+  PrimnoxFluentProvider,
   PrivacyMirrorBlock,
   QuestionBlock,
   RecoveryBlock,
@@ -154,6 +155,12 @@ const CASES: [string, ReactElement][] = [
   ],
   ['PermissionBlock', <PermissionBlock p={makePermission()} />],
   ['PlanBlock', <PlanBlock plan="1. read 2. total" />],
+  [
+    'PrimnoxFluentProvider',
+    <PrimnoxFluentProvider>
+      <p>content</p>
+    </PrimnoxFluentProvider>,
+  ],
   ['PrivacyMirrorBlock', <PrivacyMirrorBlock items={[makeScrubItem()]} />],
   ['QuestionBlock', <QuestionBlock q={makeQuestion()} />],
   ['RecoveryBlock', <RecoveryBlock error={makeError()} onRetry={vi.fn()} />],

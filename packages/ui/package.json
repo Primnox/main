@@ -30,5 +30,8 @@
     "remark-gfm": "^3.0.1",
     "vitest": "^3.0.5"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "@fluentui/react-components": "^9.74.7"
+  }
 }

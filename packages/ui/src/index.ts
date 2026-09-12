@@ -21,6 +21,7 @@ export { MenuItem } from './components/MenuItem';
 export { ModelSwitcher, type ModelProfileSummary } from './components/ModelSwitcher';
 export { PermissionBlock, RESOLUTION_COPY } from './components/PermissionBlock';
 export { PlanBlock } from './components/PlanBlock';
+export { PrimnoxFluentProvider } from './components/PrimnoxFluentProvider';
 export { PrivacyMirrorBlock } from './components/PrivacyMirrorBlock';
 export { QuestionBlock } from './components/QuestionBlock';
 export { RecoveryBlock, RecoveryStatusLine, type RecoveryBlockProps } from './components/RecoveryBlock';
@@ -51,6 +52,7 @@ export * from './host';
 // ── Lib ─────────────────────────────────────────────────────────────────────
 export * from './lib/contexts';
 export * from './lib/themes';
+export * from './lib/fluent-theme';
 export * from './lib/status';
 export * from './lib/md';
 export * from './lib/useElapsed';
