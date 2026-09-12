@@ -5,6 +5,8 @@
 **Author**: Aniketh Pani
 **Epic**: primnox-fluent-ui-redesign
 
+> **Note (2026-09-12):** The reference design cited throughout this spec (the purple "Adaptive UI" artifact, `#6b78d8`/`#838fe6`) was superseded by a navy/blue product board after this feature shipped. The hex values below are historical — what this feature was actually built and reviewed against — not current. Current values live in `packages/ui/src/lib/fluent-theme.ts`; see the epic's Notes section for the re-seed fix.
+
 ---
 
 ## Problem

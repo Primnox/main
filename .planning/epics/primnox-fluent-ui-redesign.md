@@ -27,7 +27,7 @@ This is a direction reversal, not a refinement — `DESIGN.md` currently forbids
 | # | Feature | Status | Spec | Plan | Depends On |
 |---|---------|--------|------|------|------------|
 | 1 | Fluent v9 foundation & custom theme | done | [spec](../specs/fluent-v9-foundation-theme.md) | [plan](../plans/fluent-v9-foundation-theme.md) | — |
-| 2 | App shell: titlebar + NavigationView rail | todo | — | — | #1 |
+| 2 | App shell: titlebar + NavigationView rail | spec | [spec](../specs/app-shell-titlebar-nav-rail.md) | — | #1 |
 | 3 | Chat thread + composer | todo | — | — | #1, #2 |
 | 4 | Response surfaces (diagram/doc/code/data/research/image cards) | todo | — | — | #3 |
 | 5 | Study guide surface | todo | — | — | #3 |
@@ -78,7 +78,7 @@ React 18.2 (already pinned in `frontend/package.json`) is compatible with Fluent
 
 ## Notes
 
-- Reference design: "Primnox Adaptive UI" artifact (`https://claude.ai/code/artifact/51439973-a6a8-447c-acdf-2f4da72d9651`) — the Fluent-coded one. The companion "Primnox Home" artifact (Jost/Public Sans, generic dark dashboard) was reviewed and rejected as off-brief for this direction.
+- ~~Reference design: "Primnox Adaptive UI" artifact...~~ **Superseded 2026-09-12.** The reference is now the "complete product experience" board — a 30-screen navy/blue design (marketing site, auth flow, and every app screen) the user provided directly, replacing the purple Fluent-Mica "Adaptive UI" artifact this epic was originally scoped against. Fluent v9 (`@fluentui/react-components`) stays the implementation library — only the color/visual direction changed, not the library choice. Feature 1's brand ramp was re-seeded accordingly (see below); Feature 2's spec was rewritten against the new board's actual rail before planning started, so it never shipped against the old reference.
 - Frontend stack: Vite + React 18 + Tailwind + Tauri, at `frontend/`. Zero `fluentui` dependency currently present.
 - Tauri window: `decorations: false`, `transparent: false` (`frontend/src-tauri/tauri.conf.json`) — confirms the app already draws its own titlebar, which Feature 2 depends on.
-- Feature 1 built on `feature/fluent-v9-foundation-theme` (worktree at `.worktrees/fluent-v9-foundation-theme`, branched from `feature/primnox-new-ui`), 6 commits, dual-round code review PASS. Not merged or pushed — `feature/primnox-new-ui` itself isn't on `origin` yet, and the user chose to keep both local for now rather than push. Feature 2 branches from the same local `feature/primnox-new-ui` tip and will need `packages/ui`'s `fluent-theme.ts`/`PrimnoxFluentProvider` from Feature 1's branch, not yet available on the shared base — worth resolving (merge Feature 1 in locally, or branch Feature 2 off Feature 1 directly) before Feature 2's build stage.
+- Feature 1 built on `feature/fluent-v9-foundation-theme`, merged into `feature/primnox-new-ui` locally (not pushed — `feature/primnox-new-ui` isn't on `origin`, kept local per the user's choice). A follow-up fix on `feature/fluent-theme-recolor-navy-blue` (also merged locally) re-seeded the brand ramp from the new board's blue (`#3868e0`, a visual estimate — not pixel-sampled like the original purple seed was, since this board is a screenshot, not a source with exact hex values) once the reference changed. Single-round review PASS (scoped fix, architecture already accepted). `.planning/specs/fluent-v9-foundation-theme.md`, `.planning/plans/fluent-v9-foundation-theme.md`, and `.planning/design/screens/fluent-foundation/design.md` still cite the original purple hex values — left as the historical record of what Feature 1's build was actually reviewed against, not updated in place; the code (`packages/ui/src/lib/fluent-theme.ts`) is the current source of truth.

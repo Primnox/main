@@ -4,6 +4,8 @@
 **Screen type**: Dev-only verification harness (reached via `proto.html`'s gallery), not a shipped user-facing screen
 **Status**: draft
 
+> **Note (2026-09-12):** The "Primnox Adaptive UI" reference cited throughout was superseded by a navy/blue product board after this feature shipped. The accent/palette values below are historical.
+
 ---
 
 ## Purpose

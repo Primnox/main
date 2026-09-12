@@ -5,6 +5,8 @@
 **Created**: 2026-09-12
 **Status**: draft
 
+> **Note (2026-09-12):** Reference design superseded by a navy/blue product board after this feature shipped. Hex values below are historical (what was actually built/reviewed); current values live in `packages/ui/src/lib/fluent-theme.ts`.
+
 ---
 
 ## Stack
