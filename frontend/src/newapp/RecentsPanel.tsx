@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Button, SearchBox, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { EyeOffRegular, FolderAddRegular, PinFilled } from '@fluentui/react-icons';
-import { MOCK_CONVERSATIONS, MOCK_FOLDERS } from './mock-data';
 
 const useStyles = makeStyles({
   root: {
@@ -42,38 +41,69 @@ const useStyles = makeStyles({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  empty: {
+    padding: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
 });
 
-function dayGroup(updatedAt: number): string {
-  const days = Math.floor((Date.now() - updatedAt) / (1000 * 60 * 60 * 24));
+function dayGroup(updatedAt: string | number): string {
+  const ms = typeof updatedAt === 'number' ? updatedAt : new Date(updatedAt).getTime();
+  const days = Math.floor((Date.now() - ms) / (1000 * 60 * 60 * 24));
   if (days < 1) return 'Today';
   if (days < 2) return 'Yesterday';
   if (days < 7) return 'This week';
   return 'Older';
 }
 
+/** Real backend shape (see api.listConversations in lib/crs.ts) — snake_case,
+ *  matching what the Python backend actually sends over the wire. */
+interface Conversation {
+  id: string;
+  title: string;
+  updated_at: string | number;
+  pinned_at?: string | number | null;
+  folder_id?: string | null;
+}
+
+interface Folder {
+  id: string;
+  name: string;
+}
+
 export function RecentsPanel({
+  conversations,
+  folders,
+  loaded,
   activeConversationId,
   onOpen,
+  onNewFolder,
+  onIncognito,
 }: {
+  conversations: Conversation[];
+  folders: Folder[];
+  loaded: boolean;
   activeConversationId: string;
   onOpen: (id: string) => void;
+  onNewFolder: () => void;
+  onIncognito: () => void;
 }) {
   const styles = useStyles();
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return MOCK_CONVERSATIONS;
-    return MOCK_CONVERSATIONS.filter((c) => c.title.toLowerCase().includes(q));
-  }, [query]);
+    if (!q) return conversations;
+    return conversations.filter((c) => c.title.toLowerCase().includes(q));
+  }, [query, conversations]);
 
-  const pinned = filtered.filter((c) => c.pinned);
-  const unpinned = filtered.filter((c) => !c.pinned && !c.folderId);
+  const pinned = filtered.filter((c) => c.pinned_at);
+  const unpinned = filtered.filter((c) => !c.pinned_at && !c.folder_id);
   const groups = useMemo(() => {
     const byGroup = new Map<string, typeof unpinned>();
     for (const c of unpinned) {
-      const g = dayGroup(c.updatedAt);
+      const g = dayGroup(c.updated_at);
       byGroup.set(g, [...(byGroup.get(g) ?? []), c]);
     }
     return byGroup;
@@ -81,19 +111,15 @@ export function RecentsPanel({
 
   return (
     <div className={styles.root}>
-      <Button appearance="subtle" icon={<EyeOffRegular />} className={styles.row}>
+      <Button appearance="subtle" icon={<EyeOffRegular />} className={styles.row} onClick={onIncognito}>
         Incognito chat
       </Button>
-      <SearchBox
-        placeholder="Search chats"
-        value={query}
-        onChange={(_, data) => setQuery(data.value)}
-      />
-      <Button appearance="subtle" icon={<FolderAddRegular />} className={styles.row}>
+      <SearchBox placeholder="Search chats" value={query} onChange={(_, data) => setQuery(data.value)} />
+      <Button appearance="subtle" icon={<FolderAddRegular />} className={styles.row} onClick={onNewFolder}>
         New folder
       </Button>
 
-      {MOCK_FOLDERS.map((f) => (
+      {folders.map((f) => (
         <Text key={f.id} className={styles.groupLabel}>
           {f.name}
         </Text>
@@ -118,6 +144,8 @@ export function RecentsPanel({
           ))}
         </div>
       ))}
+
+      {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
     </div>
   );
 }
@@ -125,11 +153,7 @@ export function RecentsPanel({
 function ConvoRow({ title, active, onClick }: { title: string; active: boolean; onClick: () => void }) {
   const styles = useStyles();
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${styles.convoRow} ${active ? styles.convoRowActive : ''}`}
-    >
+    <button type="button" onClick={onClick} className={`${styles.convoRow} ${active ? styles.convoRowActive : ''}`}>
       <span className={styles.convoTitle}>{title}</span>
     </button>
   );
