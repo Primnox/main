@@ -26,7 +26,7 @@ This is a direction reversal, not a refinement — `DESIGN.md` currently forbids
 
 | # | Feature | Status | Spec | Plan | Depends On |
 |---|---------|--------|------|------|------------|
-| 1 | Fluent v9 foundation & custom theme | planned | [spec](../specs/fluent-v9-foundation-theme.md) | [plan](../plans/fluent-v9-foundation-theme.md) | — |
+| 1 | Fluent v9 foundation & custom theme | done | [spec](../specs/fluent-v9-foundation-theme.md) | [plan](../plans/fluent-v9-foundation-theme.md) | — |
 | 2 | App shell: titlebar + NavigationView rail | todo | — | — | #1 |
 | 3 | Chat thread + composer | todo | — | — | #1, #2 |
 | 4 | Response surfaces (diagram/doc/code/data/research/image cards) | todo | — | — | #3 |
@@ -81,3 +81,4 @@ React 18.2 (already pinned in `frontend/package.json`) is compatible with Fluent
 - Reference design: "Primnox Adaptive UI" artifact (`https://claude.ai/code/artifact/51439973-a6a8-447c-acdf-2f4da72d9651`) — the Fluent-coded one. The companion "Primnox Home" artifact (Jost/Public Sans, generic dark dashboard) was reviewed and rejected as off-brief for this direction.
 - Frontend stack: Vite + React 18 + Tailwind + Tauri, at `frontend/`. Zero `fluentui` dependency currently present.
 - Tauri window: `decorations: false`, `transparent: false` (`frontend/src-tauri/tauri.conf.json`) — confirms the app already draws its own titlebar, which Feature 2 depends on.
+- Feature 1 built on `feature/fluent-v9-foundation-theme` (worktree at `.worktrees/fluent-v9-foundation-theme`, branched from `feature/primnox-new-ui`), 6 commits, dual-round code review PASS. Not merged or pushed — `feature/primnox-new-ui` itself isn't on `origin` yet, and the user chose to keep both local for now rather than push. Feature 2 branches from the same local `feature/primnox-new-ui` tip and will need `packages/ui`'s `fluent-theme.ts`/`PrimnoxFluentProvider` from Feature 1's branch, not yet available on the shared base — worth resolving (merge Feature 1 in locally, or branch Feature 2 off Feature 1 directly) before Feature 2's build stage.
