@@ -1,4 +1,4 @@
-import { Avatar, Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import {
   BookFilled,
   BookRegular,
@@ -10,9 +10,9 @@ import {
   NoteFilled,
   NoteRegular,
   SearchRegular,
-  SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
+import { AccountMenu } from './AccountMenu';
 
 /* The left shell: destinations + actions + user row. Recents (the existing
  * chat-list — search input, pinned, folders, day groups, drag-to-reorder)
@@ -24,8 +24,17 @@ import {
  * No "Chats" destination: Recents *is* the default view. The board this was
  * built from (2026-09-12) shows exactly four real destinations — Projects,
  * Notes, Calendar, Library — plus New Chat/Search as actions on Recents, not
- * separate screens, and an account row that already exists as
- * `overlay === 'settings'` in App.tsx and just needed a new entry point.
+ * separate screens.
+ *
+ * The user/account row is `AccountMenu` (existing, unchanged) rather than a
+ * new one — it already does more than an avatar click: a popup with the
+ * Knowledge graph viewer (dev-only), Settings, ThemeCycle, and connection
+ * status. Rebuilding that here would have quietly dropped three working
+ * features to gain a component that's Fluent-styled one level deeper.
+ * AccountMenu itself stays CRT-styled for now — restyling it means touching
+ * RowMenu/MenuItem/ThemeCycle too, which is Feature 7's job (Settings +
+ * related chrome), not this one's. Same "coexist, migrate later" treatment
+ * already applied to SettingsPanel and to Recents' own content.
  */
 const Folder = bundleIcon(FolderFilled, FolderRegular);
 const Note = bundleIcon(NoteFilled, NoteRegular);
@@ -85,21 +94,8 @@ const useStyles = makeStyles({
     overflowY: 'auto',
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
   },
-  userRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: tokens.spacingHorizontalS,
+  accountRow: {
     borderTop: `1px solid ${tokens.colorNeutralStroke1}`,
-    cursor: 'pointer',
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
-  },
-  userName: {
-    fontSize: tokens.fontSizeBase200,
-    fontWeight: tokens.fontWeightMedium,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
   },
 });
 
@@ -108,16 +104,23 @@ export function FluentRail({
   onNavigate,
   onNewChat,
   onSearch,
-  onAvatarClick,
-  userName,
+  accountName,
+  connected,
+  synced,
+  onKnowledge,
+  onSettings,
   children,
 }: {
   activeView: RailView;
   onNavigate: (view: RailView) => void;
   onNewChat: () => void;
   onSearch?: () => void;
-  onAvatarClick: () => void;
-  userName?: string;
+  /** Passed straight through to `AccountMenu` — see its own doc comment. */
+  accountName?: string;
+  connected: boolean;
+  synced: boolean;
+  onKnowledge?: () => void;
+  onSettings: () => void;
   children?: React.ReactNode;
 }) {
   const styles = useStyles();
@@ -157,11 +160,9 @@ export function FluentRail({
 
       <div className={styles.recents}>{children}</div>
 
-      <button type="button" className={styles.userRow} onClick={onAvatarClick} aria-label="Settings">
-        <Avatar name={userName} size={28} />
-        <span className={styles.userName}>{userName ?? 'Account'}</span>
-        <SettingsRegular fontSize={16} />
-      </button>
+      <div className={styles.accountRow}>
+        <AccountMenu name={accountName} connected={connected} synced={synced} onKnowledge={onKnowledge} onSettings={onSettings} />
+      </div>
     </nav>
   );
 }
