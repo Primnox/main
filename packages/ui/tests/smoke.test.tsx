@@ -161,6 +161,15 @@ const CASES: [string, ReactElement][] = [
       <p>content</p>
     </PrimnoxFluentProvider>,
   ],
+  [
+    // Dark is the default and already covered above; light has its own case
+    // because createLightTheme's overrides are otherwise only exercised by
+    // hand, in the dev-only Demo's toggle.
+    'PrimnoxFluentProvider (light)',
+    <PrimnoxFluentProvider mode="light">
+      <p>content</p>
+    </PrimnoxFluentProvider>,
+  ],
   ['PrivacyMirrorBlock', <PrivacyMirrorBlock items={[makeScrubItem()]} />],
   ['QuestionBlock', <QuestionBlock q={makeQuestion()} />],
   ['RecoveryBlock', <RecoveryBlock error={makeError()} onRetry={vi.fn()} />],

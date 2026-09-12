@@ -46,7 +46,10 @@ const neutralOverrides = {
   colorNeutralBackground4: '#171b22', // further-elevated surface → --surface-2
   colorNeutralForeground1: '#e9eaed', // → --text
   colorNeutralForeground2: '#979ca5', // → --text-2
-  colorNeutralForeground3: '#5e636d', // → --text-3
+  // → --text-3. Faithful to the reference, but only ~3:1 on this background —
+  // below WCAG AA's 4.5:1 for normal text. Reserve for large text or non-text
+  // UI; don't reach for it at caption/small sizes in real screens (Feature 2+).
+  colorNeutralForeground3: '#5e636d',
   // Only one border shade exists in the reference; Stroke1/2 share it rather
   // than inventing an unsourced second value.
   colorNeutralStroke1: '#242932',

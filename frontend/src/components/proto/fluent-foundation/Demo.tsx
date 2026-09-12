@@ -54,7 +54,7 @@ const useStyles = makeStyles({
   swatchFill: {
     height: '40px',
     borderRadius: tokens.borderRadiusMedium,
-    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
   },
   swatchLabel: {
     fontFamily: tokens.fontFamilyMonospace,
@@ -72,7 +72,7 @@ const useStyles = makeStyles({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: tokens.colorNeutralBackground1,
-    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     fontSize: tokens.fontSizeBase100,
     color: tokens.colorNeutralForeground3,
   },
