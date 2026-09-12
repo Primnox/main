@@ -24,6 +24,7 @@ import {
   ChatRow,
   Chip,
   Choice,
+  ComingSoonPlaceholder,
   ContextRail,
   ContextSidebar,
   CopyButton,
@@ -32,6 +33,8 @@ import {
   ExecutionBlock,
   Field,
   FlowchartBlock,
+  FluentRail,
+  FluentTitleBar,
   HostContext,
   IconButton,
   ListSkeleton,
@@ -123,6 +126,7 @@ const CASES: [string, ReactElement][] = [
       <ChatRow c={{ id: 'c1', title: 'A conversation', updated_at: Date.now() }} />
     </ChatsContext.Provider>,
   ],
+  ['ComingSoonPlaceholder', <ComingSoonPlaceholder title="Projects" />],
   [
     'ContextRail',
     <ContextRail state={conversation} liveTurn={undefined} health={null} onClose={vi.fn()} />,
@@ -143,6 +147,20 @@ const CASES: [string, ReactElement][] = [
   }} />],
   ['ExecutionBlock', <ExecutionBlock execution={makeExecution()} />],
   ['FlowchartBlock', <FlowchartBlock source="graph TD; a-->b;" />],
+  [
+    'FluentRail',
+    <PrimnoxFluentProvider>
+      <FluentRail activeView="chats" onNavigate={vi.fn()} onNewChat={vi.fn()} onAvatarClick={vi.fn()}>
+        <p>recents</p>
+      </FluentRail>
+    </PrimnoxFluentProvider>,
+  ],
+  [
+    'FluentTitleBar',
+    <PrimnoxFluentProvider>
+      <FluentTitleBar />
+    </PrimnoxFluentProvider>,
+  ],
   ['MenuItem', <MenuItem icon={null} onClick={vi.fn()}>Rename</MenuItem>],
   [
     'ModelSwitcher',
