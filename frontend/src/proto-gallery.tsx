@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { MotionConfig } from 'motion/react'
 import { initTheme } from '@primnox/ui'
 import './styles/fonts.css'
+import './styles/fluent-fonts.css'
 import './styles/tailwind.css'
 import './styles/themes.css'
 import './styles/progressive-disclosure.css'
@@ -20,6 +21,7 @@ import { ComposerDemo } from './components/proto/navigation-composer'
 import FamiliarityDesignProto from './components/proto/familiarity-design'
 import { LongRunningAgentsDemo } from './components/proto/long-running-agents/Demo'
 import { BenchmarkRoadmapDemo } from './components/proto/benchmark-roadmap'
+import { FluentFoundationDemo } from './components/proto/fluent-foundation/Demo'
 
 // The thirteen research units each built a prototype in isolation, on its own
 // port, against its own mock data. That was right for producing them and wrong
@@ -135,6 +137,16 @@ const PROTOS: Proto[] = [
     title: 'Benchmark & roadmap',
     blurb: '26 unverified cells, six rows where mainstream wins, and what to build first.',
     render: () => <BenchmarkRoadmapDemo />,
+  },
+  // Not a 14th research unit — unit 0 marks it as infrastructure: the Fluent
+  // redesign epic's foundation feature, proving PrimnoxFluentProvider's theme
+  // renders real components correctly before any screen depends on it.
+  {
+    id: 'fluent-foundation',
+    unit: 0,
+    title: 'Fluent foundation',
+    blurb: 'Theme tokens, radius, and shadow proved against real Fluent v9 components.',
+    render: () => <FluentFoundationDemo />,
   },
 ]
 
