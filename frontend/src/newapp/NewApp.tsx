@@ -7,6 +7,7 @@ import { ProjectsView } from './views/ProjectsView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
+import { SettingsView } from './views/SettingsView';
 
 const useStyles = makeStyles({
   frame: {
@@ -41,6 +42,17 @@ export function NewApp() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [activeConversationId, setActiveConversationId] = useState('c1');
+  // Settings isn't a rail destination (matches the board: it's reached via
+  // the account menu, not a nav icon) and Memory lives inside it as a tab —
+  // same precedent the existing CRT app already set. Independent of
+  // activeView so navigating to a destination while Settings is open closes
+  // it, same as clicking anywhere else would in a real app.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const navigate = (view: RailView) => {
+    setSettingsOpen(false);
+    setActiveView(view);
+  };
 
   return (
     <div className={styles.frame}>
@@ -48,30 +60,36 @@ export function NewApp() {
       <div className={styles.body}>
         <FluentRail
           activeView={activeView}
-          onNavigate={setActiveView}
+          onNavigate={navigate}
           onNewChat={() => {
-            setActiveView('chats');
+            navigate('chats');
             setActiveConversationId('');
           }}
           connected
           accountName="Aniketh Pani"
-          onSettings={() => {}}
+          onSettings={() => setSettingsOpen(true)}
         >
           <RecentsPanel
             activeConversationId={activeConversationId}
             onOpen={(id) => {
-              setActiveView('chats');
+              navigate('chats');
               setActiveConversationId(id);
             }}
           />
         </FluentRail>
 
         <main className={styles.main}>
-          {activeView === 'chats' && <ChatView conversationId={activeConversationId} />}
-          {activeView === 'projects' && <ProjectsView />}
-          {activeView === 'notes' && <NotesView />}
-          {activeView === 'calendar' && <CalendarView />}
-          {activeView === 'library' && <LibraryView />}
+          {settingsOpen ? (
+            <SettingsView />
+          ) : (
+            <>
+              {activeView === 'chats' && <ChatView conversationId={activeConversationId} />}
+              {activeView === 'projects' && <ProjectsView />}
+              {activeView === 'notes' && <NotesView />}
+              {activeView === 'calendar' && <CalendarView />}
+              {activeView === 'library' && <LibraryView />}
+            </>
+          )}
         </main>
       </div>
     </div>
