@@ -1,0 +1,21 @@
+/* Minimal reset for the rewrite's hand-rolled interactive elements
+ * (FluentRail's nav items, RecentsPanel's conversation rows) — raw
+ * <button> tags carry browser UA chrome (border, background, font)
+ * that Fluent's own components already reset internally but a plain
+ * <button> doesn't get for free.
+ */
+button {
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: inherit;
+}
+* {
+  box-sizing: border-box;
+}
+html, body, #root {
+  margin: 0;
+  height: 100%;
+}
