@@ -36,13 +36,13 @@ describe('primnoxBrandRamp', () => {
     }
   });
 
-  it('was generated from (a color near) the board seed #3868e0', () => {
+  it('was generated from (a color near) the brand mark seed #8B93E0', () => {
     // Which step lands closest to the seed isn't fixed by the algorithm — it
     // was step 100 for the old purple seed, step 90 here. Checking the
     // minimum distance across all 16 steps, not one fixed step, tests
     // "this ramp really traces back to this seed" without being brittle to
     // which specific step the tool happens to land it on.
-    const distances = RAMP_STEPS.map((s) => rgbDistance(primnoxBrandRamp[s], '#3868e0'));
+    const distances = RAMP_STEPS.map((s) => rgbDistance(primnoxBrandRamp[s], '#8B93E0'));
     expect(Math.min(...distances)).toBeLessThan(15);
   });
 
@@ -75,21 +75,32 @@ describe('primnoxBrandRamp', () => {
 });
 
 describe('primnoxDarkTheme', () => {
-  /* These two guard the decision that makes the app read as Fluent at all.
-     Neutrals and type are most of what is actually on screen, so overriding
-     them — as this file used to, repainting Fluent's greys navy and swapping
-     Segoe for Inter — replaces the design language even though every
-     component is still a real Fluent component. Re-introducing an override
-     should fail here rather than be noticed later as "it doesn't look like
-     Fluent". Brand colour is the one thing that is ours; see below. */
-  it('leaves neutral tokens at Fluent\'s own dark values', () => {
-    expect(primnoxDarkTheme.colorNeutralBackground1).toBe(webDarkTheme.colorNeutralBackground1);
-    expect(primnoxDarkTheme.colorNeutralBackground2).toBe(webDarkTheme.colorNeutralBackground2);
-    expect(primnoxDarkTheme.colorNeutralBackground3).toBe(webDarkTheme.colorNeutralBackground3);
-    expect(primnoxDarkTheme.colorNeutralBackground4).toBe(webDarkTheme.colorNeutralBackground4);
-    expect(primnoxDarkTheme.colorNeutralForeground1).toBe(webDarkTheme.colorNeutralForeground1);
-    expect(primnoxDarkTheme.colorNeutralForeground2).toBe(webDarkTheme.colorNeutralForeground2);
-    expect(primnoxDarkTheme.colorNeutralStroke1).toBe(webDarkTheme.colorNeutralStroke1);
+  /* The board's surfaces come FORWARD as they lighten: canvas is the darkest
+     plane, then rail, then card, then raised. Fluent's stock dark theme
+     inverts that (its canvas is lighter than its rail), which is what made
+     the app read as grey-and-flat against the board. Asserting the ordering
+     rather than the exact hexes keeps the intent testable while leaving the
+     values free to be replaced by sampled ones later. */
+  it('orders dark surfaces canvas < rail < card < raised', () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = hexToRgb(hex);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const canvas = lum(primnoxDarkTheme.colorNeutralBackground3);
+    const rail = lum(primnoxDarkTheme.colorNeutralBackground2);
+    const card = lum(primnoxDarkTheme.colorNeutralBackground1);
+    const raised = lum(primnoxDarkTheme.colorNeutralBackground4);
+    expect(canvas).toBeLessThan(rail);
+    expect(rail).toBeLessThan(card);
+    expect(card).toBeLessThan(raised);
+  });
+
+  it('is near-black, not Fluent\'s mid grey', () => {
+    // Fluent's stock dark canvas is #292929; the board's is far darker. This
+    // is the single difference most responsible for how the app reads.
+    const [r, g, b] = hexToRgb(primnoxDarkTheme.colorNeutralBackground3);
+    expect(Math.max(r, g, b)).toBeLessThan(0x20);
+    expect(primnoxDarkTheme.colorNeutralBackground3).not.toBe(webDarkTheme.colorNeutralBackground3);
   });
 
   it('uses Fluent\'s own Segoe-first font stack', () => {
