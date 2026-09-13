@@ -23,6 +23,7 @@ import { extractOutline, hasStructure } from '@primnox/ui';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
+import { PrivacyBadge } from '../PrivacyBadge';
 import { TopBar } from '../TopBar';
 import { PermissionPrompt, PrivacyMirror, QuestionPrompt } from '@primnox/ui';
 
@@ -100,6 +101,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
   },
   composerHintSpacer: { flex: 1 },
+  composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
 });
 
 export function ChatView({
@@ -232,6 +234,7 @@ export function ChatView({
       <div className={styles.composerHint}>
         <Text size={100}>Enter to send · Shift+Enter for new line</Text>
         <div className={styles.composerHintSpacer} />
+        <PrivacyBadge />
         <ModelPicker />
       </div>
     </div>
