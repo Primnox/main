@@ -15,6 +15,9 @@ Settings > About — do not remove it while these files are in use. If the
 project takes a paid Icons8 plan, the attribution can be dropped; if these
 files are removed, remove the attribution too.
 
+Note that `public/filetypes/` is also Icons8 and relies on the same single
+attribution, so it has to go before the attribution can.
+
 | File                   | Service         |
 | ---------------------- | --------------- |
 | `google-drive.png`     | Google Drive    |
