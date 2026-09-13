@@ -68,13 +68,16 @@ export const MOCK_LIBRARY_FILES: {
   { id: 'l8', name: 'Trip_Photos.zip', kind: 'Archive', category: 'Others', size: '84 MB', updatedAt: 'Sep 3, 2026' },
 ];
 
+/* `icon` points at a vendored Icons8 logo in public/integrations/ — see the
+ * README there for provenance and the attribution the free tier requires.
+ */
 export const MOCK_INTEGRATIONS = [
-  { id: 'i1', name: 'Google Drive', connected: true },
-  { id: 'i2', name: 'GitHub', connected: false },
-  { id: 'i3', name: 'Gmail', connected: true },
-  { id: 'i4', name: 'Google Calendar', connected: true },
-  { id: 'i5', name: 'Notion', connected: false },
-  { id: 'i6', name: 'Slack', connected: false },
+  { id: 'i1', name: 'Google Drive', icon: '/integrations/google-drive.png', connected: true },
+  { id: 'i2', name: 'GitHub', icon: '/integrations/github.png', connected: false },
+  { id: 'i3', name: 'Gmail', icon: '/integrations/gmail.png', connected: true },
+  { id: 'i4', name: 'Google Calendar', icon: '/integrations/google-calendar.png', connected: true },
+  { id: 'i5', name: 'Notion', icon: '/integrations/notion.png', connected: false },
+  { id: 'i6', name: 'Slack', icon: '/integrations/slack.png', connected: false },
 ];
 
 export const MOCK_MEMORIES = [
