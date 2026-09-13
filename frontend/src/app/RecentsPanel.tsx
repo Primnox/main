@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, SearchBox, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, List, ListItem, SearchBox, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { EyeOffRegular, FolderAddRegular, PinFilled } from '@fluentui/react-icons';
 
 const useStyles = makeStyles({
@@ -22,21 +22,19 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
   },
   convoRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
     padding: `${tokens.spacingVerticalSNudge} ${tokens.spacingHorizontalS}`,
     borderRadius: tokens.borderRadiusMedium,
     fontSize: tokens.fontSizeBase200,
     color: tokens.colorNeutralForeground2,
-    textAlign: 'left',
-    overflow: 'hidden',
+    cursor: 'pointer',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   convoRowActive: {
-    backgroundColor: tokens.colorNeutralBackground1,
+    backgroundColor: tokens.colorNeutralBackground1Selected,
     color: tokens.colorNeutralForeground1,
   },
   convoTitle: {
+    display: 'block',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -130,18 +128,14 @@ export function RecentsPanel({
           <Text className={styles.groupLabel}>
             <PinFilled fontSize={10} /> Pinned
           </Text>
-          {pinned.map((c) => (
-            <ConvoRow key={c.id} title={c.title} active={c.id === activeConversationId} onClick={() => onOpen(c.id)} />
-          ))}
+          <ConvoList rows={pinned} activeConversationId={activeConversationId} onOpen={onOpen} />
         </>
       )}
 
       {[...groups.entries()].map(([label, rows]) => (
         <div key={label}>
           <Text className={styles.groupLabel}>{label}</Text>
-          {rows.map((c) => (
-            <ConvoRow key={c.id} title={c.title} active={c.id === activeConversationId} onClick={() => onOpen(c.id)} />
-          ))}
+          <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} />
         </div>
       ))}
 
@@ -150,11 +144,32 @@ export function RecentsPanel({
   );
 }
 
-function ConvoRow({ title, active, onClick }: { title: string; active: boolean; onClick: () => void }) {
+/* Fluent's List/ListItem rather than bare <button>s: roving focus, the
+ * listitem semantics and Enter/Space activation come from the component
+ * instead of being partially reimplemented per row. */
+function ConvoList({
+  rows,
+  activeConversationId,
+  onOpen,
+}: {
+  rows: Conversation[];
+  activeConversationId: string;
+  onOpen: (id: string) => void;
+}) {
   const styles = useStyles();
   return (
-    <button type="button" onClick={onClick} className={`${styles.convoRow} ${active ? styles.convoRowActive : ''}`}>
-      <span className={styles.convoTitle}>{title}</span>
-    </button>
+    <List navigationMode="items">
+      {rows.map((c) => (
+        <ListItem
+          key={c.id}
+          value={c.id}
+          onAction={() => onOpen(c.id)}
+          aria-current={c.id === activeConversationId ? 'page' : undefined}
+          className={`${styles.convoRow} ${c.id === activeConversationId ? styles.convoRowActive : ''}`}
+        >
+          <span className={styles.convoTitle}>{c.title}</span>
+        </ListItem>
+      ))}
+    </List>
   );
 }

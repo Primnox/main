@@ -1,13 +1,18 @@
 import {
-  Avatar,
+  AppItem,
   Button,
   Menu,
   MenuItem,
   MenuList,
   MenuPopover,
   MenuTrigger,
-  PresenceBadge,
-  Text,
+  NavDivider,
+  NavDrawer,
+  NavDrawerBody,
+  NavDrawerFooter,
+  NavDrawerHeader,
+  NavItem,
+  Persona,
   Tooltip,
   makeStyles,
   tokens,
@@ -34,16 +39,15 @@ import { PrimnoxMark } from './PrimnoxMark';
  * pinned, folders, day-grouped conversation list) is passed in via
  * `children` — this component owns only the shell around it.
  *
- * No "Chats" destination: Recents *is* the default view. The rewrite's
- * reference board (2026-09-12) shows exactly four real destinations —
- * Projects, Notes, Calendar, Library — plus New Chat/Search as actions on
- * Recents, not separate screens.
+ * Built on Fluent's own NavDrawer rather than hand-rolled buttons. That
+ * matters beyond looks: NavItem carries the selected/hover treatment, the
+ * indicator, roving focus and aria-current that a bare <button> only
+ * approximates. An earlier version of this file reimplemented all of it and
+ * the result read as "a dark app", not as Fluent.
  *
- * The account row is a native Fluent `Menu`, built from scratch for this
- * rewrite rather than reusing the old CRT `AccountMenu`/`RowMenu` — this is
- * a full rewrite, not a restyle, so there's no reason to carry that
- * dependency forward. Fluent's `Menu` also auto-flips to open upward when
- * there's no room below, which the old anchor-positioned `RowMenu` didn't.
+ * No "Chats" destination: Recents *is* the default view. New chat and Search
+ * stay Buttons — they are actions, not places, so they should not sit in the
+ * NavItem selection model.
  */
 const Folder = bundleIcon(FolderFilled, FolderRegular);
 const Note = bundleIcon(NoteFilled, NoteRegular);
@@ -55,8 +59,7 @@ export type RailView = 'chats' | 'projects' | 'memory' | 'notes' | 'calendar' | 
 
 // Memory is a rail destination for browsing/managing what's remembered —
 // distinct from Settings' Privacy tab, which holds the on/off preference for
-// whether Primnox remembers at all. Same split a later reference board made
-// explicit (2026-09-13): rail Memory = the data, Settings Privacy = the toggle.
+// whether Primnox remembers at all.
 const DESTINATIONS: { view: RailView; label: string; icon: React.ReactElement }[] = [
   { view: 'projects', label: 'Projects', icon: <Folder /> },
   { view: 'memory', label: 'Memory', icon: <BrainCircuit /> },
@@ -66,95 +69,20 @@ const DESTINATIONS: { view: RailView; label: string; icon: React.ReactElement }[
 ];
 
 const useStyles = makeStyles({
-  rail: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: '260px',
-    flex: 'none',
-    minWidth: 0,
-    height: '100%',
-    backgroundColor: tokens.colorNeutralBackground2,
-    borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
-  },
-  brand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalS}`,
-  },
-  brandText: {
-    display: 'flex',
-    flexDirection: 'column',
-    lineHeight: '1.2',
-  },
-  brandName: {
-    fontSize: tokens.fontSizeBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    letterSpacing: '0.08em',
-  },
-  brandTagline: {
-    fontSize: '9px',
-    letterSpacing: '0.1em',
-    textTransform: 'uppercase',
-    color: tokens.colorNeutralForeground3,
-  },
+  drawer: { width: '260px', height: '100%' },
   actionRow: {
     display: 'flex',
     gap: tokens.spacingHorizontalXS,
-    padding: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS}`,
   },
-  destinations: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-    padding: `0 ${tokens.spacingHorizontalS}`,
-    paddingBottom: tokens.spacingVerticalS,
-  },
-  navItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalSNudge} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    fontSize: tokens.fontSizeBase300,
-    color: tokens.colorNeutralForeground2,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
-  },
-  navItemActive: {
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorBrandForeground2,
-    ':hover': { backgroundColor: tokens.colorBrandBackground2Hover },
-  },
+  newChat: { flex: 1, justifyContent: 'flex-start' },
   recents: {
     flex: 1,
     minHeight: 0,
     overflowY: 'auto',
-    borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+    marginTop: tokens.spacingVerticalS,
   },
-  accountRow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: tokens.spacingHorizontalS,
-    borderTop: `1px solid ${tokens.colorNeutralStroke1}`,
-    cursor: 'pointer',
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
-  },
-  accountAvatar: {
-    position: 'relative',
-  },
-  accountPresence: {
-    position: 'absolute',
-    right: '-2px',
-    bottom: '-2px',
-  },
-  accountName: {
-    flex: 1,
-    minWidth: 0,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
+  account: { cursor: 'pointer', width: '100%' },
 });
 
 export function FluentRail({
@@ -179,72 +107,62 @@ export function FluentRail({
   const styles = useStyles();
 
   return (
-    <nav className={styles.rail} aria-label="Primnox">
-      <div className={styles.brand}>
-        <PrimnoxMark size={22} />
-        <div className={styles.brandText}>
-          <span className={styles.brandName}>PRIMNOX</span>
-          <span className={styles.brandTagline}>Think · Create · Explore</span>
-        </div>
-      </div>
+    <NavDrawer
+      type="inline"
+      open
+      className={styles.drawer}
+      selectedValue={activeView}
+      onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
+    >
+      <NavDrawerHeader>
+        <AppItem icon={<PrimnoxMark size={26} />}>Primnox</AppItem>
+      </NavDrawerHeader>
 
-      <div className={styles.actionRow}>
-        <Tooltip content="New chat" relationship="label">
-          <Button appearance="subtle" icon={<ChatAddRegular />} onClick={onNewChat}>
+      <NavDrawerBody>
+        <div className={styles.actionRow}>
+          <Button appearance="primary" icon={<ChatAddRegular />} onClick={onNewChat} className={styles.newChat}>
             New chat
           </Button>
-        </Tooltip>
-        {onSearch && (
-          <Tooltip content="Search chats" relationship="label">
-            <Button appearance="subtle" icon={<SearchRegular />} onClick={onSearch} aria-label="Search chats" />
-          </Tooltip>
-        )}
-      </div>
+          {onSearch && (
+            <Tooltip content="Search chats" relationship="label">
+              <Button appearance="subtle" icon={<SearchRegular />} onClick={onSearch} aria-label="Search chats" />
+            </Tooltip>
+          )}
+        </div>
 
-      <div className={styles.destinations}>
-        {DESTINATIONS.map((d) => {
-          const active = activeView === d.view;
-          return (
-            <button
-              key={d.view}
-              type="button"
-              className={`${styles.navItem} ${active ? styles.navItemActive : ''}`}
-              aria-current={active ? 'page' : undefined}
-              onClick={() => onNavigate(d.view)}
-            >
-              {d.icon}
-              {d.label}
-            </button>
-          );
-        })}
-      </div>
+        {DESTINATIONS.map((d) => (
+          <NavItem key={d.view} value={d.view} icon={d.icon}>
+            {d.label}
+          </NavItem>
+        ))}
 
-      <div className={styles.recents}>{children}</div>
+        <NavDivider />
 
-      <Menu>
-        <MenuTrigger disableButtonEnhancement>
-          <div className={styles.accountRow} role="button" tabIndex={0}>
-            <div className={styles.accountAvatar}>
-              <Avatar name={accountName} size={28} />
-              <PresenceBadge
-                className={styles.accountPresence}
-                status={connected ? 'available' : 'offline'}
-                size="extra-small"
-              />
-            </div>
-            <Text className={styles.accountName} weight="medium">
-              {accountName ?? 'Account'}
-            </Text>
-          </div>
-        </MenuTrigger>
-        <MenuPopover>
-          <MenuList>
-            <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
-              Settings
-            </MenuItem>
-          </MenuList>
-        </MenuPopover>
-      </Menu>
-    </nav>
+        <div className={styles.recents}>{children}</div>
+      </NavDrawerBody>
+
+      <NavDrawerFooter>
+        <Menu>
+          <MenuTrigger disableButtonEnhancement>
+            <Persona
+              className={styles.account}
+              name={accountName ?? 'Account'}
+              secondaryText={connected ? 'Connected' : 'Offline'}
+              presence={{ status: connected ? 'available' : 'offline' }}
+              avatar={{ color: 'colorful' }}
+              role="button"
+              tabIndex={0}
+            />
+          </MenuTrigger>
+          <MenuPopover>
+            <MenuList>
+              <MenuItem icon={<SettingsRegular />} onClick={onSettings}>
+                Settings
+              </MenuItem>
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+      </NavDrawerFooter>
+    </NavDrawer>
   );
 }
