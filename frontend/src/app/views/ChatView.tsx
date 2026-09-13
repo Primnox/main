@@ -194,14 +194,7 @@ export function ChatView({
           appearance="filled-lighter"
           disabled={!state.id}
         />
-        <ComposerActions
-          disabled={!state.id}
-          canSend={!!state.id && !!draft.trim()}
-          onSeed={setDraft}
-          onOpenSearch={onOpenSearch}
-          onRunCommand={runCommand}
-          onSend={submit}
-        />
+        <ComposerActions canSend={!!state.id && !!draft.trim()} onSend={submit} />
       </div>
       <div className={styles.composerHint}>
         <Text size={100}>Enter to send · Shift+Enter for new line</Text>
