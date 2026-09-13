@@ -261,7 +261,7 @@ describe('smoke — every exported component mounts', () => {
        every one of them should be in the table. */
     const barrel = await import('../src/index');
     const NON_COMPONENTS = new Set([
-      'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH',
+      'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH', 'OUTLINE_MIN_SECTIONS',
       'THEMES', 'DEFAULT_THEME', 'MD', 'PROGRESS_ORDER',
       'HostContext', 'noopHost', 'useHost',
       'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext',

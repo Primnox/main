@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Avatar,
   Body1,
@@ -19,6 +19,7 @@ import type { ConversationState } from '../../lib/crs';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { extractOutline, hasStructure } from '@primnox/ui';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -122,6 +123,37 @@ export function ChatView({
   const styles = useStyles();
   const [draft, setDraft] = useState('');
   const [paletteActiveIndex, setPaletteActiveIndex] = useState(0);
+
+  /* The most recent reply that is actually sectioned drives the Plan rail.
+     Scanning backwards rather than taking the last turn means a short
+     follow-up ("thanks") doesn't tear down the plan you are working through. */
+  const outline = useMemo(() => {
+    for (let i = state.turns.length - 1; i >= 0; i--) {
+      const turn = state.turns[i];
+      if (!turn.assistantText) continue;
+      const items = extractOutline(turn.assistantText, turn.id);
+      if (hasStructure(items)) return items;
+    }
+    return [];
+  }, [state.turns]);
+
+  /* Scrolls the transcript explicitly rather than calling scrollIntoView.
+     scrollIntoView picks its own scroll container, and here it picked one that
+     never moved — the jump silently did nothing. Walking up to the element
+     that actually overflows and setting scrollTop is unambiguous. */
+  const jumpToSection = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    let scroller = target.parentElement;
+    while (scroller && scroller.scrollHeight <= scroller.clientHeight) {
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) return;
+
+    const delta = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'smooth' });
+  };
 
   // The palette is open purely as a function of the draft's shape — "/"
   // plus an optional filter fragment with no space yet. Typing a space (or
@@ -235,7 +267,7 @@ export function ChatView({
                   <div className={styles.assistantBody}>
                     <Body1Strong>Primnox</Body1Strong>
                     {t.assistantText ? (
-                      <MarkdownMessage text={t.assistantText} />
+                      <MarkdownMessage text={t.assistantText} turnId={t.id} />
                     ) : (
                       /* A failed turn has no text and never will — showing the
                          spinner next to its own error message left it
@@ -276,6 +308,8 @@ export function ChatView({
         <ContextPanel
           conversationTitle={state.turns[0]?.userText ?? ''}
           turnCount={state.turns.length}
+          outline={outline}
+          onJump={jumpToSection}
           onClose={onToggleContext}
         />
       )}
