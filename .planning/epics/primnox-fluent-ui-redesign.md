@@ -1,8 +1,10 @@
 # Epic: Primnox Fluent UI Redesign
 
 **Created**: 2026-09-12
-**Status**: planning
+**Status**: superseded — see note below
 **Owner**: Aniketh Pani
+
+> **Superseded 2026-09-12.** The incremental Features 2–8 plan below (restyle each screen in place inside `App.tsx`, migrate one at a time) was replaced mid-Feature-2 by an explicit user decision to do a full UI rewrite instead: a new, isolated build (`feature/new-ui-full-rewrite`, `frontend/newapp.html`) covering the shell plus Chat/Projects/Notes/Calendar/Library/Settings in one pass, built against mock data first and then wired to the real backend as a deliberate second step — rather than restyling `App.tsx`'s ~20-state-variable chat-list logic in place, which is what Feature 2 had been doing. This consolidates what was Features 2, 3, 6, and 7 below into one effort. Feature 1 (theme foundation) is unaffected and still the real foundation this rewrite builds on. Response surfaces (Feature 4), study guide (Feature 5), and the `DESIGN.md` rewrite (Feature 8) were not reached and remain open. See the rewrite's own commits on `feature/new-ui-full-rewrite` for what actually shipped: shell, 6 screens, chat wired live to the real backend (verified against a running server with real conversation history) — Projects/Notes/Calendar/Library/Memory intentionally still on mock data, since the backend has no endpoints for them at all.
 
 ---
 
@@ -27,12 +29,12 @@ This is a direction reversal, not a refinement — `DESIGN.md` currently forbids
 | # | Feature | Status | Spec | Plan | Depends On |
 |---|---------|--------|------|------|------------|
 | 1 | Fluent v9 foundation & custom theme | done | [spec](../specs/fluent-v9-foundation-theme.md) | [plan](../plans/fluent-v9-foundation-theme.md) | — |
-| 2 | App shell: titlebar + NavigationView rail | planned | [spec](../specs/app-shell-titlebar-nav-rail.md) | [plan](../plans/app-shell-titlebar-nav-rail.md) | #1 |
-| 3 | Chat thread + composer | todo | — | — | #1, #2 |
+| 2 | App shell: titlebar + NavigationView rail | superseded | [spec](../specs/app-shell-titlebar-nav-rail.md) | [plan](../plans/app-shell-titlebar-nav-rail.md) | #1 |
+| 3 | Chat thread + composer | superseded | — | — | #1, #2 |
 | 4 | Response surfaces (diagram/doc/code/data/research/image cards) | todo | — | — | #3 |
 | 5 | Study guide surface | todo | — | — | #3 |
-| 6 | Secondary screens: Notes, Calendar, Library, Memory, Projects | todo | — | — | #2 |
-| 7 | Settings + Search (Ctrl+K) | todo | — | — | #2 |
+| 6 | Secondary screens: Notes, Calendar, Library, Memory, Projects | superseded | — | — | #2 |
+| 7 | Settings + Search (Ctrl+K) | superseded | — | — | #2 |
 | 8 | `DESIGN.md` rewrite for the new system | todo | — | — | #1 (finalized after #2–#7) |
 
 ---
