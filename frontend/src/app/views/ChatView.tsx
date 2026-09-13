@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button, Text, Textarea, Title2, makeStyles, tokens } from '@fluentui/react-components';
-import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, SendRegular } from '@fluentui/react-icons';
+import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, PanelRightExpandRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
+import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 
 const SUGGESTIONS = [
@@ -13,7 +14,15 @@ const SUGGESTIONS = [
 ];
 
 const useStyles = makeStyles({
-  root: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 },
+  frame: { flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
+  topBar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  root: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 },
   empty: {
     flex: 1,
     display: 'flex',
@@ -75,10 +84,14 @@ export function ChatView({
   state,
   onSend,
   onOpenSearch,
+  contextOpen,
+  onToggleContext,
 }: {
   state: ConversationState;
   onSend: (text: string) => void;
   onOpenSearch: () => void;
+  contextOpen: boolean;
+  onToggleContext: () => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
@@ -174,9 +187,23 @@ export function ChatView({
     </div>
   );
 
-  if (!state.id || state.turns.length === 0) {
-    return (
+  const topBar = (
+    <div className={styles.topBar}>
+      <Button
+        appearance="subtle"
+        size="small"
+        icon={<PanelRightExpandRegular />}
+        onClick={onToggleContext}
+        aria-label={contextOpen ? 'Hide context panel' : 'Show context panel'}
+        aria-pressed={contextOpen}
+      />
+    </div>
+  );
+
+  const body =
+    !state.id || state.turns.length === 0 ? (
       <div className={styles.root}>
+        {topBar}
         <div className={styles.empty}>
           <div className={styles.hero}>
             <Title2>How can I help you today?</Title2>
@@ -191,31 +218,42 @@ export function ChatView({
         </div>
         {composer}
       </div>
+    ) : (
+      <div className={styles.root}>
+        {topBar}
+        <div className={styles.transcript}>
+          {state.turns.map((t) => (
+            <div key={t.id} className={styles.turn}>
+              <div className={styles.userBubble}>
+                <Text>{t.userText}</Text>
+              </div>
+              {(t.assistantText || t.status !== 'queued') && (
+                <div className={styles.assistantText}>
+                  <Text>{t.assistantText || '…'}</Text>
+                  {t.error && (
+                    <Text style={{ color: tokens.colorPaletteRedForeground1, display: 'block', marginTop: tokens.spacingVerticalXS }}>
+                      {t.error.message ?? 'Something went wrong.'}
+                    </Text>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        {composer}
+      </div>
     );
-  }
 
   return (
-    <div className={styles.root}>
-      <div className={styles.transcript}>
-        {state.turns.map((t) => (
-          <div key={t.id} className={styles.turn}>
-            <div className={styles.userBubble}>
-              <Text>{t.userText}</Text>
-            </div>
-            {(t.assistantText || t.status !== 'queued') && (
-              <div className={styles.assistantText}>
-                <Text>{t.assistantText || '…'}</Text>
-                {t.error && (
-                  <Text style={{ color: tokens.colorPaletteRedForeground1, display: 'block', marginTop: tokens.spacingVerticalXS }}>
-                    {t.error.message ?? 'Something went wrong.'}
-                  </Text>
-                )}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-      {composer}
+    <div className={styles.frame}>
+      {body}
+      {contextOpen && (
+        <ContextPanel
+          conversationTitle={state.turns[0]?.userText ?? ''}
+          turnCount={state.turns.length}
+          onClose={onToggleContext}
+        />
+      )}
     </div>
   );
 }

@@ -48,6 +48,7 @@ export function App() {
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [contextOpen, setContextOpen] = useState(true);
   const { conversations, folders, conversationsLoaded, state, openConversation, newChat, sendMessage } = useChat();
 
   useEffect(() => {
@@ -118,7 +119,15 @@ export function App() {
             <SettingsView />
           ) : (
             <>
-              {activeView === 'chats' && <ChatView state={state} onSend={sendMessage} onOpenSearch={() => setSearchOpen(true)} />}
+              {activeView === 'chats' && (
+                <ChatView
+                  state={state}
+                  onSend={sendMessage}
+                  onOpenSearch={() => setSearchOpen(true)}
+                  contextOpen={contextOpen}
+                  onToggleContext={() => setContextOpen((v) => !v)}
+                />
+              )}
               {activeView === 'projects' && <ProjectsView />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView />}
