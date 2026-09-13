@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Tab, TabList, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { BrainCircuitRegular, DocumentRegular, DismissRegular, ChatRegular } from '@fluentui/react-icons';
+import { BrainCircuitRegular, DismissRegular, ChatRegular } from '@fluentui/react-icons';
 import { Button } from '@fluentui/react-components';
+import { fileIcon } from './fileIcons';
 import { MOCK_LIBRARY_FILES, MOCK_MEMORIES } from './mock-data';
 
 const TABS = ['Context', 'Files', 'Memory'] as const;
@@ -33,6 +34,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   itemIcon: { color: tokens.colorNeutralForeground3, marginTop: '2px' },
+  fileIcon: { width: '18px', height: '18px', flex: 'none', marginTop: '1px' },
   itemText: { minWidth: 0 },
   sub: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   empty: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
@@ -102,7 +104,7 @@ export function ContextPanel({
             <Text className={styles.sectionLabel}>Recent files</Text>
             {MOCK_LIBRARY_FILES.slice(0, 5).map((f) => (
               <div key={f.id} className={styles.item}>
-                <DocumentRegular fontSize={16} className={styles.itemIcon} />
+                <img src={fileIcon(f.kind)} alt="" aria-hidden="true" className={styles.fileIcon} />
                 <div className={styles.itemText}>
                   <Text>{f.name}</Text>
                   <br />

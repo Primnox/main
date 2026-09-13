@@ -1,29 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Button, SearchBox, Tab, TabList, Text, Title2, makeStyles, tokens } from '@fluentui/react-components';
-import {
-  ArrowDownloadRegular,
-  CodeRegular,
-  DocumentPdfRegular,
-  DocumentRegular,
-  DocumentTableRegular,
-  DocumentTextRegular,
-  FolderZipRegular,
-  ImageRegular,
-} from '@fluentui/react-icons';
+import { ArrowDownloadRegular } from '@fluentui/react-icons';
+import { fileIcon } from '../fileIcons';
 import { MOCK_LIBRARY_FILES } from '../mock-data';
 
 const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others'] as const;
 type Filter = (typeof FILTERS)[number];
-
-const ICONS: Record<string, React.ReactElement> = {
-  PDF: <DocumentPdfRegular fontSize={20} />,
-  Markdown: <DocumentTextRegular fontSize={20} />,
-  Word: <DocumentRegular fontSize={20} />,
-  Image: <ImageRegular fontSize={20} />,
-  Python: <CodeRegular fontSize={20} />,
-  Spreadsheet: <DocumentTableRegular fontSize={20} />,
-  Archive: <FolderZipRegular fontSize={20} />,
-};
 
 const useStyles = makeStyles({
   root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
@@ -37,7 +19,7 @@ const useStyles = makeStyles({
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
-  icon: { display: 'flex', color: tokens.colorNeutralForeground2 },
+  icon: { width: '22px', height: '22px', flex: 'none' },
   name: { flex: 1, minWidth: 0 },
   meta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, width: '90px' },
   metaDate: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, width: '110px' },
@@ -80,7 +62,7 @@ export function LibraryView() {
         {files.length === 0 && <div className={styles.empty}>No files match this filter.</div>}
         {files.map((f) => (
           <div key={f.id} className={styles.row}>
-            <span className={styles.icon}>{ICONS[f.kind] ?? <DocumentRegular fontSize={20} />}</span>
+            <img src={fileIcon(f.kind)} alt="" aria-hidden="true" className={styles.icon} />
             <Text className={styles.name}>{f.name}</Text>
             <span className={styles.meta}>
               {f.kind} · {f.size}
