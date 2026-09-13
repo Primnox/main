@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { Dismiss16Regular, Square16Regular, SquareMultiple16Regular, Subtract16Regular } from '@fluentui/react-icons';
+
+/* Fluent-styled port of the CRT `TitleBar` — same window-chrome logic, new
+ * visuals. `decorations: false` in tauri.conf.json means the OS gives us
+ * nothing here, so every piece below (drag region, minimise/maximise/close,
+ * the maximise-state listener) is load-bearing, not decoration.
+ *
+ * Renders everywhere (dev-browser included); only the three window-control
+ * buttons are gated on IN_TAURI, so the bar's layout doesn't jump 36px
+ * between a browser tab and the packaged app.
+ *
+ * `data-tauri-drag-region` sits on the bar and the app-name span specifically
+ * — not the header as a whole — so a control button inside the bar doesn't
+ * inherit drag behaviour from its ancestor and become unclickable.
+ *
+ * The window API is imported dynamically inside each handler: a static
+ * import evaluates in the browser too, and `getCurrentWindow()` throws
+ * outside a real Tauri webview.
+ */
+const IN_TAURI = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+async function appWindow() {
+  const { getCurrentWindow } = await import('@tauri-apps/api/window');
+  return getCurrentWindow();
+}
+
+const useStyles = makeStyles({
+  bar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: '32px',
+    flex: 'none',
+    userSelect: 'none',
+    paddingLeft: tokens.spacingHorizontalM,
+    borderBottom: `1px solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  title: {
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightMedium,
+    color: tokens.colorNeutralForeground3,
+  },
+  controls: {
+    display: 'flex',
+    alignItems: 'center',
+    // Outside the drag region: a control that inherited drag would move the
+    // window instead of responding to the click.
+  },
+  taskSlot: {
+    marginLeft: 'auto',
+    marginRight: tokens.spacingHorizontalS,
+    display: 'flex',
+    alignItems: 'center',
+  },
+  control: {
+    minWidth: '46px', // Windows' own control width — narrower reads as cramped
+    height: '32px',
+    borderRadius: 0,
+  },
+  closeControl: {
+    ':hover': {
+      backgroundColor: '#e81123',
+      color: '#ffffff',
+    },
+  },
+});
+
+export function FluentTitleBar({ taskIndicator }: { taskIndicator?: React.ReactNode }) {
+  const styles = useStyles();
+  const [maximized, setMaximized] = useState(false);
+
+  useEffect(() => {
+    if (!IN_TAURI) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+
+    (async () => {
+      const win = await appWindow();
+      const sync = async () => setMaximized(await win.isMaximized());
+      await sync();
+      // The window can be maximised without this component asking — a
+      // double click on the drag region, the Windows snap gesture, Win+Up.
+      const unlisten = await win.onResized(sync);
+      if (cancelled) unlisten();
+      else stop = unlisten;
+    })();
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, []);
+
+  return (
+    <header data-tauri-drag-region className={styles.bar}>
+      {/* `decorations: false` also removes the OS window title, so the app
+          says its own name here. */}
+      <span data-tauri-drag-region className={styles.title}>
+        Primnox
+      </span>
+
+      {taskIndicator && <div className={styles.taskSlot}>{taskIndicator}</div>}
+
+      {IN_TAURI && (
+        <div className={styles.controls}>
+          <Tooltip content="Minimise" relationship="label">
+            <Button
+              appearance="subtle"
+              shape="square"
+              className={styles.control}
+              icon={<Subtract16Regular />}
+              onClick={async () => (await appWindow()).minimize()}
+            />
+          </Tooltip>
+          <Tooltip content={maximized ? 'Restore' : 'Maximise'} relationship="label">
+            <Button
+              appearance="subtle"
+              shape="square"
+              className={styles.control}
+              // Two glyphs, not one: a maximised window's button restores
+              // it, and showing the same icon for both states hides which
+              // way it will go.
+              icon={maximized ? <SquareMultiple16Regular /> : <Square16Regular />}
+              onClick={async () => (await appWindow()).toggleMaximize()}
+            />
+          </Tooltip>
+          <Tooltip content="Close" relationship="label">
+            <Button
+              appearance="subtle"
+              shape="square"
+              className={`${styles.control} ${styles.closeControl}`}
+              icon={<Dismiss16Regular />}
+              onClick={async () => (await appWindow()).close()}
+            />
+          </Tooltip>
+        </div>
+      )}
+    </header>
+  );
+}
