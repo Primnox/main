@@ -118,7 +118,7 @@ export function App() {
             <SettingsView />
           ) : (
             <>
-              {activeView === 'chats' && <ChatView state={state} onSend={sendMessage} />}
+              {activeView === 'chats' && <ChatView state={state} onSend={sendMessage} onOpenSearch={() => setSearchOpen(true)} />}
               {activeView === 'projects' && <ProjectsView />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView />}
