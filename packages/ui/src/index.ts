@@ -65,3 +65,4 @@ export * from './lib/groupByDay';
 export * from './lib/error_classifier';
 export * from './lib/outline';
 export { PermissionPrompt, PrivacyMirror, QuestionPrompt } from './components/FluentTurnBlocks';
+export * from './lib/on-device';
