@@ -33,11 +33,6 @@ export default defineConfig({
       input: {
         main: 'index.html',
         proto: 'proto.html',
-        // The full Fluent rewrite, built in isolation with mock data so the
-        // real (backend-wired) `main` entry keeps working the whole time.
-        // Wiring it to the real backend and retiring `main` is a deliberate
-        // later step, not this one.
-        newapp: 'newapp.html',
       },
     },
   },

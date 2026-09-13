@@ -33,23 +33,23 @@ const useStyles = makeStyles({
   },
 });
 
-/* Root of the rewrite build. Chat is wired to the real backend (useChat, see
- * its own doc comment) — Projects/Notes/Calendar/Library/Memory stay on
+/* Primnox's app shell. Chat is wired to the real backend (useChat, see its
+ * own doc comment) — Projects/Notes/Calendar/Library/Memory stay on
  * mock-data.ts because those screens have no backend at all yet (checked:
  * lib/crs.ts's `api` object has no matching endpoints). That's an honest
  * scope boundary, not a shortcut — wiring them to something that doesn't
  * exist isn't possible, and pretending otherwise would be worse than mock
  * data clearly labeled as such.
  */
-export function NewApp() {
+export function App() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { conversations, folders, conversationsLoaded, state, openConversation, newChat, sendMessage } = useChat();
 
-  // Mirrors App.tsx's own mount behaviour: open the most recent conversation
-  // if one exists, otherwise start a fresh one — never leave the chat view
-  // pointed at nothing once the list has actually loaded.
+  // Open the most recent conversation if one exists, otherwise start a fresh
+  // one — never leave the chat view pointed at nothing once the list has
+  // actually loaded.
   const openedInitial = useRef(false);
   useEffect(() => {
     if (!conversationsLoaded || openedInitial.current) return;
