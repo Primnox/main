@@ -63,3 +63,4 @@ export * from './lib/md';
 export * from './lib/useElapsed';
 export * from './lib/groupByDay';
 export * from './lib/error_classifier';
+export * from './lib/outline';

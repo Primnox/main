@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tab, TabList, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { BrainCircuitRegular, DismissRegular, ChatRegular } from '@fluentui/react-icons';
 import { Button } from '@fluentui/react-components';
 import { fileIcon } from './fileIcons';
 import { MOCK_LIBRARY_FILES, MOCK_MEMORIES } from './mock-data';
+import type { OutlineItem } from '@primnox/ui';
+import { OutlinePanel } from './OutlinePanel';
 
-const TABS = ['Context', 'Files', 'Memory'] as const;
-type PanelTab = (typeof TABS)[number];
+const BASE_TABS = ['Context', 'Files', 'Memory'] as const;
+type PanelTab = (typeof BASE_TABS)[number] | 'Plan';
 
 const useStyles = makeStyles({
   root: {
@@ -56,14 +58,30 @@ const useStyles = makeStyles({
 export function ContextPanel({
   conversationTitle,
   turnCount,
+  outline,
+  onJump,
   onClose,
 }: {
   conversationTitle: string;
   turnCount: number;
+  outline: OutlineItem[];
+  onJump: (id: string) => void;
   onClose: () => void;
 }) {
   const styles = useStyles();
   const [tab, setTab] = useState<PanelTab>('Context');
+
+  /* This is the rearranging bit. A structured answer makes Plan the most
+     useful thing in the panel, so the panel switches to it rather than
+     waiting to be asked — and falls back to Context when the next reply is
+     ordinary prose and the tab disappears under it. */
+  const hasPlan = outline.length > 0;
+  useEffect(() => {
+    if (hasPlan) setTab('Plan');
+    else setTab((t) => (t === 'Plan' ? 'Context' : t));
+  }, [hasPlan, outline]);
+
+  const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
   return (
     <aside className={styles.root}>
@@ -74,7 +92,7 @@ export function ContextPanel({
 
       <div className={styles.tabs}>
         <TabList size="small" selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as PanelTab)}>
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <Tab key={t} value={t}>
               {t}
             </Tab>
@@ -83,6 +101,8 @@ export function ContextPanel({
       </div>
 
       <div className={styles.body}>
+        {tab === 'Plan' && <OutlinePanel items={outline} onJump={onJump} />}
+
         {tab === 'Context' && (
           <>
             <Text className={styles.sectionLabel}>This conversation</Text>

@@ -20,6 +20,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { CheckmarkRegular, CopyRegular } from '@fluentui/react-icons';
+import { slugForHeading } from '@primnox/ui';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column' },
@@ -119,23 +120,40 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   );
 }
 
+/* react-markdown hands heading children as React nodes; the id has to be
+ * derived from the visible text, matching extractOutline's plain-string view
+ * of the same heading. */
+function textOf(node: React.ReactNode): string {
+  if (node == null || typeof node === 'boolean') return '';
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (typeof node === 'object' && 'props' in (node as any)) return textOf((node as any).props?.children);
+  return '';
+}
+
 /* Assistant replies arrive as markdown — headings, fenced code, lists, tables.
  * Rendering them as preformatted text was why a structured answer looked like
  * a wall of plain text. This maps each markdown node onto the Fluent type ramp
  * and real Table components, so the richness comes from what the model
  * actually sent rather than from mock panels.
  */
-export function MarkdownMessage({ text }: { text: string }) {
+export function MarkdownMessage({ text, turnId }: { text: string; turnId?: string }) {
   const styles = useStyles();
+
+  /* Ids come from the heading's own text, exactly as extractOutline derives
+     them — so the two agree without either one counting. Anything positional
+     here drifts the moment React re-renders the markdown. */
+  const headingId = (children: React.ReactNode) =>
+    turnId ? slugForHeading(turnId, textOf(children)) : undefined;
 
   return (
     <div className={styles.root}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          h1: ({ children }) => <Subtitle1 as="h1" block className={styles.h1}>{children}</Subtitle1>,
-          h2: ({ children }) => <Subtitle2 as="h2" block className={styles.h2}>{children}</Subtitle2>,
-          h3: ({ children }) => <Body1Strong as="h3" block className={styles.h3}>{children}</Body1Strong>,
+          h1: ({ children }) => <Subtitle1 as="h1" block id={headingId(children)} className={styles.h1}>{children}</Subtitle1>,
+          h2: ({ children }) => <Subtitle2 as="h2" block id={headingId(children)} className={styles.h2}>{children}</Subtitle2>,
+          h3: ({ children }) => <Body1Strong as="h3" block id={headingId(children)} className={styles.h3}>{children}</Body1Strong>,
           h4: ({ children }) => <Body1Strong as="h4" block className={styles.h3}>{children}</Body1Strong>,
           p: ({ children }) => <Body1 as="p" block className={styles.p}>{children}</Body1>,
           ul: ({ children }) => <ul className={styles.list}>{children}</ul>,
