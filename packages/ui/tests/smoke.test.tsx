@@ -264,7 +264,7 @@ describe('smoke — every exported component mounts', () => {
       'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH',
       'THEMES', 'DEFAULT_THEME', 'MD', 'PROGRESS_ORDER',
       'HostContext', 'noopHost', 'useHost',
-      'ViewerContext', 'ChatsContext', 'CanvasContext',
+      'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
     ]);

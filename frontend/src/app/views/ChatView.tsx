@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Text, Textarea, Title2, makeStyles, tokens } from '@fluentui/react-components';
 import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
+import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ModelPicker } from '../ModelPicker';
 
 const SUGGESTIONS = [
@@ -46,6 +47,7 @@ const useStyles = makeStyles({
   assistantText: { marginTop: tokens.spacingVerticalS, whiteSpace: 'pre-wrap', lineHeight: tokens.lineHeightBase300 },
   composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXL}` },
   composer: {
+    position: 'relative',
     maxWidth: '680px',
     margin: '0 auto',
     display: 'flex',
@@ -69,9 +71,25 @@ const useStyles = makeStyles({
   composerHintSpacer: { flex: 1 },
 });
 
-export function ChatView({ state, onSend }: { state: ConversationState; onSend: (text: string) => void }) {
+export function ChatView({
+  state,
+  onSend,
+  onOpenSearch,
+}: {
+  state: ConversationState;
+  onSend: (text: string) => void;
+  onOpenSearch: () => void;
+}) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
+  const [paletteActiveIndex, setPaletteActiveIndex] = useState(0);
+
+  // The palette is open purely as a function of the draft's shape — "/"
+  // plus an optional filter fragment with no space yet. Typing a space (or
+  // anything past the trigger) reads as "the user is writing a real
+  // message that happens to start with /", so it closes.
+  const paletteOpen = /^\/[^\s]*$/.test(draft);
+  const paletteFilter = paletteOpen ? draft.slice(1) : '';
 
   const submit = () => {
     if (!draft.trim()) return;
@@ -79,19 +97,60 @@ export function ChatView({ state, onSend }: { state: ConversationState; onSend: 
     setDraft('');
   };
 
+  const runCommand = (command: SlashCommand) => {
+    if (command.id === 'find') {
+      setDraft('');
+      onOpenSearch();
+      return;
+    }
+    setDraft(command.template ?? '');
+    setPaletteActiveIndex(0);
+  };
+
   const composer = (
     <div className={styles.composerWrap}>
       <div className={styles.composer}>
+        {paletteOpen && (
+          <CommandPalette
+            filter={paletteFilter}
+            activeIndex={paletteActiveIndex}
+            onActiveIndexChange={setPaletteActiveIndex}
+            onSelect={runCommand}
+          />
+        )}
         <Textarea
           value={draft}
           onChange={(_, data) => setDraft(data.value)}
           onKeyDown={(e) => {
+            if (paletteOpen) {
+              const matches = SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(paletteFilter.trim().toLowerCase()));
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setPaletteActiveIndex((i) => (i + 1) % Math.max(matches.length, 1));
+                return;
+              }
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setPaletteActiveIndex((i) => (i - 1 + matches.length) % Math.max(matches.length, 1));
+                return;
+              }
+              if (e.key === 'Enter' && matches[paletteActiveIndex]) {
+                e.preventDefault();
+                runCommand(matches[paletteActiveIndex]);
+                return;
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                setDraft('');
+                return;
+              }
+            }
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault();
               submit();
             }
           }}
-          placeholder={state.id ? 'Ask anything…' : 'Start a new chat to begin…'}
+          placeholder={state.id ? 'Ask anything… (try / for commands)' : 'Start a new chat to begin…'}
           resize="none"
           appearance="filled-lighter"
           disabled={!state.id}

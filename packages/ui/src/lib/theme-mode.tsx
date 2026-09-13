@@ -1,0 +1,60 @@
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+const STORAGE_KEY = 'primnox.theme-mode';
+
+interface ThemeModeContextValue {
+  mode: ThemeMode;
+  effectiveMode: 'light' | 'dark';
+  setMode: (mode: ThemeMode) => void;
+}
+
+export const ThemeModeContext = createContext<ThemeModeContextValue | null>(null);
+
+/* Read/write the user's theme choice. Used by both PrimnoxFluentProvider
+ * (to pick which theme object to render) and any settings UI that lets the
+ * user change it — Context rather than prop drilling since the provider
+ * sits above the whole app and the setting can be changed from deep inside
+ * it (Settings > Appearance).
+ */
+export function useThemeMode() {
+  const ctx = useContext(ThemeModeContext);
+  if (!ctx) throw new Error('useThemeMode must be used inside a PrimnoxFluentProvider');
+  return ctx;
+}
+
+function systemPrefersDark() {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+
+export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
+  const [mode, setModeState] = useState<ThemeMode>(() => {
+    if (typeof window === 'undefined') return initial;
+    const stored = window.localStorage?.getItem(STORAGE_KEY);
+    return stored === 'system' || stored === 'light' || stored === 'dark' ? stored : initial;
+  });
+  const [systemDark, setSystemDark] = useState(systemPrefersDark);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystemDark(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const setMode = (next: ThemeMode) => {
+    setModeState(next);
+    try {
+      window.localStorage?.setItem(STORAGE_KEY, next);
+    } catch {
+      // Private-browsing / storage-blocked contexts: the choice just won't
+      // survive a reload, which is a reasonable degradation.
+    }
+  };
+
+  const effectiveMode = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
+
+  return useMemo(() => ({ mode, effectiveMode, setMode }), [mode, effectiveMode]);
+}

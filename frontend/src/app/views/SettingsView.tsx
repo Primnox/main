@@ -1,17 +1,53 @@
-import { useState } from 'react';
-import { Button, Card, Switch, Tab, TabList, Text, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
-import { CheckmarkCircleFilled, LinkRegular } from '@fluentui/react-icons';
+import { useEffect, useState } from 'react';
+import { Body1, Button, Card, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import {
+  BranchRegular,
+  CalendarLtrRegular,
+  CheckmarkCircleFilled,
+  CheckmarkRegular,
+  CloudRegular,
+  ChatRegular,
+  DesktopRegular,
+  DocumentTextRegular,
+  LinkRegular,
+  MailRegular,
+  WeatherMoonRegular,
+  WeatherSunnyRegular,
+} from '@fluentui/react-icons';
+import { PrimnoxMark, useThemeMode, type ThemeMode } from '@primnox/ui';
+import { api } from '../../lib/crs';
 import { MOCK_INTEGRATIONS } from '../mock-data';
 
 // Memory itself (what's remembered) moved to its own rail destination —
 // this tab list only holds the on/off preference for whether Primnox
-// remembers at all (see the Privacy tab below).
-const TABS = ['General', 'AI', 'Privacy', 'Integrations', 'Account', 'Billing'] as const;
+// remembers at all (see the Privacy & Security tab below).
+const TABS = ['General', 'Appearance', 'Models', 'Tools & Integrations', 'Privacy & Security', 'Account', 'Billing', 'About'] as const;
 type SettingsTab = (typeof TABS)[number];
+
+interface ModelProfile {
+  name: string;
+  model: string;
+  active: boolean;
+}
+
+const INTEGRATION_ICONS: Record<string, React.ReactElement> = {
+  'Google Drive': <CloudRegular fontSize={20} />,
+  GitHub: <BranchRegular fontSize={20} />,
+  Gmail: <MailRegular fontSize={20} />,
+  'Google Calendar': <CalendarLtrRegular fontSize={20} />,
+  Notion: <DocumentTextRegular fontSize={20} />,
+  Slack: <ChatRegular fontSize={20} />,
+};
+
+const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
+  { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
+  { mode: 'light', label: 'Light', icon: <WeatherSunnyRegular fontSize={28} /> },
+  { mode: 'dark', label: 'Dark', icon: <WeatherMoonRegular fontSize={28} /> },
+];
 
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%' },
-  nav: { width: '200px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
+  nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
   body: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
   row: {
     display: 'flex',
@@ -20,13 +56,47 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalM} 0`,
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
   },
-  integrationCard: {
+  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
+  themeCard: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingHorizontalL,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `2px solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+    cursor: 'pointer',
+    color: tokens.colorNeutralForeground2,
+    ':hover': { border: `2px solid ${tokens.colorNeutralStroke1Hover}` },
+  },
+  themeCardActive: {
+    border: `2px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorNeutralForeground1,
+  },
+  modelRow: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: tokens.spacingHorizontalM,
     marginBottom: tokens.spacingVerticalS,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
   },
+  integrationCard: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: tokens.spacingHorizontalM,
+    marginBottom: tokens.spacingVerticalS,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  integrationName: { flex: 1 },
   integrationStatus: {
     display: 'flex',
     alignItems: 'center',
@@ -34,10 +104,21 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     color: tokens.colorPaletteGreenForeground1,
   },
+  planHeader: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalL },
   planCard: {
     padding: tokens.spacingHorizontalL,
     marginBottom: tokens.spacingVerticalL,
   },
+  planFeatures: {
+    listStyle: 'none',
+    margin: `${tokens.spacingVerticalM} 0 0`,
+    padding: 0,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+  },
+  planFeature: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground2 },
+  usage: { marginTop: tokens.spacingVerticalM },
   usageBar: {
     height: '6px',
     borderRadius: tokens.borderRadiusCircular,
@@ -49,11 +130,54 @@ const useStyles = makeStyles({
     height: '100%',
     backgroundColor: tokens.colorBrandBackground,
   },
+  about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
 });
+
+function UsageMeter({ label, used, total }: { label: string; used: number; total: number }) {
+  const styles = useStyles();
+  const pct = Math.min(100, Math.round((used / total) * 100));
+  return (
+    <div className={styles.usage}>
+      <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
+        {label} — {used} / {total}
+      </Text>
+      <div className={styles.usageBar}>
+        <div className={styles.usageFill} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
 
 export function SettingsView() {
   const styles = useStyles();
   const [tab, setTab] = useState<SettingsTab>('General');
+  const { mode, setMode } = useThemeMode();
+  const [profiles, setProfiles] = useState<ModelProfile[]>([]);
+  const [busyModel, setBusyModel] = useState<string | null>(null);
+
+  const refreshModels = async () => {
+    try {
+      const { profiles: list } = await api.models();
+      setProfiles((list ?? []) as ModelProfile[]);
+    } catch {
+      setProfiles([]);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === 'Models' && profiles.length === 0) refreshModels();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const activateModel = async (name: string) => {
+    setBusyModel(name);
+    try {
+      await api.activateModel(name);
+      await refreshModels();
+    } finally {
+      setBusyModel(null);
+    }
+  };
 
   return (
     <div className={styles.root}>
@@ -86,35 +210,96 @@ export function SettingsView() {
                 </Text>
               </div>
             </div>
-            <div className={styles.row}>
-              <div>
-                <Text weight="semibold">Theme</Text>
-                <br />
-                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                  Dark
-                </Text>
+          </>
+        )}
+
+        {tab === 'Appearance' && (
+          <>
+            <Title2>Appearance</Title2>
+            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS }}>
+              Choose how Primnox looks. System follows your OS setting.
+            </Body1>
+            <div className={styles.themeCards}>
+              {THEME_OPTIONS.map((opt) => (
+                <button
+                  key={opt.mode}
+                  type="button"
+                  className={`${styles.themeCard} ${mode === opt.mode ? styles.themeCardActive : ''}`}
+                  onClick={() => setMode(opt.mode)}
+                  aria-pressed={mode === opt.mode}
+                >
+                  {opt.icon}
+                  <Text weight="semibold">{opt.label}</Text>
+                  {mode === opt.mode && <CheckmarkRegular fontSize={16} />}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {tab === 'Models' && (
+          <>
+            <Title2>Models</Title2>
+            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL }}>
+              Choose which model handles new messages.
+            </Body1>
+            {profiles.length === 0 && (
+              <Text style={{ color: tokens.colorNeutralForeground3 }}>No model profiles reported by the backend.</Text>
+            )}
+            {profiles.map((p) => (
+              <div key={p.name} className={styles.modelRow}>
+                <div>
+                  <Text weight="semibold">{p.name}</Text>
+                  <br />
+                  <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
+                    {p.model}
+                  </Text>
+                </div>
+                {p.active ? (
+                  <span className={styles.integrationStatus}>
+                    <CheckmarkCircleFilled fontSize={14} />
+                    Active
+                  </span>
+                ) : (
+                  <Button appearance="outline" size="small" disabled={busyModel === p.name} onClick={() => activateModel(p.name)}>
+                    Set active
+                  </Button>
+                )}
               </div>
-            </div>
+            ))}
           </>
         )}
 
-        {tab === 'AI' && (
+        {tab === 'Tools & Integrations' && (
           <>
-            <Title2>AI</Title2>
-            <div className={styles.row}>
-              <Text weight="semibold">Default model</Text>
-              <Text style={{ color: tokens.colorNeutralForeground3 }}>Auto (Recommended)</Text>
-            </div>
-            <div className={styles.row}>
-              <Text weight="semibold">Response length</Text>
-              <Text style={{ color: tokens.colorNeutralForeground3 }}>Balanced</Text>
-            </div>
+            <Title2>Tools & Integrations</Title2>
+            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL }}>
+              Connect your tools. Primnox reads what you allow, nothing more.
+            </Body1>
+            {MOCK_INTEGRATIONS.map((i) => (
+              <div key={i.id} className={styles.integrationCard}>
+                {INTEGRATION_ICONS[i.name]}
+                <Text weight="semibold" className={styles.integrationName}>
+                  {i.name}
+                </Text>
+                {i.connected ? (
+                  <span className={styles.integrationStatus}>
+                    <CheckmarkCircleFilled fontSize={14} />
+                    Connected
+                  </span>
+                ) : (
+                  <Button appearance="outline" icon={<LinkRegular />} size="small">
+                    Connect
+                  </Button>
+                )}
+              </div>
+            ))}
           </>
         )}
 
-        {tab === 'Privacy' && (
+        {tab === 'Privacy & Security' && (
           <>
-            <Title2>Privacy & Data</Title2>
+            <Title2>Privacy & Security</Title2>
             <div className={styles.row}>
               <Text weight="semibold">Save conversation history</Text>
               <Switch defaultChecked />
@@ -127,37 +312,6 @@ export function SettingsView() {
               <Text weight="semibold">Allow file access</Text>
               <Switch defaultChecked />
             </div>
-          </>
-        )}
-
-        {tab === 'Integrations' && (
-          <>
-            <Title2>Integrations</Title2>
-            <Text
-              style={{
-                color: tokens.colorNeutralForeground3,
-                display: 'block',
-                marginTop: tokens.spacingVerticalXS,
-                marginBottom: tokens.spacingVerticalL,
-              }}
-            >
-              Connect your tools. Primnox reads what you allow, nothing more.
-            </Text>
-            {MOCK_INTEGRATIONS.map((i) => (
-              <Card key={i.id} className={styles.integrationCard}>
-                <Text weight="semibold">{i.name}</Text>
-                {i.connected ? (
-                  <span className={styles.integrationStatus}>
-                    <CheckmarkCircleFilled fontSize={14} />
-                    Connected
-                  </span>
-                ) : (
-                  <Button appearance="outline" icon={<LinkRegular />} size="small">
-                    Connect
-                  </Button>
-                )}
-              </Card>
-            ))}
           </>
         )}
 
@@ -181,17 +335,33 @@ export function SettingsView() {
           <>
             <Title2>Billing</Title2>
             <Card className={styles.planCard}>
-              <Text weight="semibold" size={400}>
-                Free plan
-              </Text>
-              <div style={{ marginTop: tokens.spacingVerticalM }}>
-                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                  Messages this month — 234 / 500
+              <div className={styles.planHeader}>
+                <PrimnoxMark size={24} />
+                <Text weight="semibold" size={400}>
+                  Free plan
                 </Text>
-                <div className={styles.usageBar}>
-                  <div className={styles.usageFill} style={{ width: '47%' }} />
-                </div>
               </div>
+              <ul className={styles.planFeatures}>
+                <li className={styles.planFeature}>
+                  <CheckmarkRegular fontSize={16} />
+                  <Text size={200}>Access to Primnox 1</Text>
+                </li>
+                <li className={styles.planFeature}>
+                  <CheckmarkRegular fontSize={16} />
+                  <Text size={200}>Limited file uploads</Text>
+                </li>
+                <li className={styles.planFeature}>
+                  <CheckmarkRegular fontSize={16} />
+                  <Text size={200}>Basic memory</Text>
+                </li>
+                <li className={styles.planFeature}>
+                  <CheckmarkRegular fontSize={16} />
+                  <Text size={200}>Community support</Text>
+                </li>
+              </ul>
+              <UsageMeter label="Messages this month" used={234} total={500} />
+              <UsageMeter label="Files" used={12} total={50} />
+              <UsageMeter label="Image generations" used={3} total={20} />
               <Button appearance="primary" style={{ marginTop: tokens.spacingVerticalL }}>
                 Upgrade to Pro
               </Button>
@@ -203,6 +373,17 @@ export function SettingsView() {
               </Button>
             </div>
           </>
+        )}
+
+        {tab === 'About' && (
+          <div className={styles.about}>
+            <PrimnoxMark size={32} />
+            <Title1>Primnox</Title1>
+            <Text style={{ color: tokens.colorNeutralForeground3 }}>Think. Create. Explore.</Text>
+            <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalM }}>
+              Version 2.0.0-alpha
+            </Text>
+          </div>
         )}
       </div>
     </div>
