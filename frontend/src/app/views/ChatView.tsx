@@ -15,7 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { PrimnoxMark } from '@primnox/ui';
 
-import type { ConversationState } from '../../lib/crs';
+import { api, type ConversationState } from '../../lib/crs';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
 import { MarkdownMessage } from '../MarkdownMessage';
@@ -24,6 +24,7 @@ import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPal
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { TopBar } from '../TopBar';
+import { PermissionPrompt, PrivacyMirror, QuestionPrompt } from '@primnox/ui';
 
 const useStyles = makeStyles({
   frame: { flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
@@ -283,6 +284,17 @@ export function ChatView({
                         full sentences, and MessageBar's default single-line
                         layout does not wrap them — it overflows the whole
                         transcript horizontally instead. */}
+                    {/* Everything the runtime reported about this turn, not
+                        just its text. These were populated on every turn and
+                        rendered on none of them until now. */}
+                    {t.permissions.map((p) => (
+                      <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+                    ))}
+                    {t.questions.map((q) => (
+                      <QuestionPrompt key={q.id} question={q} onAnswer={onSend} />
+                    ))}
+                    <PrivacyMirror items={t.privacyScrub} />
+
                     {t.error && (
                       <MessageBar intent="error" layout="multiline">
                         <MessageBarBody>
