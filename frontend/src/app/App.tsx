@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { makeStyles, tokens } from '@fluentui/react-components';
 import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
+import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
 import { ChatView } from './views/ChatView';
 import { ProjectsView } from './views/ProjectsView';
@@ -46,7 +47,19 @@ export function App() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { conversations, folders, conversationsLoaded, state, openConversation, newChat, sendMessage } = useChat();
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Open the most recent conversation if one exists, otherwise start a fresh
   // one — never leave the chat view pointed at nothing once the list has
@@ -115,6 +128,17 @@ export function App() {
           )}
         </main>
       </div>
+
+      <GlobalSearch
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        conversations={conversations}
+        onOpenConversation={(id) => {
+          navigate('chats');
+          openConversation(id);
+        }}
+        onNavigate={navigate}
+      />
     </div>
   );
 }
