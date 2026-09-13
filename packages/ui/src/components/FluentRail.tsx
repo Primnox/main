@@ -12,6 +12,7 @@ import {
   NavDrawerFooter,
   NavDrawerHeader,
   NavItem,
+  NavSectionHeader,
   Persona,
   Tooltip,
   makeStyles,
@@ -57,15 +58,25 @@ const BrainCircuit = bundleIcon(BrainCircuitFilled, BrainCircuitRegular);
 
 export type RailView = 'chats' | 'projects' | 'memory' | 'notes' | 'calendar' | 'library';
 
-// Memory is a rail destination for browsing/managing what's remembered —
-// distinct from Settings' Privacy tab, which holds the on/off preference for
-// whether Primnox remembers at all.
-const DESTINATIONS: { view: RailView; label: string; icon: React.ReactElement }[] = [
-  { view: 'projects', label: 'Projects', icon: <Folder /> },
-  { view: 'memory', label: 'Memory', icon: <BrainCircuit /> },
-  { view: 'notes', label: 'Notes', icon: <Note /> },
-  { view: 'calendar', label: 'Calendar', icon: <CalendarLtr /> },
-  { view: 'library', label: 'Library', icon: <Book /> },
+/* Memory is a rail destination for browsing what's remembered — distinct from
+ * Settings' Privacy tab, which holds the on/off preference for whether Primnox
+ * remembers at all.
+ *
+ * Grouped rather than one flat list. The destinations split cleanly into
+ * things you keep (Projects/Notes/Calendar/Library) and what Primnox keeps
+ * about you (Memory); NavSectionHeader is Fluent's own component for saying
+ * so. Flat, they read as five equivalent tabs. */
+const SECTIONS: { heading: string; items: { view: RailView; label: string; icon: React.ReactElement }[] }[] = [
+  {
+    heading: 'Workspace',
+    items: [
+      { view: 'projects', label: 'Projects', icon: <Folder /> },
+      { view: 'notes', label: 'Notes', icon: <Note /> },
+      { view: 'calendar', label: 'Calendar', icon: <CalendarLtr /> },
+      { view: 'library', label: 'Library', icon: <Book /> },
+    ],
+  },
+  { heading: 'Personal', items: [{ view: 'memory', label: 'Memory', icon: <BrainCircuit /> }] },
 ];
 
 const useStyles = makeStyles({
@@ -75,7 +86,13 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalXS,
     padding: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalS}`,
   },
-  newChat: { flex: 1, justifyContent: 'flex-start' },
+  newChat: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    backgroundColor: tokens.colorNeutralBackground1,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
+  newChatIcon: { color: tokens.colorBrandForeground1 },
   recents: {
     flex: 1,
     minHeight: 0,
@@ -120,7 +137,11 @@ export function FluentRail({
 
       <NavDrawerBody>
         <div className={styles.actionRow}>
-          <Button appearance="primary" icon={<ChatAddRegular />} onClick={onNewChat} className={styles.newChat}>
+          {/* Subtle surface with a brand-coloured icon, not a filled lavender
+              block. A solid brand fill on a permanently-present control makes
+              the accent the loudest thing on every screen; the accent should
+              mark state, not furniture. */}
+          <Button appearance="subtle" icon={<ChatAddRegular className={styles.newChatIcon} />} onClick={onNewChat} className={styles.newChat}>
             New chat
           </Button>
           {onSearch && (
@@ -130,10 +151,15 @@ export function FluentRail({
           )}
         </div>
 
-        {DESTINATIONS.map((d) => (
-          <NavItem key={d.view} value={d.view} icon={d.icon}>
-            {d.label}
-          </NavItem>
+        {SECTIONS.map((section) => (
+          <div key={section.heading}>
+            <NavSectionHeader>{section.heading}</NavSectionHeader>
+            {section.items.map((d) => (
+              <NavItem key={d.view} value={d.view} icon={d.icon}>
+                {d.label}
+              </NavItem>
+            ))}
+          </div>
         ))}
 
         <NavDivider />

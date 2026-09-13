@@ -46,19 +46,27 @@ export const primnoxBrandRamp: BrandVariants = {
  * These re-establish that ordering: canvas < rail < card < raised.
  *
  * Approximate, and knowingly so: read from the board's screenshots rather than
- * sampled from a design-token source. The ordering and the near-black
- * intent are the load-bearing parts; swap in exact values if they ever land.
+ * sampled from a design-token source. The ordering is the load-bearing part;
+ * swap in exact values if they ever land.
+ *
+ * Not pure black. An earlier pass took the canvas to #0A0A0C, which flattened
+ * the app into black rectangles divided by visible rules. The steps below are
+ * spaced so the planes themselves read as layers, and the strokes are pulled
+ * back so they stop doing the separating.
  */
 const darkNeutrals = {
-  colorNeutralBackground3: '#0A0A0C', // page canvas — the darkest plane
-  colorNeutralBackground2: '#0F0F13', // rail, side panels
-  colorNeutralBackground1: '#141418', // cards, composer, default surface
-  colorNeutralBackground4: '#1A1A20', // raised / hovered surface
+  colorNeutralBackground3: '#0B0B0D', // app canvas — deepest plane, not pure black
+  colorNeutralBackground2: '#121216', // rail, side panels
+  colorNeutralBackground1: '#17171C', // cards, composer, default surface
+  colorNeutralBackground4: '#1D1D23', // raised / hovered surface
   colorNeutralForeground1: '#F2F2F5', // primary text
   colorNeutralForeground2: '#C8C8D0', // secondary text
   colorNeutralForeground3: '#8A8A96', // tertiary — captions, hints
-  colorNeutralStroke1: '#26262E', // visible dividers
-  colorNeutralStroke2: '#1C1C22', // hairlines between rows
+  /* Deliberately low contrast. Separation should come from the surface steps
+     above, not from drawing lines between them — visible rules turn layered
+     planes back into flat black rectangles with borders. */
+  colorNeutralStroke1: '#232329',
+  colorNeutralStroke2: '#1A1A1F',
 } as const satisfies Partial<Theme>;
 
 export const primnoxDarkTheme: Theme = {
