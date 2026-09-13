@@ -55,6 +55,15 @@ export const MOCK_LIBRARY_FILES = [
   { id: 'l4', name: 'Trip_Photos.zip', kind: 'Archive', size: '84 MB', updatedAt: 'Sep 5, 2026' },
 ];
 
+export const MOCK_INTEGRATIONS = [
+  { id: 'i1', name: 'Google Drive', connected: true },
+  { id: 'i2', name: 'GitHub', connected: false },
+  { id: 'i3', name: 'Gmail', connected: true },
+  { id: 'i4', name: 'Google Calendar', connected: true },
+  { id: 'i5', name: 'Notion', connected: false },
+  { id: 'i6', name: 'Slack', connected: false },
+];
+
 export const MOCK_MEMORIES = [
   { id: 'm1', text: 'You prefer detailed explanations with examples when learning concepts.', addedAt: 'Sep 12, 2026' },
   { id: 'm2', text: "You're currently preparing for your DSA exam.", addedAt: 'Sep 10, 2026' },
