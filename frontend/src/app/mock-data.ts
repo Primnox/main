@@ -48,11 +48,24 @@ export const MOCK_EVENTS = [
   { id: 'e5', title: 'Exam', day: 20, start: 'All day', end: '', kind: 'urgent' as const },
 ];
 
-export const MOCK_LIBRARY_FILES = [
-  { id: 'l1', name: 'DSA_Slides.pdf', kind: 'PDF', size: '3.2 MB', updatedAt: 'Sep 12, 2026' },
-  { id: 'l2', name: 'System_Design_Notes.docx', kind: 'Document', size: '480 KB', updatedAt: 'Sep 11, 2026' },
-  { id: 'l3', name: 'api_response_times.csv', kind: 'Spreadsheet', size: '1.1 MB', updatedAt: 'Sep 9, 2026' },
-  { id: 'l4', name: 'Trip_Photos.zip', kind: 'Archive', size: '84 MB', updatedAt: 'Sep 5, 2026' },
+export type LibraryCategory = 'Documents' | 'Images' | 'Code' | 'Others';
+
+export const MOCK_LIBRARY_FILES: {
+  id: string;
+  name: string;
+  kind: string;
+  category: LibraryCategory;
+  size: string;
+  updatedAt: string;
+}[] = [
+  { id: 'l1', name: 'CO-2_Session1_PWM.pdf', kind: 'PDF', category: 'Documents', size: '3.2 MB', updatedAt: 'Sep 10, 2026' },
+  { id: 'l2', name: 'DSA_Notes.md', kind: 'Markdown', category: 'Documents', size: '12 KB', updatedAt: 'Sep 9, 2026' },
+  { id: 'l3', name: 'project_proposal.docx', kind: 'Word', category: 'Documents', size: '1.4 MB', updatedAt: 'Sep 8, 2026' },
+  { id: 'l4', name: 'bike_route.png', kind: 'Image', category: 'Images', size: '1.1 MB', updatedAt: 'Sep 7, 2026' },
+  { id: 'l5', name: 'web_scraper.py', kind: 'Python', category: 'Code', size: '4 KB', updatedAt: 'Sep 6, 2026' },
+  { id: 'l6', name: 'research_summary.pdf', kind: 'PDF', category: 'Documents', size: '2.6 MB', updatedAt: 'Sep 5, 2026' },
+  { id: 'l7', name: 'api_response_times.csv', kind: 'Spreadsheet', category: 'Others', size: '1.1 MB', updatedAt: 'Sep 4, 2026' },
+  { id: 'l8', name: 'Trip_Photos.zip', kind: 'Archive', category: 'Others', size: '84 MB', updatedAt: 'Sep 3, 2026' },
 ];
 
 export const MOCK_INTEGRATIONS = [

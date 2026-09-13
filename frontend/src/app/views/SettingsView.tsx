@@ -65,36 +65,29 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalS,
     padding: tokens.spacingHorizontalL,
     borderRadius: tokens.borderRadiusLarge,
-    border: `2px solid ${tokens.colorNeutralStroke1}`,
+    border: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground2,
     cursor: 'pointer',
     color: tokens.colorNeutralForeground2,
-    ':hover': { border: `2px solid ${tokens.colorNeutralStroke1Hover}` },
+    ':hover': { border: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke1Hover}` },
   },
   themeCardActive: {
-    border: `2px solid ${tokens.colorBrandStroke1}`,
+    border: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
+  // Card handles padding/radius/background/border itself; these only add the
+  // row's own alignment. `orientation="horizontal"` on the Card is what makes
+  // it a row — Card defaults to vertical, which is where its flex-direction
+  // comes from.
   modelRow: {
-    display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: tokens.spacingHorizontalM,
     marginBottom: tokens.spacingVerticalS,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
   },
   integrationCard: {
-    display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-    padding: tokens.spacingHorizontalM,
     marginBottom: tokens.spacingVerticalS,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `1px solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
   },
   integrationName: { flex: 1 },
   integrationStatus: {
@@ -247,7 +240,7 @@ export function SettingsView() {
               <Text style={{ color: tokens.colorNeutralForeground3 }}>No model profiles reported by the backend.</Text>
             )}
             {profiles.map((p) => (
-              <div key={p.name} className={styles.modelRow}>
+              <Card key={p.name} orientation="horizontal" className={styles.modelRow}>
                 <div>
                   <Text weight="semibold">{p.name}</Text>
                   <br />
@@ -265,7 +258,7 @@ export function SettingsView() {
                     Set active
                   </Button>
                 )}
-              </div>
+              </Card>
             ))}
           </>
         )}
@@ -277,7 +270,7 @@ export function SettingsView() {
               Connect your tools. Primnox reads what you allow, nothing more.
             </Body1>
             {MOCK_INTEGRATIONS.map((i) => (
-              <div key={i.id} className={styles.integrationCard}>
+              <Card key={i.id} orientation="horizontal" className={styles.integrationCard}>
                 {INTEGRATION_ICONS[i.name]}
                 <Text weight="semibold" className={styles.integrationName}>
                   {i.name}
@@ -292,7 +285,7 @@ export function SettingsView() {
                     Connect
                   </Button>
                 )}
-              </div>
+              </Card>
             ))}
           </>
         )}
