@@ -1,5 +1,20 @@
 import { useState } from 'react';
-import { Button, Text, Textarea, Title2, makeStyles, tokens } from '@fluentui/react-components';
+import {
+  Avatar,
+  Body1,
+  Button,
+  Caption1,
+  MessageBar,
+  MessageBarBody,
+  MessageBarTitle,
+  Spinner,
+  Text,
+  Textarea,
+  Title2,
+  makeStyles,
+  tokens,
+} from '@fluentui/react-components';
+import { PrimnoxMark } from '@primnox/ui';
 import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, PanelRightExpandRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
@@ -43,17 +58,33 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalL,
   },
-  turn: { maxWidth: '680px', width: '100%', marginLeft: 'auto', marginRight: 'auto' },
+  turn: {
+    maxWidth: '680px',
+    width: '100%',
+    marginLeft: 'auto',
+    marginRight: 'auto',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+  },
+  /* Fluent v9 has no chat-bubble primitive, so the bubble itself is the one
+     surface here still built by hand — but from Fluent's own tokens (brand
+     surface, corner radius, spacing ramp), not invented values. Everything
+     around it is a real component: Avatar for authorship, MessageBar for
+     failures, Spinner for in-flight turns, and the Body/Caption type ramp. */
   userBubble: {
     alignSelf: 'flex-end',
-    marginLeft: 'auto',
     maxWidth: '80%',
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     borderRadius: tokens.borderRadiusXLarge,
+    borderBottomRightRadius: tokens.borderRadiusSmall,
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
-  assistantText: { marginTop: tokens.spacingVerticalS, whiteSpace: 'pre-wrap', lineHeight: tokens.lineHeightBase300 },
+  assistantRow: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'flex-start' },
+  assistantBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
+  assistantText: { whiteSpace: 'pre-wrap' },
+  pending: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXL}` },
   composer: {
     position: 'relative',
@@ -225,16 +256,34 @@ export function ChatView({
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
               <div className={styles.userBubble}>
-                <Text>{t.userText}</Text>
+                <Body1>{t.userText}</Body1>
               </div>
+
               {(t.assistantText || t.status !== 'queued') && (
-                <div className={styles.assistantText}>
-                  <Text>{t.assistantText || '…'}</Text>
-                  {t.error && (
-                    <Text style={{ color: tokens.colorPaletteRedForeground1, display: 'block', marginTop: tokens.spacingVerticalXS }}>
-                      {t.error.message ?? 'Something went wrong.'}
-                    </Text>
-                  )}
+                <div className={styles.assistantRow}>
+                  <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
+                  <div className={styles.assistantBody}>
+                    {t.assistantText ? (
+                      <Body1 className={styles.assistantText}>{t.assistantText}</Body1>
+                    ) : (
+                      <div className={styles.pending}>
+                        <Spinner size="tiny" />
+                        <Caption1>Thinking…</Caption1>
+                      </div>
+                    )}
+                    {/* layout="multiline" is load-bearing: provider errors are
+                        full sentences, and MessageBar's default single-line
+                        layout does not wrap them — it overflows the whole
+                        transcript horizontally instead. */}
+                    {t.error && (
+                      <MessageBar intent="error" layout="multiline">
+                        <MessageBarBody>
+                          <MessageBarTitle>Couldn't complete that</MessageBarTitle>
+                          {t.error.message ?? 'Something went wrong.'}
+                        </MessageBarBody>
+                      </MessageBar>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
