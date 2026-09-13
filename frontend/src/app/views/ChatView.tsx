@@ -16,6 +16,7 @@ import {
 import { PrimnoxMark } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
+import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
 import { MarkdownMessage } from '../MarkdownMessage';
@@ -295,6 +296,9 @@ export function ChatView({
                     ))}
                     {t.questions.map((q) => (
                       <QuestionPrompt key={q.id} question={q} onAnswer={onSend} />
+                    ))}
+                    {t.workspaces.map((w) => (
+                      <CanvasBlock key={w.id} id={w.id} title={w.title} version={w.version} />
                     ))}
                     <PrivacyMirror items={t.privacyScrub} />
 
