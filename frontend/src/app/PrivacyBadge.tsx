@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import { ShieldCheckmarkFilled, ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
+import { onDeviceFor } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
@@ -35,16 +36,20 @@ export function PrivacyBadge() {
 
   useEffect(() => {
     let live = true;
-    api
-      .settings()
-      .then((s) => {
+    /* Which profile is actually serving turns comes from /models' `active`
+       flag, not from settings' provider.active_profile — that key goes stale
+       (it read "OmniRoute" here while Ollama was serving every turn) and a
+       badge built on it reported protection for unscrubbed turns. */
+    Promise.all([api.models(), api.settings()])
+      .then(([m, s]) => {
         if (!live) return;
-        const stored = s.stored ?? {};
-        const active = String(stored['provider.active_profile'] ?? '');
-        const profiles: { name: string; kind?: string }[] = stored['provider.profiles'] ?? [];
-        const isLocal = profiles.find((p) => p.name === active)?.kind === 'local';
-        const on = stored['privacy.mirror_enabled'] === 'on';
-        setState(isLocal ? { kind: 'local', profile: active } : { kind: on ? 'on' : 'off', profile: active });
+        const active = (m.profiles ?? []).find((p: any) => p.active);
+        const name = String(active?.name ?? 'the current model');
+        if (onDeviceFor(active?.kind, active?.base_url)) {
+          setState({ kind: 'local', profile: name });
+          return;
+        }
+        setState({ kind: s.stored?.['privacy.mirror_enabled'] === 'on' ? 'on' : 'off', profile: name });
       })
       .catch(() => {
         // Unknown is not "off". Saying nothing is honest; claiming protection

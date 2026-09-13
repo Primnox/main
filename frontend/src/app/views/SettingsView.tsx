@@ -326,8 +326,10 @@ export function SettingsView() {
                 <Text weight="semibold">Privacy Mirror</Text>
                 <br />
                 <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                  Replace personal details with placeholders before a turn leaves this device. Local models never
-                  send anything out, so nothing is replaced for them.
+                  Replace personal details with placeholders before a turn leaves this device. Only turns that go
+                  to a cloud model or a gateway are scrubbed — a model running on this machine is never sent
+                  anything to replace. What was replaced appears in the turn itself, while that turn is on screen;
+                  the map of real values is never written to disk, so it cannot be shown again later.
                 </Text>
               </div>
               <Switch
