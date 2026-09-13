@@ -662,6 +662,23 @@ export const api = {
   activateModel: (name: string): Promise<any> =>
     fetch(`${API}/models/${encodeURIComponent(name)}/activate`, { method: 'POST' }).then(json),
 
+  /* Stored settings, keyed as the backend keys them ("privacy.mirror_enabled",
+     "provider.active_profile", …). Read returns everything under `stored`;
+     writes PATCH only the keys handed in, so a caller editing one toggle can
+     never blank the rest by round-tripping a stale copy. */
+  settings: (): Promise<{ stored: Record<string, any> }> => fetch(`${API}/settings`).then(json),
+  /* The body nests under `settings` — a flat map is accepted with 200 and then
+     silently ignored, which for a privacy toggle means the UI reports a change
+     that never happened. Confirmed against backend/tests/test_settings.py.
+     Returns { stored, rejected }: a value outside a setting's allowed set is
+     reported in `rejected`, not raised, so callers must check it. */
+  writeSettings: (settings: Record<string, unknown>): Promise<{ stored: Record<string, any>; rejected: Record<string, string> }> =>
+    fetch(`${API}/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ settings }),
+    }).then(json),
+
   /* Probe an endpoint and key WITHOUT saving them. Finding out a credential is
      wrong should not cost a saved profile and a failed conversation. */
   testConnection: (base_url: string, api_key = ''): Promise<ConnectionTest> =>

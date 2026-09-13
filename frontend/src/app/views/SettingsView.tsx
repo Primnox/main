@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Body1, Button, Card, Link, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1, Button, Card, Link, MessageBar, MessageBarBody, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
 import {
   CheckmarkCircleFilled,
   CheckmarkRegular,
@@ -134,6 +134,42 @@ export function SettingsView() {
   const { mode, setMode } = useThemeMode();
   const [profiles, setProfiles] = useState<ModelProfile[]>([]);
   const [busyModel, setBusyModel] = useState<string | null>(null);
+
+  /* null until the stored value is read — the switch stays disabled rather
+     than rendering a default that might contradict what the backend has. */
+  const [mirrorOn, setMirrorOn] = useState<boolean | null>(null);
+  const [mirrorBusy, setMirrorBusy] = useState(false);
+  const [mirrorError, setMirrorError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab !== 'Privacy & Security' || mirrorOn !== null) return;
+    api
+      .settings()
+      .then((s) => setMirrorOn(s.stored?.['privacy.mirror_enabled'] === 'on'))
+      .catch(() => setMirrorError('Could not read the current privacy setting.'));
+  }, [tab, mirrorOn]);
+
+  const setMirror = async (next: boolean) => {
+    setMirrorBusy(true);
+    setMirrorError(null);
+    try {
+      const res = await api.writeSettings({ 'privacy.mirror_enabled': next ? 'on' : 'off' });
+      // A rejected key comes back in the response rather than as an error, so
+      // not checking it would leave the switch showing a change the backend
+      // refused — the exact failure this control must never have.
+      if (res?.rejected?.['privacy.mirror_enabled']) {
+        throw new Error(res.rejected['privacy.mirror_enabled']);
+      }
+      setMirrorOn(next);
+    } catch {
+      // Leaving the switch where it was matters more than usual here: showing
+      // it as off when the backend still has it on would misreport what is
+      // actually protecting the user.
+      setMirrorError('Could not change that. The setting is unchanged.');
+    } finally {
+      setMirrorBusy(false);
+    }
+  };
 
   const refreshModels = async () => {
     try {
@@ -280,18 +316,31 @@ export function SettingsView() {
         {tab === 'Privacy & Security' && (
           <>
             <Title2>Privacy & Security</Title2>
+            {/* One real control, not three decorative ones. This tab used to
+                show "Save conversation history", "Allow memory" and "Allow
+                file access" as switches wired to nothing — privacy theatre,
+                which is worse than an empty tab. privacy.mirror_enabled is
+                the setting the backend actually has. */}
             <div className={styles.row}>
-              <Text weight="semibold">Save conversation history</Text>
-              <Switch defaultChecked />
+              <div>
+                <Text weight="semibold">Privacy Mirror</Text>
+                <br />
+                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
+                  Replace personal details with placeholders before a turn leaves this device. Local models never
+                  send anything out, so nothing is replaced for them.
+                </Text>
+              </div>
+              <Switch
+                checked={mirrorOn ?? false}
+                disabled={mirrorBusy || mirrorOn === null}
+                onChange={(_, d) => setMirror(d.checked)}
+              />
             </div>
-            <div className={styles.row}>
-              <Text weight="semibold">Allow memory</Text>
-              <Switch defaultChecked />
-            </div>
-            <div className={styles.row}>
-              <Text weight="semibold">Allow file access</Text>
-              <Switch defaultChecked />
-            </div>
+            {mirrorError && (
+              <MessageBar intent="error" layout="multiline">
+                <MessageBarBody>{mirrorError}</MessageBarBody>
+              </MessageBar>
+            )}
           </>
         )}
 
