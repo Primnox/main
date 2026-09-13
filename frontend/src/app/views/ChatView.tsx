@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Avatar,
   Body1,
+  Body1Strong,
   Button,
   Caption1,
   MessageBar,
@@ -17,6 +18,7 @@ import { PrimnoxMark } from '@primnox/ui';
 import { AttachRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
 import { ChatHome } from '../ChatHome';
+import { MarkdownMessage } from '../MarkdownMessage';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
@@ -240,13 +242,19 @@ export function ChatView({
                 <div className={styles.assistantRow}>
                   <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
                   <div className={styles.assistantBody}>
+                    <Body1Strong>Primnox</Body1Strong>
                     {t.assistantText ? (
-                      <Body1 className={styles.assistantText}>{t.assistantText}</Body1>
+                      <MarkdownMessage text={t.assistantText} />
                     ) : (
-                      <div className={styles.pending}>
-                        <Spinner size="tiny" />
-                        <Caption1>Thinking…</Caption1>
-                      </div>
+                      /* A failed turn has no text and never will — showing the
+                         spinner next to its own error message left it
+                         "Thinking…" forever. */
+                      !t.error && (
+                        <div className={styles.pending}>
+                          <Spinner size="tiny" />
+                          <Caption1>Thinking…</Caption1>
+                        </div>
+                      )
                     )}
                     {/* layout="multiline" is load-bearing: provider errors are
                         full sentences, and MessageBar's default single-line
