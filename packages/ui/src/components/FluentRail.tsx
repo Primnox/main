@@ -15,6 +15,8 @@ import {
 import {
   BookFilled,
   BookRegular,
+  BrainCircuitFilled,
+  BrainCircuitRegular,
   CalendarLtrFilled,
   CalendarLtrRegular,
   ChatAddRegular,
@@ -26,6 +28,7 @@ import {
   SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
+import { PrimnoxMark } from './PrimnoxMark';
 
 /* The left shell: destinations + actions + user row. Recents (search,
  * pinned, folders, day-grouped conversation list) is passed in via
@@ -46,11 +49,17 @@ const Folder = bundleIcon(FolderFilled, FolderRegular);
 const Note = bundleIcon(NoteFilled, NoteRegular);
 const CalendarLtr = bundleIcon(CalendarLtrFilled, CalendarLtrRegular);
 const Book = bundleIcon(BookFilled, BookRegular);
+const BrainCircuit = bundleIcon(BrainCircuitFilled, BrainCircuitRegular);
 
-export type RailView = 'chats' | 'projects' | 'notes' | 'calendar' | 'library';
+export type RailView = 'chats' | 'projects' | 'memory' | 'notes' | 'calendar' | 'library';
 
+// Memory is a rail destination for browsing/managing what's remembered —
+// distinct from Settings' Privacy tab, which holds the on/off preference for
+// whether Primnox remembers at all. Same split a later reference board made
+// explicit (2026-09-13): rail Memory = the data, Settings Privacy = the toggle.
 const DESTINATIONS: { view: RailView; label: string; icon: React.ReactElement }[] = [
   { view: 'projects', label: 'Projects', icon: <Folder /> },
+  { view: 'memory', label: 'Memory', icon: <BrainCircuit /> },
   { view: 'notes', label: 'Notes', icon: <Note /> },
   { view: 'calendar', label: 'Calendar', icon: <CalendarLtr /> },
   { view: 'library', label: 'Library', icon: <Book /> },
@@ -66,6 +75,28 @@ const useStyles = makeStyles({
     height: '100%',
     backgroundColor: tokens.colorNeutralBackground2,
     borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
+  },
+  brand: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalS}`,
+  },
+  brandText: {
+    display: 'flex',
+    flexDirection: 'column',
+    lineHeight: '1.2',
+  },
+  brandName: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '0.08em',
+  },
+  brandTagline: {
+    fontSize: '9px',
+    letterSpacing: '0.1em',
+    textTransform: 'uppercase',
+    color: tokens.colorNeutralForeground3,
   },
   actionRow: {
     display: 'flex',
@@ -149,6 +180,14 @@ export function FluentRail({
 
   return (
     <nav className={styles.rail} aria-label="Primnox">
+      <div className={styles.brand}>
+        <PrimnoxMark size={22} />
+        <div className={styles.brandText}>
+          <span className={styles.brandName}>PRIMNOX</span>
+          <span className={styles.brandTagline}>Think · Create · Explore</span>
+        </div>
+      </div>
+
       <div className={styles.actionRow}>
         <Tooltip content="New chat" relationship="label">
           <Button appearance="subtle" icon={<ChatAddRegular />} onClick={onNewChat}>

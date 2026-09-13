@@ -44,6 +44,7 @@ import {
   PermissionBlock,
   PlanBlock,
   PrimnoxFluentProvider,
+  PrimnoxMark,
   PrivacyMirrorBlock,
   QuestionBlock,
   RecoveryBlock,
@@ -188,6 +189,7 @@ const CASES: [string, ReactElement][] = [
       <p>content</p>
     </PrimnoxFluentProvider>,
   ],
+  ['PrimnoxMark', <PrimnoxMark />],
   ['PrivacyMirrorBlock', <PrivacyMirrorBlock items={[makeScrubItem()]} />],
   ['QuestionBlock', <QuestionBlock q={makeQuestion()} />],
   ['RecoveryBlock', <RecoveryBlock error={makeError()} onRetry={vi.fn()} />],

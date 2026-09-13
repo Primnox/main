@@ -25,6 +25,7 @@ export { ModelSwitcher, type ModelProfileSummary } from './components/ModelSwitc
 export { PermissionBlock, RESOLUTION_COPY } from './components/PermissionBlock';
 export { PlanBlock } from './components/PlanBlock';
 export { PrimnoxFluentProvider } from './components/PrimnoxFluentProvider';
+export { PrimnoxMark } from './components/PrimnoxMark';
 export { PrivacyMirrorBlock } from './components/PrivacyMirrorBlock';
 export { QuestionBlock } from './components/QuestionBlock';
 export { RecoveryBlock, RecoveryStatusLine, type RecoveryBlockProps } from './components/RecoveryBlock';
