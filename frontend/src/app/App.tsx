@@ -5,6 +5,7 @@ import { useChat } from './data/useChat';
 import { RecentsPanel } from './RecentsPanel';
 import { ChatView } from './views/ChatView';
 import { ProjectsView } from './views/ProjectsView';
+import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
@@ -106,6 +107,7 @@ export function App() {
             <>
               {activeView === 'chats' && <ChatView state={state} onSend={sendMessage} />}
               {activeView === 'projects' && <ProjectsView />}
+              {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView />}
               {activeView === 'calendar' && <CalendarView />}
               {activeView === 'library' && <LibraryView />}

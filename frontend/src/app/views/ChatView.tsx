@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Text, Textarea, Title2, makeStyles, tokens } from '@fluentui/react-components';
 import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
+import { ModelPicker } from '../ModelPicker';
 
 const SUGGESTIONS = [
   { icon: <DocumentRegular />, label: 'Create a study plan' },
@@ -56,6 +57,16 @@ const useStyles = makeStyles({
     padding: tokens.spacingHorizontalM,
   },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  composerHint: {
+    maxWidth: '680px',
+    margin: `${tokens.spacingVerticalXS} auto 0`,
+    display: 'flex',
+    alignItems: 'center',
+    padding: `0 ${tokens.spacingHorizontalXS}`,
+    fontSize: tokens.fontSizeBase100,
+    color: tokens.colorNeutralForeground3,
+  },
+  composerHintSpacer: { flex: 1 },
 });
 
 export function ChatView({ state, onSend }: { state: ConversationState; onSend: (text: string) => void }) {
@@ -95,6 +106,11 @@ export function ChatView({ state, onSend }: { state: ConversationState; onSend: 
             aria-label="Send message"
           />
         </div>
+      </div>
+      <div className={styles.composerHint}>
+        <Text size={100}>Enter to send · Shift+Enter for new line</Text>
+        <div className={styles.composerHintSpacer} />
+        <ModelPicker />
       </div>
     </div>
   );

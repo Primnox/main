@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Body1, Button, Card, Switch, Tab, TabList, Text, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
-import { DeleteRegular } from '@fluentui/react-icons';
-import { MOCK_MEMORIES } from '../mock-data';
+import { Switch, Tab, TabList, Text, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
 
-const TABS = ['General', 'Memory', 'AI', 'Privacy', 'Account'] as const;
+// Memory itself (what's remembered) moved to its own rail destination —
+// this tab list only holds the on/off preference for whether Primnox
+// remembers at all (see the Privacy tab below).
+const TABS = ['General', 'AI', 'Privacy', 'Account'] as const;
 type SettingsTab = (typeof TABS)[number];
 
 const useStyles = makeStyles({
@@ -16,14 +17,6 @@ const useStyles = makeStyles({
     justifyContent: 'space-between',
     padding: `${tokens.spacingVerticalM} 0`,
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
-  },
-  memoryCard: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: tokens.spacingHorizontalM,
-    padding: tokens.spacingHorizontalM,
-    marginBottom: tokens.spacingVerticalS,
   },
 });
 
@@ -71,27 +64,6 @@ export function SettingsView() {
                 </Text>
               </div>
             </div>
-          </>
-        )}
-
-        {tab === 'Memory' && (
-          <>
-            <Title2>Memory</Title2>
-            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL }}>
-              What Primnox remembers about you, and can forget on request.
-            </Body1>
-            {MOCK_MEMORIES.map((m) => (
-              <Card key={m.id} className={styles.memoryCard}>
-                <div>
-                  <Text>{m.text}</Text>
-                  <br />
-                  <Text size={100} style={{ color: tokens.colorNeutralForeground3 }}>
-                    Added {m.addedAt}
-                  </Text>
-                </div>
-                <Button appearance="subtle" icon={<DeleteRegular />} size="small" aria-label="Forget" />
-              </Card>
-            ))}
           </>
         )}
 
