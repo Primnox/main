@@ -78,6 +78,12 @@ export function App() {
     setActiveView(view);
   };
 
+  // The most recent conversation that isn't the one already open — what "pick
+  // up where you left off" would actually return you to. Undefined when there
+  // is nothing to go back to, which hides the card rather than showing a
+  // dead-end.
+  const resumeConversation = conversations.find((c) => c.id !== state.id);
+
   return (
     <div className={styles.frame}>
       <FluentTitleBar />
@@ -126,6 +132,9 @@ export function App() {
                   onOpenSearch={() => setSearchOpen(true)}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
+                  accountName="Aniketh Pani"
+                  resumeTitle={resumeConversation?.title}
+                  onResume={() => resumeConversation && openConversation(resumeConversation.id)}
                 />
               )}
               {activeView === 'projects' && <ProjectsView />}

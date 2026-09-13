@@ -10,33 +10,20 @@ import {
   Spinner,
   Text,
   Textarea,
-  Title2,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
 import { PrimnoxMark } from '@primnox/ui';
-import { AttachRegular, CodeRegular, DataBarVerticalRegular, DocumentRegular, ImageRegular, PanelRightExpandRegular, SendRegular } from '@fluentui/react-icons';
+import { AttachRegular, SendRegular } from '@fluentui/react-icons';
 import type { ConversationState } from '../../lib/crs';
+import { ChatHome } from '../ChatHome';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
-
-const SUGGESTIONS = [
-  { icon: <DocumentRegular />, label: 'Create a study plan' },
-  { icon: <CodeRegular />, label: 'Analyze this file' },
-  { icon: <DataBarVerticalRegular />, label: 'Explain a concept' },
-  { icon: <ImageRegular />, label: 'Write something' },
-];
+import { TopBar } from '../TopBar';
 
 const useStyles = makeStyles({
   frame: { flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
-  topBar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`,
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-  },
   root: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 },
   empty: {
     flex: 1,
@@ -117,12 +104,18 @@ export function ChatView({
   onOpenSearch,
   contextOpen,
   onToggleContext,
+  accountName,
+  resumeTitle,
+  onResume,
 }: {
   state: ConversationState;
   onSend: (text: string) => void;
   onOpenSearch: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
+  accountName?: string;
+  resumeTitle?: string;
+  onResume: () => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
@@ -218,35 +211,19 @@ export function ChatView({
     </div>
   );
 
-  const topBar = (
-    <div className={styles.topBar}>
-      <Button
-        appearance="subtle"
-        size="small"
-        icon={<PanelRightExpandRegular />}
-        onClick={onToggleContext}
-        aria-label={contextOpen ? 'Hide context panel' : 'Show context panel'}
-        aria-pressed={contextOpen}
-      />
-    </div>
-  );
+  const topBar = <TopBar onOpenSearch={onOpenSearch} contextOpen={contextOpen} onToggleContext={onToggleContext} />;
 
   const body =
     !state.id || state.turns.length === 0 ? (
       <div className={styles.root}>
         {topBar}
-        <div className={styles.empty}>
-          <div className={styles.hero}>
-            <Title2>How can I help you today?</Title2>
-          </div>
-          <div className={styles.suggestions}>
-            {SUGGESTIONS.map((s) => (
-              <Button key={s.label} appearance="outline" icon={s.icon} disabled={!state.id}>
-                {s.label}
-              </Button>
-            ))}
-          </div>
-        </div>
+        <ChatHome
+          accountName={accountName}
+          resumeTitle={resumeTitle}
+          onResume={onResume}
+          onPickSuggestion={setDraft}
+          disabled={!state.id}
+        />
         {composer}
       </div>
     ) : (
