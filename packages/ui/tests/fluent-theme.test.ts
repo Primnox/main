@@ -2,6 +2,7 @@
    Fluent redesign epic depends on this file, so a typo'd hex here should fail
    a test, not wait to be noticed by someone eyeballing the smoke view. */
 import { describe, expect, it } from 'vitest';
+import { webDarkTheme, webLightTheme } from '@fluentui/react-components';
 import { primnoxBrandRamp, primnoxDarkTheme, primnoxLightTheme } from '../src/lib/fluent-theme';
 
 const RAMP_STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160] as const;
@@ -74,18 +75,26 @@ describe('primnoxBrandRamp', () => {
 });
 
 describe('primnoxDarkTheme', () => {
-  it('overrides neutral tokens to the navy product-board palette', () => {
-    expect(primnoxDarkTheme.colorNeutralBackground1).toBe('#111627'); // surface
-    expect(primnoxDarkTheme.colorNeutralBackground2).toBe('#0d1119'); // rail
-    expect(primnoxDarkTheme.colorNeutralBackground3).toBe('#0a0d16'); // bg
-    expect(primnoxDarkTheme.colorNeutralBackground4).toBe('#161c30'); // surface-2
-    expect(primnoxDarkTheme.colorNeutralForeground1).toBe('#eef0f5'); // text
-    expect(primnoxDarkTheme.colorNeutralForeground2).toBe('#9aa1b5'); // text-2
-    expect(primnoxDarkTheme.colorNeutralStroke1).toBe('#232a42'); // border
+  /* These two guard the decision that makes the app read as Fluent at all.
+     Neutrals and type are most of what is actually on screen, so overriding
+     them — as this file used to, repainting Fluent's greys navy and swapping
+     Segoe for Inter — replaces the design language even though every
+     component is still a real Fluent component. Re-introducing an override
+     should fail here rather than be noticed later as "it doesn't look like
+     Fluent". Brand colour is the one thing that is ours; see below. */
+  it('leaves neutral tokens at Fluent\'s own dark values', () => {
+    expect(primnoxDarkTheme.colorNeutralBackground1).toBe(webDarkTheme.colorNeutralBackground1);
+    expect(primnoxDarkTheme.colorNeutralBackground2).toBe(webDarkTheme.colorNeutralBackground2);
+    expect(primnoxDarkTheme.colorNeutralBackground3).toBe(webDarkTheme.colorNeutralBackground3);
+    expect(primnoxDarkTheme.colorNeutralBackground4).toBe(webDarkTheme.colorNeutralBackground4);
+    expect(primnoxDarkTheme.colorNeutralForeground1).toBe(webDarkTheme.colorNeutralForeground1);
+    expect(primnoxDarkTheme.colorNeutralForeground2).toBe(webDarkTheme.colorNeutralForeground2);
+    expect(primnoxDarkTheme.colorNeutralStroke1).toBe(webDarkTheme.colorNeutralStroke1);
   });
 
-  it('sets the self-hosted Inter font stack', () => {
-    expect(primnoxDarkTheme.fontFamilyBase).toBe("'Inter', system-ui, -apple-system, Roboto, sans-serif");
+  it('uses Fluent\'s own Segoe-first font stack', () => {
+    expect(primnoxDarkTheme.fontFamilyBase).toBe(webDarkTheme.fontFamilyBase);
+    expect(primnoxDarkTheme.fontFamilyBase).toContain('Segoe UI');
   });
 
   it('derives brand tokens from the ramp rather than Fluent stock blue', () => {
@@ -101,9 +110,12 @@ describe('primnoxLightTheme', () => {
     expect(primnoxLightTheme.fontFamilyBase).toBe(primnoxDarkTheme.fontFamilyBase);
   });
 
-  it('does not carry the dark theme neutral overrides', () => {
-    // Requirements explicitly leave light on Fluent's own neutrals — this
-    // guards against someone copy-pasting the dark overrides into light later.
+  it('leaves neutral tokens at Fluent\'s own light values', () => {
+    expect(primnoxLightTheme.colorNeutralBackground1).toBe(webLightTheme.colorNeutralBackground1);
+    expect(primnoxLightTheme.colorNeutralForeground1).toBe(webLightTheme.colorNeutralForeground1);
+  });
+
+  it('is genuinely light, not the dark palette under another name', () => {
     expect(primnoxLightTheme.colorNeutralBackground1).not.toBe(primnoxDarkTheme.colorNeutralBackground1);
   });
 });
