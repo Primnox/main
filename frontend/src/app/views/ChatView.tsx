@@ -3,7 +3,6 @@ import {
   Avatar,
   Body1,
   Body1Strong,
-  Button,
   Caption1,
   MessageBar,
   MessageBarBody,
@@ -15,9 +14,10 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PrimnoxMark } from '@primnox/ui';
-import { AttachRegular, SendRegular } from '@fluentui/react-icons';
+
 import type { ConversationState } from '../../lib/crs';
 import { ChatHome } from '../ChatHome';
+import { ComposerActions } from '../ComposerActions';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
 import { ContextPanel } from '../ContextPanel';
@@ -194,16 +194,14 @@ export function ChatView({
           appearance="filled-lighter"
           disabled={!state.id}
         />
-        <div className={styles.composerActions}>
-          <Button appearance="subtle" icon={<AttachRegular />} disabled={!state.id} aria-label="Attach file" />
-          <Button
-            appearance="primary"
-            icon={<SendRegular />}
-            disabled={!state.id || !draft.trim()}
-            onClick={submit}
-            aria-label="Send message"
-          />
-        </div>
+        <ComposerActions
+          disabled={!state.id}
+          canSend={!!state.id && !!draft.trim()}
+          onSeed={setDraft}
+          onOpenSearch={onOpenSearch}
+          onRunCommand={runCommand}
+          onSend={submit}
+        />
       </div>
       <div className={styles.composerHint}>
         <Text size={100}>Enter to send · Shift+Enter for new line</Text>
