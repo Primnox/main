@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Switch, Tab, TabList, Text, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, Card, Switch, Tab, TabList, Text, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import { CheckmarkCircleFilled, LinkRegular } from '@fluentui/react-icons';
+import { MOCK_INTEGRATIONS } from '../mock-data';
 
 // Memory itself (what's remembered) moved to its own rail destination —
 // this tab list only holds the on/off preference for whether Primnox
 // remembers at all (see the Privacy tab below).
-const TABS = ['General', 'AI', 'Privacy', 'Account'] as const;
+const TABS = ['General', 'AI', 'Privacy', 'Integrations', 'Account', 'Billing'] as const;
 type SettingsTab = (typeof TABS)[number];
 
 const useStyles = makeStyles({
@@ -17,6 +19,35 @@ const useStyles = makeStyles({
     justifyContent: 'space-between',
     padding: `${tokens.spacingVerticalM} 0`,
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
+  },
+  integrationCard: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: tokens.spacingHorizontalM,
+    marginBottom: tokens.spacingVerticalS,
+  },
+  integrationStatus: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXS,
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorPaletteGreenForeground1,
+  },
+  planCard: {
+    padding: tokens.spacingHorizontalL,
+    marginBottom: tokens.spacingVerticalL,
+  },
+  usageBar: {
+    height: '6px',
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorNeutralBackground3,
+    overflow: 'hidden',
+    marginTop: tokens.spacingVerticalXS,
+  },
+  usageFill: {
+    height: '100%',
+    backgroundColor: tokens.colorBrandBackground,
   },
 });
 
@@ -99,6 +130,37 @@ export function SettingsView() {
           </>
         )}
 
+        {tab === 'Integrations' && (
+          <>
+            <Title2>Integrations</Title2>
+            <Text
+              style={{
+                color: tokens.colorNeutralForeground3,
+                display: 'block',
+                marginTop: tokens.spacingVerticalXS,
+                marginBottom: tokens.spacingVerticalL,
+              }}
+            >
+              Connect your tools. Primnox reads what you allow, nothing more.
+            </Text>
+            {MOCK_INTEGRATIONS.map((i) => (
+              <Card key={i.id} className={styles.integrationCard}>
+                <Text weight="semibold">{i.name}</Text>
+                {i.connected ? (
+                  <span className={styles.integrationStatus}>
+                    <CheckmarkCircleFilled fontSize={14} />
+                    Connected
+                  </span>
+                ) : (
+                  <Button appearance="outline" icon={<LinkRegular />} size="small">
+                    Connect
+                  </Button>
+                )}
+              </Card>
+            ))}
+          </>
+        )}
+
         {tab === 'Account' && (
           <>
             <Title2>Account</Title2>
@@ -107,8 +169,38 @@ export function SettingsView() {
               <Text style={{ color: tokens.colorNeutralForeground3 }}>panianiketh@gmail.com</Text>
             </div>
             <div className={styles.row}>
-              <Text weight="semibold">Plan</Text>
-              <Text style={{ color: tokens.colorNeutralForeground3 }}>Free</Text>
+              <Text weight="semibold">Sign out</Text>
+              <Button appearance="outline" size="small">
+                Sign out
+              </Button>
+            </div>
+          </>
+        )}
+
+        {tab === 'Billing' && (
+          <>
+            <Title2>Billing</Title2>
+            <Card className={styles.planCard}>
+              <Text weight="semibold" size={400}>
+                Free plan
+              </Text>
+              <div style={{ marginTop: tokens.spacingVerticalM }}>
+                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
+                  Messages this month — 234 / 500
+                </Text>
+                <div className={styles.usageBar}>
+                  <div className={styles.usageFill} style={{ width: '47%' }} />
+                </div>
+              </div>
+              <Button appearance="primary" style={{ marginTop: tokens.spacingVerticalL }}>
+                Upgrade to Pro
+              </Button>
+            </Card>
+            <div className={styles.row}>
+              <Text weight="semibold">Manage subscription</Text>
+              <Button appearance="outline" size="small">
+                Manage
+              </Button>
             </div>
           </>
         )}
