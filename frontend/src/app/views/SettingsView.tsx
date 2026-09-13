@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Body1, Button, Card, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1, Button, Card, Link, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
 import {
-  BranchRegular,
-  CalendarLtrRegular,
   CheckmarkCircleFilled,
   CheckmarkRegular,
-  CloudRegular,
-  ChatRegular,
   DesktopRegular,
-  DocumentTextRegular,
   LinkRegular,
-  MailRegular,
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
@@ -29,15 +23,6 @@ interface ModelProfile {
   model: string;
   active: boolean;
 }
-
-const INTEGRATION_ICONS: Record<string, React.ReactElement> = {
-  'Google Drive': <CloudRegular fontSize={20} />,
-  GitHub: <BranchRegular fontSize={20} />,
-  Gmail: <MailRegular fontSize={20} />,
-  'Google Calendar': <CalendarLtrRegular fontSize={20} />,
-  Notion: <DocumentTextRegular fontSize={20} />,
-  Slack: <ChatRegular fontSize={20} />,
-};
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
   { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
@@ -89,6 +74,7 @@ const useStyles = makeStyles({
     alignItems: 'center',
     marginBottom: tokens.spacingVerticalS,
   },
+  integrationLogo: { width: '24px', height: '24px', flex: 'none' },
   integrationName: { flex: 1 },
   integrationStatus: {
     display: 'flex',
@@ -124,6 +110,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground,
   },
   about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
+  credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
 });
 
 function UsageMeter({ label, used, total }: { label: string; used: number; total: number }) {
@@ -271,7 +258,7 @@ export function SettingsView() {
             </Body1>
             {MOCK_INTEGRATIONS.map((i) => (
               <Card key={i.id} orientation="horizontal" className={styles.integrationCard}>
-                {INTEGRATION_ICONS[i.name]}
+                <img src={i.icon} alt="" aria-hidden="true" className={styles.integrationLogo} />
                 <Text weight="semibold" className={styles.integrationName}>
                   {i.name}
                 </Text>
@@ -375,6 +362,14 @@ export function SettingsView() {
             <Text style={{ color: tokens.colorNeutralForeground3 }}>Think. Create. Explore.</Text>
             <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalM }}>
               Version 2.0.0-alpha
+            </Text>
+            {/* Required by Icons8's free tier for the service logos in
+                Tools & Integrations — see public/integrations/README.md. */}
+            <Text size={200} className={styles.credit}>
+              Service icons by{' '}
+              <Link href="https://icons8.com" target="_blank" rel="noreferrer">
+                Icons8
+              </Link>
             </Text>
           </div>
         )}
