@@ -154,3 +154,38 @@ def test_drag_is_a_declared_operation_and_an_advertised_desktop_tool():
     assert "drag_element" in registry.DESKTOP_TOOLS
     assert "button" in registry.get("click_element").parameters
     assert "find" in registry.get("read_page").parameters and "find" in registry.get("read_window").parameters
+
+
+# ── selecting without opening ───────────────────────────────────────────────
+class _Selectable:
+    def __init__(self):
+        self.calls = []
+
+    def GetSelectionItemPattern(self):
+        outer = self
+
+        class P:
+            def Select(self):
+                outer.calls.append("select")
+        return P()
+
+    def GetInvokePattern(self):
+        outer = self
+
+        class P:
+            def Invoke(self):
+                outer.calls.append("invoke")
+        return P()
+
+
+def test_select_selects_a_file_that_invoke_would_open():
+    """Measured on real File Explorer: a list item supports Invoke and Select,
+    and click_element's Invoke opened the file."""
+    from primnox2.computer import actions
+
+    control = _Selectable()
+    item = element(role="ListItem", name="report.txt", patterns=["invoke", "select"], control=control)
+    assert actions.select(item) == "selected ListItem 'report.txt'" and control.calls == ["select"]
+    with pytest.raises(actions.ActionFailed):
+        actions.select(element(role="Button", name="Go", patterns=["invoke"], control=control))
+    assert "action" in registry.get("click_element").parameters

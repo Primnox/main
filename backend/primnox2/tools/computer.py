@@ -922,6 +922,11 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
         button = (args.get("button") or "left").strip().lower()
         if button in ("right", "double"):
             return _pointer_click(active, element, button)
+        if (args.get("action") or "").strip().lower() == "select":
+            result = active.act(
+                "click", f"select {element.role} {element.name or element.ref!r}",
+                lambda: actions.select(element), at=_centre(element.bounds), route=actions.ROUTE_PATTERN)
+            return _ok(result, f"{result}. It is selected, not opened.")
         reversal = _reversal_for(element)
         step = workflows.step_for(
             "click", tree.selector_for(active.snapshot, element), {})
@@ -1033,6 +1038,8 @@ register(ToolSpec(
                                "printed it, such as 'e12@3'."},
         "button": {"type": "string", "required": False,
                    "description": "left (default), right for a context menu, or double."},
+        "action": {"type": "string", "required": False,
+                   "description": "'select' to select a list item (a file, a row) without opening it."},
     },
     danger=LOW,
     handler=_click_element,
@@ -1074,9 +1081,18 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
             "type", tree.selector_for(active.snapshot, element),
             {"text": args.get("text") or "", "append": _truthy(args.get("append"))})
 
+        def write() -> str:
+            try:
+                return actions.set_value(element, text)
+            except actions.ActionFailed:
+                if isinstance(element.control, chromium._Node) or "set_value" not in element.patterns:
+                    raise
+                return actions.type_characters(active.target, element, text,
+                                               take_focus=_truthy(args.get("take_focus")))
+
         result = active.act(
             "type", f"type into {element.name or element.role}",
-            lambda: actions.set_value(element, text),
+            write,
             reversal=reversal, step=step, at=_centre(element.bounds),
             route=actions.ROUTE_PATTERN, verify=_verify_value(element, text))
         return _ok(result)
@@ -1266,6 +1282,9 @@ register(ToolSpec(
         "append": {"type": "boolean", "required": False,
                    "description": "Add to the existing text instead of "
                                   "replacing it."},
+        "take_focus": {"type": "boolean", "required": False,
+                       "description": "Permit bringing the window to the front if the field can only be "
+                                      "typed into with the keyboard. Interrupts the user."},
     },
     danger=LOW,
     handler=_type_into,

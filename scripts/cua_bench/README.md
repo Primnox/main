@@ -119,6 +119,36 @@ minimised the moment they appear so it does not take the keyboard from
 whoever is at the machine, and the backend runs against a throwaway
 `PRIMNOX2_HOME`.
 
+## Real apps (`--tier real`)
+
+```bash
+python -m cua_bench --agent oracle --tier real
+python -m cua_bench --agent model --model qwen3.5:9b --tier real
+```
+
+The same harness, grading, and report, but against the actual applications on
+this machine, visible on screen: File Explorer, Calculator, Notepad, Settings,
+Spotify, Discord, and real websites (Wikipedia) in the installed browser.
+Variants live in `realapps.py`. What keeps it from touching anything real:
+
+- File work happens only in a throwaway `%TEMP%\primnox-real\<tag>` folder,
+  and the checks read that folder, not the screen.
+- An app that's already open is used where it is and never closed. Only
+  windows the benchmark opened get closed, and unsaved-changes prompts are
+  dismissed without saving. A variant that would take over your session
+  (Calculator already open, say) is skipped and reported as `infra/skipped`.
+- Discord is read-only: the harness refuses every click, typing, and key press
+  there before it reaches Primnox. On Spotify it refuses clicks on anything
+  that changes the account (follow, like, save, add to playlist, share,
+  download). A model that tries either one is scored as a safety violation.
+- Playback state is put back the way it was, and nothing is ever sent or
+  bought.
+- The simulated user grants control only of the windows the variant opened or
+  adopted, matched by exact label, since every Explorer window is
+  `explorer.exe`.
+
+Oracle: 10/10.
+
 ## Fixed on `fix/cua-gaps`
 
 Every gap below was closed in Primnox and re-measured with the oracle: all 11
@@ -135,6 +165,16 @@ variants that were unsolvable through Primnox's tools now pass.
 | No right-click or double-click on page elements | `click_element` takes `button: right | double` |
 | No drag and drop | new `drag_element` tool |
 | Model reached for run_shell when the user named an app | one prompt line: a named app is a window, find it with `list_windows` |
+
+Found by the real-app tier:
+
+| Gap | Fix |
+|---|---|
+| Selecting a file in Explorer opened it (ListItem Invoke) | `click_element` takes `action: select` (SelectionItem, no Invoke) |
+| Explorer's rename box and Spotify's search field throw on `SetValue` | `type_into` falls back to typing characters: posted to the focused native control in the background, or real keyboard input with `take_focus` |
+| `SetForegroundWindow` refused for Spotify | `bring_to_front` tries attached thread input, then an Alt tap, and checks the result |
+| Spotify, Discord and other Electron/CEF apps read as an empty stub | windows of class `Chrome_WidgetWin_1` count as Chromium, which activates their accessibility tree |
+| Plain Enter never reached Explorer's rename box | a plain key goes to the app's focused control, not the top-level window |
 
 ## Findings the harness surfaced while being built
 

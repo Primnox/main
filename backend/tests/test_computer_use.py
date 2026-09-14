@@ -286,6 +286,21 @@ def test_a_plain_key_needs_no_focus(window):
     assert "pressed" in actions.press_keys(window, ["end"], take_focus=False)
 
 
+def test_a_plain_key_reaches_the_focused_control(window):
+    """Posted to the top-level window, a plain key is ignored by most apps —
+    File Explorer's rename box never saw Enter. Asserted on the effect: End
+    collapses a full selection only if the edit control received it."""
+    field = tree.find_text_target(tree.read(window))
+    actions.set_value(field, "alpha beta")
+    time.sleep(0.3)
+    actions.press_keys(window, ["ctrl", "a"], take_focus=False)
+    time.sleep(0.2)
+    assert _selection(window) == (0, 10)
+    actions.press_keys(window, ["end"], take_focus=False)
+    time.sleep(0.2)
+    assert _selection(window) == (10, 10), "End never reached the focused edit control"
+
+
 # ── The safety claim, tested where it is decidable ───────────────────────────
 
 def test_acting_never_moves_the_cursor_or_steals_focus(window, monkeypatch):

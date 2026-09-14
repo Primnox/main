@@ -53,11 +53,18 @@ def main() -> int:
     parser.add_argument("--baseline", default="auto",
                         help="oracle results dir whose failures mark capability gaps; 'auto' = latest, 'none' = off")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--tier", choices=("fixture", "real", "all"), default="fixture",
+                        help="real = the actual apps on this machine, visible on screen")
     args = parser.parse_args()
 
     from cua_bench.tasks import generate
     families = [f for f in args.families.split(",") if f] or None
-    variants = generate(families, mode=args.mode, seed=args.seed, limit=args.limit or None)
+    variants = [] if args.tier == "real" else generate(
+        [f for f in families or [] if not f.startswith("real_")] or (None if not families else ["__none__"]),
+        mode=args.mode, seed=args.seed, limit=args.limit or None) if (families is None or any(not f.startswith("real_") for f in families)) else []
+    if args.tier in ("real", "all"):
+        from cua_bench.realapps import generate as generate_real
+        variants += generate_real([f for f in families or [] if f.startswith("real_")] or None)
     if args.match:
         import re
         variants = [v for v in variants if re.search(args.match, v.id)]

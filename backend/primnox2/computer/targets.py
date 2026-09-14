@@ -109,6 +109,19 @@ class Target:
         """
         return self.window_class in BROWSER_CLASSES or self.process.lower() in BROWSER_PROCESSES
 
+    @property
+    def is_chromium(self) -> bool:
+        """Whether the window draws its content with Chromium — every browser
+        above, and every Electron or CEF app (Spotify, Discord, VS Code, Slack).
+
+        Those apps have the browser's accessibility behaviour without being
+        browsers: a deep live tree, and a stub until something asks for it.
+        Measured on the Spotify desktop app: 179 elements, its page a column of
+        unnamed groups with no search box, because nothing treated it as
+        Chromium and asked for the real tree.
+        """
+        return self.is_browser or self.window_class == "Chrome_WidgetWin_1"
+
     def to_json(self) -> dict:
         data = asdict(self)
         data["bounds"] = list(self.bounds)

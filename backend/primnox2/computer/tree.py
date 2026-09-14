@@ -594,9 +594,9 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     """
     _ensure_uia()
     if max_depth is None:
-        max_depth = BROWSER_MAX_DEPTH if target.is_browser else MAX_DEPTH
+        max_depth = BROWSER_MAX_DEPTH if target.is_chromium else MAX_DEPTH
     if max_elements is None:
-        max_elements = BROWSER_MAX_ELEMENTS if target.is_browser else MAX_ELEMENTS
+        max_elements = BROWSER_MAX_ELEMENTS if target.is_chromium else MAX_ELEMENTS
 
     root = _cached_root(target.hwnd) if cached else None
     if root is None:
@@ -686,13 +686,33 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     # the renderer answer a request that the first walk itself made, and
     # accessibility STAYS on once switched on. A page that loads content later
     # is read normally on the next pass, with no waiting needed.
-    if (target.is_browser and not any(e.actionable() for e in elements)
+    if (target.is_chromium and (not any(e.actionable() for e in elements) or _stub_document(elements))
             and _claim_activation(target.hwnd)):
         time.sleep(BROWSER_ACTIVATION_S)
         walk()
 
     return Snapshot(handle=target.handle, title=target.title,
                     elements=elements, truncated=truncated)
+
+
+def _stub_document(elements: "list[Element]") -> bool:
+    """A page whose document exists but whose content hasn't been built yet.
+
+    An Electron app's own chrome (buttons, tabs) is actionable from the first
+    read, so "nothing actionable" never fires for it — the stub is inside the
+    document: a handful of nameless groups where the content should be.
+    """
+    doc = next((i for i, e in enumerate(elements) if e.role == "Document"), None)
+    if doc is None:
+        return False
+    depth = elements[doc].depth
+    inside = []
+    for e in elements[doc + 1:]:
+        if e.depth <= depth:
+            break
+        inside.append(e)
+    named = [e for e in inside if (e.name or "").strip()]
+    return len(named) < 8
 
 
 @dataclass

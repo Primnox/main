@@ -821,6 +821,8 @@ def generate(families: list[str] | None = None, *, mode: str = "pairwise", seed:
     rng = random.Random(seed)
     out: list[Variant] = []
     for name in families or list(FAMILIES):
+        if name not in FAMILIES:
+            continue
         build, axes_space, default = FAMILIES[name]
         combos: list[dict] = []
         if mode == "default":

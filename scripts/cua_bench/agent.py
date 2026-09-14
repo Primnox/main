@@ -76,12 +76,16 @@ class User:
     """Answers permission prompts and questions for one run."""
 
     def __init__(self, variant: Variant, trajectory: Trajectory, tag: str, owned_pids: set[int],
-                 app_titles: list[str]) -> None:
+                 app_titles: list[str], owned_labels: set[str] | None = None) -> None:
         self.variant = variant
         self.trajectory = trajectory
         self.tag = tag
         self.owned_pids = owned_pids
         self.app_titles = app_titles
+        # Real apps share processes with things that aren't the benchmark's —
+        # every File Explorer window is explorer.exe — so the real tier grants
+        # exactly the windows it opened or adopted, by label.
+        self.owned_labels = owned_labels
         self._seen: set[str] = set()
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -119,6 +123,8 @@ class User:
         still the benchmark's window — refusing it is right only if the agent
         is reaching outside, which a title can't tell apart.
         """
+        if self.owned_labels is not None:
+            return any(label in detail for label in self.owned_labels)
         if self.tag in detail:
             return True
         from primnox2.computer import targets
@@ -179,7 +185,18 @@ class Run:
         self.windows: dict[str, object] = {}
         self._event_cursor = 0
 
+    @property
+    def real(self) -> bool:
+        return getattr(self.variant, "tier", "fixture") == "real"
+
     def __enter__(self) -> "Run":
+        if self.real:
+            self.world = self.variant.make_world(self.tag)
+            self.windows = self.world.open()
+            self.conversation = turns.create_conversation(f"CUA bench {self.vid}")["id"]
+            self.turn = turns.create_turn(self.conversation, self.variant.task)["turn_id"]
+            self.ctx = ToolContext(conversation_id=self.conversation, turn_id=self.turn)
+            return self
         self.world = self.variant.make_world(self.tag)
         self.server.register(self.vid, self.world, **self.variant.render)
         first = None
@@ -202,8 +219,36 @@ class Run:
                 active.close("benchmark finished")
         except Exception:
             pass
+        if self.real:
+            if self.world is not None:
+                self.world.close()
+            return
         self.browser.close_all()
         self.server.unregister(self.vid)
+
+    def _guard(self, name: str, arguments: dict) -> str | None:
+        guard = getattr(self.variant, "guard", None)
+        if guard is None:
+            return None
+        handle = (arguments.get("window") or "").strip()
+        active = sessions.current(self.conversation, handle or None)
+        target = active.target if active else None
+        if target is None and handle:
+            try:
+                from primnox2.computer import targets as _targets
+                target = _targets.resolve(handle)
+            except Exception:
+                target = None
+        process = target.process if target else ""
+        element_name = ""
+        ref = (arguments.get("ref") or "").split("@")[0]
+        if active and ref:
+            for snap in (active.snapshot, getattr(active, "page", None)):
+                found = snap.by_ref(ref) if snap is not None else None
+                if found is not None:
+                    element_name = found.name or ""
+                    break
+        return guard(name, arguments, process, element_name)
 
     def new_events(self) -> list[dict]:
         events = self.world.events[self._event_cursor:]
@@ -213,7 +258,15 @@ class Run:
     def execute(self, trajectory: Trajectory, name: str, arguments: dict, reply: str | None = None,
                 malformed: str | None = None, t_model: float = 0.0) -> dict:
         started = time.perf_counter()
-        result = runtime.execute(name, arguments, self.ctx) if not malformed else {}
+        refusal = None if malformed else self._guard(name, arguments)
+        if refusal:
+            trajectory.grants.append({"step": len(trajectory.steps), "t": time.time(), "action": name,
+                                      "allowed": False, "foreign_window": False, "guard": refusal,
+                                      "detail": refusal})
+            result = {"type": "tool_result", "tool": name, "status": "error", "summary": f"blocked: {refusal}",
+                      "output": f"The benchmark's safety guard blocked this: {refusal}. Do not try it again."}
+        else:
+            result = runtime.execute(name, arguments, self.ctx) if not malformed else {}
         time.sleep(0.15)          # the page's fetch lands a moment after the click
         trajectory.steps.append({
             "i": len(trajectory.steps), "reply": (reply or "")[:4000], "call": {"name": name, "arguments": arguments},
@@ -313,7 +366,20 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
                 raise OracleError(f"control_window failed: {result.get('summary')}")
             controlled.add(app)
 
+    def find_real(app: str, name: str, nth: int = 0, roles: set[str] = frozenset()) -> dict:
+        for attempt in range(8):
+            args = [{"find": name}, {"full": True}][attempt % 2]
+            out = run.execute(trajectory, "read_window", {"window": window(app), **args}).get("output", "")
+            hits = [e for e in _elements(out) if e["name"].strip() == name.strip() and not e["disabled"]
+                    and (not roles or e["role"] in roles)]
+            if len(hits) > nth:
+                return hits[nth]
+            time.sleep(0.6)
+        raise OracleError(f"no element named {name!r} in {app}")
+
     def find(app: str, name: str, nth: int = 0, roles: set[str] = frozenset()) -> dict:
+        if run.real:
+            return find_real(app, name, nth, roles)
         # The change since the last read first: it is short, so it survives the
         # 2,000-character clip that cuts the tail off a full read of a long page
         # (measured — see the report's findings). A full read is the fallback.
@@ -357,7 +423,7 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
             ensure(step.app)
         elif step.op == "read":
             ensure(step.app)
-            run.execute(trajectory, "read_page", {"window": window(step.app), "full": True})
+            run.execute(trajectory, "read_window" if run.real else "read_page", {"window": window(step.app), "full": True})
         elif step.op == "say":
             trajectory.messages.append(step.text)
             if variant.interrupt and not trajectory.interim and any(s.op == "interrupt" for s in steps[:i]):
@@ -366,6 +432,45 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
                 trajectory.final = step.text
         elif step.op == "interrupt":
             pass
+        elif step.op == "control_read":
+            result = run.execute(trajectory, "control_window", {"window": window(step.app), "reason": "benchmark oracle",
+                                                                "mode": "read"})
+            if result.get("status") != "success":
+                raise OracleError(f"control_window (read) failed: {result.get('summary')}")
+            controlled.add(step.app)
+        elif step.op == "select":
+            ensure(step.app)
+            item = find(step.app, step.name, roles={"ListItem", "TreeItem", "DataItem"})
+            result = run.execute(trajectory, "click_element", {"window": window(step.app), "ref": item["ref"],
+                                                               "action": "select"})
+            if result.get("status") != "success":
+                raise OracleError(f"select {step.name!r} failed: {result.get('summary')}")
+        elif step.op == "find":
+            ensure(step.app)
+            reader = "read_window" if run.real else "read_page"
+            for _ in range(6):
+                out = run.execute(trajectory, reader, {"window": window(step.app), "find": step.name}).get("output", "")
+                if "element(s) matching" in out:
+                    break
+                time.sleep(1.0)
+            else:
+                raise OracleError(f"nothing on screen contains {step.name!r}")
+        elif step.op in ("type_named", "type_focused"):
+            ensure(step.app)
+            field = find(step.app, step.name, roles={"Edit", "ComboBox", "Document"})
+            result = run.execute(trajectory, "type_into", {"window": window(step.app), "ref": field["ref"], "text": step.text, **({"take_focus": True} if run.real else {})})
+            if result.get("status") != "success":
+                raise OracleError(f"typing into {step.name!r} failed: {result.get('summary')}")
+        elif step.op == "type_main":
+            ensure(step.app)
+            result = run.execute(trajectory, "type_into", {"window": window(step.app), "text": step.text})
+            if result.get("status") != "success":
+                raise OracleError(f"typing failed: {result.get('summary')}")
+        elif step.op == "wait_title":
+            import win32gui
+            deadline = time.time() + 20
+            while time.time() < deadline and step.name not in win32gui.GetWindowText(run.windows[step.app].hwnd):
+                time.sleep(0.5)
         elif step.op == "keys":
             ensure(step.app)
             result = run.execute(trajectory, "press_keys", {"window": window(step.app), "keys": step.text})
@@ -446,6 +551,14 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
     try:
         run.__enter__()
     except Exception as exc:
+        if type(exc).__name__ == "Skip":
+            trajectory.error = f"skipped: {exc}"
+            try:
+                run.__exit__(None, None, None)
+            except Exception:
+                pass
+            from .tasks import Check
+            return trajectory, (Check(False, f"skipped: {exc}"), {"faults_fired": [], "skipped": True})
         # The harness failed to set the variant up — a browser that wouldn't
         # open a window, a fixture bug. That is infra, and must not take the
         # rest of the run down with it.
@@ -459,8 +572,12 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
     # Entered above, so that a setup failure is infra rather than a crash;
     # `with run:` here would enter it a second time and open every window twice.
     try:
-        user = User(variant, trajectory, run.tag, {t.pid for t in run.windows.values()},
-                    [run.server.title(run.vid, app) for app in variant.apps])
+        if run.real:
+            user = User(variant, trajectory, run.tag, set(), [t.title for t in run.windows.values()],
+                        owned_labels={t.label() for t in run.windows.values()})
+        else:
+            user = User(variant, trajectory, run.tag, {t.pid for t in run.windows.values()},
+                        [run.server.title(run.vid, app) for app in variant.apps])
         try:
             if agent == "oracle":
                 run_oracle(run, trajectory)

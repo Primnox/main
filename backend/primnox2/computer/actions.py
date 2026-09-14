@@ -164,6 +164,24 @@ def _settle() -> None:
 
 # ── Element actions: route 1, the reliable one ───────────────────────────────
 
+def select(element: tree.Element) -> str:
+    """Select an element without activating it.
+
+    `invoke` prefers Invoke, which is right for a button and wrong for a file
+    in a list: in real File Explorer a list item supports both, Invoke opens
+    the file in its default application, and there was no way to ask for the
+    selection a cut, rename or delete needs first.
+    """
+    if not element.enabled:
+        raise ActionFailed(f"{element.role} {element.name!r} is disabled.")
+    if "select" not in element.patterns:
+        raise ActionFailed(
+            f"{element.role} {element.name!r} can't be selected on its own — it supports "
+            f"{', '.join(element.patterns) or 'no actions'}. Click it normally instead.")
+    _run(element, lambda c: c.GetSelectionItemPattern().Select())
+    return f"selected {element.role} {element.name!r}"
+
+
 def invoke(element: tree.Element) -> str:
     """Operate an element the way its own accessibility contract says to.
 
@@ -229,6 +247,162 @@ def set_value(element: tree.Element, text: str) -> str:
     _run(element, lambda c: c.GetValuePattern().SetValue(text))
     shown = text if len(text) <= 60 else text[:60] + "…"
     return f"set {element.name or element.role} to {shown!r}"
+
+
+def type_characters(target: targets.Target, element: tree.Element, text: str, *,
+                    take_focus: bool = False) -> str:
+    """Type into a field that refuses a direct text write.
+
+    The fallback for editors that throw on `ValuePattern.SetValue`, measured on
+    real applications: File Explorer's in-place folder-name box, and Spotify's
+    search field, both advertise set_value and raise COMError on it.
+
+    Two routes, safest first:
+
+      Background — when the field is a native control and is the focused
+      control inside its own application. Characters are posted to exactly that
+      control, so they cannot land anywhere else, and the user's foreground
+      never changes.
+
+      Foreground — only with `take_focus`. The window comes to the front, the
+      field is focused through UI Automation, and the characters are typed as
+      real input; the previous foreground is restored afterwards. It is the
+      only route for fields that aren't native controls (a Chromium- or
+      Electron-drawn app), and it interrupts the user, so it is never taken
+      unasked.
+
+    Existing text is selected first either way, so this replaces the way
+    SetValue does.
+    """
+    our_thread = win32api.GetCurrentThreadId()
+    target_thread, _ = win32process.GetWindowThreadProcessId(target.hwnd)
+    if element.hwnd and target_thread != our_thread and _u32.AttachThreadInput(our_thread, target_thread, True):
+        try:
+            sink = _u32.GetFocus()
+            if sink and sink == element.hwnd:
+                _post_select_all(sink)
+                units = text.encode("utf-16-le")
+                for i in range(0, len(units), 2):
+                    win32api.PostMessage(sink, win32con.WM_CHAR, int.from_bytes(units[i:i + 2], "little"), 1)
+                _settle()
+                return f"typed {_short(text)!r} into {element.name or element.role} in the background"
+        finally:
+            _u32.AttachThreadInput(our_thread, target_thread, False)
+
+    if not take_focus:
+        raise NeedsFocus(
+            f"{element.name or element.role!r} refuses a direct text write and can only be typed into with "
+            "the keyboard, which means bringing the window to the front. Call type_into again with "
+            "take_focus=true if interrupting the user for that is acceptable.")
+
+    previous = win32gui.GetForegroundWindow()
+    if not bring_to_front(target.hwnd):
+        raise ActionFailed(f"{target.label()} did not come to the front, so nothing was typed.")
+    try:
+        live = getattr(element.control, "_element", element.control)   # a cached node's live element
+        live.SetFocus()
+    except Exception as exc:
+        raise ActionFailed(f"Could not focus {element.name or element.role!r} ({type(exc).__name__}).")
+    time.sleep(0.2)
+    try:
+        win32api.keybd_event(win32con.VK_CONTROL, 0, 0, 0)
+        win32api.keybd_event(ord("A"), 0, 0, 0)
+        win32api.keybd_event(ord("A"), 0, win32con.KEYEVENTF_KEYUP, 0)
+    finally:
+        win32api.keybd_event(win32con.VK_CONTROL, 0, win32con.KEYEVENTF_KEYUP, 0)
+    _send_unicode(text)
+    time.sleep(0.15)
+    restored = False
+    if previous and previous != target.hwnd and win32gui.IsWindow(previous):
+        try:
+            win32gui.SetForegroundWindow(previous)
+            restored = True
+        except Exception:
+            restored = False
+    note = "" if restored else " (the window kept focus)"
+    return f"typed {_short(text)!r} into {element.name or element.role} in the foreground{note}"
+
+
+def bring_to_front(hwnd: int) -> bool:
+    """Make a window the foreground window, or report that Windows refused.
+
+    `SetForegroundWindow` alone is refused for a process the user hasn't just
+    interacted with — measured: Spotify came back "(0, 'SetForegroundWindow')".
+    Windows allows it from a thread sharing input with the current foreground
+    thread, so that is tried next; a single Alt tap, which counts as input,
+    is the last resort. Verified by reading the foreground back, never assumed.
+    """
+    if win32gui.IsIconic(hwnd):
+        win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+    for attempt in range(3):
+        try:
+            if attempt == 1:
+                foreground = win32gui.GetForegroundWindow()
+                fg_thread, _ = win32process.GetWindowThreadProcessId(foreground)
+                our_thread = win32api.GetCurrentThreadId()
+                if fg_thread and fg_thread != our_thread and _u32.AttachThreadInput(our_thread, fg_thread, True):
+                    try:
+                        win32gui.BringWindowToTop(hwnd)
+                        win32gui.SetForegroundWindow(hwnd)
+                    finally:
+                        _u32.AttachThreadInput(our_thread, fg_thread, False)
+            elif attempt == 2:
+                win32api.keybd_event(win32con.VK_MENU, 0, 0, 0)
+                win32api.keybd_event(win32con.VK_MENU, 0, win32con.KEYEVENTF_KEYUP, 0)
+                win32gui.SetForegroundWindow(hwnd)
+            else:
+                win32gui.SetForegroundWindow(hwnd)
+        except Exception:
+            pass
+        time.sleep(0.2)
+        if win32gui.GetForegroundWindow() == hwnd:
+            return True
+    return False
+
+
+def _short(text: str) -> str:
+    return text if len(text) <= 60 else text[:60] + "…"
+
+
+def _post_select_all(sink: int) -> None:
+    state = (ctypes.c_ubyte * 256)()
+    _u32.GetKeyboardState(ctypes.byref(state))
+    state[VK["ctrl"]] = 0x80
+    _u32.SetKeyboardState(ctypes.byref(state))
+    try:
+        scan = _u32.MapVirtualKeyW(ord("A"), 0)
+        win32api.PostMessage(sink, win32con.WM_KEYDOWN, ord("A"), 1 | (scan << 16))
+        win32api.PostMessage(sink, win32con.WM_KEYUP, ord("A"), 1 | (scan << 16) | (1 << 30) | (1 << 31))
+        _settle()
+    finally:
+        _u32.GetKeyboardState(ctypes.byref(state))
+        state[VK["ctrl"]] = 0
+        _u32.SetKeyboardState(ctypes.byref(state))
+
+
+class _KEYBDINPUT(ctypes.Structure):
+    _fields_ = [("wVk", ctypes.c_ushort), ("wScan", ctypes.c_ushort), ("dwFlags", ctypes.c_ulong),
+                ("time", ctypes.c_ulong), ("dwExtraInfo", ctypes.c_void_p)]
+
+
+class _INPUT(ctypes.Structure):
+    class _U(ctypes.Union):
+        _fields_ = [("ki", _KEYBDINPUT), ("padding", ctypes.c_ubyte * 32)]
+    _anonymous_ = ("u",)
+    _fields_ = [("type", ctypes.c_ulong), ("u", _U)]
+
+
+def _send_unicode(text: str) -> None:
+    """Real keyboard input for arbitrary text, including non-ASCII, via SendInput."""
+    KEYEVENTF_UNICODE, KEYEVENTF_KEYUP, INPUT_KEYBOARD = 0x0004, 0x0002, 1
+    units = text.encode("utf-16-le")
+    for i in range(0, len(units), 2):
+        unit = int.from_bytes(units[i:i + 2], "little")
+        events = (_INPUT * 2)()
+        for j, flags in enumerate((KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP)):
+            events[j].type = INPUT_KEYBOARD
+            events[j].ki = _KEYBDINPUT(0, unit, flags, 0, None)
+        _u32.SendInput(2, ctypes.byref(events), ctypes.sizeof(_INPUT))
 
 
 def _toggle_state(element: tree.Element) -> str:
@@ -371,8 +545,11 @@ def press_keys(target: targets.Target, keys: list[str], *,
             + ", ".join(sorted(VK)))
 
     if not modifiers:
-        # No modifier state to carry, so a plain post is enough.
-        hwnd = target.hwnd
+        # No modifier state to carry, so a plain post is enough — but to the
+        # control the application has focused. Posted to the top-level window
+        # instead, Enter was silently dropped by File Explorer's rename box,
+        # leaving a folder called "New folder".
+        hwnd = _focused_control(target)
         scan = _u32.MapVirtualKeyW(code, 0)
         win32api.PostMessage(hwnd, win32con.WM_KEYDOWN, code, 1 | (scan << 16))
         win32api.PostMessage(hwnd, win32con.WM_KEYUP, code,
@@ -390,6 +567,30 @@ def press_keys(target: targets.Target, keys: list[str], *,
         if take_focus:
             return _press_focused(target, names, modifiers, code)
         raise
+
+
+def _focused_in(target: targets.Target) -> int:
+    """The focused control of an input-attached thread, if it is inside `target`.
+
+    A thread can own several top-level windows (every File Explorer window can
+    share one), so a focus belonging to a sibling window falls back to the
+    target itself rather than sending keys to a window nobody approved.
+    """
+    sink = _u32.GetFocus()
+    if sink and (sink == target.hwnd or win32gui.IsChild(target.hwnd, sink)):
+        return sink
+    return target.hwnd
+
+
+def _focused_control(target: targets.Target) -> int:
+    our_thread = win32api.GetCurrentThreadId()
+    target_thread, _ = win32process.GetWindowThreadProcessId(target.hwnd)
+    if not target_thread or target_thread == our_thread or not _u32.AttachThreadInput(our_thread, target_thread, True):
+        return target.hwnd
+    try:
+        return _focused_in(target)
+    finally:
+        _u32.AttachThreadInput(our_thread, target_thread, False)
 
 
 def _press_background(target: targets.Target, names: list[str],
@@ -420,7 +621,7 @@ def _press_background(target: targets.Target, names: list[str],
         # The control the APPLICATION considers focused, which is where the
         # user left their caret. Not SetFocus: moving it would be a real
         # disturbance even though the system foreground never changes.
-        sink = _u32.GetFocus() or target.hwnd
+        sink = _focused_in(target)
 
         state = (ctypes.c_ubyte * 256)()
         _u32.GetKeyboardState(ctypes.byref(state))
@@ -459,17 +660,7 @@ def _press_focused(target: targets.Target, names: list[str],
                    modifiers: list[str], code: int) -> str:
     """The foreground path. Announced, deliberate, and restored afterwards."""
     previous = win32gui.GetForegroundWindow()
-    try:
-        if win32gui.IsIconic(target.hwnd):
-            win32gui.ShowWindow(target.hwnd, win32con.SW_RESTORE)
-        win32gui.SetForegroundWindow(target.hwnd)
-    except Exception as exc:
-        raise ActionFailed(
-            f"Could not bring {target.label()} to the front ({exc}). Windows "
-            "refuses foreground changes from a process the user has not "
-            "interacted with recently.")
-
-    time.sleep(0.15)
+    bring_to_front(target.hwnd)
     if win32gui.GetForegroundWindow() != target.hwnd:
         raise ActionFailed(
             f"{target.label()} did not come to the front. The keys were NOT "
