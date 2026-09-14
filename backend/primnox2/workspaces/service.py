@@ -139,6 +139,11 @@ def update(
             "changed_paths": sorted(set(changed) | set(delete)), "unchanged": False}
 
 
+def rename(workspace_id: str, title: str) -> None:
+    with db.tx() as c:
+        c.execute("UPDATE workspaces SET title=?, updated_at=? WHERE id=?", (title, now_ms(), workspace_id))
+
+
 def revert(workspace_id: str, to_version: int, *, turn_id: str | None = None,
            conversation_id: str | None = None) -> dict:
     """Undo, as a forward move.

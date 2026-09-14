@@ -1035,9 +1035,16 @@ async def list_tools() -> dict:
     return {"tools": [
         {"name": s.name, "description": s.description, "danger": s.danger,
          "parameters": s.parameters,
-         "manifest": s.manifest.to_dict() if s.manifest else None}
+         "manifest": s.manifest.to_dict() if s.manifest else None,
+         "group": s.group, "available": s.is_available()}
         for s in tool_registry.all_specs()
     ]}
+
+
+# Integrations, the calendar and notes (integrations/routes.py).
+from .integrations.routes import router as _integrations_router  # noqa: E402
+
+app.include_router(_integrations_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────

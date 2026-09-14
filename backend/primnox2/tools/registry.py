@@ -87,6 +87,23 @@ class ToolSpec:
     # IS the boundary. Auto-approving it does not weaken the defence, it
     # removes it — so these tools ask even when the setting says not to.
     always_ask: bool = False
+    # Whether this tool is worth advertising right now. For a connected
+    # service's tools: is that service connected. Every catalogue line is
+    # charged to every turn and competes for a small model's attention, so a
+    # GitHub tool on a machine with no GitHub connection is pure cost. Like
+    # every narrowing here it only affects what is ADVERTISED — the tool still
+    # runs if named, and explains that the service isn't connected.
+    available: "Callable[[], bool] | None" = None
+    # Where this tool comes from, for Settings: "builtin", or an integration id.
+    group: str = "builtin"
+
+    def is_available(self) -> bool:
+        if self.available is None:
+            return True
+        try:
+            return bool(self.available())
+        except Exception:
+            return False
 
     def required(self) -> list[str]:
         return [k for k, v in self.parameters.items() if v.get("required")]
@@ -231,7 +248,8 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
     A prompt line saying as much in words was tried first and moved 4 to 5.
     The model was not reading that far.
     """
-    specs = [s for s in all_specs() if not (exclude_persistent and s.persistent)]
+    specs = [s for s in all_specs()
+             if not (exclude_persistent and s.persistent) and s.is_available()]
     if focus == "desktop":
         chosen = [s for s in specs
                   if s.name in DESKTOP_TOOLS or s.name in ALWAYS_ADVERTISED]
