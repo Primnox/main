@@ -788,11 +788,149 @@ export const api = {
   guides: (): Promise<{ guides: GuideMeta[] }> => fetch(`${API}/guides`).then(json),
   guide: (slug: string): Promise<Guide> =>
     fetch(`${API}/guides/${encodeURIComponent(slug)}`).then(json),
-  resetModelHealth: (key?: string): Promise<ModelHealth> =>
+  /* Returns `{cleared, circuits}` — not the chain — so a caller showing the
+     chain re-reads /models/health afterwards rather than trusting this shape. */
+  resetModelHealth: (key?: string): Promise<{ cleared: number; circuits: Circuit[] }> =>
     fetch(`${API}/models/health/reset`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(key ? { key } : {}),
     }).then(json),
+
+  /* ── Model profiles ─────────────────────────────────────────────────────
+     Every write returns the full describe() payload, so the caller replaces
+     its list with the answer rather than patching a copy. The key travels in
+     `saveProfile` only, is split out server-side into the OS keyring, and is
+     never read back — `has_key` is the whole surface. */
+  saveProfile: (profile: {
+    name: string; base_url: string; api_type: 'anthropic' | 'openai'; model?: string;
+    kind?: string; api_key?: string; activate?: boolean;
+  }): Promise<ModelProfiles> =>
+    fetch(`${API}/models`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profile),
+    }).then(json),
+  deleteProfile: (name: string): Promise<ModelProfiles> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),
+  discoverModels: (name: string): Promise<ModelProfiles & { found: string[] }> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}/discover`, { method: 'POST' }).then(json),
+  discoverAllModels: (): Promise<ModelProfiles> =>
+    fetch(`${API}/models/discover-all`, { method: 'POST' }).then(json),
+  favouriteProfile: (name: string, pinned: boolean): Promise<{ favourites: string[] }> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}/favourite`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pinned }),
+    }).then(json),
+  noteProfile: (name: string, note: string): Promise<{ notes: Record<string, string> }> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}/note`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note }),
+    }).then(json),
+  /** Deliberately keyless — an export is a file that gets mailed and committed. */
+  exportProfiles: (): Promise<unknown> => fetch(`${API}/models/export`).then(json),
+  importProfiles: (payload: unknown): Promise<ModelProfiles> =>
+    fetch(`${API}/models/import`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(json),
+
+  /* ── Settings that carry a secret ──────────────────────────────────────
+     The manual provider key goes to v2/.env, never the database, and is only
+     sent when typed: an empty field must not read as "clear the key". */
+  describeSettings: (): Promise<SettingsDescription> => fetch(`${API}/settings`).then(json),
+  writeSettingsWithKey: (settings: Record<string, string>, apiKey?: string): Promise<SettingsDescription & { rejected?: Record<string, string> }> =>
+    fetch(`${API}/settings`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(apiKey ? { settings, api_key: apiKey } : { settings }),
+    }).then(json),
+
+  /* ── Vault ─────────────────────────────────────────────────────────────
+     `setup` returns the mnemonic exactly once; nothing can reproduce it. */
+  vault: (): Promise<{ enabled: boolean; locked: boolean }> => fetch(`${API}/vault`).then(json),
+  setupVault: (): Promise<{ mnemonic: string }> =>
+    fetch(`${API}/vault/setup`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+    }).then(json),
+  disableVault: () => fetch(`${API}/vault/disable`, { method: 'POST' }).then(json),
+
+  /* ── Knowledge ─────────────────────────────────────────────────────────── */
+  knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),
+  /** A page, not data — Graphify's own self-contained viewer, for a frame. */
+  knowledgeViewUrl: (scope: string, all = false) =>
+    `${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`,
+  indexFolder: (target: string): Promise<{ job_id: string; scope: string; target: string }> =>
+    fetch(`${API}/knowledge/index`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target }),
+    }).then(json),
+  /** Resolves to the rendered HTML, or rejects when the source is not a
+      flowchart the renderer understands (422). */
+  flowchartHtml: (source: string): Promise<string> =>
+    fetch(`${API}/knowledge/flowchart`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source }),
+    }).then(async r => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      return r.text();
+    }),
+  contradictions: (conversationId: string): Promise<{ contradictions: Contradiction[] }> =>
+    fetch(`${API}/conversations/${conversationId}/contradictions`).then(json),
+
+  /* ── Housekeeping ──────────────────────────────────────────────────────── */
+  archivedConversations: (): Promise<{ conversations: any[] }> =>
+    fetch(`${API}/conversations?archived=true`).then(json),
+  reprocessAssets: (): Promise<Record<string, unknown>> =>
+    fetch(`${API}/assets/reprocess`, { method: 'POST' }).then(json),
+  workspaceDiff: (id: string, a: number, b: number): Promise<{ created: string[]; modified: string[]; deleted: string[] }> =>
+    fetch(`${API}/workspaces/${id}/diff?a=${a}&b=${b}`).then(json),
+};
+
+export type ModelProfileRow = {
+  name: string;
+  base_url: string;
+  api_type: 'anthropic' | 'openai';
+  model: string;
+  models?: string[];
+  kind: string;
+  has_key: boolean;
+  active: boolean;
+};
+
+/** GET /models — settings/models.py::describe(). */
+export type ModelProfiles = {
+  profiles: ModelProfileRow[];
+  active: string | null;
+  keyring: boolean;
+  ollama?: { running: boolean; host: string; models: string[] };
+  notes: Record<string, string>;
+  favourites: string[];
+  primary?: string | null;
+};
+
+/** GET /settings — settings/service.py::describe(). */
+export type SettingsDescription = {
+  stored: Record<string, any>;
+  effective: Record<string, string>;
+  allowed: Record<string, string[]>;
+  api_key_present: boolean;
+  env_file: string;
+  status: { model: string; sandbox: string; database: string; schema_version: number; privacy_model: string };
+};
+
+export type KnowledgeScope = {
+  scope: string;
+  label?: string;
+  nodes: number;
+  kind?: 'facts' | 'conversation' | 'corpus';
+  by_kind?: Record<string, number>;
+  updated_at: number | null;
+};
+
+/** A working fact this conversation holds that disagrees with a live memory. */
+export type Contradiction = {
+  fact_id: string;
+  fact_text: string;
+  memory_id: string;
+  memory_text: string;
 };
 
 /** One endpoint's observed history — mirrors health.Circuit.as_dict(). */
