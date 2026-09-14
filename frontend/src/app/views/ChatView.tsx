@@ -114,6 +114,25 @@ const useStyles = makeStyles({
     padding: tokens.spacingHorizontalM,
   },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  /* The home composer is the reference's larger card: it sits under the
+     greeting as the page's main object rather than docked at the bottom. */
+  composerWrapHome: { padding: 0 },
+  composerHome: {
+    maxWidth: 'none',
+    minHeight: '140px',
+    gap: tokens.spacingVerticalM,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`,
+    borderRadius: '18px',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow8,
+  },
+  textareaHome: {
+    border: 'none',
+    backgroundColor: 'transparent',
+    '::after': { display: 'none' },
+    '& textarea': { fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
+  },
   composerHint: {
     maxWidth: '680px',
     margin: `${tokens.spacingVerticalXS} auto 0`,
@@ -174,6 +193,12 @@ export function ChatView({
   onResume,
   onEndIncognito,
   onManageModels,
+  onRenameConversation,
+  onStartIncognito,
+  onDeleteConversation,
+  railCollapsed,
+  onExpandRail,
+  onOpenToolSettings,
 }: {
   state: ConversationState;
   conversationTitle: string;
@@ -189,6 +214,12 @@ export function ChatView({
   onResume: () => void;
   onEndIncognito: () => void;
   onManageModels: () => void;
+  onRenameConversation: (title: string) => Promise<unknown>;
+  onStartIncognito: () => void;
+  onDeleteConversation: () => void;
+  railCollapsed: boolean;
+  onExpandRail: () => void;
+  onOpenToolSettings: () => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
@@ -413,9 +444,15 @@ export function ChatView({
     setPaletteActiveIndex(0);
   };
 
+  const isHome = !state.id || state.turns.length === 0;
+
+  /* A lead-in from the Tools menu replaces an empty draft and is prepended to
+     one that has text, so choosing a tool never throws away what was typed. */
+  const insertLeadIn = (text: string) => setDraft((d) => (d.trim() ? `${text}${d}` : text));
+
   const composer = (
-    <div className={styles.composerWrap}>
-      <div className={styles.composer}>
+    <div className={mergeClasses(styles.composerWrap, isHome && styles.composerWrapHome)}>
+      <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
             filter={paletteFilter}
@@ -489,9 +526,10 @@ export function ChatView({
               submit();
             }
           }}
-          placeholder={state.id ? 'Ask anything… (try / for commands)' : 'Start a new chat to begin…'}
+          placeholder={state.id ? (isHome ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
           resize="none"
           appearance="filled-lighter"
+          className={isHome ? styles.textareaHome : undefined}
           disabled={!state.id}
         />
         <ComposerActions
@@ -507,6 +545,17 @@ export function ChatView({
           }
           running={!!runningTurn}
           onStop={() => runningTurn && onCancel(runningTurn.id).catch(() => undefined)}
+          onInsert={insertLeadIn}
+          onOpenToolSettings={onOpenToolSettings}
+          size={isHome ? 'large' : 'medium'}
+          extras={
+            isHome ? (
+              <>
+                <PrivacyBadge />
+                <ModelPicker onManage={onManageModels} />
+              </>
+            ) : undefined
+          }
         />
       </div>
       {composerError && (
@@ -514,27 +563,36 @@ export function ChatView({
           <MessageBarBody>{composerError}</MessageBarBody>
         </MessageBar>
       )}
-      <div className={styles.composerHint}>
-        <Text size={100}>Enter to send · Shift+Enter for new line</Text>
-        <div className={styles.composerHintSpacer} />
-        <PrivacyBadge />
-        <ModelPicker onManage={onManageModels} />
-      </div>
+      {!isHome && (
+        <div className={styles.composerHint}>
+          <Text size={100}>Enter to send · Shift+Enter for new line</Text>
+          <div className={styles.composerHintSpacer} />
+          <PrivacyBadge />
+          <ModelPicker onManage={onManageModels} />
+        </div>
+      )}
     </div>
   );
 
   const topBar = (
     <TopBar
+      title={conversationTitle}
+      home={isHome}
       onOpenSearch={onOpenSearch}
       contextOpen={contextOpen}
       onToggleContext={onToggleContext}
       incognito={state.incognito}
       onEndIncognito={onEndIncognito}
+      onRename={state.id ? onRenameConversation : undefined}
+      onStartIncognito={onStartIncognito}
+      onDelete={state.id ? onDeleteConversation : undefined}
+      railCollapsed={railCollapsed}
+      onExpandRail={onExpandRail}
     />
   );
 
   const body =
-    !state.id || state.turns.length === 0 ? (
+    isHome ? (
       <div className={styles.root}>
         {topBar}
         <ChatHome
@@ -543,8 +601,8 @@ export function ChatView({
           onResume={onResume}
           onPickSuggestion={setDraft}
           disabled={!state.id}
+          composer={composer}
         />
-        {composer}
       </div>
     ) : (
       <div className={styles.root}>
@@ -720,7 +778,7 @@ export function ChatView({
   return (
     <div className={styles.frame}>
       {body}
-      {contextOpen && (
+      {contextOpen && !isHome && (
         <ContextPanel
           conversationId={state.id}
           conversationTitle={conversationTitle}

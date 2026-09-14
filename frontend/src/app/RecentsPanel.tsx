@@ -15,7 +15,6 @@ import {
   MenuList,
   MenuPopover,
   MenuTrigger,
-  SearchBox,
   Text,
   makeStyles,
   mergeClasses,
@@ -68,21 +67,23 @@ const useStyles = makeStyles({
   groupLabel: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalXXS,
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS}`,
-    fontSize: tokens.fontSizeBase100,
-    fontWeight: tokens.fontWeightSemibold,
+    gap: tokens.spacingHorizontalXS,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXS}`,
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightRegular,
     color: tokens.colorNeutralForeground3,
   },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: tokens.spacingHorizontalXS },
   folderToggle: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
+    gap: tokens.spacingHorizontalS,
     width: '100%',
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}`,
+    minHeight: '38px',
+    padding: `0 ${tokens.spacingHorizontalMNudge}`,
     borderRadius: tokens.borderRadiusMedium,
     textAlign: 'left',
-    fontSize: tokens.fontSizeBase200,
+    fontSize: tokens.fontSizeBase400,
     color: tokens.colorNeutralForeground2,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
@@ -93,10 +94,11 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
-    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXXS} ${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
+    minHeight: '38px',
+    padding: `0 ${tokens.spacingHorizontalXXS} 0 ${tokens.spacingHorizontalMNudge}`,
     borderRadius: tokens.borderRadiusMedium,
-    fontSize: tokens.fontSizeBase200,
-    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase400,
+    color: tokens.colorNeutralForeground1,
     cursor: 'pointer',
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
     // The row menu stays out of the way until the row is pointed at or focused.
@@ -178,18 +180,13 @@ export function RecentsPanel({
 }) {
   const styles = useStyles();
   const { conversations, folders, conversationsLoaded: loaded } = chat;
-  const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [renaming, setRenaming] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [archivedOpen, setArchivedOpen] = useState(false);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return conversations as Conversation[];
-    return (conversations as Conversation[]).filter((c) => c.title.toLowerCase().includes(q));
-  }, [query, conversations]);
+  const filtered = conversations as Conversation[];
 
   const pinned = filtered.filter((c) => c.pinned_at);
   const inFolder = (id: string) => filtered.filter((c) => !c.pinned_at && c.folder_id === id);
@@ -222,19 +219,34 @@ export function RecentsPanel({
 
   return (
     <div className={styles.root}>
-      <Button appearance="subtle" icon={<EyeOff20Regular />} className={styles.row} onClick={onIncognito}>
-        Incognito chat
-      </Button>
-      <SearchBox placeholder="Search chats" value={query} onChange={(_, data) => setQuery(data.value)} />
-      <Button appearance="subtle" icon={<FolderAdd20Regular />} className={styles.row} onClick={() => setCreatingFolder(true)}>
-        New folder
-      </Button>
+      {/* The reference's rail is a plain list of chats. The less frequent
+          actions live one click away rather than as three permanent rows above
+          it; searching chats is the rail's Search, which covers them. */}
+      <div className={styles.header}>
+        <Text className={styles.groupLabel}>Chats</Text>
+        <Menu>
+          <MenuTrigger disableButtonEnhancement>
+            <Button appearance="subtle" size="small" icon={<MoreHorizontalRegular />} aria-label="Chat list options" />
+          </MenuTrigger>
+          <MenuPopover>
+            <MenuList>
+              <MenuItem icon={<EyeOff20Regular />} onClick={onIncognito}>
+                New incognito chat
+              </MenuItem>
+              <MenuItem icon={<FolderAdd20Regular />} onClick={() => setCreatingFolder(true)}>
+                New folder
+              </MenuItem>
+              <MenuItem icon={<Archive20Regular />} onClick={() => setArchivedOpen(true)}>
+                Archived chats
+              </MenuItem>
+            </MenuList>
+          </MenuPopover>
+        </Menu>
+      </div>
 
       {folders.map((f: Folder) => {
         const rows = inFolder(f.id);
-        // While searching, a folder with no matches is noise.
-        if (query.trim() && rows.length === 0) return null;
-        const open = !collapsed.has(f.id) || !!query.trim();
+        const open = !collapsed.has(f.id);
         return (
           <div key={f.id}>
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
@@ -273,18 +285,12 @@ export function RecentsPanel({
       ))}
 
       {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
-      <Button appearance="subtle" icon={<Archive20Regular />} className={styles.row} onClick={() => setArchivedOpen(true)}>
-        Archived chats
-      </Button>
       <ArchivedChatsDialog
         open={archivedOpen}
         onClose={() => setArchivedOpen(false)}
         onRestored={() => chat.refreshList().catch(() => undefined)}
         onOpen={onOpen}
       />
-      {loaded && conversations.length > 0 && filtered.length === 0 && (
-        <Text className={styles.empty}>No chats match "{query}"</Text>
-      )}
 
       <NameDialog
         open={creatingFolder}
