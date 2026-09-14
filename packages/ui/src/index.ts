@@ -68,3 +68,4 @@ export { PermissionPrompt, PrivacyMirror, QuestionPrompt } from './components/Fl
 export * from './lib/on-device';
 export * from './lib/files';
 export { AssetChips, ComputerTimeline, ExecutionRun, PlanNote, Reasoning, ToolCallRow } from './components/FluentProcessBlocks';
+export * from './lib/line-diff';

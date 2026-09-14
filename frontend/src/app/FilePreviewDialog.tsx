@@ -4,6 +4,12 @@ import {
   Button,
   Caption1,
   Dialog,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -24,8 +30,8 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowDownloadRegular } from '@fluentui/react-icons';
-import { API, api } from '../lib/crs';
+import { ArrowDownloadRegular, HistoryRegular } from '@fluentui/react-icons';
+import { API, api, type AssetVersions } from '../lib/crs';
 
 export interface PreviewTarget {
   id: string;
@@ -115,6 +121,8 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
   const [preview, setPreview] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
   const [sheet, setSheet] = useState(0);
+  const [versions, setVersions] = useState<AssetVersions | null>(null);
+  const [versionNote, setVersionNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!target) return;
@@ -122,10 +130,17 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
     setPreview(null);
     setError(null);
     setSheet(0);
+    setVersions(null);
+    setVersionNote(null);
     api
       .preview(target.id)
       .then((p) => live && setPreview(p))
       .catch((e: Error) => live && setError(e.message));
+    // Empty for anything never regenerated, which is most files.
+    api
+      .assetVersions(target.id)
+      .then((v) => live && setVersions(v))
+      .catch(() => live && setVersions(null));
     return () => {
       live = false;
     };
@@ -248,6 +263,42 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
           <DialogTitle>{target.name}</DialogTitle>
           <DialogContent className={styles.content}>{content}</DialogContent>
           <DialogActions>
+            {versionNote && <Caption1>{versionNote}</Caption1>}
+            {versions && versions.versions.length > 1 && (
+              <Menu>
+                <MenuTrigger disableButtonEnhancement>
+                  <MenuButton icon={<HistoryRegular />}>Versions ({versions.versions.length})</MenuButton>
+                </MenuTrigger>
+                <MenuPopover>
+                  <MenuList>
+                    {versions.versions.map((v) => (
+                      <MenuItem
+                        key={v.version}
+                        /* Restore is only offered when the old bytes are kept;
+                           under "history" retention the record survives but
+                           the file may not. */
+                        disabled={versions.retention !== 'keep' || v.asset_id === versions.head}
+                        onClick={async () => {
+                          try {
+                            await api.revertAsset(target.id, v.version);
+                            setVersionNote(`Restored v${v.version} as a new version.`);
+                            setVersions(await api.assetVersions(target.id));
+                            setPreview(null);
+                            setPreview(await api.preview(target.id));
+                          } catch (e) {
+                            setVersionNote(e instanceof Error ? e.message : 'Could not restore that version.');
+                          }
+                        }}
+                      >
+                        v{v.version}
+                        {v.summary ? ` · ${v.summary}` : ''}
+                        {v.asset_id === versions.head ? ' (current)' : ''}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                </MenuPopover>
+              </Menu>
+            )}
             <Button
               appearance="primary"
               icon={<ArrowDownloadRegular />}

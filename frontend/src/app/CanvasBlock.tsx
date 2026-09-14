@@ -17,6 +17,7 @@ import {
 } from '@fluentui/react-components';
 import { ArrowCounterclockwiseRegular, DocumentTextRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
+import { CompareVersionsDialog } from './CompareVersionsDialog';
 import { MarkdownMessage } from './MarkdownMessage';
 
 interface Workspace {
@@ -101,6 +102,7 @@ export function CanvasBlock({
   const [ws, setWs] = useState<Workspace | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [comparing, setComparing] = useState<number | null>(null);
 
   const load = (v?: number) => {
     setError(null);
@@ -117,14 +119,13 @@ export function CanvasBlock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, version]);
 
+  /* Throws so the comparison dialog can keep itself open and say why. */
   const revert = async (to: number) => {
     setBusy(true);
     setError(null);
     try {
       await api.revert(id, to);
       load();
-    } catch {
-      setError('Could not restore that version.');
     } finally {
       setBusy(false);
     }
@@ -152,7 +153,7 @@ export function CanvasBlock({
             <MenuPopover>
               <MenuList>
                 {versions.map((v) => (
-                  <MenuItem key={v.version} onClick={() => revert(v.version)}>
+                  <MenuItem key={v.version} disabled={v.version === (ws?.current_version ?? version)} onClick={() => setComparing(v.version)}>
                     v{v.version}
                     {v.summary ? ` · ${v.summary}` : ''}
                   </MenuItem>
@@ -187,6 +188,13 @@ export function CanvasBlock({
           </div>
         )
       )}
+      <CompareVersionsDialog
+        workspaceId={id}
+        current={ws?.current_version ?? version}
+        target={comparing}
+        onClose={() => setComparing(null)}
+        onRestore={revert}
+      />
     </div>
   );
 }

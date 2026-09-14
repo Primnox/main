@@ -21,6 +21,7 @@ import {
 } from '@fluentui/react-components';
 import { CheckmarkRegular, CopyRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
+import { FlowchartBlock } from './FlowchartBlock';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column' },
@@ -183,7 +184,9 @@ export function MarkdownMessage({ text, turnId }: { text: string; turnId?: strin
           code: ({ inline, className, children }) => {
             const code = String(children).replace(/\n$/, '');
             if (inline) return <code className={styles.inlineCode}>{children}</code>;
-            return <CodeBlock language={/language-(\w+)/.exec(className ?? '')?.[1] ?? ''} code={code} />;
+            const language = /language-(\w+)/.exec(className ?? '')?.[1] ?? '';
+            if (language === 'mermaid') return <FlowchartBlock source={code} />;
+            return <CodeBlock language={language} code={code} />;
           },
           // react-markdown wraps fenced code in <pre><code>; CodeBlock already
           // renders its own <pre>, so this one must not nest another.

@@ -1,6 +1,7 @@
 import { Button, Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { PanelRightExpandRegular, SearchRegular, WeatherMoonRegular, WeatherSunnyRegular } from '@fluentui/react-icons';
+import { EyeOffRegular, PanelRightExpandRegular, SearchRegular, WeatherMoonRegular, WeatherSunnyRegular } from '@fluentui/react-icons';
 import { useThemeMode } from '@primnox/ui';
+import { TaskIndicator } from './TaskIndicator';
 
 const useStyles = makeStyles({
   bar: {
@@ -42,10 +43,14 @@ export function TopBar({
   onOpenSearch,
   contextOpen,
   onToggleContext,
+  incognito = false,
+  onEndIncognito,
 }: {
   onOpenSearch: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
+  incognito?: boolean;
+  onEndIncognito?: () => void;
 }) {
   const styles = useStyles();
   const { effectiveMode, setMode } = useThemeMode();
@@ -53,6 +58,14 @@ export function TopBar({
 
   return (
     <div className={styles.bar}>
+      {/* Ending one is the point of having one, so it is a button rather than
+          something you have to quit the app to do. */}
+      {incognito && onEndIncognito && (
+        <Button appearance="outline" size="small" icon={<EyeOffRegular />} onClick={onEndIncognito}>
+          End incognito chat
+        </Button>
+      )}
+      <TaskIndicator />
       <div className={styles.spacer} />
 
       <button type="button" className={styles.search} onClick={onOpenSearch}>

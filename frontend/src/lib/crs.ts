@@ -704,6 +704,8 @@ export const api = {
 
   executions: (turnId: string) => fetch(`${API}/turns/${turnId}/executions`).then(json),
   trace: (turnId: string) => fetch(`${API}/turns/${turnId}/trace`).then(json),
+  /** Record this one turn even while tracing is otherwise off. */
+  watchTrace: (turnId: string) => fetch(`${API}/turns/${turnId}/trace`, { method: 'POST' }).then(json),
 
   /* Declared tunables. The backend already returns each knob's bounds, type,
      resolved value, where that value came from, and a sentence on what moving

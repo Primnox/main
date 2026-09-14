@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Menu,
+  MenuDivider,
   MenuItem,
   MenuList,
   MenuPopover,
@@ -9,7 +10,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkRegular, ChevronDownRegular } from '@fluentui/react-icons';
+import { CheckmarkRegular, ChevronDownRegular, SettingsRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -38,7 +39,7 @@ const useStyles = makeStyles({
  * build rather than the existing CRT ModelSwitcher in packages/ui: same
  * "full rewrite, not a restyle" call already made for the account menu.
  */
-export function ModelPicker() {
+export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
   const styles = useStyles();
   const [profiles, setProfiles] = useState<ModelProfile[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -91,6 +92,14 @@ export function ModelPicker() {
               {p.name}
             </MenuItem>
           ))}
+          {onManage && (
+            <>
+              <MenuDivider />
+              <MenuItem icon={<SettingsRegular />} onClick={onManage}>
+                Manage models…
+              </MenuItem>
+            </>
+          )}
         </MenuList>
       </MenuPopover>
     </Menu>

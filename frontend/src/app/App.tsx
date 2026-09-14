@@ -10,7 +10,7 @@ import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
-import { SettingsView } from './views/SettingsView';
+import { SettingsView, type SettingsTab } from './views/SettingsView';
 
 const useStyles = makeStyles({
   frame: {
@@ -49,6 +49,7 @@ export function App() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
   const [searchOpen, setSearchOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(true);
   const [documentId, setDocumentId] = useState<string | null>(null);
@@ -108,7 +109,10 @@ export function App() {
           onSearch={() => setSearchOpen(true)}
           connected={state.connected}
           accountName="Aniketh Pani"
-          onSettings={() => setSettingsOpen(true)}
+          onSettings={() => {
+            setSettingsTab('General');
+            setSettingsOpen(true);
+          }}
         >
           <RecentsPanel
             chat={chat}
@@ -123,7 +127,7 @@ export function App() {
 
         <main className={styles.main}>
           {settingsOpen ? (
-            <SettingsView />
+            <SettingsView initialTab={settingsTab} />
           ) : (
             <>
               {activeView === 'chats' && (
@@ -140,6 +144,11 @@ export function App() {
                   accountName="Aniketh Pani"
                   resumeTitle={resumeConversation?.title}
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
+                  onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  onManageModels={() => {
+                    setSettingsTab('Models');
+                    setSettingsOpen(true);
+                  }}
                 />
               )}
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
