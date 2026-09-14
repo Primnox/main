@@ -21,7 +21,7 @@ import {
 } from '@fluentui/react-components';
 import { CheckmarkRegular, CopyRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
-import { FlowchartBlock } from './FlowchartBlock';
+import { DiagramBlock } from './DiagramBlock';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column' },
@@ -138,7 +138,7 @@ function textOf(node: React.ReactNode): string {
  * and real Table components, so the richness comes from what the model
  * actually sent rather than from mock panels.
  */
-export function MarkdownMessage({ text, turnId }: { text: string; turnId?: string }) {
+export function MarkdownMessage({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
   const styles = useStyles();
 
   /* Ids come from the heading's own text, exactly as extractOutline derives
@@ -185,7 +185,7 @@ export function MarkdownMessage({ text, turnId }: { text: string; turnId?: strin
             const code = String(children).replace(/\n$/, '');
             if (inline) return <code className={styles.inlineCode}>{children}</code>;
             const language = /language-(\w+)/.exec(className ?? '')?.[1] ?? '';
-            if (language === 'mermaid') return <FlowchartBlock source={code} />;
+            if (language === 'mermaid') return <DiagramBlock source={code} streaming={streaming} />;
             return <CodeBlock language={language} code={code} />;
           },
           // react-markdown wraps fenced code in <pre><code>; CodeBlock already

@@ -682,7 +682,7 @@ export function ChatView({
                     ))}
 
                     {t.assistantText ? (
-                      <MarkdownMessage text={t.assistantText} turnId={t.id} />
+                      <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
                     ) : (
                       /* A failed turn has no text and never will — showing the
                          spinner next to its own error message left it
