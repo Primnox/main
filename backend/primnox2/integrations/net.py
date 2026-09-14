@@ -55,10 +55,15 @@ def request(service: str, label: str, method: str, url: str, *, headers: dict | 
         raise IntegrationError(f"Couldn't reach {label} ({type(exc).__name__}). Check the internet connection.") from exc
 
     if resp.status_code == 401:
-        message = (f"{label} rejected the saved credential (HTTP 401). "
-                   f"Reconnect it in Settings › Integrations.")
         if record:
+            message = (f"{label} rejected the saved credential (HTTP 401). "
+                       f"Reconnect it in Settings › Integrations.")
             store.mark(service, error=message)
+        else:
+            # Not recorded means this is a credential being tried for the first
+            # time, from the connect dialog — so nothing is saved to reconnect.
+            message = (f"{label} rejected this credential (HTTP 401). Check it was copied in full "
+                       f"and hasn't expired or been revoked.")
         raise IntegrationError(message, auth=True)
     if _is_rate_limit(resp):
         raise IntegrationError(f"{label} is rate-limiting requests right now. Try again in a minute.")

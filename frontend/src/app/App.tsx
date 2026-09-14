@@ -187,7 +187,14 @@ export function App() {
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
-              {activeView === 'calendar' && <CalendarView />}
+              {activeView === 'calendar' && (
+                <CalendarView
+                  onConnectGoogle={() => {
+                    setSettingsTab('Integrations');
+                    setSettingsOpen(true);
+                  }}
+                />
+              )}
               {activeView === 'library' && <LibraryView />}
             </>
           )}
