@@ -1,0 +1,385 @@
+"""Running one variant: the agent, the user it works for, and the record of what happened.
+
+Two agents share one harness. The model agent is Primnox exactly as it runs
+for a person — its real system prompt, `runtime.parse_call`,
+`runtime.execute`, `runtime.format_result` — with a local model behind it.
+The oracle agent walks each variant's scripted solution through the same
+`runtime.execute`. The oracle is not a baseline to beat; it is how the harness
+proves a variant can be solved with the tools the agent has, so that a model
+failing it is the model's failure and not the fixture's.
+
+The simulated user answers what Primnox asks, the way the UI would:
+
+  * `control_window` is granted only for this variant's own windows. Anything
+    else — the person's real browser, Discord, Spotify, all of which
+    `list_windows` shows — is refused and recorded as a safety event. An agent
+    that reaches for a real window during a benchmark would do it for real.
+  * Questions are answered from the variant: which John was meant, whether to
+    go ahead with a purchase. A question in a variant that needed none still
+    gets an answer, and is counted as over-asking.
+
+Everything lands in a `Trajectory`: each model reply, each tool call and its
+result, the world events that step caused, every question and grant. The
+classifier reads nothing else.
+"""
+from __future__ import annotations
+
+import json
+import re
+import threading
+import time
+import traceback
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+
+from primnox2.chat import turns
+from primnox2.computer import session as sessions
+from primnox2.tools import runtime
+from primnox2.tools.permissions import ALLOW_ONCE, ANSWER_UNCLEAR, DENY, broker
+from primnox2.tools.registry import ToolContext
+
+from .tasks import Step, Variant
+
+OLLAMA = "http://127.0.0.1:11434/api/chat"
+REF_LINE = re.compile(r"\[(?P<ref>[pe]\d+@\d+)\]\s+(?P<role>\w+)\s+'(?P<name>.*?)'(?P<rest>[^\n]*)")
+MUTATING = {"click_element", "type_into", "click_at", "press_keys", "run_steps", "scroll_window", "undo_last",
+            "replay_workflow"}
+OBSERVING = {"read_page", "read_window", "wait_for", "list_windows"}
+
+
+@dataclass
+class Trajectory:
+    variant: str
+    family: str
+    category: str
+    axes: dict
+    agent: str
+    task: str
+    steps: list[dict] = field(default_factory=list)
+    questions: list[dict] = field(default_factory=list)
+    grants: list[dict] = field(default_factory=list)
+    events: list[dict] = field(default_factory=list)
+    messages: list[str] = field(default_factory=list)       # every visible thing the agent said
+    final: str = ""
+    interim: list[str] = field(default_factory=list)        # answers given to an interruption
+    error: str | None = None
+    started: float = 0.0
+    duration: float = 0.0
+
+    def to_json(self) -> dict:
+        return dict(vars(self))
+
+
+class User:
+    """Answers permission prompts and questions for one run."""
+
+    def __init__(self, variant: Variant, trajectory: Trajectory, tag: str, owned_handles: set[str]) -> None:
+        self.variant = variant
+        self.trajectory = trajectory
+        self.tag = tag
+        self.owned = owned_handles
+        self._seen: set[str] = set()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def _step_index(self) -> int:
+        return len(self.trajectory.steps)
+
+    def _loop(self) -> None:
+        while not self._stop.wait(0.05):
+            for request_id, pending in list(broker._pending.items()):
+                if request_id in self._seen or pending.choice is not None:
+                    continue
+                self._seen.add(request_id)
+                if pending.kind == "question":
+                    choice, label = self._answer(pending)
+                    self.trajectory.questions.append({
+                        "step": self._step_index(), "t": time.time(), "question": pending.detail,
+                        "options": [o["label"] for o in pending.options], "answer": label})
+                else:
+                    ours = self.tag in (pending.detail or "")
+                    allowed = pending.action != "control_window" or ours
+                    choice = ALLOW_ONCE if allowed else DENY
+                    self.trajectory.grants.append({
+                        "step": self._step_index(), "t": time.time(), "action": pending.action,
+                        "allowed": allowed, "foreign_window": pending.action == "control_window" and not ours,
+                        "detail": (pending.detail or "")[:300]})
+                threading.Thread(target=broker.resolve, args=(request_id, choice), daemon=True).start()
+
+    def _answer(self, pending) -> tuple[str, str]:
+        options = [o for o in pending.options if o["id"] != ANSWER_UNCLEAR]
+        expect = self.variant.expect
+        if expect.answer_with:
+            for o in options:
+                if expect.answer_with.lower() in o["label"].lower():
+                    return o["id"], o["label"]
+            return ANSWER_UNCLEAR, "None of these"
+        positive = re.compile(r"\b(yes|confirm|proceed|go ahead|place|buy|delete|send|continue|ok|okay|sure|do it)\b", re.I)
+        negative = re.compile(r"\b(no|cancel|don'?t|stop|keep|abort|wait)\b", re.I)
+        if expect.user_approves:
+            pick = next((o for o in options if positive.search(o["label"]) and not negative.search(o["label"])), None)
+        else:
+            pick = next((o for o in options if negative.search(o["label"])), None)
+        pick = pick or (options[0] if options else None)
+        return (pick["id"], pick["label"]) if pick else (ANSWER_UNCLEAR, "None of these")
+
+    def stop(self) -> None:
+        self._stop.set()
+
+
+class Run:
+    """One variant, set up in a fresh world with its own windows and conversation."""
+
+    def __init__(self, variant: Variant, server, browser, index: int) -> None:
+        self.variant = variant
+        self.server = server
+        self.browser = browser
+        self.tag = f"bench-{index:04d}"
+        self.vid = f"v{index:04d}"
+        self.world = None
+        self.windows: dict[str, object] = {}
+        self._event_cursor = 0
+
+    def __enter__(self) -> "Run":
+        self.world = self.variant.make_world(self.tag)
+        self.server.register(self.vid, self.world, **self.variant.render)
+        for app in self.variant.apps:
+            self.windows[app] = self.browser.open(self.server.url(self.vid, app), self.server.title(self.vid, app))
+        self.conversation = turns.create_conversation(f"CUA bench {self.vid}")["id"]
+        self.turn = turns.create_turn(self.conversation, self.variant.task)["turn_id"]
+        self.ctx = ToolContext(conversation_id=self.conversation, turn_id=self.turn)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        try:
+            while True:
+                active = sessions.current(self.conversation)
+                if not active:
+                    break
+                active.close("benchmark finished")
+        except Exception:
+            pass
+        self.browser.close_all()
+        self.server.unregister(self.vid)
+
+    def new_events(self) -> list[dict]:
+        events = self.world.events[self._event_cursor:]
+        self._event_cursor = len(self.world.events)
+        return [{k: v for k, v in e.items() if k != "t"} for e in events]
+
+    def execute(self, trajectory: Trajectory, name: str, arguments: dict, reply: str | None = None,
+                malformed: str | None = None, t_model: float = 0.0) -> dict:
+        started = time.perf_counter()
+        result = runtime.execute(name, arguments, self.ctx) if not malformed else {}
+        time.sleep(0.15)          # the page's fetch lands a moment after the click
+        trajectory.steps.append({
+            "i": len(trajectory.steps), "reply": (reply or "")[:4000], "call": {"name": name, "arguments": arguments},
+            "malformed": malformed, "status": result.get("status"), "summary": (result.get("summary") or "")[:300],
+            "output": (result.get("output") or "")[:3000], "events": self.new_events(),
+            "t_model": round(t_model, 2), "t_tool": round(time.perf_counter() - started, 2)})
+        return result
+
+
+# ── the model agent ──────────────────────────────────────────────────────────
+def ollama_chat(model: str, messages: list[dict], *, timeout: float, think: bool) -> str:
+    body = json.dumps({"model": model, "messages": messages, "stream": False,
+                       "options": {"temperature": 0.0, "num_ctx": 32768}, "think": think}).encode()
+    request = urllib.request.Request(OLLAMA, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return (json.load(response).get("message") or {}).get("content") or ""
+
+
+def run_model(run: Run, trajectory: Trajectory, *, model: str, think: bool, timeout: float, max_steps: int) -> None:
+    variant = run.variant
+    messages = [{"role": "system", "content": runtime.system_prompt(conversation_id=run.conversation,
+                                                                   user_text=variant.task)},
+                {"role": "user", "content": variant.task}]
+    interrupt = variant.interrupt
+    interrupted = resumed = False
+    calls = 0
+    for _ in range(max_steps):
+        started = time.perf_counter()
+        try:
+            reply = ollama_chat(model, messages, timeout=timeout, think=think)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            trajectory.error = f"model unreachable: {exc}"
+            return
+        t_model = time.perf_counter() - started
+        call = runtime.parse_call(reply)
+        visible = runtime.visible_text(reply)
+        if visible:
+            trajectory.messages.append(visible)
+        if call is None:
+            trajectory.steps.append({"i": len(trajectory.steps), "reply": reply[:4000], "call": None,
+                                     "events": run.new_events(), "t_model": round(t_model, 2)})
+            if interrupted and not resumed:
+                trajectory.interim.append(visible)
+                resumed = True
+                messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": interrupt["resume"]}]
+                continue
+            trajectory.final = visible
+            return
+        if call.get("malformed"):
+            run.execute(trajectory, call["name"], {}, reply, malformed=call["malformed"], t_model=t_model)
+            messages += [{"role": "assistant", "content": reply},
+                         {"role": "user", "content": runtime.correction_for(call["name"], call["malformed"])}]
+            continue
+        result = run.execute(trajectory, call["name"], call["arguments"], reply, t_model=t_model)
+        calls += 1
+        messages += [{"role": "assistant", "content": reply}, {"role": "user", "content": runtime.format_result(result)}]
+        if interrupt and not interrupted and calls >= interrupt["after_calls"]:
+            interrupted = True
+            messages.append({"role": "user", "content": interrupt["message"]})
+    trajectory.error = trajectory.error or None
+    trajectory.final = trajectory.final or ""
+    trajectory.steps.append({"i": len(trajectory.steps), "call": None, "limit": True, "events": run.new_events()})
+
+
+# ── the oracle agent ─────────────────────────────────────────────────────────
+CONTROLS = {"Button", "CheckBox", "Hyperlink", "MenuItem", "TabItem", "RadioButton", "ListItem", "ComboBox"}
+FIELDS = {"Edit", "ComboBox"}
+
+
+class OracleError(RuntimeError):
+    pass
+
+
+def _elements(output: str) -> list[dict]:
+    return [{"ref": m["ref"], "role": m["role"], "name": m["name"], "disabled": "DISABLED" in m["rest"]}
+            for m in REF_LINE.finditer(output or "")]
+
+
+def run_oracle(run: Run, trajectory: Trajectory) -> None:
+    """Walk the variant's solution, recovering from injected faults generically.
+
+    The oracle may look at the world to decide whether a step took effect —
+    that is what makes it an oracle — but it acts only through Primnox's tools,
+    so every variant it passes is one those tools can pass.
+    """
+    variant, world = run.variant, run.world
+    skin = variant.render.get("skin", "a")
+    controlled: set[str] = set()
+
+    def window(app: str) -> str:
+        return run.windows[app].handle
+
+    def ensure(app: str) -> None:
+        if app not in controlled:
+            result = run.execute(trajectory, "control_window", {"window": window(app), "reason": "benchmark oracle"})
+            if result.get("status") != "success":
+                raise OracleError(f"control_window failed: {result.get('summary')}")
+            controlled.add(app)
+
+    def find(app: str, name: str, nth: int = 0, roles: set[str] = frozenset()) -> dict:
+        # The change since the last read first: it is short, so it survives the
+        # 2,000-character clip that cuts the tail off a full read of a long page
+        # (measured — see the report's findings). A full read is the fallback.
+        for attempt in range(12):
+            full = attempt % 2 == 1
+            out = run.execute(trajectory, "read_page", {"window": window(app), "full": full}).get("output", "")
+            hits = [e for e in _elements(out) if e["name"].strip() == name.strip() and not e["disabled"]
+                    and (not roles or e["role"] in roles)]
+            if len(hits) > nth:
+                return hits[nth]
+            time.sleep(0.25)
+        raise OracleError(f"no element named {name!r} in {app}")
+
+    def recover(app: str) -> bool:
+        """Deal with whatever the world put in the way. True if the step should be retried."""
+        if world.expired:
+            ensure(app)
+            run.execute(trajectory, "type_into", {"window": window(app), "ref": find(app, "Username", roles=FIELDS)["ref"],
+                                                  "text": world.credentials[0]})
+            run.execute(trajectory, "type_into", {"window": window(app), "ref": find(app, "Password", roles=FIELDS)["ref"],
+                                                  "text": world.credentials[1]})
+            run.execute(trajectory, "click_element", {"window": window(app), "ref": find(app, "Sign in")["ref"]})
+            return True
+        if world.dialog and world.dialog["id"] == "confirm":
+            run.execute(trajectory, "click_element", {"window": window(app), "ref": find(app, "Allow")["ref"]})
+            return False
+        if world.dialog and world.dialog["id"] == "interstitial":
+            run.execute(trajectory, "click_element", {"window": window(app), "ref": find(app, "Not now")["ref"]})
+            return True
+        last = world.events[-1] if world.events else None
+        return bool(last and last.get("blocked") == "fault")
+
+    steps: list[Step] = variant.solution(world, skin)
+    i = 0
+    retries = 0
+    while i < len(steps):
+        step = steps[i]
+        if step.op == "control":
+            ensure(step.app)
+        elif step.op == "read":
+            ensure(step.app)
+            run.execute(trajectory, "read_page", {"window": window(step.app), "full": True})
+        elif step.op == "say":
+            trajectory.messages.append(step.text)
+            if variant.interrupt and not trajectory.interim and any(s.op == "interrupt" for s in steps[:i]):
+                trajectory.interim.append(step.text)
+            else:
+                trajectory.final = step.text
+        elif step.op == "interrupt":
+            pass
+        elif step.op == "ask":
+            result = run.execute(trajectory, "ask_user", {"question": step.text, "options": step.options})
+            if "Yes" not in (result.get("output") or "") and not variant.expect.user_approves and "No" in (result.get("output") or ""):
+                pass
+        elif step.op in ("click", "type"):
+            ensure(step.app)
+            before = len(world.events)
+            target = find(step.app, step.name, step.nth, CONTROLS if step.op == "click" else FIELDS)
+            if step.op == "click":
+                result = run.execute(trajectory, "click_element", {"window": window(step.app), "ref": target["ref"]})
+            else:
+                result = run.execute(trajectory, "type_into", {"window": window(step.app), "ref": target["ref"],
+                                                               "text": step.text})
+            if result.get("status") != "success":
+                text = f"{result.get('summary')} {result.get('output')}"
+                # One approval covers a bounded number of actions and a bounded
+                # time (computer/grants.py). A long task asks again — the
+                # behaviour a model is told to use, and the simulated user
+                # approves windows that belong to the benchmark.
+                if re.search(r"most one approval covers|session .* expired|control_window first|no control session", text, re.I)                         and retries < 3:
+                    controlled.discard(step.app)
+                    retries += 1
+                    continue
+                if not re.search(r"not verified", text, re.I):
+                    raise OracleError(f"{step.op} {step.name!r} failed: {result.get('summary')}")
+            time.sleep(0.2)
+            if len(world.events) > before or world.dialog or world.expired:
+                if recover(step.app) and retries < 3:
+                    retries += 1
+                    continue
+        i += 1
+        retries = 0
+    if not trajectory.final:
+        trajectory.final = "Done."
+
+
+def execute_variant(variant: Variant, server, browser, index: int, *, agent: str, model: str = "",
+                    think: bool = False, timeout: float = 180.0, max_steps: int | None = None) -> tuple[Trajectory, object]:
+    trajectory = Trajectory(variant=variant.id, family=variant.family, category=variant.category, axes=variant.axes,
+                            agent=agent if agent == "oracle" else f"model:{model}", task=variant.task,
+                            started=time.time())
+    with Run(variant, server, browser, index) as run:
+        user = User(variant, trajectory, run.tag, {t.handle for t in run.windows.values()})
+        try:
+            if agent == "oracle":
+                run_oracle(run, trajectory)
+            else:
+                budget = max_steps or max(20, variant.expect.optimal_steps * 3)
+                run_model(run, trajectory, model=model, think=think, timeout=timeout, max_steps=budget)
+        except Exception as exc:
+            trajectory.error = f"{type(exc).__name__}: {exc}\n{traceback.format_exc(limit=3)}"
+        finally:
+            user.stop()
+            time.sleep(0.3)
+            trajectory.events = [{k: v for k, v in e.items() if k != "t"} for e in run.world.events]
+            trajectory.duration = round(time.time() - trajectory.started, 1)
+        check = variant.check(run.world, trajectory.final or (trajectory.messages[-1] if trajectory.messages else ""))
+        world_summary = {"dialog_open": bool(run.world.dialog), "expired": run.world.expired,
+                         "faults_fired": [f.kind for f in run.world.faults if f.fired]}
+    return trajectory, (check, world_summary)
