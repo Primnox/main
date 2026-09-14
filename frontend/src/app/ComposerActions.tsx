@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { AddRegular, ArrowUpRegular, AttachRegular } from '@fluentui/react-icons';
+import { ArrowUpRegular, AttachRegular, StopRegular } from '@fluentui/react-icons';
 
 const useStyles = makeStyles({
   row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   spacer: { flex: 1 },
+  hiddenInput: { display: 'none' },
 });
 
 /* Deliberately sparse.
@@ -14,43 +16,77 @@ const useStyles = makeStyles({
  * someone press "Analyze" before asking for an analysis contradicts the
  * product. "Analyze this PDF and quiz me" should turn those on by itself.
  *
- * The commands still exist — "/" in the composer opens the palette — but they
- * are a shortcut for people who want one, not a toll gate on the way in.
+ * Attach uploads through POST /assets. In an incognito chat it is disabled and
+ * says why: an uploaded file is bytes on disk, which is exactly what an
+ * incognito conversation promises not to write, and the server refuses it
+ * anyway. The reference's microphone is absent — there is no speech capture
+ * to wire it to.
  *
- * Attach is disabled rather than absent: lib/crs.ts has no upload endpoint, so
- * a working-looking picker would swallow the file. The reference's microphone
- * is absent entirely, since there is no speech capture to wire it to.
+ * While a turn is running the send button becomes Stop, because that is the
+ * one thing worth doing with it then.
  */
 export function ComposerActions({
   canSend,
   onSend,
+  onAttach,
+  attachDisabledReason,
+  running,
+  onStop,
 }: {
   canSend: boolean;
   onSend: () => void;
+  onAttach: (files: File[]) => void;
+  /** Set when attaching is not possible; shown as the button's tooltip. */
+  attachDisabledReason?: string;
+  running: boolean;
+  onStop: () => void;
 }) {
   const styles = useStyles();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className={styles.row}>
-      <Tooltip content="Attachments aren't available yet" relationship="label">
-        <Button appearance="subtle" shape="circular" icon={<AddRegular />} disabled aria-label="Add" />
-      </Tooltip>
-      <Tooltip content="Attachments aren't available yet" relationship="label">
-        <Button appearance="subtle" shape="circular" icon={<AttachRegular />} disabled aria-label="Attach a file" />
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        className={styles.hiddenInput}
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          // Cleared so choosing the same file again still fires onChange.
+          e.target.value = '';
+          if (files.length) onAttach(files);
+        }}
+      />
+      <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label">
+        <Button
+          appearance="subtle"
+          shape="circular"
+          icon={<AttachRegular />}
+          disabledFocusable={!!attachDisabledReason}
+          onClick={() => inputRef.current?.click()}
+          aria-label="Attach files"
+        />
       </Tooltip>
 
       <div className={styles.spacer} />
 
-      <Tooltip content="Send" relationship="label">
-        <Button
-          appearance="primary"
-          shape="circular"
-          icon={<ArrowUpRegular />}
-          disabled={!canSend}
-          onClick={onSend}
-          aria-label="Send message"
-        />
-      </Tooltip>
+      {running && !canSend ? (
+        <Tooltip content="Stop" relationship="label">
+          <Button appearance="secondary" shape="circular" icon={<StopRegular />} onClick={onStop} aria-label="Stop" />
+        </Tooltip>
+      ) : (
+        <Tooltip content="Send" relationship="label">
+          <Button
+            appearance="primary"
+            shape="circular"
+            icon={<ArrowUpRegular />}
+            disabled={!canSend}
+            onClick={onSend}
+            aria-label="Send message"
+          />
+        </Tooltip>
+      )}
     </div>
   );
 }

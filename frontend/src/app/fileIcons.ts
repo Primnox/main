@@ -1,19 +1,10 @@
-/* One mapping from a file's `kind` to its icon, shared by Library and the
- * chat Context panel so the same file never shows two different icons.
- * Assets are vendored in public/filetypes/ — see the README there.
+/* One mapping from an asset to its icon, shared by Library, the chat Context
+ * panel and search so the same file never shows two different icons.
+ * Assets are vendored in public/filetypes/ — see the README there. Which icon
+ * a kind+name gets is decided (and tested) in @primnox/ui's lib/files.ts.
  */
-const BY_KIND: Record<string, string> = {
-  PDF: '/filetypes/pdf.png',
-  Markdown: '/filetypes/markdown.png',
-  Word: '/filetypes/word.png',
-  Image: '/filetypes/image.png',
-  Python: '/filetypes/python.png',
-  Spreadsheet: '/filetypes/csv.png',
-  Archive: '/filetypes/zip.png',
-};
+import { fileIconKey } from '@primnox/ui';
 
-const FALLBACK = '/filetypes/file.png';
-
-export function fileIcon(kind: string): string {
-  return BY_KIND[kind] ?? FALLBACK;
+export function fileIcon(kind: string, name = ''): string {
+  return `/filetypes/${fileIconKey(kind, name)}.png`;
 }

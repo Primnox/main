@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { ShieldCheckmarkFilled, ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
 import { onDeviceFor } from '@primnox/ui';
 import { api } from '../lib/crs';
@@ -66,7 +66,7 @@ export function PrivacyBadge() {
   if (state.kind === 'local') {
     return (
       <Tooltip content={`${state.profile} runs on this device — nothing is sent out`} relationship="label">
-        <span className={`${styles.badge} ${styles.local}`}>
+        <span className={mergeClasses(styles.badge, styles.local)}>
           <ShieldTaskRegular fontSize={14} />
           <Caption1>On device</Caption1>
         </span>
@@ -84,7 +84,7 @@ export function PrivacyBadge() {
       }
       relationship="label"
     >
-      <span className={`${styles.badge} ${on ? styles.on : styles.off}`}>
+      <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
         {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
         <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>
       </span>

@@ -1,28 +1,64 @@
-import { useEffect, useState } from 'react';
-import { Body1, Button, Card, Link, MessageBar, MessageBarBody, Switch, Tab, TabList, Text, Title1, Title2, Title3, makeStyles, tokens } from '@fluentui/react-components';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Badge,
+  Body1,
+  Button,
+  Caption1,
+  Card,
+  Link,
+  MessageBar,
+  MessageBarBody,
+  SearchBox,
+  Spinner,
+  Switch,
+  Tab,
+  TabList,
+  Text,
+  Title1,
+  Title2,
+  Title3,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
 import {
   CheckmarkCircleFilled,
   CheckmarkRegular,
   DesktopRegular,
-  LinkRegular,
+  DismissCircleFilled,
   WeatherMoonRegular,
   WeatherSunnyRegular,
 } from '@fluentui/react-icons';
-import { PrimnoxMark, useThemeMode, type ThemeMode } from '@primnox/ui';
-import { api } from '../../lib/crs';
-import { MOCK_INTEGRATIONS } from '../mock-data';
+import { PrimnoxMark, onDeviceFor, useThemeMode, type ThemeMode } from '@primnox/ui';
+import { API, api, type ConnectionTest, type ToolSpec } from '../../lib/crs';
 
-// Memory itself (what's remembered) moved to its own rail destination —
-// this tab list only holds the on/off preference for whether Primnox
-// remembers at all (see the Privacy & Security tab below).
-const TABS = ['General', 'Appearance', 'Models', 'Tools & Integrations', 'Privacy & Security', 'Account', 'Billing', 'About'] as const;
+/* Every tab here reads or writes something the backend actually has.
+ *
+ * Billing and the integration list were removed rather than kept as
+ * decoration: there is no plan, usage meter or OAuth connection anywhere in
+ * the backend, and a "Google Drive — Connected" row that nothing connects is
+ * the same privacy theatre the old Privacy tab was cleared of. Tools lists what
+ * the model can genuinely call, straight from GET /tools.
+ */
+const TABS = ['General', 'Appearance', 'Models', 'Tools', 'Privacy & Security', 'About'] as const;
 type SettingsTab = (typeof TABS)[number];
 
 interface ModelProfile {
   name: string;
   model: string;
+  kind: string;
+  base_url: string;
   active: boolean;
+  has_key?: boolean;
 }
+
+type Health = {
+  ok: boolean;
+  crs: string;
+  model?: { provider: string; model: string; local: boolean; base_url: string };
+  sandbox?: string;
+  node?: boolean;
+};
 
 const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
   { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
@@ -30,17 +66,27 @@ const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement 
   { mode: 'dark', label: 'Dark', icon: <WeatherMoonRegular fontSize={28} /> },
 ];
 
+const DANGER_COLOR: Record<string, 'success' | 'warning' | 'danger' | 'informative'> = {
+  low: 'success',
+  medium: 'warning',
+  high: 'danger',
+};
+
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%' },
   nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
-  body: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
+  body: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto', maxWidth: '920px' },
+  lead: { color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL },
   row: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalL,
     padding: `${tokens.spacingVerticalM} 0`,
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
   },
+  rowText: { minWidth: 0 },
+  sub: { color: tokens.colorNeutralForeground3 },
   themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
   themeCard: {
     flex: 1,
@@ -61,93 +107,84 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground2,
     color: tokens.colorNeutralForeground1,
   },
-  // Card handles padding/radius/background/border itself; these only add the
-  // row's own alignment. `orientation="horizontal"` on the Card is what makes
-  // it a row — Card defaults to vertical, which is where its flex-direction
-  // comes from.
-  modelRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: tokens.spacingVerticalS,
-  },
-  integrationCard: {
-    alignItems: 'center',
-    marginBottom: tokens.spacingVerticalS,
-  },
-  integrationLogo: { width: '24px', height: '24px', flex: 'none' },
-  integrationName: { flex: 1 },
-  integrationStatus: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXXS,
-    fontSize: tokens.fontSizeBase200,
-    color: tokens.colorPaletteGreenForeground1,
-  },
-  planHeader: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalL },
-  planCard: {
-    padding: tokens.spacingHorizontalL,
-    marginBottom: tokens.spacingVerticalL,
-  },
-  planFeatures: {
-    listStyle: 'none',
-    margin: `${tokens.spacingVerticalM} 0 0`,
-    padding: 0,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalXS,
-  },
-  planFeature: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground2 },
-  usage: { marginTop: tokens.spacingVerticalM },
-  usageBar: {
-    height: '6px',
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackground3,
+  // `orientation="horizontal"` on the Card is what makes it a row — Card
+  // defaults to vertical. These only add the row's own alignment.
+  cardRow: { alignItems: 'center', marginBottom: tokens.spacingVerticalS },
+  cardMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  cardActions: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flex: 'none' },
+  titleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  status: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, fontSize: tokens.fontSizeBase200 },
+  ok: { color: tokens.colorPaletteGreenForeground1 },
+  bad: { color: tokens.colorPaletteRedForeground1 },
+  mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  toolDescription: {
+    color: tokens.colorNeutralForeground3,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
     overflow: 'hidden',
-    marginTop: tokens.spacingVerticalXS,
   },
-  usageFill: {
-    height: '100%',
-    backgroundColor: tokens.colorBrandBackground,
-  },
+  toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', marginBottom: tokens.spacingVerticalM },
   about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
   credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
 });
-
-function UsageMeter({ label, used, total }: { label: string; used: number; total: number }) {
-  const styles = useStyles();
-  const pct = Math.min(100, Math.round((used / total) * 100));
-  return (
-    <div className={styles.usage}>
-      <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-        {label} — {used} / {total}
-      </Text>
-      <div className={styles.usageBar}>
-        <div className={styles.usageFill} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
 
 export function SettingsView() {
   const styles = useStyles();
   const [tab, setTab] = useState<SettingsTab>('General');
   const { mode, setMode } = useThemeMode();
-  const [profiles, setProfiles] = useState<ModelProfile[]>([]);
+
+  const [health, setHealth] = useState<Health | null>(null);
+  const [healthError, setHealthError] = useState(false);
+
+  const [profiles, setProfiles] = useState<ModelProfile[] | null>(null);
   const [busyModel, setBusyModel] = useState<string | null>(null);
+  const [tests, setTests] = useState<Record<string, ConnectionTest | 'running'>>({});
+  const [modelError, setModelError] = useState<string | null>(null);
+
+  const [tools, setTools] = useState<ToolSpec[] | null>(null);
+  const [toolQuery, setToolQuery] = useState('');
 
   /* null until the stored value is read — the switch stays disabled rather
      than rendering a default that might contradict what the backend has. */
   const [mirrorOn, setMirrorOn] = useState<boolean | null>(null);
   const [mirrorBusy, setMirrorBusy] = useState(false);
   const [mirrorError, setMirrorError] = useState<string | null>(null);
+  const [vault, setVault] = useState<{ enabled: boolean; locked: boolean } | null>(null);
 
   useEffect(() => {
-    if (tab !== 'Privacy & Security' || mirrorOn !== null) return;
-    api
-      .settings()
-      .then((s) => setMirrorOn(s.stored?.['privacy.mirror_enabled'] === 'on'))
-      .catch(() => setMirrorError('Could not read the current privacy setting.'));
-  }, [tab, mirrorOn]);
+    if ((tab === 'General' || tab === 'About') && !health) {
+      api
+        .health()
+        .then((h) => {
+          setHealth(h);
+          setHealthError(false);
+        })
+        .catch(() => setHealthError(true));
+    }
+    if (tab === 'Models' && profiles === null) refreshModels();
+    if (tab === 'Tools' && tools === null) {
+      api
+        .tools()
+        .then((d) => setTools([...(d.tools ?? [])].sort((a, b) => a.name.localeCompare(b.name))))
+        .catch(() => setTools([]));
+    }
+    if (tab === 'Privacy & Security') {
+      if (mirrorOn === null) {
+        api
+          .settings()
+          .then((s) => setMirrorOn(s.stored?.['privacy.mirror_enabled'] === 'on'))
+          .catch(() => setMirrorError('Could not read the current privacy setting.'));
+      }
+      if (!vault) {
+        fetch(`${API}/vault`)
+          .then((r) => r.json())
+          .then(setVault)
+          .catch(() => setVault(null));
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
 
   const setMirror = async (next: boolean) => {
     setMirrorBusy(true);
@@ -171,29 +208,48 @@ export function SettingsView() {
     }
   };
 
-  const refreshModels = async () => {
+  async function refreshModels() {
     try {
       const { profiles: list } = await api.models();
       setProfiles((list ?? []) as ModelProfile[]);
-    } catch {
+    } catch (e) {
       setProfiles([]);
+      setModelError(e instanceof Error ? e.message : 'Could not read model profiles.');
     }
-  };
-
-  useEffect(() => {
-    if (tab === 'Models' && profiles.length === 0) refreshModels();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }
 
   const activateModel = async (name: string) => {
     setBusyModel(name);
+    setModelError(null);
     try {
       await api.activateModel(name);
       await refreshModels();
+    } catch (e) {
+      setModelError(e instanceof Error ? `Could not switch to ${name}: ${e.message}` : `Could not switch to ${name}.`);
     } finally {
       setBusyModel(null);
     }
   };
+
+  /* Probes the saved endpoint and key without changing anything, so a wrong
+     credential is found here rather than as a failed turn. */
+  const testModel = async (name: string) => {
+    setTests((t) => ({ ...t, [name]: 'running' }));
+    try {
+      const result = await api.testProfile(name);
+      setTests((t) => ({ ...t, [name]: result }));
+    } catch (e) {
+      setTests((t) => ({
+        ...t,
+        [name]: { ok: false, reason: 'error', error: e instanceof Error ? e.message : 'failed', latency_ms: 0, models: [], status: null },
+      }));
+    }
+  };
+
+  const shownTools = useMemo(() => {
+    const q = toolQuery.trim().toLowerCase();
+    return (tools ?? []).filter((t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
+  }, [tools, toolQuery]);
 
   return (
     <div className={styles.root}>
@@ -217,30 +273,63 @@ export function SettingsView() {
         {tab === 'General' && (
           <>
             <Title2>General</Title2>
+            <Body1 className={styles.lead}>The Primnox service running on this device.</Body1>
             <div className={styles.row}>
-              <div>
-                <Text weight="semibold">Language</Text>
+              <div className={styles.rowText}>
+                <Text weight="semibold">Service</Text>
                 <br />
-                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                  English
+                <Caption1 className={styles.sub}>{API}</Caption1>
+              </div>
+              {health ? (
+                <span className={mergeClasses(styles.status, styles.ok)}>
+                  <CheckmarkCircleFilled fontSize={14} /> Running · {health.crs}
+                </span>
+              ) : healthError ? (
+                <span className={mergeClasses(styles.status, styles.bad)}>
+                  <DismissCircleFilled fontSize={14} /> Not reachable
+                </span>
+              ) : (
+                <Spinner size="tiny" />
+              )}
+            </div>
+            {health?.model && (
+              <div className={styles.row}>
+                <div className={styles.rowText}>
+                  <Text weight="semibold">Answering with</Text>
+                  <br />
+                  <Caption1 className={styles.sub}>{health.model.base_url}</Caption1>
+                </div>
+                <Text className={styles.mono}>
+                  {health.model.model} {health.model.local ? '· on this device' : ''}
                 </Text>
               </div>
-            </div>
+            )}
+            {health?.sandbox && (
+              <div className={styles.row}>
+                <div className={styles.rowText}>
+                  <Text weight="semibold">Code sandbox</Text>
+                  <br />
+                  <Caption1 className={styles.sub}>Where Python, Node and shell tools run.</Caption1>
+                </div>
+                <Text className={styles.mono}>
+                  {health.sandbox}
+                  {health.node === false ? ' · Node unavailable' : ''}
+                </Text>
+              </div>
+            )}
           </>
         )}
 
         {tab === 'Appearance' && (
           <>
             <Title2>Appearance</Title2>
-            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS }}>
-              Choose how Primnox looks. System follows your OS setting.
-            </Body1>
+            <Body1 className={styles.lead}>Choose how Primnox looks. System follows your OS setting.</Body1>
             <div className={styles.themeCards}>
               {THEME_OPTIONS.map((opt) => (
                 <button
                   key={opt.mode}
                   type="button"
-                  className={`${styles.themeCard} ${mode === opt.mode ? styles.themeCardActive : ''}`}
+                  className={mergeClasses(styles.themeCard, mode === opt.mode && styles.themeCardActive)}
                   onClick={() => setMode(opt.mode)}
                   aria-pressed={mode === opt.mode}
                 >
@@ -256,58 +345,90 @@ export function SettingsView() {
         {tab === 'Models' && (
           <>
             <Title2>Models</Title2>
-            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL }}>
-              Choose which model handles new messages.
+            <Body1 className={styles.lead}>
+              Choose which model handles new messages. This applies to every conversation, not just the open one.
             </Body1>
-            {profiles.length === 0 && (
-              <Text style={{ color: tokens.colorNeutralForeground3 }}>No model profiles reported by the backend.</Text>
+            {modelError && (
+              <MessageBar intent="error" layout="multiline">
+                <MessageBarBody>{modelError}</MessageBarBody>
+              </MessageBar>
             )}
-            {profiles.map((p) => (
-              <Card key={p.name} orientation="horizontal" className={styles.modelRow}>
-                <div>
-                  <Text weight="semibold">{p.name}</Text>
-                  <br />
-                  <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                    {p.model}
-                  </Text>
-                </div>
-                {p.active ? (
-                  <span className={styles.integrationStatus}>
-                    <CheckmarkCircleFilled fontSize={14} />
-                    Active
-                  </span>
-                ) : (
-                  <Button appearance="outline" size="small" disabled={busyModel === p.name} onClick={() => activateModel(p.name)}>
-                    Set active
-                  </Button>
-                )}
-              </Card>
-            ))}
+            {profiles === null && <Spinner size="small" />}
+            {profiles?.length === 0 && !modelError && <Text className={styles.sub}>No model profiles are saved.</Text>}
+            {profiles?.map((p) => {
+              const test = tests[p.name];
+              const local = onDeviceFor(p.kind, p.base_url);
+              return (
+                <Card key={p.name} orientation="horizontal" className={styles.cardRow}>
+                  <div className={styles.cardMain}>
+                    <div className={styles.titleLine}>
+                      <Text weight="semibold">{p.name}</Text>
+                      <Badge appearance="tint" color={local ? 'success' : 'informative'} size="small">
+                        {local ? 'On device' : p.kind === 'gateway' ? 'Gateway' : 'Cloud'}
+                      </Badge>
+                    </div>
+                    <Caption1 className={styles.sub}>
+                      <span className={styles.mono}>{p.model}</span> · {p.base_url}
+                    </Caption1>
+                    {test && test !== 'running' && (
+                      <Caption1 className={test.ok ? styles.ok : styles.bad}>
+                        {test.ok
+                          ? `Reachable in ${Math.round(test.latency_ms)} ms${test.models.length ? ` · ${test.models.length} models` : ''}`
+                          : `Failed: ${test.error || test.reason}`}
+                      </Caption1>
+                    )}
+                  </div>
+                  <div className={styles.cardActions}>
+                    <Button appearance="subtle" size="small" disabled={test === 'running'} onClick={() => testModel(p.name)}>
+                      {test === 'running' ? <Spinner size="extra-tiny" /> : 'Test'}
+                    </Button>
+                    {p.active ? (
+                      <span className={mergeClasses(styles.status, styles.ok)}>
+                        <CheckmarkCircleFilled fontSize={14} />
+                        Active
+                      </span>
+                    ) : (
+                      <Button appearance="outline" size="small" disabled={busyModel === p.name} onClick={() => activateModel(p.name)}>
+                        Set active
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
           </>
         )}
 
-        {tab === 'Tools & Integrations' && (
+        {tab === 'Tools' && (
           <>
-            <Title2>Tools & Integrations</Title2>
-            <Body1 style={{ color: tokens.colorNeutralForeground3, display: 'block', marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalL }}>
-              Connect your tools. Primnox reads what you allow, nothing more.
+            <Title2>Tools</Title2>
+            <Body1 className={styles.lead}>
+              Everything the model can call on this device, and how much each one can change.
             </Body1>
-            {MOCK_INTEGRATIONS.map((i) => (
-              <Card key={i.id} orientation="horizontal" className={styles.integrationCard}>
-                <img src={i.icon} alt="" aria-hidden="true" className={styles.integrationLogo} />
-                <Text weight="semibold" className={styles.integrationName}>
-                  {i.name}
-                </Text>
-                {i.connected ? (
-                  <span className={styles.integrationStatus}>
-                    <CheckmarkCircleFilled fontSize={14} />
-                    Connected
-                  </span>
-                ) : (
-                  <Button appearance="outline" icon={<LinkRegular />} size="small">
-                    Connect
-                  </Button>
-                )}
+            <div className={styles.toolbar}>
+              <SearchBox placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
+              {tools && (
+                <Caption1 className={styles.sub}>
+                  {shownTools.length} of {tools.length}
+                </Caption1>
+              )}
+            </div>
+            {tools === null && <Spinner size="small" />}
+            {shownTools.map((t) => (
+              <Card key={t.name} orientation="horizontal" className={styles.cardRow}>
+                <div className={styles.cardMain}>
+                  <div className={styles.titleLine}>
+                    <Text weight="semibold" className={styles.mono}>
+                      {t.name}
+                    </Text>
+                    <Badge appearance="tint" size="small" color={DANGER_COLOR[t.danger] ?? 'informative'}>
+                      {t.danger} risk
+                    </Badge>
+                  </div>
+                  <Caption1 className={styles.toolDescription} title={t.description}>
+                    {t.description}
+                  </Caption1>
+                </div>
               </Card>
             ))}
           </>
@@ -316,21 +437,16 @@ export function SettingsView() {
         {tab === 'Privacy & Security' && (
           <>
             <Title2>Privacy & Security</Title2>
-            {/* One real control, not three decorative ones. This tab used to
-                show "Save conversation history", "Allow memory" and "Allow
-                file access" as switches wired to nothing — privacy theatre,
-                which is worse than an empty tab. privacy.mirror_enabled is
-                the setting the backend actually has. */}
-            <div className={styles.row}>
-              <div>
+            <div className={styles.row} style={{ borderTop: 'none' }}>
+              <div className={styles.rowText}>
                 <Text weight="semibold">Privacy Mirror</Text>
                 <br />
-                <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                  Replace personal details with placeholders before a turn leaves this device. Only turns that go
-                  to a cloud model or a gateway are scrubbed — a model running on this machine is never sent
-                  anything to replace. What was replaced appears in the turn itself, while that turn is on screen;
-                  the map of real values is never written to disk, so it cannot be shown again later.
-                </Text>
+                <Caption1 className={styles.sub}>
+                  Replace personal details with placeholders before a turn leaves this device. Only turns that go to a
+                  cloud model or a gateway are scrubbed — a model running on this machine is never sent anything to
+                  replace. What was replaced appears in the turn itself, while that turn is on screen; the map of real
+                  values is never written to disk, so it cannot be shown again later.
+                </Caption1>
               </div>
               <Switch
                 checked={mirrorOn ?? false}
@@ -343,65 +459,22 @@ export function SettingsView() {
                 <MessageBarBody>{mirrorError}</MessageBarBody>
               </MessageBar>
             )}
-          </>
-        )}
-
-        {tab === 'Account' && (
-          <>
-            <Title2>Account</Title2>
             <div className={styles.row}>
-              <Text weight="semibold">Aniketh Pani</Text>
-              <Text style={{ color: tokens.colorNeutralForeground3 }}>panianiketh@gmail.com</Text>
-            </div>
-            <div className={styles.row}>
-              <Text weight="semibold">Sign out</Text>
-              <Button appearance="outline" size="small">
-                Sign out
-              </Button>
-            </div>
-          </>
-        )}
-
-        {tab === 'Billing' && (
-          <>
-            <Title2>Billing</Title2>
-            <Card className={styles.planCard}>
-              <div className={styles.planHeader}>
-                <PrimnoxMark size={24} />
-                <Text weight="semibold" size={400}>
-                  Free plan
-                </Text>
+              <div className={styles.rowText}>
+                <Text weight="semibold">Encrypted database</Text>
+                <br />
+                <Caption1 className={styles.sub}>
+                  Whether conversations and memory are stored encrypted on disk. Turning it on shows a recovery phrase
+                  exactly once that cannot be recovered later; this screen only reports the status for now.
+                </Caption1>
               </div>
-              <ul className={styles.planFeatures}>
-                <li className={styles.planFeature}>
-                  <CheckmarkRegular fontSize={16} />
-                  <Text size={200}>Access to Primnox 1</Text>
-                </li>
-                <li className={styles.planFeature}>
-                  <CheckmarkRegular fontSize={16} />
-                  <Text size={200}>Limited file uploads</Text>
-                </li>
-                <li className={styles.planFeature}>
-                  <CheckmarkRegular fontSize={16} />
-                  <Text size={200}>Basic memory</Text>
-                </li>
-                <li className={styles.planFeature}>
-                  <CheckmarkRegular fontSize={16} />
-                  <Text size={200}>Community support</Text>
-                </li>
-              </ul>
-              <UsageMeter label="Messages this month" used={234} total={500} />
-              <UsageMeter label="Files" used={12} total={50} />
-              <UsageMeter label="Image generations" used={3} total={20} />
-              <Button appearance="primary" style={{ marginTop: tokens.spacingVerticalL }}>
-                Upgrade to Pro
-              </Button>
-            </Card>
-            <div className={styles.row}>
-              <Text weight="semibold">Manage subscription</Text>
-              <Button appearance="outline" size="small">
-                Manage
-              </Button>
+              {vault ? (
+                <Badge appearance="tint" color={vault.enabled ? 'success' : 'informative'}>
+                  {vault.enabled ? (vault.locked ? 'On · locked' : 'On') : 'Off'}
+                </Badge>
+              ) : (
+                <Spinner size="tiny" />
+              )}
             </div>
           </>
         )}
@@ -410,14 +483,14 @@ export function SettingsView() {
           <div className={styles.about}>
             <PrimnoxMark size={32} />
             <Title1>Primnox</Title1>
-            <Text style={{ color: tokens.colorNeutralForeground3 }}>Think. Create. Explore.</Text>
-            <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalM }}>
-              Version 2.0.0-alpha
-            </Text>
-            {/* Required by Icons8's free tier for the service logos in
-                Tools & Integrations — see public/integrations/README.md. */}
+            <Text className={styles.sub}>Think. Create. Explore.</Text>
+            <Caption1 className={styles.sub}>
+              Version 2.0.0-alpha{health ? ` · ${health.crs}` : ''}
+            </Caption1>
+            {/* Required by Icons8's free tier for the vendored file-type and
+                service icons — see public/filetypes/README.md. */}
             <Text size={200} className={styles.credit}>
-              Service icons by{' '}
+              Icons by{' '}
               <Link href="https://icons8.com" target="_blank" rel="noreferrer">
                 Icons8
               </Link>

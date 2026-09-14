@@ -1,24 +1,32 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
   Body1,
   Body1Strong,
+  Button,
   Caption1,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
   Spinner,
+  Tag,
+  TagGroup,
   Text,
   Textarea,
+  Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
+import { ArrowClockwiseRegular, WarningRegular } from '@fluentui/react-icons';
 import { PrimnoxMark } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
+import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { fileIcon } from '../fileIcons';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { extractOutline, hasStructure } from '@primnox/ui';
 import { CommandPalette, SLASH_COMMANDS, type SlashCommand } from '../CommandPalette';
@@ -115,12 +123,29 @@ const useStyles = makeStyles({
   },
   composerHintSpacer: { flex: 1 },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
+  tagIcon: { width: '16px', height: '16px' },
+  failedTag: { color: tokens.colorPaletteRedForeground1 },
 });
+
+/* An attachment is on the server the moment it is chosen (upload returns as
+   soon as the bytes are hashed; extraction is a job). `localId` keys the chip
+   before the server has named it. */
+type PendingAttachment = {
+  localId: string;
+  id: string | null;
+  name: string;
+  status: 'uploading' | 'ready' | 'failed';
+  error?: string;
+};
 
 export function ChatView({
   state,
+  conversationTitle,
   onSend,
+  onCancel,
+  onRetry,
   onOpenSearch,
+  onOpenMemory,
   contextOpen,
   onToggleContext,
   accountName,
@@ -128,8 +153,12 @@ export function ChatView({
   onResume,
 }: {
   state: ConversationState;
-  onSend: (text: string) => void;
+  conversationTitle: string;
+  onSend: (text: string, assetIds?: string[]) => Promise<void>;
+  onCancel: (turnId: string) => Promise<unknown>;
+  onRetry: (turnId: string) => Promise<unknown>;
   onOpenSearch: () => void;
+  onOpenMemory: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
   accountName?: string;
@@ -139,6 +168,82 @@ export function ChatView({
   const styles = useStyles();
   const [draft, setDraft] = useState('');
   const [paletteActiveIndex, setPaletteActiveIndex] = useState(0);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+  const [composerError, setComposerError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  const [retrying, setRetrying] = useState<string | null>(null);
+  const sendingRef = useRef(false);
+  /* An attachment is extracted before the turn starts, so no asset.ready
+     event names it during the turn — history carries it, the live stream
+     does not. The files this view itself sent are known for certain, so they
+     are listed straight away instead of only after a reload. */
+  const [sentFiles, setSentFiles] = useState<{ id: string; name: string; kind: string }[]>([]);
+
+  /* Files attached in one conversation must not ride along into the next.
+     They were uploaded against the one they were chosen in, and nothing was
+     sent with them, so the server copy is removed too — deleteAsset is a
+     no-op for anything a turn already references. */
+  const attachmentsRef = useRef(attachments);
+  attachmentsRef.current = attachments;
+  useEffect(() => {
+    return () => {
+      for (const a of attachmentsRef.current) if (a.id) api.deleteAsset(a.id).catch(() => undefined);
+      setAttachments([]);
+      setSentFiles([]);
+      setComposerError(null);
+    };
+  }, [state.id]);
+
+  const attach = async (files: File[]) => {
+    if (!state.id) return;
+    setComposerError(null);
+    for (const file of files) {
+      const localId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      setAttachments((list) => [...list, { localId, id: null, name: file.name, status: 'uploading' }]);
+      try {
+        const asset = await api.upload(file, state.id);
+        setAttachments((list) =>
+          list.map((a) =>
+            a.localId === localId ? { ...a, id: asset.id, name: asset.original_name ?? file.name, status: 'ready' } : a,
+          ),
+        );
+      } catch (e) {
+        const message = e instanceof Error ? e.message : 'Upload failed.';
+        setAttachments((list) => list.map((a) => (a.localId === localId ? { ...a, status: 'failed', error: message } : a)));
+        setComposerError(`${file.name}: ${message}`);
+      }
+    }
+  };
+
+  const removeAttachment = (localId: string) => {
+    const target = attachments.find((a) => a.localId === localId);
+    setAttachments((list) => list.filter((a) => a.localId !== localId));
+    if (target?.id) api.deleteAsset(target.id).catch(() => undefined);
+    if (target?.status === 'failed') setComposerError(null);
+  };
+
+  const uploading = attachments.some((a) => a.status === 'uploading');
+  const runningTurn = [...state.turns].reverse().find((t) => !TERMINAL.includes(t.status));
+
+  /* Every file the conversation has touched, for the Context panel — the
+     turn's own list is filled from asset.ready events and from history. */
+  const conversationFiles = useMemo(() => {
+    const seen = new Map<string, { id: string; name: string; kind: string }>();
+    for (const t of state.turns) for (const a of t.assets) if (!seen.has(a.id)) seen.set(a.id, a);
+    for (const a of sentFiles) if (!seen.has(a.id)) seen.set(a.id, a);
+    return [...seen.values()];
+  }, [state.turns, sentFiles]);
+
+  const retry = async (turnId: string) => {
+    setRetrying(turnId);
+    try {
+      await onRetry(turnId);
+    } catch (e) {
+      setComposerError(e instanceof Error ? `Retry failed: ${e.message}` : 'Retry failed.');
+    } finally {
+      setRetrying(null);
+    }
+  };
 
   /* The most recent reply that is actually sectioned drives the Plan rail.
      Scanning backwards rather than taking the last turn means a short
@@ -178,10 +283,31 @@ export function ChatView({
   const paletteOpen = /^\/[^\s]*$/.test(draft);
   const paletteFilter = paletteOpen ? draft.slice(1) : '';
 
-  const submit = () => {
-    if (!draft.trim()) return;
-    onSend(draft);
+  /* The draft and chips are cleared before the request so a second Enter in
+     the same tick has nothing to send, and handed back if the send fails —
+     a failed send must never swallow what was typed. */
+  const submit = async () => {
+    const text = draft.trim();
+    if (!text || uploading || sendingRef.current) return;
+    sendingRef.current = true;
+    const sent = attachments;
+    const ids = sent.filter((a) => a.status === 'ready' && a.id).map((a) => a.id as string);
     setDraft('');
+    setAttachments([]);
+    setComposerError(null);
+    try {
+      await onSend(text, ids);
+      setSentFiles((list) => [
+        ...list,
+        ...sent.filter((a) => a.status === 'ready' && a.id).map((a) => ({ id: a.id as string, name: a.name, kind: '' })),
+      ]);
+    } catch (e) {
+      setDraft(text);
+      setAttachments(sent);
+      setComposerError(e instanceof Error ? `Couldn't send: ${e.message}` : "Couldn't send that message.");
+    } finally {
+      sendingRef.current = false;
+    }
   };
 
   const runCommand = (command: SlashCommand) => {
@@ -204,6 +330,39 @@ export function ChatView({
             onActiveIndexChange={setPaletteActiveIndex}
             onSelect={runCommand}
           />
+        )}
+        {attachments.length > 0 && (
+          <TagGroup
+            aria-label="Attached files"
+            size="small"
+            onDismiss={(_, d) => removeAttachment(d.value as string)}
+          >
+            {attachments.map((a) => (
+              <Tooltip
+                key={a.localId}
+                content={a.status === 'failed' ? a.error ?? 'Upload failed' : a.name}
+                relationship="description"
+              >
+                <Tag
+                  value={a.localId}
+                  dismissible
+                  dismissIcon={{ 'aria-label': `Remove ${a.name}` }}
+                  className={a.status === 'failed' ? styles.failedTag : undefined}
+                  media={
+                    a.status === 'uploading' ? (
+                      <Spinner size="extra-tiny" />
+                    ) : a.status === 'failed' ? (
+                      <WarningRegular />
+                    ) : (
+                      <img src={fileIcon('', a.name)} alt="" aria-hidden="true" className={styles.tagIcon} />
+                    )
+                  }
+                >
+                  {a.name}
+                </Tag>
+              </Tooltip>
+            ))}
+          </TagGroup>
         )}
         <Textarea
           value={draft}
@@ -242,8 +401,26 @@ export function ChatView({
           appearance="filled-lighter"
           disabled={!state.id}
         />
-        <ComposerActions canSend={!!state.id && !!draft.trim()} onSend={submit} />
+        <ComposerActions
+          canSend={!!state.id && !!draft.trim() && !uploading}
+          onSend={submit}
+          onAttach={attach}
+          attachDisabledReason={
+            !state.id
+              ? 'Start a chat to attach files'
+              : state.incognito
+                ? 'Attachments are stored on disk, so they are unavailable in an incognito chat'
+                : undefined
+          }
+          running={!!runningTurn}
+          onStop={() => runningTurn && onCancel(runningTurn.id).catch(() => undefined)}
+        />
       </div>
+      {composerError && (
+        <MessageBar intent="error" layout="multiline" className={styles.composerHint}>
+          <MessageBarBody>{composerError}</MessageBarBody>
+        </MessageBar>
+      )}
       <div className={styles.composerHint}>
         <Text size={100}>Enter to send · Shift+Enter for new line</Text>
         <div className={styles.composerHintSpacer} />
@@ -312,9 +489,13 @@ export function ChatView({
                         <ToolCallRow key={`${c.name}-${i}`} call={c} />
                       ))}
                     {t.executions.map((x) => (
-                      <ExecutionRun key={x.id} execution={x} />
+                      <ExecutionRun
+                        key={x.id}
+                        execution={x}
+                        onOpenArtifact={(id, name) => setPreview({ id, name })}
+                      />
                     ))}
-                    <AssetChips assets={t.assets} />
+                    <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
                     {t.workspaces.map((w) => (
                       <CanvasBlock key={w.id} id={w.id} title={w.title} version={w.version} />
                     ))}
@@ -325,12 +506,17 @@ export function ChatView({
                       /* A failed turn has no text and never will — showing the
                          spinner next to its own error message left it
                          "Thinking…" forever. */
-                      !t.error && (
-                        <div className={styles.pending}>
-                          <Spinner size="tiny" />
-                          <Caption1>Thinking…</Caption1>
-                        </div>
-                      )
+                      !t.error &&
+                      (t.status === 'cancelled' ? (
+                        <Caption1>Stopped before replying.</Caption1>
+                      ) : (
+                        !TERMINAL.includes(t.status) && (
+                          <div className={styles.pending}>
+                            <Spinner size="tiny" />
+                            <Caption1>Thinking…</Caption1>
+                          </div>
+                        )
+                      ))
                     )}
 
                     {/* layout="multiline" is load-bearing: provider errors are
@@ -343,6 +529,22 @@ export function ChatView({
                           <MessageBarTitle>Couldn't complete that</MessageBarTitle>
                           {t.error.message ?? 'Something went wrong.'}
                         </MessageBarBody>
+                        {/* Retry makes a new turn that references this one
+                            (§5.2.3); an error the runtime marked
+                            non-retryable gets no button, since pressing it
+                            would only fail the same way. */}
+                        {t.error.retryable !== false && (
+                          <MessageBarActions>
+                            <Button
+                              size="small"
+                              icon={<ArrowClockwiseRegular />}
+                              disabled={retrying === t.id}
+                              onClick={() => retry(t.id)}
+                            >
+                              Retry
+                            </Button>
+                          </MessageBarActions>
+                        )}
                       </MessageBar>
                     )}
                   </div>
@@ -360,13 +562,18 @@ export function ChatView({
       {body}
       {contextOpen && (
         <ContextPanel
-          conversationTitle={state.turns[0]?.userText ?? ''}
+          conversationTitle={conversationTitle}
           turnCount={state.turns.length}
+          incognito={state.incognito}
+          files={conversationFiles}
+          onOpenFile={(id, name) => setPreview({ id, name })}
+          onOpenMemory={onOpenMemory}
           outline={outline}
           onJump={jumpToSection}
           onClose={onToggleContext}
         />
       )}
+      <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }

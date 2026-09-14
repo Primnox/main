@@ -12,6 +12,7 @@ import {
   MessageBarBody,
   Spinner,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { ArrowCounterclockwiseRegular, DocumentTextRegular } from '@fluentui/react-icons';
@@ -58,6 +59,8 @@ const useStyles = makeStyles({
   title: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   meta: { color: tokens.colorNeutralForeground3 },
   body: { padding: tokens.spacingHorizontalM, maxHeight: '420px', overflowY: 'auto' },
+  rootFill: { marginTop: 0, height: '100%', display: 'flex', flexDirection: 'column' },
+  bodyFill: { maxHeight: 'none', flex: 1, minHeight: 0 },
   pre: {
     margin: 0,
     fontFamily: tokens.fontFamilyMonospace,
@@ -80,7 +83,20 @@ const useStyles = makeStyles({
  * new v3 carrying v1's content, so the version you left is still on the list
  * and nothing is destroyed by looking.
  */
-export function CanvasBlock({ id, title, version }: { id: string; title: string; version: number }) {
+/* `fill` is the Notes screen: the document is the whole page there, so it
+   takes the height it is given instead of capping itself like an inline
+   block in a transcript. */
+export function CanvasBlock({
+  id,
+  title,
+  version,
+  fill = false,
+}: {
+  id: string;
+  title: string;
+  version: number;
+  fill?: boolean;
+}) {
   const styles = useStyles();
   const [ws, setWs] = useState<Workspace | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +135,7 @@ export function CanvasBlock({ id, title, version }: { id: string; title: string;
   const versions = ws?.versions ?? [];
 
   return (
-    <div className={styles.root}>
+    <div className={mergeClasses(styles.root, fill && styles.rootFill)}>
       <div className={styles.bar}>
         <DocumentTextRegular />
         <Body1Strong className={styles.title}>{ws?.title ?? title}</Body1Strong>
@@ -160,7 +176,7 @@ export function CanvasBlock({ id, title, version }: { id: string; title: string;
         </div>
       ) : (
         ws && (
-          <div className={styles.body}>
+          <div className={mergeClasses(styles.body, fill && styles.bodyFill)}>
             {isProse(path, ws.kind) ? (
               <MarkdownMessage text={content} />
             ) : (

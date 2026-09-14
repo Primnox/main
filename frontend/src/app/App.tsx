@@ -35,13 +35,15 @@ const useStyles = makeStyles({
   },
 });
 
-/* Primnox's app shell. Chat is wired to the real backend (useChat, see its
- * own doc comment) — Projects/Notes/Calendar/Library/Memory stay on
- * mock-data.ts because those screens have no backend at all yet (checked:
- * lib/crs.ts's `api` object has no matching endpoints). That's an honest
- * scope boundary, not a shortcut — wiring them to something that doesn't
- * exist isn't possible, and pretending otherwise would be worse than mock
- * data clearly labeled as such.
+/* Primnox's app shell. Every screen reads the real backend:
+ *
+ *   Chat      — useChat (socket fold + conversation/folder mutations)
+ *   Projects  — folders and the conversations filed in them
+ *   Notes     — documents authored in chat (/workspaces)
+ *   Library   — every stored file (/assets)
+ *   Memory    — permanent memory (/memories)
+ *   Calendar  — a real month grid; there is no calendar backend, and the
+ *               screen says so instead of inventing events
  */
 export function App() {
   const styles = useStyles();
@@ -49,7 +51,9 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(true);
-  const { conversations, folders, conversationsLoaded, state, openConversation, newChat, sendMessage } = useChat();
+  const [documentId, setDocumentId] = useState<string | null>(null);
+  const chat = useChat();
+  const { conversations, folders, conversationsLoaded, state, openConversation, newChat } = chat;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -78,11 +82,17 @@ export function App() {
     setActiveView(view);
   };
 
+  const goToConversation = (id: string) => {
+    navigate('chats');
+    openConversation(id);
+  };
+
   // The most recent conversation that isn't the one already open — what "pick
   // up where you left off" would actually return you to. Undefined when there
   // is nothing to go back to, which hides the card rather than showing a
   // dead-end.
   const resumeConversation = conversations.find((c) => c.id !== state.id);
+  const openTitle = conversations.find((c) => c.id === state.id)?.title ?? '';
 
   return (
     <div className={styles.frame}>
@@ -95,27 +105,18 @@ export function App() {
             navigate('chats');
             newChat();
           }}
+          onSearch={() => setSearchOpen(true)}
           connected={state.connected}
           accountName="Aniketh Pani"
           onSettings={() => setSettingsOpen(true)}
         >
           <RecentsPanel
-            conversations={conversations}
-            folders={folders}
-            loaded={conversationsLoaded}
+            chat={chat}
             activeConversationId={state.id ?? ''}
-            onOpen={(id) => {
-              navigate('chats');
-              openConversation(id);
-            }}
+            onOpen={goToConversation}
             onIncognito={() => {
               navigate('chats');
               newChat(true);
-            }}
-            onNewFolder={() => {
-              /* Folder creation needs a name-entry UI this pass didn't build
-                 yet — api.createFolder(name) is ready in lib/crs.ts whenever
-                 that input lands. */
             }}
           />
         </FluentRail>
@@ -128,8 +129,12 @@ export function App() {
               {activeView === 'chats' && (
                 <ChatView
                   state={state}
-                  onSend={sendMessage}
+                  conversationTitle={openTitle}
+                  onSend={chat.sendMessage}
+                  onCancel={chat.cancelTurn}
+                  onRetry={chat.retryTurn}
                   onOpenSearch={() => setSearchOpen(true)}
+                  onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
                   accountName="Aniketh Pani"
@@ -137,9 +142,9 @@ export function App() {
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
                 />
               )}
-              {activeView === 'projects' && <ProjectsView />}
+              {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
               {activeView === 'memory' && <MemoryView />}
-              {activeView === 'notes' && <NotesView />}
+              {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
               {activeView === 'calendar' && <CalendarView />}
               {activeView === 'library' && <LibraryView />}
             </>
@@ -151,9 +156,11 @@ export function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         conversations={conversations}
-        onOpenConversation={(id) => {
-          navigate('chats');
-          openConversation(id);
+        folders={folders}
+        onOpenConversation={goToConversation}
+        onOpenDocument={(id) => {
+          setDocumentId(id);
+          navigate('notes');
         }}
         onNavigate={navigate}
       />
