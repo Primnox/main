@@ -458,6 +458,43 @@ _MAX_TOKENS = 448
 # already coalesces the duplicates the overlap produces.
 _OVERLAP_TOKENS = 64
 
+# REPETITION BLINDS THE MODEL. Measured 2026-09-13, token-level: "Jake called
+# me." puts 0.99 on B-FIRSTNAME, but "Jake called me. Later Jake emailed. Also
+# Jake texted." puts 0.98 on O for every one of the three — so all three went
+# to the provider in clear. The model is not uncertain about a repeated value,
+# it is confidently wrong about it (it appears never to have seen one value
+# repeated in training), so no threshold reaches it.
+#
+# Across 30 first names x 13 sentence shapes, 840 occurrences:
+#   one mention, sentence-initial / mid / after a sentence    0% leaked
+#   same name in 2 sentences                                  52%
+#   same name in 3 sentences                                  97%
+#   three-line chat log naming one person                     98%
+#   all shapes                                                55%
+# It is not a sentence-position effect. It is not limited to names either:
+# "Denver" x3 was caught 0/3 and "Maple Avenue" x3 1/3, while structured
+# values (a phone number, an SSN, a username) repeated three times were
+# still caught every time.
+#
+# The fix is to show the model each sentence on its own, where the value
+# occurs once and it sees it normally, and to spread what it finds to the
+# value's other occurrences. Both halves are needed — sentences alone left
+# 9% leaking (a name twice in ONE sentence stays blind), spreading alone 36%
+# (it has nothing to spread when every occurrence was missed); together, 1%.
+#
+# The extra pass is additive and it is not free: run over sentences on their
+# own the model loses context and invents things ('Singleton' FIRSTNAME, a
+# timestamp as DOB — 12 new spans on 12k characters of technical docs). So
+# its spans are only KEPT for a string that occurs more than once in the
+# text, which is exactly the population the full pass is blind to; a
+# once-only string is the full pass's job and the full pass already gets it.
+_SENTENCE_END_RE = re.compile(r"[.!?]+(?=\s)|\n")
+
+# The isolation pass is many short inputs, where per-call overhead dominates.
+# Measured on 180 sentences of a technical doc: 14.3s one at a time, 3.2s
+# batched at 32 — less than the 4.6s of the single full pass itself.
+_ISOLATION_BATCH_SIZE = 32
+
 
 def _token_windows(text: str) -> "list[tuple[int, str]]":
     """Split `text` into (char_offset, chunk) windows that fit the model.
@@ -494,6 +531,48 @@ def _token_windows(text: str) -> "list[tuple[int, str]]":
         windows.append((start, text[start:end]))
         if i + _MAX_TOKENS >= len(offsets):
             break
+    return windows
+
+
+def _repeated_words(text: str) -> set[str]:
+    words = re.findall(r"\w+", text.casefold())
+    seen: set[str] = set()
+    repeated: set[str] = set()
+    for w in words:
+        (repeated if w in seen else seen).add(w)
+    return repeated
+
+
+def _isolation_windows(text: str) -> "list[tuple[int, str]]":
+    """One (char_offset, chunk) window per sentence or line, for the pass that
+    shows the model a repeated value one occurrence at a time.
+
+    Empty when there is nothing that pass could contribute: a single
+    sentence is exactly what the full pass already saw, and a sentence with no
+    repeated word cannot hold a repeated value — which is the only kind of
+    span the pass is allowed to keep.
+    """
+    segments: list[tuple[int, str]] = []
+    start = 0
+    for m in _SENTENCE_END_RE.finditer(text):
+        if text[start:m.end()].strip():
+            segments.append((start, text[start:m.end()]))
+        start = m.end()
+    if text[start:].strip():
+        segments.append((start, text[start:]))
+    if len(segments) <= 1:
+        return []
+
+    repeated = _repeated_words(text)
+    if not repeated:
+        return []
+    windows: list[tuple[int, str]] = []
+    for offset, segment in segments:
+        if not repeated.intersection(re.findall(r"\w+", segment.casefold())):
+            continue
+        # A line of minified code is one "sentence" of any length.
+        for i, piece in _token_windows(segment):
+            windows.append((offset + i, piece))
     return windows
 
 
@@ -594,7 +673,8 @@ def model_status() -> str:
 # Unlike redact_text() (one-way, destroys the value), a ScrubSession replaces each
 # PII value with a STABLE placeholder (§LABEL_n§) and keeps a local map so the
 # model's reply can be de-anonymized before the user sees it. The same original
-# always maps to the same placeholder within a session, so the cloud model sees
+# (and, for the labels in _CASE_INSENSITIVE_LABELS, the same original in any
+# case) always maps to the same placeholder within a session, so the cloud model sees
 # consistent tokens and rehydration is unambiguous.
 #
 # This is the engine behind the cloud-boundary privacy gate in gateway.py — the
@@ -792,7 +872,9 @@ def _is_unrecognised_card_issuer(text: str, start: int, end: int) -> bool:
 
 def _detect_spans(text: str) -> list[dict]:
     """Return non-overlapping PII spans [{start, end, label, text}] for `text`,
-    using the DeBERTa model when ready, always backstopped by regex."""
+    using the DeBERTa model when ready, always backstopped by regex, then
+    re-checked sentence by sentence for repeated values and extended to every
+    occurrence of what was found."""
     spans: list[dict] = []
 
     if _pipeline is not None:
@@ -816,13 +898,7 @@ def _detect_spans(text: str) -> list[dict]:
             # to join, and the redaction covers "44" while "32" goes to the
             # provider in clear. The gate belongs on the whole entity — see
             # `_gate_of` after the merge.
-            for e in entities:
-                label = e.get("entity_group", "").upper()
-                if label in _REDACT_LABELS:
-                    s, en = i + e["start"], i + e["end"]
-                    spans.append({"start": s, "end": en, "label": label,
-                                  "text": text[s:en],
-                                  "score": float(e.get("score") or 0.0)})
+            spans.extend(_entity_spans(text, i, entities))
 
     # Regex backstop (also runs while the model loads — closes the startup gap
     # for the patterns it covers).
@@ -837,6 +913,119 @@ def _detect_spans(text: str) -> list[dict]:
             spans.append({"start": s, "end": en, "label": label,
                           "text": text[s:en], "score": 1.0})
 
+    found = _merge_and_gate(text, spans)
+
+    if _pipeline is not None:
+        for sp in _merge_and_gate(text, _isolation_spans(text)):
+            # Only a value that repeats — see _SENTENCE_END_RE for why the
+            # pass is not trusted with anything else.
+            if _occurrence_count(text, sp["text"]) < 2:
+                continue
+            if any(_overlaps(sp, f) for f in found):
+                continue
+            found.append(sp)
+
+    return _propagate_to_repeats(text, found)
+
+
+def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
+    """Pipeline entities for the window at `offset`, as spans over `text`."""
+    spans = []
+    for e in entities:
+        label = e.get("entity_group", "").upper()
+        if label in _REDACT_LABELS:
+            s, en = offset + e["start"], offset + e["end"]
+            spans.append({"start": s, "end": en, "label": label,
+                          "text": text[s:en],
+                          "score": float(e.get("score") or 0.0)})
+    return spans
+
+
+def _isolation_spans(text: str) -> list[dict]:
+    """Raw spans from running the model over each sentence on its own."""
+    windows = _isolation_windows(text)
+    if not windows:
+        return []
+    try:
+        results = _pipeline([chunk for _, chunk in windows],  # type: ignore[misc]
+                            batch_size=_ISOLATION_BATCH_SIZE)
+    except Exception as exc:
+        # The full pass has already run, so this leaves exactly the
+        # pre-isolation behaviour — which leaks repeated values. Loud for the
+        # same reason as the full-pass failure above.
+        log.error("PII ISOLATION PASS SKIPPED over %d sentence(s) (%s) — "
+                  "repeated names and places were NOT re-checked",
+                  len(windows), exc)
+        return []
+    spans: list[dict] = []
+    for (offset, _), entities in zip(windows, results):
+        spans.extend(_entity_spans(text, offset, entities))
+    return spans
+
+
+def _whole_occurrences(text: str, value: str, flags: int = 0):
+    return re.finditer(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, flags)
+
+
+def _occurrence_count(text: str, value: str) -> int:
+    return sum(1 for _ in _whole_occurrences(text, value, re.IGNORECASE))
+
+
+def _overlaps(a: dict, b: dict) -> bool:
+    return a["start"] < b["end"] and b["start"] < a["end"]
+
+
+def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
+    """Extend each detected value to its other whole-word occurrences.
+
+    The model saw one occurrence and not the others (see _SENTENCE_END_RE);
+    the value is the same value wherever it appears, so it gets the same
+    treatment.
+
+    Exact case only. Folding case here would turn one spurious sentence-
+    initial "Will" FIRSTNAME into a redaction of every "will" in the text.
+    Case variants of a real name that WERE detected still share a
+    placeholder — that is ScrubSession's job, not detection's.
+
+    Only values containing a letter: the measured blindness is to words, and
+    a number the model tagged once (an AMOUNT "30") says nothing about every
+    other "30" in the text.
+
+    The context checks run again at each new position, because they are
+    about the position and not the value: "blue" beside "eyes" is an eye
+    colour, the same "blue" beside "theme" further down is not.
+    """
+    out = list(spans)
+    for sp in spans:
+        if not any(ch.isalpha() for ch in sp["text"]):
+            continue
+        for m in _whole_occurrences(text, sp["text"]):
+            candidate = {"start": m.start(), "end": m.end(),
+                         "label": sp["label"], "text": m.group(0)}
+            if any(_overlaps(candidate, o) for o in out):
+                continue
+            if _rejected_in_context(text, m.start(), m.end(), sp["label"]):
+                continue
+            out.append(candidate)
+    out.sort(key=lambda x: x["start"])
+    return out
+
+
+def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
+    """The checks that depend on what surrounds a span, not on its text."""
+    if label in _NAME_LABELS and _is_word_fragment(text, start, end):
+        return True
+    if _is_numeric_sequence_fragment(text, start, end):
+        return True
+    if _is_internal_id_fragment(text, start, end):
+        return True
+    if label == "EYECOLOR" and _is_unanchored_eyecolor(text, start, end):
+        return True
+    return False
+
+
+def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
+    """Coalesce raw subword spans into entities and apply every gate."""
     if not spans:
         return []
 
@@ -882,13 +1071,7 @@ def _detect_spans(text: str) -> list[dict]:
         # subword pieces it was built from.
         if sp["score"] < _NER_MIN_SCORE_BY_LABEL.get(sp["label"], _NER_MIN_SCORE):
             continue
-        if sp["label"] in _NAME_LABELS and _is_word_fragment(text, s, en):
-            continue
-        if _is_numeric_sequence_fragment(text, s, en):
-            continue
-        if _is_internal_id_fragment(text, s, en):
-            continue
-        if sp["label"] == "EYECOLOR" and _is_unanchored_eyecolor(text, s, en):
+        if _rejected_in_context(text, s, en, sp["label"]):
             continue
         if sp["label"] == "CREDITCARDISSUER" and _is_unrecognised_card_issuer(text, s, en):
             continue
@@ -896,11 +1079,32 @@ def _detect_spans(text: str) -> list[dict]:
     return out
 
 
+# Labels whose value is ordinary language, where case is how it happened to be
+# typed rather than part of what it is. Measured live: "Jake called me. Also
+# jake texted." handed the model two different placeholders for one person.
+#
+# Scoped, not applied to every label: "Hunter2" and "hunter2" are different
+# passwords, and a username, URL path, key or wallet address can differ from
+# another only by case. Folding those would rehydrate the wrong secret into a
+# tool call.
+#
+# Case only. "Jaek" is deliberately NOT folded into "Jake" — a spelling
+# distance small enough to catch typos also collapses Jon/Joan and Ali/Alia,
+# which are different people.
+_CASE_INSENSITIVE_LABELS = {
+    "FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX",
+    "CITY", "COUNTY", "STATE", "STREET", "SECONDARYADDRESS",
+    "COMPANYNAME", "JOBAREA", "JOBTITLE", "JOBTYPE",
+    "CREDITCARDISSUER", "EYECOLOR", "GENDER", "SEX",
+}
+
+
 class ScrubSession:
     """Reversible PII scrubber with a per-session placeholder map."""
 
     def __init__(self) -> None:
         self._to_placeholder: dict[str, str] = {}   # original  -> §LABEL_n§
+        self._folded: dict[str, str] = {}            # casefolded original -> §LABEL_n§
         self.to_original: dict[str, str] = {}        # §LABEL_n§ -> original
         self._counters: dict[str, int] = {}
         self.events: list[dict] = []                 # ordered unique reveals
@@ -909,10 +1113,24 @@ class ScrubSession:
         existing = self._to_placeholder.get(original)
         if existing:
             return existing
+        folded = original.casefold() if label in _CASE_INSENSITIVE_LABELS else None
+        if folded is not None:
+            existing = self._folded.get(folded)
+            if existing:
+                # Another spelling of a value already seen. It gets that
+                # placeholder, but rehydration keeps the FIRST spelling and
+                # there is no second reveal entry: the scheduler builds its
+                # tool-call rehydration map from the reveal keyed by
+                # placeholder, so a second entry would make a tool call and
+                # the streamed reply restore different spellings.
+                self._to_placeholder[original] = existing
+                return existing
         n = self._counters.get(label, 0) + 1
         self._counters[label] = n
         ph = f"§{label}_{n}§"
         self._to_placeholder[original] = ph
+        if folded is not None:
+            self._folded[folded] = ph
         self.to_original[ph] = original
         self.events.append({"original": original, "placeholder": ph, "label": label})
         return ph

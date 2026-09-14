@@ -317,6 +317,228 @@ def test_same_value_reuses_one_placeholder():
     assert out.count(sess._to_placeholder["a@b.com"]) == 2
 
 
+def _tagging_pipeline(values: dict[str, tuple[str, float]]):
+    """A fake NER pipeline tagging every whole-word occurrence of `values`
+    ({text: (label, score)}), for both the single-chunk full pass and the
+    batched sentence pass."""
+    import re as _re
+
+    def run(chunk):
+        out = []
+        for value, (label, score) in values.items():
+            for m in _re.finditer(r"(?<!\w)" + _re.escape(value) + r"(?!\w)", chunk):
+                out.append({"entity_group": label, "start": m.start(),
+                            "end": m.end(), "score": score})
+        return out
+
+    def fake(inputs, **_kw):
+        return [run(c) for c in inputs] if isinstance(inputs, list) else run(inputs)
+    return fake
+
+
+# ── Case variants share one placeholder ───────────────────────────────────────
+#
+# Measured live: "Jake called me. Later Jaek emailed. Also jake texted." gave
+# "Jaek" §FIRSTNAME_1§ and "jake" §FIRSTNAME_2§ — the cloud model was told
+# about two people where there was one.
+
+def test_case_variants_of_a_name_share_one_placeholder(monkeypatch):
+    text = "Jake called. Then jake emailed. JAKE texted too."
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {"Jake": ("FIRSTNAME", 0.99), "jake": ("FIRSTNAME", 0.99), "JAKE": ("FIRSTNAME", 0.99)}))
+    sess = mirror.ScrubSession()
+    out = sess.scrub(text)
+    assert out == "§FIRSTNAME_1§ called. Then §FIRSTNAME_1§ emailed. §FIRSTNAME_1§ texted too."
+    # The reply restores the spelling the user first used.
+    assert sess.rehydrate("say hi to §FIRSTNAME_1§") == "say hi to Jake"
+
+
+def test_a_misspelling_is_not_merged_into_the_name(monkeypatch):
+    """Case only — a typo distance that catches "Jaek" also collapses
+    genuinely different people (Jon/Joan)."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {"Jake": ("FIRSTNAME", 0.99), "Jaek": ("FIRSTNAME", 0.99)}))
+    sess = mirror.ScrubSession()
+    sess.scrub("Jake called. Jaek emailed.")
+    assert sess._to_placeholder["Jake"] != sess._to_placeholder["Jaek"]
+
+
+def test_case_variants_of_a_password_stay_distinct(monkeypatch):
+    """Case is part of a secret. Folding it would rehydrate the wrong
+    password into whichever tool call used the second one."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {"Hunter2xyz": ("PASSWORD", 0.99), "hunter2xyz": ("PASSWORD", 0.99)}))
+    sess = mirror.ScrubSession()
+    out = sess.scrub("old: Hunter2xyz new: hunter2xyz")
+    assert sess._to_placeholder["Hunter2xyz"] != sess._to_placeholder["hunter2xyz"]
+    assert sess.rehydrate(out) == "old: Hunter2xyz new: hunter2xyz"
+
+
+def test_the_reveal_has_one_entry_per_placeholder(monkeypatch):
+    """scheduler.py builds {placeholder: original} from this list to rehydrate
+    tool calls. A second entry for a case variant would make that map restore
+    a different spelling than the streamed reply does."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {"Jake": ("FIRSTNAME", 0.99), "jake": ("FIRSTNAME", 0.99)}))
+    sess = mirror.ScrubSession()
+    sess.scrub("Jake called. Then jake emailed.")
+    placeholders = [e["placeholder"] for e in sess.mapping]
+    assert placeholders == ["§FIRSTNAME_1§"]
+    assert sess.mapping[0]["original"] == "Jake"
+
+
+# ── Repeated values: the model goes blind to them ────────────────────────────
+#
+# Measured 2026-09-13 against the real model: one mention of a name is caught
+# in every sentence position, but the SAME name mentioned three times puts
+# 0.98 on "not PII" for every occurrence, and all three leaked. 55% of 840
+# name occurrences across repetition shapes leaked; "Denver" x3 was 0/3.
+# `_collapsing_pipeline` reproduces exactly that behaviour: it tags a value
+# only in an input where that value occurs once.
+
+def _collapsing_pipeline(values: dict[str, str], score: float = 0.99):
+    import re as _re
+
+    def run(chunk):
+        out = []
+        for value, label in values.items():
+            hits = list(_re.finditer(r"(?<!\w)" + _re.escape(value) + r"(?!\w)",
+                                     chunk, _re.IGNORECASE))
+            if len(hits) == 1:
+                out.append({"entity_group": label, "start": hits[0].start(),
+                            "end": hits[0].end(), "score": score})
+        return out
+
+    def fake(inputs, **_kw):
+        return [run(c) for c in inputs] if isinstance(inputs, list) else run(inputs)
+    return fake
+
+
+def test_a_name_repeated_across_sentences_never_reaches_the_provider(monkeypatch):
+    """The live message shape, with the spellings made identical: the full
+    pass sees three Jakes and tags none of them."""
+    text = "Jake called me. Later Jake emailed. Also Jake texted."
+    monkeypatch.setattr(mirror, "_pipeline", _collapsing_pipeline({"Jake": "FIRSTNAME"}))
+    sess = mirror.ScrubSession()
+    out = sess.scrub(text)
+    assert "Jake" not in out
+    assert out == "§FIRSTNAME_1§ called me. Later §FIRSTNAME_1§ emailed. Also §FIRSTNAME_1§ texted."
+    assert sess.rehydrate(out) == text
+
+
+def test_a_repeated_city_on_separate_lines_is_scrubbed(monkeypatch):
+    """Not a names-only problem — measured, "Denver" x3 was caught 0/3.
+    Lines are isolated as well as sentences: a chat log has no full stops."""
+    text = "moving to Denver\nDenver rent is high\nstill, Denver"
+    monkeypatch.setattr(mirror, "_pipeline", _collapsing_pipeline({"Denver": "CITY"}))
+    out = mirror.ScrubSession().scrub(text)
+    assert "Denver" not in out
+
+
+def test_a_name_twice_in_one_sentence_is_covered_by_propagation(monkeypatch):
+    """Sentence isolation alone cannot see this one — both occurrences share
+    a sentence. Found once elsewhere, the value covers every occurrence."""
+    text = "Jake called. I told Jake that Jake was right."
+    monkeypatch.setattr(mirror, "_pipeline", _collapsing_pipeline({"Jake": "FIRSTNAME"}))
+    out = mirror.ScrubSession().scrub(text)
+    assert "Jake" not in out
+
+
+def test_the_isolation_pass_cannot_add_a_once_only_value(monkeypatch):
+    """Run over a sentence on its own the model loses context and invents
+    things (measured: 'Singleton' as FIRSTNAME). Its spans are only kept for a
+    value that repeats — a once-only value is the full pass's call."""
+    # The first sentence shares words with the second, so it IS isolated —
+    # the filter under test is the value's count, not window selection.
+    text = "Use a Singleton for the factory. The factory owns it."
+    assert any("Singleton" in c for _, c in mirror._isolation_windows(text))
+
+    def fake(inputs, **_kw):
+        if not isinstance(inputs, list):
+            return []  # the full pass, with context, tags nothing
+        return [[{"entity_group": "FIRSTNAME", "start": c.index("Singleton"),
+                  "end": c.index("Singleton") + len("Singleton"), "score": 0.95}]
+                if "Singleton" in c else [] for c in inputs]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    assert mirror.ScrubSession().scrub(text) == text
+
+
+def test_propagation_is_exact_case(monkeypatch):
+    """One spurious sentence-initial "Will" must not take every "will" in the
+    text with it."""
+    text = "Will it pass? I will check. Will said so."
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline({"Will": ("FIRSTNAME", 0.95)}))
+    out = mirror.ScrubSession().scrub(text)
+    assert "I will check" in out
+
+
+def test_propagation_rechecks_the_context_gate_at_each_position(monkeypatch):
+    """EYECOLOR is anchored on "eye" nearby — a property of the position, not
+    the word. The same "blue" far from any eye stays."""
+    text = ("my eyes are blue, always have been. "
+            "Unrelated, but for the dashboard I would like the blue theme please.")
+    first_blue = text.index("blue")
+
+    def fake(inputs, **_kw):
+        full = [{"entity_group": "EYECOLOR", "start": first_blue,
+                 "end": first_blue + 4, "score": 0.99}]
+        return [[] for _ in inputs] if isinstance(inputs, list) else full
+
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    out = mirror.ScrubSession().scrub(text)
+    assert "eyes are §EYECOLOR_1§" in out
+    assert "the blue theme" in out
+
+
+def test_a_number_is_not_propagated(monkeypatch):
+    """The blindness is to words. An AMOUNT tagged once says nothing about
+    every other "30" in the text."""
+    text = "I owe 30 dollars. The grace period is 30 days."
+    start = text.index("30")
+
+    def fake(inputs, **_kw):
+        full = [{"entity_group": "AMOUNT", "start": start, "end": start + 2, "score": 0.99}]
+        return [[] for _ in inputs] if isinstance(inputs, list) else full
+
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    out = mirror.ScrubSession().scrub(text)
+    assert "is 30 days" in out
+
+
+def test_an_isolation_pass_failure_keeps_the_full_pass_result(monkeypatch):
+    """The second pass is additive. If it raises, what the full pass found
+    must still be scrubbed and the turn must not fail."""
+    text = "Priya called. Priya emailed. My card is 4111-1111-1111-1111."
+    start = text.index("Priya")
+
+    def fake(inputs, **_kw):
+        if isinstance(inputs, list):
+            raise RuntimeError("simulated batch failure")
+        return [{"entity_group": "FIRSTNAME", "start": start, "end": start + 5, "score": 0.99}]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    out = mirror.ScrubSession().scrub(text)
+    assert "Priya" not in out
+    assert "4111-1111-1111-1111" not in out
+
+
+def test_single_sentence_text_skips_the_isolation_pass():
+    assert mirror._isolation_windows("Jake called Jake") == []
+
+
+def test_isolation_windows_only_cover_sentences_with_a_repeated_word():
+    text = "Jake called. Nothing here repeats. Jake emailed."
+    chunks = [chunk.strip() for _, chunk in mirror._isolation_windows(text)]
+    assert chunks == ["Jake called.", "Jake emailed."]
+
+
+def test_isolation_windows_do_not_split_a_decimal():
+    text = "pi is 3.14 roughly. pi is irrational."
+    chunks = [chunk.strip() for _, chunk in mirror._isolation_windows(text)]
+    assert chunks == ["pi is 3.14 roughly.", "pi is irrational."]
+
+
 def test_distinct_values_get_distinct_placeholders():
     sess = mirror.ScrubSession()
     sess.scrub("first@example.com and second@example.com")
