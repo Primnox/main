@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, reduce, turnsFromHistory, type ConversationState } from '../../lib/crs';
 
-/* Real backend wiring for the rewrite — scoped to what the new UI actually
- * needs (list + one active conversation's live state), not a port of every
- * one of App.tsx's ~20 state variables. Folder/pin/drag mutations, canvas,
- * asset viewers, and model switching stay out of this hook; they're
- * unrelated to "does the new chat UI work against real data" and can be
- * added when the screens that need them get wired next.
+/* Real backend wiring for the chat and the conversation list.
  *
  * Protocol details (dedup, out-of-order buffering, append-only tokens) live
- * in lib/crs.ts and are reused unchanged — CrsSocket/reduce are the same
- * fold the existing App.tsx already trusts, not a reimplementation of it.
+ * in lib/crs.ts and are reused unchanged — CrsSocket/reduce are the same fold
+ * the old App.tsx trusted, not a reimplementation of it.
+ *
+ * Every mutation that changes the list (rename, pin, file, archive, delete,
+ * folders) re-reads it from the backend afterwards rather than patching local
+ * state: the server orders pinned rows, stamps updated_at and counts folder
+ * members, and a local guess at any of those is a second source of truth
+ * that drifts.
  */
 export function useChat() {
   const [conversations, setConversations] = useState<any[]>([]);
@@ -26,7 +27,7 @@ export function useChat() {
     setConversations(list);
     setFolders(fl ?? []);
     setConversationsLoaded(true);
-    return list;
+    return list as any[];
   }, []);
 
   const openConversation = useCallback(async (id: string) => {
@@ -48,15 +49,105 @@ export function useChat() {
       await refreshList();
       setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false }));
       socketRef.current?.resubscribe();
+      return c.id as string;
     },
     [refreshList],
   );
 
-  const sendMessage = useCallback(async (text: string) => {
-    const id = stateRef.current.id;
-    if (!id || !text.trim()) return;
-    await api.send(id, text.trim());
-  }, []);
+  /* Throws on failure so the composer can hand the words (and attachments)
+     back instead of clearing them into nothing. The list is re-read after a
+     send because the backend retitles a "New Chat" from its first message. */
+  const sendMessage = useCallback(
+    async (text: string, assetIds: string[] = []) => {
+      const id = stateRef.current.id;
+      if (!id || !text.trim()) return;
+      await api.send(id, text.trim(), assetIds);
+      refreshList().catch(() => undefined);
+    },
+    [refreshList],
+  );
+
+  const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
+  const retryTurn = useCallback((turnId: string) => api.retry(turnId), []);
+
+  /* After the open conversation goes away (deleted, archived, or an incognito
+     chat ended), land on the next one rather than on an empty id that the
+     composer cannot send to. */
+  const leave = useCallback(
+    async (goneId: string) => {
+      const list = await refreshList();
+      if (stateRef.current.id !== goneId) return;
+      const next = list.find((c) => c.id !== goneId);
+      if (next) await openConversation(next.id);
+      else await newChat();
+    },
+    [refreshList, openConversation, newChat],
+  );
+
+  const renameConversation = useCallback(
+    async (id: string, title: string) => {
+      await api.updateConversation(id, { title });
+      await refreshList();
+    },
+    [refreshList],
+  );
+
+  const setPinned = useCallback(
+    async (id: string, pinned: boolean) => {
+      await api.updateConversation(id, { pinned });
+      await refreshList();
+    },
+    [refreshList],
+  );
+
+  const moveToFolder = useCallback(
+    async (id: string, folderId: string | null) => {
+      await api.updateConversation(id, { folder_id: folderId });
+      await refreshList();
+    },
+    [refreshList],
+  );
+
+  const archiveConversation = useCallback(
+    async (id: string) => {
+      await api.updateConversation(id, { archived: true });
+      await leave(id);
+    },
+    [leave],
+  );
+
+  const deleteConversation = useCallback(
+    async (id: string) => {
+      await api.closeConversation(id);
+      await leave(id);
+    },
+    [leave],
+  );
+
+  const createFolder = useCallback(
+    async (name: string) => {
+      const folder = await api.createFolder(name);
+      await refreshList();
+      return folder as { id: string; name: string };
+    },
+    [refreshList],
+  );
+
+  const renameFolder = useCallback(
+    async (id: string, name: string) => {
+      await api.renameFolder(id, name);
+      await refreshList();
+    },
+    [refreshList],
+  );
+
+  const deleteFolder = useCallback(
+    async (id: string) => {
+      await api.deleteFolder(id);
+      await refreshList();
+    },
+    [refreshList],
+  );
 
   useEffect(() => {
     const socket = new CrsSocket({
@@ -80,5 +171,26 @@ export function useChat() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return { conversations, folders, conversationsLoaded, state, openConversation, newChat, sendMessage, refreshList };
+  return {
+    conversations,
+    folders,
+    conversationsLoaded,
+    state,
+    openConversation,
+    newChat,
+    sendMessage,
+    cancelTurn,
+    retryTurn,
+    refreshList,
+    renameConversation,
+    setPinned,
+    moveToFolder,
+    archiveConversation,
+    deleteConversation,
+    createFolder,
+    renameFolder,
+    deleteFolder,
+  };
 }
+
+export type ChatApi = ReturnType<typeof useChat>;

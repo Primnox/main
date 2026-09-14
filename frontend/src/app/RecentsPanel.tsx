@@ -1,6 +1,43 @@
 import { useMemo, useState } from 'react';
-import { Button, List, ListItem, SearchBox, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { EyeOffRegular, FolderAddRegular, PinFilled } from '@fluentui/react-icons';
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  List,
+  ListItem,
+  Menu,
+  MenuDivider,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  SearchBox,
+  Text,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import {
+  ArchiveRegular,
+  ChevronDownRegular,
+  ChevronRightRegular,
+  DeleteRegular,
+  EyeOffRegular,
+  FolderAddRegular,
+  FolderArrowRightRegular,
+  FolderRegular,
+  MoreHorizontalRegular,
+  PinFilled,
+  PinOffRegular,
+  PinRegular,
+  RenameRegular,
+} from '@fluentui/react-icons';
+import type { ChatApi } from './data/useChat';
+import { NameDialog } from './NameDialog';
 
 const useStyles = makeStyles({
   root: {
@@ -16,28 +53,56 @@ const useStyles = makeStyles({
     justifyContent: 'flex-start',
   },
   groupLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXS,
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS}`,
     fontSize: tokens.fontSizeBase100,
     fontWeight: tokens.fontWeightSemibold,
     color: tokens.colorNeutralForeground3,
   },
+  folderToggle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    width: '100%',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}`,
+    borderRadius: tokens.borderRadiusMedium,
+    textAlign: 'left',
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground2,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
+  folderName: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  folderCount: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase100 },
+  nested: { paddingLeft: tokens.spacingHorizontalM },
   convoRow: {
-    padding: `${tokens.spacingVerticalSNudge} ${tokens.spacingHorizontalS}`,
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXS,
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXXS} ${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
     borderRadius: tokens.borderRadiusMedium,
     fontSize: tokens.fontSizeBase200,
     color: tokens.colorNeutralForeground2,
     cursor: 'pointer',
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    // The row menu stays out of the way until the row is pointed at or focused.
+    '& .row-more': { opacity: 0 },
+    ':hover .row-more': { opacity: 1 },
+    ':focus-within .row-more': { opacity: 1 },
   },
   convoRowActive: {
     backgroundColor: tokens.colorNeutralBackground1Selected,
     color: tokens.colorNeutralForeground1,
   },
   convoTitle: {
+    flex: 1,
+    minWidth: 0,
     display: 'block',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    padding: `${tokens.spacingVerticalXXS} 0`,
   },
   empty: {
     padding: tokens.spacingHorizontalS,
@@ -63,49 +128,83 @@ interface Conversation {
   updated_at: string | number;
   pinned_at?: string | number | null;
   folder_id?: string | null;
+  incognito?: number | boolean;
 }
 
 interface Folder {
   id: string;
   name: string;
+  conversation_count?: number;
 }
 
+type RowActions = {
+  folders: Folder[];
+  onRename: (c: Conversation) => void;
+  onPin: (c: Conversation) => void;
+  onMove: (c: Conversation, folderId: string | null) => void;
+  onArchive: (c: Conversation) => void;
+  onDelete: (c: Conversation) => void;
+};
+
+/* The conversation list in the rail.
+ *
+ * Conversations filed in a folder are listed under that folder. They used to
+ * be filtered out of the day groups and never drawn anywhere else, so filing
+ * a chat made it disappear from the sidebar entirely.
+ */
 export function RecentsPanel({
-  conversations,
-  folders,
-  loaded,
+  chat,
   activeConversationId,
   onOpen,
-  onNewFolder,
   onIncognito,
 }: {
-  conversations: Conversation[];
-  folders: Folder[];
-  loaded: boolean;
+  chat: ChatApi;
   activeConversationId: string;
   onOpen: (id: string) => void;
-  onNewFolder: () => void;
   onIncognito: () => void;
 }) {
   const styles = useStyles();
+  const { conversations, folders, conversationsLoaded: loaded } = chat;
   const [query, setQuery] = useState('');
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [creatingFolder, setCreatingFolder] = useState(false);
+  const [renaming, setRenaming] = useState<Conversation | null>(null);
+  const [deleting, setDeleting] = useState<Conversation | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return conversations;
-    return conversations.filter((c) => c.title.toLowerCase().includes(q));
+    if (!q) return conversations as Conversation[];
+    return (conversations as Conversation[]).filter((c) => c.title.toLowerCase().includes(q));
   }, [query, conversations]);
 
   const pinned = filtered.filter((c) => c.pinned_at);
-  const unpinned = filtered.filter((c) => !c.pinned_at && !c.folder_id);
+  const inFolder = (id: string) => filtered.filter((c) => !c.pinned_at && c.folder_id === id);
+  const loose = filtered.filter((c) => !c.pinned_at && !c.folder_id);
   const groups = useMemo(() => {
-    const byGroup = new Map<string, typeof unpinned>();
-    for (const c of unpinned) {
+    const byGroup = new Map<string, Conversation[]>();
+    for (const c of loose) {
       const g = dayGroup(c.updated_at);
       byGroup.set(g, [...(byGroup.get(g) ?? []), c]);
     }
     return byGroup;
-  }, [unpinned]);
+  }, [loose]);
+
+  const actions: RowActions = {
+    folders,
+    onRename: setRenaming,
+    onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(() => undefined),
+    onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(() => undefined),
+    onArchive: (c) => chat.archiveConversation(c.id).catch(() => undefined),
+    onDelete: setDeleting,
+  };
+
+  const toggleFolder = (id: string) =>
+    setCollapsed((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   return (
     <div className={styles.root}>
@@ -113,63 +212,193 @@ export function RecentsPanel({
         Incognito chat
       </Button>
       <SearchBox placeholder="Search chats" value={query} onChange={(_, data) => setQuery(data.value)} />
-      <Button appearance="subtle" icon={<FolderAddRegular />} className={styles.row} onClick={onNewFolder}>
+      <Button appearance="subtle" icon={<FolderAddRegular />} className={styles.row} onClick={() => setCreatingFolder(true)}>
         New folder
       </Button>
 
-      {folders.map((f) => (
-        <Text key={f.id} className={styles.groupLabel}>
-          {f.name}
-        </Text>
-      ))}
+      {folders.map((f: Folder) => {
+        const rows = inFolder(f.id);
+        // While searching, a folder with no matches is noise.
+        if (query.trim() && rows.length === 0) return null;
+        const open = !collapsed.has(f.id) || !!query.trim();
+        return (
+          <div key={f.id}>
+            <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
+              {open ? <ChevronDownRegular fontSize={12} /> : <ChevronRightRegular fontSize={12} />}
+              <FolderRegular fontSize={16} />
+              <span className={styles.folderName}>{f.name}</span>
+              <span className={styles.folderCount}>{rows.length}</span>
+            </button>
+            {open && (
+              <div className={styles.nested}>
+                {rows.length === 0 ? (
+                  <Text className={styles.empty}>Empty</Text>
+                ) : (
+                  <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
 
       {pinned.length > 0 && (
         <>
           <Text className={styles.groupLabel}>
             <PinFilled fontSize={10} /> Pinned
           </Text>
-          <ConvoList rows={pinned} activeConversationId={activeConversationId} onOpen={onOpen} />
+          <ConvoList rows={pinned} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
         </>
       )}
 
       {[...groups.entries()].map(([label, rows]) => (
         <div key={label}>
           <Text className={styles.groupLabel}>{label}</Text>
-          <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} />
+          <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
         </div>
       ))}
 
       {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
+      {loaded && conversations.length > 0 && filtered.length === 0 && (
+        <Text className={styles.empty}>No chats match "{query}"</Text>
+      )}
+
+      <NameDialog
+        open={creatingFolder}
+        title="New folder"
+        label="Name"
+        submitLabel="Create"
+        onSubmit={(name) => chat.createFolder(name)}
+        onClose={() => setCreatingFolder(false)}
+      />
+      <NameDialog
+        open={!!renaming}
+        title="Rename chat"
+        label="Title"
+        initial={renaming?.title}
+        onSubmit={(title) => chat.renameConversation(renaming!.id, title)}
+        onClose={() => setRenaming(null)}
+      />
+      <Dialog open={!!deleting} onOpenChange={(_, d) => !d.open && setDeleting(null)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Delete this chat?</DialogTitle>
+            <DialogContent>
+              "{deleting?.title}" and its messages will be deleted permanently. Files it produced stay in the Library. To
+              hide it but keep it, archive it instead.
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setDeleting(null)}>
+                Cancel
+              </Button>
+              <Button
+                appearance="primary"
+                onClick={() => {
+                  const target = deleting;
+                  setDeleting(null);
+                  if (target) chat.deleteConversation(target.id).catch(() => undefined);
+                }}
+              >
+                Delete
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
     </div>
   );
 }
 
-/* Fluent's List/ListItem rather than bare <button>s: roving focus, the
- * listitem semantics and Enter/Space activation come from the component
- * instead of being partially reimplemented per row. */
+/* Fluent's List/ListItem: roving focus, listitem semantics and Enter/Space
+ * activation come from the component. `composite` navigation, because each
+ * row also holds its own menu button, which arrow keys must be able to reach. */
 function ConvoList({
   rows,
   activeConversationId,
   onOpen,
+  actions,
 }: {
   rows: Conversation[];
   activeConversationId: string;
   onOpen: (id: string) => void;
+  actions: RowActions;
 }) {
   const styles = useStyles();
   return (
-    <List navigationMode="items">
+    <List navigationMode="composite">
       {rows.map((c) => (
         <ListItem
           key={c.id}
           value={c.id}
           onAction={() => onOpen(c.id)}
           aria-current={c.id === activeConversationId ? 'page' : undefined}
-          className={`${styles.convoRow} ${c.id === activeConversationId ? styles.convoRowActive : ''}`}
+          className={mergeClasses(styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
-          <span className={styles.convoTitle}>{c.title}</span>
+          <span className={styles.convoTitle}>
+            {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
+          </span>
+          <RowMenu conversation={c} actions={actions} />
         </ListItem>
       ))}
     </List>
+  );
+}
+
+function RowMenu({ conversation: c, actions }: { conversation: Conversation; actions: RowActions }) {
+  return (
+    <Menu>
+      <MenuTrigger disableButtonEnhancement>
+        <Button
+          className="row-more"
+          appearance="transparent"
+          size="small"
+          icon={<MoreHorizontalRegular />}
+          aria-label={`Options for ${c.title}`}
+          onClick={(e) => e.stopPropagation()}
+        />
+      </MenuTrigger>
+      {/* Events from the portal still bubble to the ListItem in React's tree,
+          which would open the chat as a side effect of choosing "Rename". */}
+      <MenuPopover onClick={(e) => e.stopPropagation()}>
+        <MenuList>
+          <MenuItem icon={<RenameRegular />} onClick={() => actions.onRename(c)}>
+            Rename
+          </MenuItem>
+          <MenuItem icon={c.pinned_at ? <PinOffRegular /> : <PinRegular />} onClick={() => actions.onPin(c)}>
+            {c.pinned_at ? 'Unpin' : 'Pin'}
+          </MenuItem>
+          {!c.incognito && (
+            <Menu>
+              <MenuTrigger disableButtonEnhancement>
+                <MenuItem icon={<FolderArrowRightRegular />}>Move to folder</MenuItem>
+              </MenuTrigger>
+              <MenuPopover onClick={(e) => e.stopPropagation()}>
+                <MenuList>
+                  {actions.folders.length === 0 && <MenuItem disabled>No folders yet</MenuItem>}
+                  {actions.folders.map((f) => (
+                    <MenuItem key={f.id} disabled={c.folder_id === f.id} onClick={() => actions.onMove(c, f.id)}>
+                      {f.name}
+                    </MenuItem>
+                  ))}
+                  {c.folder_id && (
+                    <>
+                      <MenuDivider />
+                      <MenuItem onClick={() => actions.onMove(c, null)}>Remove from folder</MenuItem>
+                    </>
+                  )}
+                </MenuList>
+              </MenuPopover>
+            </Menu>
+          )}
+          <MenuItem icon={<ArchiveRegular />} onClick={() => actions.onArchive(c)}>
+            Archive
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem icon={<DeleteRegular />} onClick={() => actions.onDelete(c)}>
+            Delete
+          </MenuItem>
+        </MenuList>
+      </MenuPopover>
+    </Menu>
   );
 }

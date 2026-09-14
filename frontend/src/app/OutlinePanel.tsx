@@ -1,4 +1,4 @@
-import { Body1Strong, Caption1, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1Strong, Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import type { OutlineItem } from '@primnox/ui';
 
 const useStyles = makeStyles({
@@ -48,7 +48,7 @@ export function OutlinePanel({ items, onJump }: { items: OutlineItem[]; onJump: 
           <button
             key={item.id}
             type="button"
-            className={`${styles.item} ${top ? '' : styles.sub}`}
+            className={mergeClasses(styles.item, !top && styles.sub)}
             onClick={() => onJump(item.id)}
           >
             {top && <Body1Strong className={styles.ordinal}>{String(ordinal).padStart(2, '0')}</Body1Strong>}

@@ -490,9 +490,66 @@ export class CrsSocket {
 }
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
+/* FastAPI puts the reason for a refusal in `detail`, and several of those are
+   written for the user ("Attachments aren't available in an incognito chat…",
+   a memory that is too long). Throwing only the status line threw that away,
+   so a caller surfacing the error could say nothing more useful than "400". */
 const json = async (r: Response) => {
-  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+  if (!r.ok) {
+    let detail: unknown;
+    try {
+      detail = (await r.json())?.detail;
+    } catch {
+      detail = undefined;
+    }
+    throw new Error(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`);
+  }
   return r.json();
+};
+
+/** A row of GET /assets — assets/service.py::list_assets. */
+export type AssetRow = {
+  id: string;
+  kind: string;
+  source: 'upload' | 'tool_output' | 'screenshot' | string;
+  original_name: string;
+  bytes: number;
+  status: string;
+  created_at: number;
+};
+
+/** A row of GET /memories — the live (not forgotten) permanent memory. */
+export type MemoryRow = {
+  id: string;
+  text: string;
+  category: string;
+  provenance: string;
+  conversation_id: string | null;
+  created_at: number;
+  updated_at: number;
+};
+
+export type MemoryList = {
+  memories: MemoryRow[];
+  stats: { total: number; forgotten: number; by_category: Record<string, number> };
+  categories: string[];
+};
+
+/** A row of GET /workspaces — documents authored in a conversation. */
+export type WorkspaceRow = {
+  id: string;
+  kind: string;
+  title: string;
+  current_version: number;
+  created_at: number;
+  updated_at: number;
+};
+
+/** A row of GET /tools — what the model can actually call. */
+export type ToolSpec = {
+  name: string;
+  description: string;
+  danger: 'low' | 'medium' | 'high' | string;
 };
 
 export const api = {
@@ -548,6 +605,11 @@ export const api = {
     return fetch(`${API}/assets`, { method: 'POST', body }).then(json);
   },
   asset: (id: string) => fetch(`${API}/assets/${id}`).then(json),
+  /** Newest first, capped server-side at 200. */
+  assets: (): Promise<{ assets: AssetRow[] }> => fetch(`${API}/assets`).then(json),
+  /** `inline` serves it for display instead of as an attachment — a frame
+      pointed at the plain URL downloads a PDF rather than showing it. */
+  assetUrl: (id: string, inline = false) => `${API}/assets/${id}/download${inline ? '?inline=1' : ''}`,
   /** Only actually removes it if nothing was ever sent with it attached —
       see the backend's assets.delete() docstring. Safe to call whenever an
       attachment leaves the composer unsent; a no-op is not an error here. */
@@ -556,7 +618,30 @@ export const api = {
       counterpart that writes, here or on the server. */
   preview: (id: string) => fetch(`${API}/assets/${id}/preview`).then(json),
 
-  workspaces: () => fetch(`${API}/workspaces`).then(json),
+  workspaces: (): Promise<{ workspaces: WorkspaceRow[] }> => fetch(`${API}/workspaces`).then(json),
+
+  /* Permanent memory. `q` switches the backend from the live list to a
+     search, so a filtered view is the server's ranking, not a client-side
+     substring match over whatever happened to load. */
+  memories: (q = ''): Promise<MemoryList> =>
+    fetch(`${API}/memories${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`).then(json),
+  /* `stored: false` means a near-duplicate was already known — not a failure,
+     and the caller should say so, or the user writes it again. */
+  createMemory: (text: string, category?: string): Promise<{ stored?: boolean }> =>
+    fetch(`${API}/memories`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, category }),
+    }).then(json),
+  editMemory: (id: string, text: string) =>
+    fetch(`${API}/memories/${id}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    }).then(json),
+  forgetMemory: (id: string) => fetch(`${API}/memories/${id}`, { method: 'DELETE' }).then(json),
+  forgetAllMemories: (): Promise<{ forgotten: number }> =>
+    fetch(`${API}/memories`, { method: 'DELETE' }).then(json),
+
+  tools: (): Promise<{ tools: ToolSpec[] }> => fetch(`${API}/tools`).then(json),
   workspace: (id: string, version?: number) =>
     fetch(`${API}/workspaces/${id}${version ? `?version=${version}` : ''}`).then(json),
   /** Undo as a forward move — the reverted version is never destroyed. */

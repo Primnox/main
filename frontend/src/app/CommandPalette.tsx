@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Text, makeStyles, tokens } from '@fluentui/react-components';
-import { BrainCircuitRegular, CalendarAddRegular, LightbulbRegular, SearchRegular, TextBulletListRegular, WandRegular } from '@fluentui/react-icons';
+import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { BrainCircuitRegular, LightbulbRegular, SearchRegular, TextBulletListRegular, WandRegular } from '@fluentui/react-icons';
 
 export interface SlashCommand {
   id: string;
@@ -17,7 +17,6 @@ export const SLASH_COMMANDS: SlashCommand[] = [
   { id: 'summarize', label: 'Summarize', description: 'Make a concise summary', icon: <TextBulletListRegular fontSize={18} />, template: 'Summarize: ' },
   { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <WandRegular fontSize={18} />, template: 'Rewrite and improve: ' },
   { id: 'find', label: 'Find', description: 'Search my files and chats', icon: <SearchRegular fontSize={18} /> },
-  { id: 'schedule', label: 'Schedule', description: 'Add to calendar', icon: <CalendarAddRegular fontSize={18} />, template: 'Add to my calendar: ' },
   { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <BrainCircuitRegular fontSize={18} />, template: 'Remember this: ' },
 ];
 
@@ -84,7 +83,7 @@ export function CommandPalette({
         <button
           key={c.id}
           type="button"
-          className={`${styles.row} ${i === activeIndex ? styles.rowActive : ''}`}
+          className={mergeClasses(styles.row, i === activeIndex && styles.rowActive)}
           onMouseEnter={() => onActiveIndexChange(i)}
           onClick={() => onSelect(c)}
         >
