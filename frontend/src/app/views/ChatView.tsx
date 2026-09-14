@@ -26,7 +26,19 @@ import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
 import { TopBar } from '../TopBar';
-import { PermissionPrompt, PrivacyMirror, QuestionPrompt } from '@primnox/ui';
+import {
+  AssetChips,
+  COMPUTER_TOOLS,
+  ComputerTimeline,
+  ExecutionRun,
+  PermissionPrompt,
+  PlanNote,
+  PrivacyMirror,
+  QuestionPrompt,
+  Reasoning,
+  TERMINAL,
+  ToolCallRow,
+} from '@primnox/ui';
 
 const useStyles = makeStyles({
   frame: { flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
@@ -271,6 +283,42 @@ export function ChatView({
                   <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
                   <div className={styles.assistantBody}>
                     <Body1Strong>Primnox</Body1Strong>
+
+                    {/* Everything the runtime reported about the turn, in the
+                        order the CRT TurnBlock established: evidence and
+                        process first, the answer last. Reading the reply
+                        before the tool calls that produced it inverts cause
+                        and effect. Each of these was populated on every turn
+                        and rendered on none of them after the rewrite. */}
+                    <PrivacyMirror items={t.privacyScrub} />
+                    <Reasoning thinking={t.thinking} live={!TERMINAL.includes(t.status)} />
+                    {t.plan && <PlanNote plan={t.plan} />}
+                    {t.permissions.map((p) => (
+                      <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+                    ))}
+                    {t.questions.map((q) => (
+                      <QuestionPrompt key={q.id} question={q} onAnswer={onSend} />
+                    ))}
+                    {/* Desktop tools are left out of the generic rows because
+                        each already appears in its window's timeline — as an
+                        action against the thing it touched, which a bare
+                        `type_into` row cannot say. */}
+                    {t.computer.map((s) => (
+                      <ComputerTimeline key={s.id} session={s} />
+                    ))}
+                    {t.toolCalls
+                      .filter((c) => !COMPUTER_TOOLS.has(c.name))
+                      .map((c, i) => (
+                        <ToolCallRow key={`${c.name}-${i}`} call={c} />
+                      ))}
+                    {t.executions.map((x) => (
+                      <ExecutionRun key={x.id} execution={x} />
+                    ))}
+                    <AssetChips assets={t.assets} />
+                    {t.workspaces.map((w) => (
+                      <CanvasBlock key={w.id} id={w.id} title={w.title} version={w.version} />
+                    ))}
+
                     {t.assistantText ? (
                       <MarkdownMessage text={t.assistantText} turnId={t.id} />
                     ) : (
@@ -284,24 +332,11 @@ export function ChatView({
                         </div>
                       )
                     )}
+
                     {/* layout="multiline" is load-bearing: provider errors are
                         full sentences, and MessageBar's default single-line
                         layout does not wrap them — it overflows the whole
                         transcript horizontally instead. */}
-                    {/* Everything the runtime reported about this turn, not
-                        just its text. These were populated on every turn and
-                        rendered on none of them until now. */}
-                    {t.permissions.map((p) => (
-                      <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
-                    ))}
-                    {t.questions.map((q) => (
-                      <QuestionPrompt key={q.id} question={q} onAnswer={onSend} />
-                    ))}
-                    {t.workspaces.map((w) => (
-                      <CanvasBlock key={w.id} id={w.id} title={w.title} version={w.version} />
-                    ))}
-                    <PrivacyMirror items={t.privacyScrub} />
-
                     {t.error && (
                       <MessageBar intent="error" layout="multiline">
                         <MessageBarBody>
