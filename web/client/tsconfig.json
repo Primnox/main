@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["vite/client", "node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+
+    "baseUrl": ".",
+    "paths": {
+      "@primnox/ui": ["../../packages/ui/src/index.ts"],
+      "@primnox/ui/*": ["../../packages/ui/src/*"],
+
+      /* The package is consumed as source from outside this root, so when tsc
+         checks its files Node resolution walks up from packages/ui and never
+         reaches this app's node_modules — nothing is installed above it. That
+         is invisible locally, where the package has its own node_modules for
+         its test runner, and fatal in CI, where only this workspace is
+         installed. These map every shared dependency back here. React is
+         listed explicitly because the wildcard would find node_modules/react,
+         which ships no types, and stop there instead of reaching @types. */
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "*": ["./node_modules/*"]
+    }
+  },
+  "include": ["src"]
+}

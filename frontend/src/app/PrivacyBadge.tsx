@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react';
+import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { ShieldCheckmarkFilled, ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
+import { onDeviceFor } from '@primnox/ui';
+import { api } from '../lib/crs';
+
+const useStyles = makeStyles({
+  badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  on: { color: tokens.colorPaletteGreenForeground1 },
+  off: { color: tokens.colorPaletteRedForeground1 },
+  local: { color: tokens.colorNeutralForeground3 },
+});
+
+type State =
+  | { kind: 'loading' }
+  | { kind: 'local'; profile: string }
+  | { kind: 'on'; profile: string }
+  | { kind: 'off'; profile: string };
+
+/* Whether anything is protecting this turn, next to the thing that sends it.
+ *
+ * PrivacyMirror reports what was replaced after the fact, and says nothing
+ * when nothing matched. But "nothing matched" and "the mirror was off" look
+ * identical in a transcript, and only one of them is safe. This carries that
+ * distinction, which is why it belongs in the composer rather than the
+ * transcript: it is a property of the next message, not the last one.
+ *
+ * A local provider is its own third state. Scrubbing a turn that never leaves
+ * the machine would be theatre, so the mirror correctly does nothing there —
+ * reporting that as "off" would read as a warning about a situation that is
+ * strictly safer than the one it warns about.
+ */
+export function PrivacyBadge() {
+  const styles = useStyles();
+  const [state, setState] = useState<State>({ kind: 'loading' });
+
+  useEffect(() => {
+    let live = true;
+    /* Which profile is actually serving turns comes from /models' `active`
+       flag, not from settings' provider.active_profile — that key goes stale
+       (it read "OmniRoute" here while Ollama was serving every turn) and a
+       badge built on it reported protection for unscrubbed turns. */
+    Promise.all([api.models(), api.settings()])
+      .then(([m, s]) => {
+        if (!live) return;
+        const active = (m.profiles ?? []).find((p: any) => p.active);
+        const name = String(active?.name ?? 'the current model');
+        if (onDeviceFor(active?.kind, active?.base_url)) {
+          setState({ kind: 'local', profile: name });
+          return;
+        }
+        setState({ kind: s.stored?.['privacy.mirror_enabled'] === 'on' ? 'on' : 'off', profile: name });
+      })
+      .catch(() => {
+        // Unknown is not "off". Saying nothing is honest; claiming protection
+        // that could not be confirmed is not.
+        if (live) setState({ kind: 'loading' });
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (state.kind === 'loading') return null;
+
+  if (state.kind === 'local') {
+    return (
+      <Tooltip content={`${state.profile} runs on this device — nothing is sent out`} relationship="label">
+        <span className={mergeClasses(styles.badge, styles.local)}>
+          <ShieldTaskRegular fontSize={14} />
+          <Caption1>On device</Caption1>
+        </span>
+      </Tooltip>
+    );
+  }
+
+  const on = state.kind === 'on';
+  return (
+    <Tooltip
+      content={
+        on
+          ? `Personal details are replaced before anything reaches ${state.profile}`
+          : `Privacy Mirror is off — messages reach ${state.profile} unchanged`
+      }
+      relationship="label"
+    >
+      <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
+        {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
+        <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>
+      </span>
+    </Tooltip>
+  );
+}

@@ -1,0 +1,296 @@
+/* Every exported component, mounted once with minimal valid props.
+ *
+ * Deliberately shallow. It asserts almost nothing about what a component
+ * renders — its job is to catch the two failures the extraction could
+ * plausibly have introduced across the whole surface at once: an import that
+ * no longer resolves now the files moved, and a hook-order violation that
+ * only shows up when the component actually mounts. Neither is visible to a
+ * typechecker, and until now neither was visible at all.
+ *
+ * Imports come through the package barrel rather than by file path, so a
+ * component missing from `src/index.ts` fails here too. That is the surface
+ * both apps actually consume.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { render } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import {
+  AccountMenu,
+  AssetPreview,
+  AssetVersions,
+  Attachment,
+  Button,
+  Canvas,
+  ChatRow,
+  Chip,
+  Choice,
+  ComingSoonPlaceholder,
+  ContextRail,
+  ContextSidebar,
+  CopyButton,
+  EmptyState,
+  ComputerBlock,
+  ExecutionBlock,
+  Field,
+  FlowchartBlock,
+  FluentRail,
+  FluentTitleBar,
+  HostContext,
+  IconButton,
+  ListSkeleton,
+  MenuItem,
+  ModelSwitcher,
+  Panel,
+  PermissionBlock,
+  PlanBlock,
+  PrimnoxFluentProvider,
+  PrimnoxMark,
+  PrivacyMirrorBlock,
+  PrivacyMirror,
+  PermissionPrompt,
+  QuestionPrompt,
+  Reasoning,
+  PlanNote,
+  ToolCallRow,
+  ExecutionRun,
+  ComputerTimeline,
+  AssetChips,
+  QuestionBlock,
+  RecoveryBlock,
+  RecoveryStatusLine,
+  RegenerateButton,
+  Reveal,
+  RowMenu,
+  RowSkeleton,
+  SectionHeader,
+  SheetTable,
+  Skeleton,
+  SlideDeck,
+  Slider,
+  ThemeCycle,
+  ThemePicker,
+  ThinkingBlock,
+  ToolRow,
+  TrackRow,
+  TurnBlock,
+  WebPreview,
+} from '../src/index';
+import { ChatsContext } from '../src/lib/contexts';
+import {
+  makeError,
+  makeExecution,
+  makeHost,
+  makePermission,
+  makeQuestion,
+  makeScrubItem,
+  makeToolCall,
+  makeTurn,
+} from './fixtures';
+
+const host = makeHost();
+
+/* The one component that genuinely needs scaffolding: ChatRow reads
+   ChatsContext with a non-null assertion, so it throws on a bare mount. That
+   is by design — it is only ever rendered inside the sidebar that provides
+   the actions — so the provider is part of its minimal valid props. */
+const chatActions = {
+  activeId: 'c1',
+  folders: [],
+  editingId: null,
+  menuId: null,
+  draggingId: null,
+  setDragging: vi.fn(),
+  open: vi.fn(),
+  setMenu: vi.fn(),
+  beginRename: vi.fn(),
+  commitRename: vi.fn(),
+  togglePin: vi.fn(),
+  move: vi.fn(),
+  archive: vi.fn(),
+  remove: vi.fn(),
+};
+
+const conversation = {
+  id: 'c1',
+  turns: [makeTurn()],
+  cursor: 0,
+  connected: true,
+  synced: true,
+  incognito: false,
+  gone: false,
+};
+
+/* [name, element]. Named tuples rather than a describe-per-component so the
+   list reads as the inventory it is — 31 components and 8 primitives, all of
+   them, in one place a reviewer can count. */
+const CASES: [string, ReactElement][] = [
+  // ── Components ────────────────────────────────────────────────────────────
+  ['AccountMenu', <AccountMenu connected synced onKnowledge={vi.fn()} onSettings={vi.fn()} />],
+  ['AssetPreview', <AssetPreview asset={{ id: 'a1', name: 'out.csv' }} />],
+  ['AssetVersions', <AssetVersions assetId="a1" />],
+  ['Attachment', <Attachment asset={{ id: 'a1', name: 'out.csv', kind: 'sheet' }} />],
+  ['Canvas', <Canvas id="w1" title="Memo" version={1} />],
+  [
+    'ChatRow',
+    <ChatsContext.Provider value={chatActions}>
+      <ChatRow c={{ id: 'c1', title: 'A conversation', updated_at: Date.now() }} />
+    </ChatsContext.Provider>,
+  ],
+  ['ComingSoonPlaceholder', <ComingSoonPlaceholder title="Projects" />],
+  [
+    'ContextRail',
+    <ContextRail state={conversation} liveTurn={undefined} health={null} onClose={vi.fn()} />,
+  ],
+  [
+    'ContextSidebar',
+    <ContextSidebar title="Context" open onClose={vi.fn()}>
+      <p>body</p>
+    </ContextSidebar>,
+  ],
+  ['CopyButton', <CopyButton text="hello" />],
+  ['ComputerBlock', <ComputerBlock session={{
+    id: 'cs_1', handle: 'win_1_1', label: 'Notepad — notepad.exe',
+    process: 'notepad.exe', scope: 'act', ttlS: 300,
+    startedAt: Date.now(), endedAt: null, endReason: null,
+    actions: [{ id: 'a1', kind: 'read', description: 'read 8 elements',
+                status: 'done', detail: '', at: Date.now() }],
+  }} />],
+  ['ExecutionBlock', <ExecutionBlock execution={makeExecution()} />],
+  ['FlowchartBlock', <FlowchartBlock source="graph TD; a-->b;" />],
+  [
+    'FluentRail',
+    <PrimnoxFluentProvider>
+      <FluentRail activeView="chats" onNavigate={vi.fn()} onNewChat={vi.fn()} connected onSettings={vi.fn()}>
+        <p>recents</p>
+      </FluentRail>
+    </PrimnoxFluentProvider>,
+  ],
+  [
+    'FluentTitleBar',
+    <PrimnoxFluentProvider>
+      <FluentTitleBar />
+    </PrimnoxFluentProvider>,
+  ],
+  ['MenuItem', <MenuItem icon={null} onClick={vi.fn()}>Rename</MenuItem>],
+  [
+    'ModelSwitcher',
+    <ModelSwitcher
+      label="llama3.1 · local"
+      profiles={[{ name: 'ollama', model: 'llama3.1', active: true }]}
+      onSelect={vi.fn()}
+      onManage={vi.fn()}
+    />,
+  ],
+  ['PermissionBlock', <PermissionBlock p={makePermission()} />],
+  ['PlanBlock', <PlanBlock plan="1. read 2. total" />],
+  [
+    'PrimnoxFluentProvider',
+    <PrimnoxFluentProvider>
+      <p>content</p>
+    </PrimnoxFluentProvider>,
+  ],
+  [
+    // Dark is the default and already covered above; light has its own case
+    // because createLightTheme's overrides are otherwise only exercised by
+    // hand, in the dev-only Demo's toggle.
+    'PrimnoxFluentProvider (light)',
+    <PrimnoxFluentProvider mode="light">
+      <p>content</p>
+    </PrimnoxFluentProvider>,
+  ],
+  ['PrimnoxMark', <PrimnoxMark />],
+  ['PrivacyMirrorBlock', <PrivacyMirrorBlock items={[makeScrubItem()]} />],
+  ['PrivacyMirror', <PrivacyMirror items={[makeScrubItem()]} />],
+  ['PermissionPrompt', <PermissionPrompt request={makePermission()} onResolve={vi.fn()} />],
+  ['QuestionPrompt', <QuestionPrompt question={makeQuestion()} onAnswer={vi.fn()} />],
+  ['Reasoning', <Reasoning thinking="because" live={false} />],
+  ['PlanNote', <PlanNote plan="step one" />],
+  ['ToolCallRow', <ToolCallRow call={{ name: 'search', status: 'completed' }} />],
+  ['ExecutionRun', <ExecutionRun execution={{ id: 'x', runtime: 'python', status: 'completed', summary: 'ran', output: [], changes: null, artifacts: [] }} />],
+  ['ComputerTimeline', <ComputerTimeline session={{ id: 's', handle: 'h', label: 'App', process: 'app.exe', scope: 'act', ttlS: 60, startedAt: 0, endedAt: 1, endReason: null, actions: [] }} />],
+  ['AssetChips', <AssetChips assets={[{ id: 'a', name: 'f.pdf', kind: 'pdf' }]} />],
+  ['QuestionBlock', <QuestionBlock q={makeQuestion()} />],
+  ['RecoveryBlock', <RecoveryBlock error={makeError()} onRetry={vi.fn()} />],
+  ['RecoveryStatusLine', <RecoveryStatusLine error={makeError()} />],
+  ['RegenerateButton', <RegenerateButton turnId="t1" />],
+  ['Reveal', <Reveal open><p>revealed</p></Reveal>],
+  [
+    'RowMenu',
+    <RowMenu anchor={new DOMRect(10, 10, 0, 0)} onClose={vi.fn()}>
+      <MenuItem icon={null} onClick={vi.fn()}>Delete</MenuItem>
+    </RowMenu>,
+  ],
+  ['SheetTable', <SheetTable sheet={{ header: ['a', 'b'], rows: [['1', '2']] }} />],
+  [
+    'SlideDeck',
+    <SlideDeck
+      assetId="a1"
+      aspect={1.777}
+      slides={[{ index: 0, title: 'Title', lines: ['one'], shapes: [], notes: '' }]}
+    />,
+  ],
+  ['ThemeCycle', <ThemeCycle />],
+  ['ThemePicker', <ThemePicker />],
+  ['ThinkingBlock', <ThinkingBlock thinking="reasoning" live={false} />],
+  ['ToolRow', <ToolRow call={makeToolCall()} />],
+  [
+    'TrackRow',
+    <TrackRow turn={makeTurn()} index={0} isFix drift={0} onFix={vi.fn()}>
+      <p>leg</p>
+    </TrackRow>,
+  ],
+  ['TurnBlock', <TurnBlock turn={makeTurn()} />],
+  ['WebPreview', <WebPreview src="about:blank" name="page.html" />],
+
+  // ── Primitives ────────────────────────────────────────────────────────────
+  ['ui/Button', <Button>Save</Button>],
+  ['ui/IconButton', <IconButton label="Close">x</IconButton>],
+  ['ui/Chip', <Chip>draft</Chip>],
+  [
+    'ui/Choice',
+    <Choice
+      label="Mode"
+      value="a"
+      options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}
+      onChange={vi.fn()}
+    />,
+  ],
+  ['ui/Field', <Field label="Name" />],
+  ['ui/Panel', <Panel><p>panel</p></Panel>],
+  ['ui/SectionHeader', <SectionHeader title="Appearance" />],
+  ['ui/EmptyState', <EmptyState title="Nothing here" />],
+  ['ui/Skeleton', <Skeleton />],
+  ['ui/RowSkeleton', <RowSkeleton />],
+  ['ui/ListSkeleton', <ListSkeleton />],
+  ['ui/Slider', <Slider label="Temperature" value={5} min={0} max={10} onChange={vi.fn()} />],
+];
+
+describe('smoke — every exported component mounts', () => {
+  it.each(CASES)('%s mounts inside a host provider without throwing', (_name, element) => {
+    expect(() =>
+      render(<HostContext.Provider value={host}>{element}</HostContext.Provider>),
+    ).not.toThrow();
+  });
+
+  it('covers every component the barrel exports', async () => {
+    /* The counter-test for the list above: a component added to index.ts and
+       not to CASES would otherwise be silently unsmoked. Types, constants and
+       hooks are excluded by name — what is left should be components, and
+       every one of them should be in the table. */
+    const barrel = await import('../src/index');
+    const NON_COMPONENTS = new Set([
+      'TERMINAL', 'COMPUTER_TOOLS', 'STATUS_COPY', 'RESOLUTION_COPY', 'MENU_WIDTH', 'OUTLINE_MIN_SECTIONS',
+      'THEMES', 'DEFAULT_THEME', 'MD', 'PROGRESS_ORDER',
+      'HostContext', 'noopHost', 'useHost',
+      'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext',
+      'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
+      'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
+    ]);
+    const exported = Object.keys(barrel).filter(
+      k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),
+    );
+    const smoked = new Set(CASES.map(([n]) => n.replace(/^ui\//, '')));
+    const missing = exported.filter(k => !smoked.has(k));
+    expect(missing, `not smoke-tested: ${missing.join(', ')}`).toEqual([]);
+  });
+});

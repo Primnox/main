@@ -1,45 +1,39 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'fs'
 
-const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'))
+const here = path.dirname(fileURLToPath(import.meta.url))
+const repoRoot = path.resolve(here, '..')
 
-// https://vitejs.dev/config/
+// 5273, not 5173 — v2 runs alongside v1 during the migration, and two dev
+// servers fighting over one port is a needless way to lose an afternoon.
+//
+// proto.html is a second entry point, not a second app: it mounts the UI
+// research prototypes behind a switcher so all thirteen are reachable from one
+// dev server. Thirteen prototypes on thirteen ports was the alternative, and
+// nobody was going to run thirteen servers to compare two components.
 export default defineConfig({
   plugins: [react()],
-  define: {
-    // Inject package.json version as a typed global — avoids import.meta.env TS issues
-    '__APP_VERSION__': JSON.stringify(pkg.version),
-  },
-
-  base: process.env.NODE_ENV === 'production' ? './' : '/',
-  server: {
-    port: 5173,
-  },
-  build: {
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-        pure_funcs: ['console.log', 'console.info', 'console.warn'],
-        passes: 3
-      },
-      mangle: {
-        toplevel: true,
-        properties: false
-      },
-      format: {
-        comments: false
-      }
+  // The shared components are consumed from source, not from a built artifact:
+  // one dev server, one HMR graph, no build step between editing a component
+  // and seeing it. The alias points at the entry barrel; the `/*` sibling in
+  // tsconfig lets a deep path resolve too, for symmetry with the type side.
+  resolve: {
+    alias: {
+      '@primnox/ui': path.resolve(here, '../packages/ui/src'),
     },
+  },
+  // Serving from source means Vite reads files above its own root, which it
+  // refuses by default. The repo root is the narrowest allowance that covers
+  // packages/ui without opening the filesystem generally.
+  server: { port: 5273, strictPort: true, fs: { allow: [repoRoot] } },
+  build: {
     rollupOptions: {
-      output: {
-        manualChunks: undefined,
-        entryFileNames: '[hash].js',
-        chunkFileNames: '[hash].js',
-        assetFileNames: '[hash].[ext]'
-      }
-    }
-  }
+      input: {
+        main: 'index.html',
+        proto: 'proto.html',
+      },
+    },
+  },
 })

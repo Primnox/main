@@ -2,23 +2,53 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "frontend",
+      "name": "primnox-v2-backend",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "backend/run.py"
+      ],
+      "port": 4109
+    },
+    {
+      "name": "primnox-v2-backend-echo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "backend/run_echo.py"
+      ],
+      "port": 4109
+    },
+    {
+      "name": "primnox-v2-frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 5173,
-      "cwd": "frontend"
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
+      "port": 5273
     },
     {
-      "name": "seed-website",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "-p", "5500", "website"],
-      "port": 5500
+      "name": "primnox-web-client",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web/client",
+        "run",
+        "dev"
+      ],
+      "port": 5274
     },
     {
-      "name": "live-website",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", "-p", "5510", "../primnox_web"],
-      "port": 5510
+      "name": "igloo-engine",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "labs/igloo-engine",
+        "run",
+        "dev"
+      ],
+      "port": 5178
     }
   ]
 }

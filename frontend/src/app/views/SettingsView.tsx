@@ -1,0 +1,331 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Badge,
+  Caption1,
+  Card,
+  Link,
+  SearchBox,
+  Spinner,
+  Tab,
+  TabList,
+  Text,
+  Title1,
+  Title2,
+  Title3,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import {
+  CheckmarkCircleFilled,
+  CheckmarkRegular,
+  DesktopRegular,
+  DismissCircleFilled,
+  WeatherMoonRegular,
+  WeatherSunnyRegular,
+} from '@fluentui/react-icons';
+import { PrimnoxMark, useThemeMode, type ThemeMode } from '@primnox/ui';
+import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
+import { AdvancedTab } from '../settings/AdvancedTab';
+import { CompareSection } from '../settings/CompareSection';
+import { HelpTab } from '../settings/HelpTab';
+import { MissionControl } from '../settings/MissionControl';
+import { OmniRouteSection } from '../settings/OmniRouteSection';
+import { PrivacyTab } from '../settings/PrivacyTab';
+import { ProvidersSection } from '../settings/ProvidersSection';
+import { RoutingSection } from '../settings/RoutingSection';
+import { TuningTab } from '../settings/TuningTab';
+import { useSettingsStyles } from '../settings/shared';
+
+/* Every tab reads or writes something the backend actually has.
+ *
+ * Billing and the integration list stay removed: there is no plan, usage
+ * meter or OAuth connection anywhere in the backend, and a "Connected" row
+ * nothing connects is privacy theatre.
+ */
+export const SETTINGS_TABS = ['General', 'Appearance', 'Models', 'Tuning', 'Tools', 'Privacy & Security', 'Advanced', 'Help', 'About'] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number];
+
+type Health = {
+  ok: boolean;
+  crs: string;
+  model?: { provider: string; model: string; local: boolean; base_url: string };
+  sandbox?: string;
+  sandbox_warming?: boolean;
+  node?: boolean;
+};
+
+const THEME_OPTIONS: { mode: ThemeMode; label: string; icon: React.ReactElement }[] = [
+  { mode: 'system', label: 'System', icon: <DesktopRegular fontSize={28} /> },
+  { mode: 'light', label: 'Light', icon: <WeatherSunnyRegular fontSize={28} /> },
+  { mode: 'dark', label: 'Dark', icon: <WeatherMoonRegular fontSize={28} /> },
+];
+
+const DANGER_COLOR: Record<string, 'success' | 'warning' | 'danger' | 'informative'> = {
+  low: 'success',
+  medium: 'warning',
+  high: 'danger',
+};
+
+const useStyles = makeStyles({
+  root: { display: 'flex', height: '100%' },
+  nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
+  tabs: { marginTop: tokens.spacingVerticalM },
+  body: { flex: 1, minWidth: 0, overflowY: 'auto' },
+  inner: { maxWidth: '980px', padding: tokens.spacingHorizontalXXL },
+  themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
+  themeCard: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingHorizontalL,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+    cursor: 'pointer',
+    color: tokens.colorNeutralForeground2,
+    ':hover': { border: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke1Hover}` },
+  },
+  themeCardActive: {
+    border: `${tokens.strokeWidthThick} solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorNeutralForeground1,
+  },
+  toolDescription: {
+    color: tokens.colorNeutralForeground3,
+    display: '-webkit-box',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+    overflow: 'hidden',
+  },
+  toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', margin: `${tokens.spacingVerticalM} 0` },
+  about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
+  credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
+});
+
+export function SettingsView({ initialTab = 'General' }: { initialTab?: SettingsTab }) {
+  const styles = useStyles();
+  const s = useSettingsStyles();
+  const [tab, setTab] = useState<SettingsTab>(initialTab);
+  const { mode, setMode } = useThemeMode();
+
+  const [health, setHealth] = useState<Health | null>(null);
+  const [healthError, setHealthError] = useState(false);
+  const [described, setDescribed] = useState<SettingsDescription | null>(null);
+  const [tools, setTools] = useState<ToolSpec[] | null>(null);
+  const [toolQuery, setToolQuery] = useState('');
+  /* Bumped when a model change in one section could make another stale — the
+     route map, the compare table and the profile list all read the same
+     providers and only ever need to know "go and look again". */
+  const [modelsVersion, setModelsVersion] = useState(0);
+
+  useEffect(() => setTab(initialTab), [initialTab]);
+
+  useEffect(() => {
+    if ((tab === 'General' || tab === 'About') && !health) {
+      api
+        .health()
+        .then((h) => {
+          setHealth(h);
+          setHealthError(false);
+        })
+        .catch(() => setHealthError(true));
+      api.describeSettings().then(setDescribed).catch(() => setDescribed(null));
+    }
+    if (tab === 'Tools' && tools === null) {
+      api
+        .tools()
+        .then((d) => setTools([...(d.tools ?? [])].sort((a, b) => a.name.localeCompare(b.name))))
+        .catch(() => setTools([]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const shownTools = useMemo(() => {
+    const q = toolQuery.trim().toLowerCase();
+    return (tools ?? []).filter((t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q));
+  }, [tools, toolQuery]);
+
+  const bump = () => setModelsVersion((v) => v + 1);
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.nav}>
+        <Title3>Settings</Title3>
+        <TabList vertical selectedValue={tab} onTabSelect={(_, data) => setTab(data.value as SettingsTab)} className={styles.tabs}>
+          {SETTINGS_TABS.map((t) => (
+            <Tab key={t} value={t}>
+              {t}
+            </Tab>
+          ))}
+        </TabList>
+      </div>
+
+      <div className={styles.body}>
+        <div className={styles.inner}>
+          {tab === 'General' && (
+            <>
+              <Title2>General</Title2>
+              <Caption1 className={s.lead}>The Primnox service running on this device.</Caption1>
+              <br />
+              <div className={s.row}>
+                <div className={s.rowText}>
+                  <Text weight="semibold">Service</Text>
+                  <Caption1 className={s.sub}>{API}</Caption1>
+                </div>
+                {health ? (
+                  <span className={mergeClasses(s.status, s.ok)}>
+                    <CheckmarkCircleFilled fontSize={14} /> Running · {health.crs}
+                  </span>
+                ) : healthError ? (
+                  <span className={mergeClasses(s.status, s.bad)}>
+                    <DismissCircleFilled fontSize={14} /> Not reachable
+                  </span>
+                ) : (
+                  <Spinner size="tiny" />
+                )}
+              </div>
+              {health?.model && (
+                <div className={s.row}>
+                  <div className={s.rowText}>
+                    <Text weight="semibold">Answering with</Text>
+                    <Caption1 className={s.sub}>{health.model.base_url}</Caption1>
+                  </div>
+                  <Text className={s.mono}>
+                    {health.model.model}
+                    {health.model.local ? ' · on this device' : ''}
+                  </Text>
+                </div>
+              )}
+              {health?.sandbox && (
+                <div className={s.row}>
+                  <div className={s.rowText}>
+                    <Text weight="semibold">Code sandbox</Text>
+                    <Caption1 className={s.sub}>Where Python, Node and shell tools run.</Caption1>
+                  </div>
+                  <Text className={s.mono}>
+                    {health.sandbox}
+                    {health.sandbox_warming ? ' · warming up' : ''}
+                    {health.node === false ? ' · Node unavailable' : ''}
+                  </Text>
+                </div>
+              )}
+              {described && (
+                <>
+                  <div className={s.row}>
+                    <div className={s.rowText}>
+                      <Text weight="semibold">Database</Text>
+                      <Caption1 className={s.sub}>Conversations, memory and file records.</Caption1>
+                    </div>
+                    <Text className={s.mono}>
+                      {described.status.database} · schema v{described.status.schema_version}
+                    </Text>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {tab === 'Appearance' && (
+            <>
+              <Title2>Appearance</Title2>
+              <Caption1 className={s.lead}>Choose how Primnox looks. System follows your OS setting.</Caption1>
+              <div className={styles.themeCards}>
+                {THEME_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.mode}
+                    type="button"
+                    className={mergeClasses(styles.themeCard, mode === opt.mode && styles.themeCardActive)}
+                    onClick={() => setMode(opt.mode)}
+                    aria-pressed={mode === opt.mode}
+                  >
+                    {opt.icon}
+                    <Text weight="semibold">{opt.label}</Text>
+                    {mode === opt.mode && <CheckmarkRegular fontSize={16} />}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {tab === 'Models' && (
+            <>
+              <Title2>Models</Title2>
+              <Caption1 className={s.lead}>
+                Which model answers, whether each one works, and where a turn goes when one doesn't. Changes apply to every
+                conversation.
+              </Caption1>
+              <br />
+              <MissionControl refreshKey={modelsVersion} onMeasured={bump} />
+              <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />
+              <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
+              <CompareSection refreshKey={modelsVersion} />
+              <RoutingSection refreshKey={modelsVersion} />
+            </>
+          )}
+
+          {tab === 'Tuning' && <TuningTab />}
+
+          {tab === 'Tools' && (
+            <>
+              <Title2>Tools</Title2>
+              <Caption1 className={s.lead}>Everything the model can call on this device, and how much each one can change.</Caption1>
+              <div className={styles.toolbar}>
+                <SearchBox placeholder="Search tools" value={toolQuery} onChange={(_, d) => setToolQuery(d.value)} />
+                {tools && (
+                  <Caption1 className={s.sub}>
+                    {shownTools.length} of {tools.length}
+                  </Caption1>
+                )}
+              </div>
+              {tools === null && <Spinner size="small" />}
+              {shownTools.map((t) => (
+                <Card key={t.name} orientation="horizontal" className={mergeClasses(s.card, s.cardRow)}>
+                  <div className={s.cardMain}>
+                    <div className={s.titleLine}>
+                      <Text weight="semibold" className={s.mono}>
+                        {t.name}
+                      </Text>
+                      <Badge appearance="tint" size="small" color={DANGER_COLOR[t.danger] ?? 'informative'}>
+                        {t.danger} risk
+                      </Badge>
+                    </div>
+                    <Caption1 className={styles.toolDescription} title={t.description}>
+                      {t.description}
+                    </Caption1>
+                  </div>
+                </Card>
+              ))}
+            </>
+          )}
+
+          {tab === 'Privacy & Security' && <PrivacyTab />}
+          {tab === 'Advanced' && <AdvancedTab />}
+          {tab === 'Help' && <HelpTab />}
+
+          {tab === 'About' && (
+            <div className={styles.about}>
+              <PrimnoxMark size={32} />
+              <Title1>Primnox</Title1>
+              <Text className={s.sub}>Think. Create. Explore.</Text>
+              <Caption1 className={s.sub}>
+                Version 2.0.0-alpha{health ? ` · ${health.crs}` : ''}
+                {described ? ` · schema v${described.status.schema_version}` : ''}
+              </Caption1>
+              {/* Required by Icons8's free tier for the vendored file-type and
+                  service icons — see public/filetypes/README.md. */}
+              <Text size={200} className={styles.credit}>
+                Icons by{' '}
+                <Link href="https://icons8.com" target="_blank" rel="noreferrer">
+                  Icons8
+                </Link>
+              </Text>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

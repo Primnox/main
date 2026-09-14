@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react';
+import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { BrainCircuitRegular, LightbulbRegular, SearchRegular, TextBulletListRegular, WandRegular } from '@fluentui/react-icons';
+
+export interface SlashCommand {
+  id: string;
+  label: string;
+  description: string;
+  icon: React.ReactElement;
+  /* Text inserted into the composer in place of the "/" trigger. Omitted
+   * for commands that trigger an action instead (Find opens search). */
+  template?: string;
+}
+
+export const SLASH_COMMANDS: SlashCommand[] = [
+  { id: 'explain', label: 'Explain', description: 'Explain this in detail', icon: <LightbulbRegular fontSize={18} />, template: 'Explain this in detail: ' },
+  { id: 'summarize', label: 'Summarize', description: 'Make a concise summary', icon: <TextBulletListRegular fontSize={18} />, template: 'Summarize: ' },
+  { id: 'improve', label: 'Improve', description: 'Rewrite and improve', icon: <WandRegular fontSize={18} />, template: 'Rewrite and improve: ' },
+  { id: 'find', label: 'Find', description: 'Search my files and chats', icon: <SearchRegular fontSize={18} /> },
+  { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <BrainCircuitRegular fontSize={18} />, template: 'Remember this: ' },
+];
+
+const useStyles = makeStyles({
+  root: {
+    position: 'absolute',
+    bottom: '100%',
+    left: 0,
+    right: 0,
+    marginBottom: tokens.spacingVerticalS,
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusLarge,
+    boxShadow: tokens.shadow16,
+    padding: tokens.spacingVerticalXS,
+    display: 'flex',
+    flexDirection: 'column',
+    zIndex: 10,
+  },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
+    borderRadius: tokens.borderRadiusMedium,
+    textAlign: 'left',
+    color: tokens.colorNeutralForeground1,
+  },
+  rowActive: { backgroundColor: tokens.colorNeutralBackground1Hover },
+  desc: { color: tokens.colorNeutralForeground3, marginLeft: 'auto' },
+});
+
+/* Opens when the composer's draft is exactly "/" plus a filter fragment —
+ * see ChatView. Arrow keys move `active`, Enter/click selects; the parent
+ * owns the draft text and closes this on selection or Escape.
+ */
+export function CommandPalette({
+  filter,
+  onSelect,
+  onActiveIndexChange,
+  activeIndex,
+}: {
+  filter: string;
+  onSelect: (command: SlashCommand) => void;
+  activeIndex: number;
+  onActiveIndexChange: (index: number) => void;
+}) {
+  const styles = useStyles();
+  const [matches, setMatches] = useState(SLASH_COMMANDS);
+
+  useEffect(() => {
+    const q = filter.trim().toLowerCase();
+    const next = q ? SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(q)) : SLASH_COMMANDS;
+    setMatches(next);
+    if (activeIndex >= next.length) onActiveIndexChange(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
+
+  if (matches.length === 0) return null;
+
+  return (
+    <div className={styles.root}>
+      {matches.map((c, i) => (
+        <button
+          key={c.id}
+          type="button"
+          className={mergeClasses(styles.row, i === activeIndex && styles.rowActive)}
+          onMouseEnter={() => onActiveIndexChange(i)}
+          onClick={() => onSelect(c)}
+        >
+          {c.icon}
+          <Text weight="semibold">{c.label}</Text>
+          <Text size={200} className={styles.desc}>
+            {c.description}
+          </Text>
+        </button>
+      ))}
+    </div>
+  );
+}

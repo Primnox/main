@@ -1,0 +1,668 @@
+"""Asset Service — CRS §2.6.
+
+Chat never parses a file. A file becomes an Asset, ingestion happens as a job,
+and chat only ever sees an `asset_id`.
+
+V1 parsed uploads inline in the HTTP handler, on the event loop, which is why
+a large PDF froze the whole app and a scanned one silently sent the model an
+empty string. Here the handler hashes and returns; everything expensive runs
+on a worker and reports through events.
+
+Content addressing means identical bytes deduplicate to one asset (§2.6). Two
+uploads of the same PDF cost one ingestion, and the second upload is instant.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import mimetypes
+import re
+import time
+from pathlib import Path
+
+from .. import paths
+from ..ids import ASSET, new_id
+from ..kernel import scheduler
+from ..kernel.events import bus
+from ..storage import db
+
+now_ms = lambda: int(time.time() * 1000)
+
+# Target size of a retrieval chunk, in characters. Small enough that a hit is
+# specific, large enough that a paragraph is not split mid-thought.
+CHUNK_CHARS = 1200
+CHUNK_OVERLAP = 150
+
+_EXT_KIND = {
+    ".pdf": "pdf",
+    ".pptx": "pptx", ".docx": "docx", ".xlsx": "xlsx",
+    ".png": "image", ".jpg": "image", ".jpeg": "image", ".gif": "image",
+    ".bmp": "image", ".webp": "image", ".tiff": "image",
+    ".mp3": "audio", ".wav": "audio", ".m4a": "audio", ".flac": "audio",
+    ".mp4": "video", ".mov": "video", ".mkv": "video", ".avi": "video",
+    ".zip": "archive", ".tar": "archive", ".gz": "archive", ".7z": "archive",
+    ".py": "code", ".js": "code", ".ts": "code", ".tsx": "code", ".jsx": "code",
+    ".rs": "code", ".go": "code", ".java": "code", ".c": "code", ".h": "code",
+    ".cpp": "code", ".cs": "code", ".rb": "code", ".sh": "code", ".sql": "code",
+    ".html": "code", ".css": "code", ".json": "code", ".yaml": "code", ".yml": "code",
+    ".txt": "text", ".md": "text", ".rst": "text", ".csv": "text", ".log": "text",
+}
+
+# Decoded as text directly. Everything else needs an extractor.
+_TEXTUAL = {"text", "code"}
+
+
+def kind_for(name: str) -> str:
+    return _EXT_KIND.get(Path(name).suffix.lower(), "other")
+
+
+# ── Ingestion ────────────────────────────────────────────────────────────────
+def ingest_bytes(
+    data: bytes,
+    original_name: str,
+    *,
+    source: str = "upload",
+    conversation_id: str | None = None,
+    turn_id: str | None = None,
+) -> dict:
+    """Hash, store, register, and queue extraction. Returns immediately.
+
+    The expensive half — extraction, chunking — is an `asset.ingest` job, so
+    this stays fast enough to call from a request handler.
+    """
+    sha = hashlib.sha256(data).hexdigest()
+
+    existing = db.connect().execute(
+        "SELECT * FROM assets WHERE sha256=?", (sha,)
+    ).fetchone()
+    if existing is not None:
+        # §2.6 — identical bytes are one asset. Re-uploading a file the user
+        # already has is free and produces no second ingestion.
+        asset = dict(existing)
+        if turn_id:
+            attach(turn_id, asset["id"])
+        return {**asset, "deduplicated": True}
+
+    path = paths.asset_path(sha)
+    if not path.exists():
+        path.write_bytes(data)
+
+    aid = new_id(ASSET)
+    kind = kind_for(original_name)
+    mime = mimetypes.guess_type(original_name)[0]
+
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO assets (id,kind,source,original_name,path,sha256,bytes,mime,status,created_at)"
+            " VALUES (?,?,?,?,?,?,?,?, 'ingesting', ?)",
+            (aid, kind, source, original_name, str(path), sha, len(data), mime, now_ms()),
+        )
+    if turn_id:
+        attach(turn_id, aid)
+
+    scheduler.enqueue(
+        None, "asset.ingest",
+        {"asset_id": aid, "conversation_id": conversation_id, "turn_id": turn_id},
+        # Ingestion is pure: same bytes in, same text out. Safe to retry after
+        # a crash, which is what lets the boot sweep requeue it (§10.3.1).
+        idempotent=True, max_attempts=3, priority=5,
+    )
+    return {
+        "id": aid, "kind": kind, "source": source, "original_name": original_name,
+        "sha256": sha, "bytes": len(data), "mime": mime, "status": "ingesting",
+        "deduplicated": False,
+    }
+
+
+def attach(turn_id: str, asset_id: str) -> None:
+    with db.tx() as c:
+        c.execute("INSERT OR IGNORE INTO turn_assets (turn_id, asset_id) VALUES (?,?)",
+                  (turn_id, asset_id))
+
+
+# ── Extraction ───────────────────────────────────────────────────────────────
+def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
+    """Return (text, metadata). `None` text means "needs OCR", not "empty".
+
+    That distinction is the whole point of this function. V1 collapsed them and
+    sent the model an empty string for every scanned PDF, which reads to the
+    user as the model ignoring their document.
+    """
+    meta: dict = {}
+
+    if kind in _TEXTUAL:
+        try:
+            return path.read_text(encoding="utf-8", errors="replace"), meta
+        except OSError as exc:
+            return None, {"error": str(exc)}
+
+    if kind == "pdf":
+        try:
+            from pypdf import PdfReader
+        except ImportError:
+            try:
+                from PyPDF2 import PdfReader  # type: ignore
+            except ImportError:
+                return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
+        try:
+            reader = PdfReader(str(path))
+            pages = [(p.extract_text() or "") for p in reader.pages]
+            meta["page_count"] = len(pages)
+            text = "\n\n".join(pages).strip()
+            if not text:
+                # A PDF with pages but no extractable text is a scan.
+                meta["ocr_required"] = True
+                return None, meta
+            return text, meta
+        except Exception as exc:
+            return None, {"ocr_required": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "pptx":
+        # Every uploaded .pptx measured live landed here as {"unsupported":
+        # True} — python-pptx was a declared dependency (requirements.txt),
+        # installed, and never called from this function. The model was
+        # correctly telling the truth when it said it had no file content:
+        # nothing had ever been extracted, regardless of what model was
+        # asked to read it.
+        #
+        # Plain text only, deliberately simpler than assets/preview.py's
+        # `_slides()` — that function exists to reproduce a slide's LAYOUT
+        # for the visual viewer (shape positions as fractions of the slide,
+        # run styling) and returns a rich per-shape structure built for
+        # that, not for a model. Re-flattening it back to text would carry
+        # geometry this call has no use for.
+        try:
+            from pptx import Presentation
+        except ImportError:
+            return None, {"unsupported": True, "reason": "python-pptx not installed"}
+        try:
+            deck = Presentation(str(path))
+            slides = []
+            for i, slide in enumerate(deck.slides, 1):
+                parts = []
+                for shape in slide.shapes:
+                    if shape.has_text_frame and shape.text_frame.text.strip():
+                        parts.append(shape.text_frame.text.strip())
+                    if shape.has_table:
+                        for row in shape.table.rows:
+                            cells = [c.text.strip() for c in row.cells]
+                            if any(cells):
+                                parts.append(" | ".join(cells))
+                if parts:
+                    slides.append(f"--- Slide {i} ---\n" + "\n".join(parts))
+            meta["slide_count"] = len(deck.slides)
+            text = "\n\n".join(slides).strip()
+            if not text:
+                # Slides with only images and no text frame — a photo deck,
+                # not a scan, but the same honest answer applies: there is
+                # content, this function cannot read it.
+                meta["ocr_required"] = True
+                return None, meta
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "docx":
+        try:
+            import docx
+        except ImportError:
+            return None, {"unsupported": True, "reason": "python-docx not installed"}
+        try:
+            document = docx.Document(str(path))
+            parts = [p.text.strip() for p in document.paragraphs if p.text.strip()]
+            for table in document.tables:
+                for row in table.rows:
+                    cells = [(c.text or "").strip() for c in row.cells]
+                    if any(cells):
+                        parts.append(" | ".join(cells))
+            text = "\n".join(parts).strip()
+            if not text:
+                meta["ocr_required"] = True
+                return None, meta
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind == "xlsx":
+        try:
+            import openpyxl
+        except ImportError:
+            return None, {"unsupported": True, "reason": "openpyxl not installed"}
+        try:
+            # Bytes, not the path — assets are stored content-addressed (no
+            # `.xlsx` on the file on disk) and openpyxl decides the format
+            # from the filename it is given, same reason preview.py's own
+            # `_spreadsheet()` reads it this way.
+            wb = openpyxl.load_workbook(
+                io.BytesIO(path.read_bytes()), read_only=True, data_only=True)
+            sheets = []
+            for ws in wb.worksheets:
+                rows = []
+                for row in ws.iter_rows(values_only=True):
+                    if row is None or all(v is None for v in row):
+                        continue
+                    rows.append(" | ".join("" if v is None else str(v) for v in row))
+                if rows:
+                    sheets.append(f"--- Sheet: {ws.title} ---\n" + "\n".join(rows))
+            wb.close()
+            meta["sheet_count"] = len(wb.sheetnames)
+            text = "\n\n".join(sheets).strip()
+            # An empty workbook is genuinely empty, not a scan — nothing
+            # here is analogous to a PDF page image or a photo-only slide,
+            # so this returns "" rather than asking for OCR.
+            return text, meta
+        except Exception as exc:
+            return None, {"unsupported": True, "reason": f"{type(exc).__name__}: {exc}"}
+
+    if kind in ("image", "screenshot"):
+        # OCR belongs here (V1 has easyocr). Until it is bridged, the asset is
+        # honestly marked as needing it rather than pretending to be empty.
+        return None, {"ocr_required": True}
+
+    if kind in ("audio", "video"):
+        return None, {"transcription_required": True}
+
+    return None, {"unsupported": True}
+
+
+def _chunk(text: str) -> list[str]:
+    """Split on paragraph boundaries, with overlap so a sentence spanning a
+    boundary is still retrievable from one chunk."""
+    if not text:
+        return []
+    from ..settings import tunables
+    chunk_chars = tunables.get("assets.chunk_chars")
+    overlap = tunables.get("assets.chunk_overlap")
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    chunks: list[str] = []
+    current = ""
+    for para in paragraphs:
+        if len(current) + len(para) + 2 <= chunk_chars:
+            current = f"{current}\n\n{para}" if current else para
+            continue
+        if current:
+            chunks.append(current)
+        if len(para) <= chunk_chars:
+            current = para
+            continue
+        # A single paragraph longer than a chunk is cut on a stride, keeping
+        # an overlap so nothing falls between two cuts.
+        step = chunk_chars - overlap
+        for i in range(0, len(para), step):
+            piece = para[i:i + chunk_chars]
+            if piece:
+                chunks.append(piece)
+        current = ""
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def _run_ingest(sched, job: dict) -> None:
+    """`asset.ingest` — hash → store → extract → chunk → ready."""
+    payload = json.loads(job["payload"])
+    asset_id = payload["asset_id"]
+    conversation_id = payload.get("conversation_id")
+
+    row = db.connect().execute("SELECT * FROM assets WHERE id=?", (asset_id,)).fetchone()
+    if row is None:
+        sched._finish(job["id"], "failed", error=f"asset {asset_id} vanished")
+        return
+
+    scope = {"conversation_id": conversation_id} if conversation_id else {"scope": "ambient"}
+    bus.emit("job.started", {"job_id": job["id"], "kind": "asset.ingest",
+                             "label": f"Reading {row['original_name']}"}, **scope)
+
+    text, meta = _extract_text(Path(row["path"]), row["kind"])
+    chunks = _chunk(text or "")
+
+    with db.tx() as c:
+        for ordinal, chunk in enumerate(chunks):
+            c.execute(
+                "INSERT INTO asset_chunks (id,asset_id,ordinal,text) VALUES (?,?,?,?)",
+                (new_id("chunk"), asset_id, ordinal, chunk),
+            )
+        c.execute(
+            "UPDATE assets SET status='ready', extracted_text=?, page_count=?, metadata=?, ingested_at=?"
+            " WHERE id=?",
+            (text, meta.get("page_count"), json.dumps(meta), now_ms(), asset_id),
+        )
+
+    # Index it into the knowledge graph, so the next turn reaches this document
+    # through citations rather than by pasting it whole into the prompt. Done
+    # here rather than on first use because the whole premise is that the graph
+    # exists BEFORE the question — building it lazily would put a tree-sitter
+    # parse on the latency path of the reply.
+    #
+    # Best effort, and deliberately quiet: an asset that fails to index is still
+    # a perfectly good asset, and the context service falls back to its text.
+    try:
+        from ..knowledge import importer as knowledge_importer
+        from ..knowledge import service as knowledge_service
+
+        if text and knowledge_importer.available():
+            knowledge_service.request_build(
+                Path(row["path"]),
+                scope=knowledge_service.scope_for_asset(asset_id),
+                conversation_id=conversation_id,
+                asset_id=asset_id,
+            )
+    except Exception as exc:  # pragma: no cover - never block ingestion
+        print(f"assets: graph indexing skipped for {asset_id}: {exc}")
+
+    # `ready` with no text is a real, useful state: the asset exists, its bytes
+    # are stored, and the metadata says why there is no text yet.
+    bus.emit("asset.ready", {
+        "asset_id": asset_id, "kind": row["kind"], "name": row["original_name"],
+        "chars": len(text or ""), "chunks": len(chunks),
+        "ocr_required": bool(meta.get("ocr_required")),
+    }, **scope)
+    sched._finish(job["id"], "completed", result={"chars": len(text or ""), "chunks": len(chunks)})
+
+
+def reprocess_unsupported() -> dict:
+    """Re-run extraction for assets stored before Office document support
+    existed.
+
+    A one-time catch-up, not something a normal upload ever needs. Every
+    `.pptx`/`.docx`/`.xlsx` uploaded before the extraction branches above
+    existed was stamped `kind='other'` at upload time — `kind_for()`
+    hadn't been taught the extension yet — and stayed that way forever:
+    the schema migration that widened `assets.kind`'s CHECK constraint
+    only makes room for NEW uploads to be classified correctly, it cannot
+    reach back and reclassify a row that was already written with the old
+    answer. Measured against the real database: 18 `.pptx` files sitting
+    at `extracted_text: NULL` with no path back to being read, unless
+    something explicitly asks `kind_for()` again for their filename and
+    re-extracts.
+
+    Only touches a row that `kind_for(original_name)` now classifies
+    differently AND that reclassification actually yields text —
+    `kind_for()` alone is not enough of a test: `.zip` was always
+    `kind='archive'` rather than `'other'`, and `_extract_text()` has no
+    branch for "archive" either, so re-running it would have "corrected"
+    the stored kind while extracting nothing, and reported the row as
+    fixed when it was not. A row whose new kind cannot extract anything
+    is left exactly as it was — still `kind='other'`, still honestly
+    unread — so a second run does not think there is nothing left to do.
+    Applying the same reasoning to an already-successfully-reprocessed row
+    (its stored `kind` is no longer `'other'`) is what makes this safe to
+    call more than once.
+    """
+    rows = db.connect().execute("SELECT * FROM assets WHERE kind='other'").fetchall()
+    done: list[dict] = []
+    for row in rows:
+        new_kind = kind_for(row["original_name"])
+        if new_kind == row["kind"]:
+            continue
+        path = Path(row["path"])
+        if not path.is_file():
+            continue  # the bytes are gone; nothing here can be redone
+
+        text, meta = _extract_text(path, new_kind)
+        if not text:
+            continue  # the new kind classifies differently but still cannot be read
+
+        chunks = _chunk(text)
+        with db.tx() as c:
+            c.execute("DELETE FROM asset_chunks WHERE asset_id=?", (row["id"],))
+            for ordinal, chunk in enumerate(chunks):
+                c.execute(
+                    "INSERT INTO asset_chunks (id,asset_id,ordinal,text) VALUES (?,?,?,?)",
+                    (new_id("chunk"), row["id"], ordinal, chunk),
+                )
+            c.execute(
+                "UPDATE assets SET kind=?, extracted_text=?, metadata=?, ingested_at=?"
+                " WHERE id=?",
+                (new_kind, text, json.dumps(meta), now_ms(), row["id"]),
+            )
+
+        # Same best-effort, deliberately quiet indexing _run_ingest() does for
+        # a fresh upload — a reprocessed asset should not read to the model
+        # as a second-class citizen of one that was uploaded after this fix.
+        try:
+            from ..knowledge import importer as knowledge_importer
+            from ..knowledge import service as knowledge_service
+
+            if knowledge_importer.available():
+                knowledge_service.request_build(
+                    path, scope=knowledge_service.scope_for_asset(row["id"]),
+                    conversation_id=None, asset_id=row["id"],
+                )
+        except Exception:  # pragma: no cover - never block reprocessing
+            pass
+
+        done.append({"id": row["id"], "original_name": row["original_name"], "kind": new_kind})
+    return {"reprocessed": len(done), "assets": done}
+
+
+def fail_asset(asset_id: str, reason: str, conversation_id: str | None = None) -> None:
+    with db.tx() as c:
+        c.execute("UPDATE assets SET status='failed', metadata=? WHERE id=?",
+                  (json.dumps({"error": reason}), asset_id))
+    scope = {"conversation_id": conversation_id} if conversation_id else {"scope": "ambient"}
+    bus.emit("asset.failed", {"asset_id": asset_id, "reason": reason}, **scope)
+
+
+# ── Reads ────────────────────────────────────────────────────────────────────
+def get(asset_id: str) -> dict | None:
+    row = db.connect().execute("SELECT * FROM assets WHERE id=?", (asset_id,)).fetchone()
+    if row is None:
+        return None
+    d = dict(row)
+    d["metadata"] = json.loads(d["metadata"]) if d["metadata"] else {}
+    return d
+
+
+def for_turn(turn_id: str) -> list[dict]:
+    rows = db.connect().execute(
+        "SELECT a.* FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        " WHERE ta.turn_id=? ORDER BY a.created_at",
+        (turn_id,),
+    )
+    return [dict(r) for r in rows]
+
+
+def pending_for_turn(turn_id: str) -> list[str]:
+    """Assets a turn references that are not `ready` yet (§2.6).
+
+    A turn must wait on these or fail explicitly. Proceeding with empty content
+    is prohibited.
+    """
+    rows = db.connect().execute(
+        "SELECT a.id FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        " WHERE ta.turn_id=? AND a.status != 'ready'",
+        (turn_id,),
+    )
+    return [r["id"] for r in rows]
+
+
+def delete(asset_id: str) -> bool:
+    """Remove an asset that was uploaded but never sent.
+
+    Only the un-sent case: `attach()` writes a `turn_assets` row when a
+    message is actually submitted, and content addressing means there is
+    exactly one row per unique sha256 (a second upload of the same bytes
+    returns the existing id, per the module docstring) — so "no turn_assets
+    row" is an honest, cheap check for "nothing depends on this asset yet",
+    not an approximation of it.
+
+    Attach a message to it before this runs and it stops being deletable —
+    intentional: a turn that referenced an asset needs it to keep meaning
+    what it meant when it was sent. Returns False rather than raising, so a
+    UI's "remove attachment" action can call this best-effort without a
+    turn's history becoming reason to show the user an error over a chip
+    they were just trying to clear.
+
+    Composer state (what's pending in a browser tab that has not sent yet)
+    is not visible here — two tabs could theoretically upload the identical
+    file at once, one removes before the other sends, and this would delete
+    out from under the second. Narrow and accepted: this is a single-user
+    desktop app, not a shared multi-tenant one, and the alternative is a
+    certain, permanent leak on every ordinary "wrong file, remove it" click.
+    """
+    row = db.connect().execute(
+        "SELECT path FROM assets WHERE id=?", (asset_id,)).fetchone()
+    if row is None:
+        return False
+    referenced = db.connect().execute(
+        "SELECT 1 FROM turn_assets WHERE asset_id=? LIMIT 1", (asset_id,)).fetchone()
+    if referenced is not None:
+        return False
+    with db.tx() as c:
+        c.execute("DELETE FROM asset_chunks WHERE asset_id=?", (asset_id,))
+        c.execute("DELETE FROM assets WHERE id=?", (asset_id,))
+    try:
+        Path(row["path"]).unlink(missing_ok=True)
+    except OSError:
+        pass  # DB row is gone either way; a stray file on disk is the safe side to fail on
+    return True
+
+
+def list_assets(limit: int = 200) -> list[dict]:
+    rows = db.connect().execute(
+        "SELECT id,kind,source,original_name,bytes,status,created_at FROM assets"
+        " ORDER BY created_at DESC LIMIT ?", (limit,),
+    )
+    return [dict(r) for r in rows]
+
+
+def search(query: str, limit: int = 8) -> list[dict]:
+    """Substring search over chunks.
+
+    Deliberately not embeddings yet: the retrieval interface is what the rest
+    of the system depends on, and it should not change when the ranking behind
+    it is upgraded. `asset_embeddings` exists for that upgrade.
+    """
+    if not query.strip():
+        return []
+    rows = db.connect().execute(
+        "SELECT c.asset_id, c.ordinal, c.text, a.original_name"
+        "  FROM asset_chunks c JOIN assets a ON a.id = c.asset_id"
+        " WHERE c.text LIKE ? AND a.status='ready'"
+        " ORDER BY c.asset_id, c.ordinal LIMIT ?",
+        (f"%{query.strip()}%", limit),
+    )
+    return [dict(r) for r in rows]
+
+
+# Same vocabulary knowledge/graph.py's own _STOPWORDS uses, replicated here
+# rather than imported — that name is a private helper of a different
+# module's fallback path, and cognition/conflict.py's own docstring already
+# gives the reason this codebase keeps doing that rather than reaching
+# across a module boundary for it: "what's ported here is the judgement,
+# not the schema".
+_STOPWORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being",
+    "this", "that", "these", "those", "here", "there",
+    "for", "with", "from", "into", "onto", "about", "over", "under",
+    "and", "or", "but", "not", "no", "nor",
+    "have", "has", "had", "do", "does", "did",
+    "will", "would", "can", "could", "should", "shall", "may", "might", "must",
+    "you", "your", "yours", "me", "my", "mine", "we", "our", "ours",
+    "it", "its", "they", "their", "them", "he", "him", "his", "she", "her",
+    "what", "which", "who", "whom", "whose", "when", "where", "why", "how",
+    "please", "just", "some", "any", "all", "each", "every", "other",
+}
+
+# A generic word about DOCUMENT STRUCTURE, not about what a document
+# actually says. "slide" is the one that was measured causing a real,
+# live wrong answer: `_extract_text()`'s own "--- Slide N ---" headers
+# (this module's own formatting, not user content) put the word in EVERY
+# .pptx chunk regardless of topic, so a query merely mentioning "the slide
+# deck" matched every attached deck equally and let an unrelated file's
+# chunks crowd the relevant one out of the token budget. The rest of this
+# set is the same failure mode pre-empted rather than waited for — "file",
+# "document", "read" are exactly as generic across an asset library as
+# "slide" turned out to be across one conversation's decks.
+_STRUCTURAL_WORDS = {
+    "slide", "slides", "deck", "decks", "page", "pages",
+    "file", "files", "document", "documents", "attachment", "attachments",
+    "attached", "upload", "uploaded", "read", "say", "says", "said",
+    "tell", "show", "presentation", "pptx", "docx", "xlsx",
+}
+
+
+def _significant_terms(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return [w for w in words
+            if len(w) > 2 and w not in _STOPWORDS and w not in _STRUCTURAL_WORDS]
+
+
+def search_conversation(conversation_id: str, query: str, limit: int = 8) -> list[dict]:
+    """Substring search over chunks, scoped to assets attached somewhere in
+    THIS conversation.
+
+    The missing half of `search()`'s own "boring first implementation": a
+    file attached three turns ago has no way back into a later turn's
+    context otherwise. `knowledge_service.request_build()` was the intended
+    fallback for that and has never worked for any document — graphify is a
+    source-code AST parser (tree-sitter across ~25 languages), not a prose
+    indexer, so asking it to index a slide deck's text was always going to
+    produce zero graph nodes regardless of extraction working correctly.
+    Measured against the real database: 0 of 33 asset indexing jobs, across
+    its entire history, ever produced a single node. Re-attaching the same
+    file to a new turn was the only path that ever worked.
+
+    Scoped to this conversation on purpose, unlike `search()` — an unscoped
+    match risks the exact failure this whole architecture pass started
+    from: a word from one document surfacing in an unrelated conversation.
+    A file the user attached HERE is fair game; one attached in a different
+    chat is not, no matter how well the words match. The join reaches
+    `turn_assets` -> `turns` rather than a denormalised `conversation_id`
+    on `asset_chunks` — the same conversation-scoping information already
+    exists through the tables that record what was actually attached where,
+    so nothing new needs to be kept in sync.
+
+    `query` is filtered to its significant terms rather than searched as one
+    literal substring or one arbitrary word: a whole sentence is almost
+    never a verbatim substring of its own answer (that would make every
+    real question return nothing), and a single unfiltered word is the
+    exact shape of the original bug this session traces back to — "files"
+    alone matched 48 nodes of Primnox's own source before the equivalent
+    fix in knowledge/graph.py existed. A chunk matching ANY significant term
+    is returned; the relevance gate downstream still gets the final say.
+
+    Results are RANKED by how many distinct terms actually matched — not
+    returned in whatever order SQLite happens to produce them. Measured
+    live: asked about "CO3_DT_Entropy... Gini Index" in a conversation with
+    nine attached decks, an unrelated one ("CO2 - Session 5") matched too
+    (both mention slide/deck structure — see `_STRUCTURAL_WORDS` above) and
+    its chunks, appearing first in id order, filled the whole token budget
+    before the actually-relevant deck's chunks were ever reached. A file
+    whose OWN NAME contains a query term is boosted further — a deck
+    literally named after the topic asked about is strong, cheap evidence
+    of relevance no chunk-text match alone captures.
+    """
+    terms = _significant_terms(query)
+    if not terms:
+        return []
+    conditions = " OR ".join(["c.text LIKE ?"] * len(terms))
+    params = [f"%{t}%" for t in terms]
+    # A wider candidate pool than `limit` — ranking needs something to rank.
+    # Bounded (not everything matching) for the same reason knowledge/
+    # graph.py's own fallback caps its seed count: a query that happens to
+    # match hundreds of chunks should still cost a fixed amount of work.
+    candidate_cap = max(limit * 10, 50)
+    rows = db.connect().execute(
+        "SELECT DISTINCT c.asset_id, c.ordinal, c.text, a.original_name"
+        "  FROM asset_chunks c"
+        "  JOIN assets a ON a.id = c.asset_id"
+        "  JOIN turn_assets ta ON ta.asset_id = c.asset_id"
+        "  JOIN turns t ON t.id = ta.turn_id"
+        f" WHERE t.conversation_id = ? AND a.status='ready' AND ({conditions})"
+        " ORDER BY c.asset_id, c.ordinal LIMIT ?",
+        [conversation_id, *params, candidate_cap],
+    ).fetchall()
+
+    def _score(row) -> int:
+        text = row["text"].lower()
+        name = row["original_name"].lower()
+        return sum(2 if t in name else 1 for t in terms if t in text)
+
+    ranked = sorted((dict(r) for r in rows), key=_score, reverse=True)
+    return ranked[:limit]
+
+
+scheduler.register("asset.ingest", _run_ingest)

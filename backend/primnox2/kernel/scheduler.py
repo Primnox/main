@@ -1,0 +1,847 @@
+"""Job queue and workers — CRS/1.0 §6, §9.
+
+Replaces V1's single mutex held across the entire pipeline (core.py:332), which
+is why Enter-spam there bought ~11 seconds per queued message with no way out.
+
+Here the conversation write lock covers only history mutation; streaming, tools
+and assets run unlocked, and a bounded pool stops five queued turns becoming
+five concurrent model streams.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import queue
+import threading
+import time
+import traceback
+
+from ..chat import ephemeral, turns
+from ..ids import JOB, new_id
+from ..models import gateway
+from ..skills import loader as skills
+from ..tools import observations
+from ..storage import db
+from .events import bus
+
+# Shares the routing tree so one logger name turns on the whole story of
+# where a turn went: primnox2.routing at DEBUG covers gateway, health and this.
+_routing_log = logging.getLogger("primnox2.routing.scheduler")
+
+now_ms = lambda: int(time.time() * 1000)
+
+# Streaming batches tokens the way V1 did — every 100ms or 5 tokens — because
+# one event per token would put thousands of rows in the log for one reply.
+FLUSH_INTERVAL_S = 0.1
+FLUSH_TOKENS = 5
+
+# How long a turn waits for an attached document to finish ingesting before it
+# gives up and says so. Long enough for a large PDF, short enough that a stuck
+# ingestion does not hold a conversation open indefinitely.
+ASSET_WAIT_S = 120
+
+
+def _predicted_steps(question: str) -> int:
+    """How many tool steps this question looks like it needs.
+
+    Only used to decide where compaction starts, so being wrong is cheap in
+    both directions: predicting short on a long turn costs the first result's
+    tokens, and predicting long on a short one costs an observation instead of
+    a body, recoverable with `read_result`.
+
+    Because it is cheap to be wrong, it is not worth being unavailable. The
+    predictor lives in the V2 substrate, and if that cannot be imported the
+    answer is 1 — which selects the behaviour this had before there was a
+    predictor at all.
+    """
+    try:
+        from v2 import step_budget
+
+        return step_budget.predict(question or "")
+    except Exception:
+        return 1
+
+
+def _splice_preamble(system_content: str, old_preamble: str, new_preamble: str) -> str:
+    """Swap the tool-preamble slice of an already-built system message for a
+    freshly recomputed one, leaving the rest of `context.build()`'s system
+    text (background facts, personalization, history summaries) untouched.
+
+    A plain `str.replace(old, new, 1)` already no-ops safely when `old` isn't
+    present, so this exists to be a named, independently testable unit rather
+    than inline string surgery buried in the tool loop — the riskiest part of
+    the mid-turn preamble rebuild (see the call site in `_run_chat`), and the
+    part a test can check without any of the scheduler's DB/event-bus
+    machinery.
+    """
+    return system_content.replace(old_preamble, new_preamble, 1)
+
+
+def enqueue(turn_id: str | None, kind: str, payload: dict, *, idempotent: bool = False,
+            cancellable: bool = True, priority: int = 0, max_attempts: int = 1) -> str:
+    # Self-healing rather than trusting some earlier call to have guaranteed
+    # workers are alive. They usually are, but app.py's shutdown hook makes
+    # `with TestClient(app):` a REAL stop() of this same process-global
+    # scheduler on __exit__ (added for vault locking) — something it never
+    # used to do. Any caller enqueueing after an unrelated test file's
+    # TestClient closes (an HTTP test, an asset ingest not routed through a
+    # chat turn — anything) hits an empty worker pool with nothing left to
+    # restart it, and the job just written sits in "queued" for the full
+    # wait timeout with no worker ever alive to claim it. Cheap to check, and
+    # start() is a no-op-shaped generation swap when workers are already
+    # running, so this costs nothing on the common path where nothing
+    # upstream touched it.
+    #
+    # Double-checked under scheduler._lock: enqueue() can be called from any
+    # request-handling thread, so two callers can both observe a stopped pool
+    # at once. Taking the lock only on the (rare) restart path, then
+    # re-checking inside it, means the common case pays no lock at all while
+    # still making the actual restart atomic — see Scheduler._lock's comment.
+    if not any(t.is_alive() for t in scheduler._threads):
+        with scheduler._lock:
+            if not any(t.is_alive() for t in scheduler._threads):
+                scheduler._start_locked()
+
+    jid = new_id(JOB)
+
+    # A job row stores its payload as a column, and for `chat.reply` that
+    # payload *is* the user's message. So an incognito turn cannot use the
+    # table even setting the foreign key aside: queueing the work would write
+    # the very text incognito exists to keep off the disk (§11.2.1).
+    if ephemeral.has_turn(turn_id):
+        ephemeral.enqueue_job({
+            "id": jid, "turn_id": turn_id, "kind": kind, "status": "queued",
+            "idempotent": int(idempotent), "cancellable": int(cancellable),
+            "priority": priority, "payload": json.dumps(payload),
+            "max_attempts": max_attempts, "attempts": 0,
+            "cancel_requested": False, "created_at": now_ms(),
+        })
+        _wake.set()
+        return jid
+
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO jobs (id,turn_id,kind,status,idempotent,cancellable,priority,"
+            "                  payload,max_attempts,created_at)"
+            " VALUES (?,?,?, 'queued', ?,?,?,?,?,?)",
+            (jid, turn_id, kind, int(idempotent), int(cancellable), priority,
+             json.dumps(payload), max_attempts, now_ms()),
+        )
+    _wake.set()
+    return jid
+
+
+class Scheduler:
+    def __init__(self, workers: int = 3) -> None:
+        self.workers = workers
+        self._threads: list[threading.Thread] = []
+        self._stop = threading.Event()
+        # Guards the generation swap below. Needed because `enqueue()` now
+        # self-heals a stopped pool from whatever thread happens to be
+        # enqueueing (any request-handling thread, concurrently) — before
+        # that, start() was only ever called from single-threaded contexts
+        # (the ASGI lifespan, or the test session fixture once). Two threads
+        # racing through the unlocked version below can each create their
+        # own generation and reassign `self._stop`/`self._threads` out from
+        # under each other — same orphaned-generation failure the comment in
+        # start() already documents for sequential double-starts, just not
+        # guarded against for concurrent ones.
+        self._lock = threading.Lock()
+
+    def start(self) -> None:
+        with self._lock:
+            self._start_locked()
+
+    def _start_locked(self) -> None:
+        # A FRESH Event every generation, never a clear()d one — this is what
+        # makes restart safe rather than merely possible. A cleared-and-reused
+        # Event is racy: `stop()` sets it to kill generation N, but a
+        # generation-N worker only checks it between jobs (up to a 0.5s poll
+        # wait), and if `start()` calls clear() before that worker wakes up
+        # and notices, the flag it eventually checks now reads "not stopped"
+        # — that worker never exits, and keeps calling _claim() forever as an
+        # untracked extra thread. Each thread is handed its OWN generation's
+        # Event as an argument, not a live reference to `self._stop` — so a
+        # later generation replacing `self._stop` cannot retroactively
+        # un-stop it.
+        #
+        # But that swap has its own failure mode if nothing signals the
+        # OUTGOING generation first: whoever called start() without calling
+        # stop() on the previous one (conftest.py's session fixture does
+        # exactly this — it starts the scheduler directly, once, and a test
+        # that separately opens `TestClient(app)` triggers app.py's lifespan
+        # hooks calling start() AGAIN on the same singleton) leaves that
+        # earlier generation's threads holding a flag object `self._stop` no
+        # longer points to. No future stop() can ever reach them — not a
+        # race, a guaranteed leak, reproduced directly by starting a
+        # scheduler, then cycling TestClient a few times, and dumping every
+        # live thread's stack: the original three sit in `_wake.wait()`
+        # forever. Signalling the CURRENT `self._stop` here, before it gets
+        # replaced, is what stop() would have done for them if anyone had
+        # called it — this makes start() implicitly "stop whatever generation
+        # is running, then start the next one" rather than "start another
+        # generation alongside whatever is already there."
+        self._stop.set()
+        _wake.set()
+
+        stop_flag = threading.Event()
+        self._stop = stop_flag
+        self._threads = [t for t in self._threads if t.is_alive()]
+        for i in range(self.workers):
+            t = threading.Thread(target=self._loop, args=(stop_flag,),
+                                 name=f"primnox2-worker-{i}", daemon=True)
+            t.start()
+            self._threads.append(t)
+
+    def stop(self) -> None:
+        self._stop.set()
+        _wake.set()
+
+    def join(self, timeout: float | None = None) -> bool:
+        """Block until every worker thread has actually exited (not merely
+        been told to). `stop()` only sets a flag a worker checks between
+        jobs — a worker mid-`_run()` keeps its DB connection open until that
+        job finishes, and anything that needs no other thread holding one
+        (vault.lock_vault(), a schema migration) needs this, not stop() alone.
+
+        Returns False if `timeout` elapsed with a thread still alive, so a
+        caller with a hard deadline (e.g. shutdown) can decide whether to
+        proceed anyway rather than hang forever on a stuck job.
+        """
+        deadline = None if timeout is None else time.time() + timeout
+        clean = True
+        for t in self._threads:
+            remaining = None if deadline is None else max(0.0, deadline - time.time())
+            t.join(timeout=remaining)
+            if t.is_alive():
+                clean = False
+        return clean
+
+    def _claim(self) -> dict | None:
+        """Atomically take one queued job. Two workers must never claim the same
+        row, so the SELECT and the UPDATE are one transaction."""
+        # In-memory work first — it is always interactive, and there is never
+        # much of it.
+        job = ephemeral.claim_job()
+        if job is not None:
+            return job
+
+        with db.tx() as c:
+            row = c.execute(
+                "SELECT * FROM jobs WHERE status='queued'"
+                " ORDER BY priority DESC, created_at LIMIT 1"
+            ).fetchone()
+            if row is None:
+                return None
+            c.execute(
+                "UPDATE jobs SET status='running', started_at=?, attempts=attempts+1 WHERE id=?",
+                (now_ms(), row["id"]),
+            )
+            return dict(row)
+
+    def _loop(self, stop_flag: threading.Event) -> None:
+        try:
+            while not stop_flag.is_set():
+                job = self._claim()
+                if job is None:
+                    _wake.wait(timeout=0.5)
+                    _wake.clear()
+                    continue
+                try:
+                    self._run(job)
+                except Exception:
+                    traceback.print_exc()
+                    self._finish(job["id"], "failed", error=traceback.format_exc(limit=3))
+        finally:
+            # _claim() opens a connection on this thread on its very first
+            # poll, whether or not a job was ever queued — so by the time
+            # `stop()` breaks this loop, every worker holds one open. join()
+            # waiting for the thread to exit says nothing about that handle;
+            # closing it explicitly here is what makes "every worker has
+            # joined" also mean "every worker's DB connection is closed" —
+            # which storage.vault.lock_vault()'s file-delete needs to be true
+            # on Windows, where a still-open handle blocks the unlink outright
+            # rather than just risking a race.
+            db.close_connection()
+
+    def _finish(self, job_id: str, status: str, *, error: str | None = None, result: dict | None = None) -> None:
+        if ephemeral.has_job(job_id):
+            ephemeral.update_job(job_id, status=status, error=error,
+                                 result=result, finished_at=now_ms())
+            return
+        with db.tx() as c:
+            c.execute(
+                "UPDATE jobs SET status=?, error=?, result=?, finished_at=? WHERE id=?",
+                (status, error, json.dumps(result) if result else None, now_ms(), job_id),
+            )
+
+    def _cancelled(self, job_id: str) -> bool:
+        if ephemeral.has_job(job_id):
+            return ephemeral.job_cancelled(job_id)
+        row = db.connect().execute("SELECT cancel_requested FROM jobs WHERE id=?", (job_id,)).fetchone()
+        return bool(row and row["cancel_requested"])
+
+    # ── job kinds ────────────────────────────────────────────────────────
+    # Registry rather than an if-chain: a service registers its kinds at
+    # import time, which is what stops the dispatcher becoming the next
+    # place every feature has to be edited into.
+    def _run(self, job: dict) -> None:
+        handler = HANDLERS.get(job["kind"])
+        if handler is None:
+            self._finish(job["id"], "failed", error=f"no handler registered for {job['kind']}")
+            return
+        handler(self, job)
+
+    def _run_chat(self, job: dict) -> None:
+        """The conversation workflow: context → model → tool? → model → done.
+
+        The loop is what makes a Turn own *all* the work its answer required.
+        A tool call is not a separate conversation; it is another step inside
+        the same turn, which is why cancelling the turn cancels the tool.
+        """
+        # Imported here, not at module scope: the tool package registers job
+        # kinds back into this module at import time, so a top-level import
+        # would be circular.
+        from ..assets import service as assets
+        from ..context import service as context
+        from ..tools import runtime as tools
+        from ..tools.registry import ToolContext
+
+        payload = json.loads(job["payload"])
+        turn_id = job["turn_id"]
+        conversation_id = payload["conversation_id"]
+        cancelled = lambda: self._cancelled(job["id"])
+
+        status = turns.status_of(turn_id)
+        if status is None or status in turns.TERMINAL:
+            self._finish(job["id"], "cancelled")
+            return
+
+        # The guard above checks the TURN, but every event this job emits names
+        # the CONVERSATION, and `events.conversation_id` is a foreign key. A
+        # chat deleted while its reply was in flight therefore passed the turn
+        # check and then killed the job on the first emit with an unhandled
+        # IntegrityError — a stack trace in the log for something the user did
+        # on purpose. Deleting a conversation cancels its work; it is not a
+        # fault.
+        if not ephemeral.is_incognito(conversation_id):
+            alive = db.connect().execute(
+                "SELECT 1 FROM conversations WHERE id=?", (conversation_id,)
+            ).fetchone()
+            if alive is None:
+                self._finish(job["id"], "cancelled")
+                return
+
+        bus.emit("job.started", {"job_id": job["id"], "kind": "chat.reply", "label": "Generating reply"},
+                 conversation_id=conversation_id, turn_id=turn_id)
+
+        turns.set_status(turn_id, "building_context")
+
+        # A turn referencing an asset that is not ready must wait on it or fail
+        # explicitly (§2.6). Proceeding with empty content is prohibited — it
+        # is what made V1 look like it was ignoring uploaded files.
+        if not self._await_assets(job, turn_id, conversation_id, assets):
+            return
+
+        incognito = turns.is_incognito(conversation_id)
+
+        # Skills that this request looks like it needs, inlined now rather than
+        # fetched by the model. The model *can* fetch one — `read_skill` is a
+        # tool — but a round trip on the local 7B costs ~8s and carries the
+        # tool-loop risk, and a turn that says "make me a deck" does not need
+        # to be asked whether it meant it.
+        chosen_skills = skills.select(payload["text"])
+        for skill in chosen_skills:
+            bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name},
+                     conversation_id=conversation_id, turn_id=turn_id)
+
+        # Handed to `build` rather than inserted afterwards. These two blocks
+        # are the largest fixed cost of a turn, and inserting them post-build
+        # meant retrieval and history were sized against a budget that had
+        # already been spent — see the note in context.build.
+        preamble = "\n\n".join(
+            # `request=` is deliberately NOT passed. Narrowing the catalogue
+            # by embedding similarity is implemented (tools/retrieval.py) and
+            # measured WORSE: 4/10 against 5/10 on qwen2.5:0.5b, despite the
+            # retriever's own recall@3 being 10/10. See that module for why —
+            # it is a genuine result about retrieval, not a bug.
+            #
+            # `user_text=` IS passed, unlike `request=` above — it drives a
+            # different, deterministic classifier (cognition/tool_domain.py)
+            # that only ever narrows OUT the desktop-tool category when nothing
+            # signals it's wanted, never the memory-tool cluster. See
+            # tools/runtime.py::system_prompt()'s docstring for why these two
+            # parameters must not be collapsed into one.
+            [tools.system_prompt(incognito=incognito,
+                                 conversation_id=conversation_id,
+                                 user_text=payload["text"])]
+            + [s.body for s in chosen_skills])
+        bundle = context.build(conversation_id, payload["text"],
+                               turn_id=turn_id, extra_system=preamble)
+        messages = list(bundle.messages)
+
+        if cancelled():
+            turns.finish_cancelled(turn_id, "")
+            self._finish(job["id"], "cancelled")
+            return
+
+        visible_total: list[str] = []
+        # The same stream BEFORE the tool-block filter ran over it. Kept
+        # because "nothing to show" has two causes that need different words:
+        # a provider that sent no text at all, and a model that sent only
+        # protocol markup. Without this they were reported as the same thing.
+        raw_total: list[str] = []
+        # Accumulated across every model call in the turn. A tool turn makes
+        # several, and reporting only the last one would understate what the
+        # turn actually cost by a factor of the number of steps.
+        totals = {"input_tokens": 0, "output_tokens": 0,
+                  "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+                  "prompt_tokens_total": 0,
+                  "model_calls": 0, "tool_calls": 0, "model": None}
+        ctx = ToolContext(job_id=job["id"], turn_id=turn_id,
+                          conversation_id=conversation_id, should_cancel=cancelled)
+        corrections = 0
+
+        # Bound once, not per iteration: a settings change landing mid-turn
+        # would otherwise move the ceiling under a loop that is already running.
+        max_steps = tools.max_tool_steps()
+
+        # One ledger per turn. It holds counters and the decisions already
+        # taken, never the message list — so it cannot edit what has been
+        # sent even by accident.
+        #
+        # WHERE COMPACTION STARTS is decided here, once, from how long the
+        # turn looks. `Ledger`'s default keeps the first ~1,200 tokens of tool
+        # output verbatim, and the reasoning behind that is sound for a short
+        # turn: at one or two steps the preamble dominates, nothing is re-sent
+        # enough times to matter, and compacting would trade real detail for a
+        # saving too small to measure.
+        #
+        # It is exactly wrong for a long one. The first result of an
+        # eight-step turn is the most expensive thing in it — billed eight
+        # times — and the threshold is precisely what exempts it. Measured on
+        # `bench_compaction.py`'s eight-step workload, that exemption is the
+        # difference between compacting two results and compacting all eight.
+        #
+        # So the threshold is dropped to zero when the turn is predicted long
+        # enough for accumulation to be the problem, which is the decision
+        # `strategy()` already encodes and nothing had been asking it for.
+        turn_strategy = observations.strategy(_predicted_steps(payload["text"]))
+        ledger = observations.Ledger(
+            threshold=0 if turn_strategy["compact"] else observations.COMPACT_AFTER_TOKENS,
+            session=conversation_id)
+        _routing_log.debug("turn %s compaction: %s", turn_id, turn_strategy["why"])
+
+        for step in range(max_steps + 1):
+            # Each model call in a turn writes its own prose, and joining them
+            # with nothing between runs one into the next. Measured live: a
+            # turn whose two calls both said "12 * 12 = 144" rendered as
+            # "14412 * 12 = 144". Emitted as a token as well as accumulated, so
+            # the live stream and the stored message do not disagree.
+            if step and visible_total and not visible_total[-1].endswith(("\n", " ")):
+                visible_total.append("\n\n")
+                bus.emit("token", {"text": "\n\n"},
+                         conversation_id=conversation_id, turn_id=turn_id)
+
+            step_scrub_map: list = []
+            reply, stopped = self._stream_once(job, turn_id, conversation_id,
+                                               messages, visible_total, totals,
+                                               scrub_map_out=step_scrub_map)
+            if stopped:
+                return
+            raw_total.append(reply)
+
+            # A tool call about to be dispatched can rehydrate against exactly
+            # what THIS step scrubbed — never a previous step's or a foreign
+            # session's map. Rebuilt every step, and cleared to None when
+            # nothing was scrubbed so a handler can tell "nothing to reverse"
+            # apart from "reversing did nothing" instead of guessing.
+            if step_scrub_map:
+                by_placeholder = {e["placeholder"]: e["original"] for e in step_scrub_map}
+
+                def _rehydrate(text: str, _map=by_placeholder) -> str:
+                    if not text:
+                        return text
+                    for ph in sorted(_map, key=len, reverse=True):
+                        if ph in text:
+                            text = text.replace(ph, _map[ph])
+                    return text
+
+                ctx.rehydrate = _rehydrate
+            else:
+                ctx.rehydrate = None
+
+            plan = tools.parse_plan(reply)
+            if plan:
+                bus.emit("plan.proposed", {"plan": plan},
+                         conversation_id=conversation_id, turn_id=turn_id)
+
+            call = tools.parse_call(reply)
+            if call is None:
+                break
+
+            if step == max_steps:
+                # A model that keeps calling tools is looping, not working.
+                visible_total.append("\n\n[Stopped: too many tool steps in one turn.]")
+                break
+
+            if call.get("malformed"):
+                # One structured correction, then it is treated as prose. The
+                # comment said that; the code did not — it `continue`d every
+                # time, so a model that kept making the same escaping mistake
+                # burned all eight steps and produced nothing but the stop
+                # message. Measured: three document tasks in a row, ~90s each,
+                # zero executions.
+                corrections += 1
+                if corrections > 1:
+                    visible_total.append(
+                        "\n\n[I couldn't read the tool call that was produced, "
+                        "so nothing was run.]")
+                    break
+                messages.append({"role": "assistant", "content": reply})
+                # Two things had to change here, and the second matters more.
+                #
+                # The advice now fits the tool — see `correction_for`. The old
+                # text told every tool to drop its JSON, which is the right fix
+                # for run_python and impossible for create_workspace.
+                #
+                # And the correction re-states what was actually asked. This
+                # channel carries tool results too, so it is the `user` role by
+                # convention, and a model reading "Your tool block was
+                # malformed" in that slot answers the PERSON it thinks said it:
+                # measured, "I see you're trying to call a tool but the JSON
+                # formatting failed… I notice you haven't actually asked me to
+                # do anything yet" — the request had scrolled out of the last
+                # user position and the model genuinely no longer knew what it
+                # was doing. Prefixing "[tool error]" marks it as machinery,
+                # and repeating the request puts the goal back where the model
+                # looks for it.
+                messages.append({"role": "user", "content":
+                                 tools.correction_for(call["name"], call["malformed"])
+                                 + f'\n\nThe request is still: {payload["text"]}'})
+                continue
+
+            turns.set_status(turn_id, "tool_running")
+            totals["tool_calls"] += 1
+            result = tools.execute(call["name"], call["arguments"], ctx)
+
+            if cancelled():
+                turns.finish_cancelled(turn_id, "".join(visible_total))
+                self._finish(job["id"], "cancelled")
+                return
+
+            # `focus="desktop"` (tools/registry.py) only ever helps a turn
+            # that OPENS a session on ITS OWN LATER STEPS — `preamble` above
+            # was built before the loop started, when no session was live yet,
+            # so a single-turn "find the window and act on it" request never
+            # benefited from it: measured, 0/2 real-protocol trials completed
+            # the task with the full 33-tool catalogue stuck for the whole
+            # turn, 2/2 completed it once the catalogue was pre-narrowed
+            # (.primnox/construction/open-questions.md, 2026-09-13/14). This
+            # closes that gap by rebuilding the tool preamble right after
+            # `control_window`/`end_control` change what `_focus()` would
+            # return, and splicing it into the system message already in
+            # `messages[0]` — a targeted string replace, not a rebuild of
+            # `context.build()`'s whole bundle, since only the tool-preamble
+            # slice of that system text can change here.
+            #
+            # Costs the KV/provider prompt cache one prefix invalidation for
+            # the rest of this turn (the note above this block explains why
+            # that cache is normally protected) — accepted deliberately: a
+            # desktop turn is multi-step by nature, so paying one cache miss
+            # to shrink every remaining step is the same trade the original
+            # `focus="desktop"` narrowing already makes across turns, applied
+            # within one.
+            if call["name"] in ("control_window", "end_control") and result.get("status") == "success":
+                new_preamble = "\n\n".join(
+                    [tools.system_prompt(incognito=incognito, conversation_id=conversation_id,
+                                         user_text=payload["text"])]
+                    + [s.body for s in chosen_skills])
+                if new_preamble != preamble:
+                    messages[0]["content"] = _splice_preamble(messages[0]["content"], preamble, new_preamble)
+                    preamble = new_preamble
+
+            messages.append({"role": "assistant", "content": reply})
+            # The ledger decides ONCE, here, whether this result is sent whole
+            # or as a compact observation, and the decision is never revisited.
+            #
+            # That constraint is the design. Both the local KV cache and a
+            # provider's cache key on an exact prefix, so going back to shrink
+            # an earlier result would invalidate everything after it — paying a
+            # cache write every step to collect no reads, which costs more than
+            # the compaction saves. Deciding at append time is what lets the
+            # two coexist.
+            #
+            # Measured: a turn costs 350, 848, 2,283 and 7,032 billed tokens at
+            # one, two, four and eight steps. The excess over linear is
+            # entirely earlier results being re-sent, and this is what stops
+            # that growing.
+            messages.append({
+                "role": "user",
+                "content": ledger.record(tools.format_result(result), result),
+            })
+
+        if ledger.compacted:
+            _routing_log.debug("turn %s compacted %s (%d stored but sent whole)",
+                               turn_id, ", ".join(ledger.compacted),
+                               ledger.stored_but_sent_whole)
+
+        final = "".join(visible_total).strip()
+        if not final:
+            # A turn that completes with nothing to show is not a success. A
+            # failure with a reason and a Retry beats a blank reply (§10.1) —
+            # but the reason has to be one we actually checked.
+            #
+            # This used to say "unfinished tool call" unconditionally. That is
+            # only ONE of the two ways a turn arrives here, and it is not the
+            # common one: when every provider is rate-limited or cooling down,
+            # the gateway's failover ends on a clean StopIteration (an empty
+            # 200, `status=ok empty=True`), no exception reaches `_classify`,
+            # and the user was told their model had emitted malformed markup.
+            # Measured against a live gateway returning HTTP 429 "all
+            # credentials are cooling down" — five turns in a row, every one of
+            # them blaming the model for a quota problem. That sends somebody
+            # debugging a tool-call bug that does not exist.
+            #
+            # So the two cases are told apart by whether ANY raw text arrived.
+            # The tool-block wording is kept for the case it was written for —
+            # markup came through and the filter correctly withheld all of it
+            # (measured on qwen2.5:7b, 2 of 8 turns).
+            if "".join(raw_total).strip():
+                message = ("The model replied with an unfinished tool call and no "
+                           "text. Nothing was lost — try again.")
+                reason = "markup only, no prose"
+            else:
+                message = ("The provider accepted the request and sent no text back. "
+                           "That is usually a rate limit or a model that is "
+                           "temporarily unavailable — check Settings if it repeats. "
+                           "Nothing was lost — try again.")
+                reason = "provider returned zero tokens"
+            # Logged, because it was not. A turn could fail on every attempt
+            # with the server log showing nothing but a 200 on POST /turns,
+            # which makes the one failure worth investigating invisible.
+            _routing_log.warning("turn %s produced no visible text (%s) after "
+                                 "%d model call(s) via %s",
+                                 turn_id, reason, totals.get("model_calls", 0),
+                                 totals.get("model") or "unknown model")
+            turns.fail(turn_id, "empty_reply", message, retryable=True)
+            self._finish(job["id"], "failed", error=reason)
+            return
+
+        turns.complete(turn_id, final, usage=totals)
+        bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
+                 conversation_id=conversation_id, turn_id=turn_id)
+        self._finish(job["id"], "completed")
+
+    def _await_assets(self, job: dict, turn_id: str, conversation_id: str, assets) -> bool:
+        """Block until referenced assets finish ingesting. False == turn ended."""
+        pending = assets.pending_for_turn(turn_id)
+        if not pending:
+            return True
+
+        turns.set_status(turn_id, "tool_running", detail="Reading attached documents")
+        deadline = time.time() + ASSET_WAIT_S
+        while time.time() < deadline:
+            if self._cancelled(job["id"]):
+                turns.finish_cancelled(turn_id, "")
+                self._finish(job["id"], "cancelled")
+                return False
+            pending = assets.pending_for_turn(turn_id)
+            if not pending:
+                return True
+            time.sleep(0.2)
+
+        turns.fail(turn_id, "asset_unavailable",
+                   "An attached document is still being processed. Try again in a moment.",
+                   retryable=True)
+        self._finish(job["id"], "failed", error=f"assets not ready: {pending}")
+        return False
+
+    def _stream_once(self, job: dict, turn_id: str, conversation_id: str,
+                     messages: list[dict], visible_total: list[str],
+                     totals: dict | None = None,
+                     scrub_map_out: list | None = None) -> tuple[str, bool]:
+        """One model call. Returns (raw reply, turn_ended?).
+
+        Protocol markup is kept out of the token stream: the user reads prose,
+        not `<tool name=…>`. The raw text is still returned in full, because
+        that is what gets parsed.
+
+        `scrub_map_out`, when given, receives this step's Privacy Mirror
+        mapping (same list gateway.stream_completion fills internally) — so
+        the caller can rehydrate a tool-call argument the model composed from
+        the placeholders scrubbed for THIS step, before anything is persisted
+        locally. Left empty when nothing was scrubbed.
+        """
+        from ..tools.runtime import StreamFilter
+
+        turns.set_status(turn_id, "thinking")
+        streaming = False
+        screen = StreamFilter()
+        buf: list[str] = []
+        raw: list[str] = []
+        last_flush = time.time()
+
+        def flush() -> None:
+            if not buf:
+                return
+            text = "".join(buf)
+            buf.clear()
+            bus.emit("token", {"text": text}, conversation_id=conversation_id, turn_id=turn_id)
+
+        # Batched the same way as the reply text, and for the same reason —
+        # one event per SSE chunk would put thousands of rows in the log for
+        # a single reasoning-heavy reply. A distinct kind ("thinking", not
+        # "token") rather than a marker inside the text: the frontend renders
+        # it in its own collapsed block, not inline with the answer, so it
+        # has to be separable without parsing.
+        thinking_buf: list[str] = []
+        thinking_last_flush = time.time()
+
+        def on_thinking(piece: str) -> None:
+            nonlocal thinking_last_flush
+            thinking_buf.append(piece)
+            if time.time() - thinking_last_flush > FLUSH_INTERVAL_S or len(thinking_buf) >= FLUSH_TOKENS:
+                flush_thinking()
+                thinking_last_flush = time.time()
+
+        def flush_thinking() -> None:
+            if not thinking_buf:
+                return
+            text = "".join(thinking_buf)
+            thinking_buf.clear()
+            bus.emit("thinking", {"text": text}, conversation_id=conversation_id, turn_id=turn_id)
+
+        usage: dict = {}
+        scrub_map: list = scrub_map_out if scrub_map_out is not None else []
+        # One entry per provider this turn touched. Passed in even though the
+        # happy path has exactly one, because the case worth debugging is the
+        # one where the answer came from somewhere other than the model the
+        # user thinks they are talking to.
+        route: list = []
+        try:
+            for token in gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
+                                                    on_thinking=on_thinking, route=route):
+                # CRS §9.2 — a cancellation checkpoint on every iteration of
+                # the token loop. Without one, "stop" cannot take effect until
+                # the provider finishes on its own.
+                if self._cancelled(job["id"]):
+                    flush()
+                    flush_thinking()
+                    turns.finish_cancelled(turn_id, "".join(visible_total))
+                    self._finish(job["id"], "cancelled")
+                    return "", True
+
+                raw.append(token)
+                shown = screen.feed(token)
+                if shown:
+                    if not streaming:
+                        # First visible token — the turn is no longer waiting,
+                        # it is writing.
+                        turns.set_status(turn_id, "streaming")
+                        streaming = True
+                    buf.append(shown)
+                    visible_total.append(shown)
+                if time.time() - last_flush > FLUSH_INTERVAL_S or len(buf) >= FLUSH_TOKENS:
+                    flush()
+                    last_flush = time.time()
+
+            tail = screen.flush()
+            if tail:
+                if not streaming:
+                    turns.set_status(turn_id, "streaming")
+                buf.append(tail)
+                visible_total.append(tail)
+            flush()
+            flush_thinking()
+            if totals is not None:
+                totals["model_calls"] += 1
+                for field in ("input_tokens", "output_tokens", "prompt_tokens_total",
+                              "cache_creation_input_tokens", "cache_read_input_tokens"):
+                    totals[field] = totals.get(field, 0) + (usage.get(field) or 0)
+                totals["model"] = usage.get("model") or totals.get("model")
+            if len(route) > 1:
+                # Only when something actually failed over. Logging the route
+                # on every successful turn would bury the turns that did.
+                _routing_log.warning(
+                    "turn %s was served by %s after %d other candidate(s): %s",
+                    turn_id, route[-1].get("provider"), len(route) - 1,
+                    " | ".join(f"{r.get('provider')}={r.get('status')}"
+                               f"/{r.get('reason') or r.get('ms', '')}" for r in route))
+            if scrub_map:
+                # The on-device reveal: what left pseudonymized, and what it
+                # stood for. Never sent anywhere but this socket.
+                bus.emit("privacy.scrub", {"mapping": scrub_map},
+                         conversation_id=conversation_id, turn_id=turn_id)
+        except Exception as exc:
+            flush()
+            flush_thinking()
+            code, message, retryable = _classify(exc)
+            turns.fail(turn_id, code, message, retryable, partial_text="".join(visible_total))
+            self._finish(job["id"], "failed", error=str(exc))
+            return "", True
+
+        return "".join(raw), False
+
+
+def _classify(exc: Exception) -> tuple[str, str, bool]:
+    """CRS §10.2 — map a provider failure to an actionable, honest error.
+
+    `retryable` has to be truthful: a missing key and a rate limit are both
+    failures, but only one of them is worth showing a retry button for.
+    """
+    text = str(exc).lower()
+    if "no api key is configured" in text:
+        return "provider_auth", str(exc), False
+    if "401" in text or "unauthor" in text or "invalid_api_key" in text:
+        return "provider_auth", "That API key was rejected. Check it in Settings.", False
+    # 403 is a refusal, not a hiccup. Classifying it as retryable would show a
+    # Retry button that can never succeed, which is exactly the dishonesty
+    # §10.1.2 exists to prevent.
+    if "403" in text or "forbidden" in text:
+        return ("provider_auth",
+                "The provider refused this request (403). The key is reaching it but "
+                "isn't allowed to use this model — check the key's permissions, or the "
+                "base URL if you're going through a proxy.", False)
+    if "429" in text or "rate limit" in text:
+        return "provider_rate_limited", "The provider is rate-limiting us. Give it a moment.", True
+    if "402" in text or "quota" in text or "billing" in text or "insufficient" in text:
+        return "provider_quota", "The provider says this account is out of quota.", False
+    if "404" in text or "model_not_found" in text:
+        return "model_unavailable", "That model isn't available on this account.", False
+    if "context" in text and "length" in text:
+        return "context_overflow", "This chat has outgrown the model's context window.", False
+    if any(code in text for code in ("500", "502", "503", "504", "bad gateway",
+                                     "service unavailable", "gateway time")):
+        return "provider_unreachable", "The provider is having trouble right now.", True
+    # A proxy answering 200 with a non-JSON body lands here. V1 surfaced the raw
+    # JSONDecodeError as a chat message from "Primnox"; naming it plainly is the
+    # difference between an actionable failure and a baffling one.
+    if "expecting value" in text or "jsondecode" in text:
+        return ("provider_unreachable",
+                "The provider returned a response that wasn't valid JSON — usually a "
+                "proxy or gateway error page rather than the model.", True)
+    if "urlopen" in text or "connection" in text or "timed out" in text:
+        return "provider_unreachable", "Couldn't reach the model provider.", True
+    return "internal", "Something went wrong generating the reply.", True
+
+
+HANDLERS: dict[str, object] = {
+    "chat.reply": Scheduler._run_chat,
+}
+
+
+def register(kind: str, handler) -> None:
+    """Services register their job kinds here (CRS §12.1).
+
+    `asset.ocr`, `tool.python`, `context.build` and the rest arrive this way —
+    the kernel coordinates, it does not grow a branch per capability.
+    """
+    if not any(kind.startswith(p) for p in
+               ("chat.", "tool.", "asset.", "context.", "workspace.", "memory.", "maintenance.")):
+        raise ValueError(f"job kind must be namespaced by service: {kind!r}")
+    HANDLERS[kind] = handler
+
+
+_wake = threading.Event()
+scheduler = Scheduler()
