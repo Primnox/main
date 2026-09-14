@@ -135,8 +135,10 @@ ROUTE_PATTERN = "uia_pattern"           # rung L3 — invoke / set_value / toggl
 ROUTE_MESSAGE = "posted_message"        # rung L1 — click / scroll / type at a point
 ROUTE_ATTACHED = "attached_input"       # rung L1 — keys, without taking focus
 ROUTE_FOREGROUND = "foreground_input"   # rung L1 — keys, with the user's focus
+ROUTE_PROTOCOL = "devtools_protocol"    # rung L3 — input delivered to the page itself
 
 RUNGS = {
+    ROUTE_PROTOCOL: "L3",
     ROUTE_PATTERN: "L3",
     ROUTE_MESSAGE: "L1",
     ROUTE_ATTACHED: "L1",

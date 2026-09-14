@@ -318,8 +318,10 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
         # 2,000-character clip that cuts the tail off a full read of a long page
         # (measured — see the report's findings). A full read is the fallback.
         for attempt in range(12):
-            full = attempt % 2 == 1
-            out = run.execute(trajectory, "read_page", {"window": window(app), "full": full}).get("output", "")
+            # Diff, then a search for the name itself (reaches past the clip on
+            # long pages), then the whole page.
+            args = [{"full": False}, {"find": name.split(" ", 1)[-1]}, {"full": True}][attempt % 3]
+            out = run.execute(trajectory, "read_page", {"window": window(app), **args}).get("output", "")
             hits = [e for e in _elements(out) if e["name"].strip() == name.strip() and not e["disabled"]
                     and (not roles or e["role"] in roles)]
             if len(hits) > nth:
@@ -374,14 +376,21 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
             result = run.execute(trajectory, "scroll_window", {"window": window(step.app), "clicks": -10})
             if result.get("status") != "success":
                 raise OracleError(f"scroll_window failed: {result.get('summary')}")
-        elif step.op in ("right_click", "drag"):
-            # Both need a point on the page, and no observation Primnox gives a
-            # model carries element coordinates — only a screenshot does, and
-            # that needs a vision model. Recorded as a gap rather than faked.
+        elif step.op == "right_click":
             ensure(step.app)
-            run.execute(trajectory, "read_window", {"window": window(step.app), "screenshot": False})
-            raise OracleError(f"no tool can {step.op.replace('_', '-')} a page element: observations carry no "
-                              "element coordinates for click_at, and there is no drag tool")
+            source = find(step.app, step.name, roles=CONTROLS)
+            result = run.execute(trajectory, "click_element", {"window": window(step.app), "ref": source["ref"],
+                                                               "button": "right"})
+            if result.get("status") != "success":
+                raise OracleError(f"right-click failed: {result.get('summary')}")
+        elif step.op == "drag":
+            ensure(step.app)
+            source = find(step.app, step.name, roles=CONTROLS)
+            target = find(step.app, step.text, roles=CONTROLS)
+            result = run.execute(trajectory, "drag_element", {"window": window(step.app), "ref": source["ref"],
+                                                              "to_ref": target["ref"]})
+            if result.get("status") != "success":
+                raise OracleError(f"drag failed: {result.get('summary')}")
         elif step.op == "tab":
             ensure(step.app)
             out = run.execute(trajectory, "read_window", {"window": window(step.app), "full": True}).get("output", "")

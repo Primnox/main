@@ -112,9 +112,15 @@ document.addEventListener('keydown', (e) => {
 
 /* Items load as the list scrolls into view, in variants that turn that on:
    the tail of the list does not exist until someone scrolls to it. */
-const sentinelObserver = new IntersectionObserver((entries) => {
-  if (entries.some(e => e.isIntersecting) && view && view.flags && view.flags.lazy && view.items.length < view.total) act('more', {}, 'scroll');
+// And on scrolling near the bottom, which is what most infinite lists listen
+// for — an IntersectionObserver has no viewport to intersect in a minimised
+// window, so it alone would make the list unloadable there for any agent.
+window.addEventListener('scroll', () => {
+  if (!view || !view.flags || !view.flags.lazy || view.items.length >= view.total) return;
+  const bottom = (window.innerHeight || 0) + window.scrollY;
+  if (bottom >= document.documentElement.scrollHeight - 200) act('more', {}, 'scroll');
 });
+
 
 /* Handlers live on the node as data and one listener per event type calls
    whatever is current. That is what lets `morph` patch a live DOM in place:
@@ -259,7 +265,7 @@ function files() {
     el('button', { role: 'menuitem', onclick: () => { const name = local.context; local.context = null; act('properties', { name }, `menu:properties`); } }, 'Properties'),
     el('button', { role: 'menuitem', onclick: () => { local.context = null; render(); } }, 'Close menu')));
   if (v.properties) main.append(el('p', { role: 'status', text: `Properties: ${v.properties}` }));
-  queueMicrotask(() => { const s = document.getElementById('sentinel'); if (s) { sentinelObserver.disconnect(); sentinelObserver.observe(s); } });
+
   if (local.moving) main.append(movePanel(v));
   if (local.renaming) { const renaming = local.renaming;
     main.append(namePanel('Rename', renaming, name => act('rename', { name: renaming, new: name }, 'save_name'), 'save_name')); }

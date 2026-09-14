@@ -16,6 +16,8 @@ aggressive and its reasons are written down next to each rule.
 """
 from __future__ import annotations
 
+import re
+
 import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass, asdict
@@ -229,13 +231,29 @@ def _rank(target: Target) -> tuple:
     return (not target.foreground, target.minimized, -(width * height), target.title)
 
 
+_QUERY_FILLER = {"app", "application", "window", "the", "a", "an", "program", "browser"}
+
+
 def find(query: str) -> list[Target]:
-    """Windows matching a human phrase — a title fragment or a process name."""
+    """Windows matching a human phrase — a title fragment or a process name.
+
+    Matched on words, not the whole phrase. A model looking for the Files app
+    asks for "Files app", and no window is titled that — measured, the answer
+    was "no windows match", and the model concluded the app wasn't open. Every
+    meaningful word has to appear; "app" and "window" don't count.
+    """
     needle = (query or "").strip().lower()
     if not needle:
         return []
-    return [t for t in enumerate_windows()
-            if needle in t.title.lower() or needle in t.process.lower()]
+    windows = enumerate_windows()
+    exact = [t for t in windows if needle in t.title.lower() or needle in t.process.lower()]
+    if exact:
+        return exact
+    words = [w for w in re.findall(r"[\w.+#-]+", needle) if w not in _QUERY_FILLER]
+    if not words:
+        return []
+    return [t for t in windows
+            if all(w in t.title.lower() or w in t.process.lower() for w in words)]
 
 
 class Stale(LookupError):

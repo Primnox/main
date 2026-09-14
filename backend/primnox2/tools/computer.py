@@ -150,9 +150,13 @@ def _bounded(output: str, name: str, ctx: ToolContext) -> str:
     asset_id = _store_output(output, name, ctx)
     remainder = len(output) - cap
     if asset_id:
-        return (output[:cap] + f"\n… {remainder} more characters. The full "
-                f"listing is asset {asset_id} — read_asset it if you need the "
-                "rest, or read the window again for the part you need.")
+        # Not "read_asset it": read_asset clips at this same budget, so for a
+        # long listing that advice led back to the same cut-off text (measured
+        # in the CUA benchmark — the target file was in the part never shown).
+        # `find` returns only the matching elements, which always fits.
+        return (output[:cap] + f"\n… {remainder} more characters not shown. "
+                "To reach something further down, read again with find='<words "
+                "from its name>' — that lists only the matching elements.")
     # The archive failing must not fail the read. Say what is missing, so the
     # model does not treat a truncated tree as the whole window.
     return (output[:cap] + f"\n… {remainder} more characters, not shown "
@@ -703,6 +707,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         # be technically obedient and useless.
         wants_image = _truthy(args.get("screenshot")) or snapshot.blind
         body = [snapshot.title or active.target.label()]
+        needle = (args.get("find") or "").strip()
 
         if snapshot.blind:
             body.append(_blind_advice(active.target))
@@ -730,6 +735,9 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                 snapshot.render(only_actionable=only),
                 source=snapshot.title or active.target.label(),
                 active=active))
+        elif needle:
+            body.append(_fenced(_found(snapshot, needle, only=only),
+                                source=snapshot.title or active.target.label(), active=active))
         else:
             body.append(_fenced(
                 _tree_or_delta(active, snapshot, only=only,
@@ -813,6 +821,8 @@ register(ToolSpec(
         "full": {"type": "boolean", "required": False,
                  "description": "Return the whole tree instead of only what "
                                 "changed since the last read."},
+        "find": {"type": "string", "required": False,
+                 "description": "Only list elements whose name or text contains this."},
         "screenshot": {"type": "boolean", "required": False,
                        "description": "Also capture a picture of the window."},
     },
@@ -909,6 +919,9 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
     def run() -> dict:
         active = _session(ctx, args)
         element = active.element(args["ref"])
+        button = (args.get("button") or "left").strip().lower()
+        if button in ("right", "double"):
+            return _pointer_click(active, element, button)
         reversal = _reversal_for(element)
         step = workflows.step_for(
             "click", tree.selector_for(active.snapshot, element), {})
@@ -922,6 +935,65 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
         return _ok(result, f"{result}. Read the window again to see what "
                            "changed before acting further.")
     return _guard(run, verb='click', ctx=ctx, args=args)
+
+
+def _pointer_click(active, element: tree.Element, button: str) -> dict:
+    """A right-click or double-click on one element.
+
+    On a page, the element gets the events itself over the protocol — no
+    coordinates, no focus, and no native browser context menu popping up over
+    the user's screen. Elsewhere it is a click at the element's centre posted
+    to its window, the same delivery `click_at` uses.
+    """
+    label = element.name or element.role
+    if isinstance(element.control, chromium._Node):
+        result = active.act(
+            "click", f"{button}-click {element.role} {label!r}",
+            lambda: (chromium.pointer(element.control, button), f"{button}-clicked {label}")[1],
+            at=_centre(element.bounds), route=actions.ROUTE_PROTOCOL)
+        return _ok(result, f"{result}. Read the page again — a right-click usually opens a menu.")
+    centre = _centre(element.bounds)
+    if centre is None:
+        return _fail(f"{label} has no position on screen to {button}-click.")
+    hwnd = active.target.hwnd
+    x, y = win32gui.ScreenToClient(hwnd, centre)
+    result = active.act(
+        "click", f"{button}-click {element.role} {label!r}",
+        lambda: actions.click_point(hwnd, x, y, button="right" if button == "right" else "left",
+                                    double=button == "double"),
+        at=centre, route=actions.ROUTE_MESSAGE)
+    return _ok(result, f"{result}. Read the window again to see what it opened.")
+
+
+def _drag_element(args: dict, ctx: ToolContext) -> dict:
+    def run() -> dict:
+        active = _session(ctx, args)
+        source = active.element(args["ref"])
+        target = active.element(args["to_ref"])
+        if not (isinstance(source.control, chromium._Node) and isinstance(target.control, chromium._Node)):
+            return _fail(
+                "Dragging works on web page elements (read with read_page). For this window, use "
+                "the application's own move, cut and paste commands instead.")
+        result = active.act(
+            "drag", f"drag {source.name or source.role!r} onto {target.name or target.role!r}",
+            lambda: (chromium.drag(source.control, target.control),
+                     f"dragged {source.name or source.role} onto {target.name or target.role}")[1],
+            at=_centre(target.bounds), route=actions.ROUTE_PROTOCOL)
+        return _ok(result, f"{result}. Read the page again to confirm it moved.")
+    return _guard(run, verb='drag', ctx=ctx, args=args)
+
+
+register(ToolSpec(
+    name="drag_element",
+    description="Drag one page element onto another (drag and drop), by refs from read_page.",
+    parameters={
+        **_window_argument(),
+        "ref": {"type": "string", "required": True, "description": "The element to drag."},
+        "to_ref": {"type": "string", "required": True, "description": "The element to drop it on."},
+    },
+    danger=LOW,
+    handler=_drag_element,
+))
 
 
 def _reversal_for(element: tree.Element) -> "sessions.Reversal | None":
@@ -959,6 +1031,8 @@ register(ToolSpec(
         "ref": {"type": "string", "required": True,
                 "description": "An element ref exactly as read_window "
                                "printed it, such as 'e12@3'."},
+        "button": {"type": "string", "required": False,
+                   "description": "left (default), right for a context menu, or double."},
     },
     danger=LOW,
     handler=_click_element,
@@ -1022,9 +1096,10 @@ def _read_page(args: dict, ctx: ToolContext) -> dict:
                 f"{exc} Use read_window instead.",
                 failures.VERIFICATION_UNAVAILABLE)
 
+        needle = (args.get("find") or "").strip()
         body = [f"{snapshot.title} — the page itself, "
                 f"{len(snapshot.elements)} elements.",
-                _fenced(_tree_or_delta_page(
+                _fenced(_found(snapshot, needle, only=False) if needle else _tree_or_delta_page(
                             active, snapshot,
                             full=_truthy(args.get("full"))),
                         source=f"the web page in {snapshot.title}",
@@ -1037,6 +1112,25 @@ def _read_page(args: dict, ctx: ToolContext) -> dict:
                    _bounded("\n".join(body), "page.txt", ctx))
 
     return _guard(run)
+
+
+def _found(snapshot, needle: str, *, only: bool) -> str:
+    """Only the elements whose name or value contains `needle`.
+
+    The way to reach the far end of a long page. A full read is clipped to the
+    inline budget, and on a list of a few dozen items what the model needed is
+    in the part cut off; asking for the words it is looking for returns just
+    those elements, with refs that work like any other read's.
+    """
+    words = needle.lower()
+    hits = [e for e in snapshot.elements
+            if (words in (e.name or "").lower() or words in (e.value or "").lower())
+            and (not only or e.actionable())]
+    if not hits:
+        return f"No element's name or text contains {needle!r}."
+    stamp = snapshot.generation or None
+    return (f"{len(hits)} element(s) matching {needle!r}:\n"
+            + "\n".join(e.describe(stamp).strip() for e in hits))
 
 
 def _tree_or_delta_page(active, snapshot, *, full: bool) -> str:
@@ -1065,6 +1159,9 @@ register(ToolSpec(
         "full": {"type": "boolean", "required": False,
                  "description": "Return everything instead of only what "
                                 "changed since the last page read."},
+        "find": {"type": "string", "required": False,
+                 "description": "Only list elements whose name or text contains "
+                                "this — use it to reach items further down a long page."},
     },
     danger=LOW,
     handler=_read_page,
@@ -1233,6 +1330,15 @@ def _scroll_window(args: dict, ctx: ToolContext) -> dict:
     def run() -> dict:
         active = _session(ctx, args)
         clicks = int(args.get("clicks") or -3)
+        link = chromium.page_link(active.target)
+        if link is not None:
+            try:
+                result = active.act(
+                    "scroll", f"scroll {'up' if clicks > 0 else 'down'}",
+                    lambda: chromium.wheel(link, clicks), route=actions.ROUTE_PROTOCOL)
+                return _ok(result, f"{result}. Read the page again to see what came into view.")
+            finally:
+                link.close()
         left, top, right, bottom = active.target.bounds
         x, y = (right - left) // 2, (bottom - top) // 2
         hwnd = active.target.hwnd
@@ -1265,6 +1371,18 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
         keys = [k for k in (raw.replace("-", "+").split("+")) if k.strip()]
         take_focus = _truthy(args.get("take_focus"))
         target = active.target
+
+        link = chromium.page_link(target)
+        if link is not None:
+            try:
+                result = active.act("keys", f"press {'+'.join(keys)}",
+                                    lambda: chromium.press_keys(link, keys),
+                                    route=actions.ROUTE_PROTOCOL)
+                return _ok(result, f"{result}. Read the page to confirm it took effect.")
+            except chromium.Unavailable as exc:
+                return _fail(str(exc))
+            finally:
+                link.close()
 
         def press():
             return actions.press_keys(target, keys, take_focus=take_focus)

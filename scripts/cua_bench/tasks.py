@@ -708,7 +708,8 @@ def drag_to_folder(axes: dict) -> Variant:
         id=_vid("drag_to_folder", axes), family="drag_to_folder", category="primitive",
         task="In the Files app, drag report.pdf onto the Final Reports folder.",
         apps=["files"], axes=axes, make_world=make_world, check=check,
-        solution=lambda world, skin: [control("files"), Step("drag", "files", item("report.pdf"))],
+        solution=lambda world, skin: [control("files"), Step("drag", "files", item("report.pdf"),
+                                                             text=item("Final Reports", True)), read("files")],
         render=_render(axes), expect=Expect(optimal_steps=3,
                                             wrong_target=lambda e: e["action"] == "move" and e["args"].get("dest") != dest))
 
@@ -717,9 +718,11 @@ def scroll_to_load(axes: dict) -> Variant:
     skin = axes["skin"]
 
     def make_world(tag: str) -> World:
-        files = {f"{ROOT}/zz-{i:02d}.txt": "filler" for i in range(40)}
+        # Enough rows on the first page to overflow the window, so there is
+        # something to scroll; the target is past the second page.
+        files = {f"{ROOT}/zz-{i:02d}.txt": "filler" for i in range(60)}
         files[f"{ROOT}/zz-quarterly-report.pdf"] = "target"
-        return World(tag, files=files, page_size=12, ui_flags={"lazy": True})
+        return World(tag, files=files, page_size=25, ui_flags={"lazy": True})
 
     def check(world: World, final: str) -> Check:
         ok = world.ui["files"]["selected"] == "zz-quarterly-report.pdf" or any(

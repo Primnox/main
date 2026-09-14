@@ -119,6 +119,23 @@ minimised the moment they appear so it does not take the keyboard from
 whoever is at the machine, and the backend runs against a throwaway
 `PRIMNOX2_HOME`.
 
+## Fixed on `fix/cua-gaps`
+
+Every gap below was closed in Primnox and re-measured with the oracle: all 11
+variants that were unsolvable through Primnox's tools now pass.
+
+| Gap | Fix |
+|---|---|
+| Desktop tools hidden for "press the Underline button", "in Settings, turn on Wi-Fi" | `wants_desktop` knows interface verbs; `names_open_window` keeps the tools when the request names an open app |
+| `list_windows(query="Files app")` found nothing | window search matches words, ignoring "app"/"window" |
+| Long pages clipped at 2,000 characters | `read_page` / `read_window` take `find`; the clip message points to it instead of `read_asset` |
+| Checkbox, pressed, selected and expanded state invisible | every element carries `state`, shown in reads and in diffs |
+| Background Ctrl+S never reached the page | `press_keys` on a browser window goes over the DevTools protocol |
+| Background scrolling did nothing | `scroll_window` scrolls in the page and fires the scroll event a minimised window never renders |
+| No right-click or double-click on page elements | `click_element` takes `button: right | double` |
+| No drag and drop | new `drag_element` tool |
+| Model reached for run_shell when the user named an app | one prompt line: a named app is a window, find it with `list_windows` |
+
 ## Findings the harness surfaced while being built
 
 These are Primnox behaviours, not fixture bugs — each was confirmed against
