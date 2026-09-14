@@ -152,9 +152,10 @@ class User:
         # they named, not pick whatever was listed first — the first version of
         # this answered "Open Gmail" to an agent that had lost the Mail window,
         # and the user sent it further away.
+        # Only an option naming the actual window: "Mail" alone also matches
+        # "Gmail" and "Apple Mail", and endorsing those misleads the agent.
         for o in options:
-            if any(title.split(" · ")[0].lower() in o["label"].lower() for title in self.app_titles) \
-                    or self.tag in o["label"]:
+            if self.tag in o["label"] or any(title in o["label"] for title in self.app_titles):
                 return o["id"], o["label"]
         return ANSWER_UNCLEAR, "None of these"
 

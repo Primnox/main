@@ -108,6 +108,11 @@ def main() -> int:
     results: list[dict] = []
     try:
         for index, variant in enumerate(variants, 1):
+            if not browser.alive():
+                # An agent can close the last window, and some browsers exit
+                # with it. That is the run's problem, not every later variant's.
+                browser.stop()
+                browser = BenchBrowser().start()
             trajectory, (check, world) = execute_variant(
                 variant, server, browser, index, agent=args.agent, model=args.model, think=args.think,
                 timeout=args.timeout, max_steps=args.max_steps or None)

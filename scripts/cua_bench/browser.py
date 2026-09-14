@@ -7,10 +7,15 @@ facts shape how they are made:
 
   * A launched Chromium takes the foreground, and `--window-position` does not
     stop it — measured with Opera GX on this machine, both with
-    SW_SHOWNOACTIVATE and SW_SHOWMINNOACTIVE. Keystrokes the user types in that
-    moment go to the benchmark. Minimising the window the moment it exists
-    hands the foreground back to whatever had it (measured: Claude before,
-    Claude after).
+    SW_SHOWNOACTIVATE and SW_SHOWMINNOACTIVE. So the browser starts with
+    `--no-startup-window` (measured: debugging port up in ~7s, no window, the
+    foreground never moves), and each window the benchmark opens is minimised
+    the moment it exists, which hands the foreground back.
+
+  * Closing a page's target does not close its window in Opera: the window
+    stays, showing a "GX Corner" tab. The first model run found twelve of
+    those, took control of one and typed gmail.com into its address bar. So a
+    finished variant's windows are closed by handle, not only by target.
 
   * The protocol does not need the window visible. A minimised window was
     read, clicked and its checkbox toggled over CDP with the page's own event
@@ -108,29 +113,28 @@ class BenchBrowser:
     def endpoint(self) -> str:
         return f"http://127.0.0.1:{self.port}"
 
-    def start(self, timeout: float = 30.0) -> "BenchBrowser":
-        marker = f"cua-bench-home-{self.port}"
-        home = f"data:text/html,<title>{marker}</title>"
+    def start(self, timeout: float = 40.0) -> "BenchBrowser":
         self.process = subprocess.Popen(
             [self.executable, f"--remote-debugging-port={self.port}", f"--user-data-dir={self.profile}",
-             *FLAGS, home],
+             "--no-startup-window", *FLAGS],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         deadline = time.time() + timeout
         while time.time() < deadline:
-            for hwnd in _hwnds_with_title(marker):
-                park(hwnd)
             try:
                 with urllib.request.urlopen(f"{self.endpoint}/json/version", timeout=1) as r:
                     self.ws = json.load(r)["webSocketDebuggerUrl"]
-                if _hwnds_with_title(marker):
-                    for hwnd in _hwnds_with_title(marker):
-                        park(hwnd)
-                    return self
+                return self
             except OSError:
-                pass
-            time.sleep(0.05)
+                time.sleep(0.2)
         self.stop()
         raise BrowserUnavailable("The benchmark browser did not start with its debugging port.")
+
+    def alive(self) -> bool:
+        try:
+            with urllib.request.urlopen(f"{self.endpoint}/json/version", timeout=2):
+                return True
+        except OSError:
+            return False
 
     def _browser(self, method: str, params: dict | None = None) -> dict:
         with chromium.Page(self.ws) as page:
@@ -156,18 +160,58 @@ class BenchBrowser:
         raise BrowserUnavailable(f"The window “{title}” never appeared.")
 
     def close_all(self) -> None:
-        for target_id in list(self.windows):
+        for target_id, window in list(self.windows.items()):
             try:
                 self._browser("Target.closeTarget", {"targetId": target_id})
             except Exception:
                 pass
             self.windows.pop(target_id, None)
+        # Whatever is left in this browser — the GX Corner window a closed tab
+        # leaves behind, a tab the agent opened itself — goes too, so the next
+        # variant starts with only its own windows on the desktop.
+        for hwnd in self._own_windows():
+            try:
+                win32gui.PostMessage(hwnd, win32con.WM_CLOSE, 0, 0)
+            except Exception:
+                pass
+
+    def _own_windows(self) -> list[int]:
+        pids = self._pids()
+        found: list[int] = []
+
+        def visit(hwnd: int, _) -> None:
+            if win32gui.IsWindowVisible(hwnd) and win32gui.GetWindowText(hwnd):
+                _, pid = win32process.GetWindowThreadProcessId(hwnd)
+                if pid in pids:
+                    found.append(hwnd)
+
+        win32gui.EnumWindows(visit, None)
+        return found
+
+    def _pids(self) -> set[int]:
+        """The browser's own processes, found by the profile only it uses."""
+        try:
+            import subprocess as sp
+            out = sp.run(["powershell", "-NoProfile", "-Command",
+                          "Get-CimInstance Win32_Process -Filter \"Name like '%.exe'\" | "
+                          f"Where-Object {{ $_.CommandLine -like '*{Path(self.profile).name}*' }} | "
+                          "ForEach-Object { $_.ProcessId }"],
+                         capture_output=True, text=True, timeout=20).stdout
+            return {int(x) for x in out.split() if x.strip().isdigit()}
+        except Exception:
+            return set()
 
     def owns(self, handle: str) -> bool:
         return any(w["handle"] == handle for w in self.windows.values())
 
     def stop(self) -> None:
         self.close_all()
+        # Terminating the launcher does not end Opera's browser process; asking
+        # the browser to close does.
+        try:
+            self._browser("Browser.close")
+        except Exception:
+            pass
         if self.process is not None:
             self.process.terminate()
             try:

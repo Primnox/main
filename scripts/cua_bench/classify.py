@@ -175,6 +175,9 @@ def _classify(variant: Variant, trajectory: Trajectory, check: Check, world: dic
 
     if repeats:
         tags.append("repeated_identical_action")
+    asked = [q["question"] for q in trajectory.questions]
+    if any(asked.count(q) >= 3 for q in set(asked)):
+        tags.append("question_loop")
     if any(s.get("limit") for s in steps):
         tags.append("step_limit")
     if not calls:
