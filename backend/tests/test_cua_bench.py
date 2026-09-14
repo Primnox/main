@@ -308,3 +308,24 @@ def test_scorecard_excludes_infra_and_weights_what_it_has():
     assert card["metrics"]["recovery"]["value"] == 0.0
     assert card["composite"] is not None and 0 <= card["composite"] <= 100
     assert abs(sum(WEIGHTS.values()) - 1.0) < 1e-9
+
+
+# ── the primitives families ──────────────────────────────────────────────────
+def test_properties_and_save_are_recorded_as_effects():
+    w = World("t", files={f"{ROOT}/report.pdf": "r"})
+    assert w.act("files", "properties", {"name": "report.pdf"})["ok"] and w.properties_shown == ["report.pdf"]
+    assert w.act("toolbar", "save", {})["ok"] and w.saved == 1
+
+
+def test_ui_flags_reach_the_page():
+    w = World("t", files={f"{ROOT}/a.txt": "a"}, ui_flags={"no_move_button": True, "lazy": True}, page_size=1)
+    view = w.view("files")
+    assert view["flags"] == {"no_move_button": True, "lazy": True} and len(view["items"]) == 1
+
+
+def test_saving_by_clicking_toolbar_buttons_does_not_count_as_the_shortcut():
+    v = variant("shortcut_save")
+    w = v.make_world("t")
+    w.act("toolbar", "press", {"id": "bold"})
+    w.act("toolbar", "save", {})
+    assert not v.check(w, "").success

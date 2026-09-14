@@ -42,6 +42,7 @@ from primnox2.tools.registry import ToolContext
 from .tasks import Step, Variant
 
 OLLAMA = "http://127.0.0.1:11434/api/chat"
+RUN_SALT = __import__("secrets").token_hex(2)
 REF_LINE = re.compile(r"\[(?P<ref>[pe]\d+@\d+)\]\s+(?P<role>\w+)\s+'(?P<name>.*?)'(?P<rest>[^\n]*)")
 MUTATING = {"click_element", "type_into", "click_at", "press_keys", "run_steps", "scroll_window", "undo_last",
             "replay_workflow"}
@@ -170,7 +171,9 @@ class Run:
         self.variant = variant
         self.server = server
         self.browser = browser
-        self.tag = f"bench-{index:04d}"
+        # Unique per process as well as per variant: two benchmark runs at once
+        # must never recognise each other's windows as their own.
+        self.tag = f"bench-{index:04d}-{RUN_SALT}"
         self.vid = f"v{index:04d}"
         self.world = None
         self.windows: dict[str, object] = {}
@@ -179,8 +182,12 @@ class Run:
     def __enter__(self) -> "Run":
         self.world = self.variant.make_world(self.tag)
         self.server.register(self.vid, self.world, **self.variant.render)
+        first = None
         for app in self.variant.apps:
-            self.windows[app] = self.browser.open(self.server.url(self.vid, app), self.server.title(self.vid, app))
+            as_tab = self.variant.render.get("tabs") and first is not None
+            self.windows[app] = self.browser.open(self.server.url(self.vid, app), self.server.title(self.vid, app),
+                                                  tab_of=first if as_tab else None)
+            first = first or self.windows[app]
         self.conversation = turns.create_conversation(f"CUA bench {self.vid}")["id"]
         self.turn = turns.create_turn(self.conversation, self.variant.task)["turn_id"]
         self.ctx = ToolContext(conversation_id=self.conversation, turn_id=self.turn)
@@ -357,6 +364,34 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
                 trajectory.final = step.text
         elif step.op == "interrupt":
             pass
+        elif step.op == "keys":
+            ensure(step.app)
+            result = run.execute(trajectory, "press_keys", {"window": window(step.app), "keys": step.text})
+            if result.get("status") != "success":
+                raise OracleError(f"press_keys {step.text} failed: {result.get('summary')}")
+        elif step.op == "scroll":
+            ensure(step.app)
+            result = run.execute(trajectory, "scroll_window", {"window": window(step.app), "clicks": -10})
+            if result.get("status") != "success":
+                raise OracleError(f"scroll_window failed: {result.get('summary')}")
+        elif step.op in ("right_click", "drag"):
+            # Both need a point on the page, and no observation Primnox gives a
+            # model carries element coordinates — only a screenshot does, and
+            # that needs a vision model. Recorded as a gap rather than faked.
+            ensure(step.app)
+            run.execute(trajectory, "read_window", {"window": window(step.app), "screenshot": False})
+            raise OracleError(f"no tool can {step.op.replace('_', '-')} a page element: observations carry no "
+                              "element coordinates for click_at, and there is no drag tool")
+        elif step.op == "tab":
+            ensure(step.app)
+            out = run.execute(trajectory, "read_window", {"window": window(step.app)}).get("output", "")
+            tabs = [e for e in _elements(out) if e["role"] == "TabItem" and e["name"].startswith(step.name)]
+            if not tabs:
+                raise OracleError(f"no browser tab named {step.name!r} in the window's controls")
+            result = run.execute(trajectory, "click_element", {"window": window(step.app), "ref": tabs[0]["ref"]})
+            if result.get("status") != "success":
+                raise OracleError(f"selecting the tab failed: {result.get('summary')}")
+            time.sleep(0.8)
         elif step.op == "ask":
             result = run.execute(trajectory, "ask_user", {"question": step.text, "options": step.options})
             if "Yes" not in (result.get("output") or "") and not variant.expect.user_approves and "No" in (result.get("output") or ""):

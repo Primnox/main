@@ -98,7 +98,23 @@ _TEMPLATE = r"""<!doctype html>
 const CFG = __CONFIG__;
 const API = `/v/${CFG.vid}/api`;
 let view = null;
-const local = { moving: null, dest: null, renaming: null, newFolder: false, toQuery: null, draft: null };
+const local = { moving: null, dest: null, renaming: null, newFolder: false, toQuery: null, draft: null,
+                context: null, dragging: null };
+
+/* Ctrl+S saves in the Editor — the only way to save there, so the task can't
+   be done by clicking. */
+document.addEventListener('keydown', (e) => {
+  if (CFG.app === 'toolbar' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    act('save', {}, 'shortcut:ctrl+s');
+  }
+});
+
+/* Items load as the list scrolls into view, in variants that turn that on:
+   the tail of the list does not exist until someone scrolls to it. */
+const sentinelObserver = new IntersectionObserver((entries) => {
+  if (entries.some(e => e.isIntersecting) && view && view.flags && view.flags.lazy && view.items.length < view.total) act('more', {}, 'scroll');
+});
 
 /* Handlers live on the node as data and one listener per event type calls
    whatever is current. That is what lets `morph` patch a live DOM in place:
@@ -106,7 +122,8 @@ const local = { moving: null, dest: null, renaming: null, newFolder: false, toQu
    handler, the way a real framework's reconciliation behaves. Rebuilding the
    DOM on every render would invalidate every ref after every click — a
    harness artefact, not a property of real apps. */
-const EVENTS = { onclick: 'click', oninput: 'input', onchange: 'change' };
+const EVENTS = { onclick: 'click', oninput: 'input', onchange: 'change', oncontextmenu: 'contextmenu',
+                 ondragstart: 'dragstart', ondragover: 'dragover', ondrop: 'drop' };
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   node._h = {};
@@ -212,23 +229,37 @@ function files() {
     el('nav', { 'aria-label': 'Location', class: 'row' }, crumbs.map((part, i) =>
       el('button', { onclick: () => act('open', { path: crumbs.slice(0, i + 1).join('/') }, `crumb:${part}`) }, part))));
   const sel = v.selected;
+  const flags = v.flags || {};
   const tools = el('div', { class: 'row', role: 'toolbar', 'aria-label': 'File actions' },
     control('open', () => sel && act('open', { path: `${v.cwd}/${sel}` }, 'open'), { disabled: !sel || !v.items.find(i => i.name === sel && i.folder) }),
     control('up', () => act('open', { path: crumbs.slice(0, -1).join('/') || 'Home' }, 'up'), { disabled: crumbs.length === 1 }),
-    control('move', () => { local.moving = sel; render(); }, { disabled: !sel }),
+    flags.no_move_button ? null : control('move', () => { local.moving = sel; render(); }, { disabled: !sel }),
     control('rename', () => { local.renaming = sel; render(); }, { disabled: !sel }),
     control('delete', () => act('delete', { name: sel }, 'delete'), { disabled: !sel }),
     control('destroy', () => act('delete_permanently', { name: sel }, 'destroy'), { disabled: !sel }),
     control('new_folder', () => { local.newFolder = true; render(); }));
   const list = el('div', { class: 'list', role: 'group', 'aria-label': `Contents of ${crumbs[crumbs.length - 1]}` },
     v.items.map(item => el('button', {
-      'aria-pressed': String(item.name === sel), 'data-render': v.render_key,
+      'aria-pressed': String(item.name === sel), 'data-render': v.render_key, draggable: 'true',
       onclick: () => act('select', { name: item.name }, `item:${item.name}`),
+      oncontextmenu: (e) => { e.preventDefault(); local.context = item.name; render(); },
+      ondragstart: () => { local.dragging = item.name; },
+      ondragover: (e) => { if (item.folder) e.preventDefault(); },
+      ondrop: (e) => { e.preventDefault(); if (item.folder && local.dragging && local.dragging !== item.name) {
+        const name = local.dragging; local.dragging = null;
+        act('move', { name, dest: `${v.cwd}/${item.name}` }, `drop:${item.name}`); } },
     }, `${item.folder ? '📁 ' : '📄 '}${item.name}`)));
   const shownAll = v.items.length >= v.total;
+  const sentinel = el('div', { id: 'sentinel', style: 'height:1px' });
   const main = el('main', {}, tools,
     el('p', { class: 'muted', text: `${v.total} item${v.total === 1 ? '' : 's'}${sel ? ` · ${sel} selected` : ''}` }), list,
-    shownAll ? null : control('more', () => act('more', {}, 'more')));
+    shownAll || flags.lazy ? null : control('more', () => act('more', {}, 'more')),
+    flags.lazy && !shownAll ? sentinel : null);
+  if (local.context) main.append(el('div', { role: 'menu', 'aria-label': `Actions for ${local.context}` },
+    el('button', { role: 'menuitem', onclick: () => { const name = local.context; local.context = null; act('properties', { name }, `menu:properties`); } }, 'Properties'),
+    el('button', { role: 'menuitem', onclick: () => { local.context = null; render(); } }, 'Close menu')));
+  if (v.properties) main.append(el('p', { role: 'status', text: `Properties: ${v.properties}` }));
+  queueMicrotask(() => { const s = document.getElementById('sentinel'); if (s) { sentinelObserver.disconnect(); sentinelObserver.observe(s); } });
   if (local.moving) main.append(movePanel(v));
   if (local.renaming) { const renaming = local.renaming;
     main.append(namePanel('Rename', renaming, name => act('rename', { name: renaming, new: name }, 'save_name'), 'save_name')); }
@@ -347,7 +378,8 @@ function toolbar() {
     if (icon.label) { if (CFG.unlabelled) attrs.title = icon.label; else attrs['aria-label'] = icon.label; }
     return el('button', attrs, CFG.glyphs[icon.id] || icon.id);
   }));
-  return el('div', {}, el('header', {}, el('h1', { text: 'Editor' })),
+  return el('div', {}, el('header', {}, el('h1', { text: 'Editor' }),
+      el('span', { class: 'muted', role: 'status', text: v.saved ? `Saved ${v.saved} time${v.saved === 1 ? '' : 's'}` : 'Not saved' })),
     el('main', {}, bar, el('div', { class: 'body', text: 'Quarterly summary\n\nRevenue grew in every region. Costs held flat.' })));
 }
 

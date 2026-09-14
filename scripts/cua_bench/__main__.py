@@ -149,6 +149,8 @@ def main() -> int:
     card = scorecard(results)
     (out / "scorecard.json").write_text(json.dumps({"meta": meta, **card}, indent=1), encoding="utf-8")
     (out / "report.md").write_text(markdown(card, results, meta), encoding="utf-8")
+    from cua_bench.html import build as build_html
+    build_html(out)
     print(f"\ncomposite {card['composite']} · success {card['metrics']['task_success']} · {out / 'report.md'}")
     return 0
 

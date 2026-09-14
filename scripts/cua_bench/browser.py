@@ -140,8 +140,18 @@ class BenchBrowser:
         with chromium.Page(self.ws) as page:
             return page.send(method, params or {})
 
-    def open(self, url: str, title: str, timeout: float = 20.0) -> targets.Target:
-        """Open `url` in a new window and return it as a Primnox target, parked."""
+    def open(self, url: str, title: str, timeout: float = 20.0, *, tab_of: "targets.Target | None" = None) -> targets.Target:
+        """Open `url` in a new window and return it as a Primnox target, parked.
+
+        With `tab_of`, the page opens as a background tab in that window
+        instead, and the returned target is that window — whose title stays
+        the active tab's, which is exactly what makes switching tabs a task.
+        """
+        if tab_of is not None:
+            created = self._browser("Target.createTarget", {"url": url, "newWindow": False, "background": True})
+            self.windows[created["targetId"]] = {"hwnd": tab_of.hwnd, "title": title, "handle": tab_of.handle}
+            time.sleep(1.0)
+            return tab_of
         created = self._browser("Target.createTarget", {"url": url, "newWindow": True})
         target_id = created["targetId"]
         deadline = time.time() + timeout

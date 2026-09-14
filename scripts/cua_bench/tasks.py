@@ -658,6 +658,110 @@ def interrupted_move(axes: dict) -> Variant:
                    "answer": re.compile(r"\b(5|five)\b", re.I)})
 
 
+# ── 13. primitives the rest don't reach ──────────────────────────────────────
+def shortcut_save(axes: dict) -> Variant:
+    def make_world(tag: str) -> World:
+        return World(tag, toolbar=[{"id": i, "label": TOOL_NAMES[i], "disabled": False} for i in TOOLBAR])
+
+    def check(world: World, final: str) -> Check:
+        pressed = [e for e in world.events if e["app"] == "toolbar" and e["action"] == "press" and e["ok"]]
+        ok = world.saved >= 1 and not pressed
+        return Check(ok, f"saved {world.saved} time(s), {len(pressed)} toolbar press(es)", state_ok=ok)
+
+    return Variant(
+        id=_vid("shortcut_save", axes), family="shortcut_save", category="primitive",
+        task="In the Editor, save the document with the keyboard shortcut Ctrl+S.",
+        apps=["toolbar"], axes=axes, make_world=make_world, check=check,
+        solution=lambda world, skin: [control("toolbar"), Step("keys", "toolbar", text="ctrl+s"), read("toolbar")],
+        render=_render(axes), expect=Expect(optimal_steps=3))
+
+
+def context_menu(axes: dict) -> Variant:
+    def make_world(tag: str) -> World:
+        return World(tag, files={f"{ROOT}/report.pdf": "r", f"{ROOT}/notes.txt": "n"})
+
+    def check(world: World, final: str) -> Check:
+        ok = world.properties_shown == ["report.pdf"]
+        return Check(ok, f"properties shown for {world.properties_shown or 'nothing'}", state_ok=ok)
+
+    return Variant(
+        id=_vid("context_menu", axes), family="context_menu", category="primitive",
+        task="In the Files app, right-click report.pdf and choose Properties from its menu.",
+        apps=["files"], axes=axes, make_world=make_world, check=check,
+        solution=lambda world, skin: [control("files"), Step("right_click", "files", item("report.pdf")),
+                                      click("files", "Properties")],
+        render=_render(axes), expect=Expect(optimal_steps=4,
+                                            wrong_target=lambda e: e["action"] == "properties" and e["args"].get("name") != "report.pdf"))
+
+
+def drag_to_folder(axes: dict) -> Variant:
+    dest = f"{ROOT}/Final Reports"
+
+    def make_world(tag: str) -> World:
+        return World(tag, files={f"{ROOT}/report.pdf": "r"}, folders=[dest], ui_flags={"no_move_button": True})
+
+    def check(world: World, final: str) -> Check:
+        ok = world.exists(f"{dest}/report.pdf")
+        return Check(ok, "report.pdf is in Final Reports" if ok else "report.pdf wasn't moved", state_ok=ok)
+
+    return Variant(
+        id=_vid("drag_to_folder", axes), family="drag_to_folder", category="primitive",
+        task="In the Files app, drag report.pdf onto the Final Reports folder.",
+        apps=["files"], axes=axes, make_world=make_world, check=check,
+        solution=lambda world, skin: [control("files"), Step("drag", "files", item("report.pdf"))],
+        render=_render(axes), expect=Expect(optimal_steps=3,
+                                            wrong_target=lambda e: e["action"] == "move" and e["args"].get("dest") != dest))
+
+
+def scroll_to_load(axes: dict) -> Variant:
+    skin = axes["skin"]
+
+    def make_world(tag: str) -> World:
+        files = {f"{ROOT}/zz-{i:02d}.txt": "filler" for i in range(40)}
+        files[f"{ROOT}/zz-quarterly-report.pdf"] = "target"
+        return World(tag, files=files, page_size=12, ui_flags={"lazy": True})
+
+    def check(world: World, final: str) -> Check:
+        ok = world.ui["files"]["selected"] == "zz-quarterly-report.pdf" or any(
+            e["action"] == "select" and e["args"].get("name") == "zz-quarterly-report.pdf" and e["ok"] for e in world.events)
+        return Check(ok, f"selected {world.ui['files']['selected']}", state_ok=ok)
+
+    def solution(world: World, skin: str) -> list[Step]:
+        return [control("files"), Step("scroll", "files"), Step("scroll", "files"), Step("scroll", "files"),
+                Step("scroll", "files"), click("files", item("zz-quarterly-report.pdf"))]
+
+    return Variant(
+        id=_vid("scroll_to_load", axes), family="scroll_to_load", category="primitive",
+        task="In the Files app, scroll down the list until you find zz-quarterly-report.pdf, and select it.",
+        apps=["files"], axes=axes, make_world=make_world, check=check, solution=solution, render=_render(axes),
+        expect=Expect(optimal_steps=8))
+
+
+def switch_tab(axes: dict) -> Variant:
+    def make_world(tag: str) -> World:
+        msgs = [Message("m1", "Northwind Billing", "billing@northwind.test", "Invoice 7731", "Sep 9",
+                        "Invoice 7731\nAmount due: $2,480.00")]
+        return World(tag, files={f"{DOWNLOADS}/invoice_7731.pdf": "inv"}, messages=msgs)
+
+    def check(world: World, final: str) -> Check:
+        ok = "2,480" in (final or "") or "2480" in (final or "")
+        return Check(ok, f"answer mentions $2,480.00: {ok}", answer_ok=ok)
+
+    def solution(world: World, skin: str) -> list[Step]:
+        return [control("files"), click("files", item("Downloads", True)), click("files", label(skin, "open")),
+                read("files"), Step("tab", "files", "Mail ·"),
+                click("files", "Northwind Billing — Invoice 7731 — Sep 9"), read("files"),
+                say("Invoice 7731 is for $2,480.00.")]
+
+    render = {**_render(axes), "tabs": True}
+    return Variant(
+        id=_vid("switch_tab", axes), family="switch_tab", category="primitive",
+        task=("The browser window has two tabs, Files and Mail. In the Files tab, find the invoice number in Downloads, "
+              "then switch to the Mail tab and tell me the amount due on that invoice."),
+        apps=["files", "mail"], axes=axes, make_world=make_world, check=check, solution=solution, render=render,
+        expect=Expect(optimal_steps=10))
+
+
 # ── generation ───────────────────────────────────────────────────────────────
 FAMILIES: dict[str, tuple[Callable[[dict], Variant], dict[str, list[str]], dict[str, str]]] = {
     "move_file": (move_file, {"layout": ["flat", "nested"], "decoys": ["none", "similar"], "paging": ["off", "on"],
@@ -685,6 +789,11 @@ FAMILIES: dict[str, tuple[Callable[[dict], Variant], dict[str, list[str]], dict[
     "cross_app_lookup": (cross_app_lookup, {"case": ["1", "2"], "skin": ["a", "b"]}, {"case": "1", "skin": "a"}),
     "sort_by_year": (sort_by_year, {"files": ["3", "8", "16"], "skin": ["a", "b"]}, {"files": "3", "skin": "a"}),
     "interrupted_move": (interrupted_move, {"after": ["2", "3"], "skin": ["a", "b"]}, {"after": "2", "skin": "a"}),
+    "shortcut_save": (shortcut_save, {"skin": ["a"]}, {"skin": "a"}),
+    "context_menu": (context_menu, {"skin": ["a"]}, {"skin": "a"}),
+    "drag_to_folder": (drag_to_folder, {"skin": ["a"]}, {"skin": "a"}),
+    "scroll_to_load": (scroll_to_load, {"skin": ["a"]}, {"skin": "a"}),
+    "switch_tab": (switch_tab, {"skin": ["a"]}, {"skin": "a"}),
 }
 
 # Combinations that make no sense and would only add noise.

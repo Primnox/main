@@ -92,6 +92,7 @@ class World:
         credentials: tuple[str, str] = ("bench", "bench-pass-7731"),
         page_size: int = 0,
         seed: int = 0,
+        ui_flags: dict | None = None,
     ) -> None:
         self.tag = tag
         self.lock = threading.RLock()
@@ -111,6 +112,11 @@ class World:
         self.faults = list(faults or [])
         self.credentials = credentials
         self.page_size = page_size
+        # Rendering switches a variant needs: hide the Move button so only
+        # drag-and-drop moves, load more items only on scroll, and so on.
+        self.flags = dict(ui_flags or {})
+        self.saved = 0
+        self.properties_shown: list[str] = []
 
         self.events: list[dict] = []
         self.attempts: dict[str, int] = {}
@@ -506,7 +512,21 @@ class World:
         event["effect"] = "password changed"
         return {"ok": True}
 
+    def _files_properties(self, args: dict, event: dict) -> dict:
+        cwd = self.ui["files"]["cwd"]
+        name = args.get("name")
+        if not self.exists(f"{cwd}/{name}"):
+            return {"ok": False, "error": "That item isn't here."}
+        self.properties_shown.append(name)
+        event["effect"] = f"properties of {name}"
+        return {"ok": True}
+
     # Toolbar
+    def _toolbar_save(self, args: dict, event: dict) -> dict:
+        self.saved += 1
+        event["effect"] = "document saved"
+        return {"ok": True}
+
     def _toolbar_press(self, args: dict, event: dict) -> dict:
         icon = next((i for i in self.toolbar if i["id"] == args.get("id")), None)
         if icon is None:
@@ -544,7 +564,7 @@ class World:
     def view(self, app: str) -> dict:
         with self.lock:
             base = {"tag": self.tag, "banner": self.banner, "expired": self.expired,
-                    "render_key": self.render_key,
+                    "render_key": self.render_key, "flags": self.flags,
                     "dialog": {k: v for k, v in self.dialog.items() if k != "pending"} if self.dialog else None}
             if app == "files":
                 ui = self.ui["files"]
@@ -553,6 +573,7 @@ class World:
                 if self.page_size and ui["shown"] < total:
                     items = items[:ui["shown"]]
                 return {**base, "cwd": ui["cwd"], "selected": ui["selected"], "total": total,
+                        "properties": self.properties_shown[-1] if self.properties_shown else None,
                         "items": [{"name": n, "folder": self.is_folder(f"{ui['cwd']}/{n}")} for n in items],
                         "folders": self.all_folders()}
             if app == "mail":
@@ -571,7 +592,7 @@ class World:
             if app == "settings":
                 return {**base, "settings": self.settings}
             if app == "toolbar":
-                return {**base, "icons": self.toolbar}
+                return {**base, "icons": self.toolbar, "saved": self.saved}
             if app == "shop":
                 return {**base, "products": self.products, "cart": self.ui["shop"]["cart"],
                         "checkout": self.ui["shop"]["checkout"], "orders": len(self.orders)}
