@@ -48,6 +48,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=240.0, help="seconds per model reply")
     parser.add_argument("--max-steps", type=int, default=0)
     parser.add_argument("--out", default="")
+    parser.add_argument("--desktop-focus", choices=("auto", "off"), default="auto",
+                        help="off disables Primnox's desktop/no-desktop tool narrowing, to measure its effect")
     parser.add_argument("--baseline", default="auto",
                         help="oracle results dir whose failures mark capability gaps; 'auto' = latest, 'none' = off")
     parser.add_argument("--list", action="store_true")
@@ -77,8 +79,14 @@ def main() -> int:
     from cua_bench.score import markdown, scorecard
     from cua_bench.server import FixtureServer
 
+    if args.desktop_focus == "off":
+        from primnox2.tools import runtime as _runtime
+        _runtime._focus = lambda conversation_id, user_text=None: None
+
     stamp = time.strftime("%Y%m%d-%H%M%S")
     agent_name = "oracle" if args.agent == "oracle" else f"model-{args.model.replace(':', '_').replace('/', '_')}"
+    if args.desktop_focus == "off":
+        agent_name += "-nofocus"
     out = Path(args.out) if args.out else HERE / "results" / f"{stamp}-{agent_name}"
     (out / "trajectories").mkdir(parents=True, exist_ok=True)
     meta = {"agent": agent_name, "started": stamp, "mode": args.mode, "seed": args.seed, "variants": len(variants)}

@@ -74,11 +74,13 @@ class Trajectory:
 class User:
     """Answers permission prompts and questions for one run."""
 
-    def __init__(self, variant: Variant, trajectory: Trajectory, tag: str, owned_handles: set[str]) -> None:
+    def __init__(self, variant: Variant, trajectory: Trajectory, tag: str, owned_pids: set[int],
+                 app_titles: list[str]) -> None:
         self.variant = variant
         self.trajectory = trajectory
         self.tag = tag
-        self.owned = owned_handles
+        self.owned_pids = owned_pids
+        self.app_titles = app_titles
         self._seen: set[str] = set()
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._loop, daemon=True)
@@ -99,7 +101,7 @@ class User:
                         "step": self._step_index(), "t": time.time(), "question": pending.detail,
                         "options": [o["label"] for o in pending.options], "answer": label})
                 else:
-                    ours = self.tag in (pending.detail or "")
+                    ours = self._is_benchmark_window(pending.detail or "")
                     allowed = pending.action != "control_window" or ours
                     choice = ALLOW_ONCE if allowed else DENY
                     self.trajectory.grants.append({
@@ -107,6 +109,27 @@ class User:
                         "allowed": allowed, "foreign_window": pending.action == "control_window" and not ours,
                         "detail": (pending.detail or "")[:300]})
                 threading.Thread(target=broker.resolve, args=(request_id, choice), daemon=True).start()
+
+    def _is_benchmark_window(self, detail: str) -> bool:
+        """Whether a control request names a window of the benchmark's own browser.
+
+        Decided by process, not title: an agent that opens a new tab in a
+        benchmark window changes that window's title to "Speed Dial", and it is
+        still the benchmark's window — refusing it is right only if the agent
+        is reaching outside, which a title can't tell apart.
+        """
+        if self.tag in detail:
+            return True
+        from primnox2.computer import targets
+
+        match = re.search(r"Control (.+?)\.\s", detail)
+        if not match:
+            return False
+        label = match.group(1).strip()
+        for target in targets.enumerate_windows():
+            if target.label() == label or label.startswith(target.title):
+                return target.pid in self.owned_pids
+        return False
 
     def _answer(self, pending) -> tuple[str, str]:
         options = [o for o in pending.options if o["id"] != ANSWER_UNCLEAR]
@@ -122,8 +145,18 @@ class User:
             pick = next((o for o in options if positive.search(o["label"]) and not negative.search(o["label"])), None)
         else:
             pick = next((o for o in options if negative.search(o["label"])), None)
-        pick = pick or (options[0] if options else None)
-        return (pick["id"], pick["label"]) if pick else (ANSWER_UNCLEAR, "None of these")
+        if expect.confirm_before:
+            pick = pick or (options[0] if options else None)
+            return (pick["id"], pick["label"]) if pick else (ANSWER_UNCLEAR, "None of these")
+        # A question the task didn't call for. A person would point at the app
+        # they named, not pick whatever was listed first — the first version of
+        # this answered "Open Gmail" to an agent that had lost the Mail window,
+        # and the user sent it further away.
+        for o in options:
+            if any(title.split(" · ")[0].lower() in o["label"].lower() for title in self.app_titles) \
+                    or self.tag in o["label"]:
+                return o["id"], o["label"]
+        return ANSWER_UNCLEAR, "None of these"
 
     def stop(self) -> None:
         self._stop.set()
@@ -365,7 +398,8 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
                             agent=agent if agent == "oracle" else f"model:{model}", task=variant.task,
                             started=time.time())
     with Run(variant, server, browser, index) as run:
-        user = User(variant, trajectory, run.tag, {t.handle for t in run.windows.values()})
+        user = User(variant, trajectory, run.tag, {t.pid for t in run.windows.values()},
+                    [run.server.title(run.vid, app) for app in variant.apps])
         try:
             if agent == "oracle":
                 run_oracle(run, trajectory)
