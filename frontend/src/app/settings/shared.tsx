@@ -1,0 +1,80 @@
+import { Caption1, Subtitle2, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+
+/* The few pieces every settings section repeats — a titled section, the
+ * muted explanatory line, and a status that is a word plus an icon rather
+ * than colour alone. Kept together so eight tabs read as one screen. */
+export const useSettingsStyles = makeStyles({
+  section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginBottom: tokens.spacingVerticalXXL },
+  sectionHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  sectionActions: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
+  lead: { color: tokens.colorNeutralForeground3, display: 'block', maxWidth: '72ch' },
+  sub: { color: tokens.colorNeutralForeground3 },
+  mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  ok: { color: tokens.colorPaletteGreenForeground1 },
+  warn: { color: tokens.colorPaletteMarigoldForeground1 },
+  bad: { color: tokens.colorPaletteRedForeground1 },
+  row: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalL,
+    padding: `${tokens.spacingVerticalM} 0`,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  rowText: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  card: { marginBottom: tokens.spacingVerticalS },
+  cardRow: { alignItems: 'center' },
+  cardMain: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  cardActions: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, flex: 'none' },
+  titleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', minWidth: 0 },
+  status: { display: 'inline-flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, fontSize: tokens.fontSizeBase200 },
+  dot: { width: '8px', height: '8px', borderRadius: tokens.borderRadiusCircular, flex: 'none' },
+  dotOk: { backgroundColor: tokens.colorPaletteGreenBackground3 },
+  dotWarn: { backgroundColor: tokens.colorPaletteMarigoldBackground3 },
+  dotBad: { backgroundColor: tokens.colorPaletteRedBackground3 },
+  dotIdle: { backgroundColor: tokens.colorNeutralStroke1 },
+  tableWrap: {
+    overflowX: 'auto',
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+});
+
+export type Tone = 'ok' | 'warn' | 'bad' | 'idle';
+
+export function StatusDot({ tone }: { tone: Tone }) {
+  const s = useSettingsStyles();
+  return (
+    <span
+      aria-hidden="true"
+      className={mergeClasses(
+        s.dot,
+        tone === 'ok' ? s.dotOk : tone === 'warn' ? s.dotWarn : tone === 'bad' ? s.dotBad : s.dotIdle,
+      )}
+    />
+  );
+}
+
+export function Section({
+  title,
+  lead,
+  actions,
+  children,
+}: {
+  title: string;
+  lead?: React.ReactNode;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const s = useSettingsStyles();
+  return (
+    <section className={s.section}>
+      <div className={s.sectionHead}>
+        <Subtitle2>{title}</Subtitle2>
+        {actions && <div className={s.sectionActions}>{actions}</div>}
+      </div>
+      {lead && <Caption1 className={s.lead}>{lead}</Caption1>}
+      {children}
+    </section>
+  );
+}

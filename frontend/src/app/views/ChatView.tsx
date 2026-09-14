@@ -16,9 +16,10 @@ import {
   Textarea,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { PrimnoxMark } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -34,6 +35,7 @@ import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
 import { TopBar } from '../TopBar';
+import { TraceDialog } from '../TraceDialog';
 import {
   AssetChips,
   COMPUTER_TOOLS,
@@ -124,12 +126,31 @@ const useStyles = makeStyles({
   composerHintSpacer: { flex: 1 },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
   tagIcon: { width: '16px', height: '16px' },
+  turnFooter: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, marginTop: tokens.spacingVerticalXXS },
+  retryAll: { maxWidth: '680px', width: '100%', marginLeft: 'auto', marginRight: 'auto' },
+  runRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground2,
+  },
+  runFailed: { color: tokens.colorPaletteRedForeground1 },
   failedTag: { color: tokens.colorPaletteRedForeground1 },
 });
 
 /* An attachment is on the server the moment it is chosen (upload returns as
    soon as the bytes are hashed; extraction is a job). `localId` keys the chip
    before the server has named it. */
+/* A stored run from GET /turns/{id}/executions — the durable record, without
+   the output the live event carried. */
+type HistoryRun = { id: string; runtime: string; status: string; exit_code: number | null; backend: string | null };
+const HISTORY_RUN_TURNS = 30;
+/* "destroyed" is the sandbox's word for a normal teardown after the run. */
+const RUN_STATUS: Record<string, string> = { destroyed: 'finished', completed: 'finished' };
+
 type PendingAttachment = {
   localId: string;
   id: string | null;
@@ -151,6 +172,8 @@ export function ChatView({
   accountName,
   resumeTitle,
   onResume,
+  onEndIncognito,
+  onManageModels,
 }: {
   state: ConversationState;
   conversationTitle: string;
@@ -164,6 +187,8 @@ export function ChatView({
   accountName?: string;
   resumeTitle?: string;
   onResume: () => void;
+  onEndIncognito: () => void;
+  onManageModels: () => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
@@ -233,6 +258,74 @@ export function ChatView({
     for (const a of sentFiles) if (!seen.has(a.id)) seen.set(a.id, a);
     return [...seen.values()];
   }, [state.turns, sentFiles]);
+
+  /* Whether every turn is traced. Read once per conversation: it is a global
+     setting and the Trace control only needs to know whether to offer itself. */
+  const [tracingOn, setTracingOn] = useState(false);
+  const [watched, setWatched] = useState<Set<string>>(new Set());
+  const [traceTurn, setTraceTurn] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
+  useEffect(() => {
+    api
+      .settings()
+      .then((d) => setTracingOn(d.stored?.['diagnostics.trace'] === '1'))
+      .catch(() => setTracingOn(false));
+  }, [state.id]);
+
+  /* Code runs are stored per turn, but a history read doesn't carry them — so
+     a reopened conversation lost every run it had made. For finished turns
+     that show no live runs, ask the backend what ran. Only the latest turns,
+     since each is its own request. */
+  const [historyRuns, setHistoryRuns] = useState<Record<string, HistoryRun[]>>({});
+  useEffect(() => {
+    setHistoryRuns({});
+  }, [state.id]);
+  useEffect(() => {
+    const candidates = state.turns
+      .slice(-HISTORY_RUN_TURNS)
+      .filter((t) => TERMINAL.includes(t.status) && t.executions.length === 0 && !(t.id in historyRuns));
+    if (candidates.length === 0) return;
+    let live = true;
+    Promise.all(
+      candidates.map((t) =>
+        api
+          .executions(t.id)
+          .then((d: { executions?: HistoryRun[] }) => [t.id, d.executions ?? []] as const)
+          .catch(() => [t.id, [] as HistoryRun[]] as const),
+      ),
+    ).then((pairs) => {
+      if (live) setHistoryRuns((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.turns]);
+
+  /* One at a time on purpose: the backend already serialises model work per
+     conversation, so firing every retry at once only queues behind itself, and
+     sequential gives the counter something honest to report. */
+  const retryableFailed = state.turns.filter((t) => t.status === 'failed' && t.error?.retryable !== false);
+  const retryAll = async () => {
+    const targets = [...retryableFailed];
+    setRetryingAll({ done: 0, total: targets.length });
+    for (const [i, turn] of targets.entries()) {
+      try {
+        await onRetry(turn.id);
+      } catch {
+        /* one failure must not stop the batch */
+      }
+      setRetryingAll({ done: i + 1, total: targets.length });
+    }
+    setRetryingAll(null);
+  };
+
+  const copyReply = async (turnId: string, text: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(turnId);
+    window.setTimeout(() => setCopied((c) => (c === turnId ? null : c)), 1600);
+  };
 
   const retry = async (turnId: string) => {
     setRetrying(turnId);
@@ -425,12 +518,20 @@ export function ChatView({
         <Text size={100}>Enter to send · Shift+Enter for new line</Text>
         <div className={styles.composerHintSpacer} />
         <PrivacyBadge />
-        <ModelPicker />
+        <ModelPicker onManage={onManageModels} />
       </div>
     </div>
   );
 
-  const topBar = <TopBar onOpenSearch={onOpenSearch} contextOpen={contextOpen} onToggleContext={onToggleContext} />;
+  const topBar = (
+    <TopBar
+      onOpenSearch={onOpenSearch}
+      contextOpen={contextOpen}
+      onToggleContext={onToggleContext}
+      incognito={state.incognito}
+      onEndIncognito={onEndIncognito}
+    />
+  );
 
   const body =
     !state.id || state.turns.length === 0 ? (
@@ -449,6 +550,19 @@ export function ChatView({
       <div className={styles.root}>
         {topBar}
         <div className={styles.transcript}>
+          {retryableFailed.length > 1 && (
+            <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
+              <MessageBarBody>
+                <MessageBarTitle>{retryableFailed.length} replies failed</MessageBarTitle>
+                {retryingAll ? `Retrying ${retryingAll.done} of ${retryingAll.total}…` : 'They can be retried together, one after another.'}
+              </MessageBarBody>
+              <MessageBarActions>
+                <Button size="small" icon={<ArrowClockwiseRegular />} disabled={!!retryingAll} onClick={retryAll}>
+                  Retry all
+                </Button>
+              </MessageBarActions>
+            </MessageBar>
+          )}
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
               <div className={styles.userBubble}>
@@ -494,6 +608,15 @@ export function ChatView({
                         execution={x}
                         onOpenArtifact={(id, name) => setPreview({ id, name })}
                       />
+                    ))}
+                    {(historyRuns[t.id] ?? []).map((run) => (
+                      <div key={run.id} className={mergeClasses(styles.runRow, run.status === 'failed' && styles.runFailed)}>
+                        <Caption1>
+                          {run.runtime} run · {RUN_STATUS[run.status] ?? run.status}
+                          {run.exit_code != null ? ` · exit ${run.exit_code}` : ''}
+                          {run.backend ? ` · ${run.backend}` : ''}
+                        </Caption1>
+                      </div>
                     ))}
                     <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
                     {t.workspaces.map((w) => (
@@ -547,6 +670,43 @@ export function ChatView({
                         )}
                       </MessageBar>
                     )}
+
+                    <div className={styles.turnFooter}>
+                      {t.assistantText && TERMINAL.includes(t.status) && (
+                        <Tooltip content={copied === t.id ? 'Copied' : 'Copy reply'} relationship="label">
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            icon={copied === t.id ? <CheckmarkRegular /> : <CopyRegular />}
+                            onClick={() => copyReply(t.id, t.assistantText)}
+                          />
+                        </Tooltip>
+                      )}
+                      {(tracingOn || watched.has(t.id)) && (
+                        <Tooltip content="What happened in this turn, step by step" relationship="description">
+                          <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
+                            Trace
+                          </Button>
+                        </Tooltip>
+                      )}
+                      {!tracingOn && !watched.has(t.id) && !TERMINAL.includes(t.status) && (
+                        <Tooltip content="Record a trace of this turn while it runs" relationship="description">
+                          <Button
+                            size="small"
+                            appearance="subtle"
+                            icon={<RecordRegular />}
+                            onClick={() =>
+                              api
+                                .watchTrace(t.id)
+                                .then(() => setWatched((w) => new Set(w).add(t.id)))
+                                .catch(() => undefined)
+                            }
+                          >
+                            Record trace
+                          </Button>
+                        </Tooltip>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -562,6 +722,7 @@ export function ChatView({
       {body}
       {contextOpen && (
         <ContextPanel
+          conversationId={state.id}
           conversationTitle={conversationTitle}
           turnCount={state.turns.length}
           incognito={state.incognito}
@@ -574,6 +735,7 @@ export function ChatView({
         />
       )}
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
+      <TraceDialog turnId={traceTurn} onClose={() => setTraceTurn(null)} />
     </div>
   );
 }

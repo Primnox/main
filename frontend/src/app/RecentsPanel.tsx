@@ -37,6 +37,7 @@ import {
   RenameRegular,
 } from '@fluentui/react-icons';
 import type { ChatApi } from './data/useChat';
+import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
 
 const useStyles = makeStyles({
@@ -170,6 +171,7 @@ export function RecentsPanel({
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [renaming, setRenaming] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState<Conversation | null>(null);
+  const [archivedOpen, setArchivedOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -259,6 +261,15 @@ export function RecentsPanel({
       ))}
 
       {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
+      <Button appearance="subtle" size="small" icon={<ArchiveRegular />} className={styles.row} onClick={() => setArchivedOpen(true)}>
+        Archived chats
+      </Button>
+      <ArchivedChatsDialog
+        open={archivedOpen}
+        onClose={() => setArchivedOpen(false)}
+        onRestored={() => chat.refreshList().catch(() => undefined)}
+        onOpen={onOpen}
+      />
       {loaded && conversations.length > 0 && filtered.length === 0 && (
         <Text className={styles.empty}>No chats match "{query}"</Text>
       )}

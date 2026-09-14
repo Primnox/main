@@ -21,7 +21,7 @@ import {
   tokens,
   type TableColumnDefinition,
 } from '@fluentui/react-components';
-import { ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory } from '@primnox/ui';
 import { api, type AssetRow } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -72,6 +72,7 @@ export function LibraryView() {
   const [filter, setFilter] = useState<Filter>('All');
   const [query, setQuery] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [reprocessing, setReprocessing] = useState(false);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -104,6 +105,30 @@ export function LibraryView() {
     setUploading(false);
     if (failed.length) setError(failed.join(' · '));
     await load();
+  };
+
+  /* A one-time catch-up for Office files uploaded before their text could be
+     extracted. Safe to repeat: a file already fixed is a no-op. */
+  const reprocess = async () => {
+    setReprocessing(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const res: any = await api.reprocessAssets();
+      const count = res?.reprocessed ?? res?.updated ?? res?.count;
+      setNotice(
+        typeof count !== 'number'
+          ? 'Old files were re-read.'
+          : count === 0
+            ? 'Nothing needed re-reading — every file is already readable.'
+            : `Re-read ${count} file${count === 1 ? '' : 's'} that couldn't be read before.`,
+      );
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not re-read files.');
+    } finally {
+      setReprocessing(false);
+    }
   };
 
   const remove = async (asset: AssetRow) => {
@@ -204,6 +229,11 @@ export function LibraryView() {
             if (chosen.length) upload(chosen);
           }}
         />
+        <Tooltip content="Re-read Word, Excel and PowerPoint files uploaded before their text could be extracted" relationship="description">
+          <Button appearance="subtle" icon={reprocessing ? <Spinner size="tiny" /> : <ArrowClockwiseRegular />} disabled={reprocessing} onClick={reprocess}>
+            Re-read old files
+          </Button>
+        </Tooltip>
         <Button
           appearance="primary"
           icon={uploading ? <Spinner size="tiny" /> : <ArrowUploadRegular />}

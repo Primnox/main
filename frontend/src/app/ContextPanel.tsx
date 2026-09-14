@@ -1,8 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Button, Link, Spinner, Tab, TabList, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DismissRegular, EyeOffRegular } from '@fluentui/react-icons';
+import {
+  Button,
+  Caption1,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  DialogTrigger,
+  Link,
+  MessageBar,
+  MessageBarBody,
+  MessageBarTitle,
+  Spinner,
+  Tab,
+  TabList,
+  Text,
+  makeStyles,
+  tokens,
+} from '@fluentui/react-components';
+import { BrainCircuitRegular, ChatRegular, DismissRegular, EyeOffRegular, OrganizationRegular } from '@fluentui/react-icons';
 import { fileKindLabel, type OutlineItem } from '@primnox/ui';
-import { api, type MemoryRow } from '../lib/crs';
+import { api, type Contradiction, type MemoryRow } from '../lib/crs';
+import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
 import { OutlinePanel } from './OutlinePanel';
 
@@ -52,6 +72,11 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalXS} ${tokens.spacingVerticalXXS}`,
   },
   footer: { padding: tokens.spacingHorizontalXS },
+  contradiction: { marginTop: tokens.spacingVerticalS },
+  sides: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginTop: tokens.spacingVerticalXS },
+  graphSurface: { width: 'min(1100px, 94vw)', maxWidth: 'none' },
+  graphBody: { height: '78vh', display: 'flex', flexDirection: 'column' },
+  graphButton: { marginTop: tokens.spacingVerticalS },
 });
 
 /* The right-hand rail of the chat screen, all of it live.
@@ -63,6 +88,7 @@ const useStyles = makeStyles({
  * Memory screen, which is where editing and forgetting live.
  */
 export function ContextPanel({
+  conversationId,
   conversationTitle,
   turnCount,
   incognito,
@@ -73,6 +99,7 @@ export function ContextPanel({
   onJump,
   onClose,
 }: {
+  conversationId: string | null;
   conversationTitle: string;
   turnCount: number;
   incognito: boolean;
@@ -88,6 +115,39 @@ export function ContextPanel({
   const [memories, setMemories] = useState<MemoryRow[] | null>(null);
   const [memoryTotal, setMemoryTotal] = useState(0);
   const [memoryError, setMemoryError] = useState(false);
+  const [contradictions, setContradictions] = useState<Contradiction[]>([]);
+  const [resolving, setResolving] = useState<string | null>(null);
+
+  /* The standing form of the context-priority check: does this conversation
+     currently hold something that disagrees with a live memory. Re-read after
+     every turn, since that is when a new working fact can appear. Incognito
+     chats keep no session state to compare. */
+  useEffect(() => {
+    if (!conversationId || incognito) {
+      setContradictions([]);
+      return;
+    }
+    let live = true;
+    api
+      .contradictions(conversationId)
+      .then((d) => live && setContradictions(d.contradictions ?? []))
+      .catch(() => live && setContradictions([]));
+    return () => {
+      live = false;
+    };
+  }, [conversationId, incognito, turnCount]);
+
+  /* Forgetting the memory is the resolution offered, because the conversation
+     is the newer statement; the other way round is simply carrying on. */
+  const forgetMemory = async (c: Contradiction) => {
+    setResolving(c.memory_id);
+    try {
+      await api.forgetMemory(c.memory_id);
+      setContradictions((list) => list.filter((x) => x.memory_id !== c.memory_id));
+    } finally {
+      setResolving(null);
+    }
+  };
 
   /* This is the rearranging bit. A structured answer makes Plan the most
      useful thing in the panel, so the panel switches to it rather than
@@ -163,6 +223,47 @@ export function ContextPanel({
                 </span>
               </div>
             </div>
+
+            {contradictions.map((c) => (
+              <MessageBar key={`${c.fact_id}-${c.memory_id}`} intent="warning" layout="multiline" className={styles.contradiction}>
+                <MessageBarBody>
+                  <MessageBarTitle>Disagrees with memory</MessageBarTitle>
+                  <div className={styles.sides}>
+                    <Caption1>This conversation: {c.fact_text}</Caption1>
+                    <Caption1>Remembered: {c.memory_text}</Caption1>
+                  </div>
+                  <Link disabled={resolving === c.memory_id} onClick={() => forgetMemory(c)}>
+                    Forget the old memory
+                  </Link>
+                </MessageBarBody>
+              </MessageBar>
+            ))}
+
+            {conversationId && !incognito && (
+              <Dialog>
+                <DialogTrigger disableButtonEnhancement>
+                  <Button size="small" appearance="subtle" icon={<OrganizationRegular />} className={styles.graphButton}>
+                    What this conversation established
+                  </Button>
+                </DialogTrigger>
+                <DialogSurface className={styles.graphSurface}>
+                  <DialogBody className={styles.graphBody}>
+                    <DialogTitle
+                      action={
+                        <DialogTrigger action="close">
+                          <Button appearance="subtle" aria-label="Close" icon={<DismissRegular />} />
+                        </DialogTrigger>
+                      }
+                    >
+                      {conversationTitle || 'This conversation'}
+                    </DialogTitle>
+                    <DialogContent>
+                      <KnowledgeGraph initialScope={`conv:${conversationId}`} compact />
+                    </DialogContent>
+                  </DialogBody>
+                </DialogSurface>
+              </Dialog>
+            )}
           </>
         )}
 
