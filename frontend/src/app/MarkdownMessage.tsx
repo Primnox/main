@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
+import 'katex/dist/katex.min.css';
 import {
   Body1,
   Body1Strong,
-  Button,
-  Caption1,
   Link,
   Subtitle1,
   Subtitle2,
@@ -15,19 +18,35 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  Tooltip,
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkRegular, CopyRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
+import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 
 const useStyles = makeStyles({
-  root: { display: 'flex', flexDirection: 'column' },
+  root: {
+    display: 'flex',
+    flexDirection: 'column',
+    minWidth: 0,
+    // A long URL or unbroken token has to wrap inside the reply; before, one
+    // pushed the whole transcript into a sideways scroll.
+    overflowWrap: 'anywhere',
+    // Display math is its own block and may be wider than the column.
+    '& .katex-display': { overflowX: 'auto', overflowY: 'hidden', padding: `${tokens.spacingVerticalXS} 0` },
+    // KaTeX's own layout must not inherit the anywhere-wrapping above.
+    '& .katex': { overflowWrap: 'normal' },
+  },
   h1: { marginTop: tokens.spacingVerticalXL, marginBottom: tokens.spacingVerticalS, ':first-child': { marginTop: 0 } },
   h2: { marginTop: tokens.spacingVerticalL, marginBottom: tokens.spacingVerticalXS, ':first-child': { marginTop: 0 } },
   h3: { marginTop: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalXXS, ':first-child': { marginTop: 0 } },
+  h4: {
+    marginTop: tokens.spacingVerticalM,
+    marginBottom: tokens.spacingVerticalXXS,
+    color: tokens.colorNeutralForeground2,
+    ':first-child': { marginTop: 0 },
+  },
   p: { marginTop: 0, marginBottom: tokens.spacingVerticalM, ':last-child': { marginBottom: 0 } },
   list: {
     marginTop: 0,
@@ -37,7 +56,9 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXS,
   },
-  li: { lineHeight: tokens.lineHeightBase300 },
+  // A GFM task list is a checklist, not bullets with checkboxes beside them.
+  taskList: { listStyleType: 'none', paddingLeft: tokens.spacingHorizontalS },
+  li: { lineHeight: tokens.lineHeightBase300, '& input[type=checkbox]': { marginRight: tokens.spacingHorizontalS, accentColor: tokens.colorBrandBackground } },
   quote: {
     margin: `${tokens.spacingVerticalM} 0`,
     paddingLeft: tokens.spacingHorizontalM,
@@ -51,75 +72,70 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusSmall,
     backgroundColor: tokens.colorNeutralBackground3,
   },
-  // The reference renders code as a titled panel with a Copy affordance, not
-  // as a bare <pre> — the language strip is what makes it read as a card.
-  codeCard: {
-    margin: `${tokens.spacingVerticalM} 0`,
-    borderRadius: tokens.borderRadiusLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground3,
-    overflow: 'hidden',
-  },
-  codeBar: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
-    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
-  },
-  codeLang: { flex: 1, color: tokens.colorNeutralForeground3, textTransform: 'lowercase' },
-  pre: {
-    margin: 0,
-    padding: tokens.spacingHorizontalM,
-    overflowX: 'auto',
-    fontFamily: tokens.fontFamilyMonospace,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase300,
-  },
   tableWrap: { margin: `${tokens.spacingVerticalM} 0`, overflowX: 'auto' },
   hr: {
     border: 'none',
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     margin: `${tokens.spacingVerticalL} 0`,
   },
+  image: {
+    display: 'block',
+    maxWidth: '100%',
+    height: 'auto',
+    margin: `${tokens.spacingVerticalM} 0`,
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
+  kbd: {
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    padding: `0 ${tokens.spacingHorizontalXS}`,
+    borderRadius: tokens.borderRadiusSmall,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    borderBottomWidth: tokens.strokeWidthThick,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  details: {
+    margin: `${tokens.spacingVerticalS} 0`,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    '& > summary': { cursor: 'pointer', fontWeight: tokens.fontWeightSemibold },
+    '&[open] > summary': { marginBottom: tokens.spacingVerticalS },
+  },
+  footnotes: {
+    marginTop: tokens.spacingVerticalL,
+    paddingTop: tokens.spacingVerticalS,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase200,
+  },
+  // GFM labels the footnotes section with a heading meant for screen readers only.
+  srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
 });
 
-function CodeBlock({ language, code }: { language: string; code: string }) {
-  const styles = useStyles();
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard is permission-gated and throws when denied; the block is
-      // still selectable by hand, so a failed copy is not worth an error state.
-    }
-  };
-
-  return (
-    <div className={styles.codeCard}>
-      <div className={styles.codeBar}>
-        <Caption1 className={styles.codeLang}>{language || 'code'}</Caption1>
-        <Tooltip content={copied ? 'Copied' : 'Copy code'} relationship="label">
-          <Button
-            appearance="subtle"
-            size="small"
-            icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
-            onClick={copy}
-            aria-label="Copy code"
-          />
-        </Tooltip>
-      </div>
-      <pre className={styles.pre}>
-        <code>{code}</code>
-      </pre>
-    </div>
-  );
-}
+/* What raw HTML a reply may carry. Models write <kbd>, <details>, <sub> and
+ * <br> in ordinary answers, and printing them as literal tags was a bug; but a
+ * reply is untrusted text, so this is GitHub's sanitiser allowlist plus the
+ * classes math and code highlighting need — no scripts, styles, frames or
+ * event handlers survive. */
+const SANITIZE_SCHEMA = {
+  ...defaultSchema,
+  // GFM wraps footnotes in a <section>, which this sanitiser version drops.
+  tagNames: [...(defaultSchema.tagNames ?? []), 'section'],
+  attributes: {
+    ...defaultSchema.attributes,
+    code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-./, 'math-inline', 'math-display']],
+    span: [...(defaultSchema.attributes?.span ?? []), ['className', 'math', 'math-inline', 'math-display']],
+    div: [...(defaultSchema.attributes?.div ?? []), ['className', 'math', 'math-display']],
+    // GFM's own markers for task lists and footnotes. Without them a task list
+    // keeps its bullets and the screen-reader footnote label shows.
+    ul: [...(defaultSchema.attributes?.ul ?? []), ['className', 'contains-task-list']],
+    li: [...(defaultSchema.attributes?.li ?? []), ['className', 'task-list-item']],
+    section: [...(defaultSchema.attributes?.section ?? []), 'dataFootnotes', ['className', 'footnotes']],
+    h2: [...(defaultSchema.attributes?.h2 ?? []), ['className', 'sr-only']],
+  },
+};
 
 /* react-markdown hands heading children as React nodes; the id has to be
  * derived from the visible text, matching extractOutline's plain-string view
@@ -132,14 +148,13 @@ function textOf(node: React.ReactNode): string {
   return '';
 }
 
-/* Assistant replies arrive as markdown — headings, fenced code, lists, tables.
- * Rendering them as preformatted text was why a structured answer looked like
- * a wall of plain text. This maps each markdown node onto the Fluent type ramp
- * and real Table components, so the richness comes from what the model
- * actually sent rather than from mock panels.
+/* Assistant replies arrive as markdown — headings, fenced code, lists, tables,
+ * math, diagrams. This maps each node onto the Fluent type ramp and real
+ * components, so the richness comes from what the model actually sent.
  */
 export function MarkdownMessage({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
   const styles = useStyles();
+  const rootRef = useRef<HTMLDivElement>(null);
 
   /* Ids come from the heading's own text, exactly as extractOutline derives
      them — so the two agree without either one counting. Anything positional
@@ -147,18 +162,48 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
   const headingId = (children: React.ReactNode) =>
     turnId ? slugForHeading(turnId, textOf(children)) : undefined;
 
+  /* In-reply anchors (footnotes and their back-links) scroll within this
+     message. They used to open a new window. The sanitiser prefixes ids with
+     "user-content-", so both spellings are looked up, scoped to this reply
+     because every reply numbers its footnotes from 1. */
+  const jumpTo = (hash: string) => {
+    const id = decodeURIComponent(hash.slice(1));
+    const root = rootRef.current;
+    const target =
+      root?.querySelector(`[id="${CSS.escape(id)}"]`) ?? root?.querySelector(`[id="user-content-${CSS.escape(id)}"]`);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
-    <div className={styles.root}>
+    <div className={styles.root} ref={rootRef}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkMath]}
+        // Order matters: raw HTML is parsed, then sanitised, and only then is
+        // math rendered, so KaTeX's own markup is not stripped by the allowlist.
+        rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
         components={{
           h1: ({ children }) => <Subtitle1 as="h1" block id={headingId(children)} className={styles.h1}>{children}</Subtitle1>,
-          h2: ({ children }) => <Subtitle2 as="h2" block id={headingId(children)} className={styles.h2}>{children}</Subtitle2>,
+          h2: ({ children, className }) =>
+            className?.includes('sr-only') ? (
+              <h2 className={styles.srOnly}>{children}</h2>
+            ) : (
+              <Subtitle2 as="h2" block id={headingId(children)} className={styles.h2}>
+                {children}
+              </Subtitle2>
+            ),
           h3: ({ children }) => <Body1Strong as="h3" block id={headingId(children)} className={styles.h3}>{children}</Body1Strong>,
-          h4: ({ children }) => <Body1Strong as="h4" block className={styles.h3}>{children}</Body1Strong>,
+          h4: ({ children }) => <Body1Strong as="h4" block className={styles.h4}>{children}</Body1Strong>,
+          h5: ({ children }) => <Body1Strong as="h5" block className={styles.h4}>{children}</Body1Strong>,
+          h6: ({ children }) => <Body1Strong as="h6" block className={styles.h4}>{children}</Body1Strong>,
           p: ({ children }) => <Body1 as="p" block className={styles.p}>{children}</Body1>,
-          ul: ({ children }) => <ul className={styles.list}>{children}</ul>,
-          ol: ({ children }) => <ol className={styles.list}>{children}</ol>,
+          ul: ({ children, className }) => (
+            <ul className={className?.includes('contains-task-list') ? `${styles.list} ${styles.taskList}` : styles.list}>{children}</ul>
+          ),
+          ol: ({ children, start }) => (
+            <ol className={styles.list} start={start}>
+              {children}
+            </ol>
+          ),
           li: ({ children }) => (
             <li className={styles.li}>
               <Body1>{children}</Body1>
@@ -166,10 +211,32 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
           ),
           blockquote: ({ children }) => <div className={styles.quote}>{children}</div>,
           hr: () => <hr className={styles.hr} />,
-          a: ({ children, href }) => (
-            <Link href={href} target="_blank" rel="noreferrer">
-              {children}
-            </Link>
+          a: ({ children, href, ...rest }) => {
+            if (href?.startsWith('#')) {
+              return (
+                <Link
+                  href={href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    jumpTo(href);
+                  }}
+                  aria-describedby={(rest as { 'aria-describedby'?: string })['aria-describedby']}
+                >
+                  {children}
+                </Link>
+              );
+            }
+            return (
+              <Link href={href} target="_blank" rel="noreferrer">
+                {children}
+              </Link>
+            );
+          },
+          img: ({ src, alt }) => <img src={src} alt={alt ?? ''} loading="lazy" className={styles.image} />,
+          kbd: ({ children }) => <kbd className={styles.kbd}>{children}</kbd>,
+          details: ({ children }) => <details className={styles.details}>{children}</details>,
+          section: ({ children, className }) => (
+            <section className={className?.includes('footnotes') ? styles.footnotes : className}>{children}</section>
           ),
           table: ({ children }) => (
             <div className={styles.tableWrap}>
@@ -179,12 +246,14 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
           thead: ({ children }) => <TableHeader>{children}</TableHeader>,
           tbody: ({ children }) => <TableBody>{children}</TableBody>,
           tr: ({ children }) => <TableRow>{children}</TableRow>,
-          th: ({ children }) => <TableHeaderCell>{children}</TableHeaderCell>,
-          td: ({ children }) => <TableCell>{children}</TableCell>,
+          // GFM column alignment (:--, :-:, --:) arrives as a style; it was
+          // dropped, so every column rendered left-aligned.
+          th: ({ children, style }) => <TableHeaderCell style={{ textAlign: style?.textAlign }}>{children}</TableHeaderCell>,
+          td: ({ children, style }) => <TableCell style={{ textAlign: style?.textAlign }}>{children}</TableCell>,
           code: ({ inline, className, children }) => {
             const code = String(children).replace(/\n$/, '');
             if (inline) return <code className={styles.inlineCode}>{children}</code>;
-            const language = /language-(\w+)/.exec(className ?? '')?.[1] ?? '';
+            const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
             if (language === 'mermaid') return <DiagramBlock source={code} streaming={streaming} />;
             return <CodeBlock language={language} code={code} />;
           },

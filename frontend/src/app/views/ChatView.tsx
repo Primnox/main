@@ -87,15 +87,12 @@ const useStyles = makeStyles({
      surface, corner radius, spacing ramp), not invented values. Everything
      around it is a real component: Avatar for authorship, MessageBar for
      failures, Spinner for in-flight turns, and the Body/Caption type ramp. */
-  userBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '80%',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
-    borderRadius: tokens.borderRadiusXLarge,
-    borderBottomRightRadius: tokens.borderRadiusSmall,
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorNeutralForeground1,
-  },
+  /* Both sides of the conversation share one row shape, as in the reference:
+     avatar, name and time, then the message. A right-aligned bubble collapsed
+     the user's line breaks and forced long text into a narrow column. */
+  messageHead: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS },
+  messageTime: { color: tokens.colorNeutralForeground3 },
+  userText: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   assistantRow: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'flex-start' },
   assistantBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
@@ -169,6 +166,8 @@ type HistoryRun = { id: string; runtime: string; status: string; exit_code: numb
 const HISTORY_RUN_TURNS = 30;
 /* "destroyed" is the sandbox's word for a normal teardown after the run. */
 const RUN_STATUS: Record<string, string> = { destroyed: 'finished', completed: 'finished' };
+
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 type PendingAttachment = {
   localId: string;
@@ -623,15 +622,25 @@ export function ChatView({
           )}
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
-              <div className={styles.userBubble}>
-                <Body1>{t.userText}</Body1>
+              <div className={styles.assistantRow}>
+                <Avatar size={28} name={accountName ?? 'You'} color="colorful" aria-hidden="true" />
+                <div className={styles.assistantBody}>
+                  <div className={styles.messageHead}>
+                    <Body1Strong>You</Body1Strong>
+                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                  </div>
+                  <Body1 className={styles.userText}>{t.userText}</Body1>
+                </div>
               </div>
 
               {(t.assistantText || t.status !== 'queued') && (
                 <div className={styles.assistantRow}>
                   <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
                   <div className={styles.assistantBody}>
-                    <Body1Strong>Primnox</Body1Strong>
+                    <div className={styles.messageHead}>
+                      <Body1Strong>Primnox</Body1Strong>
+                      {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                    </div>
 
                     {/* Everything the runtime reported about the turn, in the
                         order the CRT TurnBlock established: evidence and
