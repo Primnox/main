@@ -527,6 +527,8 @@ export type MemoryRow = {
   conversation_id: string | null;
   created_at: number;
   updated_at: number;
+  /** Set when a later, similar memory replaced this one (cognition/conflict.py). */
+  superseded_by?: string | null;
 };
 
 export type MemoryList = {

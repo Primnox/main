@@ -562,6 +562,7 @@ export function ChatView({
       {body}
       {contextOpen && (
         <ContextPanel
+          conversationId={state.id}
           conversationTitle={conversationTitle}
           turnCount={state.turns.length}
           incognito={state.incognito}
