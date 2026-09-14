@@ -439,7 +439,9 @@ register(ToolSpec(
     description=("THE tool for questions about the user — preferences, habits, "
                  "their setup, anything they told you before. Use it whenever "
                  "the question says 'I', 'my' or 'me'. It does not search code; "
-                 "graph_query does, and cannot answer for the user."),
+                 "graph_query does, and cannot answer for the user. If the fact "
+                 "is already stated in a message visible above, just answer from "
+                 "it — do not call this to look up something you can already see."),
     parameters={
         "query": {"type": "string", "required": False,
                   "description": "What to look for. Omit for everything."},
@@ -804,10 +806,23 @@ register(ToolSpec(
     # qwen2.5:0.5b, "what do you already know about me?" called this one. A
     # rule stated on only one side of a confusable pair is a rule the model
     # reads after it has already chosen, so the exclusion is stated here too.
+    #
+    # "Already visible above" caveat added 2026-09-13: qwen3.5:9b's own
+    # reasoning trace would state the correct fact from a message two turns
+    # up, then call this tool anyway instead of just answering — 9/16 correct
+    # across two runs with the full catalogue advertised, vs 32/32 on
+    # qwen2.5:0.5b (which has no reasoning trace and never reaches for the
+    # tool at all). Not a recall failure; a self-correction that doesn't
+    # always finish before the model commits to a tool call. See
+    # .primnox/construction/predictions.md, 2026-09-13.
     description=("Recall what THIS CONVERSATION has established — decisions "
                  "taken, entities and files discussed. Not for facts about "
                  "the user themselves; recall_memory holds those. Use for "
-                 "'the option we picked earlier' or 'that file from before'."),
+                 "'the option we picked earlier' or 'that file from before' "
+                 "when it is NOT already visible above. If a message you can "
+                 "already see states the answer, just answer from it directly "
+                 "— this tool is for what scrolled out of view, not a check "
+                 "on what is still in front of you."),
     parameters={
         "query": {"type": "string", "required": False,
                   "description": "What to look for. Omit for the full working set."},

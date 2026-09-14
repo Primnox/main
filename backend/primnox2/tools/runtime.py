@@ -195,28 +195,37 @@ class StreamFilter:
         return out
 
 
-def _focus(conversation_id: "str | None") -> "str | None":
+def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "str | None":
     """What this turn is about, insofar as the runtime can tell.
 
-    One signal, and it is a strong one: a control session is open, which means
-    the user has already approved driving a specific window and the work in
-    front of the model is that window. Nothing else in this codebase is that
-    unambiguous about intent, which is why this narrows on a live session
-    rather than on guessing from the user's words.
+    Two signals, checked in order of strength. First, and strongest: a
+    control session is open, which means the user has already approved
+    driving a specific window and the work in front of the model is that
+    window — narrow TO the desktop tools. Nothing else in this codebase is
+    that unambiguous about intent, which is why this narrows on a live
+    session rather than on guessing from the user's words.
 
-    Deliberately conservative in the other direction too. With no session
-    open, nothing is narrowed — a request that is ABOUT the desktop but has
-    not opened a session yet still needs to see `list_windows` alongside
-    everything else, because that is exactly the turn where the model is
-    deciding which family of work it is in.
+    Deliberately conservative when no session is open: a request that is
+    ABOUT the desktop but has not opened a session yet still needs to see
+    `list_windows` alongside everything else, because that is exactly the
+    turn where the model is deciding which family of work it is in. So the
+    second signal only narrows AWAY from the desktop tools, and only when
+    the turn's own words give no hint it wants them either
+    (`cognition/tool_domain.py`) — never the reverse without a live session.
     """
     if not conversation_id or not COMPUTER_USE:
         return None
     try:
         from ..computer import session as sessions
-        return "desktop" if sessions.live(conversation_id) else None
+        if sessions.live(conversation_id):
+            return "desktop"
     except Exception:                                    # pragma: no cover
         return None
+    if user_text is not None:
+        from ..cognition.tool_domain import wants_desktop
+        if not wants_desktop(user_text):
+            return "no_desktop"
+    return None
 
 
 def _shortlist(request: "str | None") -> "list[str] | None":
@@ -244,13 +253,24 @@ def _shortlist(request: "str | None") -> "list[str] | None":
 
 def system_prompt(*, incognito: bool = False,
                   conversation_id: "str | None" = None,
-                  request: "str | None" = None) -> str:
+                  request: "str | None" = None,
+                  user_text: "str | None" = None) -> str:
     """The grammar injected for every model (ARCH §5.3).
 
     The sandbox's library list is included because a model that does not know
     `reportlab` is installed will tell the user it cannot make a PDF and hand
     back HTML instead — a capability gap caused entirely by missing
     information. Probing is cached, so this costs nothing per turn.
+
+    `user_text` and `request` are deliberately separate parameters even
+    though callers usually have the same string for both. `user_text` feeds
+    `_focus()`'s deterministic desktop/no_desktop classifier
+    (`cognition/tool_domain.py`) — narrowing by CATEGORY, proven safe both
+    directions. `request` feeds `_shortlist()`'s semantic retrieval, which is
+    measured WORSE and callers deliberately pass `None` for it
+    (`kernel/scheduler.py`). Do not collapse these into one parameter — that
+    would silently re-enable the semantic path everywhere `user_text` is
+    passed.
     """
     prompt = (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
@@ -301,7 +321,7 @@ def system_prompt(*, incognito: bool = False,
         "- Anything you write is captured automatically and shown to the user as a "
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
-            exclude_persistent=incognito, focus=_focus(conversation_id),
+            exclude_persistent=incognito, focus=_focus(conversation_id, user_text),
             only=_shortlist(request))
     )
 

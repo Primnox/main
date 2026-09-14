@@ -62,6 +62,21 @@ def _predicted_steps(question: str) -> int:
         return 1
 
 
+def _splice_preamble(system_content: str, old_preamble: str, new_preamble: str) -> str:
+    """Swap the tool-preamble slice of an already-built system message for a
+    freshly recomputed one, leaving the rest of `context.build()`'s system
+    text (background facts, personalization, history summaries) untouched.
+
+    A plain `str.replace(old, new, 1)` already no-ops safely when `old` isn't
+    present, so this exists to be a named, independently testable unit rather
+    than inline string surgery buried in the tool loop — the riskiest part of
+    the mid-turn preamble rebuild (see the call site in `_run_chat`), and the
+    part a test can check without any of the scheduler's DB/event-bus
+    machinery.
+    """
+    return system_content.replace(old_preamble, new_preamble, 1)
+
+
 def enqueue(turn_id: str | None, kind: str, payload: dict, *, idempotent: bool = False,
             cancellable: bool = True, priority: int = 0, max_attempts: int = 1) -> str:
     # Self-healing rather than trusting some earlier call to have guaranteed
@@ -350,8 +365,16 @@ class Scheduler:
             # measured WORSE: 4/10 against 5/10 on qwen2.5:0.5b, despite the
             # retriever's own recall@3 being 10/10. See that module for why —
             # it is a genuine result about retrieval, not a bug.
+            #
+            # `user_text=` IS passed, unlike `request=` above — it drives a
+            # different, deterministic classifier (cognition/tool_domain.py)
+            # that only ever narrows OUT the desktop-tool category when nothing
+            # signals it's wanted, never the memory-tool cluster. See
+            # tools/runtime.py::system_prompt()'s docstring for why these two
+            # parameters must not be collapsed into one.
             [tools.system_prompt(incognito=incognito,
-                                 conversation_id=conversation_id)]
+                                 conversation_id=conversation_id,
+                                 user_text=payload["text"])]
             + [s.body for s in chosen_skills])
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble)
@@ -506,6 +529,37 @@ class Scheduler:
                 turns.finish_cancelled(turn_id, "".join(visible_total))
                 self._finish(job["id"], "cancelled")
                 return
+
+            # `focus="desktop"` (tools/registry.py) only ever helps a turn
+            # that OPENS a session on ITS OWN LATER STEPS — `preamble` above
+            # was built before the loop started, when no session was live yet,
+            # so a single-turn "find the window and act on it" request never
+            # benefited from it: measured, 0/2 real-protocol trials completed
+            # the task with the full 33-tool catalogue stuck for the whole
+            # turn, 2/2 completed it once the catalogue was pre-narrowed
+            # (.primnox/construction/open-questions.md, 2026-09-13/14). This
+            # closes that gap by rebuilding the tool preamble right after
+            # `control_window`/`end_control` change what `_focus()` would
+            # return, and splicing it into the system message already in
+            # `messages[0]` — a targeted string replace, not a rebuild of
+            # `context.build()`'s whole bundle, since only the tool-preamble
+            # slice of that system text can change here.
+            #
+            # Costs the KV/provider prompt cache one prefix invalidation for
+            # the rest of this turn (the note above this block explains why
+            # that cache is normally protected) — accepted deliberately: a
+            # desktop turn is multi-step by nature, so paying one cache miss
+            # to shrink every remaining step is the same trade the original
+            # `focus="desktop"` narrowing already makes across turns, applied
+            # within one.
+            if call["name"] in ("control_window", "end_control") and result.get("status") == "success":
+                new_preamble = "\n\n".join(
+                    [tools.system_prompt(incognito=incognito, conversation_id=conversation_id,
+                                         user_text=payload["text"])]
+                    + [s.body for s in chosen_skills])
+                if new_preamble != preamble:
+                    messages[0]["content"] = _splice_preamble(messages[0]["content"], preamble, new_preamble)
+                    preamble = new_preamble
 
             messages.append({"role": "assistant", "content": reply})
             # The ledger decides ONCE, here, whether this result is sent whole

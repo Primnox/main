@@ -149,6 +149,30 @@ def test_an_unknown_focus_narrows_nothing():
         registry.describe_for_prompt()
 
 
+# ── The mirror case: narrowing AWAY from the desktop ────────────────────────
+
+def test_no_desktop_focus_drops_exactly_the_desktop_family():
+    """2026-09-13: the generalization of focus. Removes DESKTOP_TOOLS and
+    nothing else — deliberately NOT the memory-tool cluster, which stays
+    whole-catalogue-or-nothing after isolating it on its own was measured to
+    make recall worse, not better (.primnox/construction/predictions.md)."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not in this build, so there is no desktop "
+                    "family to narrow away")
+    focused = registry.describe_for_prompt(focus="no_desktop")
+    for tool in registry.DESKTOP_TOOLS:
+        assert tool not in focused, f"{tool} should be narrowed away by focus=no_desktop"
+
+
+def test_no_desktop_focus_keeps_everything_else():
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not in this build")
+    focused = registry.describe_for_prompt(focus="no_desktop")
+    for tool in ("run_python", "ask_user", "remember", "recall_memory",
+                 "recall_conversation", "create_workspace"):
+        assert tool in focused, f"{tool} was wrongly narrowed away by focus=no_desktop"
+
+
 def test_focus_never_leaves_the_model_with_no_tools():
     """On a build without the desktop tools registered, narrowing to them
     would advertise an empty list."""
@@ -198,6 +222,43 @@ def test_nothing_is_narrowed_without_a_session(monkeypatch):
 
 def test_no_conversation_means_no_narrowing():
     assert runtime._focus(None) is None
+
+
+def test_no_desktop_words_and_no_session_narrows_away_from_desktop(monkeypatch):
+    """The new, second signal: no live session AND the turn's own words give
+    no hint it wants one — narrow the other direction instead of leaving the
+    full catalogue up, which was the only option before 2026-09-13."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not available on this platform")
+    from primnox2.computer import session as sessions
+
+    monkeypatch.setattr(sessions, "live", lambda cid: [])
+    assert runtime._focus("conv", "what's the capital of France?") == "no_desktop"
+
+
+def test_desktop_words_without_a_session_narrow_neither_way(monkeypatch):
+    """A turn ABOUT the desktop that hasn't opened a session yet still needs
+    to see every tool — this is exactly the turn where the model is deciding
+    which family of work it's in, same reasoning as the no-narrowing default
+    this replaces for that case."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not available on this platform")
+    from primnox2.computer import session as sessions
+
+    monkeypatch.setattr(sessions, "live", lambda cid: [])
+    assert runtime._focus("conv", "please click the save button") is None
+
+
+def test_no_user_text_falls_back_to_the_old_unnarrowed_behavior(monkeypatch):
+    """`user_text` is optional — a caller that doesn't pass it (there is
+    exactly one right now: nothing) gets the pre-2026-09-13 behavior exactly,
+    not a crash and not an unexpected narrowing."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not available on this platform")
+    from primnox2.computer import session as sessions
+
+    monkeypatch.setattr(sessions, "live", lambda cid: [])
+    assert runtime._focus("conv") is None
 
 
 def test_a_broken_session_lookup_does_not_break_the_prompt(monkeypatch):

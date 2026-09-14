@@ -244,6 +244,18 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
         # advertise four tools instead of all of them.
         if any(s.name in DESKTOP_TOOLS for s in chosen):
             specs = chosen
+    elif focus == "no_desktop":
+        # The mirror case: no control session is live AND the turn's own
+        # words give no signal it wants one (cognition/tool_domain.py). Drop
+        # DESKTOP_TOOLS and nothing else — this is deliberately NOT the same
+        # move as `focus="desktop"`'s narrowing. DESKTOP_TOOLS is a cleanly
+        # separable category (removing it was already proven safe, in the
+        # opposite direction, by the desktop-session narrowing above); the
+        # memory-tool cluster in ALWAYS_ADVERTISED is not touched here or by
+        # any other focus value, because isolating IT was measured to make
+        # recall worse, not better — see the module docstring in
+        # cognition/tool_domain.py.
+        specs = [s for s in specs if s.name not in DESKTOP_TOOLS]
     if only:
         # A shortlist from `retrieval.candidates`, which ranks tools against
         # the request. Registry ORDER is preserved rather than ranking order:
