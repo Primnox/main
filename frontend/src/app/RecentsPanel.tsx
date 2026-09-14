@@ -22,12 +22,14 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import {
+  Archive20Regular,
   ArchiveRegular,
   ChevronDownRegular,
   ChevronRightRegular,
   DeleteRegular,
+  EyeOff20Regular,
   EyeOffRegular,
-  FolderAddRegular,
+  FolderAdd20Regular,
   FolderArrowRightRegular,
   FolderRegular,
   MoreHorizontalRegular,
@@ -41,17 +43,27 @@ import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
 
 const useStyles = makeStyles({
+  /* No horizontal padding of its own: the drawer body already insets its
+     children, and adding more pushed these rows' icons out of line with the
+     NavItems above them. */
   root: {
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXS,
-    padding: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalS} 0`,
   },
+  /* Actions in the rail read as rows of the same list as the destinations:
+     same icon column, same regular weight, full width. A Button's default
+     semibold label made them louder than the places they sit under. */
   row: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
     justifyContent: 'flex-start',
+    width: '100%',
+    minHeight: '40px',
+    // NavItem's own geometry (10px inset, 16px icon gap), read from the
+    // rendered component, so icons and labels line up down the whole rail.
+    paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`,
+    fontWeight: tokens.fontWeightRegular,
+    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL },
   },
   groupLabel: {
     display: 'flex',
@@ -210,11 +222,11 @@ export function RecentsPanel({
 
   return (
     <div className={styles.root}>
-      <Button appearance="subtle" icon={<EyeOffRegular />} className={styles.row} onClick={onIncognito}>
+      <Button appearance="subtle" icon={<EyeOff20Regular />} className={styles.row} onClick={onIncognito}>
         Incognito chat
       </Button>
       <SearchBox placeholder="Search chats" value={query} onChange={(_, data) => setQuery(data.value)} />
-      <Button appearance="subtle" icon={<FolderAddRegular />} className={styles.row} onClick={() => setCreatingFolder(true)}>
+      <Button appearance="subtle" icon={<FolderAdd20Regular />} className={styles.row} onClick={() => setCreatingFolder(true)}>
         New folder
       </Button>
 
@@ -261,7 +273,7 @@ export function RecentsPanel({
       ))}
 
       {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
-      <Button appearance="subtle" size="small" icon={<ArchiveRegular />} className={styles.row} onClick={() => setArchivedOpen(true)}>
+      <Button appearance="subtle" icon={<Archive20Regular />} className={styles.row} onClick={() => setArchivedOpen(true)}>
         Archived chats
       </Button>
       <ArchivedChatsDialog

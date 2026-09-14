@@ -19,18 +19,18 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import {
-  BookFilled,
-  BookRegular,
-  BrainCircuitFilled,
-  BrainCircuitRegular,
-  CalendarLtrFilled,
-  CalendarLtrRegular,
-  ChatAddRegular,
-  FolderFilled,
-  FolderRegular,
-  NoteFilled,
-  NoteRegular,
-  SearchRegular,
+  Book20Filled,
+  Book20Regular,
+  BrainCircuit20Filled,
+  BrainCircuit20Regular,
+  CalendarLtr20Filled,
+  CalendarLtr20Regular,
+  ChatAdd20Regular,
+  Folder20Filled,
+  Folder20Regular,
+  Note20Filled,
+  Note20Regular,
+  Search20Regular,
   SettingsRegular,
   bundleIcon,
 } from '@fluentui/react-icons';
@@ -50,11 +50,14 @@ import { PrimnoxMark } from './PrimnoxMark';
  * stay Buttons — they are actions, not places, so they should not sit in the
  * NavItem selection model.
  */
-const Folder = bundleIcon(FolderFilled, FolderRegular);
-const Note = bundleIcon(NoteFilled, NoteRegular);
-const CalendarLtr = bundleIcon(CalendarLtrFilled, CalendarLtrRegular);
-const Book = bundleIcon(BookFilled, BookRegular);
-const BrainCircuit = bundleIcon(BrainCircuitFilled, BrainCircuitRegular);
+/* The sized 20px set, as Fluent's own Nav examples use. The unsized icons are
+   1em, so inside a NavItem they took the 14px text size and rendered as faint
+   specks beside the 20px icons on the buttons around them. */
+const Folder = bundleIcon(Folder20Filled, Folder20Regular);
+const Note = bundleIcon(Note20Filled, Note20Regular);
+const CalendarLtr = bundleIcon(CalendarLtr20Filled, CalendarLtr20Regular);
+const Book = bundleIcon(Book20Filled, Book20Regular);
+const BrainCircuit = bundleIcon(BrainCircuit20Filled, BrainCircuit20Regular);
 
 export type RailView = 'chats' | 'projects' | 'memory' | 'notes' | 'calendar' | 'library';
 
@@ -89,6 +92,10 @@ const useStyles = makeStyles({
   newChat: {
     flex: 1,
     justifyContent: 'flex-start',
+    // Same inset and icon gap as the NavItems below, so the column of icons
+    // starts at the top of the rail rather than a few pixels to the right.
+    paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`,
+    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL },
     backgroundColor: tokens.colorNeutralBackground1,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
@@ -141,12 +148,12 @@ export function FluentRail({
               block. A solid brand fill on a permanently-present control makes
               the accent the loudest thing on every screen; the accent should
               mark state, not furniture. */}
-          <Button appearance="subtle" icon={<ChatAddRegular className={styles.newChatIcon} />} onClick={onNewChat} className={styles.newChat}>
+          <Button appearance="subtle" icon={<ChatAdd20Regular className={styles.newChatIcon} />} onClick={onNewChat} className={styles.newChat}>
             New chat
           </Button>
           {onSearch && (
             <Tooltip content="Search chats" relationship="label">
-              <Button appearance="subtle" icon={<SearchRegular />} onClick={onSearch} aria-label="Search chats" />
+              <Button appearance="subtle" icon={<Search20Regular />} onClick={onSearch} aria-label="Search chats" />
             </Tooltip>
           )}
         </div>
