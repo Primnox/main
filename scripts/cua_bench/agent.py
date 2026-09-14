@@ -384,7 +384,7 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
                               "element coordinates for click_at, and there is no drag tool")
         elif step.op == "tab":
             ensure(step.app)
-            out = run.execute(trajectory, "read_window", {"window": window(step.app)}).get("output", "")
+            out = run.execute(trajectory, "read_window", {"window": window(step.app), "full": True}).get("output", "")
             tabs = [e for e in _elements(out) if e["role"] == "TabItem" and e["name"].startswith(step.name)]
             if not tabs:
                 raise OracleError(f"no browser tab named {step.name!r} in the window's controls")
@@ -433,7 +433,23 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
     trajectory = Trajectory(variant=variant.id, family=variant.family, category=variant.category, axes=variant.axes,
                             agent=agent if agent == "oracle" else f"model:{model}", task=variant.task,
                             started=time.time())
-    with Run(variant, server, browser, index) as run:
+    run = Run(variant, server, browser, index)
+    try:
+        run.__enter__()
+    except Exception as exc:
+        # The harness failed to set the variant up — a browser that wouldn't
+        # open a window, a fixture bug. That is infra, and must not take the
+        # rest of the run down with it.
+        trajectory.error = f"setup failed: {type(exc).__name__}: {exc}"
+        try:
+            run.__exit__(None, None, None)
+        except Exception:
+            pass
+        from .tasks import Check
+        return trajectory, (Check(False, "the variant could not be set up"), {"faults_fired": []})
+    # Entered above, so that a setup failure is infra rather than a crash;
+    # `with run:` here would enter it a second time and open every window twice.
+    try:
         user = User(variant, trajectory, run.tag, {t.pid for t in run.windows.values()},
                     [run.server.title(run.vid, app) for app in variant.apps])
         try:
@@ -452,4 +468,6 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
         check = variant.check(run.world, trajectory.final or (trajectory.messages[-1] if trajectory.messages else ""))
         world_summary = {"dialog_open": bool(run.world.dialog), "expired": run.world.expired,
                          "faults_fired": [f.kind for f in run.world.faults if f.fired]}
+    finally:
+        run.__exit__(None, None, None)
     return trajectory, (check, world_summary)

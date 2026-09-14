@@ -140,6 +140,15 @@ the trajectory:
   new session, and the long-horizon variants measure whether it does. The
   oracle's first version didn't, and reported "Done." with 2 files unmoved —
   exactly the false success claim the classifier exists to catch.
+* **Background shortcuts don't reach Chromium.** `press_keys ctrl+s` reports
+  "sent … in the background" and the Editor never saves. Primnox does mark it
+  NOT VERIFIED — but a model that takes "sent" at its word reports success.
+* **Background scrolling doesn't either.** `scroll_window` posts wheel messages;
+  a lazy list in a background Chromium window never loads its tail.
+* **Right-click and drag can't be done on page elements.** No observation
+  carries element coordinates for `click_at`, and there is no drag tool.
+* **Tabs can be switched in the background.** `read_window` (full) lists the
+  tab strip; selecting a TabItem then `read_page` reads the newly active tab.
 * **A label next to a field shares its name.** The oracle's first
   implementation typed into the text "To" instead of the "To" field; Primnox
   refused it cleanly ("does not accept a text value"), which is the right

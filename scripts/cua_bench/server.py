@@ -94,7 +94,8 @@ class FixtureServer:
         return f"{APP_TITLES[app]} · {self.worlds[vid].tag}"
 
     def register(self, vid: str, world: World, *, skin: str = "a", theme: str = "light",
-                 zoom: float = 1.0, density: str = "normal") -> None:
+                 zoom: float = 1.0, density: str = "normal", **_layout) -> None:
+        # Layout options (tabs) are the browser's business, not the page's.
         self.worlds[vid] = world
         self.render[vid] = {"skin": skin, "theme": theme, "zoom": zoom, "density": density}
 
