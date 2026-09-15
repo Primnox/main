@@ -39,6 +39,18 @@ def _temperature() -> float:
     from ..settings import tunables
     return float(tunables.get("models.temperature"))
 
+def _ollama_context() -> int:
+    from ..settings import tunables
+    return int(tunables.get("models.ollama_context"))
+
+
+# Where an Ollama with no `kind` on its profile is recognised from. Read from
+# the same variable Ollama itself reads, so a moved server is still found.
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+if "://" not in OLLAMA_HOST:
+    OLLAMA_HOST = f"http://{OLLAMA_HOST}"
+
+
 Support = Literal["native", "emulated", "none"]
 
 # Loopback in its three spellings. ONE definition, because "is this local"
@@ -326,10 +338,12 @@ class OpenAICompatProvider:
     name = "openai-compat"
 
     def __init__(self, base_url: str, api_key: str, model: str,
-                 on_device: bool | None = None, needs_key: bool | None = None) -> None:
+                 on_device: bool | None = None, needs_key: bool | None = None,
+                 kind: str = "") -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
+        self.kind = kind
         # None means "nobody said" — fall back to the URL heuristic. Set
         # explicitly for a gateway, whose address lies about its destination.
         self._on_device = on_device
@@ -347,10 +361,30 @@ class OpenAICompatProvider:
             return self._needs_key
         return not self.is_local
 
+    @property
+    def is_ollama(self) -> bool:
+        if self.kind:
+            return self.kind == "ollama"
+        loopback = _LOCAL_RE.sub(lambda m: m.group(0).replace(m.group(1), "127.0.0.1"), self.base_url)
+        host = _LOCAL_RE.sub(lambda m: m.group(0).replace(m.group(1), "127.0.0.1"), OLLAMA_HOST)
+        return loopback.startswith(host + "/") or loopback == host
+
     def stream(self, messages: list[dict], model: str | None = None,
                usage: dict | None = None, thinking: bool = False,
                on_thinking: Callable[[str], None] | None = None) -> Iterator[str]:
         import urllib.request
+
+        # Ollama's OpenAI-compatible route takes no context size and loads the
+        # model at 4,096 tokens whatever the body says (measured on 0.34: an
+        # `options.num_ctx` there is ignored, and a model already loaded larger
+        # is reloaded back down). The desktop system prompt alone is 4,318
+        # tokens, so every Computer Use turn silently lost the start of its
+        # instructions and the model stopped emitting tool calls. The native
+        # route is the one that honours `num_ctx`. It takes a string per
+        # message, so structured content keeps the route that understands it.
+        if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
+            yield from self._stream_ollama(messages, model, usage, on_thinking)
+            return
 
         body = json.dumps({
             "model": model or self.model,
@@ -411,6 +445,47 @@ class OpenAICompatProvider:
                 content = delta_obj.get("content")
                 if content:
                     yield content
+
+    def _stream_ollama(self, messages: list[dict], model: str | None, usage: dict | None,
+                       on_thinking: Callable[[str], None] | None) -> Iterator[str]:
+        import urllib.request
+
+        root = self.base_url[:-3] if self.base_url.endswith("/v1") else self.base_url
+        body = json.dumps({
+            "model": model or self.model,
+            "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
+            "stream": True,
+            # `think` is left unset: the model's default is what the /v1 route
+            # got too, so moving routes changes the context and nothing else.
+            "options": {"temperature": _temperature(), "num_ctx": _ollama_context()},
+        }).encode()
+        req = urllib.request.Request(
+            f"{root}/api/chat", data=body,
+            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
+                     **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})},
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            for raw in _bounded_stream(resp):
+                line = raw.decode("utf-8", "replace").strip()
+                if not line:
+                    continue
+                try:
+                    chunk = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if chunk.get("error"):
+                    raise RuntimeError(f"ollama: {chunk['error']}")
+                message = chunk.get("message") or {}
+                if message.get("thinking") and on_thinking is not None:
+                    on_thinking(message["thinking"])
+                if message.get("content"):
+                    yield message["content"]
+                if chunk.get("done"):
+                    if usage is not None:
+                        usage["input_tokens"] = chunk.get("prompt_eval_count")
+                        usage["output_tokens"] = chunk.get("eval_count")
+                        usage["model"] = chunk.get("model")
+                    return
 
 
 def _absorb_usage(sink: dict, reported: dict) -> None:
@@ -732,9 +807,11 @@ def active_provider():
     # that this localhost port is a gateway to the cloud, not a model on it.
     kind = os.getenv("PRIMNOX_PROVIDER_KIND", "").strip()
     if base and model:
-        cls = AnthropicProvider if api_type == "anthropic" else OpenAICompatProvider
-        return cls(base, key, model, on_device_for(kind, base),
-                   requires_key_for(kind, base)), model
+        if api_type == "anthropic":
+            return AnthropicProvider(base, key, model, on_device_for(kind, base),
+                                     requires_key_for(kind, base)), model
+        return OpenAICompatProvider(base, key, model, on_device_for(kind, base),
+                                    requires_key_for(kind, base), kind=kind), model
 
     settings = _v1_settings()
     active = settings.get("active_model", "")
@@ -744,11 +821,12 @@ def active_provider():
         profile = next((p for p in settings.get("custom_providers", [])
                         if p.get("id") == wanted), None)
         if profile and profile.get("base_url") and profile.get("model"):
-            cls = AnthropicProvider if profile.get("api_type") == "anthropic" else OpenAICompatProvider
             kind = str(profile.get("kind") or "")
-            return cls(profile["base_url"], profile.get("api_key", ""), profile["model"],
-                       on_device_for(kind, profile["base_url"]),
-                       requires_key_for(kind, profile["base_url"])), profile["model"]
+            args = (profile["base_url"], profile.get("api_key", ""), profile["model"],
+                    on_device_for(kind, profile["base_url"]), requires_key_for(kind, profile["base_url"]))
+            if profile.get("api_type") == "anthropic":
+                return AnthropicProvider(*args), profile["model"]
+            return OpenAICompatProvider(*args, kind=kind), profile["model"]
 
     if active in _BUILTIN:
         url, key_field, model_field, kind = _BUILTIN[active]
