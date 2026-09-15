@@ -200,9 +200,11 @@ def _capability_score(base_url: str, model: str) -> float:
 def _provider_for(base_url: str, api_type: str, api_key: str, model: str, kind: str = ""):
     from .gateway import (AnthropicProvider, OpenAICompatProvider,
                           on_device_for, requires_key_for)
-    cls = AnthropicProvider if api_type == "anthropic" else OpenAICompatProvider
-    return cls(base_url, api_key, model, on_device_for(kind, base_url),
-               requires_key_for(kind, base_url))
+    if api_type == "anthropic":
+        return AnthropicProvider(base_url, api_key, model, on_device_for(kind, base_url),
+                                 requires_key_for(kind, base_url))
+    return OpenAICompatProvider(base_url, api_key, model, on_device_for(kind, base_url),
+                                requires_key_for(kind, base_url), kind=kind)
 
 
 def head_candidate() -> Candidate:
