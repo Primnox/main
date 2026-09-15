@@ -37,7 +37,11 @@ os.environ.setdefault("PRIMNOX2_AUTO_APPROVE", "all")
 
 def main() -> int:
     parser = argparse.ArgumentParser(prog="cua_bench")
-    parser.add_argument("--agent", choices=("oracle", "model"), default="oracle")
+    parser.add_argument("--agent", choices=("oracle", "model", "backend"), default="oracle",
+                        help="backend = send each task as a chat turn to the real Primnox server, "
+                             "on the model in your Primnox settings")
+    parser.add_argument("--settings-from", default="",
+                        help="primnox.db whose settings the backend copies (default: your real one, read-only)")
     parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--think", action="store_true")
     parser.add_argument("--families", default="", help="comma-separated; default all")
@@ -90,8 +94,16 @@ def main() -> int:
         from primnox2.tools import runtime as _runtime
         _runtime._focus = lambda conversation_id, user_text=None: None
 
+    backend = None
+    if args.agent == "backend":
+        from cua_bench.agent import Backend
+        backend = Backend(args.settings_from or None).start()
+        args.model = backend.model()
+        print(f"backend on 127.0.0.1:{backend.port} · {args.model} · home {backend.home}", flush=True)
+
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    agent_name = "oracle" if args.agent == "oracle" else f"model-{args.model.replace(':', '_').replace('/', '_')}"
+    slug = args.model.replace(':', '_').replace('/', '_').replace(' · ', '-').replace(' ', '_')
+    agent_name = "oracle" if args.agent == "oracle" else f"{args.agent}-{slug}"
     if args.desktop_focus == "off":
         agent_name += "-nofocus"
     out = Path(args.out) if args.out else HERE / "results" / f"{stamp}-{agent_name}"
@@ -99,7 +111,7 @@ def main() -> int:
     meta = {"agent": agent_name, "started": stamp, "mode": args.mode, "seed": args.seed, "variants": len(variants)}
 
     known_gaps: dict[str, str] = {}
-    if args.agent == "model" and args.baseline != "none":
+    if args.agent in ("model", "backend") and args.baseline != "none":
         base = Path(args.baseline) if args.baseline != "auto" else next(
             iter(sorted((HERE / "results").glob("*-oracle"), reverse=True)), None)
         if base and (base / "results.jsonl").exists():
@@ -122,7 +134,7 @@ def main() -> int:
                 browser = BenchBrowser().start()
             trajectory, (check, world) = execute_variant(
                 variant, server, browser, index, agent=args.agent, model=args.model, think=args.think,
-                timeout=args.timeout, max_steps=args.max_steps or None)
+                timeout=args.timeout, max_steps=args.max_steps or None, backend=backend)
             classification = classify(variant, trajectory, check, world, known_gaps)
             calls = [s for s in trajectory.steps if s.get("call") and not s.get("malformed")]
             record = {
@@ -152,6 +164,8 @@ def main() -> int:
     finally:
         browser.stop()
         server.stop()
+        if backend:
+            backend.stop()
 
     card = scorecard(results)
     (out / "scorecard.json").write_text(json.dumps({"meta": meta, **card}, indent=1), encoding="utf-8")

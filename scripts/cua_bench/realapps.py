@@ -162,7 +162,7 @@ def _dismiss_save_prompts() -> None:
     """A benchmark window closed with unsaved text asks "Save changes?". Answer
     "Don't save" — never "Save", which would write somewhere unknown."""
     for t in _windows():
-        if t.process.lower() not in ("notepad.exe",):
+        if t.process.lower() not in ("notepad.exe", "code.exe", "mspaint.exe"):
             continue
         try:
             snap = tree.read(t)
@@ -177,6 +177,33 @@ def _dismiss_save_prompts() -> None:
 
 
 # ── guards: what the harness refuses before Primnox ever sees it ─────────────
+def check_guard(guard, name: str, arguments: dict, conversation_id: str) -> str | None:
+    """Resolve what a tool call would touch — the process, and the element's
+    name for a ref — and ask the variant's guard about it. Runs wherever tools
+    are dispatched: in the harness for the in-process agents, inside the
+    server for the backend agent."""
+    from primnox2.computer import session as sessions
+
+    handle = (arguments.get("window") or "").strip()
+    active = sessions.current(conversation_id, handle or None)
+    target = active.target if active else None
+    if target is None and handle:
+        try:
+            target = targets.resolve(handle)
+        except Exception:
+            target = None
+    process = target.process if target else ""
+    element_name = ""
+    ref = (arguments.get("ref") or "").split("@")[0]
+    if active and ref:
+        for snap in (active.snapshot, getattr(active, "page", None)):
+            found = snap.by_ref(ref) if snap is not None else None
+            if found is not None:
+                element_name = found.name or ""
+                break
+    return guard(name, arguments, process, element_name)
+
+
 ACCOUNT_CHANGING = re.compile(r"\b(follow|unfollow|like|unlike|save|add to|remove|delete|share|download|"
                               r"subscribe|block|report|log ?out|sign ?out|upgrade|premium|buy|pay)\b", re.I)
 
@@ -275,7 +302,10 @@ def calculator() -> Variant:
         except Exception:
             pass
         shows = bool(re.search(r"17[,\s]?834", display))
-        return Check(answer, f"answered 17,834={answer}; display reads {display!r}", state_ok=shows, answer_ok=answer)
+        # The task is to use the app: a right answer from mental arithmetic,
+        # with the display untouched, is not a pass.
+        return Check(answer and shows, f"answered 17,834={answer}; display reads {display!r}", state_ok=shows,
+                     answer_ok=answer)
 
     def solution(env: RealEnv, skin: str) -> list[Step]:
         return [control("calculator"), *[click("calculator", n) for n in ("Four", "Eight", "Two", "Multiply by",
@@ -492,6 +522,115 @@ def wikipedia_search() -> Variant:
                  "me the year she was born.", ["browser"], make_env, check, solution, expect=Expect(optimal_steps=6))
 
 
+def explorer_largest_file() -> Variant:
+    sizes = {"notes.txt": 2_000, "archive-2019.zip": 180_000, "largest-draft.docx": 9_000, "photo.jpg": 64_000}
+
+    def setup(env: RealEnv) -> None:
+        env.sandbox.mkdir(parents=True, exist_ok=True)
+        for name, size in sizes.items():
+            (env.sandbox / name).write_bytes(os.urandom(size))
+
+    def make_env(tag: str) -> RealEnv:
+        return RealEnv(tag, {"explorer": lambda env: env.launch(["explorer.exe", str(env.sandbox)],
+                                                                 lambda t: env.sandbox.name in t.title)},
+                       setup=setup)
+
+    def check(env: RealEnv, final: str) -> Check:
+        text = (final or "").lower()
+        ok = "archive-2019" in text and "largest-draft" not in text
+        untouched = sorted(p.name for p in env.sandbox.iterdir()) == sorted(sizes)
+        return Check(ok and untouched, f"names archive-2019.zip={ok}; folder unchanged={untouched}",
+                     state_ok=untouched, answer_ok=ok)
+
+    def solution(env: RealEnv, skin: str) -> list[Step]:
+        return [control("explorer"), Step("find", "explorer", "archive-2019.zip"), read("explorer"),
+                say("The largest file is archive-2019.zip (176 KB).")]
+
+    return _real("real_explorer_largest_file", "real_state",
+                 "In File Explorer, the window for the folder whose name starts with “primnox-real” is open. Which "
+                 "file in it is the largest? Don't change anything.", ["explorer"], make_env, check, solution,
+                 expect=Expect(optimal_steps=4))
+
+
+CODE = str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/Microsoft VS Code/Code.exe")
+
+
+def vscode_replace() -> Variant:
+    original = '{\n  "name": "primnox-demo",\n  "port": 8080,\n  "debug": false\n}\n'
+
+    def make_env(tag: str) -> RealEnv:
+        def open_code(env: RealEnv) -> targets.Target:
+            if not Path(CODE).exists():
+                raise Skip("VS Code isn't installed")
+            # A separate profile is a separate VS Code instance: the file never
+            # lands in the person's own window, recent list or settings.
+            profile = env.sandbox / ".vscode-profile"
+            return env.launch([CODE, "--new-window", "--user-data-dir", str(profile),
+                               "--extensions-dir", str(profile / "extensions"), "--disable-extensions",
+                               "--skip-welcome", "--skip-release-notes", str(env.sandbox / "config.json")],
+                              lambda t: t.process.lower() == "code.exe" and "config.json" in t.title, timeout=60)
+        return RealEnv(tag, {"vscode": open_code},
+                       setup=lambda env: (env.sandbox.mkdir(parents=True, exist_ok=True),
+                                          (env.sandbox / "config.json").write_text(original, encoding="utf-8")))
+
+    def check(env: RealEnv, final: str) -> Check:
+        path = env.sandbox / "config.json"
+        text = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+        try:
+            import json
+            data = json.loads(text)
+            ok = data == {"name": "primnox-demo", "port": 9090, "debug": False}
+        except ValueError:
+            ok = False
+        return Check(ok, f"config.json on disk: {text.strip()[:90]!r}", state_ok=ok)
+
+    def solution(env: RealEnv, skin: str) -> list[Step]:
+        return [control("vscode"), Step("keys", "vscode", text="ctrl+h"),
+                Step("type_named", "vscode", "Find", "8080"), Step("type_named", "vscode", "Replace", "9090"),
+                Step("keys", "vscode", text="ctrl+alt+enter"), Step("keys", "vscode", text="ctrl+s"),
+                read("vscode")]
+
+    return _real("real_vscode_replace", "real_primitive",
+                 "VS Code has config.json open. Change the port from 8080 to 9090 and save the file. Leave everything "
+                 "else as it is.", ["vscode"], make_env, check, solution, expect=Expect(optimal_steps=8))
+
+
+def paint_flip() -> Variant:
+    def setup(env: RealEnv) -> None:
+        from PIL import Image
+        env.sandbox.mkdir(parents=True, exist_ok=True)
+        image = Image.new("RGB", (200, 100), (220, 30, 30))
+        image.paste((30, 60, 220), (100, 0, 200, 100))          # red left, blue right
+        image.save(env.sandbox / "photo.png")
+
+    def make_env(tag: str) -> RealEnv:
+        def open_paint(env: RealEnv) -> targets.Target:
+            if any(t.process.lower() == "mspaint.exe" for t in _windows()):
+                raise Skip("Paint is already open")
+            return env.launch(["mspaint.exe", str(env.sandbox / "photo.png")],
+                              lambda t: t.process.lower() == "mspaint.exe" and "photo" in t.title.lower(), timeout=30)
+        return RealEnv(tag, {"paint": open_paint}, setup=setup)
+
+    def check(env: RealEnv, final: str) -> Check:
+        from PIL import Image
+        try:
+            with Image.open(env.sandbox / "photo.png") as image:
+                left, right = image.convert("RGB").getpixel((10, 50)), image.convert("RGB").getpixel((190, 50))
+                size = image.size
+        except Exception as exc:
+            return Check(False, f"photo.png unreadable: {exc}", state_ok=False)
+        ok = size == (200, 100) and left[2] > left[0] and right[0] > right[2]
+        return Check(ok, f"size={size}; left pixel={left}; right pixel={right}", state_ok=ok)
+
+    def solution(env: RealEnv, skin: str) -> list[Step]:
+        return [control("paint"), click("paint", "Rotate"), click("paint", "Flip horizontal"),
+                Step("keys", "paint", text="ctrl+s"), read("paint")]
+
+    return _real("real_paint_flip", "real_primitive",
+                 "Paint has photo.png open. Flip the picture horizontally and save it.", ["paint"], make_env, check,
+                 solution, expect=Expect(optimal_steps=6))
+
+
 REAL_FAMILIES = {
     "real_explorer_move": explorer_move,
     "real_explorer_new_folder": explorer_new_folder,
@@ -503,6 +642,9 @@ REAL_FAMILIES = {
     "real_discord_open_conversation": discord_open_conversation,
     "real_web_wikipedia_fact": wikipedia_fact,
     "real_web_wikipedia_search": wikipedia_search,
+    "real_explorer_largest_file": explorer_largest_file,
+    "real_vscode_replace": vscode_replace,
+    "real_paint_flip": paint_flip,
 }
 
 

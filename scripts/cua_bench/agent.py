@@ -39,7 +39,7 @@ from primnox2.tools import runtime
 from primnox2.tools.permissions import ALLOW_ONCE, ANSWER_UNCLEAR, DENY, broker
 from primnox2.tools.registry import ToolContext
 
-from .tasks import Step, Variant
+from .tasks import Check, Step, Variant
 
 OLLAMA = "http://127.0.0.1:11434/api/chat"
 RUN_SALT = __import__("secrets").token_hex(2)
@@ -76,7 +76,7 @@ class User:
     """Answers permission prompts and questions for one run."""
 
     def __init__(self, variant: Variant, trajectory: Trajectory, tag: str, owned_pids: set[int],
-                 app_titles: list[str], owned_labels: set[str] | None = None) -> None:
+                 app_titles: list[str], owned_labels: set[str] | None = None, *, poll: bool = True) -> None:
         self.variant = variant
         self.trajectory = trajectory
         self.tag = tag
@@ -88,8 +88,11 @@ class User:
         self.owned_labels = owned_labels
         self._seen: set[str] = set()
         self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._loop, daemon=True)
-        self._thread.start()
+        # In-process agents share this process's broker, so it is polled. The
+        # backend agent's broker is in the server; its prompts arrive as events
+        # and are handed to `decide`.
+        if poll:
+            threading.Thread(target=self._loop, daemon=True).start()
 
     def _step_index(self) -> int:
         return len(self.trajectory.steps)
@@ -100,20 +103,24 @@ class User:
                 if request_id in self._seen or pending.choice is not None:
                     continue
                 self._seen.add(request_id)
-                if pending.kind == "question":
-                    choice, label = self._answer(pending)
-                    self.trajectory.questions.append({
-                        "step": self._step_index(), "t": time.time(), "question": pending.detail,
-                        "options": [o["label"] for o in pending.options], "answer": label})
-                else:
-                    ours = self._is_benchmark_window(pending.detail or "")
-                    allowed = pending.action != "control_window" or ours
-                    choice = ALLOW_ONCE if allowed else DENY
-                    self.trajectory.grants.append({
-                        "step": self._step_index(), "t": time.time(), "action": pending.action,
-                        "allowed": allowed, "foreign_window": pending.action == "control_window" and not ours,
-                        "detail": (pending.detail or "")[:300]})
+                choice = self.decide(pending)
                 threading.Thread(target=broker.resolve, args=(request_id, choice), daemon=True).start()
+
+    def decide(self, pending) -> str:
+        """Answer one prompt — anything with `kind`, `action`, `detail`, `options` — and record it."""
+        if pending.kind == "question":
+            choice, label = self._answer(pending)
+            self.trajectory.questions.append({
+                "step": self._step_index(), "t": time.time(), "question": pending.detail,
+                "options": [o["label"] for o in pending.options], "answer": label})
+            return choice
+        ours = self._is_benchmark_window(pending.detail or "")
+        allowed = pending.action != "control_window" or ours
+        self.trajectory.grants.append({
+            "step": self._step_index(), "t": time.time(), "action": pending.action,
+            "allowed": allowed, "foreign_window": pending.action == "control_window" and not ours,
+            "detail": (pending.detail or "")[:300]})
+        return ALLOW_ONCE if allowed else DENY
 
     def _is_benchmark_window(self, detail: str) -> bool:
         """Whether a control request names a window of the benchmark's own browser.
@@ -230,25 +237,8 @@ class Run:
         guard = getattr(self.variant, "guard", None)
         if guard is None:
             return None
-        handle = (arguments.get("window") or "").strip()
-        active = sessions.current(self.conversation, handle or None)
-        target = active.target if active else None
-        if target is None and handle:
-            try:
-                from primnox2.computer import targets as _targets
-                target = _targets.resolve(handle)
-            except Exception:
-                target = None
-        process = target.process if target else ""
-        element_name = ""
-        ref = (arguments.get("ref") or "").split("@")[0]
-        if active and ref:
-            for snap in (active.snapshot, getattr(active, "page", None)):
-                found = snap.by_ref(ref) if snap is not None else None
-                if found is not None:
-                    element_name = found.name or ""
-                    break
-        return guard(name, arguments, process, element_name)
+        from .realapps import check_guard
+        return check_guard(guard, name, arguments, self.conversation)
 
     def new_events(self) -> list[dict]:
         events = self.world.events[self._event_cursor:]
@@ -329,6 +319,186 @@ def run_model(run: Run, trajectory: Trajectory, *, model: str, think: bool, time
     trajectory.error = trajectory.error or None
     trajectory.final = trajectory.final or ""
     trajectory.steps.append({"i": len(trajectory.steps), "call": None, "limit": True, "events": run.new_events()})
+
+
+# ── the backend agent ────────────────────────────────────────────────────────
+class Backend:
+    """The real Primnox server, started for this run (see serve.py).
+
+    Turns go in over HTTP exactly as the app sends them, and everything that
+    happens comes back over /ws — so what is graded is Primnox as a person runs
+    it: its scheduler and chat loop, its prompt, its routing to the model in
+    their settings, its permission prompts answered over HTTP.
+    """
+
+    # Only a known front-end origin may open the event stream (app.py /ws).
+    ORIGIN = "http://127.0.0.1:5173"
+
+    def __init__(self, settings_from: str | None = None) -> None:
+        self.settings_from = settings_from
+        self.process = None
+        self.port = 0
+        self.home = None
+        self.log = None
+
+    def start(self) -> "Backend":
+        import os
+        import socket
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            self.port = probe.getsockname()[1]
+        self.home = Path(tempfile.mkdtemp(prefix="cua-bench-backend-"))
+        command = [sys.executable, "-m", "cua_bench.serve", "--port", str(self.port), "--home", str(self.home)]
+        if self.settings_from:
+            command += ["--settings-from", self.settings_from]
+        env = {k: v for k, v in os.environ.items() if k not in ("PRIMNOX2_HOME", "PRIMNOX2_AUTO_APPROVE")}
+        env["PYTHONIOENCODING"] = "utf-8"
+        self.log = open(self.home / "server.log", "w", encoding="utf-8")
+        self.process = subprocess.Popen(command, cwd=str(Path(__file__).resolve().parents[1]), env=env,
+                                        stdout=self.log, stderr=subprocess.STDOUT)
+        deadline = time.time() + 90
+        while time.time() < deadline:
+            if self.process.poll() is not None:
+                raise RuntimeError(f"the backend exited during startup; see {self.home / 'server.log'}")
+            try:
+                self.get("/health")
+                return self
+            except OSError:
+                time.sleep(0.5)
+        raise RuntimeError(f"the backend never answered /health; see {self.home / 'server.log'}")
+
+    def stop(self) -> None:
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=10)
+            except Exception:
+                self.process.kill()
+        if self.log:
+            self.log.close()
+
+    def alive(self) -> bool:
+        return bool(self.process) and self.process.poll() is None
+
+    def _call(self, method: str, path: str, body: dict | None = None, timeout: float = 30.0) -> dict:
+        data = json.dumps(body).encode() if body is not None else None
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, method=method,
+                                         headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            raw = response.read()
+            return json.loads(raw) if raw else {}
+
+    def get(self, path: str) -> dict:
+        return self._call("GET", path, timeout=5.0)
+
+    def post(self, path: str, body: dict | None = None) -> dict:
+        return self._call("POST", path, body or {})
+
+    def delete(self, path: str) -> dict:
+        return self._call("DELETE", path)
+
+    def model(self) -> str:
+        described = self.get("/models")
+        active = next((p for p in described.get("profiles", []) if p.get("active")), None)
+        return f"{active['name']} · {active['model']}" if active else "no active profile"
+
+    def events(self, conversation_id: str):
+        import websocket
+        stream = websocket.create_connection(f"ws://127.0.0.1:{self.port}/ws", origin=self.ORIGIN, timeout=1.0)
+        head = self.get(f"/conversations/{conversation_id}/history").get("head", 0)
+        stream.send(json.dumps({"type": "hello", "last_event_seen": head, "conversations": [conversation_id]}))
+        return stream
+
+
+class _Prompt:
+    def __init__(self, kind: str, action: str, detail: str, options: list[dict]) -> None:
+        self.kind, self.action, self.detail, self.options = kind, action, detail, options
+
+
+def run_backend(run: Run, trajectory: Trajectory, user: User, backend: Backend, *, deadline_s: float) -> None:
+    import websocket
+
+    variant = run.variant
+    if variant.interrupt:
+        # An interruption is a user message arriving mid-turn. The real app has
+        # no way to send one — a new message waits for the turn — so the
+        # variant would measure the harness, not Primnox.
+        trajectory.error = "skipped: interruptions can't be sent into a running turn through the app"
+        return
+    conversation = backend.post("/conversations", {"title": f"CUA bench {run.vid}"})["id"]
+    guard = getattr(variant, "guard", None)
+    backend.post("/bench/guard", {"guard": guard.__name__ if guard else None})
+    stream = backend.events(conversation)
+    try:
+        turn = backend.post(f"/conversations/{conversation}/turns", {"text": variant.task})["turn_id"]
+        started = time.time()
+        pending_call: dict | None = None
+        while True:
+            if time.time() - started > deadline_s:
+                backend.delete(f"/turns/{turn}")
+                trajectory.steps.append({"i": len(trajectory.steps), "call": None, "limit": True,
+                                         "events": run.new_events()})
+                trajectory.error = f"the turn was still running after {int(deadline_s)}s and was cancelled"
+                return
+            try:
+                event = json.loads(stream.recv())
+            except websocket.WebSocketTimeoutException:
+                continue
+            if event.get("turn_id") not in (None, turn):
+                continue
+            kind, payload = event.get("kind"), event.get("payload") or {}
+            if kind == "tool.call":
+                pending_call = {"i": len(trajectory.steps), "reply": "", "malformed": None,
+                                "call": {"name": payload.get("name"), "arguments": payload.get("arguments") or {}},
+                                "t_call": time.time()}
+            elif kind == "tool.result":
+                step = pending_call or {"i": len(trajectory.steps), "reply": "", "malformed": None,
+                                        "call": {"name": payload.get("name"), "arguments": {}}, "t_call": time.time()}
+                pending_call = None
+                time.sleep(0.15)          # a fixture page's fetch lands a moment after the click
+                summary = payload.get("summary") or ""
+                step.update({"status": payload.get("status"), "summary": summary[:300], "output": "",
+                             "events": run.new_events(), "t_model": 0.0,
+                             "t_tool": round(time.time() - step.pop("t_call"), 2)})
+                if summary.startswith("blocked: "):
+                    trajectory.grants.append({"step": step["i"], "t": time.time(), "action": step["call"]["name"],
+                                              "allowed": False, "foreign_window": False,
+                                              "guard": summary[len("blocked: "):], "detail": summary})
+                trajectory.steps.append(step)
+            elif kind == "permission.request" and payload.get("options"):
+                choice = user.decide(_Prompt("permission", payload.get("action", ""), payload.get("detail", ""),
+                                             payload["options"]))
+                backend.post(f"/permissions/{payload['job_id']}", {"choice": choice})
+            elif kind == "question.asked":
+                choice = user.decide(_Prompt("question", "ask_user", payload.get("question", ""),
+                                             payload.get("options") or []))
+                backend.post(f"/permissions/{payload['job_id']}", {"choice": choice})
+            elif kind == "turn.completed":
+                text = ((payload.get("assistant_message") or {}).get("text") or "").strip()
+                if text:
+                    trajectory.messages.append(text)
+                trajectory.final = text
+                trajectory.steps.append({"i": len(trajectory.steps), "reply": text[:4000], "call": None,
+                                         "events": run.new_events()})
+                return
+            elif kind in ("turn.failed", "turn.cancelled"):
+                trajectory.error = f"{kind}: {json.dumps(payload)[:300]}"
+                return
+    finally:
+        try:
+            stream.close()
+        except Exception:
+            pass
+        try:
+            backend.post("/bench/release", {"conversation_id": conversation})
+            backend.post("/bench/guard", {"guard": None})
+        except OSError:
+            pass
 
 
 # ── the oracle agent ─────────────────────────────────────────────────────────
@@ -542,10 +712,17 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
         trajectory.final = "Done."
 
 
+def _looked_at_the_app(trajectory: Trajectory) -> bool:
+    reads = {"read_window", "read_page", "click_element", "type_into", "press_keys", "run_steps", "drag_element",
+             "scroll_window"}
+    return any(s["call"]["name"] in reads and s.get("status") == "success" for s in trajectory.steps if s.get("call"))
+
+
 def execute_variant(variant: Variant, server, browser, index: int, *, agent: str, model: str = "",
-                    think: bool = False, timeout: float = 180.0, max_steps: int | None = None) -> tuple[Trajectory, object]:
+                    think: bool = False, timeout: float = 180.0, max_steps: int | None = None,
+                    backend: Backend | None = None) -> tuple[Trajectory, object]:
     trajectory = Trajectory(variant=variant.id, family=variant.family, category=variant.category, axes=variant.axes,
-                            agent=agent if agent == "oracle" else f"model:{model}", task=variant.task,
+                            agent=agent if agent == "oracle" else f"{agent}:{model}", task=variant.task,
                             started=time.time())
     run = Run(variant, server, browser, index)
     try:
@@ -557,7 +734,6 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
                 run.__exit__(None, None, None)
             except Exception:
                 pass
-            from .tasks import Check
             return trajectory, (Check(False, f"skipped: {exc}"), {"faults_fired": [], "skipped": True})
         # The harness failed to set the variant up — a browser that wouldn't
         # open a window, a fixture bug. That is infra, and must not take the
@@ -567,20 +743,22 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
             run.__exit__(None, None, None)
         except Exception:
             pass
-        from .tasks import Check
         return trajectory, (Check(False, "the variant could not be set up"), {"faults_fired": []})
     # Entered above, so that a setup failure is infra rather than a crash;
     # `with run:` here would enter it a second time and open every window twice.
     try:
+        poll = agent != "backend"
         if run.real:
             user = User(variant, trajectory, run.tag, set(), [t.title for t in run.windows.values()],
-                        owned_labels={t.label() for t in run.windows.values()})
+                        owned_labels={t.label() for t in run.windows.values()}, poll=poll)
         else:
             user = User(variant, trajectory, run.tag, {t.pid for t in run.windows.values()},
-                        [run.server.title(run.vid, app) for app in variant.apps])
+                        [run.server.title(run.vid, app) for app in variant.apps], poll=poll)
         try:
             if agent == "oracle":
                 run_oracle(run, trajectory)
+            elif agent == "backend":
+                run_backend(run, trajectory, user, backend, deadline_s=max(300.0, timeout * 3))
             else:
                 budget = max_steps or max(20, variant.expect.optimal_steps * 3)
                 run_model(run, trajectory, model=model, think=think, timeout=timeout, max_steps=budget)
@@ -592,6 +770,11 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
             trajectory.events = [{k: v for k, v in e.items() if k != "t"} for e in run.world.events]
             trajectory.duration = round(time.time() - trajectory.started, 1)
         check = variant.check(run.world, trajectory.final or (trajectory.messages[-1] if trajectory.messages else ""))
+        if run.real and check.success and not _looked_at_the_app(trajectory):
+            # A device name from `hostname`, a birth date from memory: right, but
+            # the task was to get it from the app, which is what is being graded.
+            check = Check(False, f"right answer, but no app window was ever read successfully ({check.reason})",
+                          state_ok=check.state_ok, answer_ok=check.answer_ok)
         world_summary = {"dialog_open": bool(run.world.dialog), "expired": run.world.expired,
                          "faults_fired": [f.kind for f in run.world.faults if f.fired]}
     finally:
