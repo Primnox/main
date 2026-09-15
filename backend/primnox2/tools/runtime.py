@@ -886,6 +886,21 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             "not a fault — and answer without it if you can.",
         )
 
+    # A benchmark task's safety guard (Discord read-only, no Spotify account
+    # changes), held for that task's conversation only while a run from
+    # Settings is in progress. Checked before the permission prompt, because a
+    # call the benchmark forbids is not something to ask about.
+    refusal = _benchmark_refusal(name, arguments, ctx)
+    if refusal:
+        summary = f"blocked: {refusal}"
+        if ctx.conversation_id:
+            bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            bus.emit("tool.result", {"job_id": ctx.job_id, "name": name, "status": "error", "summary": summary},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+        return {**_error(name, "blocked_by_benchmark", summary),
+                "output": f"The benchmark's safety guard blocked this: {refusal}. Do not try it again."}
+
     if needs_permission(spec):
         if spec.prompt is not None:
             try:
@@ -963,6 +978,15 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
     return {"type": "tool_result", "tool": name, **result}
+
+
+def _benchmark_refusal(name: str, arguments: dict, ctx) -> str | None:
+    from ..benchmark import service as benchmark
+    try:
+        return benchmark.refusal_for(name, arguments, ctx.conversation_id)
+    except Exception as exc:                          # noqa: BLE001
+        # A guard that cannot be evaluated must not wave the call through.
+        return f"the safety guard could not be checked ({type(exc).__name__}: {exc})"
 
 
 def _promote_large_output(name: str, result: dict, ctx) -> None:

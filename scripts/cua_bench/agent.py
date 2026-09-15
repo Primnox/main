@@ -334,12 +334,20 @@ class Backend:
     # Only a known front-end origin may open the event stream (app.py /ws).
     ORIGIN = "http://127.0.0.1:5173"
 
-    def __init__(self, settings_from: str | None = None) -> None:
+    def __init__(self, settings_from: str | None = None, url: str | None = None) -> None:
         self.settings_from = settings_from
+        # Set: attach to a Primnox that is already running — the app's own
+        # server, when the benchmark is started from Settings. Nothing is
+        # spawned, and nothing is stopped afterwards.
+        self.url = url.rstrip("/") if url else None
         self.process = None
         self.port = 0
         self.home = None
         self.log = None
+
+    @property
+    def base(self) -> str:
+        return self.url or f"http://127.0.0.1:{self.port}"
 
     def start(self) -> "Backend":
         import os
@@ -348,6 +356,10 @@ class Backend:
         import sys
         import tempfile
         from pathlib import Path
+
+        if self.url:
+            self.get("/health")
+            return self
 
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
@@ -383,11 +395,11 @@ class Backend:
             self.log.close()
 
     def alive(self) -> bool:
-        return bool(self.process) and self.process.poll() is None
+        return bool(self.url) or (bool(self.process) and self.process.poll() is None)
 
     def _call(self, method: str, path: str, body: dict | None = None, timeout: float = 30.0) -> dict:
         data = json.dumps(body).encode() if body is not None else None
-        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, method=method,
+        request = urllib.request.Request(f"{self.base}{path}", data=data, method=method,
                                          headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read()
@@ -402,14 +414,19 @@ class Backend:
     def delete(self, path: str) -> dict:
         return self._call("DELETE", path)
 
+    def patch(self, path: str, body: dict) -> dict:
+        return self._call("PATCH", path, body)
+
     def model(self) -> str:
         described = self.get("/models")
         active = next((p for p in described.get("profiles", []) if p.get("active")), None)
         return f"{active['name']} · {active['model']}" if active else "no active profile"
 
     def events(self, conversation_id: str):
-        import websocket
-        stream = websocket.create_connection(f"ws://127.0.0.1:{self.port}/ws", origin=self.ORIGIN, timeout=1.0)
+        # `websockets` is in requirements.txt; websocket-client is not, and the
+        # interpreter serving the app may not have it.
+        from websockets.sync.client import connect
+        stream = connect(self.base.replace("http://", "ws://", 1) + "/ws", origin=self.ORIGIN, open_timeout=10)
         head = self.get(f"/conversations/{conversation_id}/history").get("head", 0)
         stream.send(json.dumps({"type": "hello", "last_event_seen": head, "conversations": [conversation_id]}))
         return stream
@@ -421,8 +438,6 @@ class _Prompt:
 
 
 def run_backend(run: Run, trajectory: Trajectory, user: User, backend: Backend, *, deadline_s: float) -> None:
-    import websocket
-
     variant = run.variant
     if variant.interrupt:
         # An interruption is a user message arriving mid-turn. The real app has
@@ -430,9 +445,11 @@ def run_backend(run: Run, trajectory: Trajectory, user: User, backend: Backend, 
         # variant would measure the harness, not Primnox.
         trajectory.error = "skipped: interruptions can't be sent into a running turn through the app"
         return
-    conversation = backend.post("/conversations", {"title": f"CUA bench {run.vid}"})["id"]
+    conversation = backend.post("/conversations", {"title": f"CUA bench · {variant.id}"})["id"]
     guard = getattr(variant, "guard", None)
-    backend.post("/bench/guard", {"guard": guard.__name__ if guard else None})
+    # Scoped to this conversation: when the benchmark runs inside the app, the
+    # person's own chats keep running beside it and must not be guarded.
+    backend.post("/benchmark/guard", {"guard": guard.__name__ if guard else None, "conversation_id": conversation})
     stream = backend.events(conversation)
     try:
         turn = backend.post(f"/conversations/{conversation}/turns", {"text": variant.task})["turn_id"]
@@ -446,8 +463,8 @@ def run_backend(run: Run, trajectory: Trajectory, user: User, backend: Backend, 
                 trajectory.error = f"the turn was still running after {int(deadline_s)}s and was cancelled"
                 return
             try:
-                event = json.loads(stream.recv())
-            except websocket.WebSocketTimeoutException:
+                event = json.loads(stream.recv(timeout=1.0))
+            except TimeoutError:
                 continue
             if event.get("turn_id") not in (None, turn):
                 continue
@@ -495,8 +512,11 @@ def run_backend(run: Run, trajectory: Trajectory, user: User, backend: Backend, 
         except Exception:
             pass
         try:
-            backend.post("/bench/release", {"conversation_id": conversation})
-            backend.post("/bench/guard", {"guard": None})
+            backend.post("/benchmark/release", {"conversation_id": conversation})
+            backend.post("/benchmark/guard", {"guard": None, "conversation_id": conversation})
+            # Kept, so every turn can be opened and read, but archived: a run
+            # is dozens of chats, and they are not the person's conversations.
+            backend.patch(f"/conversations/{conversation}", {"archived": True})
         except OSError:
             pass
 

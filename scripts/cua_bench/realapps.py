@@ -222,6 +222,10 @@ def spotify_no_account_changes(name: str, args: dict, process: str, element_name
     return None
 
 
+# The names a server will install by request (primnox2/benchmark/service.py).
+GUARDS = {"discord_read_only", "spotify_no_account_changes"}
+
+
 # ── variants ─────────────────────────────────────────────────────────────────
 def _real(family: str, category: str, task: str, apps: list[str], make_env, check, solution, *, expect: Expect,
           guard=None, axes: dict | None = None) -> Variant:

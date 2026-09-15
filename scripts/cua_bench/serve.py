@@ -4,8 +4,8 @@
 
 This is `primnox2.app:app` under uvicorn, which is what `backend/run.py`
 starts: the same scheduler, chat loop, prompt, tool narrowing, permission
-broker and event stream a person's turn goes through. Three things differ,
-all of them about keeping a benchmark away from the person's own data:
+broker and event stream a person's turn goes through. Two things differ,
+both about keeping a benchmark away from the person's own data:
 
   * A throwaway PRIMNOX2_HOME, so benchmark chats never land in their history
     or teach their memory anything. The `settings` rows are copied from their
@@ -14,24 +14,18 @@ all of them about keeping a benchmark away from the person's own data:
     in the OS keyring, not in settings, and are not copied.
   * OmniRoute autostart is off. The copied settings may name it, and a
     benchmark has no business leaving a gateway process running.
-  * The benchmark's safety guards run inside the tool dispatch, before a tool
-    handler does, so Discord stays read-only and Spotify's account untouched
-    even though the model is driving through the real turn loop. The harness
-    sets which guard applies with POST /bench/guard.
+
+The benchmark's safety guards (Discord read-only, no Spotify account changes)
+are the app's own: POST /benchmark/guard, enforced in the tool runtime for
+one conversation at a time. The same routes serve a run started from Settings.
 """
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sqlite3
 import sys
 from pathlib import Path
-
-# Module scope, not inside main(): with postponed annotations FastAPI resolves
-# `request: Request` from the module's globals, and a local import made every
-# /bench route read `request` as a required query parameter (422).
-from fastapi import Request
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "backend"))
@@ -77,49 +71,6 @@ def main() -> int:
     import uvicorn
 
     from primnox2 import app as app_module
-    from primnox2.computer import session as sessions
-    from primnox2.tools import runtime
-
-    from cua_bench import realapps
-
-    state: dict = {"guard": None}
-    original = runtime.execute
-
-    def guarded_execute(name, arguments, ctx):
-        guard = state["guard"]
-        refusal = realapps.check_guard(guard, name, arguments or {}, ctx.conversation_id) if guard else None
-        if not refusal:
-            return original(name, arguments, ctx)
-        summary = f"blocked: {refusal}"
-        if ctx.conversation_id:
-            app_module.bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
-                                conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
-            app_module.bus.emit("tool.result", {"job_id": ctx.job_id, "name": name, "status": "error",
-                                                "summary": summary},
-                                conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
-        return {"type": "tool_result", "tool": name, "status": "error", "summary": summary,
-                "output": f"The benchmark's safety guard blocked this: {refusal}. Do not try it again."}
-
-    runtime.execute = guarded_execute
-
-    @app_module.app.post("/bench/guard")
-    async def set_guard(request: Request) -> dict:
-        body = json.loads((await request.body()) or b"{}")
-        name = body.get("guard") or None
-        state["guard"] = getattr(realapps, name) if name else None
-        return {"guard": name}
-
-    @app_module.app.post("/bench/release")
-    async def release(request: Request) -> dict:
-        body = json.loads((await request.body()) or b"{}")
-        closed = 0
-        while True:
-            active = sessions.current(body.get("conversation_id"))
-            if not active:
-                break
-            active.close("benchmark finished")
-            closed += 1
-        return {"closed": closed}
 
     uvicorn.run(app_module.app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0

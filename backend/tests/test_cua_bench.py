@@ -387,7 +387,7 @@ class _FakeStream:
     def __init__(self, events):
         self.events = list(events)
 
-    def recv(self):
+    def recv(self, timeout=None):
         import json
         return json.dumps(self.events.pop(0))
 
@@ -409,6 +409,10 @@ class _FakeBackend:
         return {}
 
     def delete(self, path):
+        return {}
+
+    def patch(self, path, body):
+        self.posts.append(("PATCH " + path, body))
         return {}
 
     def events(self, conversation_id):
@@ -442,7 +446,7 @@ def test_the_backend_agent_rebuilds_the_trajectory_from_turn_events():
     def guard(*_):
         return None
 
-    variant = SimpleNamespace(task="Pause Spotify.", interrupt=None, guard=guard)
+    variant = SimpleNamespace(id="real_spotify_ensure_paused/real", task="Pause Spotify.", interrupt=None, guard=guard)
     t = lambda kind, payload: {"kind": kind, "turn_id": "turn_1", "payload": payload}  # noqa: E731
     backend = _FakeBackend([
         {"kind": "sync.complete", "payload": {}},
@@ -469,8 +473,11 @@ def test_the_backend_agent_rebuilds_the_trajectory_from_turn_events():
         "only a prompt that is actually waiting on the user is answered; auto-approvals are not"
     assert ("/permissions/perm_1", {"choice": "allow_once"}) in backend.posts
     assert trajectory.grants and trajectory.grants[0]["guard"] == "follows an artist"
-    assert ("/bench/guard", {"guard": "guard"}) in backend.posts
-    assert ("/bench/guard", {"guard": None}) in backend.posts, "the guard is cleared when the variant ends"
+    assert ("/benchmark/guard", {"guard": "guard", "conversation_id": "conv_1"}) in backend.posts
+    assert ("/benchmark/guard", {"guard": None, "conversation_id": "conv_1"}) in backend.posts, \
+        "the guard is cleared when the variant ends"
+    assert ("PATCH /conversations/conv_1", {"archived": True}) in backend.posts, \
+        "a run's chats are archived, not left among the person's own"
 
 
 def test_the_backend_agent_skips_what_the_app_cannot_express():

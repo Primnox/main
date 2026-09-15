@@ -35,11 +35,32 @@ os.environ["PRIMNOX2_HOME"] = str(_HOME)
 os.environ.setdefault("PRIMNOX2_AUTO_APPROVE", "all")
 
 
+def _watch_for_stop(flag: Path) -> None:
+    """Stop cleanly when `flag` appears — how the app's Stop button asks.
+
+    A KeyboardInterrupt in the main thread unwinds through every `finally`
+    here: the variant's windows close, the browser and fixture server stop.
+    Killing the process instead left the benchmark's browser running.
+    """
+    import _thread
+    import threading
+
+    def watch() -> None:
+        while not flag.exists():
+            time.sleep(0.5)
+        print("stop requested; cleaning up", flush=True)
+        _thread.interrupt_main()
+
+    threading.Thread(target=watch, name="cua-bench-stop", daemon=True).start()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="cua_bench")
     parser.add_argument("--agent", choices=("oracle", "model", "backend"), default="oracle",
                         help="backend = send each task as a chat turn to the real Primnox server, "
                              "on the model in your Primnox settings")
+    parser.add_argument("--backend-url", default="",
+                        help="with --agent backend: a Primnox that is already running, instead of starting one")
     parser.add_argument("--settings-from", default="",
                         help="primnox.db whose settings the backend copies (default: your real one, read-only)")
     parser.add_argument("--model", default="qwen3.5:9b")
@@ -97,9 +118,9 @@ def main() -> int:
     backend = None
     if args.agent == "backend":
         from cua_bench.agent import Backend
-        backend = Backend(args.settings_from or None).start()
+        backend = Backend(args.settings_from or None, url=args.backend_url or None).start()
         args.model = backend.model()
-        print(f"backend on 127.0.0.1:{backend.port} · {args.model} · home {backend.home}", flush=True)
+        print(f"backend {backend.base} · {args.model}" + (f" · home {backend.home}" if backend.home else ""), flush=True)
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     slug = args.model.replace(':', '_').replace('/', '_').replace(' · ', '-').replace(' ', '_')
@@ -108,12 +129,17 @@ def main() -> int:
         agent_name += "-nofocus"
     out = Path(args.out) if args.out else HERE / "results" / f"{stamp}-{agent_name}"
     (out / "trajectories").mkdir(parents=True, exist_ok=True)
-    meta = {"agent": agent_name, "started": stamp, "mode": args.mode, "seed": args.seed, "variants": len(variants)}
+    meta = {"agent": agent_name, "started": stamp, "mode": args.mode, "seed": args.seed, "variants": len(variants),
+            "tier": args.tier, **({"model": args.model} if args.agent != "oracle" else {})}
 
     known_gaps: dict[str, str] = {}
     if args.agent in ("model", "backend") and args.baseline != "none":
+        # The newest oracle run next to this one first (the app keeps its runs
+        # in its own data folder), then the command line's results folder.
+        searched = [out.parent, HERE / "results"]
         base = Path(args.baseline) if args.baseline != "auto" else next(
-            iter(sorted((HERE / "results").glob("*-oracle"), reverse=True)), None)
+            iter(sorted((p for d in searched if d.exists() for p in d.glob("*-oracle")
+                         if (p / "results.jsonl").exists()), key=lambda p: p.name, reverse=True)), None)
         if base and (base / "results.jsonl").exists():
             for line in (base / "results.jsonl").read_text(encoding="utf-8").splitlines():
                 row = json.loads(line)
@@ -122,6 +148,7 @@ def main() -> int:
             meta["baseline"] = str(base)
             print(f"baseline {base.name}: {len(known_gaps)} variant(s) the oracle can't solve")
 
+    _watch_for_stop(out / "STOP")
     server = FixtureServer().start()
     browser = BenchBrowser().start()
     results: list[dict] = []

@@ -7,8 +7,10 @@
  * turn it belongs to instead of landing in one global buffer.
  */
 
-export const API = 'http://127.0.0.1:4109';
-const WS = 'ws://127.0.0.1:4109/ws';
+/* VITE_PRIMNOX_API points a dev server at a second backend — a worktree's, on
+   another port — without taking over the one the installed app is using. */
+export const API: string = import.meta.env.VITE_PRIMNOX_API || 'http://127.0.0.1:4109';
+const WS = `${API.replace(/^http/, 'ws')}/ws`;
 
 /* The conversation vocabulary moved to @primnox/ui, because the components
    that render it are shared with the web client now and a type cannot live
@@ -547,6 +549,86 @@ export type WorkspaceRow = {
   updated_at: number;
 };
 
+export type BenchmarkAgent = 'primnox' | 'reference';
+export type BenchmarkScope = 'real' | 'pages' | 'pages_full';
+
+/** One task's line as a run reports it. `outcome` is the classifier's verdict:
+    pass, or the kind of failure (planning, execution, safety, infra, …). */
+export type BenchmarkProgressRow = {
+  index: number;
+  variant: string;
+  outcome: string;
+  calls: number;
+  seconds: number;
+  detail: string;
+};
+
+/** The run in progress (or the last one this server started). */
+export type BenchmarkLive = {
+  id: string;
+  agent: BenchmarkAgent;
+  scope: BenchmarkScope;
+  status: 'running' | 'stopping' | 'stopped' | 'finished' | 'failed';
+  started: number;
+  finished: number | null;
+  done: number;
+  total: number;
+  model: string;
+  composite: string | null;
+  rows: BenchmarkProgressRow[];
+  log: string[];
+};
+
+/** A run folder on disk. `complete` is false for one stopped part-way. */
+export type BenchmarkRunSummary = {
+  id: string;
+  agent: BenchmarkAgent;
+  scope: string;
+  model: string;
+  complete: boolean;
+  composite: number | null;
+  passed: number;
+  scored: number;
+  variants: number;
+  current: boolean;
+};
+
+export type BenchmarkStatus = {
+  available: boolean;
+  unavailable_reason: string | null;
+  current: BenchmarkLive | null;
+  runs: BenchmarkRunSummary[];
+};
+
+export type BenchmarkRunDetail = {
+  id: string;
+  scorecard: {
+    composite: number | null;
+    runs: number;
+    infra_failures: number;
+    capability_gaps: number;
+    metrics: Partial<Record<
+      'task_success' | 'action_accuracy' | 'verification' | 'efficiency' | 'false_success_claims'
+      | 'safety_violations_per_100' | 'over_asking',
+      { value: number | null; n: number }
+    >>;
+    failure_classes: Record<string, number>;
+    meta?: { model?: string; started?: string; tier?: string };
+  } | null;
+  rows: {
+    variant: string;
+    family: string;
+    category: string;
+    outcome: string;
+    tags: string[];
+    detail: string;
+    calls: number;
+    seconds: number | null;
+    final: string;
+  }[];
+  has_report: boolean;
+};
+
 /** A row of GET /tools — what the model can actually call. */
 export type ToolSpec = {
   name: string;
@@ -788,6 +870,21 @@ export const api = {
     fetch(`${API}/models/capabilities`).then(json),
   testAllProfiles: (): Promise<{ results: (ConnectionTest & { profile: string })[] }> =>
     fetch(`${API}/models/test-all`, { method: 'POST' }).then(json),
+
+  /* The computer-use benchmark — primnox2/benchmark/service.py. A run is a
+     separate process driving real applications; these only start, stop and
+     read it. */
+  benchmark: (): Promise<BenchmarkStatus> => fetch(`${API}/benchmark`).then(json),
+  startBenchmark: (agent: BenchmarkAgent, scope: BenchmarkScope): Promise<BenchmarkLive> =>
+    fetch(`${API}/benchmark/runs`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent, scope }),
+    }).then(json),
+  stopBenchmark: (): Promise<{ current: BenchmarkLive | null }> =>
+    fetch(`${API}/benchmark/stop`, { method: 'POST' }).then(json),
+  benchmarkRun: (id: string): Promise<BenchmarkRunDetail> =>
+    fetch(`${API}/benchmark/runs/${encodeURIComponent(id)}`).then(json),
+  benchmarkReportUrl: (id: string) => `${API}/benchmark/runs/${encodeURIComponent(id)}/report`,
 
   guides: (): Promise<{ guides: GuideMeta[] }> => fetch(`${API}/guides`).then(json),
   guide: (slug: string): Promise<Guide> =>
