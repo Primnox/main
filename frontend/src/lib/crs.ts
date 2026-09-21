@@ -494,6 +494,17 @@ export class CrsSocket {
    written for the user ("Attachments aren't available in an incognito chat…",
    a memory that is too long). Throwing only the status line threw that away,
    so a caller surfacing the error could say nothing more useful than "400". */
+/* Some routes (the /account family) answer a refusal with `detail: {code,
+   message}` so the UI can branch on the code and still show a sentence. An
+   ApiError is still an Error, so every existing `catch (e) { e.message }`
+   keeps working unchanged. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string | null) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
@@ -502,10 +513,53 @@ const json = async (r: Response) => {
     } catch {
       detail = undefined;
     }
-    throw new Error(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`);
+    if (detail && typeof detail === 'object') {
+      const { code, message } = detail as { code?: unknown; message?: unknown };
+      throw new ApiError(
+        typeof message === 'string' && message ? message : `${r.status} ${r.statusText}`,
+        r.status,
+        typeof code === 'string' ? code : null,
+      );
+    }
+    throw new ApiError(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`, r.status, null);
   }
   return r.json();
 };
+
+// ── Account (backend/primnox2/account/routes.py) ─────────────────────────────
+export type AccountBackupState =
+  | 'off' | 'needs_install' | 'ready' | 'running' | 'error' | 'blocked_account_mismatch';
+
+export type AccountBackup = {
+  state: AccountBackupState;
+  repo_full_name: string | null;
+  repo_url: string | null;
+  install_url: string | null;
+  last_pushed_at: string | null;
+  last_error: string | null;
+};
+
+export type DeviceCode = {
+  user_code: string;
+  verification_uri: string;
+  expires_at: string;
+  status: 'pending' | 'expired' | 'denied' | 'disabled' | 'failed';
+  error: string | null;
+};
+
+/** GET /account — every account route answers with this whole view. */
+export type Account = {
+  state: 'signed_out' | 'signing_in' | 'signed_in';
+  user: { login: string; name: string | null; avatar_url: string | null } | null;
+  reauth_needed: boolean;
+  credentials_saved: boolean;
+  device: DeviceCode | null;
+  backup: AccountBackup;
+  revoke_url: string;
+};
+
+const post = (path: string): Promise<Account> =>
+  fetch(`${API}${path}`, { method: 'POST' }).then(json);
 
 /** A row of GET /assets — assets/service.py::list_assets. */
 export type AssetRow = {
@@ -855,6 +909,25 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
     }).then(json),
   disableVault: () => fetch(`${API}/vault/disable`, { method: 'POST' }).then(json),
+
+  /* ── Account: sign in with GitHub, encrypted backup ──────────────────────
+     GET never reaches GitHub, so it answers instantly offline — it is what
+     the sign-in gate asks on every launch. */
+  account: (): Promise<Account> => fetch(`${API}/account`).then(json),
+  signinStart: () => post('/account/signin/start'),
+  signinOpen: () => post('/account/signin/open'),
+  signinCancel: () => post('/account/signin/cancel'),
+  signout: () => post('/account/signout'),
+  backupEnable: () => post('/account/backup/enable'),
+  backupDisable: () => post('/account/backup/disable'),
+  backupRun: () => post('/account/backup/run'),
+  backupConfirmOwner: () => post('/account/backup/confirm_owner'),
+  /** Opens a named GitHub page in the user's own browser (where they are
+      signed in to GitHub) — never an arbitrary URL. */
+  openAccountPage: (target: 'install' | 'revoke' | 'repo'): Promise<Account> =>
+    fetch(`${API}/account/open`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }),
+    }).then(json),
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),

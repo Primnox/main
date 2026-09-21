@@ -11,6 +11,7 @@ import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
+import { AccountGate } from './account/AccountGate';
 
 const useStyles = makeStyles({
   frame: {
@@ -45,7 +46,18 @@ const useStyles = makeStyles({
  *   Calendar  — a real month grid; there is no calendar backend, and the
  *               screen says so instead of inventing events
  */
+/* Nothing below mounts — no socket, no conversation load — until someone has
+ * signed in once. The gate answers from a local file, so this costs a signed-in
+ * user nothing, online or off. */
 export function App() {
+  return (
+    <AccountGate>
+      <Shell />
+    </AccountGate>
+  );
+}
+
+function Shell() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);

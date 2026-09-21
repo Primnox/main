@@ -4,7 +4,6 @@ import {
   Button,
   Caption1,
   Card,
-  Checkbox,
   Dialog,
   DialogActions,
   DialogBody,
@@ -13,7 +12,6 @@ import {
   DialogTitle,
   MessageBar,
   MessageBarBody,
-  MessageBarTitle,
   Spinner,
   Switch,
   Text,
@@ -21,30 +19,13 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkRegular, CopyRegular, LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
+import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
 import { api } from '../../lib/crs';
+import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
-  words: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-    gap: tokens.spacingHorizontalS,
-    margin: 0,
-    padding: 0,
-    listStyle: 'none',
-  },
-  word: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    fontFamily: tokens.fontFamilyMonospace,
-  },
-  wordIndex: { color: tokens.colorNeutralForeground3, width: '18px', textAlign: 'right' },
   vaultCard: { gap: tokens.spacingVerticalM },
   vaultHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
 });
@@ -87,8 +68,6 @@ export function PrivacyTab() {
   const [vaultBusy, setVaultBusy] = useState(false);
   const [vaultError, setVaultError] = useState<string | null>(null);
   const [mnemonic, setMnemonic] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [confirmSetup, setConfirmSetup] = useState(false);
   const [confirmDisable, setConfirmDisable] = useState(false);
 
@@ -131,7 +110,6 @@ export function PrivacyTab() {
     try {
       const { mnemonic: phrase } = await api.setupVault();
       setMnemonic(phrase);
-      setSaved(false);
       loadVault();
     } catch (e) {
       setVaultError(e instanceof Error ? e.message : 'Could not enable encryption.');
@@ -206,40 +184,7 @@ export function PrivacyTab() {
         )}
 
         {mnemonic ? (
-          <MessageBar intent="warning" layout="multiline">
-            <MessageBarBody>
-              <MessageBarTitle>Write down these 12 words now</MessageBarTitle>
-              This is the only time they're shown. They aren't stored anywhere this app can read back — lose them and the
-              encrypted database can't be opened again, by you or anyone.
-              <ol className={styles.words} aria-label="Recovery phrase, 12 words in order">
-                {mnemonic.split(' ').map((w, i) => (
-                  <li key={i} className={styles.word}>
-                    <span className={styles.wordIndex}>{i + 1}</span>
-                    <span>{w}</span>
-                  </li>
-                ))}
-              </ol>
-              <Button
-                size="small"
-                icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
-                onClick={async () => {
-                  await navigator.clipboard.writeText(mnemonic);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                }}
-              >
-                {copied ? 'Copied' : 'Copy'}
-              </Button>
-              <Checkbox
-                checked={saved}
-                onChange={(_, d) => setSaved(!!d.checked)}
-                label="I've written this down somewhere that isn't this screen."
-              />
-              <Button appearance="primary" disabled={!saved} onClick={() => setMnemonic(null)}>
-                Done
-              </Button>
-            </MessageBarBody>
-          </MessageBar>
+          <RecoveryWords words={mnemonic} onDone={() => setMnemonic(null)} />
         ) : vault === null ? (
           <Spinner size="tiny" />
         ) : !vault.enabled ? (
