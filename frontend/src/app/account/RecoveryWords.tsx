@@ -11,6 +11,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { CheckmarkRegular, CopyRegular } from '@fluentui/react-icons';
+import { COPY_FEEDBACK_MS } from './context';
 
 const useStyles = makeStyles({
   words: {
@@ -102,7 +103,7 @@ export function RecoveryWords({
                 onClick={async () => {
                   await navigator.clipboard.writeText(list.join(' '));
                   setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
+                  window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
                 }}
               >
                 {copied ? 'Copied' : 'Copy'}

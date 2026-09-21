@@ -19,7 +19,7 @@ import webbrowser
 
 from fastapi import APIRouter, Body, HTTPException
 
-from . import backup, github, signin, state
+from . import backup, signin, state
 
 router = APIRouter()
 
@@ -52,7 +52,7 @@ def account_view() -> dict:
         # switched off) so the screen can say which. Gone once it succeeds.
         "device": device,
         "backup": backup.view(data),
-        "revoke_url": github.AUTHORIZATIONS_URL,
+        "revoke_url": signin.REVOKE_URL,
     }
 
 
@@ -69,33 +69,29 @@ def get_account() -> dict:
     return account_view()
 
 
+def _signin_call(fn) -> dict:
+    try:
+        fn()
+    except signin.SigninError as exc:
+        _fail(exc.code, exc.message, exc.status)
+    return account_view()
+
+
 @router.post("/account/signin/start")
 def signin_start() -> dict:
-    try:
-        signin.start()
-    except github.Unreachable:
-        _fail("github_unreachable", "Can't reach GitHub. Primnox needs the internet once, to sign you in.", 502)
-    except github.GitHubError as exc:
-        if exc.code == "device_flow_disabled":
-            _fail("device_flow_disabled",
-                  "Sign-in isn't switched on for this build of Primnox. This is a setup problem on "
-                  "Primnox's side, not something you did.", 503)
-        _fail("github_error", exc.message, 502)
-    return account_view()
+    return _signin_call(signin.start)
 
 
 @router.post("/account/signin/open")
 def signin_open() -> dict:
-    if not signin.open_browser():
-        _fail("no_signin_in_progress", "Start signing in first.", 409)
-    return account_view()
+    return _signin_call(signin.open_browser)
 
 
 def _page_url(target: str, data: dict) -> str | None:
     if target == "install":
-        return github.INSTALL_URL
+        return backup.INSTALL_URL
     if target == "revoke":
-        return github.AUTHORIZATIONS_URL
+        return signin.REVOKE_URL
     if target == "repo":
         return backup.view(data)["repo_url"]
     raise KeyError(target)

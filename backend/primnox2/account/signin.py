@@ -34,6 +34,22 @@ FAILED = "failed"
 # seconds to the polling interval, and ignoring it gets the client rate-limited.
 SLOW_DOWN_STEP_S = 5.0
 
+# Where a user takes Primnox's access away completely — signing out here can't
+# revoke a GitHub App token without the client secret, which doesn't ship.
+REVOKE_URL = github.AUTHORIZATIONS_URL
+
+
+class SigninError(Exception):
+    """A sign-in step the user can act on. The router only ever sees this —
+    GitHub's own exception types stay inside this module, the way backup.py
+    keeps them behind BackupError."""
+
+    def __init__(self, code: str, message: str, status: int):
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status = status
+
 
 @dataclass
 class Flow:
@@ -77,7 +93,17 @@ def start(home: Path | None = None) -> dict:
     with _lock:
         if _flow is not None and _flow.status == PENDING and _now() < _flow.expires_at:
             return _view(_flow)
-        body = github.request_device_code()
+        try:
+            body = github.request_device_code()
+        except github.Unreachable as exc:
+            raise SigninError("github_unreachable",
+                              "Can't reach GitHub. Primnox needs the internet once, to sign you in.", 502) from exc
+        except github.GitHubError as exc:
+            if exc.code == "device_flow_disabled":
+                raise SigninError("device_flow_disabled",
+                                  "Sign-in isn't switched on for this build of Primnox. This is a setup problem "
+                                  "on Primnox's side, not something you did.", 503) from exc
+            raise SigninError("github_error", exc.message, 502) from exc
         flow = Flow(
             device_code=body["device_code"],
             user_code=body["user_code"],
@@ -176,15 +202,14 @@ def sign_out(home: Path | None = None) -> None:
     state.update(state.clear_account, home)
 
 
-def open_browser() -> bool:
+def open_browser() -> None:
     """Open the page where the code is typed. The Tauri shell has no opener
     plugin, so the loopback backend asks the OS instead."""
     with _lock:
         flow = _flow
     if flow is None or flow.status != PENDING:
-        return False
+        raise SigninError("no_signin_in_progress", "Start signing in first.", 409)
     webbrowser.open(flow.verification_uri)
-    return True
 
 
 # ── what the UI sees ─────────────────────────────────────────────────────────

@@ -21,4 +21,7 @@ export function useAccount(): AccountContextValue {
  * own; this is how often the screen asks. Only then — idle, nothing polls. */
 export const ACCOUNT_POLL_MS = 2000;
 
+/* How long a Copy button says "Copied" before it goes back to its label. */
+export const COPY_FEEDBACK_MS = 2000;
+
 export const needsPolling = (a: Account) => a.device?.status === 'pending' || a.backup.state === 'running';

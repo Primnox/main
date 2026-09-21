@@ -104,9 +104,27 @@ def test_start_after_a_failed_flow_gets_a_new_code(env):
 
 def test_disabled_device_flow_surfaces_on_start(env):
     env["gh"].on("POST", "/login/device/code", (200, {"error": "device_flow_disabled"}))
-    with pytest.raises(github.GitHubError) as err:
+    with pytest.raises(signin.SigninError) as err:
         signin.start(env["home"])
-    assert err.value.code == "device_flow_disabled"
+    assert err.value.code == "device_flow_disabled" and err.value.status == 503
+
+
+def test_offline_start_is_a_signin_error_the_user_can_act_on(env, monkeypatch):
+    import httpx
+
+    def offline(_request):
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(github, "_transport", httpx.MockTransport(offline))
+    with pytest.raises(signin.SigninError) as err:
+        signin.start(env["home"])
+    assert err.value.code == "github_unreachable" and err.value.status == 502
+
+
+def test_open_without_a_flow_is_refused(env):
+    with pytest.raises(signin.SigninError) as err:
+        signin.open_browser()
+    assert err.value.code == "no_signin_in_progress"
 
 
 def test_a_network_blip_while_polling_keeps_the_flow_alive(env, monkeypatch):

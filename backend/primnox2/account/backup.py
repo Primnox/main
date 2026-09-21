@@ -31,6 +31,9 @@ from . import github, snapshot, state
 
 log = logging.getLogger("primnox2.account")
 
+# Where a user grants Primnox its one repository. Re-exported so the router
+# never has to reach past this manager into the GitHub client.
+INSTALL_URL = github.INSTALL_URL
 REPO_NAME = "primnox-data"
 REPO_DESCRIPTION = "Encrypted Primnox data. Payloads are AES-256-GCM ciphertext."
 FORMAT = "primnox-desktop-backup/1"
@@ -103,7 +106,7 @@ def view(data: dict) -> dict:
         "state": status,
         "repo_full_name": repo,
         "repo_url": f"https://github.com/{repo}/tree/{branch_for(data)}" if repo else None,
-        "install_url": github.INSTALL_URL if status == NEEDS_INSTALL else None,
+        "install_url": INSTALL_URL if status == NEEDS_INSTALL else None,
         "last_pushed_at": b["last_pushed_at"],
         # disable() clears the error, so one still present while "off" is the
         # reason backup switched itself off (encryption was turned off).

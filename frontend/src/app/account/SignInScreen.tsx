@@ -13,7 +13,7 @@ import {
 import { CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
 import { PrimnoxMark } from '@primnox/ui';
 import { ApiError, api, type Account } from '../../lib/crs';
-import { useAccount } from './context';
+import { COPY_FEEDBACK_MS, useAccount } from './context';
 
 const useStyles = makeStyles({
   panel: {
@@ -99,7 +99,7 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
           onClick={async () => {
             await navigator.clipboard.writeText(device.user_code);
             setCopied(true);
-            window.setTimeout(() => setCopied(false), 2000);
+            window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
           }}
         >
           {copied ? 'Copied' : 'Copy code'}

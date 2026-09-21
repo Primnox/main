@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from dataclasses import asdict, dataclass, field
 
 log = logging.getLogger("primnox2.account")
@@ -32,6 +33,10 @@ class Tokens:
 
 _memory: Tokens | None = None
 _persisted = False
+# The sign-in thread (a new pair), the backup thread (a refreshed pair) and
+# request handlers all come through here; without the lock `_memory` and
+# `_persisted` could end up describing two different pairs.
+_lock = threading.RLock()
 
 
 def _keyring():
@@ -45,55 +50,65 @@ def _keyring():
 def save(pair: Tokens) -> bool:
     """Store the pair. Returns whether it reached the keyring."""
     global _memory, _persisted
-    _memory = pair
-    kr = _keyring()
-    _persisted = False
-    if kr is not None:
-        try:
-            kr.set_password(SERVICE, USER, json.dumps(asdict(pair)))
-            _persisted = True
-        except Exception as exc:
-            log.warning("keyring refused the GitHub token (%s); keeping it for this run only",
-                        type(exc).__name__)
-    return _persisted
+    with _lock:
+        _memory = pair
+        _persisted = False
+        kr = _keyring()
+        if kr is not None:
+            try:
+                kr.set_password(SERVICE, USER, json.dumps(asdict(pair)))
+                _persisted = True
+            except Exception as exc:
+                log.warning("keyring refused the GitHub token (%s); keeping it for this run only",
+                            type(exc).__name__)
+        return _persisted
 
 
 def load() -> Tokens | None:
-    if _memory is not None:
-        return _memory
-    kr = _keyring()
-    if kr is None:
-        return None
-    try:
-        raw = kr.get_password(SERVICE, USER)
-    except Exception:
-        return None
-    if not raw:
-        return None
-    try:
-        return Tokens(**json.loads(raw))
-    except (ValueError, TypeError):
-        return None
+    with _lock:
+        if _memory is not None:
+            return _memory
+        kr = _keyring()
+        if kr is None:
+            return None
+        try:
+            raw = kr.get_password(SERVICE, USER)
+        except Exception as exc:
+            # Reads as "not signed in" to the caller, which is the safe answer —
+            # but a locked or broken keyring must leave a trail, or the only
+            # symptom is an unexplained "sign in again".
+            log.warning("keyring refused to read the GitHub token (%s)", type(exc).__name__)
+            return None
+        if not raw:
+            return None
+        try:
+            return Tokens(**json.loads(raw))
+        except (ValueError, TypeError) as exc:
+            log.warning("stored GitHub token is unreadable (%s); treating as signed out", type(exc).__name__)
+            return None
 
 
 def persisted() -> bool:
-    if _memory is not None:
-        return _persisted
-    return load() is not None
+    with _lock:
+        if _memory is not None:
+            return _persisted
+        return load() is not None
 
 
 def clear() -> None:
-    forget_memory()
-    kr = _keyring()
-    if kr is None:
-        return
-    try:
-        kr.delete_password(SERVICE, USER)
-    except Exception:
-        pass          # deleting one that was never stored is not an error
+    with _lock:
+        forget_memory()
+        kr = _keyring()
+        if kr is None:
+            return
+        try:
+            kr.delete_password(SERVICE, USER)
+        except Exception:
+            pass          # deleting one that was never stored is not an error
 
 
 def forget_memory() -> None:
     global _memory, _persisted
-    _memory = None
-    _persisted = False
+    with _lock:
+        _memory = None
+        _persisted = False
