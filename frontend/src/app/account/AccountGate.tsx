@@ -21,11 +21,13 @@ const useStyles = makeStyles({
     minHeight: 0,
     overflowY: 'auto',
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
   },
   card: {
+    /* Auto margins, not align-items: center. Centred flex content taller than
+       its container overflows upward too, where it can't be scrolled to — on a
+       short window the top of the card (and the logo) would be unreachable. */
+    margin: 'auto',
     width: 'min(560px, 100%)',
     padding: tokens.spacingHorizontalXXXL,
     borderRadius: tokens.borderRadiusXLarge,
