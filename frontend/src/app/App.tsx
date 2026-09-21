@@ -12,6 +12,7 @@ import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
 import { AccountGate } from './account/AccountGate';
+import { useAccount } from './account/context';
 
 const useStyles = makeStyles({
   frame: {
@@ -59,6 +60,10 @@ export function App() {
 
 function Shell() {
   const styles = useStyles();
+  // The signed-in GitHub account — the gate guarantees there is one here.
+  // GitHub's display name is optional, so the login stands in for it.
+  const { account } = useAccount();
+  const accountName = account.user?.name || account.user?.login || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
@@ -141,9 +146,9 @@ function Shell() {
           collapsed={railCollapsed}
           onToggleCollapsed={toggleRail}
           connected={state.connected}
-          accountName="Aniketh Pani"
+          accountName={accountName}
           onSettings={() => {
-            setSettingsTab('General');
+            setSettingsTab('Account');
             setSettingsOpen(true);
           }}
         >
@@ -174,7 +179,7 @@ function Shell() {
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
-                  accountName="Aniketh Pani"
+                  accountName={accountName}
                   resumeTitle={resumeConversation?.title}
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
                   onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
