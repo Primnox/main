@@ -15,7 +15,9 @@ with whatever came back instead of patching pieces of it. Errors are
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+import webbrowser
+
+from fastapi import APIRouter, Body, HTTPException
 
 from . import backup, github, signin, state
 
@@ -45,9 +47,10 @@ def account_view() -> dict:
         if acct else None,
         "reauth_needed": bool(acct and acct.get("reauth_needed")),
         "credentials_saved": bool(acct.get("credentials_saved", True)) if acct else True,
-        # Kept after a flow ends (expired, denied, switched off) so the screen
-        # can say which; dropped once signed in.
-        "device": device if acct is None else None,
+        # Present while a flow runs — including a re-sign-in from Settings while
+        # already signed in — and kept after it ends badly (expired, denied,
+        # switched off) so the screen can say which. Gone once it succeeds.
+        "device": device,
         "backup": backup.view(data),
         "revoke_url": github.AUTHORIZATIONS_URL,
     }
@@ -85,6 +88,33 @@ def signin_start() -> dict:
 def signin_open() -> dict:
     if not signin.open_browser():
         _fail("no_signin_in_progress", "Start signing in first.", 409)
+    return account_view()
+
+
+def _page_url(target: str, data: dict) -> str | None:
+    if target == "install":
+        return github.INSTALL_URL
+    if target == "revoke":
+        return github.AUTHORIZATIONS_URL
+    if target == "repo":
+        return backup.view(data)["repo_url"]
+    raise KeyError(target)
+
+
+@router.post("/account/open")
+def open_page(payload: dict = Body(...)) -> dict:
+    """Open one of a fixed set of GitHub pages in the user's own browser —
+    where they are already signed in to GitHub, which a webview popup is not.
+    The client names a page; it never supplies a URL, so this cannot be turned
+    into "open anything"."""
+    target = str(payload.get("target") or "")
+    try:
+        url = _page_url(target, state.load())
+    except KeyError:
+        _fail("unknown_page", f"There is no page called {target!r}.", 400)
+    if not url:
+        _fail("no_repo", "Backup hasn't set up a repo yet.", 409)
+    webbrowser.open(url)
     return account_view()
 
 

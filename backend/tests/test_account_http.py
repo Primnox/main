@@ -155,6 +155,28 @@ def test_backup_while_signed_out_is_401(client):
     assert resp.json()["detail"]["code"] == "signed_out"
 
 
+def test_open_only_opens_named_github_pages(client, monkeypatch):
+    opened: list[str] = []
+    monkeypatch.setattr("webbrowser.open", opened.append)
+    assert _call(client, "POST", "/account/open", json={"target": "install"}).status_code == 200
+    assert _call(client, "POST", "/account/open", json={"target": "revoke"}).status_code == 200
+    assert opened == [github.INSTALL_URL, github.AUTHORIZATIONS_URL]
+    bad = _call(client, "POST", "/account/open", json={"target": "https://evil.example"})
+    assert bad.status_code == 400 and bad.json()["detail"]["code"] == "unknown_page"
+    no_repo = _call(client, "POST", "/account/open", json={"target": "repo"})
+    assert no_repo.status_code == 409
+    assert opened == [github.INSTALL_URL, github.AUTHORIZATIONS_URL]
+
+
+def test_re_sign_in_while_signed_in_shows_the_code(client, gh, monkeypatch):
+    state.update(lambda d: d.update(account={"github_id": 7, "login": "octo", "reauth_needed": True},
+                                    last_owner_id=7))
+    monkeypatch.setattr(signin, "_spawn", lambda _flow: None)     # leave it pending
+    body = _call(client, "POST", "/account/signin/start").json()
+    assert body["state"] == "signed_in"
+    assert body["device"]["user_code"] == "WDJB-MJHT" and body["device"]["status"] == "pending"
+
+
 @pytest.mark.parametrize("path", [
     "/account/signin/start", "/account/signout", "/account/backup/enable", "/account/backup/run",
 ])
