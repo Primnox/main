@@ -287,6 +287,30 @@ def test_no_push_while_shutting_down(env):
     assert len(env["commits"]) == before
 
 
+# ── the offline check a user can run by hand ─────────────────────────────────
+def test_the_pushed_backup_opens_offline_with_only_the_12_words(env, monkeypatch, tmp_path):
+    import importlib.util
+    words = vault.generate_mnemonic()
+    monkeypatch.setattr(vault, "current_key", lambda: vault.derive_key(words))
+    backup.enable(env["home"])
+    downloaded = tmp_path / "downloaded.vault"
+    downloaded.write_bytes(env["blobs"][0])
+
+    script = Path(__file__).resolve().parents[1] / "scripts" / "decrypt_backup.py"
+    spec = importlib.util.spec_from_file_location("decrypt_backup", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    out = tmp_path / "restored.db"
+    assert module.main([str(downloaded), str(out)], words=words) == 0
+    conn = sqlite3.connect(out)
+    assert conn.execute("SELECT body FROM notes").fetchall() == [("hello",)]
+    conn.close()
+    # The wrong words open nothing.
+    other = vault.generate_mnemonic()
+    assert module.main([str(downloaded), str(tmp_path / "nope.db")], words=other) == 1
+
+
 # ── schedule ─────────────────────────────────────────────────────────────────
 HOUR = 3600.0
 

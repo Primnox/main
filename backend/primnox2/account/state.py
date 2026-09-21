@@ -118,7 +118,21 @@ def _write(path: Path, data: dict) -> None:
     tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
     try:
         tmp.write_text(json.dumps(data, indent=2), encoding="utf-8")
-        os.replace(tmp, path)
+        for attempt in range(_REPLACE_ATTEMPTS):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                # Windows: an indexer or antivirus scanner holding the file we
+                # just wrote makes the swap fail for a moment. Every writer in
+                # this process holds _lock, so this is only ever someone else.
+                if attempt == _REPLACE_ATTEMPTS - 1:
+                    raise
+                time.sleep(_REPLACE_BACKOFF_S * (attempt + 1))
     finally:
         if tmp.exists():
             tmp.unlink()
+
+
+_REPLACE_ATTEMPTS = 5
+_REPLACE_BACKOFF_S = 0.05

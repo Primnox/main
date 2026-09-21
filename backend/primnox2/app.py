@@ -40,6 +40,8 @@ from .sandbox import manager as sandbox
 from .sandbox import supervisor
 from .kernel.trace import recorder
 from .storage import db, vault
+from .account import backup as account_backup
+from .account import routes as account_routes
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
 from .tools.permissions import broker
@@ -62,6 +64,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(account_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
@@ -168,6 +171,8 @@ async def _startup() -> None:
     _push_sub_id = bus.subscribe(_push_to_clients)
     recorder.start()
     scheduler.scheduler.start()
+    # After db.init(): the schedule reads its interval from the tunables table.
+    account_backup.start_scheduler()
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -199,6 +204,11 @@ async def _shutdown() -> None:
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     clean = scheduler.scheduler.join(timeout=10.0)
+    # The backup reads primnox.db through its own connection, which the
+    # scheduler's join() knows nothing about; the vault lock below deletes
+    # that file. Wait out a snapshot in progress and let no new one start.
+    if not account_backup.stop(timeout=10.0):
+        clean = False
 
     # Release every Computer Use grant before anything else unwinds. Authority
     # over the user's own applications is a live thing, not stored state: a
