@@ -5,7 +5,7 @@ import { PrimnoxFluentProvider } from '@primnox/ui';
 import { ApiError, api } from '../src/lib/crs';
 import { BackupSetup } from '../src/app/account/BackupSetup';
 import { RecoveryWords } from '../src/app/account/RecoveryWords';
-import { makeAccount, renderWithAccount } from './account-helpers';
+import { connected, makeAccount, pendingDevice, renderWithAccount } from './account-helpers';
 
 const WORDS = 'able baby cable dance eagle fabric gadget habit ice jacket kangaroo label';
 
@@ -23,6 +23,8 @@ async function writeDownAndConfirm() {
   await userEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 }
 
+const ready = () => makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data' }, connected);
+
 describe('BackupSetup', () => {
   it('"Not now" is a real answer: nothing is set up or sent', async () => {
     const enable = vi.spyOn(api, 'backupEnable');
@@ -38,10 +40,8 @@ describe('BackupSetup', () => {
   it('with encryption off, the 12 words come first and GitHub only after they are confirmed', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
     const setup = vi.spyOn(api, 'setupVault').mockResolvedValue({ mnemonic: WORDS });
-    const enable = vi.spyOn(api, 'backupEnable').mockResolvedValue(
-      makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data', last_pushed_at: '2026-09-21T13:00:00Z' }),
-    );
-    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount());
+    const enable = vi.spyOn(api, 'backupEnable').mockResolvedValue(ready());
+    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount({}, {}, connected));
 
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
     expect(setup).toHaveBeenCalledOnce();
@@ -54,24 +54,55 @@ describe('BackupSetup', () => {
     expect(screen.getByText(/octo\/primnox-data/)).toBeInTheDocument();
   });
 
-  it('with encryption already on, it goes straight to GitHub', async () => {
+  it('with GitHub not connected, asks to connect it before anything reaches GitHub', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
-    const setup = vi.spyOn(api, 'setupVault');
-    vi.spyOn(api, 'backupEnable').mockResolvedValue(makeAccount({}, { state: 'ready' }));
+    const enable = vi.spyOn(api, 'backupEnable');
+    const connect = vi.spyOn(api, 'githubConnect').mockResolvedValue(makeAccount({}, {}, { device: pendingDevice() }));
     renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount());
+
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
+    expect(await screen.findByText('Connect GitHub for backup')).toBeInTheDocument();
+    expect(screen.getByText(/doesn't change how you sign in/)).toBeInTheDocument();
+    expect(enable).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    expect(connect).toHaveBeenCalledOnce();
+    expect(await screen.findByText('WDJB-MJHT')).toBeInTheDocument();
+  });
+
+  it('carries on by itself the moment GitHub is connected', async () => {
+    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
+    const enable = vi.spyOn(api, 'backupEnable').mockResolvedValue(ready());
+    const { push } = renderWithAccount(
+      <BackupSetup variant="first-run" onClose={() => {}} />,
+      makeAccount({}, {}, { device: pendingDevice() }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
+    expect(await screen.findByText('WDJB-MJHT')).toBeInTheDocument();
+    // What the gate's poll would deliver once GitHub approves:
+    push(makeAccount({}, {}, connected));
     expect(await screen.findByText('Backed up')).toBeInTheDocument();
-    expect(setup).not.toHaveBeenCalled();
+    expect(enable).toHaveBeenCalledOnce();
+  });
+
+  it('a GitHub connect that ended badly is explained and can be retried', async () => {
+    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
+    renderWithAccount(
+      <BackupSetup variant="first-run" onClose={() => {}} />,
+      makeAccount({}, {}, { device: pendingDevice('denied') }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
+    expect(await screen.findByText('You cancelled on GitHub.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Connect GitHub' })).toBeEnabled();
   });
 
   it('asks for the GitHub install when the App is not installed, then checks again', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
     const enable = vi
       .spyOn(api, 'backupEnable')
-      .mockResolvedValueOnce(makeAccount({}, { state: 'needs_install', install_url: 'https://github.com/apps/primnox-data/installations/new' }))
-      .mockResolvedValueOnce(makeAccount({}, { state: 'ready' }));
-    const open = vi.spyOn(api, 'openAccountPage').mockResolvedValue(makeAccount({}, { state: 'needs_install' }));
-    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount());
+      .mockResolvedValueOnce(makeAccount({}, { state: 'needs_install' }, connected))
+      .mockResolvedValueOnce(ready());
+    const open = vi.spyOn(api, 'openAccountPage').mockResolvedValue(makeAccount({}, { state: 'needs_install' }, connected));
+    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount({}, {}, connected));
 
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Install Primnox on GitHub' }));
@@ -86,7 +117,7 @@ describe('BackupSetup', () => {
     vi.spyOn(api, 'backupEnable').mockRejectedValue(
       new ApiError('octo/primnox-data is public. Primnox only backs up to a private repo.', 409, 'repo_public'),
     );
-    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount());
+    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount({}, {}, connected));
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
     expect(await screen.findByText(/is public/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
@@ -95,7 +126,7 @@ describe('BackupSetup', () => {
   it('a snapshot too large for GitHub is explained without a pointless retry', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
     vi.spyOn(api, 'backupEnable').mockRejectedValue(new ApiError('Your encrypted data is 120 MB.', 413, 'snapshot_too_large'));
-    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount());
+    renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount({}, {}, connected));
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
     expect(await screen.findByText(/120 MB/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
@@ -103,7 +134,10 @@ describe('BackupSetup', () => {
 
   it('from Settings it starts at once, and resumes at the install step if that is where it stopped', async () => {
     const enable = vi.spyOn(api, 'backupEnable');
-    renderWithAccount(<BackupSetup variant="settings" onClose={() => {}} />, makeAccount({}, { state: 'needs_install' }));
+    renderWithAccount(
+      <BackupSetup variant="settings" onClose={() => {}} />,
+      makeAccount({}, { state: 'needs_install' }, connected),
+    );
     expect(await screen.findByRole('button', { name: 'Install Primnox on GitHub' })).toBeInTheDocument();
     expect(enable).not.toHaveBeenCalled();
   });

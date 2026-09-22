@@ -26,7 +26,7 @@ import { ArrowSyncRegular, OpenRegular } from '@fluentui/react-icons';
 import { api, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
-import { DeviceCodePanel } from '../account/SignInScreen';
+import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -46,12 +46,16 @@ const when = (iso: string | null) => {
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
 };
 
-/* Who is signed in, and the encrypted backup.
+const PROVIDER_LABEL: Record<string, string> = { email: 'Email', github: 'GitHub' };
+
+/* The Primnox account, the GitHub connection, and the encrypted backup —
+ * three sections because they are three things. The account is who you are
+ * (the same as on the web); GitHub is only where backup writes; backup is the
+ * data. Signing out removes the first two; disconnecting GitHub removes only
+ * the second.
  *
  * Everything here reads and writes the one account the gate owns, so signing
- * out puts the sign-in screen up immediately. The backup states each get one
- * sentence and at most two buttons — the one thing to do next, and the way
- * out. */
+ * out puts the sign-in screen up immediately. */
 export function AccountTab() {
   const styles = useStyles();
   const s = useSettingsStyles();
@@ -60,6 +64,7 @@ export function AccountTab() {
   const [error, setError] = useState<string | null>(null);
   const [settingUp, setSettingUp] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   const run = async (fn: () => Promise<Account>) => {
     setBusy(true);
@@ -74,63 +79,100 @@ export function AccountTab() {
   };
 
   const user = account.user;
+  const gh = account.github;
   const backup = account.backup;
-  const signingInAgain = account.device?.status === 'pending';
+  const connecting = gh.device?.status === 'pending';
+  const connectEnding = gh.device && !connecting ? CONNECT_ENDINGS[gh.device.status] : null;
+  const displayName = user?.name || user?.email || 'Your account';
 
   return (
     <>
       <Title2>Account</Title2>
-      <Caption1 className={s.lead}>The GitHub account you sign in with, and the encrypted backup to your own repository.</Caption1>
+      <Caption1 className={s.lead}>Your Primnox account, the GitHub connection backup uses, and the encrypted backup.</Caption1>
       <br />
 
-      <Section title="GitHub account">
+      {error && (
+        <MessageBar intent="error" layout="multiline">
+          <MessageBarBody>{error}</MessageBarBody>
+        </MessageBar>
+      )}
+
+      <Section title="Primnox account" lead="The same account as Primnox on the web.">
         <div className={styles.who}>
-          <Avatar name={user?.name ?? user?.login ?? undefined} image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
+          <Avatar name={displayName} image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
           <div className={styles.whoText}>
-            <Text weight="semibold">{user?.name ?? user?.login}</Text>
-            <Caption1 className={s.sub}>@{user?.login}</Caption1>
+            <Text weight="semibold">{displayName}</Text>
+            {user?.name && user.email && <Caption1 className={s.sub}>{user.email}</Caption1>}
           </div>
+          {user?.provider && (
+            <Badge appearance="tint" color="informative">
+              {PROVIDER_LABEL[user.provider] ?? user.provider}
+            </Badge>
+          )}
           <Button disabled={busy} onClick={() => setConfirmSignOut(true)}>
             Sign out
           </Button>
         </div>
+      </Section>
 
-        {!account.credentials_saved && (
+      <Section title="GitHub for backup" lead="Backup writes to one private repository in your GitHub account. This isn't how you sign in.">
+        {gh.connected ? (
+          <div className={styles.who}>
+            <Avatar name={gh.login ?? undefined} image={gh.avatar_url ? { src: gh.avatar_url } : undefined} size={32} />
+            <div className={styles.whoText}>
+              <Text weight="semibold">@{gh.login}</Text>
+              <Caption1 className={s.sub}>Connected</Caption1>
+            </div>
+            <Button disabled={busy} onClick={() => setConfirmDisconnect(true)}>
+              Disconnect
+            </Button>
+          </div>
+        ) : (
+          !connecting && (
+            <div className={styles.actions}>
+              <Caption1 className={s.sub}>Not connected.</Caption1>
+              <Button disabled={busy} onClick={() => run(api.githubConnect)}>
+                Connect GitHub
+              </Button>
+            </div>
+          )
+        )}
+
+        {gh.connected && !gh.credentials_saved && (
           <MessageBar intent="warning" layout="multiline">
             <MessageBarBody>
-              <MessageBarTitle>This computer couldn't save your GitHub sign-in</MessageBarTitle>
-              There's no system keychain available, so the sign-in only lasts until Primnox closes. The app keeps working;
-              backup stops until you sign in again.
+              <MessageBarTitle>This computer couldn't save the GitHub connection</MessageBarTitle>
+              There's no system keychain available, so it only lasts until Primnox closes. Backup stops after that until you
+              connect again.
             </MessageBarBody>
           </MessageBar>
         )}
 
-        {account.reauth_needed && !signingInAgain && (
+        {gh.reauth_needed && !connecting && (
           <MessageBar intent="warning" layout="multiline">
             <MessageBarBody>
-              <MessageBarTitle>GitHub signed Primnox out</MessageBarTitle>
-              Everything here still works. Backup is paused until you sign in again.
+              <MessageBarTitle>GitHub disconnected Primnox</MessageBarTitle>
+              Everything here still works. Backup is paused until you connect GitHub again.
             </MessageBarBody>
-            <Button disabled={busy} onClick={() => run(api.signinStart)}>
-              Sign in again
+            <Button disabled={busy} onClick={() => run(api.githubConnect)}>
+              Connect again
             </Button>
           </MessageBar>
         )}
 
-        {signingInAgain && (
+        {connecting && (
           <Card className={styles.device}>
             <DeviceCodePanel account={account} onChange={setAccount} />
           </Card>
         )}
-      </Section>
-
-      <Section title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository in your GitHub account. Only encrypted data is uploaded.">
-        {error && (
-          <MessageBar intent="error" layout="multiline">
-            <MessageBarBody>{error}</MessageBarBody>
+        {connectEnding && (
+          <MessageBar intent="warning" layout="multiline">
+            <MessageBarBody>{connectEnding}</MessageBarBody>
           </MessageBar>
         )}
+      </Section>
 
+      <Section title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded.">
         {settingUp ? (
           <Card className={styles.card}>
             <BackupSetup variant="settings" onClose={() => setSettingUp(false)} />
@@ -138,11 +180,11 @@ export function AccountTab() {
         ) : backup.state === 'blocked_account_mismatch' ? (
           <MessageBar intent="warning" layout="multiline">
             <MessageBarBody>
-              <MessageBarTitle>This computer's data belonged to a different GitHub account</MessageBarTitle>
-              Backup won't send it to @{user?.login}'s repository unless you say so.
+              <MessageBarTitle>This computer's data belonged to a different Primnox account</MessageBarTitle>
+              Backup won't send it to this account's repository unless you say so.
             </MessageBarBody>
             <Button disabled={busy} onClick={() => run(api.backupConfirmOwner)}>
-              Back up to @{user?.login}
+              Back up for {displayName}
             </Button>
           </MessageBar>
         ) : backup.state === 'off' || backup.state === 'needs_install' ? (
@@ -156,12 +198,11 @@ export function AccountTab() {
               <Caption1 className={s.sub}>{backup.last_error}</Caption1>
             ) : (
               <Caption1 className={s.sub}>
-                Nothing is uploaded. Turning this on needs encryption (your 12 words) first, then permission for one private
-                repository.
+                Nothing is uploaded. Turning this on needs encryption (your 12 words) first, then GitHub connected.
               </Caption1>
             )}
             <div className={styles.actions}>
-              <Button appearance="primary" disabled={busy || account.reauth_needed} onClick={() => setSettingUp(true)}>
+              <Button appearance="primary" disabled={busy || gh.reauth_needed} onClick={() => setSettingUp(true)}>
                 Turn on backup
               </Button>
             </div>
@@ -198,7 +239,7 @@ export function AccountTab() {
               <Button
                 appearance="primary"
                 icon={<ArrowSyncRegular />}
-                disabled={busy || backup.state === 'running' || account.reauth_needed}
+                disabled={busy || backup.state === 'running' || gh.reauth_needed}
                 onClick={() => run(api.backupRun)}
               >
                 Back up now
@@ -219,12 +260,8 @@ export function AccountTab() {
           <DialogBody>
             <DialogTitle>Sign out of Primnox?</DialogTitle>
             <DialogContent>
-              Your chats stay on this computer, and the backup already on GitHub stays there. Backup stops, and you'll need to
-              sign in to use Primnox again. To take away Primnox's access completely, also{' '}
-              <Link as="button" inline onClick={() => run(() => api.openAccountPage('revoke'))}>
-                revoke it on GitHub <OpenRegular fontSize={12} />
-              </Link>
-              .
+              Your chats stay on this computer, and any backup already on GitHub stays there. Backup stops and GitHub is
+              disconnected, and you'll need to sign in to use Primnox again.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmSignOut(false)}>
@@ -238,6 +275,36 @@ export function AccountTab() {
                 }}
               >
                 Sign out
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+
+      <Dialog open={confirmDisconnect} onOpenChange={(_, d) => setConfirmDisconnect(d.open)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Disconnect GitHub?</DialogTitle>
+            <DialogContent>
+              Backup stops. What's already in the repository stays there, and you stay signed in to Primnox. To take away
+              Primnox's GitHub access completely, also{' '}
+              <Link as="button" inline onClick={() => run(() => api.openAccountPage('revoke'))}>
+                revoke it on GitHub <OpenRegular fontSize={12} />
+              </Link>
+              .
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setConfirmDisconnect(false)}>
+                Cancel
+              </Button>
+              <Button
+                appearance="primary"
+                onClick={() => {
+                  setConfirmDisconnect(false);
+                  void run(api.githubDisconnect);
+                }}
+              >
+                Disconnect
               </Button>
             </DialogActions>
           </DialogBody>

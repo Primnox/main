@@ -60,10 +60,11 @@ export function App() {
 
 function Shell() {
   const styles = useStyles();
-  // The signed-in GitHub account — the gate guarantees there is one here.
-  // GitHub's display name is optional, so the login stands in for it.
+  // The signed-in Primnox account — the gate guarantees there is one here.
+  // A name is optional (email sign-ups have none), so the email's local part
+  // stands in for it.
   const { account } = useAccount();
-  const accountName = account.user?.name || account.user?.login || '';
+  const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');

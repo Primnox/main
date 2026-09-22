@@ -15,6 +15,7 @@ import { OpenRegular } from '@fluentui/react-icons';
 import { ApiError, api } from '../../lib/crs';
 import { useAccount } from './context';
 import { RecoveryWords } from './RecoveryWords';
+import { CONNECT_ENDINGS, DeviceCodePanel } from './DeviceCodePanel';
 
 const useStyles = makeStyles({
   panel: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalL, width: '100%' },
@@ -25,7 +26,7 @@ const useStyles = makeStyles({
   fine: { color: tokens.colorNeutralForeground3 },
 });
 
-type Step = 'offer' | 'words' | 'working' | 'install' | 'done';
+type Step = 'offer' | 'words' | 'connect' | 'working' | 'install' | 'done';
 
 /* Turning on the encrypted backup, start to finish.
  *
@@ -35,9 +36,10 @@ type Step = 'offer' | 'words' | 'working' | 'install' | 'done';
  * answer.
  *
  * The order is the promise: encryption first (the 12 words, only if the
- * vault is off), then GitHub. There is no path through this screen that
- * uploads anything unencrypted — the backend refuses too, this just never
- * asks it to. */
+ * vault is off), then GitHub — connecting it here if it isn't already, which
+ * is for backup only and never changes who is signed in. There is no path
+ * through this screen that uploads anything unencrypted — the backend
+ * refuses too, this just never asks it to. */
 export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'settings'; onClose: () => void }) {
   const styles = useStyles();
   const { account, setAccount } = useAccount();
@@ -47,6 +49,10 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
   const started = useRef(false);
 
   const enable = async () => {
+    if (!account.github.connected) {
+      setStep('connect');
+      return;
+    }
     setStep('working');
     setError(null);
     try {
@@ -54,6 +60,10 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       setAccount(next);
       setStep(next.backup.state === 'needs_install' ? 'install' : 'done');
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'github_not_connected') {
+        setStep('connect');
+        return;
+      }
       setError({
         code: e instanceof ApiError ? e.code : null,
         message: e instanceof Error ? e.message : 'Backup could not be turned on.',
@@ -61,6 +71,22 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       setStep('done');
     }
   };
+
+  const connect = async () => {
+    setError(null);
+    try {
+      setAccount(await api.githubConnect());
+    } catch (e) {
+      setError({ code: e instanceof ApiError ? e.code : null, message: e instanceof Error ? e.message : 'Could not start.' });
+    }
+  };
+
+  /* The gate polls while the code is pending; the moment GitHub says yes the
+     account arrives connected, and setup carries on by itself. */
+  useEffect(() => {
+    if (step === 'connect' && account.github.connected) void enable();
+    // Only the connection arriving matters here; enable() reads the rest itself.
+  }, [step, account.github.connected]);
 
   const begin = async () => {
     setStep('working');
@@ -145,6 +171,40 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
               void enable();
             }}
           />
+        </>
+      )}
+
+      {step === 'connect' && (
+        <>
+          <Title2 as="h1">Connect GitHub for backup</Title2>
+          <Body1 className={styles.lead}>
+            Backup writes to a private repository in your own GitHub account. Connecting GitHub doesn't change how you sign
+            in to Primnox.
+          </Body1>
+          {account.github.device?.status === 'pending' ? (
+            <DeviceCodePanel account={account} onChange={setAccount} />
+          ) : (
+            <>
+              {account.github.device && CONNECT_ENDINGS[account.github.device.status] && (
+                <MessageBar intent="warning" layout="multiline">
+                  <MessageBarBody>{CONNECT_ENDINGS[account.github.device.status]}</MessageBarBody>
+                </MessageBar>
+              )}
+              <div className={styles.actions}>
+                <Button appearance="primary" onClick={connect}>
+                  Connect GitHub
+                </Button>
+                <Button appearance="subtle" onClick={onClose}>
+                  {variant === 'first-run' ? 'Not now' : 'Cancel'}
+                </Button>
+              </div>
+            </>
+          )}
+          {error && (
+            <MessageBar intent="error" layout="multiline">
+              <MessageBarBody>{error.message}</MessageBarBody>
+            </MessageBar>
+          )}
         </>
       )}
 

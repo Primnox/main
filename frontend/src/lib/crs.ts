@@ -547,19 +547,36 @@ export type DeviceCode = {
   error: string | null;
 };
 
-/** GET /account — every account route answers with this whole view. */
+/** GET /account — every account route answers with this whole view.
+ *
+ * Two relationships, kept apart as Primnox Web keeps them: `user` is the
+ * Primnox account (the same Supabase account as on the web), `github` is the
+ * repository connection backup writes through. */
 export type Account = {
   state: 'signed_out' | 'signing_in' | 'signed_in';
-  user: { login: string; name: string | null; avatar_url: string | null } | null;
-  reauth_needed: boolean;
+  user: { name: string | null; email: string | null; avatar_url: string | null; provider: string } | null;
   credentials_saved: boolean;
-  device: DeviceCode | null;
+  /** A browser sign-in (Continue with GitHub) in progress, or why it failed. */
+  pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null } | null;
+  github: {
+    connected: boolean;
+    login: string | null;
+    avatar_url: string | null;
+    reauth_needed: boolean;
+    credentials_saved: boolean;
+    device: DeviceCode | null;
+  };
   backup: AccountBackup;
   revoke_url: string;
+  /** Only on create-account: what to tell the person when email must be confirmed first. */
+  notice?: string | null;
 };
 
-const post = (path: string): Promise<Account> =>
-  fetch(`${API}${path}`, { method: 'POST' }).then(json);
+const post = (path: string, body?: unknown): Promise<Account> =>
+  fetch(`${API}${path}`, {
+    method: 'POST',
+    ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  }).then(json);
 
 /** A row of GET /assets — assets/service.py::list_assets. */
 export type AssetRow = {
@@ -914,10 +931,17 @@ export const api = {
      GET never reaches GitHub, so it answers instantly offline — it is what
      the sign-in gate asks on every launch. */
   account: (): Promise<Account> => fetch(`${API}/account`).then(json),
-  signinStart: () => post('/account/signin/start'),
-  signinOpen: () => post('/account/signin/open'),
+  /* The password goes to the local backend and on to Supabase over TLS; the
+     backend never stores it and no response carries it back. */
+  signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),
+  signupPassword: (email: string, password: string) => post('/account/signup/password', { email, password }),
+  signinGithub: () => post('/account/signin/github'),
   signinCancel: () => post('/account/signin/cancel'),
   signout: () => post('/account/signout'),
+  githubConnect: () => post('/account/github/connect'),
+  githubOpen: () => post('/account/github/open'),
+  githubCancel: () => post('/account/github/cancel'),
+  githubDisconnect: () => post('/account/github/disconnect'),
   backupEnable: () => post('/account/backup/enable'),
   backupDisable: () => post('/account/backup/disable'),
   backupRun: () => post('/account/backup/run'),

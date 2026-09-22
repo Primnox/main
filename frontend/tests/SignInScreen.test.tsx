@@ -3,52 +3,124 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiError, api } from '../src/lib/crs';
 import { SignInScreen } from '../src/app/account/SignInScreen';
-import { pendingDevice, renderWithAccount, signedOut } from './account-helpers';
+import { githubPending, makeAccount, renderWithAccount, signedOut } from './account-helpers';
+
+const fill = async (email: string, password: string) => {
+  await userEvent.type(screen.getByLabelText(/Email/), email);
+  await userEvent.type(screen.getByLabelText(/Password/), password);
+};
 
 describe('SignInScreen', () => {
-  it('starts the device flow and shows the code with a way to open GitHub', async () => {
-    const start = vi.spyOn(api, 'signinStart').mockResolvedValue(signedOut(pendingDevice()));
-    const open = vi.spyOn(api, 'signinOpen').mockResolvedValue(signedOut(pendingDevice()));
-    renderWithAccount(<SignInScreen />, signedOut());
+  it('signs in with email and password', async () => {
+    const signin = vi.spyOn(api, 'signinPassword').mockResolvedValue(makeAccount());
+    const { seen } = renderWithAccount(<SignInScreen />, signedOut());
+    await fill('ada@example.com', 'hunter2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(signin).toHaveBeenCalledWith('ada@example.com', 'hunter2');
+    await waitFor(() => expect(seen.at(-1)?.state).toBe('signed_in'));
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in with GitHub' }));
+  it('Enter in the password field submits', async () => {
+    const signin = vi.spyOn(api, 'signinPassword').mockResolvedValue(makeAccount());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('ada@example.com', 'hunter2{Enter}');
+    expect(signin).toHaveBeenCalledOnce();
+  });
+
+  it('cannot submit until both fields are filled', async () => {
+    const signin = vi.spyOn(api, 'signinPassword');
+    renderWithAccount(<SignInScreen />, signedOut());
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Email/), 'ada@example.com{Enter}');
+    expect(signin).not.toHaveBeenCalled();
+  });
+
+  it('trims the email before sending it', async () => {
+    const signin = vi.spyOn(api, 'signinPassword').mockResolvedValue(makeAccount());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('  ada@example.com  ', 'hunter2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(signin).toHaveBeenCalledWith('ada@example.com', 'hunter2');
+  });
+
+  it('a wrong password shows the reason and clears the password field', async () => {
+    vi.spyOn(api, 'signinPassword').mockRejectedValue(
+      new ApiError("That email and password don't match an account.", 401, 'invalid_credentials'),
+    );
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('ada@example.com', 'hunter2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText("That email and password don't match an account.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/)).toHaveValue('');
+    expect(screen.getByLabelText(/Email/)).toHaveValue('ada@example.com');
+  });
+
+  it('switches to creating an account, and back', async () => {
+    const signup = vi.spyOn(api, 'signupPassword').mockResolvedValue(makeAccount());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(screen.getByRole('heading', { name: 'Create your Primnox account' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/)).toHaveAttribute('autocomplete', 'new-password');
+    await fill('new@example.com', 'hunter22');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(signup).toHaveBeenCalledWith('new@example.com', 'hunter22');
+  });
+
+  it('when email must be confirmed first, says so and goes back to sign in', async () => {
+    vi.spyOn(api, 'signupPassword').mockResolvedValue({
+      ...signedOut(),
+      notice: 'Account created. Check your email to confirm it, then sign in here.',
+    });
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    await fill('new@example.com', 'hunter22');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText(/Check your email/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in to Primnox' })).toBeInTheDocument();
+  });
+
+  it('Continue with GitHub waits for the browser, can reopen it, and can cancel', async () => {
+    const start = vi.spyOn(api, 'signinGithub').mockResolvedValue(signedOut(githubPending()));
+    const cancel = vi.spyOn(api, 'signinCancel').mockResolvedValue(signedOut());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with GitHub' }));
     expect(start).toHaveBeenCalledOnce();
-    expect(await screen.findByText('WDJB-MJHT')).toBeInTheDocument();
-    expect(screen.getByText('Waiting for you to approve on GitHub…')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Open GitHub' }));
-    expect(open).toHaveBeenCalledOnce();
-  });
-
-  it('copies the code', async () => {
-    renderWithAccount(<SignInScreen />, signedOut(pendingDevice()));
-    await userEvent.click(screen.getByRole('button', { name: 'Copy code' }));
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith('WDJB-MJHT');
-  });
-
-  it.each([
-    ['expired', 'That code expired before it was approved.', 'Get a new code'],
-    ['denied', 'You cancelled on GitHub.', 'Try again'],
-    ['disabled', /setup problem on Primnox's side/, 'Try again'],
-  ] as const)('explains a %s code and offers the way forward', async (status, text, action) => {
-    renderWithAccount(<SignInScreen />, signedOut(pendingDevice(status)));
-    expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: action })).toBeInTheDocument();
-    expect(screen.queryByText('WDJB-MJHT')).not.toBeInTheDocument();
-  });
-
-  it('says plainly when GitHub cannot be reached', async () => {
-    vi.spyOn(api, 'signinStart').mockRejectedValue(new ApiError('Cannot reach GitHub.', 502, 'github_unreachable'));
-    renderWithAccount(<SignInScreen />, signedOut());
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in with GitHub' }));
-    expect(await screen.findByText(/Primnox needs the internet once/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
-  });
-
-  it('cancel goes back to the start', async () => {
-    vi.spyOn(api, 'signinCancel').mockResolvedValue(signedOut());
-    renderWithAccount(<SignInScreen />, signedOut(pendingDevice()));
+    expect(await screen.findByText('Finish signing in with GitHub in your browser…')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Password/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Open the browser again' }));
+    expect(start).toHaveBeenCalledTimes(2);
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument());
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+  });
+
+  it('a failed browser sign-in says why and offers the form again', () => {
+    renderWithAccount(<SignInScreen />, signedOut({ method: 'github', status: 'failed', error: 'You cancelled on GitHub.' }));
+    expect(screen.getByText('You cancelled on GitHub.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeEnabled();
+  });
+
+  it('offline is explained, and nothing is lost from the form', async () => {
+    vi.spyOn(api, 'signinPassword').mockRejectedValue(
+      new ApiError("Can't reach Primnox's sign-in service. It needs the internet once, to sign you in.", 502, 'auth_unreachable'),
+    );
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('ada@example.com', 'hunter2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByText(/needs the internet once/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email/)).toHaveValue('ada@example.com');
+  });
+
+  it('the form is locked while a request is in flight (no double submit)', async () => {
+    let resolve!: (a: ReturnType<typeof makeAccount>) => void;
+    const signin = vi.spyOn(api, 'signinPassword').mockReturnValue(new Promise((r) => (resolve = r)));
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('ada@example.com', 'hunter2');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Password/), '{Enter}');
+    expect(signin).toHaveBeenCalledOnce();
+    resolve(makeAccount());
   });
 });

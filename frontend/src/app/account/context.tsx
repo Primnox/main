@@ -24,4 +24,7 @@ export const ACCOUNT_POLL_MS = 2000;
 /* How long a Copy button says "Copied" before it goes back to its label. */
 export const COPY_FEEDBACK_MS = 2000;
 
-export const needsPolling = (a: Account) => a.device?.status === 'pending' || a.backup.state === 'running';
+/* A browser sign-in, a GitHub connect, or a backup — each moves on the
+ * backend's side while the screen waits. */
+export const needsPolling = (a: Account) =>
+  a.pending?.status === 'pending' || a.github.device?.status === 'pending' || a.backup.state === 'running';
