@@ -70,6 +70,10 @@ class Flow:
 
 
 _lock = threading.Lock()
+# Held across "store the token AND record the connection", so a disconnect or
+# a sign-out landing between the two cannot leave a token behind that nothing
+# refers to any more.
+_write_lock = threading.RLock()
 _flow: Flow | None = None
 _now = time.time
 
@@ -147,13 +151,17 @@ def run(flow: Flow) -> None:
 
         error = body.get("error")
         if not error and body.get("access_token"):
-            if flow.cancel.is_set():
-                return                      # signed out or cancelled while GitHub answered
             try:
                 _complete(flow, body)
             except github.GitHubError as exc:
-                tokens.clear(tokens.GITHUB)
                 flow.status, flow.error = FAILED, exc.message
+                return
+            except Exception as exc:
+                # A disk error here would otherwise leave the code on screen
+                # for ever, with a token stored for a connection nobody recorded.
+                log.warning("could not record the GitHub connection (%s)", type(exc).__name__)
+                tokens.clear(tokens.GITHUB)
+                flow.status, flow.error = FAILED, "Couldn't save the GitHub connection on this computer."
                 return
             with _lock:
                 if _flow is flow:
@@ -172,7 +180,11 @@ def run(flow: Flow) -> None:
 
 def _complete(flow: Flow, body: dict) -> None:
     saved = tokens.save(github.tokens_from(body), tokens.GITHUB)
-    user = github.get_user()
+    try:
+        user = github.get_user()
+    except Exception:
+        tokens.clear(tokens.GITHUB)
+        raise
 
     def connect(data: dict) -> None:
         previous = data.get("github") or {}
@@ -190,7 +202,13 @@ def _complete(flow: Flow, body: dict) -> None:
             "credentials_saved": saved,
         }
 
-    state.update(connect, flow.home)
+    with _write_lock:
+        if flow.cancel.is_set():
+            # Disconnected or signed out while GitHub was answering: the token
+            # belongs to nobody now.
+            tokens.clear(tokens.GITHUB)
+            return
+        state.update(connect, flow.home)
     log.info("connected GitHub as %s", user.get("login"))
 
 
@@ -199,9 +217,10 @@ def cancel() -> None:
 
 
 def disconnect(home: Path | None = None) -> None:
-    reset()
-    tokens.clear(tokens.GITHUB)
-    state.update(state.clear_github, home)
+    with _write_lock:
+        reset()
+        tokens.clear(tokens.GITHUB)
+        state.update(state.clear_github, home)
 
 
 def open_browser() -> None:

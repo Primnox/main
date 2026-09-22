@@ -47,6 +47,13 @@ PENDING = "pending"
 FAILED = "failed"
 _EXCHANGING = "exchanging"
 
+# Windows' credential store refuses anything over 1,280 characters (measured on
+# this machine: CredWrite error 1783), and a Supabase access token carries the
+# whole GitHub profile — well past that. Only the refresh token is kept; an
+# access token is one refresh away and lives an hour, so storing it buys
+# nothing and losing the whole pair costs the sign-out revoke.
+_KEEP_ACCESS_TOKEN = False
+
 # Deliberately loose: the only goal is to catch a typo before a round trip.
 # Supabase is the judge of what an email address is.
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -68,18 +75,33 @@ class OAuthFlow:
     home: Path | None = None
     status: str = PENDING
     error: str | None = None
+    url: str = ""
+    opened: bool = True
 
 
 _lock = threading.Lock()
+# Held across "write the credential AND write the account", so a sign-out
+# landing between the two can never leave one person's session beside another
+# person's account.
+_session_lock = threading.RLock()
 _oauth: OAuthFlow | None = None
+_done_flow: str | None = None
+# Access tokens live for this run only — never in the keyring, where Windows
+# would refuse them (see _KEEP_ACCESS_TOKEN).
+_access_tokens: dict[str, str] = {}
 _now = time.time
 _open = webbrowser.open
 
 
+def _spawn(fn) -> None:
+    threading.Thread(target=fn, name="primnox2-signout-revoke", daemon=True).start()
+
+
 def reset() -> None:
-    global _oauth
+    global _oauth, _done_flow
     with _lock:
         _oauth = None
+        _done_flow = None
 
 
 def _from(exc: supabase.AuthError) -> IdentityError:
@@ -103,6 +125,8 @@ def sign_in_password(email: str, password: str, home: Path | None = None) -> Non
     except supabase.AuthError as exc:
         raise _from(exc) from None       # `from None`: the chained request must not carry the password on
     _adopt(session, home)
+    # A browser sign-in left open would otherwise land later, as someone else.
+    cancel_github()
 
 
 def sign_up_password(email: str, password: str, home: Path | None = None) -> str | None:
@@ -115,6 +139,7 @@ def sign_up_password(email: str, password: str, home: Path | None = None) -> str
         raise _from(exc) from None
     if body.get("access_token"):
         _adopt(body, home)
+        cancel_github()
         return None
     return "Account created. Check your email to confirm it, then sign in here."
 
@@ -124,17 +149,23 @@ def start_github(home: Path | None = None) -> None:
     global _oauth
     flow = OAuthFlow(id=secrets.token_urlsafe(24), verifier=supabase.new_verifier(), started_at=_now(), home=home)
     url = supabase.authorize_url("github", f"{CALLBACK_URL}?flow={flow.id}", flow.verifier)
+    flow.url = url
     with _lock:
         _oauth = flow
-    _open(url)
+    # False means no browser could be launched. The screen then offers the link
+    # itself (pending_view carries it) rather than waiting for a tab that will
+    # never open.
+    flow.opened = bool(_open(url))
 
 
 def finish_github(flow_id: str | None, code: str | None, error: str | None = None,
                   error_description: str | None = None) -> None:
     """The browser came back. Raises IdentityError with a sentence for the
     page the browser shows; returns normally once signed in."""
-    global _oauth
+    global _oauth, _done_flow
     with _lock:
+        if _done_flow and flow_id and hmac.compare_digest(_done_flow.encode(), flow_id.encode()):
+            return                       # a reload of the page that already worked
         flow = _oauth
         if flow is None or not hmac.compare_digest(flow.id.encode(), (flow_id or "").encode()):
             raise IdentityError("oauth_unknown", "This sign-in isn't one Primnox started. Go back to Primnox and "
@@ -158,6 +189,7 @@ def finish_github(flow_id: str | None, code: str | None, error: str | None = Non
         flow.status, flow.error = FAILED, exc.message
         raise (_from(exc) if isinstance(exc, supabase.AuthError) else exc) from None
     with _lock:
+        _done_flow = flow.id
         if _oauth is flow:
             _oauth = None
 
@@ -169,14 +201,25 @@ def cancel_github() -> None:
 def pending_view() -> dict | None:
     with _lock:
         flow = _oauth
-    if flow is None:
-        return None
-    status = PENDING if flow.status in (PENDING, _EXCHANGING) else flow.status
-    return {"method": "github", "status": status, "error": flow.error}
+        if flow is None:
+            return None
+        if flow.status == PENDING and _now() - flow.started_at > OAUTH_TTL_S:
+            # Nothing came back. Saying "finish in your browser" forever is
+            # worse than saying it expired.
+            flow.status, flow.error = FAILED, "That sign-in took too long. Start again."
+        status = PENDING if flow.status in (PENDING, _EXCHANGING) else flow.status
+        return {"method": "github", "status": status, "error": flow.error,
+                # Carried only when no browser opened, so there is still a way through.
+                "url": flow.url if (status == PENDING and not flow.opened) else None}
 
 
 # ── keeping the session ──────────────────────────────────────────────────────
 def _adopt(session: dict, home: Path | None) -> None:
+    with _session_lock:
+        _adopt_locked(session, home)
+
+
+def _adopt_locked(session: dict, home: Path | None) -> None:
     user = session.get("user") or {}
     uid = user.get("id")
     if not uid or not session.get("access_token"):
@@ -184,13 +227,21 @@ def _adopt(session: dict, home: Path | None) -> None:
     expires_at = session.get("expires_at") or (
         _now() + float(session["expires_in"]) if session.get("expires_in") else None)
     saved = tokens.save(tokens.Tokens(
-        access_token=session["access_token"],
+        access_token=session["access_token"] if _KEEP_ACCESS_TOKEN else "",
         refresh_token=session.get("refresh_token"),
-        access_expires_at=float(expires_at) if expires_at else None,
+        access_expires_at=float(expires_at) if (expires_at and _KEEP_ACCESS_TOKEN) else None,
     ), tokens.SUPABASE)
+    _access_tokens[uid] = session["access_token"]
     meta = user.get("user_metadata") or {}
 
     def sign_in(data: dict) -> None:
+        previous = data.get("account") or {}
+        if previous.get("user_id") not in (None, uid) and data.get("github") is not None:
+            # A different person: the GitHub connection, its repository and its
+            # token belong to whoever signed in before.
+            state.clear_github(data)
+            tokens.clear(tokens.GITHUB)
+            github_connect.reset()
         data["account"] = {
             "user_id": uid,
             "email": user.get("email"),
@@ -217,26 +268,44 @@ def _adopt(session: dict, home: Path | None) -> None:
 
 
 def sign_out(home: Path | None = None) -> None:
-    """Revoke the session if Supabase can be reached, then forget everything
-    local either way — offline sign-out must still sign out."""
-    reset()
-    github_connect.reset()
-    pair = tokens.load(tokens.SUPABASE)
-    if pair is not None:
-        try:
-            supabase.sign_out(_fresh_access(pair))
-        except supabase.AuthError as exc:
-            log.info("couldn't revoke the Primnox session (%s); signing out on this computer anyway", exc.code)
-    tokens.clear(tokens.SUPABASE)
-    tokens.clear(tokens.GITHUB)
-    state.update(state.clear_account, home)
+    """Sign out on this computer first, then tell Supabase. A network that
+    swallows packets must not keep someone signed in for half a minute, and an
+    offline sign-out must still sign out."""
+    with _session_lock:
+        reset()
+        github_connect.reset()
+        pair = tokens.load(tokens.SUPABASE)
+        uid = (state.load(home).get("account") or {}).get("user_id")
+        access = _access_tokens.pop(uid, None) if uid else None
+        tokens.clear(tokens.SUPABASE)
+        tokens.clear(tokens.GITHUB)
+        state.update(state.clear_account, home)
+    if pair is not None or access:
+        _spawn(lambda: _revoke(pair, access))
 
 
-def _fresh_access(pair: tokens.Tokens) -> str:
-    """Logout needs a live access token, and a desktop session is usually hours
-    old. Rotate it first when it has lapsed; if that fails, try the old one —
-    revocation is best effort."""
-    if pair.access_expires_at is None or _now() < pair.access_expires_at or not pair.refresh_token:
+def _revoke(pair: tokens.Tokens | None, access: str | None) -> None:
+    """Best effort, off the caller's thread: the person is already signed out
+    here whatever Supabase says."""
+    try:
+        token = access or _fresh_access(pair)
+        if token:
+            supabase.sign_out(token)
+    except supabase.AuthError as exc:
+        log.info("couldn't revoke the Primnox session (%s); it was signed out on this computer anyway", exc.code)
+    except Exception as exc:                      # a daemon thread must never take the process down
+        log.info("couldn't revoke the Primnox session (%s)", type(exc).__name__)
+
+
+def _fresh_access(pair: tokens.Tokens | None) -> str:
+    """Logout needs a live access token, and only the refresh token survives a
+    restart. Rotate when there is nothing usable left; revocation is best
+    effort, so a failure falls back to whatever is in hand."""
+    if pair is None:
+        return ""
+    if pair.access_token and (pair.access_expires_at is None or _now() < pair.access_expires_at):
+        return pair.access_token
+    if not pair.refresh_token:
         return pair.access_token
     try:
         return supabase.refresh(pair.refresh_token).get("access_token") or pair.access_token

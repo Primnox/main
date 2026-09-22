@@ -136,7 +136,26 @@ def _record(home: Path | None, **fields) -> None:
     state.update(lambda d: d["backup"].update(**fields), home)
 
 
+def _plain(exc: github.GitHubError) -> str:
+    """GitHub's own words name endpoints and integrations; a person needs to
+    know what to do. The detail stays in the log, not on the screen."""
+    if exc.status in (401, 403) and "rate limit" in exc.message.lower():
+        return "GitHub is asking Primnox to slow down. Backup will try again later."
+    if exc.status == 403:
+        return ("GitHub won't let Primnox write to the backup repository. On GitHub, check Primnox is still "
+                "installed on primnox-data, then try again.")
+    if exc.status == 404:
+        return ("Primnox can't find the backup repository any more. Turn backup off and on again to set it up.")
+    if exc.status == 422:
+        return "GitHub refused the backup. Turn backup off and on again to set it up."
+    if exc.status >= 500:
+        return "GitHub is having trouble. Backup will try again."
+    return "Backup couldn't reach the repository. Backup will try again."
+
+
 def _github_failure(home: Path | None, exc: github.GitHubError) -> BackupError:
+    if not isinstance(exc, (github.ReauthNeeded, github.Unreachable)):
+        log.warning("GitHub refused a backup step: %s", exc.message)
     if isinstance(exc, github.ReauthNeeded):
         def mark(d: dict) -> None:
             if d.get("github"):
@@ -147,8 +166,9 @@ def _github_failure(home: Path | None, exc: github.GitHubError) -> BackupError:
     if isinstance(exc, github.Unreachable):
         _record(home, last_error="Can't reach GitHub right now. Backup will try again.")
         return BackupError("github_unreachable", "Can't reach GitHub right now.", 502)
-    _record(home, last_error=exc.message)
-    return BackupError("github_error", exc.message, 502)
+    message = _plain(exc)
+    _record(home, last_error=message)
+    return BackupError("github_error", message, 502)
 
 
 def enable(home: Path | None = None) -> dict:
@@ -160,13 +180,30 @@ def enable(home: Path | None = None) -> dict:
         if inst is None:
             _record(home, needs_install=True, last_error=None)
             return view(state.load(home))
-        repo = github.get_repo(login, REPO_NAME) or github.create_repo(REPO_NAME, REPO_DESCRIPTION)
+        repo = github.get_repo(login, REPO_NAME)
+        if repo is None:
+            try:
+                repo = github.create_repo(REPO_NAME, REPO_DESCRIPTION)
+            except github.GitHubError as exc:
+                if exc.status == 422:
+                    # The repo exists but this installation can't see it — the
+                    # usual cause is "Only select repositories" without it.
+                    message = (f"You already have a repository called {REPO_NAME}, but Primnox can't see it. "
+                               "On GitHub, add it to Primnox's installation, then try again.")
+                    _record(home, needs_install=True, last_error=message)
+                    raise BackupError("repo_out_of_reach", message, 409) from exc
+                raise
         if not repo.get("private"):
             message = (f"{repo.get('full_name', REPO_NAME)} is public. Primnox only backs up to a private "
                        "repo — make it private on GitHub, then try again.")
             _record(home, last_error=message)
             raise BackupError("repo_public", message, 409)
         github.attach_repo(int(inst["id"]), int(repo["id"]))
+        if not any(int(r.get("id", 0)) == int(repo["id"]) for r in github.installation_repos(int(inst["id"]))):
+            message = (f"Primnox isn't allowed to write to {repo['full_name']}. On GitHub, open Primnox's "
+                       "installation and add the primnox-data repository, then try again.")
+            _record(home, needs_install=True, last_error=message)
+            raise BackupError("repo_out_of_reach", message, 409)
     except github.GitHubError as exc:
         raise _github_failure(home, exc) from exc
 
@@ -225,6 +262,10 @@ def _push(home: Path | None, force: bool) -> dict:
     _record(home, last_attempt_at=_iso())
     try:
         snap = snapshot.take(_db(home))
+    except snapshot.DatabaseUnavailable as exc:
+        # Shutting down, or the file is momentarily locked. Backup stays on.
+        _record(home, last_error=str(exc))
+        raise BackupError("database_busy", str(exc), 409) from exc
     except snapshot.VaultUnavailable as exc:
         _record(home, enabled=False, last_error=str(exc))
         raise BackupError("vault_off", str(exc), 409) from exc
@@ -241,6 +282,10 @@ def _push(home: Path | None, force: bool) -> dict:
         raise BackupError("snapshot_too_large", message, 413)
 
     repo = b["repo_full_name"]
+    if not repo:
+        message = "Backup hasn't finished setting up. Turn it on again."
+        _record(home, enabled=False, last_error=message)
+        raise BackupError("not_set_up", message, 409)
     meta = json.dumps({
         "format": FORMAT,
         # What a restore needs to know before it opens the file: storage/db.py
@@ -284,6 +329,20 @@ def seconds_until_due(b: dict, *, now: float, interval_s: float, retry_s: float)
     return max(0.0, due - now)
 
 
+# However far away the next push is, wake at least this often: the interval is
+# a tunable, and a sleeping thread would otherwise hold yesterday's value.
+MAX_SLEEP_S = 3600.0
+
+
+def next_sleep(delay: float | None) -> float | None:
+    return None if delay is None else min(delay, MAX_SLEEP_S)
+
+
+def reschedule() -> None:
+    """Recompute the next backup now — after a settings change, say."""
+    _wake.set()
+
+
 def _loop() -> None:
     while True:
         if _stopping.is_set():
@@ -302,7 +361,7 @@ def _loop() -> None:
         except Exception as exc:                 # never let the thread die
             log.warning("backup schedule could not be computed: %s", exc)
             delay = 3600.0
-        woke = _wake.wait(timeout=delay)
+        woke = _wake.wait(timeout=next_sleep(delay))
         _wake.clear()
         if woke or _stopping.is_set():
             continue                             # settings changed: recompute first
@@ -314,11 +373,20 @@ def _loop() -> None:
             log.warning("scheduled backup failed: %s", exc)
 
 
-def start_scheduler() -> None:
+def cleanup_stale_snapshots(home: Path | None = None) -> int:
+    """Remove any unencrypted snapshot left behind by a crash."""
+    return snapshot.cleanup_stale(home or paths.root())
+
+
+def start_scheduler(home: Path | None = None) -> None:
     """Once per process. Sleeps until the next push is due, or until enable,
     disable or Back up now wakes it — no polling timer."""
     global _scheduler_started
     resume()
+    try:
+        cleanup_stale_snapshots(home)
+    except Exception as exc:                       # never block startup on housekeeping
+        log.warning("could not sweep old snapshots: %s", type(exc).__name__)
     with _scheduler_guard:
         if _scheduler_started:
             _wake.set()
@@ -330,13 +398,19 @@ def start_scheduler() -> None:
 def stop(timeout: float = 30.0) -> bool:
     """Before shutdown locks the vault: no new snapshot may start, and one in
     progress must finish reading primnox.db before the plaintext is deleted.
-    An upload in flight is unaffected — it only holds bytes in memory."""
+    An upload in flight is unaffected — it only holds bytes in memory.
+
+    The door is shut inside the snapshot lock (snapshot.close), so a push that
+    passed its own check a moment ago still cannot open the database after
+    this returns."""
     _stopping.set()
     got = snapshot.LOCK.acquire(timeout=timeout)
     if got:
         snapshot.LOCK.release()
+    snapshot.close()
     return got
 
 
 def resume() -> None:
     _stopping.clear()
+    snapshot.reopen()

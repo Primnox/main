@@ -23,7 +23,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowSyncRegular, OpenRegular } from '@fluentui/react-icons';
-import { api, type Account } from '../../lib/crs';
+import { api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
 import { useAccount } from '../account/context';
 import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
@@ -72,7 +72,7 @@ export function AccountTab() {
     try {
       setAccount(await fn());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That didn’t work. Try again.');
+      setError(friendlyError(e));
     } finally {
       setBusy(false);
     }
@@ -121,7 +121,10 @@ export function AccountTab() {
             <Avatar name={gh.login ?? undefined} image={gh.avatar_url ? { src: gh.avatar_url } : undefined} size={32} />
             <div className={styles.whoText}>
               <Text weight="semibold">@{gh.login}</Text>
-              <Caption1 className={s.sub}>Connected</Caption1>
+              {/* The token is still on disk, so the login shows — but GitHub
+                  is refusing it. Saying "Connected" next to the warning bar
+                  below would contradict it. */}
+              <Caption1 className={s.sub}>{gh.reauth_needed ? 'Needs reconnecting' : 'Connected'}</Caption1>
             </div>
             <Button disabled={busy} onClick={() => setConfirmDisconnect(true)}>
               Disconnect

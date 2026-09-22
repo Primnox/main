@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from account_fakes import FakeGitHub, FakeKeyring, signed_in_tokens  # noqa: E402
-from primnox2.account import backup, github, snapshot, state, tokens  # noqa: E402
+from primnox2.account import backup, github, state, tokens  # noqa: E402
 from primnox2.storage import vault  # noqa: E402
 
 KEY = bytes(range(32))
@@ -58,6 +58,7 @@ def env(monkeypatch, tmp_path):
     gh.on("GET", f"/repos/{REPO}", (404, {"message": "Not Found"}))
     gh.on("POST", "/user/repos", (201, {"id": 5, "full_name": REPO, "private": True}))
     gh.on("PUT", "/user/installations/11/repositories/5", (204, {}))
+    gh.on("GET", "/user/installations/11/repositories", (200, {"repositories": [{"id": 5}]}))
     gh.on("POST", f"/repos/{REPO}/git/blobs", blob)
     gh.on("POST", f"/repos/{REPO}/git/trees", (201, {"sha": "tree1"}))
     gh.on("POST", f"/repos/{REPO}/git/commits", commit)

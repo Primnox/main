@@ -18,6 +18,15 @@ from primnox2.storage import vault  # noqa: E402
 KEY = bytes(range(32))
 
 
+@pytest.fixture(autouse=True)
+def _not_shutting_down():
+    """backup.stop() (a shutdown, in this process or an earlier test) shuts the
+    snapshot door; every test here starts with it open."""
+    snapshot.reopen()
+    yield
+    snapshot.reopen()
+
+
 @pytest.fixture
 def live_db(tmp_path):
     """A WAL-mode database with committed rows still sitting in -wal, held open

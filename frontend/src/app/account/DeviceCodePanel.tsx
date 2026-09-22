@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Body1, Button, Caption1, MessageBar, MessageBarBody, Spinner, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1, Button, Caption1, Link, MessageBar, MessageBarBody, Spinner, makeStyles, tokens } from '@fluentui/react-components';
 import { CheckmarkRegular, CopyRegular, OpenRegular } from '@fluentui/react-icons';
-import { api, type Account } from '../../lib/crs';
+import { api, friendlyError, type Account } from '../../lib/crs';
 import { COPY_FEEDBACK_MS } from './context';
 
 const useStyles = makeStyles({
@@ -46,7 +46,21 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
     try {
       onChange(await fn());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'That didn’t work. Try again.');
+      setError(friendlyError(e));
+    }
+  };
+
+  const copy = async () => {
+    setError(null);
+    try {
+      /* Not a given: a locked-down clipboard, a headless window or a denied
+         permission all reject here, and a Copy button that quietly does
+         nothing leaves someone pasting an empty clipboard into GitHub. */
+      await navigator.clipboard.writeText(device.user_code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
+    } catch {
+      setError(`Primnox couldn't copy the code — type it in by hand: ${device.user_code}`);
     }
   };
 
@@ -62,20 +76,22 @@ export function DeviceCodePanel({ account, onChange }: { account: Account; onCha
         <Button appearance="primary" icon={<OpenRegular />} onClick={() => act(api.githubOpen)}>
           Open GitHub
         </Button>
-        <Button
-          icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
-          onClick={async () => {
-            await navigator.clipboard.writeText(device.user_code);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
-          }}
-        >
+        <Button icon={copied ? <CheckmarkRegular /> : <CopyRegular />} onClick={copy}>
           {copied ? 'Copied' : 'Copy code'}
         </Button>
         <Button appearance="subtle" onClick={() => act(api.githubCancel)}>
           Cancel
         </Button>
       </div>
+      {/* Where the code goes, written out: "Open GitHub" may have opened
+          nothing at all, and a code with no address is a dead end. */}
+      <Caption1>
+        The page is{' '}
+        <Link href={device.verification_uri} target="_blank" rel="noreferrer">
+          {device.verification_uri.replace(/^https?:\/\//, '')}
+        </Link>{' '}
+        — open it on any device if it didn't open here.
+      </Caption1>
       <div className={styles.waiting} role="status">
         <Spinner size="tiny" />
         <Caption1>Waiting for you to approve on GitHub…</Caption1>

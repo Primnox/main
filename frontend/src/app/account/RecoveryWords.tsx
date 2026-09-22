@@ -70,6 +70,7 @@ export function RecoveryWords({
   const asked = useMemo(() => positions ?? pickPositions(), [positions]);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [phase, setPhase] = useState<'show' | 'confirm'>('show');
   const [answers, setAnswers] = useState<string[]>(['', '', '']);
   const [wrong, setWrong] = useState(false);
@@ -101,13 +102,20 @@ export function RecoveryWords({
                 size="small"
                 icon={copied ? <CheckmarkRegular /> : <CopyRegular />}
                 onClick={async () => {
-                  await navigator.clipboard.writeText(list.join(' '));
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
+                  try {
+                    await navigator.clipboard.writeText(list.join(' '));
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
+                  } catch {
+                    // A refused clipboard must not read as "copied" — the words
+                    // are on screen right now and this is the only time they are.
+                    setCopyFailed(true);
+                  }
                 }}
               >
                 {copied ? 'Copied' : 'Copy'}
               </Button>
+              {copyFailed && <span>Copying is blocked here — write them down from the screen.</span>}
             </div>
             <Checkbox
               checked={saved}

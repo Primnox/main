@@ -15,7 +15,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { PrimnoxMark } from '@primnox/ui';
-import { api, type Account } from '../../lib/crs';
+import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 
 const useStyles = makeStyles({
@@ -33,6 +33,7 @@ const useStyles = makeStyles({
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   waiting: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground2 },
   fine: { color: tokens.colorNeutralForeground3 },
+  link: { wordBreak: 'break-all' },
 });
 
 type Mode = 'signin' | 'signup';
@@ -54,11 +55,21 @@ export function SignInScreen() {
   const [busy, setBusy] = useState<'password' | 'github' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /* A browser sign-in that failed is still in the account when this screen
+     re-renders. Once someone has moved on to the password form it is history,
+     not news — but a *new* failure (or the same one from a fresh attempt)
+     must still be shown, so what's dismissed is the message, not the idea. */
+  const [dismissed, setDismissed] = useState<string | null>(null);
+
+  const githubWaiting = account.pending?.status === 'pending';
+  const githubFailed = account.pending?.status === 'failed' ? account.pending.error : null;
+  const movedOn = () => githubFailed && setDismissed(githubFailed);
 
   const act = async (kind: 'password' | 'github', fn: () => Promise<Account>) => {
     setBusy(kind);
     setError(null);
     setNotice(null);
+    if (kind === 'github') setDismissed(null);   // this attempt's ending is news again
     try {
       const next = await fn();
       if (next.notice) {
@@ -67,7 +78,7 @@ export function SignInScreen() {
       }
       setAccount(next);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong. Try again.');
+      setError(friendlyError(e));
     } finally {
       setBusy(null);
       if (kind === 'password') setPassword('');
@@ -81,9 +92,6 @@ export function SignInScreen() {
       mode === 'signup' ? api.signupPassword(email.trim(), password) : api.signinPassword(email.trim(), password),
     );
   };
-
-  const githubWaiting = account.pending?.status === 'pending';
-  const githubFailed = account.pending?.status === 'failed' ? account.pending.error : null;
 
   return (
     <div className={styles.panel}>
@@ -102,6 +110,19 @@ export function SignInScreen() {
             <Spinner size="tiny" />
             <Body1>Finish signing in with GitHub in your browser…</Body1>
           </div>
+          {/* The backend reports the address when it could not open a browser
+              itself — on a machine with no default browser the spinner above
+              would otherwise be the whole story, for ever. */}
+          {account.pending?.url && (
+            <MessageBar intent="info" layout="multiline">
+              <MessageBarBody>
+                Primnox couldn't open your browser. Open this address yourself:{' '}
+                <Link className={styles.link} href={account.pending.url} target="_blank" rel="noreferrer">
+                  {account.pending.url}
+                </Link>
+              </MessageBarBody>
+            </MessageBar>
+          )}
           <div className={styles.actions}>
             <Button onClick={() => act('github', api.signinGithub)} disabled={busy !== null}>
               Open the browser again
@@ -117,9 +138,15 @@ export function SignInScreen() {
             <Field label="Email" required>
               <Input
                 type="email"
+                name="email"
                 value={email}
                 autoComplete="email"
-                onChange={(_, d) => setEmail(d.value)}
+                /* The first thing anyone does here is type an address. */
+                autoFocus
+                onChange={(_, d) => {
+                  setEmail(d.value);
+                  movedOn();
+                }}
                 disabled={busy !== null}
               />
             </Field>
@@ -130,9 +157,13 @@ export function SignInScreen() {
             >
               <Input
                 type="password"
+                name="password"
                 value={password}
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                onChange={(_, d) => setPassword(d.value)}
+                onChange={(_, d) => {
+                  setPassword(d.value);
+                  movedOn();
+                }}
                 disabled={busy !== null}
               />
             </Field>
@@ -163,6 +194,9 @@ export function SignInScreen() {
             <Link
               as="button"
               inline
+              /* Switching mid-request would relabel the button under a request
+                 already on its way, and the answer would land on the wrong screen. */
+              disabled={busy !== null}
               onClick={() => {
                 setMode(mode === 'signup' ? 'signin' : 'signup');
                 setError(null);
@@ -175,7 +209,7 @@ export function SignInScreen() {
         </>
       )}
 
-      {githubFailed && !githubWaiting && (
+      {githubFailed && githubFailed !== dismissed && !githubWaiting && (
         <MessageBar intent="warning" layout="multiline">
           <MessageBarBody>{githubFailed}</MessageBarBody>
         </MessageBar>

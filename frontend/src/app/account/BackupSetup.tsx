@@ -12,7 +12,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { OpenRegular } from '@fluentui/react-icons';
-import { ApiError, api } from '../../lib/crs';
+import { ApiError, api, friendlyError } from '../../lib/crs';
 import { useAccount } from './context';
 import { RecoveryWords } from './RecoveryWords';
 import { CONNECT_ENDINGS, DeviceCodePanel } from './DeviceCodePanel';
@@ -66,7 +66,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       }
       setError({
         code: e instanceof ApiError ? e.code : null,
-        message: e instanceof Error ? e.message : 'Backup could not be turned on.',
+        message: friendlyError(e, 'Backup could not be turned on.'),
       });
       setStep('done');
     }
@@ -77,7 +77,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
     try {
       setAccount(await api.githubConnect());
     } catch (e) {
-      setError({ code: e instanceof ApiError ? e.code : null, message: e instanceof Error ? e.message : 'Could not start.' });
+      setError({ code: e instanceof ApiError ? e.code : null, message: friendlyError(e, 'Could not start.') });
     }
   };
 
@@ -94,16 +94,35 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
     try {
       const vault = await api.vault();
       if (!vault.enabled) {
-        const { mnemonic } = await api.setupVault();
+        /* Ask for a phrase to *show*, not to use. Turning encryption on here
+           would key the data to twelve words the person may never have read —
+           and if they close the window at the next step, nothing can show them
+           again. Encryption goes on in confirmWords(), after they prove they
+           wrote them down. */
+        const { mnemonic } = await api.newVaultPhrase();
         setWords(mnemonic);
         setStep('words');
         return;
       }
     } catch (e) {
-      setError({ code: null, message: e instanceof Error ? e.message : 'Encryption could not be turned on.' });
+      setError({ code: null, message: friendlyError(e, 'Encryption could not be turned on.') });
       setStep('done');
       return;
     }
+    await enable();
+  };
+
+  const confirmWords = async (mnemonic: string) => {
+    setStep('working');
+    setError(null);
+    try {
+      await api.setupVault(mnemonic);
+    } catch (e) {
+      setError({ code: null, message: friendlyError(e, 'Encryption could not be turned on.') });
+      setStep('done');
+      return;
+    }
+    setWords(null);
     await enable();
   };
 
@@ -120,7 +139,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
     try {
       setAccount(await api.openAccountPage('install'));
     } catch (e) {
-      setError({ code: null, message: e instanceof Error ? e.message : 'Could not open GitHub.' });
+      setError({ code: null, message: friendlyError(e, 'Could not open GitHub.') });
     }
   };
 
@@ -163,14 +182,12 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             These words are the key to your data on this computer and to the backup. Primnox will ask for three of them
             back, so write them down now.
           </Body1>
-          <RecoveryWords
-            words={words}
-            requireConfirm
-            onDone={() => {
-              setWords(null);
-              void enable();
-            }}
-          />
+          <RecoveryWords words={words} requireConfirm onDone={() => void confirmWords(words)} />
+          <div className={styles.actions}>
+            <Button appearance="subtle" onClick={onClose}>
+              {variant === 'first-run' ? 'Not now' : 'Cancel'}
+            </Button>
+          </div>
         </>
       )}
 
@@ -209,10 +226,21 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       )}
 
       {step === 'working' && (
-        <div className={styles.working} role="status">
-          <Spinner size="small" />
-          <Body1>Setting up your backup…</Body1>
-        </div>
+        <>
+          <div className={styles.working} role="status">
+            <Spinner size="small" />
+            <Body1>Setting up your backup…</Body1>
+          </div>
+          {/* GitHub can take a long time, or never answer. On first run this
+              screen is the whole window, so without a way out a slow request
+              is indistinguishable from a locked app. Setup carries on in the
+              backend; leaving only stops watching it. */}
+          <div className={styles.actions}>
+            <Button appearance="subtle" onClick={onClose}>
+              {variant === 'first-run' ? 'Continue to Primnox' : 'Cancel'}
+            </Button>
+          </div>
+        </>
       )}
 
       {step === 'install' && (

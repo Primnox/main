@@ -34,7 +34,10 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(tokens, "_keyring", lambda: kr)
     sb = FakeGitHub().install(monkeypatch, module=supabase)
     opened: list[str] = []
-    monkeypatch.setattr(identity, "_open", opened.append)
+    monkeypatch.setattr(identity, "_open", lambda url: bool(opened.append(url)) or True)
+    # Sign-out revokes on a background thread; run it inline so the test can see it.
+    monkeypatch.setattr(identity, "_spawn", lambda fn: fn())
+    identity._access_tokens.clear()
     identity.reset()
     yield {"sb": sb, "home": tmp_path, "kr": kr, "opened": opened}
     identity.reset()
@@ -125,7 +128,7 @@ def _start(env) -> tuple[str, str]:
 def test_github_opens_the_browser_with_a_bound_pkce_flow(env):
     flow_id, challenge = _start(env)
     assert env["opened"][-1].startswith(f"{supabase.URL}/auth/v1/authorize?")
-    assert identity.pending_view() == {"method": "github", "status": "pending", "error": None}
+    assert identity.pending_view() == {"method": "github", "status": "pending", "error": None, "url": None}
     assert len(flow_id) >= 24 and len(challenge) == 43
     assert env["sb"].requests == []                  # nothing sent until the browser comes back
 
@@ -144,6 +147,13 @@ def test_github_round_trip_signs_in_with_the_matching_verifier(env):
     assert identity.pending_view() is None
 
 
+def test_when_no_browser_opens_the_screen_can_still_offer_the_link(env, monkeypatch):
+    monkeypatch.setattr(identity, "_open", lambda _url: False)
+    identity.start_github(env["home"])
+    view = identity.pending_view()
+    assert view["status"] == "pending" and view["url"].startswith(f"{supabase.URL}/auth/v1/authorize?")
+
+
 def test_a_callback_for_a_flow_primnox_never_started_is_refused(env):
     _start(env)
     with pytest.raises(identity.IdentityError) as err:
@@ -158,13 +168,15 @@ def test_a_callback_with_no_flow_at_all_is_refused(env):
     assert err.value.code == "oauth_unknown"
 
 
-def test_a_used_link_cannot_be_replayed(env):
+def test_a_used_link_is_never_exchanged_twice(env):
+    """Reloading the page that already worked is not an error — but the code
+    must never be sent to Supabase a second time."""
     env["sb"].on("POST", f"{TOKEN}?grant_type=pkce", (200, session(uid="u-gh", provider="github")))
     flow_id, _ = _start(env)
     identity.finish_github(flow_id, "code-1")
-    with pytest.raises(identity.IdentityError):
-        identity.finish_github(flow_id, "code-2")
+    identity.finish_github(flow_id, "code-2")          # the reload
     assert len(env["sb"].requests) == 1
+    assert _account(env)["user_id"] == "u-gh"
 
 
 def test_a_failed_link_cannot_be_retried_by_reloading(env):
@@ -195,7 +207,8 @@ def test_cancelling_on_github_is_reported_plainly(env):
     with pytest.raises(identity.IdentityError) as err:
         identity.finish_github(flow_id, None, "access_denied", "The user denied the request")
     assert err.value.code == "oauth_denied"
-    assert identity.pending_view() == {"method": "github", "status": "failed", "error": "You cancelled on GitHub."}
+    assert identity.pending_view() == {"method": "github", "status": "failed",
+                                       "error": "You cancelled on GitHub.", "url": None}
 
 
 def test_starting_again_replaces_the_old_flow(env):
@@ -257,6 +270,7 @@ def test_sign_out_offline_still_signs_out(env, monkeypatch):
 
 def test_sign_out_rotates_a_lapsed_session_before_revoking_it(env, monkeypatch):
     _signed_in(env, expires_at=100.0)
+    identity._access_tokens.clear()          # a restart: only the refresh token survived
     monkeypatch.setattr(identity, "_now", lambda: 200.0)
     env["sb"].on("POST", f"{TOKEN}?grant_type=refresh_token", (200, {"access_token": "sb-fresh"}))
     env["sb"].on("POST", "/auth/v1/logout?scope=local", (204, {}))

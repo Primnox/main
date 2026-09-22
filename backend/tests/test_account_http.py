@@ -36,7 +36,7 @@ def client(monkeypatch):
     identity.reset()
     github_connect.reset()
     opened: list[str] = []
-    monkeypatch.setattr(identity, "_open", opened.append)
+    monkeypatch.setattr(identity, "_open", lambda url: bool(opened.append(url)) or True)
     with TestClient(app) as c:
         account_file = paths.root() / state.FILE
         # Under the module's lock: the backup scheduler thread reads this file,
@@ -291,3 +291,35 @@ def test_a_foreign_origin_cannot_drive_the_account(client, sb, path):
                        headers={"Origin": "https://attacker.example"})
     assert resp.status_code == 403
     assert sb.requests == []
+
+
+# ── /vault/phrase: words to show, with nothing switched on ───────────────────
+def test_a_phrase_can_be_shown_without_turning_encryption_on(client, monkeypatch):
+    """The words are shown exactly once. If encryption went on first and the
+    window closed at that screen, the data would be keyed to words nobody
+    read — so this route hands out a phrase and changes nothing."""
+    from primnox2.storage import vault
+    monkeypatch.setattr(vault, "is_enabled", lambda _p: False)
+    called: list[object] = []
+    monkeypatch.setattr(vault, "setup_vault", lambda *a, **k: called.append(a))
+
+    resp = _call(client, "POST", "/vault/phrase")
+    assert resp.status_code == 200
+    words = resp.json()["mnemonic"].split()
+    assert len(words) == 12
+    assert vault.validate_mnemonic(" ".join(words))[0]
+    assert called == []                                   # nothing was enabled
+
+    second = _call(client, "POST", "/vault/phrase").json()["mnemonic"]
+    assert second != resp.json()["mnemonic"]              # never a fixed phrase
+
+
+def test_a_phrase_is_refused_once_encryption_is_already_on(client, monkeypatch):
+    from primnox2.storage import vault
+    monkeypatch.setattr(vault, "is_enabled", lambda _p: True)
+    assert _call(client, "POST", "/vault/phrase").status_code == 409
+
+
+def test_a_foreign_origin_cannot_ask_for_a_phrase(client):
+    resp = client.post("/vault/phrase", headers={"Origin": "https://attacker.example"})
+    assert resp.status_code == 403

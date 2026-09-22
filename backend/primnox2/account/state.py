@@ -102,10 +102,36 @@ def load(home: Path | None = None) -> dict:
                 f"account.json is version {data.get('version')}, this Primnox reads version {VERSION}. "
                 "It was written by a newer Primnox — update the app."
             )
-        backup = default_backup()
-        backup.update(data.get("backup") or {})
-        data["backup"] = backup
-        return data
+        return _repair(data)
+
+
+def _repair(data: dict) -> dict:
+    """Valid JSON is not the same as a valid account file: a hand edit, a sync
+    tool or a half-migrated copy can leave the right keys with the wrong types.
+    Anything that isn't the shape this module writes is dropped back to its
+    default rather than allowed to crash every request — a crash here keeps
+    the whole app behind the sign-in gate."""
+    if not isinstance(data.get("device_id"), str) or not data["device_id"]:
+        data["device_id"] = uuid.uuid4().hex
+    if not isinstance(data.get("account"), dict) or not data["account"].get("user_id"):
+        data["account"] = None
+    if not isinstance(data.get("github"), dict) or not data["github"].get("login"):
+        data["github"] = None
+    if not isinstance(data.get("last_owner_id"), str):
+        data["last_owner_id"] = None
+    backup = default_backup()
+    raw = data.get("backup")
+    if isinstance(raw, dict):
+        for key, default_value in backup.items():
+            value = raw.get(key, default_value)
+            if default_value is False or key in ("enabled", "needs_install", "owner_mismatch"):
+                backup[key] = value if isinstance(value, bool) else False
+            elif key in ("installation_id", "repo_id"):
+                backup[key] = value if isinstance(value, int) and not isinstance(value, bool) else None
+            else:
+                backup[key] = value if isinstance(value, str) else None
+    data["backup"] = backup
+    return data
 
 
 def update(change: Callable[[dict], None], home: Path | None = None) -> dict:
@@ -127,9 +153,11 @@ def clear_account(data: dict) -> None:
 
 
 def clear_github(data: dict) -> None:
+    """The backup's repository, errors and history belong to the GitHub
+    connection; without it none of them mean anything, and on a shared
+    computer they are the last person's details."""
     data["github"] = None
-    data["backup"]["enabled"] = False
-    data["backup"]["needs_install"] = False
+    data["backup"] = default_backup()
 
 
 def _migrate_v1(old: dict) -> dict:

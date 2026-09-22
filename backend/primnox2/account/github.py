@@ -190,6 +190,13 @@ def find_installation() -> dict | None:
     return None
 
 
+def installation_repos(installation_id: int) -> list[dict]:
+    """The repositories this installation may touch, as the signed-in user
+    sees them. Used to check that attaching worked rather than assuming it."""
+    body = _api("GET", f"/user/installations/{installation_id}/repositories?per_page=100")
+    return body.get("repositories", [])
+
+
 def get_repo(owner: str, name: str) -> dict | None:
     return _api("GET", f"/repos/{owner}/{name}", missing_ok=True)
 

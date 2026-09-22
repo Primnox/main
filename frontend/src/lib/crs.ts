@@ -556,8 +556,10 @@ export type Account = {
   state: 'signed_out' | 'signing_in' | 'signed_in';
   user: { name: string | null; email: string | null; avatar_url: string | null; provider: string } | null;
   credentials_saved: boolean;
-  /** A browser sign-in (Continue with GitHub) in progress, or why it failed. */
-  pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null } | null;
+  /** A browser sign-in (Continue with GitHub) in progress, or why it failed.
+      `url` is set only when Primnox could not open a browser itself, so the
+      person can open the address by hand. */
+  pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null; url?: string | null } | null;
   github: {
     connected: boolean;
     login: string | null;
@@ -571,6 +573,20 @@ export type Account = {
   /** Only on create-account: what to tell the person when email must be confirmed first. */
   notice?: string | null;
 };
+
+/* Every failure the account screens can hit, in words. A raw "Failed to
+   fetch" or "422 Unprocessable Entity" tells the person nothing they can do. */
+export function friendlyError(e: unknown, fallback = 'That didn\u2019t work. Try again.'): string {
+  if (e instanceof ApiError) {
+    if (e.code) return e.message;
+    if (e.status === 422 || e.status === 400) return 'Primnox couldn\u2019t read that request. Try again.';
+    if (e.status >= 500) return 'Primnox\u2019s background service had a problem. Try again.';
+    return e.message || fallback;
+  }
+  // fetch() rejects with TypeError when the backend isn't listening.
+  if (e instanceof TypeError) return 'Primnox\u2019s background service isn\u2019t responding. Give it a moment, then try again.';
+  return e instanceof Error && e.message ? e.message : fallback;
+}
 
 const post = (path: string, body?: unknown): Promise<Account> =>
   fetch(`${API}${path}`, {
@@ -921,9 +937,14 @@ export const api = {
   /* ── Vault ─────────────────────────────────────────────────────────────
      `setup` returns the mnemonic exactly once; nothing can reproduce it. */
   vault: (): Promise<{ enabled: boolean; locked: boolean }> => fetch(`${API}/vault`).then(json),
-  setupVault: (): Promise<{ mnemonic: string }> =>
+  /** A phrase to show, not yet in use — encryption is only switched on once
+      the person confirms they wrote it down (see newVaultPhrase + setupVault). */
+  newVaultPhrase: (): Promise<{ mnemonic: string }> =>
+    fetch(`${API}/vault/phrase`, { method: 'POST' }).then(json),
+  setupVault: (mnemonic?: string): Promise<{ mnemonic: string }> =>
     fetch(`${API}/vault/setup`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mnemonic ? { mnemonic } : {}),
     }).then(json),
   disableVault: () => fetch(`${API}/vault/disable`, { method: 'POST' }).then(json),
 

@@ -17,6 +17,8 @@ body and handed on; nothing here ever puts it in a response.
 from __future__ import annotations
 
 import html
+import logging
+import re
 import webbrowser
 
 from fastapi import APIRouter, Body, HTTPException
@@ -25,6 +27,26 @@ from fastapi.responses import HTMLResponse
 from . import backup, github_connect, identity, state
 
 router = APIRouter()
+
+
+class _RedactCallbackQuery(logging.Filter):
+    """uvicorn logs the whole request line, and the browser hands the OAuth
+    code back in the query string. The code is single-use and useless without
+    the PKCE verifier, but a one-time credential still does not belong in a
+    log file."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple):
+            record.args = tuple(
+                _REDACT.sub(r"\1=<redacted>", a) if isinstance(a, str) and "/account/oauth/callback" in a else a
+                for a in args
+            )
+        return True
+
+
+_REDACT = re.compile(r"\b(code|flow)=[^&\s\"]+")
+logging.getLogger("uvicorn.access").addFilter(_RedactCallbackQuery())
 
 _ERRORS = (identity.IdentityError, github_connect.ConnectError, backup.BackupError)
 

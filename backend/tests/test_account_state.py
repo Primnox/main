@@ -36,12 +36,12 @@ def test_update_round_trips(tmp_path):
 
 def test_sign_out_keeps_device_and_owner(tmp_path):
     device = state.load(tmp_path)["device_id"]
-    state.update(lambda d: d.update(account={"github_id": 7}, last_owner_id=7), tmp_path)
+    state.update(lambda d: d.update(account={"user_id": "u-7"}, last_owner_id="u-7"), tmp_path)
     state.update(state.clear_account, tmp_path)
     after = state.load(tmp_path)
     assert after["account"] is None
     assert after["device_id"] == device
-    assert after["last_owner_id"] == 7
+    assert after["last_owner_id"] == "u-7"
 
 
 def test_failed_write_leaves_the_previous_file_intact(tmp_path, monkeypatch):

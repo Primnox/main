@@ -19,6 +19,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from . import paths
@@ -57,6 +58,14 @@ ALLOWED_ORIGINS = {
 }
 
 app = FastAPI(title="Primnox V2")
+# A name that resolves to 127.0.0.1 is same-origin with this server, so the
+# Origin check below cannot see it (DNS rebinding). The Host header is what
+# tells "the app talking to its own backend" from "a page on the internet
+# pointed at your machine", and only these names are this backend's.
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"],
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(ALLOWED_ORIGINS),
@@ -172,7 +181,7 @@ async def _startup() -> None:
     recorder.start()
     scheduler.scheduler.start()
     # After db.init(): the schedule reads its interval from the tunables table.
-    account_backup.start_scheduler()
+    account_backup.start_scheduler(APPDATA)
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -1350,6 +1359,23 @@ async def vault_status() -> dict:
         "enabled": vault.is_enabled(db_path),
         "locked": vault.is_locked(db_path),
     }
+
+
+@app.post("/vault/phrase")
+async def vault_phrase() -> dict:
+    """A phrase to show, with nothing switched on yet.
+
+    Backup setup shows the twelve words before encrypting anything, because
+    the words are shown exactly once: if setup_vault() ran first and the
+    person closed the window at that screen, their data would be keyed to
+    twelve words nobody had read, and no part of this app could show them
+    again. Nothing here is stored — the phrase becomes real only when it
+    comes back to /vault/setup.
+    """
+    db_path = APPDATA / "primnox.db"
+    if vault.is_enabled(db_path):
+        raise HTTPException(status_code=409, detail="Vault is already enabled")
+    return {"mnemonic": vault.generate_mnemonic()}
 
 
 @app.post("/vault/setup")

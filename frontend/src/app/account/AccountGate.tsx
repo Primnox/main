@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Spinner, makeStyles, tokens } from '@fluentui/react-components';
+import { MessageBar, MessageBarBody, MessageBarTitle, Spinner, makeStyles, tokens } from '@fluentui/react-components';
 import { FluentTitleBar } from '@primnox/ui';
-import { api, type Account } from '../../lib/crs';
+import { ApiError, api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from './BackupSetup';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
 import { SignInScreen } from './SignInScreen';
@@ -41,6 +41,10 @@ const useStyles = makeStyles({
    fail by design; backing off keeps a slow machine from being hammered. */
 const BOOT_RETRY_START_MS = 250;
 const BOOT_RETRY_MAX_MS = 4000;
+/* After this long with no answer, stop implying it is about to start. The
+   retries continue underneath, so it recovers on its own if the backend
+   eventually comes up. */
+const BOOT_PATIENCE_MS = 15_000;
 
 /* Who is using Primnox, decided before anything else mounts.
  *
@@ -54,20 +58,39 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const styles = useStyles();
   const [account, setAccount] = useState<Account | null>(null);
   const [offerBackup, setOfferBackup] = useState(false);
+  const [bootError, setBootError] = useState<string | null>(null);
   const everSignedOut = useRef(false);
+  /* Bumped whenever a person's own action sets the account. A poll that was
+     already in flight then lands with a stale answer, and must be ignored —
+     otherwise Cancel is undone a second later. */
+  const epoch = useRef(0);
+  const adopt = (next: Account) => {
+    epoch.current += 1;
+    setAccount(next);
+  };
 
   useEffect(() => {
     let cancelled = false;
     let timer: number | undefined;
     let delay = BOOT_RETRY_START_MS;
+    const startedAt = Date.now();
     const ask = () => {
       api
         .account()
         .then((a) => {
-          if (!cancelled) setAccount(a);
-        })
-        .catch(() => {
           if (cancelled) return;
+          setBootError(null);
+          adopt(a);
+        })
+        .catch((e) => {
+          if (cancelled) return;
+          // An answer, but an unhappy one: the backend is up and has something
+          // to say. Retrying silently would hide it behind a spinner for ever.
+          if (e instanceof ApiError) {
+            setBootError(friendlyError(e));
+            return;
+          }
+          if (Date.now() - startedAt > BOOT_PATIENCE_MS) setBootError(friendlyError(e));
           timer = window.setTimeout(ask, delay);
           delay = Math.min(delay * 2, BOOT_RETRY_MAX_MS);
         });
@@ -91,7 +114,10 @@ export function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!account || !needsPolling(account)) return;
     const id = window.setInterval(() => {
-      api.account().then(setAccount).catch(() => {
+      const seen = epoch.current;
+      api.account().then((next) => {
+        if (seen === epoch.current) setAccount(next);   // still the same state we polled for
+      }).catch(() => {
         /* a missed poll is retried on the next tick */
       });
     }, ACCOUNT_POLL_MS);
@@ -103,7 +129,18 @@ export function AccountGate({ children }: { children: ReactNode }) {
       <div className={styles.frame}>
         <FluentTitleBar />
         <div className={styles.stage}>
-          <Spinner size="medium" label="Starting Primnox…" />
+          {bootError ? (
+            <div className={styles.card}>
+              <MessageBar intent="error" layout="multiline">
+                <MessageBarBody>
+                  <MessageBarTitle>Primnox couldn't start</MessageBarTitle>
+                  {bootError}
+                </MessageBarBody>
+              </MessageBar>
+            </div>
+          ) : (
+            <Spinner size="medium" label="Starting Primnox…" />
+          )}
         </div>
       </div>
     );
@@ -111,7 +148,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
 
   const gated = account.state !== 'signed_in' || offerBackup;
   return (
-    <AccountContext.Provider value={{ account, setAccount }}>
+    <AccountContext.Provider value={{ account, setAccount: adopt }}>
       {gated ? (
         <div className={styles.frame}>
           <FluentTitleBar />

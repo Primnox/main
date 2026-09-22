@@ -39,16 +39,21 @@ describe('BackupSetup', () => {
 
   it('with encryption off, the 12 words come first and GitHub only after they are confirmed', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
+    const phrase = vi.spyOn(api, 'newVaultPhrase').mockResolvedValue({ mnemonic: WORDS });
     const setup = vi.spyOn(api, 'setupVault').mockResolvedValue({ mnemonic: WORDS });
     const enable = vi.spyOn(api, 'backupEnable').mockResolvedValue(ready());
     renderWithAccount(<BackupSetup variant="first-run" onClose={() => {}} />, makeAccount({}, {}, connected));
 
     await userEvent.click(screen.getByRole('button', { name: 'Turn on backup' }));
-    expect(setup).toHaveBeenCalledOnce();
+    expect(phrase).toHaveBeenCalledOnce();
     expect(await screen.findByText('First, your 12 words')).toBeInTheDocument();
+    /* Nothing is encrypted yet: the phrase on screen is only a proposal until
+       they prove they wrote it down. Leaving now leaves the data as it was. */
+    expect(setup).not.toHaveBeenCalled();
     expect(enable).not.toHaveBeenCalled();
 
     await writeDownAndConfirm();
+    expect(setup).toHaveBeenCalledWith(WORDS);
     expect(enable).toHaveBeenCalledOnce();
     expect(await screen.findByText('Backed up')).toBeInTheDocument();
     expect(screen.getByText(/octo\/primnox-data/)).toBeInTheDocument();
