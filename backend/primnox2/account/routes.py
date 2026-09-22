@@ -1,27 +1,32 @@
-"""HTTP for sign-in and backup.
+"""HTTP for the Primnox account, the GitHub connection, and backup.
 
 A router rather than more of app.py, the way integrations/routes.py is: this is
 a new surface with no state shared with the conversation runtime.
 
-Handlers that can reach GitHub are plain `def`, so FastAPI runs them on its
-thread pool — a slow GitHub must not stall the websocket streaming a reply.
-`GET /account` never reaches GitHub at all: it is what the sign-in gate asks on
+Handlers that reach Supabase or GitHub are plain `def`, so FastAPI runs them on
+its thread pool — a slow network must not stall the websocket streaming a
+reply. `GET /account` reaches nothing: it is what the sign-in gate asks on
 every launch, and a signed-in user who is offline must get an answer at once.
 
-Every route answers with the whole account view, so the UI replaces its state
+Every POST answers with the whole account view, so the UI replaces its state
 with whatever came back instead of patching pieces of it. Errors are
 `{"detail": {"code", "message"}}` — the UI switches on `code` and shows
-`message`, which is written for a person.
+`message`, which is written for a person. A password is read from the request
+body and handed on; nothing here ever puts it in a response.
 """
 from __future__ import annotations
 
+import html
 import webbrowser
 
 from fastapi import APIRouter, Body, HTTPException
+from fastapi.responses import HTMLResponse
 
-from . import backup, signin, state
+from . import backup, github_connect, identity, state
 
 router = APIRouter()
+
+_ERRORS = (identity.IdentityError, github_connect.ConnectError, backup.BackupError)
 
 
 def _fail(code: str, message: str, status: int):
@@ -34,34 +39,48 @@ def account_view() -> dict:
     except state.StateError as exc:
         _fail("account_file_newer", str(exc), 500)
     acct = data.get("account")
-    device = signin.device_view()
+    gh = data.get("github")
+    pending = identity.pending_view()
     if acct is not None:
         status = "signed_in"
-    elif device is not None and device["status"] == signin.PENDING:
+    elif pending is not None and pending["status"] == identity.PENDING:
         status = "signing_in"
     else:
         status = "signed_out"
     return {
         "state": status,
-        "user": {"login": acct.get("login"), "name": acct.get("name"), "avatar_url": acct.get("avatar_url")}
-        if acct else None,
-        "reauth_needed": bool(acct and acct.get("reauth_needed")),
+        "user": {k: acct.get(k) for k in ("name", "email", "avatar_url", "provider")} if acct else None,
         "credentials_saved": bool(acct.get("credentials_saved", True)) if acct else True,
-        # Present while a flow runs — including a re-sign-in from Settings while
-        # already signed in — and kept after it ends badly (expired, denied,
-        # switched off) so the screen can say which. Gone once it succeeds.
-        "device": device,
+        # A browser sign-in in progress, or the reason the last one failed.
+        "pending": pending,
+        "github": {
+            "connected": gh is not None,
+            "login": gh.get("login") if gh else None,
+            "avatar_url": gh.get("avatar_url") if gh else None,
+            "reauth_needed": bool(gh and gh.get("reauth_needed")),
+            "credentials_saved": bool(gh.get("credentials_saved", True)) if gh else True,
+            # Present while a connect runs, and kept after it ends badly
+            # (expired, denied, switched off) so the screen can say which.
+            "device": github_connect.device_view(),
+        },
         "backup": backup.view(data),
-        "revoke_url": signin.REVOKE_URL,
+        "revoke_url": github_connect.REVOKE_URL,
     }
 
 
-def _backup_call(fn) -> dict:
+def _call(fn, *args) -> dict:
     try:
-        fn()
-    except backup.BackupError as exc:
+        fn(*args)
+    except _ERRORS as exc:
         _fail(exc.code, exc.message, exc.status)
     return account_view()
+
+
+def _credentials(payload: dict) -> tuple[str, str]:
+    email, password = payload.get("email"), payload.get("password")
+    if not isinstance(email, str) or not isinstance(password, str):
+        _fail("invalid_input", "Enter your email address and password.", 422)
+    return email, password
 
 
 @router.get("/account")
@@ -69,29 +88,88 @@ def get_account() -> dict:
     return account_view()
 
 
-def _signin_call(fn) -> dict:
+# ── the Primnox account ──────────────────────────────────────────────────────
+@router.post("/account/signin/password")
+def signin_password(payload: dict = Body(...)) -> dict:
+    return _call(identity.sign_in_password, *_credentials(payload))
+
+
+@router.post("/account/signup/password")
+def signup_password(payload: dict = Body(...)) -> dict:
+    email, password = _credentials(payload)
     try:
-        fn()
-    except signin.SigninError as exc:
+        notice = identity.sign_up_password(email, password)
+    except identity.IdentityError as exc:
         _fail(exc.code, exc.message, exc.status)
-    return account_view()
+    return {**account_view(), "notice": notice}
 
 
-@router.post("/account/signin/start")
-def signin_start() -> dict:
-    return _signin_call(signin.start)
+@router.post("/account/signin/github")
+def signin_github() -> dict:
+    return _call(identity.start_github)
 
 
-@router.post("/account/signin/open")
-def signin_open() -> dict:
-    return _signin_call(signin.open_browser)
+@router.post("/account/signin/cancel")
+def signin_cancel() -> dict:
+    return _call(identity.cancel_github)
 
 
+@router.get("/account/oauth/callback", response_class=HTMLResponse)
+def oauth_callback(flow: str | None = None, code: str | None = None, error: str | None = None,
+                   error_description: str | None = None) -> HTMLResponse:
+    """Where the browser lands after GitHub, via Supabase. Shows fixed
+    sentences only — nothing from the URL is echoed into the page."""
+    try:
+        identity.finish_github(flow, code, error, error_description)
+    except identity.IdentityError as exc:
+        return _page("Sign-in didn't finish", exc.message, 400)
+    return _page("You're signed in to Primnox", "You can close this tab and go back to Primnox.", 200)
+
+
+def _page(title: str, text: str, status: int) -> HTMLResponse:
+    body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>body{{font:16px/1.5 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;
+background:#111316;color:#e8e8ea}}main{{max-width:28rem;padding:2rem}}h1{{font-size:1.4rem;margin:0 0 .5rem}}
+p{{color:#b4b6bb;margin:0}}</style></head>
+<body><main><h1>{html.escape(title)}</h1><p>{html.escape(text)}</p></main></body></html>"""
+    # The URL carried a one-time code; nothing about this page should be kept.
+    return HTMLResponse(body, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/account/signout")
+def signout() -> dict:
+    return _call(identity.sign_out)
+
+
+# ── the GitHub connection (backup only) ──────────────────────────────────────
+@router.post("/account/github/connect")
+def github_connect_start() -> dict:
+    return _call(github_connect.start)
+
+
+@router.post("/account/github/open")
+def github_connect_open() -> dict:
+    return _call(github_connect.open_browser)
+
+
+@router.post("/account/github/cancel")
+def github_connect_cancel() -> dict:
+    return _call(github_connect.cancel)
+
+
+@router.post("/account/github/disconnect")
+def github_disconnect() -> dict:
+    return _call(github_connect.disconnect)
+
+
+# ── pages on GitHub, opened in the user's own browser ────────────────────────
 def _page_url(target: str, data: dict) -> str | None:
     if target == "install":
         return backup.INSTALL_URL
     if target == "revoke":
-        return signin.REVOKE_URL
+        return github_connect.REVOKE_URL
     if target == "repo":
         return backup.view(data)["repo_url"]
     raise KeyError(target)
@@ -114,33 +192,22 @@ def open_page(payload: dict = Body(...)) -> dict:
     return account_view()
 
 
-@router.post("/account/signin/cancel")
-def signin_cancel() -> dict:
-    signin.cancel()
-    return account_view()
-
-
-@router.post("/account/signout")
-def signout() -> dict:
-    signin.sign_out()
-    return account_view()
-
-
+# ── backup ───────────────────────────────────────────────────────────────────
 @router.post("/account/backup/enable")
 def backup_enable() -> dict:
-    return _backup_call(backup.enable)
+    return _call(backup.enable)
 
 
 @router.post("/account/backup/disable")
 def backup_disable() -> dict:
-    return _backup_call(backup.disable)
+    return _call(backup.disable)
 
 
 @router.post("/account/backup/run")
 def backup_run() -> dict:
-    return _backup_call(backup.run_now)
+    return _call(backup.run_now)
 
 
 @router.post("/account/backup/confirm_owner")
 def backup_confirm_owner() -> dict:
-    return _backup_call(backup.confirm_owner)
+    return _call(backup.confirm_owner)

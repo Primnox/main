@@ -1,10 +1,12 @@
 """The account routes over real HTTP (TestClient against the app): the gate's
-answer without a network, no token in any response, errors a person can act
-on, and the CSRF check covering the new routes."""
+answer without a network, no password or token in any response, a callback
+page that echoes nothing, errors a person can act on, and the CSRF check
+covering every new route."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
@@ -15,9 +17,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from account_fakes import FakeGitHub, FakeKeyring  # noqa: E402
 from primnox2 import paths  # noqa: E402
-from primnox2.account import github, signin, state, tokens  # noqa: E402
+from primnox2.account import github, github_connect, identity, state, supabase, tokens  # noqa: E402
 from primnox2.app import app  # noqa: E402
 
+PASSWORD = "correct horse battery"
+TOKEN = "/auth/v1/token"
+SESSION = {"access_token": "sb_secret_access", "refresh_token": "sb_secret_refresh", "expires_in": 3600,
+           "user": {"id": "u-1", "email": "ada@example.com", "app_metadata": {"provider": "email"},
+                    "user_metadata": {"full_name": "Ada Lovelace"}}}
 APPROVED = {"access_token": "ghu_secret_token", "refresh_token": "ghr_secret_refresh", "expires_in": 28800,
             "refresh_token_expires_in": 15897600}
 
@@ -26,19 +33,23 @@ APPROVED = {"access_token": "ghu_secret_token", "refresh_token": "ghr_secret_ref
 def client(monkeypatch):
     tokens.forget_memory()
     monkeypatch.setattr(tokens, "_keyring", lambda: FakeKeyring())
-    signin.reset()
+    identity.reset()
+    github_connect.reset()
+    opened: list[str] = []
+    monkeypatch.setattr(identity, "_open", opened.append)
     with TestClient(app) as c:
         account_file = paths.root() / state.FILE
         # Under the module's lock: the backup scheduler thread reads this file,
         # and Windows refuses to delete a file another thread has open.
         with state._lock:
             account_file.unlink(missing_ok=True)
-        responses: list[str] = []
-        c.responses = responses                       # type: ignore[attr-defined]
+        c.responses = []                              # type: ignore[attr-defined]
+        c.opened = opened                             # type: ignore[attr-defined]
         yield c
         with state._lock:
             account_file.unlink(missing_ok=True)
-    signin.reset()
+    identity.reset()
+    github_connect.reset()
     tokens.forget_memory()
 
 
@@ -46,6 +57,17 @@ def _call(c, method: str, url: str, **kw) -> httpx.Response:
     resp = c.request(method, url, **kw)
     c.responses.append(resp.text)
     return resp
+
+
+@pytest.fixture
+def sb(monkeypatch):
+    fake = FakeGitHub().install(monkeypatch, module=supabase)
+    fake.on("POST", f"{TOKEN}?grant_type=password", (200, SESSION))
+    fake.on("POST", "/auth/v1/signup", (200, SESSION))
+    fake.on("POST", f"{TOKEN}?grant_type=pkce", (200, {**SESSION, "user": {
+        **SESSION["user"], "app_metadata": {"provider": "github"}}}))
+    fake.on("POST", "/auth/v1/logout?scope=local", (204, {}))
+    return fake
 
 
 @pytest.fixture
@@ -57,16 +79,22 @@ def gh(monkeypatch):
     fake.on("POST", "/login/oauth/access_token", (200, APPROVED))
     fake.on("GET", "/user", (200, {"id": 7, "login": "octo", "name": "Octo", "avatar_url": "https://a/7"}))
     # Run the poll inline, without sleeping, so the test sees the result.
-    monkeypatch.setattr(signin, "_wait", lambda _e, _s: False)
-    monkeypatch.setattr(signin, "_spawn", signin.run)
+    monkeypatch.setattr(github_connect, "_wait", lambda _e, _s: False)
+    monkeypatch.setattr(github_connect, "_spawn", github_connect.run)
     return fake
 
 
+def _sign_in(c):
+    resp = _call(c, "POST", "/account/signin/password", json={"email": "ada@example.com", "password": PASSWORD})
+    assert resp.status_code == 200, resp.text
+    return resp.json()
+
+
+# ── the gate ─────────────────────────────────────────────────────────────────
 def test_fresh_install_is_signed_out(client):
     body = _call(client, "GET", "/account").json()
-    assert body["state"] == "signed_out"
-    assert body["user"] is None
-    assert body["backup"]["state"] == "off"
+    assert body["state"] == "signed_out" and body["user"] is None
+    assert body["github"]["connected"] is False and body["backup"]["state"] == "off"
 
 
 def test_signed_in_offline_answers_without_touching_the_network(client, monkeypatch):
@@ -77,82 +105,167 @@ def test_signed_in_offline_answers_without_touching_the_network(client, monkeypa
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(github, "_transport", httpx.MockTransport(offline))
-    state.update(lambda d: d.update(account={"github_id": 7, "login": "octo", "name": "Octo",
-                                             "avatar_url": None}, last_owner_id=7))
+    monkeypatch.setattr(supabase, "_transport", httpx.MockTransport(offline))
+    state.update(lambda d: d.update(account={"user_id": "u-1", "email": "ada@example.com", "name": "Ada",
+                                             "avatar_url": None, "provider": "email"}, last_owner_id="u-1"))
     body = _call(client, "GET", "/account").json()
-    assert body["state"] == "signed_in" and body["user"]["login"] == "octo"
+    assert body["state"] == "signed_in" and body["user"]["email"] == "ada@example.com"
     assert attempts == []
 
 
-def test_sign_in_end_to_end_and_no_token_in_any_response(client, gh):
-    started = _call(client, "POST", "/account/signin/start")
-    assert started.status_code == 200
-    body = _call(client, "GET", "/account").json()
+# ── email and password ───────────────────────────────────────────────────────
+def test_password_sign_in_and_nothing_secret_in_any_response(client, sb):
+    body = _sign_in(client)
     assert body["state"] == "signed_in"
-    assert body["user"] == {"login": "octo", "name": "Octo", "avatar_url": "https://a/7"}
-    assert body["device"] is None
+    assert body["user"] == {"name": "Ada Lovelace", "email": "ada@example.com", "avatar_url": None,
+                            "provider": "email"}
+    _call(client, "GET", "/account")
     everything = "\n".join(client.responses)
-    assert "ghu_secret_token" not in everything and "ghr_secret_refresh" not in everything
-    assert "device_code" not in everything
+    for secret in (PASSWORD, "sb_secret_access", "sb_secret_refresh", "code_verifier"):
+        assert secret not in everything
 
 
-def test_disabled_device_flow_is_a_503_with_a_code(client, gh):
+def test_wrong_password_is_a_401_that_never_repeats_the_password(client, sb):
+    sb.on("POST", f"{TOKEN}?grant_type=password",
+          (400, {"error_code": "invalid_credentials", "msg": "Invalid login credentials"}))
+    resp = _call(client, "POST", "/account/signin/password", json={"email": "ada@example.com", "password": PASSWORD})
+    assert resp.status_code == 401 and resp.json()["detail"]["code"] == "invalid_credentials"
+    assert PASSWORD not in resp.text
+    assert _call(client, "GET", "/account").json()["state"] == "signed_out"
+
+
+@pytest.mark.parametrize("payload", [{}, {"email": "ada@example.com"}, {"email": 5, "password": "x"},
+                                     {"email": "ada@example.com", "password": None}])
+def test_malformed_credentials_are_refused_cleanly(client, sb, payload):
+    resp = _call(client, "POST", "/account/signin/password", json=payload)
+    assert resp.status_code == 422 and resp.json()["detail"]["code"] == "invalid_input"
+    assert sb.requests == []
+
+
+def test_create_account_signs_in(client, sb):
+    resp = _call(client, "POST", "/account/signup/password", json={"email": "ada@example.com", "password": PASSWORD})
+    assert resp.status_code == 200
+    assert resp.json()["state"] == "signed_in" and resp.json()["notice"] is None
+
+
+def test_create_account_that_needs_email_confirmation_says_so(client, sb):
+    sb.on("POST", "/auth/v1/signup", (200, {"id": "u-2", "email": "ada@example.com"}))
+    body = _call(client, "POST", "/account/signup/password",
+                 json={"email": "ada@example.com", "password": PASSWORD}).json()
+    assert body["state"] == "signed_out" and "Check your email" in body["notice"]
+
+
+# ── Continue with GitHub (browser, PKCE, loopback callback) ──────────────────
+def _flow_id(c) -> str:
+    q = {k: v[0] for k, v in parse_qs(urlsplit(c.opened[-1]).query).items()}
+    return parse_qs(urlsplit(q["redirect_to"]).query)["flow"][0]
+
+
+def test_github_sign_in_round_trip(client, sb):
+    body = _call(client, "POST", "/account/signin/github").json()
+    assert body["state"] == "signing_in" and body["pending"]["status"] == "pending"
+    assert client.opened[-1].startswith(supabase.URL)
+    page = _call(client, "GET", f"/account/oauth/callback?flow={_flow_id(client)}&code=abc")
+    assert page.status_code == 200 and "signed in to Primnox" in page.text
+    assert page.headers["cache-control"] == "no-store"
+    assert 'name="referrer" content="no-referrer"' in page.text
+    after = _call(client, "GET", "/account").json()
+    assert after["state"] == "signed_in" and after["user"]["provider"] == "github" and after["pending"] is None
+
+
+def test_the_callback_page_echoes_nothing_from_the_url(client, sb):
+    _call(client, "POST", "/account/signin/github")
+    evil = "<script>alert(document.cookie)</script>"
+    for url in (f"/account/oauth/callback?flow={evil}&code={evil}",
+                f"/account/oauth/callback?flow={_flow_id(client)}&error=access_denied&error_description={evil}"):
+        page = _call(client, "GET", url)
+        assert page.status_code == 400
+        assert "<script>" not in page.text and "alert(" not in page.text
+
+
+def test_a_forged_callback_cannot_sign_this_computer_in(client, sb):
+    _call(client, "POST", "/account/signin/github")
+    page = _call(client, "GET", "/account/oauth/callback?flow=not-the-real-one&code=attackers-code")
+    assert page.status_code == 400
+    assert sb.calls("POST", TOKEN) == []
+    assert _call(client, "GET", "/account").json()["state"] == "signing_in"
+
+
+def test_cancelling_a_browser_sign_in(client, sb):
+    _call(client, "POST", "/account/signin/github")
+    body = _call(client, "POST", "/account/signin/cancel").json()
+    assert body["state"] == "signed_out" and body["pending"] is None
+
+
+# ── the GitHub connection (backup only) ──────────────────────────────────────
+def test_connecting_github_needs_a_primnox_account(client, gh):
+    resp = _call(client, "POST", "/account/github/connect")
+    assert resp.status_code == 401 and resp.json()["detail"]["code"] == "signed_out"
+    assert gh.requests == []
+
+
+def test_connect_github_end_to_end_keeps_the_token_out_of_every_response(client, sb, gh):
+    _sign_in(client)
+    body = _call(client, "POST", "/account/github/connect").json()
+    assert body["github"]["connected"] is True and body["github"]["login"] == "octo"
+    assert body["user"]["email"] == "ada@example.com"            # the account is untouched
+    everything = "\n".join(client.responses)
+    assert "ghu_secret_token" not in everything and "device_code" not in everything
+
+
+def test_connect_while_device_flow_is_off_is_a_503(client, sb, gh):
+    _sign_in(client)
     gh.on("POST", "/login/device/code", (200, {"error": "device_flow_disabled"}))
-    resp = _call(client, "POST", "/account/signin/start")
-    assert resp.status_code == 503
-    assert resp.json()["detail"]["code"] == "device_flow_disabled"
-    assert "Primnox" in resp.json()["detail"]["message"]
+    resp = _call(client, "POST", "/account/github/connect")
+    assert resp.status_code == 503 and resp.json()["detail"]["code"] == "device_flow_disabled"
 
 
-def test_offline_sign_in_is_a_502_that_says_so(client, monkeypatch):
-    def offline(_request):
-        raise httpx.ConnectError("offline")
-
-    monkeypatch.setattr(github, "_transport", httpx.MockTransport(offline))
-    resp = _call(client, "POST", "/account/signin/start")
-    assert resp.status_code == 502
-    assert resp.json()["detail"]["code"] == "github_unreachable"
+def test_disconnect_github_keeps_the_account(client, sb, gh):
+    _sign_in(client)
+    _call(client, "POST", "/account/github/connect")
+    body = _call(client, "POST", "/account/github/disconnect").json()
+    assert body["state"] == "signed_in" and body["github"]["connected"] is False
+    assert tokens.load(tokens.GITHUB) is None and tokens.load(tokens.SUPABASE) is not None
 
 
-def test_denied_flow_is_reported_as_signed_out_with_the_reason(client, gh):
-    gh.on("POST", "/login/oauth/access_token", (200, {"error": "access_denied"}))
-    _call(client, "POST", "/account/signin/start")
-    body = _call(client, "GET", "/account").json()
-    assert body["state"] == "signed_out"
-    assert body["device"]["status"] == signin.DENIED
+def test_open_github_page_without_a_flow_is_refused(client):
+    resp = _call(client, "POST", "/account/github/open")
+    assert resp.status_code == 409 and resp.json()["detail"]["code"] == "no_connect_in_progress"
 
 
-def test_open_without_a_flow_is_refused(client):
-    resp = _call(client, "POST", "/account/signin/open")
-    assert resp.status_code == 409
-    assert resp.json()["detail"]["code"] == "no_signin_in_progress"
-
-
-def test_sign_out_keeps_the_database(client, gh):
-    _call(client, "POST", "/account/signin/start")
+# ── sign out ─────────────────────────────────────────────────────────────────
+def test_sign_out_keeps_the_database_and_forgets_everyone(client, sb, gh):
+    _sign_in(client)
+    _call(client, "POST", "/account/github/connect")
     db = paths.root() / "primnox.db"
-    assert db.exists()
     body = _call(client, "POST", "/account/signout").json()
-    assert body["state"] == "signed_out"
+    assert body["state"] == "signed_out" and body["github"]["connected"] is False
     assert db.exists()
-    assert tokens.load() is None
+    assert tokens.load(tokens.SUPABASE) is None and tokens.load(tokens.GITHUB) is None
+    assert sb.calls("POST", "/auth/v1/logout")
 
 
-def test_backup_without_encryption_is_refused_with_a_reason(client, gh, monkeypatch):
+# ── backup routes ────────────────────────────────────────────────────────────
+def test_backup_without_github_is_refused_with_a_reason(client, sb):
+    _sign_in(client)
+    resp = _call(client, "POST", "/account/backup/enable")
+    assert resp.status_code == 409 and resp.json()["detail"]["code"] == "github_not_connected"
+
+
+def test_backup_without_encryption_is_refused_with_a_reason(client, sb, gh, monkeypatch):
     from primnox2.storage import vault
     monkeypatch.setattr(vault, "is_enabled", lambda _p: False)
-    _call(client, "POST", "/account/signin/start")
-    writes_before = len(gh.requests)
+    _sign_in(client)
+    _call(client, "POST", "/account/github/connect")
+    before = len(gh.requests)
     resp = _call(client, "POST", "/account/backup/enable")
-    assert resp.status_code == 409
-    assert resp.json()["detail"]["code"] == "vault_off"
-    assert len(gh.requests) == writes_before
+    assert resp.status_code == 409 and resp.json()["detail"]["code"] == "vault_off"
+    assert len(gh.requests) == before
 
 
 def test_backup_while_signed_out_is_401(client):
     resp = _call(client, "POST", "/account/backup/enable")
-    assert resp.status_code == 401
-    assert resp.json()["detail"]["code"] == "signed_out"
+    assert resp.status_code == 401 and resp.json()["detail"]["code"] == "signed_out"
 
 
 def test_open_only_opens_named_github_pages(client, monkeypatch):
@@ -163,23 +276,18 @@ def test_open_only_opens_named_github_pages(client, monkeypatch):
     assert opened == [github.INSTALL_URL, github.AUTHORIZATIONS_URL]
     bad = _call(client, "POST", "/account/open", json={"target": "https://evil.example"})
     assert bad.status_code == 400 and bad.json()["detail"]["code"] == "unknown_page"
-    no_repo = _call(client, "POST", "/account/open", json={"target": "repo"})
-    assert no_repo.status_code == 409
+    assert _call(client, "POST", "/account/open", json={"target": "repo"}).status_code == 409
     assert opened == [github.INSTALL_URL, github.AUTHORIZATIONS_URL]
 
 
-def test_re_sign_in_while_signed_in_shows_the_code(client, gh, monkeypatch):
-    state.update(lambda d: d.update(account={"github_id": 7, "login": "octo", "reauth_needed": True},
-                                    last_owner_id=7))
-    monkeypatch.setattr(signin, "_spawn", lambda _flow: None)     # leave it pending
-    body = _call(client, "POST", "/account/signin/start").json()
-    assert body["state"] == "signed_in"
-    assert body["device"]["user_code"] == "WDJB-MJHT" and body["device"]["status"] == "pending"
-
-
+# ── CSRF: a page elsewhere must not be able to drive any of it ───────────────
 @pytest.mark.parametrize("path", [
-    "/account/signin/start", "/account/signout", "/account/backup/enable", "/account/backup/run",
+    "/account/signin/password", "/account/signup/password", "/account/signin/github", "/account/signin/cancel",
+    "/account/signout", "/account/github/connect", "/account/github/disconnect", "/account/open",
+    "/account/backup/enable", "/account/backup/run", "/account/backup/confirm_owner",
 ])
-def test_a_foreign_origin_cannot_drive_the_account(client, path):
-    resp = client.post(path, headers={"Origin": "https://attacker.example"})
+def test_a_foreign_origin_cannot_drive_the_account(client, sb, path):
+    resp = client.post(path, json={"email": "ada@example.com", "password": PASSWORD},
+                       headers={"Origin": "https://attacker.example"})
     assert resp.status_code == 403
+    assert sb.requests == []

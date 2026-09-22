@@ -117,12 +117,15 @@ def view(data: dict) -> dict:
 # ── setup ────────────────────────────────────────────────────────────────────
 def _require_ready(data: dict, home: Path | None) -> None:
     if data.get("account") is None:
-        raise BackupError("signed_out", "Sign in with GitHub first.", 401)
+        raise BackupError("signed_out", "Sign in to Primnox first.", 401)
+    if data.get("github") is None:
+        raise BackupError("github_not_connected",
+                          "Connect GitHub first — backup writes to a private repository in your GitHub account.", 409)
     if data["backup"]["owner_mismatch"]:
         raise BackupError(
             "account_mismatch",
-            "The data on this computer belonged to a different GitHub account. Confirm it should "
-            "go to this account's repo before backup can start.", 409)
+            "The data on this computer belonged to a different Primnox account. Confirm it should "
+            "go to this account's backup before backup can start.", 409)
     if not vault.is_enabled(_db(home)) or vault.current_key() is None:
         raise BackupError(
             "vault_off",
@@ -136,8 +139,8 @@ def _record(home: Path | None, **fields) -> None:
 def _github_failure(home: Path | None, exc: github.GitHubError) -> BackupError:
     if isinstance(exc, github.ReauthNeeded):
         def mark(d: dict) -> None:
-            if d.get("account"):
-                d["account"]["reauth_needed"] = True
+            if d.get("github"):
+                d["github"]["reauth_needed"] = True
             d["backup"]["last_error"] = exc.message
         state.update(mark, home)
         return BackupError("reauth_needed", exc.message, 401)
@@ -151,7 +154,7 @@ def _github_failure(home: Path | None, exc: github.GitHubError) -> BackupError:
 def enable(home: Path | None = None) -> dict:
     data = state.load(home)
     _require_ready(data, home)
-    login = data["account"]["login"]
+    login = data["github"]["login"]
     try:
         inst = github.find_installation()
         if inst is None:
@@ -183,8 +186,8 @@ def disable(home: Path | None = None) -> dict:
 def confirm_owner(home: Path | None = None) -> dict:
     def accept(d: dict) -> None:
         if d.get("account") is None:
-            raise BackupError("signed_out", "Sign in with GitHub first.", 401)
-        d["last_owner_id"] = d["account"]["github_id"]
+            raise BackupError("signed_out", "Sign in to Primnox first.", 401)
+        d["last_owner_id"] = d["account"]["user_id"]
         d["backup"]["owner_mismatch"] = False
     state.update(accept, home)
     return view(state.load(home))
@@ -207,7 +210,7 @@ def push(home: Path | None = None, *, force: bool = False) -> dict:
 def _push(home: Path | None, force: bool) -> dict:
     data = state.load(home)
     b = data["backup"]
-    if data.get("account") is None or not b["enabled"]:
+    if data.get("account") is None or data.get("github") is None or not b["enabled"]:
         raise BackupError("backup_off", "Backup is off.", 409)
     if _stopping.is_set():
         return view(data)

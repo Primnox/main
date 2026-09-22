@@ -1,5 +1,11 @@
 """account.json — who is signed in on this machine, and where their backup goes.
 
+Version 2 keeps two relationships apart, the way Primnox Web does
+(ARCHITECTURE_WEB.md §8): `account` is the Primnox account (a Supabase user,
+the same one as on the web), and `github` is the primnox-data GitHub App
+connection that backup writes through. Signing in never needs GitHub; backing
+up does.
+
 A file next to primnox.db rather than a table inside it: the sign-in gate is
 decided before the database opens, and on a machine with the vault on the
 database may still be locked at that point. It holds nothing secret — tokens
@@ -7,7 +13,7 @@ live in the OS keyring (tokens.py).
 
 `device_id` and `last_owner_id` outlive sign-out on purpose. The first names
 this machine's backup branch, so it must stay stable; the second is how a
-different GitHub account signing in on this machine is noticed before one
+different Primnox account signing in on this machine is noticed before one
 person's data is pushed into another person's repo.
 """
 from __future__ import annotations
@@ -26,7 +32,7 @@ from .. import paths
 log = logging.getLogger("primnox2.account")
 
 FILE = "account.json"
-VERSION = 1
+VERSION = 2
 
 _lock = threading.RLock()
 
@@ -41,6 +47,7 @@ def default() -> dict:
         "device_id": uuid.uuid4().hex,
         "last_owner_id": None,
         "account": None,
+        "github": None,
         "backup": default_backup(),
     }
 
@@ -85,6 +92,9 @@ def load(home: Path | None = None) -> dict:
             data = default()
             _write(path, data)
             return data
+        if data.get("version") == 1:
+            data = _migrate_v1(data)
+            _write(path, data)
         if data.get("version") != VERSION:
             # Written by a newer Primnox. Overwriting it would throw away fields
             # this version does not know about, so refuse instead.
@@ -109,9 +119,43 @@ def update(change: Callable[[dict], None], home: Path | None = None) -> dict:
 
 
 def clear_account(data: dict) -> None:
+    """Sign out: the Primnox account and the GitHub connection both go — a
+    shared computer must not keep writing one person's backup after they
+    leave. device_id and last_owner_id stay (see the module docstring)."""
     data["account"] = None
+    clear_github(data)
+
+
+def clear_github(data: dict) -> None:
+    data["github"] = None
     data["backup"]["enabled"] = False
     data["backup"]["needs_install"] = False
+
+
+def _migrate_v1(old: dict) -> dict:
+    """Version 1 used the GitHub user as the account. That user is kept as the
+    GitHub connection; the Primnox account is empty until the next sign-in,
+    which then claims this machine (last_owner_id held a GitHub id, and ids
+    from two different systems must never be compared)."""
+    gh = old.get("account")
+    data = default()
+    data["device_id"] = old.get("device_id") or data["device_id"]
+    data["backup"].update(old.get("backup") or {})
+    data["backup"]["owner_mismatch"] = False          # the owner check restarts with the new ids
+    if gh:
+        data["github"] = {
+            "github_id": gh.get("github_id"),
+            "login": gh.get("login"),
+            "name": gh.get("name"),
+            "avatar_url": gh.get("avatar_url"),
+            "connected_at": gh.get("signed_in_at"),
+            "reauth_needed": bool(gh.get("reauth_needed")),
+            "credentials_saved": gh.get("credentials_saved", True),
+        }
+    else:
+        data["backup"]["enabled"] = False
+    log.info("account.json migrated from version 1")
+    return data
 
 
 def _write(path: Path, data: dict) -> None:

@@ -1,7 +1,7 @@
 """GitHub, as the `primnox-data` GitHub App's user — HTTP only.
 
 No disk and no keyring here beyond asking tokens.py for the current pair: this
-module is the service layer, and the managers (signin.py, backup.py) decide
+module is the service layer, and the managers (github_connect.py, backup.py) decide
 what to store.
 
 Everything runs from the App's PUBLIC client id. GitHub's device flow needs no
@@ -58,7 +58,7 @@ class GitHubError(Exception):
 
 class ReauthNeeded(GitHubError):
     """The stored token is gone, revoked, or past its refresh window. The app
-    keeps working; only GitHub-backed features wait for a fresh sign-in."""
+    keeps working; only backup waits for GitHub to be connected again."""
 
 
 class Unreachable(GitHubError):
@@ -103,7 +103,7 @@ def request_device_code() -> dict:
 def poll_device_token(device_code: str) -> dict:
     """One poll. Returns GitHub's body as-is — `error` values such as
     `authorization_pending` are states of the flow, not failures, and the
-    caller (signin.py) owns that state machine."""
+    caller (github_connect.py) owns that state machine."""
     return _oauth("/login/oauth/access_token", {
         "client_id": CLIENT_ID, "device_code": device_code, "grant_type": DEVICE_GRANT})
 
@@ -127,13 +127,13 @@ def _refresh(stale: tokens.Tokens) -> tokens.Tokens:
         if current is not None and current.access_token != stale.access_token:
             return current                  # another thread already refreshed it
         if not stale.refresh_token:
-            raise ReauthNeeded("GitHub sign-in has expired. Sign in again to resume backup.")
+            raise ReauthNeeded("GitHub has disconnected Primnox. Connect GitHub again to resume backup.")
         if stale.refresh_expires_at is not None and _now() >= stale.refresh_expires_at:
-            raise ReauthNeeded("GitHub sign-in has expired. Sign in again to resume backup.")
+            raise ReauthNeeded("GitHub has disconnected Primnox. Connect GitHub again to resume backup.")
         body = _oauth("/login/oauth/access_token", {
             "client_id": CLIENT_ID, "grant_type": "refresh_token", "refresh_token": stale.refresh_token})
         if body.get("error") or not body.get("access_token"):
-            raise ReauthNeeded("GitHub no longer accepts this sign-in. Sign in again to resume backup.",
+            raise ReauthNeeded("GitHub no longer accepts Primnox's connection. Connect GitHub again to resume backup.",
                                code=body.get("error", ""))
         fresh = tokens_from(body)
         tokens.save(fresh)
@@ -143,7 +143,7 @@ def _refresh(stale: tokens.Tokens) -> tokens.Tokens:
 def _usable() -> tokens.Tokens:
     pair = tokens.load()
     if pair is None:
-        raise ReauthNeeded("Not signed in to GitHub.")
+        raise ReauthNeeded("GitHub isn't connected.")
     if pair.access_expires_at is not None and _now() >= pair.access_expires_at - _EXPIRY_MARGIN_S:
         pair = _refresh(pair)
     return pair
@@ -161,7 +161,7 @@ def _api(method: str, path: str, *, json: Any = None, ok: tuple[int, ...] = (200
             continue
         break
     if resp.status_code == 401:
-        raise ReauthNeeded("GitHub no longer accepts this sign-in. Sign in again to resume backup.",
+        raise ReauthNeeded("GitHub no longer accepts Primnox's connection. Connect GitHub again to resume backup.",
                            status=401)
     if missing_ok and resp.status_code == 404:
         return None

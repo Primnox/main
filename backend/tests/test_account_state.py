@@ -71,3 +71,29 @@ def test_a_corrupt_file_is_set_aside_and_replaced(tmp_path):
     fresh = state.load(tmp_path)
     assert fresh["account"] is None
     assert list(tmp_path.glob(f"{state.FILE}.corrupt-*"))
+
+
+def test_version_1_moves_the_github_user_to_the_github_connection(tmp_path):
+    v1 = {"version": 1, "device_id": "dev-1", "last_owner_id": 7,
+          "account": {"github_id": 7, "login": "octo", "name": "Octo", "avatar_url": None,
+                      "signed_in_at": "2026-09-21T13:00:00Z", "reauth_needed": False, "credentials_saved": True},
+          "backup": {"enabled": True, "owner_mismatch": True, "repo_full_name": "octo/primnox-data"}}
+    (tmp_path / state.FILE).write_text(json.dumps(v1), encoding="utf-8")
+    data = state.load(tmp_path)
+    assert data["version"] == state.VERSION == 2
+    assert data["device_id"] == "dev-1"                       # the backup branch name survives
+    assert data["account"] is None                            # a Primnox sign-in is needed
+    assert data["github"]["login"] == "octo" and data["github"]["connected_at"] == "2026-09-21T13:00:00Z"
+    assert data["last_owner_id"] is None                      # GitHub ids and Supabase ids never mix
+    assert data["backup"]["owner_mismatch"] is False
+    assert data["backup"]["repo_full_name"] == "octo/primnox-data"
+    # Migrated on disk, not just in memory.
+    assert json.loads((tmp_path / state.FILE).read_text(encoding="utf-8"))["version"] == 2
+
+
+def test_sign_out_clears_the_github_connection_too(tmp_path):
+    state.update(lambda d: d.update(account={"user_id": "u"}, github={"login": "octo"}), tmp_path)
+    state.update(lambda d: d["backup"].update(enabled=True), tmp_path)
+    state.update(state.clear_account, tmp_path)
+    data = state.load(tmp_path)
+    assert data["account"] is None and data["github"] is None and data["backup"]["enabled"] is False

@@ -35,7 +35,8 @@ def env(monkeypatch, tmp_path):
     (tmp_path / "primnox.db.vault").write_bytes(b"PRN2")          # vault is on
     monkeypatch.setattr(vault, "current_key", lambda: KEY)
 
-    state.update(lambda d: d.update(account={"github_id": 7, "login": "octo"}, last_owner_id=7), tmp_path)
+    state.update(lambda d: d.update(account={"user_id": "u-7", "email": "octo@example.com"},
+                                    github={"github_id": 7, "login": "octo"}, last_owner_id="u-7"), tmp_path)
     device = state.load(tmp_path)["device_id"]
 
     gh = FakeGitHub().install(monkeypatch)
@@ -141,7 +142,7 @@ def test_a_different_owner_is_blocked_until_confirmed(env):
     assert env["gh"].requests == []
     backup.confirm_owner(env["home"])
     data = state.load(env["home"])
-    assert data["backup"]["owner_mismatch"] is False and data["last_owner_id"] == 7
+    assert data["backup"]["owner_mismatch"] is False and data["last_owner_id"] == "u-7"
     assert backup.enable(env["home"])["state"] == "ready"
 
 
@@ -150,7 +151,20 @@ def test_reauth_needed_marks_the_account_and_does_not_crash(env):
     with pytest.raises(backup.BackupError) as err:
         backup.enable(env["home"])
     assert err.value.code == "reauth_needed" and err.value.status == 401
-    assert state.load(env["home"])["account"]["reauth_needed"] is True
+    assert state.load(env["home"])["github"]["reauth_needed"] is True
+
+
+def test_backup_needs_github_connected(env):
+    state.update(state.clear_github, env["home"])
+    with pytest.raises(backup.BackupError) as err:
+        backup.enable(env["home"])
+    assert err.value.code == "github_not_connected" and err.value.status == 409
+    assert env["gh"].requests == []
+
+
+def test_the_repo_belongs_to_the_connected_github_login_not_the_email(env):
+    backup.enable(env["home"])
+    assert env["gh"].calls("GET", f"/repos/{REPO}")                   # octo/primnox-data
 
 
 def test_signed_out_cannot_enable(env):

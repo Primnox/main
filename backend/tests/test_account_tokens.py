@@ -74,3 +74,17 @@ def test_clear_removes_every_copy(monkeypatch):
 def test_tokens_repr_never_shows_the_secrets():
     text = repr(SAMPLE) + str(SAMPLE)
     assert "ghu_abc" not in text and "ghr_def" not in text
+
+
+def test_the_two_slots_never_touch_each_other(monkeypatch):
+    kr = FakeKeyring()
+    monkeypatch.setattr(tokens, "_keyring", lambda: kr)
+    github_pair = SAMPLE
+    session = tokens.Tokens(access_token="sb_access", refresh_token="sb_refresh")
+    tokens.save(github_pair, tokens.GITHUB)
+    tokens.save(session, tokens.SUPABASE)
+    assert sorted(user for _svc, user in kr.store) == [tokens.GITHUB, tokens.SUPABASE]
+    tokens.forget_memory()                                    # a fresh process reads the keyring
+    assert tokens.load(tokens.GITHUB) == github_pair and tokens.load(tokens.SUPABASE) == session
+    tokens.clear(tokens.GITHUB)
+    assert tokens.load(tokens.GITHUB) is None and tokens.load(tokens.SUPABASE) == session

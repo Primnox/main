@@ -1,10 +1,14 @@
-"""Sign in with GitHub: the device-flow state machine.
+"""Connect GitHub — the repository relationship, for backup only.
 
-The user sees a short code, approves it on github.com, and a background thread
-polling GitHub turns that approval into a token pair (keyring) and an account
-(account.json). Nothing about this is on the startup path — whether the app
-opens straight into chats is decided from account.json alone, so a signed-in
-user on a plane never waits on GitHub.
+Who the user is comes from their Primnox account (identity.py). This is the
+other, separate relationship Primnox Web also keeps (ARCHITECTURE_WEB.md §8):
+which repository Primnox may write, through the `primnox-data` GitHub App.
+Nothing but backup needs it, and disconnecting it leaves the account alone.
+
+It uses GitHub's device flow: the user sees a short code, approves it on
+github.com, and a background thread polling GitHub turns that approval into a
+token pair (keyring, GITHUB slot) and a `github` section in account.json. No
+client secret is involved anywhere, which is why a desktop app can do it.
 
 One flow at a time, per process. `start()` while a flow is still pending hands
 back the same code — a double click must not invalidate the code the user is
@@ -34,13 +38,14 @@ FAILED = "failed"
 # seconds to the polling interval, and ignoring it gets the client rate-limited.
 SLOW_DOWN_STEP_S = 5.0
 
-# Where a user takes Primnox's access away completely — signing out here can't
-# revoke a GitHub App token without the client secret, which doesn't ship.
+# Where a user takes Primnox's GitHub access away completely — disconnecting
+# here can't revoke a GitHub App token without the client secret, which
+# doesn't ship.
 REVOKE_URL = github.AUTHORIZATIONS_URL
 
 
-class SigninError(Exception):
-    """A sign-in step the user can act on. The router only ever sees this —
+class ConnectError(Exception):
+    """A connect step the user can act on. The router only ever sees this —
     GitHub's own exception types stay inside this module, the way backup.py
     keeps them behind BackupError."""
 
@@ -75,11 +80,11 @@ def _wait(event: threading.Event, seconds: float) -> bool:
 
 
 def _spawn(flow: Flow) -> None:
-    threading.Thread(target=run, args=(flow,), name="primnox2-github-signin", daemon=True).start()
+    threading.Thread(target=run, args=(flow,), name="primnox2-github-connect", daemon=True).start()
 
 
 def reset() -> None:
-    """Drop any flow. For tests and for sign-out."""
+    """Drop any flow. For tests, disconnect and sign-out."""
     global _flow
     with _lock:
         if _flow is not None:
@@ -90,20 +95,22 @@ def reset() -> None:
 # ── the flow ─────────────────────────────────────────────────────────────────
 def start(home: Path | None = None) -> dict:
     global _flow
+    if state.load(home).get("account") is None:
+        raise ConnectError("signed_out", "Sign in to Primnox first.", 401)
     with _lock:
         if _flow is not None and _flow.status == PENDING and _now() < _flow.expires_at:
             return _view(_flow)
         try:
             body = github.request_device_code()
         except github.Unreachable as exc:
-            raise SigninError("github_unreachable",
-                              "Can't reach GitHub. Primnox needs the internet once, to sign you in.", 502) from exc
+            raise ConnectError("github_unreachable", "Can't reach GitHub. Check your connection and try again.",
+                               502) from exc
         except github.GitHubError as exc:
             if exc.code == "device_flow_disabled":
-                raise SigninError("device_flow_disabled",
-                                  "Sign-in isn't switched on for this build of Primnox. This is a setup problem "
-                                  "on Primnox's side, not something you did.", 503) from exc
-            raise SigninError("github_error", exc.message, 502) from exc
+                raise ConnectError("device_flow_disabled",
+                                   "Connecting GitHub isn't switched on for this build of Primnox. This is a setup "
+                                   "problem on Primnox's side, not something you did.", 503) from exc
+            raise ConnectError("github_error", exc.message, 502) from exc
         flow = Flow(
             device_code=body["device_code"],
             user_code=body["user_code"],
@@ -140,10 +147,12 @@ def run(flow: Flow) -> None:
 
         error = body.get("error")
         if not error and body.get("access_token"):
+            if flow.cancel.is_set():
+                return                      # signed out or cancelled while GitHub answered
             try:
                 _complete(flow, body)
             except github.GitHubError as exc:
-                tokens.clear()
+                tokens.clear(tokens.GITHUB)
                 flow.status, flow.error = FAILED, exc.message
                 return
             with _lock:
@@ -162,44 +171,37 @@ def run(flow: Flow) -> None:
 
 
 def _complete(flow: Flow, body: dict) -> None:
-    saved = tokens.save(github.tokens_from(body))
+    saved = tokens.save(github.tokens_from(body), tokens.GITHUB)
     user = github.get_user()
-    uid = int(user["id"])
 
-    def sign_in(data: dict) -> None:
-        data["account"] = {
-            "github_id": uid,
+    def connect(data: dict) -> None:
+        previous = data.get("github") or {}
+        if previous.get("github_id") not in (None, int(user["id"])):
+            # A different GitHub account: the old repository settings belong
+            # to the old account, and backup must not write to them now.
+            data["backup"].update(enabled=False, repo_full_name=None, repo_id=None, installation_id=None)
+        data["github"] = {
+            "github_id": int(user["id"]),
             "login": user.get("login"),
             "name": user.get("name"),
             "avatar_url": user.get("avatar_url"),
-            "signed_in_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "connected_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "reauth_needed": False,
             "credentials_saved": saved,
         }
-        owner = data.get("last_owner_id")
-        if owner is None:
-            data["last_owner_id"] = uid
-        elif owner != uid:
-            # Someone else's data may be on this machine. Backup waits for an
-            # explicit yes (backup.confirm_owner) before it pushes anything
-            # into this account's repo.
-            data["backup"]["owner_mismatch"] = True
-            data["backup"]["enabled"] = False
-        else:
-            data["backup"]["owner_mismatch"] = False
 
-    state.update(sign_in, flow.home)
-    log.info("signed in to GitHub as %s", user.get("login"))
+    state.update(connect, flow.home)
+    log.info("connected GitHub as %s", user.get("login"))
 
 
 def cancel() -> None:
     reset()
 
 
-def sign_out(home: Path | None = None) -> None:
+def disconnect(home: Path | None = None) -> None:
     reset()
-    tokens.clear()
-    state.update(state.clear_account, home)
+    tokens.clear(tokens.GITHUB)
+    state.update(state.clear_github, home)
 
 
 def open_browser() -> None:
@@ -208,7 +210,7 @@ def open_browser() -> None:
     with _lock:
         flow = _flow
     if flow is None or flow.status != PENDING:
-        raise SigninError("no_signin_in_progress", "Start signing in first.", 409)
+        raise ConnectError("no_connect_in_progress", "Start connecting GitHub first.", 409)
     webbrowser.open(flow.verification_uri)
 
 

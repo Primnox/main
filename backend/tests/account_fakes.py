@@ -1,4 +1,4 @@
-"""A fake GitHub for the account tests: an httpx MockTransport that answers
+"""A fake GitHub (and, with `install(..., module=supabase)`, a fake Supabase) for the account tests: an httpx MockTransport that answers
 from a script and records every request, so tests can assert on what was — and
 was not — sent. Nothing in the account suite touches the real network or the
 real OS keyring."""
@@ -42,7 +42,12 @@ class FakeGitHub:
 
     def handler(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
-        key = (request.method, request.url.path)
+        # A route may name its query too (Supabase's /auth/v1/token serves
+        # several grant types); the exact path+query wins over the bare path.
+        query = request.url.query.decode() if isinstance(request.url.query, bytes) else str(request.url.query)
+        key = (request.method, f"{request.url.path}?{query}") if query else None
+        if key not in self._routes:
+            key = (request.method, request.url.path)
         queue = self._routes.get(key)
         if not queue:
             return httpx.Response(404, json={"message": f"no fake for {key}"})
@@ -50,8 +55,9 @@ class FakeGitHub:
         status, body = reply(request) if callable(reply) else reply
         return httpx.Response(status, json=body)
 
-    def install(self, monkeypatch) -> "FakeGitHub":
-        monkeypatch.setattr(github, "_transport", httpx.MockTransport(self.handler))
+    def install(self, monkeypatch, module=github) -> "FakeGitHub":
+        """Answer for `module`'s HTTP calls — github by default, or supabase."""
+        monkeypatch.setattr(module, "_transport", httpx.MockTransport(self.handler))
         return self
 
     # ── assertions helpers ──────────────────────────────────────────────
@@ -73,6 +79,7 @@ class FakeGitHub:
         for r in self.requests:
             parts.append(str(r.url))
             parts.append(r.content.decode("utf-8", "replace"))
+            parts.extend(f"{k}: {v}" for k, v in r.headers.items())
         return "\n".join(parts)
 
 
