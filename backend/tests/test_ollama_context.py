@@ -104,3 +104,31 @@ def test_structured_content_falls_back_to_v1(ollama, monkeypatch):
     parts = [{"type": "text", "text": "hi"}]
     assert "".join(provider.stream([{"role": "user", "content": parts}])) == "Hello"
     assert ollama.requests[0][0] == "/v1/chat/completions"
+
+
+def test_the_prompt_budget_never_exceeds_the_window_ollama_loads(monkeypatch):
+    """Two numbers used to decide one thing. The prompt was sized from the
+    model-name registry (32,768 for "qwen") while Ollama loaded whatever
+    `models.ollama_context` said — so lowering that setting to save memory
+    brought back the silent loss of the start of every long prompt."""
+    from primnox2.context import service
+
+    provider = gateway.OpenAICompatProvider("http://127.0.0.1:11434/v1", "", "qwen3.5:9b", kind="ollama")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (provider, "qwen3.5:9b"))
+    monkeypatch.setattr(service, "output_reserve", lambda: 0.25)
+
+    monkeypatch.setattr(gateway, "_ollama_context", lambda: 8192)
+    assert service.budget_for_model() == 6144, "sized to the 8,192 Ollama loads, not the registry's 32,768"
+
+    monkeypatch.setattr(gateway, "_ollama_context", lambda: 131072)
+    assert service.budget_for_model() == 24576, "a larger setting can't exceed what the model itself takes"
+
+
+def test_other_providers_keep_the_registry_window(monkeypatch):
+    from primnox2.context import service
+
+    provider = gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "qwen3.5:9b", kind="cloud")
+    monkeypatch.setattr(gateway, "active_provider", lambda: (provider, "qwen3.5:9b"))
+    monkeypatch.setattr(service, "output_reserve", lambda: 0.25)
+    monkeypatch.setattr(gateway, "_ollama_context", lambda: 8192)
+    assert service.budget_for_model() == 24576

@@ -175,6 +175,20 @@ def capabilities_for(base_url: str, model: str) -> Capabilities:
     return caps
 
 
+def context_window_for(provider, model: str) -> int:
+    """The window the model will actually be run with, in tokens.
+
+    The registry says what a model can take; Ollama loads it at
+    `models.ollama_context` whatever that is. Sizing the prompt from the
+    registry alone meant a lowered setting silently cut off the start of
+    every long prompt — the loss the native route exists to prevent.
+    """
+    window = capabilities_for(getattr(provider, "base_url", "local"), model).context_window
+    if getattr(provider, "is_ollama", False):
+        window = min(window, _ollama_context())
+    return window
+
+
 def demote_tool_calling(base_url: str, model: str) -> None:
     """The provider answered 400 'tools not supported'. Remember it.
 
