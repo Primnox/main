@@ -133,7 +133,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       if (s.turns.some(t => t.id === id)) return s;
       return {
         ...s,
-        turns: [...s.turns, emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts)],
+        turns: [...s.turns, { ...emptyTurn(id, e.payload?.user_message?.text ?? '', e.ts), retryOf: e.payload?.retry_of ?? null }],
       };
 
     case 'turn.status':
@@ -391,6 +391,9 @@ export class CrsSocket {
   private expected = 0;
   private retry = 0;
   private closed = false;
+  // The pending reconnect. Kept so close() can cancel it — otherwise a socket
+  // closed during a backoff came back to life when the timer fired.
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private h: Handlers) {}
 
@@ -448,7 +451,10 @@ export class CrsSocket {
       if (this.closed) return;
       // Backoff, capped. Reconnect is normal, not exceptional.
       const delay = Math.min(1000 * 2 ** this.retry++, 10000);
-      setTimeout(() => this.connect(), delay);
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        if (!this.closed) this.connect();
+      }, delay);
     };
 
     ws.onerror = () => ws.close();
@@ -475,18 +481,26 @@ export class CrsSocket {
     this.drain();
   }
 
-  resubscribe() {
+  /* `conversations` is passed by a caller that has just switched: its own
+     state has not re-rendered yet, so getConversations() would still name the
+     chat it left — and replay is filtered to the chats named here. */
+  resubscribe(conversations?: string[]) {
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify({
         type: 'hello',
         last_event_seen: this.h.getCursor(),
-        conversations: this.h.getConversations(),
+        conversations: conversations ?? this.h.getConversations(),
         want_ambient: false,
       }));
     }
   }
 
-  close() { this.closed = true; this.ws?.close(); }
+  close() {
+    this.closed = true;
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
+    this.ws?.close();
+  }
 }
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
@@ -1075,6 +1089,7 @@ export function turnsFromHistory(rows: any[]): Turn[] {
   return rows.map(r => ({
     ...emptyTurn(r.turn_id, r.user_message?.text ?? '', r.user_message?.created_at ?? 0),
     status: r.status as TurnStatus,
+    retryOf: r.retry_of ?? null,
     assistantText: r.assistant_message?.text ?? '',
     partial: !!r.assistant_message?.partial,
     error: r.error,

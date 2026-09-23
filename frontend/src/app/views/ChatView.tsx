@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
   Body1,
@@ -240,6 +240,11 @@ export function ChatView({
      no-op for anything a turn already references. */
   const attachmentsRef = useRef(attachments);
   attachmentsRef.current = attachments;
+  /* The chat on screen now, for work that finishes later (an upload). An
+     upload that lands after a switch belongs to the chat it was chosen in:
+     its chip is gone and nothing will ever send or delete it. */
+  const openIdRef = useRef(state.id);
+  openIdRef.current = state.id;
   useEffect(() => {
     return () => {
       for (const a of attachmentsRef.current) if (a.id) api.deleteAsset(a.id).catch(() => undefined);
@@ -251,18 +256,25 @@ export function ChatView({
 
   const attach = async (files: File[]) => {
     if (!state.id) return;
+    const chosenIn = state.id;
     setComposerError(null);
     for (const file of files) {
       const localId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       setAttachments((list) => [...list, { localId, id: null, name: file.name, status: 'uploading' }]);
       try {
-        const asset = await api.upload(file, state.id);
+        const asset = await api.upload(file, chosenIn);
+        if (openIdRef.current !== chosenIn) {
+          // Switched away mid-upload: nothing will send this, so don't keep it.
+          api.deleteAsset(asset.id).catch(() => undefined);
+          continue;
+        }
         setAttachments((list) =>
           list.map((a) =>
             a.localId === localId ? { ...a, id: asset.id, name: asset.original_name ?? file.name, status: 'ready' } : a,
           ),
         );
       } catch (e) {
+        if (openIdRef.current !== chosenIn) continue;   // that chat's problem, not this one's
         const message = e instanceof Error ? e.message : 'Upload failed.';
         setAttachments((list) => list.map((a) => (a.localId === localId ? { ...a, status: 'failed', error: message } : a)));
         setComposerError(`${file.name}: ${message}`);
@@ -278,7 +290,12 @@ export function ChatView({
   };
 
   const uploading = attachments.some((a) => a.status === 'uploading');
-  const runningTurn = [...state.turns].reverse().find((t) => !TERMINAL.includes(t.status));
+  const failedUpload = attachments.find((a) => a.status === 'failed');
+  /* Every turn still in flight, oldest first. The newest one used to be the
+     only one Stop knew about — with a follow-up queued behind a streaming
+     reply, Stop cancelled the queued message and the reply carried on. */
+  const inFlight = state.turns.filter((t) => !TERMINAL.includes(t.status));
+  const runningTurn = inFlight[inFlight.length - 1];
 
   /* Every file the conversation has touched, for the Context panel — the
      turn's own list is filled from asset.ready events and from history. */
@@ -308,15 +325,23 @@ export function ChatView({
      that show no live runs, ask the backend what ran. Only the latest turns,
      since each is its own request. */
   const [historyRuns, setHistoryRuns] = useState<Record<string, HistoryRun[]>>({});
+  /* Turns already asked about, for this conversation. The effect below runs on
+     every token of a streaming reply; without this it threw away the answers
+     in flight and asked again for every finished turn — up to thirty requests
+     per token, for the whole length of the reply. */
+  const askedRuns = useRef<{ conversation: string | null; ids: Set<string> }>({ conversation: null, ids: new Set() });
   useEffect(() => {
     setHistoryRuns({});
+    askedRuns.current = { conversation: state.id, ids: new Set() };
   }, [state.id]);
   useEffect(() => {
+    const asked = askedRuns.current;
+    const conversation = state.id;
     const candidates = state.turns
       .slice(-HISTORY_RUN_TURNS)
-      .filter((t) => TERMINAL.includes(t.status) && t.executions.length === 0 && !(t.id in historyRuns));
+      .filter((t) => TERMINAL.includes(t.status) && t.executions.length === 0 && !asked.ids.has(t.id));
     if (candidates.length === 0) return;
-    let live = true;
+    for (const t of candidates) asked.ids.add(t.id);
     Promise.all(
       candidates.map((t) =>
         api
@@ -325,18 +350,23 @@ export function ChatView({
           .catch(() => [t.id, [] as HistoryRun[]] as const),
       ),
     ).then((pairs) => {
-      if (live) setHistoryRuns((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+      // Still the same conversation? Then the answers are still wanted.
+      if (askedRuns.current.conversation === conversation) {
+        setHistoryRuns((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+      }
     });
-    return () => {
-      live = false;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.turns]);
 
   /* One at a time on purpose: the backend already serialises model work per
      conversation, so firing every retry at once only queues behind itself, and
      sequential gives the counter something honest to report. */
-  const retryableFailed = state.turns.filter((t) => t.status === 'failed' && t.error?.retryable !== false);
+  /* A retry is a new turn that names the failed one; the failed one stays
+     failed for the record. Offering Retry on it again only made duplicates. */
+  const retried = useMemo(() => new Set(state.turns.map((t) => t.retryOf).filter(Boolean) as string[]), [state.turns]);
+  const retryableFailed = state.turns.filter(
+    (t) => t.status === 'failed' && t.error?.retryable !== false && !retried.has(t.id),
+  );
   const retryAll = async () => {
     const targets = [...retryableFailed];
     setRetryingAll({ done: 0, total: targets.length });
@@ -351,8 +381,17 @@ export function ChatView({
     setRetryingAll(null);
   };
 
+  const [copyFailed, setCopyFailed] = useState<string | null>(null);
   const copyReply = async (turnId: string, text: string) => {
-    await navigator.clipboard.writeText(text);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Permission-gated, and refused in some windows. Silence read as
+      // "copied" and left an empty clipboard to paste.
+      setCopyFailed(turnId);
+      return;
+    }
+    setCopyFailed(null);
     setCopied(turnId);
     window.setTimeout(() => setCopied((c) => (c === turnId ? null : c)), 1600);
   };
@@ -385,6 +424,43 @@ export function ChatView({
      scrollIntoView picks its own scroll container, and here it picked one that
      never moved — the jump silently did nothing. Walking up to the element
      that actually overflows and setting scrollTop is unambiguous. */
+  /* The transcript used to open at its first message and never move: a long
+     chat showed its oldest turn, and a new reply streamed in below the fold.
+     It now opens at the end and follows new text — unless the person has
+     scrolled up to read, which must not be yanked away from them. */
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const followEnd = useRef(true);
+  const onTranscriptScroll = () => {
+    const el = transcriptRef.current;
+    if (el) followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
+  useLayoutEffect(() => {
+    followEnd.current = true;
+  }, [state.id]);
+  useLayoutEffect(() => {
+    const el = transcriptRef.current;
+    if (el && followEnd.current) el.scrollTop = el.scrollHeight;
+  }, [state.id, state.turns]);
+  /* Some of a turn arrives after its render: the run rows fetched afterwards,
+     a footer that appears once the turn settles, an image that loads. Measured
+     on a 14-turn chat, that left the view 56px short of the end. Follow those
+     too, under the same rule. */
+  const onHome = !state.id || state.turns.length === 0;
+  useEffect(() => {
+    const el = transcriptRef.current;
+    if (!el || typeof MutationObserver === 'undefined') return;
+    const stick = () => {
+      if (followEnd.current) el.scrollTop = el.scrollHeight;
+    };
+    const observer = new MutationObserver(stick);
+    observer.observe(el, { childList: true, subtree: true, characterData: true });
+    el.addEventListener('load', stick, true);         // images: `load` doesn't bubble, but it captures
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('load', stick, true);
+    };
+  }, [state.id, onHome]);
+
   const jumpToSection = (id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
@@ -412,7 +488,14 @@ export function ChatView({
   const submit = async () => {
     const text = draft.trim();
     if (!text || uploading || sendingRef.current) return;
+    if (failedUpload) {
+      // The red chip was the only sign it hadn't uploaded, and Send cleared
+      // it: the message went without the file the person meant to include.
+      setComposerError(`${failedUpload.name} didn't upload. Remove it or attach it again before sending.`);
+      return;
+    }
     sendingRef.current = true;
+    followEnd.current = true;                         // your own message is always shown
     const sent = attachments;
     const ids = sent.filter((a) => a.status === 'ready' && a.id).map((a) => a.id as string);
     setDraft('');
@@ -497,6 +580,9 @@ export function ChatView({
           value={draft}
           onChange={(_, data) => setDraft(data.value)}
           onKeyDown={(e) => {
+            // Enter that confirms an IME candidate (Chinese, Japanese, Korean
+            // input) is part of typing, not a request to send half a word.
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
             if (paletteOpen) {
               const matches = SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(paletteFilter.trim().toLowerCase()));
               if (e.key === 'ArrowDown') {
@@ -532,7 +618,7 @@ export function ChatView({
           disabled={!state.id}
         />
         <ComposerActions
-          canSend={!!state.id && !!draft.trim() && !uploading}
+          canSend={!!state.id && !!draft.trim() && !uploading && !failedUpload}
           onSend={submit}
           onAttach={attach}
           attachDisabledReason={
@@ -543,7 +629,9 @@ export function ChatView({
                 : undefined
           }
           running={!!runningTurn}
-          onStop={() => runningTurn && onCancel(runningTurn.id).catch(() => undefined)}
+          onStop={() => {
+            for (const t of inFlight) onCancel(t.id).catch(() => undefined);
+          }}
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
@@ -606,7 +694,7 @@ export function ChatView({
     ) : (
       <div className={styles.root}>
         {topBar}
-        <div className={styles.transcript}>
+        <div className={styles.transcript} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
               <MessageBarBody>
@@ -655,7 +743,7 @@ export function ChatView({
                       <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
                     ))}
                     {t.questions.map((q) => (
-                      <QuestionPrompt key={q.id} question={q} onAnswer={onSend} />
+                      <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />
                     ))}
                     {/* Desktop tools are left out of the generic rows because
                         each already appears in its window's timeline — as an
@@ -723,7 +811,7 @@ export function ChatView({
                             (§5.2.3); an error the runtime marked
                             non-retryable gets no button, since pressing it
                             would only fail the same way. */}
-                        {t.error.retryable !== false && (
+                        {t.error.retryable !== false && !retried.has(t.id) && (
                           <MessageBarActions>
                             <Button
                               size="small"
@@ -739,6 +827,9 @@ export function ChatView({
                     )}
 
                     <div className={styles.turnFooter}>
+                      {copyFailed === t.id && (
+                        <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
+                      )}
                       {t.assistantText && TERMINAL.includes(t.status) && (
                         <Tooltip content={copied === t.id ? 'Copied' : 'Copy reply'} relationship="label">
                           <Button

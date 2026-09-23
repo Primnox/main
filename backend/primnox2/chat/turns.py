@@ -327,7 +327,7 @@ def get_history(conversation_id: str) -> list[dict]:
 
     rows = db.connect().execute(
         "SELECT t.id AS turn_id, t.status, t.error_code, t.error_message, t.error_retryable,"
-        "       t.seq_in_conversation, m.role, m.text, m.partial, m.blocks, m.created_at"
+        "       t.seq_in_conversation, t.retry_of_turn_id, m.role, m.text, m.partial, m.blocks, m.created_at"
         "  FROM turns t LEFT JOIN messages m ON m.turn_id = t.id"
         " WHERE t.conversation_id = ?"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END",
@@ -341,6 +341,7 @@ def get_history(conversation_id: str) -> list[dict]:
                 "turn_id": r["turn_id"],
                 "status": r["status"],
                 "seq": r["seq_in_conversation"],
+                "retry_of": r["retry_of_turn_id"],
                 "user_message": None,
                 "assistant_message": None,
                 "error": (
@@ -444,7 +445,10 @@ def create_turn(conversation_id: str, text: str, *,
         bus.emit(
             "turn.created",
             {"turn": {"id": tid, "status": "queued", "seq": seq},
-             "user_message": {"text": text, "created_at": ts}},
+             "user_message": {"text": text, "created_at": ts},
+             # Which failed turn this retries, so the screen can stop offering
+             # Retry on it — otherwise a retried failure looks untouched.
+             "retry_of": retry_of},
             conversation_id=conversation_id, turn_id=tid, incognito=True,
         )
         return {"turn_id": tid, "sequence": None, "status": "queued",
@@ -473,6 +477,7 @@ def create_turn(conversation_id: str, text: str, *,
                 {
                     "turn": {"id": tid, "status": "queued", "seq": seq_in_conv},
                     "user_message": {"text": text, "created_at": ts},
+                    "retry_of": retry_of,
                 },
                 conversation_id=conversation_id, turn_id=tid, conn=c,
             )

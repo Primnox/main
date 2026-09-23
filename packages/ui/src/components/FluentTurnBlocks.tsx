@@ -152,18 +152,35 @@ export function PermissionPrompt({
  * permission: a permission is a safety decision where the cautious answer is
  * always available, a question has no cautious answer, only the right one.
  *
- * There is no answer endpoint on the backend (checked: only
- * /permissions/{request_id} exists), so choosing sends the option's label as
- * an ordinary message — which is what a person would type anyway.
+ * Choosing answers the question itself: the turn is parked on this job id,
+ * and /permissions/{request_id} resolves a question as well as a permission
+ * (the broker checks the option id against the question's own options). This
+ * used to send the option's label as a new message instead — which queued
+ * behind the very turn that was waiting, and the question timed out
+ * unanswered ten minutes later.
  */
 export function QuestionPrompt({
   question,
   onAnswer,
 }: {
   question: UserQuestion;
-  onAnswer: (text: string) => void;
+  onAnswer: (questionId: string, optionId: string) => Promise<unknown>;
 }) {
   const styles = useStyles();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const answer = async (optionId: string) => {
+    setBusy(optionId);
+    setFailed(null);
+    try {
+      await onAnswer(question.id, optionId);
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'Could not send that answer.');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <div className={styles.card}>
@@ -177,13 +194,20 @@ export function QuestionPrompt({
           You chose · {question.options.find((o) => o.id === question.answered)?.label ?? question.answered}
         </Caption1>
       ) : (
-        <div className={styles.options}>
-          {question.options.map((o) => (
-            <Button key={o.id} appearance="secondary" onClick={() => onAnswer(o.label)}>
-              {o.label}
-            </Button>
-          ))}
-        </div>
+        <>
+          <div className={styles.options}>
+            {question.options.map((o) => (
+              <Button key={o.id} appearance="secondary" disabled={busy !== null} onClick={() => answer(o.id)}>
+                {o.label}
+              </Button>
+            ))}
+          </div>
+          {failed && (
+            <MessageBar intent="error" layout="multiline" style={{ marginTop: tokens.spacingVerticalS }}>
+              <MessageBarBody>{failed}</MessageBarBody>
+            </MessageBar>
+          )}
+        </>
       )}
     </div>
   );
