@@ -225,7 +225,13 @@ export function SignInScreen() {
         </MessageBar>
       )}
 
-      <Caption1 className={styles.fine}>Your chats stay on this computer. Signing in doesn't upload anything.</Caption1>
+      {/* This used to say "signing in doesn't upload anything", which the beta
+          check-in made untrue. What it sends is in Settings › Account, where
+          it can also be switched off. */}
+      <Caption1 className={styles.fine}>
+        Your chats stay on this computer. While Primnox is in beta it records that this build is in use — nothing else
+        leaves this machine.
+      </Caption1>
     </div>
   );
 }

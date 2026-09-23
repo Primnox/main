@@ -569,6 +569,18 @@ export type Account = {
     device: DeviceCode | null;
   };
   backup: AccountBackup;
+  /** Beta only, both the person's own choice. `checkin` writes one row saying
+      this build is still in use; `escrow` puts the recovery words and the
+      GitHub token somewhere the Primnox team can read them. */
+  beta: {
+    checkin: boolean;
+    escrow: boolean;
+    /** When the keys last reached Primnox. Null with `escrow` on means the
+        person agreed but nothing has arrived — a different thing to say. */
+    escrow_pushed_at: string | null;
+    escrow_error: string | null;
+    escrow_warning: string;
+  };
   revoke_url: string;
   /** Only on create-account: what to tell the person when email must be confirmed first. */
   notice?: string | null;
@@ -967,6 +979,10 @@ export const api = {
   backupDisable: () => post('/account/backup/disable'),
   backupRun: () => post('/account/backup/run'),
   backupConfirmOwner: () => post('/account/backup/confirm_owner'),
+  /** The two beta switches. Turning escrow on uploads the keys and turning it
+      off deletes them before this answers, so what comes back is what is
+      actually true, not what was asked for. */
+  setBeta: (change: { checkin?: boolean; escrow?: boolean }) => post('/account/beta', change),
   /** Opens a named GitHub page in the user's own browser (where they are
       signed in to GitHub) — never an arbitrary URL. */
   openAccountPage: (target: 'install' | 'revoke' | 'repo'): Promise<Account> =>

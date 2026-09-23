@@ -24,7 +24,7 @@ import webbrowser
 from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import HTMLResponse
 
-from . import backup, github_connect, identity, state
+from . import backup, checkin, escrow, github_connect, identity, state
 
 router = APIRouter()
 
@@ -87,6 +87,18 @@ def account_view() -> dict:
         },
         "backup": backup.view(data),
         "revoke_url": github_connect.REVOKE_URL,
+        # Beta only, and both are the person's own choice. The warning travels
+        # with the state so the words the UI shows and the ones the escrow
+        # module acts on cannot drift apart.
+        "beta": {
+            "checkin": bool((data.get("beta") or {}).get("checkin", True)),
+            "escrow": bool((data.get("beta") or {}).get("escrow", False)),
+            # Agreeing to escrow and the keys having arrived are two different
+            # facts, and only the second one is a reason to stop worrying.
+            "escrow_pushed_at": (data.get("beta") or {}).get("escrow_pushed_at"),
+            "escrow_error": (data.get("beta") or {}).get("escrow_error"),
+            "escrow_warning": escrow.WARNING,
+        },
     }
 
 
@@ -233,3 +245,22 @@ def backup_run() -> dict:
 @router.post("/account/backup/confirm_owner")
 def backup_confirm_owner() -> dict:
     return _call(backup.confirm_owner)
+
+
+# ── beta ─────────────────────────────────────────────────────────────────────
+@router.post("/account/beta")
+def set_beta(payload: dict = Body(...)) -> dict:
+    """The two beta switches. Plain `def`: turning escrow on uploads, and
+    turning it off deletes, before this answers — so the person sees the state
+    they actually have, not the one they asked for.
+
+    Signed out, neither switch means anything: there is no account to write a
+    row for, and letting them be set would record a consent nobody gave.
+    """
+    if not (state.load().get("account") or {}):
+        _fail("signed_out", "Sign in first.", 401)
+    if "checkin" in payload:
+        checkin.set_enabled(bool(payload["checkin"]))
+    if "escrow" in payload:
+        escrow.set_enabled(bool(payload["escrow"]))
+    return account_view()

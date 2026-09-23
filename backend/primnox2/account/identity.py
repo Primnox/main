@@ -89,6 +89,10 @@ _done_flow: str | None = None
 # Access tokens live for this run only — never in the keyring, where Windows
 # would refuse them (see _KEEP_ACCESS_TOKEN).
 _access_tokens: dict[str, str] = {}
+_access_expiry: dict[str, float] = {}
+# A token about to expire is no use to a caller that is about to make a
+# request with it.
+_EXPIRY_MARGIN_S = 60.0
 _now = time.time
 _open = webbrowser.open
 
@@ -232,6 +236,8 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
         access_expires_at=float(expires_at) if (expires_at and _KEEP_ACCESS_TOKEN) else None,
     ), tokens.SUPABASE)
     _access_tokens[uid] = session["access_token"]
+    if expires_at:
+        _access_expiry[uid] = float(expires_at)
     meta = user.get("user_metadata") or {}
 
     def sign_in(data: dict) -> None:
@@ -267,6 +273,56 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
     log.info("signed in to Primnox (%s)", (user.get("app_metadata") or {}).get("provider") or "email")
 
 
+def access_token(home: Path | None = None) -> str:
+    """A live access token for whoever is signed in, or "" when there isn't one.
+
+    Only the refresh token survives a restart (see _KEEP_ACCESS_TOKEN), so this
+    usually costs one rotation per launch. The rotated pair is saved straight
+    away: Supabase retires a refresh token when it is used, and dropping the
+    new one would sign the person out the next time anything needed it.
+
+    Callers are things Primnox can do without — nothing here raises, and ""
+    means "not now", not "signed out".
+    """
+    with _session_lock:
+        uid = (state.load(home).get("account") or {}).get("user_id")
+        if not uid:
+            return ""
+        token = _access_tokens.get(uid, "")
+        expiry = _access_expiry.get(uid)
+        if token and (expiry is None or _now() < expiry - _EXPIRY_MARGIN_S):
+            return token
+        pair = tokens.load(tokens.SUPABASE)
+    if pair is None or not pair.refresh_token:
+        return ""
+    try:
+        # Outside the lock: this is a network call, and holding _session_lock
+        # across it would make signing out wait on Supabase.
+        session = supabase.refresh(pair.refresh_token)
+    except supabase.AuthError as exc:
+        log.info("couldn't refresh the Primnox session (%s)", exc.code)
+        return ""
+    fresh = str(session.get("access_token") or "")
+    if not fresh:
+        return ""
+    expires_at = session.get("expires_at") or (
+        _now() + float(session["expires_in"]) if session.get("expires_in") else None)
+    with _session_lock:
+        if (state.load(home).get("account") or {}).get("user_id") != uid:
+            # A sign-out, or somebody else, landed while we were waiting. The
+            # token we just minted belongs to a session that is over.
+            return ""
+        tokens.save(tokens.Tokens(
+            access_token=fresh if _KEEP_ACCESS_TOKEN else "",
+            refresh_token=session.get("refresh_token") or pair.refresh_token,
+            access_expires_at=float(expires_at) if (expires_at and _KEEP_ACCESS_TOKEN) else None,
+        ), tokens.SUPABASE)
+        _access_tokens[uid] = fresh
+        if expires_at:
+            _access_expiry[uid] = float(expires_at)
+    return fresh
+
+
 def sign_out(home: Path | None = None) -> None:
     """Sign out on this computer first, then tell Supabase. A network that
     swallows packets must not keep someone signed in for half a minute, and an
@@ -277,6 +333,8 @@ def sign_out(home: Path | None = None) -> None:
         pair = tokens.load(tokens.SUPABASE)
         uid = (state.load(home).get("account") or {}).get("user_id")
         access = _access_tokens.pop(uid, None) if uid else None
+        if uid:
+            _access_expiry.pop(uid, None)
         tokens.clear(tokens.SUPABASE)
         tokens.clear(tokens.GITHUB)
         state.update(state.clear_account, home)

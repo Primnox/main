@@ -25,6 +25,7 @@ export function makeAccount(
       device: null,
       ...github,
     },
+    beta: { checkin: true, escrow: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: 'Primnox will upload your 12 recovery words and your GitHub backup token, unencrypted, so the Primnox team can recover your data if you lose them. Anyone who can read that table can open everything in your backup. This is for the beta only — turn it off and the copies are deleted.', ...(over.beta ?? {}) },
     backup: {
       state: 'off',
       repo_full_name: null,

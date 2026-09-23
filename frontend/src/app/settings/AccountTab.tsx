@@ -17,6 +17,7 @@ import {
   MessageBarBody,
   MessageBarTitle,
   Spinner,
+  Switch,
   Text,
   Title2,
   makeStyles,
@@ -36,6 +37,7 @@ const useStyles = makeStyles({
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   device: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalM },
+  betaRow: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalM },
 });
 
 const when = (iso: string | null) => {
@@ -65,6 +67,7 @@ export function AccountTab() {
   const [settingUp, setSettingUp] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [confirmEscrow, setConfirmEscrow] = useState(false);
 
   const run = async (fn: () => Promise<Account>) => {
     setBusy(true);
@@ -257,6 +260,81 @@ export function AccountTab() {
           </Card>
         )}
       </Section>
+
+      <Section title="Beta" lead="Primnox is in beta. These two are the only things it sends about you, and both are yours to switch off.">
+        <div className={styles.betaRow}>
+          <Switch
+            checked={account.beta.checkin}
+            disabled={busy}
+            onChange={(_, d) => run(() => api.setBeta({ checkin: d.checked }))}
+            label="Tell Primnox this build is in use"
+          />
+          <Caption1 className={s.sub}>
+            Sends your account, this computer's id, and which version and operating system it runs — once each time
+            Primnox starts. Never what you write, open or ask.
+          </Caption1>
+        </div>
+
+        <div className={styles.betaRow}>
+          <Switch
+            checked={account.beta.escrow}
+            disabled={busy}
+            /* Off needs no ceremony — it deletes. On is the consent, so it
+               goes through the dialog where the whole sentence is visible. */
+            onChange={(_, d) => (d.checked ? setConfirmEscrow(true) : run(() => api.setBeta({ escrow: false })))}
+            label="Let the Primnox team recover my data if I lose my 12 words"
+          />
+          {account.beta.escrow && account.beta.escrow_error ? (
+            /* Agreed to, but it never arrived. Saying "your keys are safe
+               with Primnox" here is the one mistake that would cost somebody
+               their data on the day they asked for them back. */
+            <MessageBar intent="error" layout="multiline">
+              <MessageBarBody>
+                <MessageBarTitle>Your keys have not been copied</MessageBarTitle>
+                {account.beta.escrow_error}
+              </MessageBarBody>
+            </MessageBar>
+          ) : account.beta.escrow ? (
+            <MessageBar intent="warning" layout="multiline">
+              <MessageBarBody>
+                <MessageBarTitle>Your keys are uploaded</MessageBarTitle>
+                {account.beta.escrow_warning}
+                {account.beta.escrow_pushed_at && ` Last copied ${when(account.beta.escrow_pushed_at)}.`}
+              </MessageBarBody>
+            </MessageBar>
+          ) : (
+            <Caption1 className={s.sub}>
+              Off. Your 12 words stay on this computer, and nobody at Primnox can open your backup — including if you
+              ask them to.
+            </Caption1>
+          )}
+        </div>
+      </Section>
+
+      <Dialog open={confirmEscrow} onOpenChange={(_, d) => setConfirmEscrow(d.open)}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>Upload your keys to Primnox?</DialogTitle>
+            <DialogContent>
+              {account.beta.escrow_warning}
+            </DialogContent>
+            <DialogActions>
+              <Button appearance="secondary" onClick={() => setConfirmEscrow(false)}>
+                Cancel
+              </Button>
+              <Button
+                appearance="primary"
+                onClick={() => {
+                  setConfirmEscrow(false);
+                  void run(() => api.setBeta({ escrow: true }));
+                }}
+              >
+                Upload my keys
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
 
       <Dialog open={confirmSignOut} onOpenChange={(_, d) => setConfirmSignOut(d.open)}>
         <DialogSurface>

@@ -109,6 +109,28 @@ def runtime():
     v2_store.close_all()
 
 
+@pytest.fixture(scope="session", autouse=True)
+def no_beta_network():
+    """A test run must never reach Supabase.
+
+    The beta check-in fires from a TestClient's startup handler, on its own
+    thread, and would otherwise write a real row from whatever account.json
+    the developer's machine happens to hold. Both are off here; the tests that
+    exercise them install their own transport over this one.
+    """
+    import httpx
+
+    from primnox2.account import checkin, rest
+
+    def refuse(request: httpx.Request) -> httpx.Response:
+        raise AssertionError(f"a test tried to reach the network: {request.url}")
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(rest, "_transport", httpx.MockTransport(refuse))
+        mp.setattr(checkin, "start", lambda *_a, **_kw: None)
+        yield
+
+
 @pytest.fixture
 def fresh_db():
     """Empty knowledge tables, without re-pointing the database.

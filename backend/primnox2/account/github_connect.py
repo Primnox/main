@@ -210,6 +210,10 @@ def _complete(flow: Flow, body: dict) -> None:
             return
         state.update(connect, flow.home)
     log.info("connected GitHub as %s", user.get("login"))
+    # Beta only, and only if this person switched escrow on: the token they
+    # agreed to escrow is the one that just arrived.
+    from . import escrow
+    escrow.push_soon(flow.home)
 
 
 def cancel() -> None:

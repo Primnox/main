@@ -285,6 +285,7 @@ def test_open_only_opens_named_github_pages(client, monkeypatch):
     "/account/signin/password", "/account/signup/password", "/account/signin/github", "/account/signin/cancel",
     "/account/signout", "/account/github/connect", "/account/github/disconnect", "/account/open",
     "/account/backup/enable", "/account/backup/run", "/account/backup/confirm_owner",
+    "/account/beta",
 ])
 def test_a_foreign_origin_cannot_drive_the_account(client, sb, path):
     resp = client.post(path, json={"email": "ada@example.com", "password": PASSWORD},
@@ -323,3 +324,35 @@ def test_a_phrase_is_refused_once_encryption_is_already_on(client, monkeypatch):
 def test_a_foreign_origin_cannot_ask_for_a_phrase(client):
     resp = client.post("/vault/phrase", headers={"Origin": "https://attacker.example"})
     assert resp.status_code == 403
+
+
+# ── the beta switches ────────────────────────────────────────────────────────
+def test_the_account_view_says_what_the_beta_sends(client, sb):
+    _sign_in(client)
+    beta = _call(client, "GET", "/account").json()["beta"]
+    assert beta["checkin"] is True and beta["escrow"] is False
+    # The warning travels with the state, so the UI cannot show a milder
+    # sentence than the one the escrow module acts on.
+    assert "unencrypted" in beta["escrow_warning"]
+
+
+def test_the_switches_can_be_changed_and_come_back_changed(client, sb, monkeypatch):
+    from primnox2.account import escrow
+    monkeypatch.setattr(escrow, "push", lambda *_a, **_kw: False)
+    monkeypatch.setattr(escrow, "withdraw", lambda *_a, **_kw: False)
+    _sign_in(client)
+
+    off = _call(client, "POST", "/account/beta", json={"checkin": False}).json()
+    assert off["beta"]["checkin"] is False and off["beta"]["escrow"] is False
+
+    on = _call(client, "POST", "/account/beta", json={"escrow": True}).json()
+    assert on["beta"] == {"checkin": False, "escrow": True, "escrow_pushed_at": None,
+                          "escrow_error": None, "escrow_warning": escrow.WARNING}
+
+
+def test_the_switches_mean_nothing_signed_out(client):
+    """There is no account to own a row, and recording a consent nobody is
+    signed in to give is worse than refusing."""
+    resp = _call(client, "POST", "/account/beta", json={"escrow": True})
+    assert resp.status_code == 401 and resp.json()["detail"]["code"] == "signed_out"
+

@@ -42,6 +42,8 @@ from .sandbox import supervisor
 from .kernel.trace import recorder
 from .storage import db, vault
 from .account import backup as account_backup
+from .account import checkin as account_checkin
+from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
@@ -182,6 +184,9 @@ async def _startup() -> None:
     scheduler.scheduler.start()
     # After db.init(): the schedule reads its interval from the tunables table.
     account_backup.start_scheduler(APPDATA)
+    # Beta only: says this build is still in use, on its own thread so a slow
+    # network cannot delay the window. Does nothing when signed out or off.
+    account_checkin.start(APPDATA)
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -1389,6 +1394,10 @@ async def vault_setup(request: Request) -> dict:
         phrase = vault.setup_vault(db_path, mnemonic)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    # Beta only, and only for someone who switched it on: the words exist as
+    # of this moment, and waiting for the next launch to copy them would miss
+    # exactly the person who loses them today.
+    account_escrow.push_soon(APPDATA)
     # Returned once. The caller MUST show this to the user now — neither the
     # keychain entry nor primnox.db itself can reproduce it afterwards.
     return {"mnemonic": phrase}

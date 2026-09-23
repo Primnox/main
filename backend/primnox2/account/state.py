@@ -49,7 +49,20 @@ def default() -> dict:
         "account": None,
         "github": None,
         "backup": default_backup(),
+        "beta": default_beta(),
     }
+
+
+def default_beta() -> dict:
+    """Beta-only, and every field here is something the person can switch off.
+    `checkin` writes one row saying this build is still in use; `escrow` is the
+    opt-in that puts recovery words where the operator can read them.
+
+    `escrow_pushed_at` and `escrow_error` exist so the screen can tell "you
+    agreed to this" apart from "this actually happened". Saying the keys are
+    safe with Primnox when the upload never landed is the one failure that
+    would cost somebody their data."""
+    return {"checkin": True, "escrow": False, "escrow_pushed_at": None, "escrow_error": None}
 
 
 def default_backup() -> dict:
@@ -131,6 +144,16 @@ def _repair(data: dict) -> dict:
             else:
                 backup[key] = value if isinstance(value, str) else None
     data["backup"] = backup
+    beta = default_beta()
+    raw_beta = data.get("beta")
+    if isinstance(raw_beta, dict):
+        for key, default_value in beta.items():
+            value = raw_beta.get(key, default_value)
+            if isinstance(default_value, bool):
+                beta[key] = value if isinstance(value, bool) else default_value
+            else:
+                beta[key] = value if isinstance(value, str) else None
+    data["beta"] = beta
     return data
 
 
@@ -149,6 +172,9 @@ def clear_account(data: dict) -> None:
     shared computer must not keep writing one person's backup after they
     leave. device_id and last_owner_id stay (see the module docstring)."""
     data["account"] = None
+    # Escrow is a consent, not a setting: it ends with the session that gave
+    # it. The next person to sign in has to say yes for themselves.
+    data.setdefault("beta", default_beta())["escrow"] = False
     clear_github(data)
 
 
