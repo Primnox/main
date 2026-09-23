@@ -70,7 +70,17 @@ def collect(target: Path) -> list[Path]:
         raise ExtractionUnavailable(
             "graphify is not installed. `pip install graphifyy`"
         ) from exc
-    return collect_files(target)
+    found = collect_files(target)
+    if found or not Path(target).is_dir():
+        return found
+    # Graphify returns nothing for a folder with a "noise" name anywhere ABOVE
+    # it (`.worktrees`, `build`, `dist`, `out`, `target`, `.cache`, ...): its
+    # default walk rejects the target's own path components. Someone who
+    # chose D:\build\app gets an empty graph and no error. The symlink-
+    # following walk has no such check and still prunes noise folders and
+    # honours .graphifyignore INSIDE the target, so an empty first answer is
+    # asked again that way. A folder that is really empty is empty both times.
+    return collect_files(target, follow_symlinks=True)
 
 
 def import_extraction(

@@ -69,6 +69,20 @@ def pytest_collection_modifyitems(config, items):
 TEST_HOME = Path(tempfile.mkdtemp(prefix="primnox2-verify-"))
 os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
 
+# Same reasoning, for the model servers on this machine. A fresh home seeds
+# two profiles — "Ollama (local)", filled with whatever Ollama reports as
+# installed, and OmniRoute — so on a developer machine running either, a test
+# turn whose provider failed fell back to a REAL model. Measured: a 17 GB
+# gemma4 at 16 s a turn, and with Ollama blocked, OmniRoute forwarding a test
+# prompt to a hosted model. Either held a worker long enough to time out
+# unrelated upload tests, so whether the suite passed depended on what was
+# running on the desk. A local OmniRoute address also made every TestClient
+# startup try to spawn the gateway. 0.0.0.0 refuses at once on Windows (a
+# closed 127.0.0.1 port costs ~2 s of SYN retries) and is not "local" to the
+# spawner. settings/models reads both at import, hence here.
+os.environ["OLLAMA_HOST"] = "http://0.0.0.0:9"
+os.environ["OMNIROUTE_HOST"] = "http://0.0.0.0:9"
+
 from primnox2 import paths                                    # noqa: E402
 from primnox2.chat import turns                               # noqa: E402
 from primnox2.kernel import scheduler as scheduler_module     # noqa: E402
@@ -107,6 +121,30 @@ def runtime():
     yield root
     scheduler_module.scheduler.stop()
     v2_store.close_all()
+
+
+@pytest.fixture(autouse=True)
+def workers_running():
+    """Every test starts with a live worker pool.
+
+    Closing `TestClient(app)` runs the app's shutdown: stop(), then join() for
+    up to 10 s. When a job outlives that join — a knowledge-graph build does —
+    the workers are still alive, winding down, when the next test enqueues.
+    `enqueue()`'s self-heal asks whether any worker is ALIVE, sees yes, and
+    restarts nothing; the workers then finish, read their stop flag and exit,
+    and the job sits queued until the test times out. Seen as the PDF upload
+    test failing only in the full run, "timed out waiting for pdf ingestion",
+    with its job queued and no worker thread left.
+
+    Fixed here rather than in `enqueue()` on purpose: in the app a stopped
+    pool is shutdown, and the vault locks straight after it. Restarting
+    workers because a stopped generation is still draining would reopen the
+    database under a vault that is being locked.
+    """
+    s = scheduler_module.scheduler
+    if s._stop.is_set() or not any(t.is_alive() for t in s._threads):
+        s.start()
+    yield
 
 
 @pytest.fixture
