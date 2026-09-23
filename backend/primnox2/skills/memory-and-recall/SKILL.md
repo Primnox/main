@@ -15,7 +15,7 @@ Four stores, and picking the wrong one is the usual failure:
 
 ## Writing a memory
 
-    <tool name="remember">{"text": "Aniketh runs the backend on a Windows
+    <tool name="remember">{"text": "They run the backend on a Windows
       machine with no admin rights.", "category": "work",
       "asked_by_user": false}</tool>
 

@@ -136,7 +136,6 @@ export function App() {
           collapsed={railCollapsed}
           onToggleCollapsed={toggleRail}
           connected={state.connected}
-          accountName="Aniketh Pani"
           onSettings={() => {
             setSettingsTab('General');
             setSettingsOpen(true);
@@ -169,7 +168,6 @@ export function App() {
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
-                  accountName="Aniketh Pani"
                   resumeTitle={resumeConversation?.title}
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
                   onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}

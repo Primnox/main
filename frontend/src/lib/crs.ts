@@ -7,8 +7,13 @@
  * turn it belongs to instead of landing in one global buffer.
  */
 
-export const API = 'http://127.0.0.1:4109';
-const WS = 'ws://127.0.0.1:4109/ws';
+/* The backend's address. The desktop build pins 4109 (run.py and the Tauri
+   shell agree on it); VITE_PRIMNOX_API points a dev build somewhere else — a
+   second checkout's backend on another port — without editing this file. */
+export const API: string =
+  ((import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PRIMNOX_API ?? '').replace(/\/+$/, '') ||
+  'http://127.0.0.1:4109';
+const WS = `${API.replace(/^http/, 'ws')}/ws`;
 
 /* The conversation vocabulary moved to @primnox/ui, because the components
    that render it are shared with the web client now and a type cannot live

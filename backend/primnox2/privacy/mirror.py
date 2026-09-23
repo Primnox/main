@@ -702,8 +702,8 @@ def _is_word_fragment(text: str, start: int, end: int) -> bool:
     """Whether a span is a piece of a word rather than a word.
 
     The SentencePiece tokenizer splits words into subwords, and the merge step
-    above puts the pieces of a real name back together ("A"/"nike"/"th" ->
-    "Aniketh"). What it cannot do is notice when the pieces never formed a name
+    above puts the pieces of a real name back together ("Mar"/"ga"/"ret" ->
+    "Margaret"). What it cannot do is notice when the pieces never formed a name
     in the first place: the tail of an ordinary word arrives labelled
     FIRSTNAME, survives the merge alone, and gets redacted.
 
