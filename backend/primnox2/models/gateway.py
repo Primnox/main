@@ -529,7 +529,7 @@ def _absorb_usage(sink: dict, reported: dict) -> None:
 MIN_CACHEABLE_TOKENS = 1024
 
 
-def _cacheable_system(system: str):
+def _cacheable_system(parts: list[str]):
     """The system prompt, marked so the provider can cache it between calls.
 
     This is the single largest saving available to a tool-using turn, and it
@@ -552,15 +552,23 @@ def _cacheable_system(system: str):
     comment explaining that `input_tokens` alone under-reports when caching is
     in play. Something was written to measure a saving nothing was requesting.
 
-    Returned as a plain string below the threshold, which is also the shape
-    every provider that is not Anthropic understands.
+    The marker goes on the FIRST system message only. `context.build` puts
+    the fixed preamble there and what it looked up for this question — memory,
+    document excerpts, graph hits — in the system messages after it. Joined
+    and marked as one block, a turn whose lookup differed from the last one
+    wrote a new cache entry (1.25x the input price) and never read one back:
+    across turns the saving was a surcharge. The tool loop inside a turn is
+    still covered, by the conversation marker, whose prefix includes all of it.
+
+    Returned as a plain string when the preamble is below the threshold,
+    which is also the shape every provider that is not Anthropic understands.
     """
     from ..context.service import estimate_tokens
 
-    if estimate_tokens(system) < MIN_CACHEABLE_TOKENS:
-        return system
-    return [{"type": "text", "text": system,
-             "cache_control": {"type": "ephemeral"}}]
+    if estimate_tokens(parts[0]) < MIN_CACHEABLE_TOKENS:
+        return " ".join(parts)
+    return ([{"type": "text", "text": parts[0], "cache_control": {"type": "ephemeral"}}]
+            + [{"type": "text", "text": p} for p in parts[1:]])
 
 
 def _cacheable_conversation(convo: list[dict]) -> list[dict]:
@@ -664,7 +672,7 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
-        system = " ".join(m["content"] for m in messages if m["role"] == "system")
+        system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
 
         # Thinking's budget has to come out of max_tokens, not add to it — the
