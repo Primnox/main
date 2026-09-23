@@ -80,7 +80,7 @@ def test_the_check_in_sends_the_build_and_nothing_about_the_person(home, monkeyp
 
     row = api.rows()[0]
     assert row["user_id"] == UID
-    assert row["id"] == "deadbeef-dead-beef-dead-beefdeadbeef"
+    assert row["id"] == checkin.row_id(DEVICE, UID)
     assert row["label"].startswith("Primnox desktop ")
     assert set(row) == {"id", "user_id", "label", "last_seen_at"}
     # The whole request, not just the row: no machine name, no user name, no
@@ -167,6 +167,7 @@ def test_escrow_uploads_the_words_and_the_github_token_when_it_is_on(home, monke
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
     tokens.save(tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live",
                               access_expires_at=1_900_000_000.0), tokens.GITHUB)
+    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
 
     escrow.set_enabled(True, home)
 
@@ -217,6 +218,7 @@ def test_a_missing_table_says_so_once_instead_of_retrying(home, monkeypatch, cap
                                      "message": "Could not find the table 'public.beta_key_escrow'"}).install(monkeypatch)
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
     tokens.save(tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live"), tokens.GITHUB)
+    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
     with caplog.at_level("WARNING", logger="primnox2.account"):
         escrow.set_enabled(True, home)
     assert "0003_beta_key_escrow.sql" in caplog.text
@@ -292,11 +294,11 @@ def test_switching_off_forgets_when_it_was_last_copied(home, monkeypatch):
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
     escrow.set_enabled(True, home)
     escrow.set_enabled(False, home)
-    assert _beta(home) == {**state.default_beta(), "checkin": True}
+    assert _beta(home) == state.default_beta()
 
 
 def test_a_hand_edited_beta_block_is_repaired_not_trusted(home):
-    state.update(lambda d: d.update(beta={"checkin": "yes", "escrow": 1, "escrow_pushed_at": 5,
-                                          "escrow_error": ["x"]}), home)
+    state.update(lambda d: d.update(beta={"checkin_off": "everyone", "escrow": 1, "escrow_pushed_at": 5,
+                                          "escrow_error": ["x"], "escrow_orphans": [1, "u-2"]}), home)
     beta = _beta(home)
-    assert beta == {"checkin": True, "escrow": False, "escrow_pushed_at": None, "escrow_error": None}
+    assert beta == {**state.default_beta(), "escrow_orphans": ["u-2"]}

@@ -537,6 +537,10 @@ export type AccountBackup = {
   install_url: string | null;
   last_pushed_at: string | null;
   last_error: string | null;
+  /** Set when Primnox's GitHub installation reaches every repository, not
+      only primnox-data — the screens promise one repository, so this says
+      when that isn't true. */
+  access_warning?: string | null;
 };
 
 export type DeviceCode = {
@@ -575,6 +579,9 @@ export type Account = {
   beta: {
     checkin: boolean;
     escrow: boolean;
+    /** Switched off, but the copies aren't confirmed deleted yet (offline).
+        Retried every launch until they are. */
+    escrow_withdraw_pending: boolean;
     /** When the keys last reached Primnox. Null with `escrow` on means the
         person agreed but nothing has arrived — a different thing to say. */
     escrow_pushed_at: string | null;

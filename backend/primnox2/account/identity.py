@@ -93,6 +93,14 @@ _access_expiry: dict[str, float] = {}
 # A token about to expire is no use to a caller that is about to make a
 # request with it.
 _EXPIRY_MARGIN_S = 60.0
+# One rotation at a time. Supabase retires a refresh token when it is used;
+# two threads using the same one at launch (the check-in, a backup, an escrow
+# push) is a reuse, and outside Supabase's short reuse window that revokes
+# the whole session.
+_refresh_lock = threading.Lock()
+# Why the last rotation failed (a supabase.AuthError code), so a screen can say
+# "sign in again" instead of guessing "no internet". None once one succeeds.
+last_session_problem: str | None = None
 _now = time.time
 _open = webbrowser.open
 
@@ -242,6 +250,15 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
 
     def sign_in(data: dict) -> None:
         previous = data.get("account") or {}
+        if previous.get("user_id") not in (None, uid):
+            # A different person, without a sign-out in between. The escrow
+            # consent was the previous person's; carrying it over would upload
+            # this person's keys on someone else's yes.
+            beta = data.setdefault("beta", state.default_beta())
+            if beta.get("escrow") or beta.get("escrow_withdraw_pending"):
+                if previous["user_id"] not in beta["escrow_orphans"]:
+                    beta["escrow_orphans"].append(previous["user_id"])
+            beta.update(escrow=False, escrow_pushed_at=None, escrow_error=None, escrow_withdraw_pending=False)
         if previous.get("user_id") not in (None, uid) and data.get("github") is not None:
             # A different person: the GitHub connection, its repository and its
             # token belong to whoever signed in before.
@@ -271,6 +288,11 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
 
     state.update(sign_in, home)
     log.info("signed in to Primnox (%s)", (user.get("app_metadata") or {}).get("provider") or "email")
+    # The launch check-in ran before anyone was signed in and skipped. The
+    # first session is the one most worth counting — and a returning person's
+    # left-behind escrow copies can be deleted now that they have a token.
+    from . import checkin
+    checkin.nudge()
 
 
 def access_token(home: Path | None = None) -> str:
@@ -284,26 +306,37 @@ def access_token(home: Path | None = None) -> str:
     Callers are things Primnox can do without — nothing here raises, and ""
     means "not now", not "signed out".
     """
-    with _session_lock:
-        uid = (state.load(home).get("account") or {}).get("user_id")
-        if not uid:
+    global last_session_problem
+    with _refresh_lock:
+        with _session_lock:
+            uid = (state.load(home).get("account") or {}).get("user_id")
+            if not uid:
+                return ""
+            token = _access_tokens.get(uid, "")
+            expiry = _access_expiry.get(uid)
+            if token and (expiry is None or _now() < expiry - _EXPIRY_MARGIN_S):
+                return token          # another caller may have just rotated it
+            pair = tokens.load(tokens.SUPABASE)
+        if pair is None or not pair.refresh_token:
+            last_session_problem = "session_ended"
             return ""
-        token = _access_tokens.get(uid, "")
-        expiry = _access_expiry.get(uid)
-        if token and (expiry is None or _now() < expiry - _EXPIRY_MARGIN_S):
-            return token
-        pair = tokens.load(tokens.SUPABASE)
-    if pair is None or not pair.refresh_token:
-        return ""
-    try:
-        # Outside the lock: this is a network call, and holding _session_lock
-        # across it would make signing out wait on Supabase.
-        session = supabase.refresh(pair.refresh_token)
-    except supabase.AuthError as exc:
-        log.info("couldn't refresh the Primnox session (%s)", exc.code)
-        return ""
+        try:
+            # Outside _session_lock: this is a network call, and holding it
+            # would make signing out wait on Supabase. _refresh_lock only keeps
+            # two rotations from racing each other.
+            session = supabase.refresh(pair.refresh_token)
+        except supabase.AuthError as exc:
+            log.info("couldn't refresh the Primnox session (%s)", exc.code)
+            last_session_problem = exc.code
+            return ""
+        return _keep_rotation(uid, pair, session, home)
+
+
+def _keep_rotation(uid: str, pair: tokens.Tokens, session: dict, home: Path | None) -> str:
+    global last_session_problem
     fresh = str(session.get("access_token") or "")
     if not fresh:
+        last_session_problem = "auth_error"
         return ""
     expires_at = session.get("expires_at") or (
         _now() + float(session["expires_in"]) if session.get("expires_in") else None)
@@ -320,6 +353,7 @@ def access_token(home: Path | None = None) -> str:
         _access_tokens[uid] = fresh
         if expires_at:
             _access_expiry[uid] = float(expires_at)
+    last_session_problem = None
     return fresh
 
 
@@ -331,7 +365,13 @@ def sign_out(home: Path | None = None) -> None:
         reset()
         github_connect.reset()
         pair = tokens.load(tokens.SUPABASE)
-        uid = (state.load(home).get("account") or {}).get("user_id")
+        data = state.load(home)
+        uid = (data.get("account") or {}).get("user_id")
+        beta = data.get("beta") or {}
+        # Escrowed keys must go before the session does: after sign-out there
+        # is no token left that could delete them.
+        escrowed = bool(uid) and bool(beta.get("escrow") or beta.get("escrow_withdraw_pending"))
+        device = str(data.get("device_id") or "")
         access = _access_tokens.pop(uid, None) if uid else None
         if uid:
             _access_expiry.pop(uid, None)
@@ -339,14 +379,24 @@ def sign_out(home: Path | None = None) -> None:
         tokens.clear(tokens.GITHUB)
         state.update(state.clear_account, home)
     if pair is not None or access:
-        _spawn(lambda: _revoke(pair, access))
+        withdraw = (uid, device) if escrowed else None
+        _spawn(lambda: _revoke(pair, access, withdraw, home))
+    elif escrowed:
+        from . import escrow
+        escrow.remember_orphan(uid, home)
 
 
-def _revoke(pair: tokens.Tokens | None, access: str | None) -> None:
+def _revoke(pair: tokens.Tokens | None, access: str | None,
+            withdraw: tuple[str, str] | None = None, home: Path | None = None) -> None:
     """Best effort, off the caller's thread: the person is already signed out
-    here whatever Supabase says."""
+    here whatever Supabase says. Escrowed keys are deleted first, with this
+    session's token — the last one that can."""
     try:
         token = access or _fresh_access(pair)
+        if withdraw:
+            from . import escrow
+            if not (token and escrow.withdraw_for(withdraw[0], withdraw[1], token)):
+                escrow.remember_orphan(withdraw[0], home)
         if token:
             supabase.sign_out(token)
     except supabase.AuthError as exc:

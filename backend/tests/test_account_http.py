@@ -346,8 +346,8 @@ def test_the_switches_can_be_changed_and_come_back_changed(client, sb, monkeypat
     assert off["beta"]["checkin"] is False and off["beta"]["escrow"] is False
 
     on = _call(client, "POST", "/account/beta", json={"escrow": True}).json()
-    assert on["beta"] == {"checkin": False, "escrow": True, "escrow_pushed_at": None,
-                          "escrow_error": None, "escrow_warning": escrow.WARNING}
+    assert on["beta"] == {"checkin": False, "escrow": True, "escrow_withdraw_pending": False,
+                          "escrow_pushed_at": None, "escrow_error": None, "escrow_warning": escrow.WARNING}
 
 
 def test_the_switches_mean_nothing_signed_out(client):

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Avatar,
   Badge,
@@ -69,6 +69,25 @@ export function AccountTab() {
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmEscrow, setConfirmEscrow] = useState(false);
 
+  /* The account the gate holds is whatever it last heard. A backup that ran,
+     or failed, in the background since then — or keys escrowed after a GitHub
+     token rotated — would otherwise show here as it was, until restart. */
+  useEffect(() => {
+    let live = true;
+    api
+      .account()
+      .then((fresh) => {
+        if (live) setAccount(fresh);
+      })
+      .catch(() => {
+        /* offline or restarting: what the gate already has is the best answer */
+      });
+    return () => {
+      live = false;
+    };
+    // Once per opening of the tab.
+  }, []);
+
   const run = async (fn: () => Promise<Account>) => {
     setBusy(true);
     setError(null);
@@ -101,6 +120,15 @@ export function AccountTab() {
       )}
 
       <Section title="Primnox account" lead="The same account as Primnox on the web.">
+        {!account.credentials_saved && (
+          <MessageBar intent="warning" layout="multiline">
+            <MessageBarBody>
+              <MessageBarTitle>This computer couldn't save your Primnox sign-in</MessageBarTitle>
+              There's no system keychain available, so the session only lasts until Primnox closes. You'll stay signed in
+              here, but the beta check-in and key escrow stop working after a restart until you sign out and in again.
+            </MessageBarBody>
+          </MessageBar>
+        )}
         <div className={styles.who}>
           <Avatar name={displayName} image={user?.avatar_url ? { src: user.avatar_url } : undefined} size={48} />
           <div className={styles.whoText}>
@@ -233,6 +261,11 @@ export function AccountTab() {
               <Caption1 className={s.sub}>Last backup: {when(backup.last_pushed_at)}</Caption1>
             </div>
             {backup.state === 'error' && backup.last_error && <Body1>{backup.last_error}</Body1>}
+            {backup.access_warning && (
+              <MessageBar intent="warning" layout="multiline">
+                <MessageBarBody>{backup.access_warning}</MessageBarBody>
+              </MessageBar>
+            )}
             {backup.repo_full_name && (
               <Caption1 className={s.sub}>
                 Stored in{' '}
@@ -302,6 +335,16 @@ export function AccountTab() {
                 {account.beta.escrow_pushed_at && ` Last copied ${when(account.beta.escrow_pushed_at)}.`}
               </MessageBarBody>
             </MessageBar>
+          ) : account.beta.escrow_withdraw_pending ? (
+            /* Off, but the delete hasn't reached Primnox yet. "Nobody at
+               Primnox can open your backup" would be untrue until it does. */
+            <MessageBar intent="warning" layout="multiline">
+              <MessageBarBody>
+                <MessageBarTitle>Your keys are still on Primnox's servers</MessageBarTitle>
+                Escrow is off, but the uploaded copies couldn't be deleted yet — Primnox wasn't online. It deletes them
+                automatically the next time it can.
+              </MessageBarBody>
+            </MessageBar>
           ) : (
             <Caption1 className={s.sub}>
               Off. Your 12 words stay on this computer, and nobody at Primnox can open your backup — including if you
@@ -343,6 +386,8 @@ export function AccountTab() {
             <DialogContent>
               Your chats stay on this computer, and any backup already on GitHub stays there. Backup stops and GitHub is
               disconnected, and you'll need to sign in to use Primnox again.
+              {(account.beta.escrow || account.beta.escrow_withdraw_pending) &&
+                " The keys you uploaded to Primnox are deleted as you sign out — or, if you're offline, the next time you sign in on this computer."}
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmSignOut(false)}>

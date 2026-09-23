@@ -85,8 +85,9 @@ export function RecoveryWords({
     <MessageBar intent="warning" layout="multiline">
       <MessageBarBody>
         <MessageBarTitle>Write down these 12 words now</MessageBarTitle>
-        This is the only time they're shown. They aren't stored anywhere this app can read back — lose them and your
-        encrypted data can't be opened again, by you or anyone.
+        This is the only time Primnox shows them. This computer's keychain keeps a copy so Primnox can unlock by
+        itself — but if this computer is lost or reset, what you write down is the only way to open your encrypted
+        data and your backup.
         {phase === 'show' ? (
           <>
             <ol className={styles.words} aria-label="Recovery phrase, 12 words in order">

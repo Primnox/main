@@ -108,6 +108,12 @@ def view(data: dict) -> dict:
         "repo_url": f"https://github.com/{repo}/tree/{branch_for(data)}" if repo else None,
         "install_url": INSTALL_URL if status == NEEDS_INSTALL else None,
         "last_pushed_at": b["last_pushed_at"],
+        # Every screen says Primnox reaches one repository. With "All
+        # repositories" chosen on GitHub that isn't true, and it's said.
+        "access_warning": (
+            "On GitHub, Primnox is installed on all of your repositories, not only primnox-data. "
+            "Change it to \"Only select repositories\" to limit what it can reach."
+            if b.get("all_repos") and status != OFF else None),
         # disable() clears the error, so one still present while "off" is the
         # reason backup switched itself off (encryption was turned off).
         "last_error": b["last_error"] if status in (ERROR, OFF, NEEDS_INSTALL) else None,
@@ -126,10 +132,18 @@ def _require_ready(data: dict, home: Path | None) -> None:
             "account_mismatch",
             "The data on this computer belonged to a different Primnox account. Confirm it should "
             "go to this account's backup before backup can start.", 409)
-    if not vault.is_enabled(_db(home)) or vault.current_key() is None:
+    if not vault.is_enabled(_db(home)):
         raise BackupError(
             "vault_off",
             "Backup only stores encrypted data. Turn on encryption (the 12 words) first.", 409)
+    if vault.current_key() is None:
+        # Encryption is on; only its key can't be read this moment (a locked
+        # session, the keyring service restarting). Not a reason to switch
+        # anything off, and not "turn encryption on" — it is on.
+        raise BackupError(
+            "key_unreadable",
+            "Primnox can't read your encryption key from this computer's keychain right now. "
+            "Backup will try again.", 409)
 
 
 def _record(home: Path | None, **fields) -> None:
@@ -176,7 +190,7 @@ def enable(home: Path | None = None) -> dict:
     _require_ready(data, home)
     login = data["github"]["login"]
     try:
-        inst = github.find_installation()
+        inst = github.find_installation(login)
         if inst is None:
             _record(home, needs_install=True, last_error=None)
             return view(state.load(home))
@@ -198,8 +212,13 @@ def enable(home: Path | None = None) -> dict:
                        "repo — make it private on GitHub, then try again.")
             _record(home, last_error=message)
             raise BackupError("repo_public", message, 409)
+        every_repo = inst.get("repository_selection") == "all"
         github.attach_repo(int(inst["id"]), int(repo["id"]))
-        if not any(int(r.get("id", 0)) == int(repo["id"]) for r in github.installation_repos(int(inst["id"]))):
+        # "All repositories" already covers primnox-data; its repository list
+        # is every repo the person owns, and checking it for one of them was
+        # both pointless and, past a hundred, wrong.
+        if not every_repo and not any(int(r.get("id", 0)) == int(repo["id"])
+                                      for r in github.installation_repos(int(inst["id"]))):
             message = (f"Primnox isn't allowed to write to {repo['full_name']}. On GitHub, open Primnox's "
                        "installation and add the primnox-data repository, then try again.")
             _record(home, needs_install=True, last_error=message)
@@ -208,7 +227,8 @@ def enable(home: Path | None = None) -> dict:
         raise _github_failure(home, exc) from exc
 
     _record(home, enabled=True, needs_install=False, installation_id=int(inst["id"]),
-            repo_full_name=repo["full_name"], repo_id=int(repo["id"]), last_error=None)
+            repo_full_name=repo["full_name"], repo_id=int(repo["id"]), last_error=None,
+            all_repos=every_repo)
     push(home, force=True)
     _wake.set()
     return view(state.load(home))
@@ -257,6 +277,8 @@ def _push(home: Path | None, force: bool) -> dict:
         if exc.code == "vault_off":
             _record(home, enabled=False,
                     last_error="Encryption was turned off, so backup stopped. Turn it back on to resume.")
+        elif exc.code == "key_unreadable":
+            _record(home, last_attempt_at=_iso(), last_error=exc.message)   # stays on; retried
         raise
 
     _record(home, last_attempt_at=_iso())
@@ -267,10 +289,17 @@ def _push(home: Path | None, force: bool) -> dict:
         _record(home, last_error=str(exc))
         raise BackupError("database_busy", str(exc), 409) from exc
     except snapshot.VaultUnavailable as exc:
+        if vault.is_enabled(_db(home)):
+            # The key vanished between the check above and the snapshot — the
+            # same momentary hiccup, not encryption being turned off.
+            message = ("Primnox can't read your encryption key from this computer's keychain right now. "
+                       "Backup will try again.")
+            _record(home, last_error=message)
+            raise BackupError("key_unreadable", message, 409) from exc
         _record(home, enabled=False, last_error=str(exc))
         raise BackupError("vault_off", str(exc), 409) from exc
 
-    if not force and snap.plaintext_sha256 == b["last_snapshot_sha256"]:
+    if not force and snap.plaintext_sha256 == b["last_snapshot_sha256"] and snap.key_id == b["last_key_id"]:
         _record(home, last_error=None)
         return view(state.load(home))
 
@@ -286,6 +315,23 @@ def _push(home: Path | None, force: bool) -> dict:
         message = "Backup hasn't finished setting up. Turn it on again."
         _record(home, enabled=False, last_error=message)
         raise BackupError("not_set_up", message, 409)
+    try:
+        owner, _, name = repo.partition("/")
+        current = github.get_repo(owner, name)
+    except github.GitHubError as exc:
+        raise _github_failure(home, exc) from exc
+    if current is None:
+        message = "Primnox can't find the backup repository any more. Turn backup off and on again to set it up."
+        _record(home, last_error=message)
+        raise BackupError("repo_missing", message, 409)
+    if not current.get("private"):
+        # Checked at setup, and again here: making a repository public is one
+        # click on GitHub, and nothing else would notice.
+        message = (f"{repo} is public now. Primnox only backs up to a private repository — "
+                   "make it private on GitHub and backup carries on by itself.")
+        _record(home, last_error=message)
+        raise BackupError("repo_public", message, 409)
+
     meta = json.dumps({
         "format": FORMAT,
         # What a restore needs to know before it opens the file: storage/db.py
@@ -304,7 +350,8 @@ def _push(home: Path | None, force: bool) -> dict:
     except github.GitHubError as exc:
         raise _github_failure(home, exc) from exc
 
-    _record(home, last_pushed_at=_iso(), last_snapshot_sha256=snap.plaintext_sha256, last_error=None)
+    _record(home, last_pushed_at=_iso(), last_snapshot_sha256=snap.plaintext_sha256,
+            last_key_id=snap.key_id, last_error=None)
     log.info("backup pushed to %s (%d bytes)", repo, size)
     return view(state.load(home))
 

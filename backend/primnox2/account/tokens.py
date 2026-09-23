@@ -70,6 +70,20 @@ def save(pair: Tokens, slot: str = GITHUB) -> bool:
         return _persisted[slot]
 
 
+def replace_if_present(pair: Tokens, slot: str = GITHUB) -> bool:
+    """Save `pair` only while the slot still holds something.
+
+    A token refresh spends seconds on the network. If Disconnect or sign-out
+    cleared the slot meanwhile, saving the answer would quietly bring back a
+    credential the person just removed — and the next escrow push would copy
+    it. Checked and written under one lock, so a clear can't land between."""
+    with _lock:
+        if load(slot) is None:
+            return False
+        save(pair, slot)
+        return True
+
+
 def load(slot: str = GITHUB) -> Tokens | None:
     with _lock:
         if slot in _memory:

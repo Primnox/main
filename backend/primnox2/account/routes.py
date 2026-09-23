@@ -91,8 +91,11 @@ def account_view() -> dict:
         # with the state so the words the UI shows and the ones the escrow
         # module acts on cannot drift apart.
         "beta": {
-            "checkin": bool((data.get("beta") or {}).get("checkin", True)),
+            # Per person: the list holds who switched it off.
+            "checkin": (acct or {}).get("user_id") not in (data.get("beta") or {}).get("checkin_off", []),
             "escrow": bool((data.get("beta") or {}).get("escrow", False)),
+            # Switched off, but the copies aren't confirmed deleted yet.
+            "escrow_withdraw_pending": bool((data.get("beta") or {}).get("escrow_withdraw_pending", False)),
             # Agreeing to escrow and the keys having arrived are two different
             # facts, and only the second one is a reason to stop worrying.
             "escrow_pushed_at": (data.get("beta") or {}).get("escrow_pushed_at"),
@@ -259,8 +262,13 @@ def set_beta(payload: dict = Body(...)) -> dict:
     """
     if not (state.load().get("account") or {}):
         _fail("signed_out", "Sign in first.", 401)
+    # Real booleans only. bool("false") is True, and "false" arriving as a
+    # string would have uploaded someone's keys on the word "false".
+    for key in ("checkin", "escrow"):
+        if key in payload and not isinstance(payload[key], bool):
+            _fail("invalid_input", f"{key} must be true or false.", 422)
     if "checkin" in payload:
-        checkin.set_enabled(bool(payload["checkin"]))
+        checkin.set_enabled(payload["checkin"])
     if "escrow" in payload:
-        escrow.set_enabled(bool(payload["escrow"]))
+        escrow.set_enabled(payload["escrow"])
     return account_view()

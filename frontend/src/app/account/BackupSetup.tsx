@@ -46,6 +46,13 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
   const [step, setStep] = useState<Step>(variant === 'first-run' ? 'offer' : 'working');
   const [words, setWords] = useState<string | null>(null);
   const [error, setError] = useState<{ code: string | null; message: string } | null>(null);
+  /* The phrase the person has already written down and proved. If switching
+     encryption on then fails, "Try again" must use these words — a fresh
+     phrase would leave them holding paper that opens nothing. */
+  const [confirmed, setConfirmed] = useState<string | null>(null);
+  /* Clicks on "I've installed it" that came back still not installed. The
+     screen otherwise looked exactly the same, like a dead button. */
+  const [installChecks, setInstallChecks] = useState(0);
   const started = useRef(false);
 
   const enable = async () => {
@@ -58,7 +65,12 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
     try {
       const next = await api.backupEnable();
       setAccount(next);
-      setStep(next.backup.state === 'needs_install' ? 'install' : 'done');
+      if (next.backup.state === 'needs_install') {
+        setInstallChecks((n) => n + (step === 'install' ? 1 : 0));
+        setStep('install');
+      } else {
+        setStep('done');
+      }
     } catch (e) {
       if (e instanceof ApiError && e.code === 'github_not_connected') {
         setStep('connect');
@@ -89,6 +101,10 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
   }, [step, account.github.connected]);
 
   const begin = async () => {
+    if (confirmed) {
+      await confirmWords(confirmed);
+      return;
+    }
     setStep('working');
     setError(null);
     try {
@@ -113,6 +129,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
   };
 
   const confirmWords = async (mnemonic: string) => {
+    setConfirmed(mnemonic);
     setStep('working');
     setError(null);
     try {
@@ -123,6 +140,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       return;
     }
     setWords(null);
+    setConfirmed(null);
     await enable();
   };
 
@@ -250,6 +268,14 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             On GitHub, install Primnox and choose <strong>Only select repositories</strong>. Primnox asks for access to one
             private repository, primnox-data, and can't see any other.
           </Body1>
+          {installChecks > 0 && (
+            <MessageBar intent="warning" layout="multiline">
+              <MessageBarBody>
+                Primnox still can't see the installation on your GitHub account. Install it (choose primnox-data under
+                Only select repositories), then press “I've installed it” again.
+              </MessageBarBody>
+            </MessageBar>
+          )}
           <div className={styles.actions}>
             <Button appearance="primary" icon={<OpenRegular />} onClick={openInstall}>
               Install Primnox on GitHub

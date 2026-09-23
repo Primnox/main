@@ -20,7 +20,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { LockClosedRegular, LockOpenRegular } from '@fluentui/react-icons';
-import { api } from '../../lib/crs';
+import { api, friendlyError } from '../../lib/crs';
+import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { Section, useSettingsStyles } from './shared';
@@ -52,9 +53,8 @@ const MODEL_STATUS: Record<string, { color: 'success' | 'warning' | 'danger' | '
  * me" are different questions.
  *
  * The vault has three states and three presentations: off (a reason and one
- * button), just set up (the twelve words shown exactly once, closed only by an
- * explicit acknowledgement — they exist nowhere else), and on (status and a
- * confirmed disable).
+ * button), being set up (the twelve words shown once and asked back before
+ * encryption is switched on), and on (status and a confirmed disable).
  */
 export function PrivacyTab() {
   const styles = useStyles();
@@ -64,7 +64,9 @@ export function PrivacyTab() {
   const [mirrorBusy, setMirrorBusy] = useState(false);
   const [mirrorError, setMirrorError] = useState<string | null>(null);
 
+  const { account } = useAccount();
   const [vault, setVault] = useState<{ enabled: boolean; locked: boolean } | null>(null);
+  const [vaultUnknown, setVaultUnknown] = useState(false);
   const [vaultBusy, setVaultBusy] = useState(false);
   const [vaultError, setVaultError] = useState<string | null>(null);
   const [mnemonic, setMnemonic] = useState<string | null>(null);
@@ -72,7 +74,15 @@ export function PrivacyTab() {
   const [confirmDisable, setConfirmDisable] = useState(false);
 
   const loadVault = useCallback(() => {
-    api.vault().then(setVault).catch(() => setVault(null));
+    // A failure used to set null, which is also "still loading" — a spinner
+    // for ever. Unknown is its own state, and it says so.
+    api
+      .vault()
+      .then((v) => {
+        setVault(v);
+        setVaultUnknown(false);
+      })
+      .catch(() => setVaultUnknown(true));
   }, []);
 
   useEffect(() => {
@@ -103,16 +113,35 @@ export function PrivacyTab() {
     }
   };
 
-  const setupVault = async () => {
+  /* Words first, encryption second. Switching encryption on here and then
+     showing the words keyed the database to twelve words nobody had read yet
+     — and clicking to another settings tab lost them for good. Nothing
+     changes until the person types three of them back. */
+  const startSetup = async () => {
     setConfirmSetup(false);
     setVaultBusy(true);
     setVaultError(null);
     try {
-      const { mnemonic: phrase } = await api.setupVault();
+      const { mnemonic: phrase } = await api.newVaultPhrase();
       setMnemonic(phrase);
+    } catch (e) {
+      setVaultError(friendlyError(e, 'Could not start setting up encryption.'));
+    } finally {
+      setVaultBusy(false);
+    }
+  };
+
+  const finishSetup = async (phrase: string) => {
+    setVaultBusy(true);
+    setVaultError(null);
+    try {
+      await api.setupVault(phrase);
+      setMnemonic(null);
       loadVault();
     } catch (e) {
-      setVaultError(e instanceof Error ? e.message : 'Could not enable encryption.');
+      // The words stay on screen: they are the ones the person wrote down,
+      // and trying again must use them, not new ones.
+      setVaultError(friendlyError(e, 'Could not turn on encryption.'));
     } finally {
       setVaultBusy(false);
     }
@@ -126,13 +155,14 @@ export function PrivacyTab() {
       await api.disableVault();
       loadVault();
     } catch (e) {
-      setVaultError(e instanceof Error ? e.message : 'Could not disable encryption.');
+      setVaultError(friendlyError(e, 'Could not turn off encryption.'));
     } finally {
       setVaultBusy(false);
     }
   };
 
   const status = modelStatus ? MODEL_STATUS[modelStatus] ?? { color: 'informative' as const, label: modelStatus } : null;
+  const backupOn = account.backup.state !== 'off' && account.backup.state !== 'needs_install';
 
   return (
     <>
@@ -184,7 +214,21 @@ export function PrivacyTab() {
         )}
 
         {mnemonic ? (
-          <RecoveryWords words={mnemonic} onDone={() => setMnemonic(null)} />
+          <>
+            <RecoveryWords words={mnemonic} requireConfirm onDone={() => void finishSetup(mnemonic)} />
+            <div>
+              <Button appearance="subtle" disabled={vaultBusy} onClick={() => setMnemonic(null)}>
+                Cancel — leave encryption off
+              </Button>
+            </div>
+          </>
+        ) : vaultUnknown && vault === null ? (
+          <MessageBar intent="warning" layout="multiline">
+            <MessageBarBody>
+              Primnox couldn't check whether the database is encrypted — its background service isn't responding.
+            </MessageBarBody>
+            <Button onClick={loadVault}>Check again</Button>
+          </MessageBar>
         ) : vault === null ? (
           <Spinner size="tiny" />
         ) : !vault.enabled ? (
@@ -195,7 +239,7 @@ export function PrivacyTab() {
             </div>
             <Caption1 className={s.sub}>
               The database sits on disk unencrypted, readable by anything with file access — a backup tool or another account
-              on this machine. Turning this on generates a 12-word phrase, encrypts the database with a key derived from it,
+              on this machine. Turning this on shows you a 12-word phrase, asks for three of them back, then encrypts the database with a key derived from it,
               and unlocks automatically on normal startup.
             </Caption1>
             <div>
@@ -235,13 +279,14 @@ export function PrivacyTab() {
           <DialogBody>
             <DialogTitle>Encrypt the database?</DialogTitle>
             <DialogContent>
-              You'll be shown a 12-word recovery phrase once. Have somewhere to write it down before you continue.
+              You'll be shown a 12-word recovery phrase once, and asked for three of them back before anything is
+              encrypted. Have somewhere to write it down before you continue.
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmSetup(false)}>
                 Not now
               </Button>
-              <Button appearance="primary" onClick={setupVault}>
+              <Button appearance="primary" onClick={startSetup}>
                 Encrypt
               </Button>
             </DialogActions>
@@ -252,7 +297,11 @@ export function PrivacyTab() {
         <DialogSurface>
           <DialogBody>
             <DialogTitle>Turn off encryption?</DialogTitle>
-            <DialogContent>The database goes back to being stored unencrypted on disk.</DialogContent>
+            <DialogContent>
+              The database goes back to being stored unencrypted on disk.
+              {backupOn &&
+                ' Your GitHub backup stops too — it only ever uploads encrypted data. What is already in the repository stays, and still opens with your current 12 words.'}
+            </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmDisable(false)}>
                 Keep it on

@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import threading
 import time
 import uuid
@@ -35,6 +36,17 @@ FILE = "account.json"
 VERSION = 2
 
 _lock = threading.RLock()
+
+# The device id names this machine's backup branch (backup/{device_id}), so it
+# has to be something git accepts as a ref component. Deliberately narrower
+# than git's own rules: letters, digits, dot, dash, underscore — and none of
+# the sequences git refuses ("..", a trailing ".lock", a leading dot).
+_REF_SAFE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$")
+
+
+def _ref_safe(device_id: object) -> bool:
+    return (isinstance(device_id, str) and bool(_REF_SAFE.match(device_id))
+            and ".." not in device_id and not device_id.endswith((".lock", ".")))
 
 
 class StateError(Exception):
@@ -62,7 +74,21 @@ def default_beta() -> dict:
     agreed to this" apart from "this actually happened". Saying the keys are
     safe with Primnox when the upload never landed is the one failure that
     would cost somebody their data."""
-    return {"checkin": True, "escrow": False, "escrow_pushed_at": None, "escrow_error": None}
+    return {
+        # Person by person: one person switching the check-in off must not
+        # switch it off for whoever signs in on this computer next.
+        "checkin_off": [],
+        "escrow": False,
+        "escrow_pushed_at": None,
+        "escrow_error": None,
+        # Switched off, but the rows are not confirmed deleted yet (offline).
+        # Retried on every launch until they are.
+        "escrow_withdraw_pending": False,
+        # People who signed out while escrow was on and the deletion could not
+        # reach Supabase. Their token is gone, so only they can finish it — the
+        # next time they sign in here.
+        "escrow_orphans": [],
+    }
 
 
 def default_backup() -> dict:
@@ -76,6 +102,11 @@ def default_backup() -> dict:
         "last_pushed_at": None,
         "last_attempt_at": None,
         "last_snapshot_sha256": None,
+        # Which key sealed the copy in the repo. Unchanged data under a new key
+        # still has to be pushed again, or the backup opens only with old words.
+        "last_key_id": None,
+        # The installation covers every repository, not only primnox-data.
+        "all_repos": False,
         "last_error": None,
     }
 
@@ -124,7 +155,9 @@ def _repair(data: dict) -> dict:
     Anything that isn't the shape this module writes is dropped back to its
     default rather than allowed to crash every request — a crash here keeps
     the whole app behind the sign-in gate."""
-    if not isinstance(data.get("device_id"), str) or not data["device_id"]:
+    if not _ref_safe(data.get("device_id")):
+        # A hand edit that git can't name a branch after would break backup for
+        # good, with an error ("turn it off and on") that can't fix it.
         data["device_id"] = uuid.uuid4().hex
     if not isinstance(data.get("account"), dict) or not data["account"].get("user_id"):
         data["account"] = None
@@ -151,6 +184,8 @@ def _repair(data: dict) -> dict:
             value = raw_beta.get(key, default_value)
             if isinstance(default_value, bool):
                 beta[key] = value if isinstance(value, bool) else default_value
+            elif isinstance(default_value, list):
+                beta[key] = [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
             else:
                 beta[key] = value if isinstance(value, str) else None
     data["beta"] = beta
@@ -173,8 +208,10 @@ def clear_account(data: dict) -> None:
     leave. device_id and last_owner_id stay (see the module docstring)."""
     data["account"] = None
     # Escrow is a consent, not a setting: it ends with the session that gave
-    # it. The next person to sign in has to say yes for themselves.
-    data.setdefault("beta", default_beta())["escrow"] = False
+    # it. The next person to sign in has to say yes for themselves. (Deleting
+    # the uploaded copies is identity.sign_out's job; it still has a token.)
+    beta = data.setdefault("beta", default_beta())
+    beta.update(escrow=False, escrow_pushed_at=None, escrow_error=None, escrow_withdraw_pending=False)
     clear_github(data)
 
 

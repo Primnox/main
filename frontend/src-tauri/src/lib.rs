@@ -25,7 +25,10 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle();
             let resource_dir = handle.path().resource_dir().unwrap_or_default();
-            backend::start(&resource_dir, cfg!(debug_assertions));
+            // The backend can't know which build it shipped in; tell it, so the
+            // beta roster reports the real version instead of a guess.
+            let version = handle.package_info().version.to_string();
+            backend::start(&resource_dir, cfg!(debug_assertions), &version);
             Ok(())
         })
         .on_window_event(|window, event| {

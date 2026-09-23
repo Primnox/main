@@ -66,6 +66,13 @@ class Snapshot:
     ciphertext: bytes = field(repr=False)
     plaintext_sha256: str
     plaintext_bytes: int
+    # Which key sealed it, without being the key: new words under unchanged
+    # data still have to be pushed, or the repo only opens with the old ones.
+    key_id: str = ""
+
+
+def key_id(key: bytes) -> str:
+    return hashlib.sha256(b"primnox-backup-key-id:" + key).hexdigest()[:16]
 
 
 def take(db_path: Path) -> Snapshot:
@@ -90,7 +97,8 @@ def take(db_path: Path) -> Snapshot:
                 src.close()
         plain = temp.read_bytes()
         digest = hashlib.sha256(plain).hexdigest()
-        return Snapshot(ciphertext=vault.seal(plain, key), plaintext_sha256=digest, plaintext_bytes=len(plain))
+        return Snapshot(ciphertext=vault.seal(plain, key), plaintext_sha256=digest,
+                        plaintext_bytes=len(plain), key_id=key_id(key))
     finally:
         for leftover in (temp, temp.with_name(temp.name + "-journal")):
             if leftover.exists():

@@ -55,7 +55,8 @@ def env(monkeypatch, tmp_path):
 
     ref = f"/repos/{REPO}/git/ref/heads/backup/{device}"
     gh.on("GET", "/user/installations", (200, {"installations": [{"id": 11, "app_id": github.APP_ID}]}))
-    gh.on("GET", f"/repos/{REPO}", (404, {"message": "Not Found"}))
+    gh.on("GET", f"/repos/{REPO}", (404, {"message": "Not Found"}),
+          (200, {"id": 5, "full_name": REPO, "private": True}))
     gh.on("POST", "/user/repos", (201, {"id": 5, "full_name": REPO, "private": True}))
     gh.on("PUT", "/user/installations/11/repositories/5", (204, {}))
     gh.on("GET", "/user/installations/11/repositories", (200, {"repositories": [{"id": 5}]}))
@@ -98,8 +99,18 @@ def test_vault_off_refuses_and_sends_nothing_to_git(env):
     assert env["gh"].calls("POST", "/user/repos") == []
 
 
-def test_vault_key_missing_counts_as_vault_off(env, monkeypatch):
+def test_a_vault_key_that_cannot_be_read_stops_everything_but_is_not_called_off(env, monkeypatch):
+    """Nothing reaches GitHub without a key — but encryption is on, so the
+    answer is "can't read the key right now", not "turn encryption on"."""
     monkeypatch.setattr(vault, "current_key", lambda: None)
+    with pytest.raises(backup.BackupError) as err:
+        backup.enable(env["home"])
+    assert err.value.code == "key_unreadable"
+    assert env["gh"].requests == []
+
+
+def test_no_vault_at_all_is_vault_off(env, monkeypatch):
+    monkeypatch.setattr(vault, "is_enabled", lambda _p: False)
     with pytest.raises(backup.BackupError) as err:
         backup.enable(env["home"])
     assert err.value.code == "vault_off"

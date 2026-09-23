@@ -17,7 +17,7 @@ import logging
 import os
 import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -46,6 +46,17 @@ _EXPIRY_MARGIN_S = 60.0
 _transport: httpx.BaseTransport | None = None      # tests swap in a MockTransport
 _now = time.time
 _refresh_lock = threading.Lock()
+# Called after each successful rotation. GitHub retires the old refresh token
+# when it issues a new one, so anything holding a copy (the beta escrow) is
+# holding a dead key until it hears about the new one.
+_rotation_hooks: list[Callable[[], None]] = []
+_PAGE = 100
+# However many repositories someone has, stop somewhere.
+_MAX_PAGES = 50
+
+
+def on_rotation(hook: Callable[[], None]) -> None:
+    _rotation_hooks.append(hook)
 
 
 class GitHubError(Exception):
@@ -66,7 +77,11 @@ class Unreachable(GitHubError):
 
 
 def _client() -> httpx.Client:
-    return httpx.Client(transport=_transport, timeout=_TIMEOUT, headers={
+    # follow_redirects: GitHub answers a renamed account's (or a transferred
+    # repo's) old paths with 301/307. Not following them failed every backup
+    # for ever. httpx drops the Authorization header on a redirect that leaves
+    # api.github.com, so this can't hand the token to another host.
+    return httpx.Client(transport=_transport, timeout=_TIMEOUT, follow_redirects=True, headers={
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "Primnox-Desktop",
@@ -136,8 +151,15 @@ def _refresh(stale: tokens.Tokens) -> tokens.Tokens:
             raise ReauthNeeded("GitHub no longer accepts Primnox's connection. Connect GitHub again to resume backup.",
                                code=body.get("error", ""))
         fresh = tokens_from(body)
-        tokens.save(fresh)
-        return fresh
+        if not tokens.replace_if_present(fresh):
+            # Disconnected (or signed out) while GitHub was answering.
+            raise ReauthNeeded("GitHub isn't connected.")
+    for hook in list(_rotation_hooks):
+        try:
+            hook()
+        except Exception as exc:                  # a listener must never break the refresh
+            log.info("a token-rotation listener failed (%s)", type(exc).__name__)
+    return fresh
 
 
 def _usable() -> tokens.Tokens:
@@ -182,19 +204,43 @@ def get_user() -> dict:
     return _api("GET", "/user")
 
 
-def find_installation() -> dict | None:
-    body = _api("GET", "/user/installations?per_page=100")
-    for inst in body.get("installations", []):
-        if int(inst.get("app_id", 0)) == APP_ID:
+def find_installation(login: str | None = None) -> dict | None:
+    """This App's installation on the person's own account.
+
+    /user/installations lists every installation the person can reach,
+    organisations included. Taking the first one with this App's id picked an
+    organisation's installation when there was one — and then refused, because
+    the person's own primnox-data isn't in it."""
+    mine = [inst for inst in _paged("/user/installations", "installations")
+            if int(inst.get("app_id", 0)) == APP_ID]
+    for inst in mine:
+        account = inst.get("account") or {}
+        if login and str(account.get("login", "")).lower() == login.lower():
             return inst
-    return None
+    personal = [inst for inst in mine if (inst.get("account") or {}).get("type") == "User"]
+    if personal:
+        return personal[0]
+    return mine[0] if mine else None
 
 
 def installation_repos(installation_id: int) -> list[dict]:
     """The repositories this installation may touch, as the signed-in user
     sees them. Used to check that attaching worked rather than assuming it."""
-    body = _api("GET", f"/user/installations/{installation_id}/repositories?per_page=100")
-    return body.get("repositories", [])
+    return _paged(f"/user/installations/{installation_id}/repositories", "repositories")
+
+
+def _paged(path: str, key: str) -> list[dict]:
+    """Every page, not just the first hundred. Someone with a hundred and one
+    repositories was told Primnox couldn't see primnox-data."""
+    out: list[dict] = []
+    for page in range(1, _MAX_PAGES + 1):
+        body = _api("GET", f"{path}?per_page={_PAGE}&page={page}")
+        items = body.get(key, []) if isinstance(body, dict) else []
+        out.extend(items)
+        total = body.get("total_count") if isinstance(body, dict) else None
+        if len(items) < _PAGE or (isinstance(total, int) and len(out) >= total):
+            break
+    return out
 
 
 def get_repo(owner: str, name: str) -> dict | None:

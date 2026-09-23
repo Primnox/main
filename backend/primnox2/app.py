@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
 import re
 import shutil
 import threading
@@ -53,11 +54,30 @@ from .workspaces import service as workspaces
 CRS_VERSION = "CRS/1.0"
 
 APPDATA = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
-ALLOWED_ORIGINS = {
+_APP_ORIGINS = {"tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"}
+# Vite's dev servers. The installed app loads its UI from the Tauri origins
+# above and never from these — trusting them there would let any page served
+# on localhost:5173 or :5273 (any Vite project, any local tool) drive the
+# account API: switch escrow on, sign out, read the signed-in email.
+_DEV_ORIGINS = {
     "http://localhost:5273", "http://127.0.0.1:5273",
     "http://localhost:5173", "http://127.0.0.1:5173",
-    "tauri://localhost", "http://tauri.localhost", "https://tauri.localhost",
 }
+
+
+def allowed_origins(frozen: bool) -> set[str]:
+    return set(_APP_ORIGINS) if frozen else _APP_ORIGINS | _DEV_ORIGINS
+
+
+def allowed_hosts(testing: bool) -> list[str]:
+    # "testserver" is the Host header FastAPI's TestClient sends. Outside the
+    # test suite it is just a single-label name, and on a LAN one of those can
+    # be answered by anyone (LLMNR / NetBIOS) — the rebinding this list exists
+    # to stop.
+    return ["127.0.0.1", "localhost", "[::1]"] + (["testserver"] if testing else [])
+
+
+ALLOWED_ORIGINS = allowed_origins(frozen=bool(getattr(sys, "frozen", False)))
 
 app = FastAPI(title="Primnox V2")
 # A name that resolves to 127.0.0.1 is same-origin with this server, so the
@@ -66,7 +86,7 @@ app = FastAPI(title="Primnox V2")
 # pointed at your machine", and only these names are this backend's.
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"],
+    allowed_hosts=allowed_hosts(testing="pytest" in sys.modules),
 )
 app.add_middleware(
     CORSMiddleware,
