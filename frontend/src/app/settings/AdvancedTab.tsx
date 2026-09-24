@@ -113,7 +113,10 @@ export function AdvancedTab() {
     }
   };
 
-  const approval = value('sandbox.auto_approve') || 'safe';
+  // Unset means the backend's default, which the backend reports. This used
+  // to assume "safe" — "Ask for shell only" was shown while shell commands
+  // ran without asking.
+  const approval = value('sandbox.auto_approve') || data?.defaults?.['sandbox.auto_approve'] || 'all';
   const approvalHint = useMemo(() => APPROVAL.find((a) => a.value === approval)?.hint, [approval]);
 
   if (!data) {

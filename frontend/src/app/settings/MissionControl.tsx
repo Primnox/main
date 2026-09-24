@@ -59,6 +59,8 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
   const styles = useStyles();
   const s = useSettingsStyles();
   const [tele, setTele] = useState<Telemetry | null>(null);
+  const settled = tele?.turns ? tele.turns.completed + tele.turns.failed + tele.turns.cancelled : 0;
+  const finishedRate = tele?.turns && settled > 0 ? tele.turns.completed / settled : null;
   const [health, setHealth] = useState<ModelHealth | null>(null);
   const [testing, setTesting] = useState(false);
   const [log, setLog] = useState<string[]>([]);
@@ -126,11 +128,14 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
       <div className={styles.stats}>
         {stat(tele?.providers, 'Providers')}
         {stat(tele?.local_loaded, 'Loaded locally', (tele?.local_loaded ?? 0) > 0 ? 'ok' : undefined)}
-        {stat(tele?.requests_today, 'Turns today')}
+        {/* Turns, from the turns themselves. This showed provider requests as
+            "Turns today" and the provider's success rate as "Finished" — 100%
+            beside a session that had stopped and failed turns in it. */}
+        {stat(tele?.turns?.today, 'Turns today')}
         {stat(
-          tele?.success_rate == null ? '—' : `${Math.round(tele.success_rate * 100)}%`,
-          'Finished',
-          tele?.success_rate != null && tele.success_rate < 0.9 ? 'warn' : undefined,
+          finishedRate == null ? '—' : `${Math.round(finishedRate * 100)}%`,
+          'Completed',
+          finishedRate != null && finishedRate < 0.9 ? 'warn' : undefined,
         )}
         {stat(
           tele ? (tele.local_active ? 'On device' : tele.scrubbing ? 'Scrubbed' : 'Unscrubbed') : null,

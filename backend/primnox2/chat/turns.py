@@ -88,6 +88,7 @@ def _record(event: dict) -> None:
             rec["permissions"].setdefault(p.get("job_id"), {
                 "type": "permission", "id": p.get("job_id"), "action": p.get("action"),
                 "detail": _clip(p.get("detail") or "", _DETAIL_CHARS),
+                "code": _clip(p.get("code") or "", _DETAIL_CHARS),
                 "options": p.get("options") or [], "auto": bool(p.get("auto")), "resolved": None})
         elif kind == "permission.resolved" and p.get("job_id") in rec["permissions"]:
             rec["permissions"][p["job_id"]]["resolved"] = p.get("choice")

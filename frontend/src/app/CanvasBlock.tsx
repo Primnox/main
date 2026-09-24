@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Body1Strong,
+  Button,
   Caption1,
   Menu,
   MenuButton,
@@ -11,11 +12,12 @@ import {
   MessageBar,
   MessageBarBody,
   Spinner,
+  Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowCounterclockwiseRegular, DocumentTextRegular } from '@fluentui/react-icons';
+import { ArrowCounterclockwiseRegular, ArrowDownloadRegular, DocumentTextRegular, OpenRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 import { CompareVersionsDialog } from './CompareVersionsDialog';
 import { MarkdownMessage } from './MarkdownMessage';
@@ -92,11 +94,19 @@ export function CanvasBlock({
   title,
   version,
   fill = false,
+  pinned = false,
+  onOpen,
 }: {
   id: string;
   title: string;
   version: number;
   fill?: boolean;
+  /* In a transcript the card shows the version ITS turn produced. It always
+     loaded the latest, so after a revision the first turn's card showed the
+     second draft beneath the words describing the first. */
+  pinned?: boolean;
+  /** Open the document where it can be read in full (Notes). */
+  onOpen?: () => void;
 }) {
   const styles = useStyles();
   const [ws, setWs] = useState<Workspace | null>(null);
@@ -113,7 +123,7 @@ export function CanvasBlock({
   };
 
   useEffect(() => {
-    load();
+    load(pinned ? version : undefined);
     // Reload when the turn reports a new version, so an update to a document
     // already on screen is not left showing the superseded text.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,6 +144,22 @@ export function CanvasBlock({
   const path = ws ? Object.keys(ws.files ?? {})[0] : undefined;
   const content = ws && path ? ws.files[path] : '';
   const versions = ws?.versions ?? [];
+  const latest = ws?.current_version ?? version;
+  const shown = ws?.version ?? version;
+
+  /* The text is already here, so the file is made in the browser — the reply
+     said "you can download it" and nothing on screen could. */
+  const download = () => {
+    const name = path ?? `${(ws?.title ?? title).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'document'}.md`;
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
     <div className={mergeClasses(styles.root, fill && styles.rootFill)}>
@@ -141,9 +167,20 @@ export function CanvasBlock({
         <DocumentTextRegular />
         <Body1Strong className={styles.title}>{ws?.title ?? title}</Body1Strong>
         <Caption1 className={styles.meta}>
-          {path ?? ws?.kind ?? ''} · v{ws?.version ?? version}
+          {path ?? ws?.kind ?? ''} · v{shown}
+          {pinned && latest > shown ? ` · latest is v${latest}` : ''}
         </Caption1>
-        {versions.length > 1 && (
+        {ws && (
+          <Tooltip content="Download" relationship="label">
+            <Button appearance="subtle" size="small" icon={<ArrowDownloadRegular />} onClick={download} aria-label={`Download ${ws.title}`} />
+          </Tooltip>
+        )}
+        {onOpen && (
+          <Button appearance="subtle" size="small" icon={<OpenRegular />} onClick={onOpen}>
+            Open
+          </Button>
+        )}
+        {!pinned && versions.length > 1 && (
           <Menu>
             <MenuTrigger disableButtonEnhancement>
               <MenuButton appearance="subtle" size="small" icon={<ArrowCounterclockwiseRegular />} disabled={busy}>

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Body1, Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import {
   ArrowRight20Regular,
@@ -7,6 +8,7 @@ import {
   Lightbulb24Regular,
   Sparkle24Filled,
 } from '@fluentui/react-icons';
+import { useElementWidth } from './useWidth';
 
 interface Suggestion {
   id: string;
@@ -37,9 +39,12 @@ function firstName(full?: string): string | null {
   return name || null;
 }
 
-/* Decoration is suppressed below this width: at a laptop's narrower window the
-   edge text collides with the composer and the artwork sits under the cards. */
-const WIDE = '@media (min-width: 1180px)';
+/* Decoration is suppressed below this width of the HOME SCREEN — not of the
+   window. Keyed to the window, it stayed on at 1190px with the rail open,
+   which left the home screen 894px, and the edge caption ran into the
+   greeting. Narrower than this, the edge text collides with the composer and
+   the artwork sits under the cards. */
+const DECORATED_MIN = 1100;
 
 const useStyles = makeStyles({
   root: {
@@ -60,8 +65,6 @@ const useStyles = makeStyles({
     maxWidth: '640px',
     height: 'auto',
     pointerEvents: 'none',
-    display: 'none',
-    [WIDE]: { display: 'block' },
   },
   column: {
     position: 'relative',
@@ -168,7 +171,7 @@ const useStyles = makeStyles({
   resumeTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   /* Letter-spaced edge captions, set like a print layout's margin notes. */
   edge: {
-    display: 'none',
+    display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalS,
     fontSize: tokens.fontSizeBase200,
@@ -185,7 +188,6 @@ const useStyles = makeStyles({
       marginTop: tokens.spacingVerticalXL,
       backgroundColor: tokens.colorNeutralStroke1,
     },
-    [WIDE]: { display: 'flex' },
   },
   edgeTop: { position: 'absolute', top: '84px', right: '140px', zIndex: 1 },
   spacer: { flex: 1 },
@@ -245,17 +247,21 @@ export function ChatHome({
 }) {
   const styles = useStyles();
   const name = firstName(accountName);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const decorated = useElementWidth(rootRef) >= DECORATED_MIN;
 
   return (
-    <div className={styles.root}>
-      <Ridgeline className={styles.art} />
+    <div className={styles.root} ref={rootRef}>
+      {decorated && <Ridgeline className={styles.art} />}
 
-      <div className={mergeClasses(styles.edge, styles.edgeTop)} aria-hidden="true">
-        <span>Ideas</span>
-        <span>Tools</span>
-        <span>Memory</span>
-        <span>In action</span>
-      </div>
+      {decorated && (
+        <div className={mergeClasses(styles.edge, styles.edgeTop)} aria-hidden="true">
+          <span>Ideas</span>
+          <span>Tools</span>
+          <span>Memory</span>
+          <span>In action</span>
+        </div>
+      )}
 
       <div className={styles.column}>
         <div className={styles.hero}>
@@ -307,10 +313,12 @@ export function ChatHome({
         ) : (
           <span className={styles.spacer} />
         )}
-        <div className={styles.edge} aria-hidden="true">
-          <span>A smarter you</span>
-          <span>every day</span>
-        </div>
+        {decorated && (
+          <div className={styles.edge} aria-hidden="true">
+            <span>A smarter you</span>
+            <span>every day</span>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -17,6 +17,8 @@ export function useChat() {
   const [conversations, setConversations] = useState<any[]>([]);
   const [folders, setFolders] = useState<any[]>([]);
   const [conversationsLoaded, setConversationsLoaded] = useState(false);
+  const listRef = useRef<any[]>([]);
+  listRef.current = conversations;
   const [state, setState] = useState<ConversationState>(emptyState());
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -34,7 +36,19 @@ export function useChat() {
     return list as any[];
   }, []);
 
+  /* Leaving an incognito chat ends it. It used to stay in the rail, survive a
+     reload, and be offered back by "Pick up where you left off" — with the
+     name, email and phone number in it — until someone found "End incognito
+     chat" in a menu. */
+  const endIncognitoIfLeaving = useCallback((nextId: string | null) => {
+    const current = stateRef.current;
+    if (current.incognito && current.id && current.id !== nextId) {
+      api.closeConversation(current.id).catch(() => undefined);
+    }
+  }, []);
+
   const openConversation = useCallback(async (id: string) => {
+    endIncognitoIfLeaving(id);
     const mine = ++openSeq.current;
     const { turns, head, incognito, gone } = await api.history(id);
     if (mine !== openSeq.current) return;          // a later open won
@@ -57,6 +71,15 @@ export function useChat() {
       if (!incognito && current.id && !current.incognito && !current.gone && current.turns.length === 0) {
         return current.id;
       }
+      /* Nor while another chat nobody has written in is sitting in the list:
+         go back to that one. Otherwise each New chat pressed from a chat with
+         something in it left one more empty row behind. */
+      const spare = !incognito && listRef.current.find((c) => !c.incognito && (c.turn_count ?? 0) === 0 && c.id !== current.id);
+      if (spare) {
+        await openConversation(spare.id);
+        return spare.id as string;
+      }
+      endIncognitoIfLeaving(null);
       openSeq.current++;                              // nothing still loading may land over it
       const c = await api.createConversation(incognito ? 'Incognito' : 'New Chat', incognito);
       await refreshList();
@@ -64,7 +87,7 @@ export function useChat() {
       socketRef.current?.resubscribe([c.id]);
       return c.id as string;
     },
-    [refreshList],
+    [refreshList, openConversation, endIncognitoIfLeaving],
   );
 
   /* Throws on failure so the composer can hand the words (and attachments)
@@ -175,9 +198,32 @@ export function useChat() {
     });
     socketRef.current = socket;
     socket.connect();
-    refreshList();
+    /* An incognito chat still listed at startup was left open when the window
+       closed or reloaded. Nothing will ever return to it, and "nothing is
+       saved" means it should not be sitting in the rail. */
+    refreshList()
+      .then(async (list) => {
+        const leftovers = list.filter((c) => c.incognito);
+        if (leftovers.length === 0) return;
+        await Promise.all(leftovers.map((c) => api.closeConversation(c.id).catch(() => undefined)));
+        await refreshList();
+      })
+      .catch(() => undefined);
 
-    return () => socket.close();
+    /* Another window may have archived, renamed or deleted a chat. Re-read
+       the list when this one comes back to the front, so it does not keep
+       sending into a conversation it can no longer see. */
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') refreshList().catch(() => undefined);
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+
+    return () => {
+      socket.close();
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
     // Intentionally once on mount — openConversation/refreshList are stable
     // (useCallback, no deps that change), and the socket must not reconnect
     // every time either of them is called.

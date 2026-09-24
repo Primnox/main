@@ -119,6 +119,7 @@ const useStyles = makeStyles({
     whiteSpace: 'nowrap',
     padding: `${tokens.spacingVerticalXXS} 0`,
   },
+  convoCell: { display: 'flex', flex: 'none', alignItems: 'center' },
   empty: {
     padding: tokens.spacingHorizontalS,
     color: tokens.colorNeutralForeground3,
@@ -126,12 +127,15 @@ const useStyles = makeStyles({
   },
 });
 
-function dayGroup(updatedAt: string | number): string {
+/* By calendar day, not by elapsed hours. "Less than 24 hours ago" filed a
+   chat from 11:47 last night under Today at 6:30 this evening. */
+export function dayGroup(updatedAt: string | number, now = new Date()): string {
   const ms = typeof updatedAt === 'number' ? updatedAt : new Date(updatedAt).getTime();
-  const days = Math.floor((Date.now() - ms) / (1000 * 60 * 60 * 24));
-  if (days < 1) return 'Today';
-  if (days < 2) return 'Yesterday';
-  if (days < 7) return 'This week';
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = 86_400_000;
+  if (ms >= startOfToday) return 'Today';
+  if (ms >= startOfToday - day) return 'Yesterday';
+  if (ms >= startOfToday - 6 * day) return 'This week';
   return 'Older';
 }
 
@@ -144,6 +148,7 @@ interface Conversation {
   pinned_at?: string | number | null;
   folder_id?: string | null;
   incognito?: number | boolean;
+  turn_count?: number;
 }
 
 interface Folder {
@@ -186,7 +191,11 @@ export function RecentsPanel({
   const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [archivedOpen, setArchivedOpen] = useState(false);
 
-  const filtered = conversations as Conversation[];
+  /* A chat nobody has written in is not listed unless it is the one open —
+     New chat reuses it, so a row for it is only ever an empty "New Chat". */
+  const filtered = (conversations as Conversation[]).filter(
+    (c) => (c.turn_count ?? 1) > 0 || c.id === activeConversationId,
+  );
 
   const pinned = filtered.filter((c) => c.pinned_at);
   const inFolder = (id: string) => filtered.filter((c) => !c.pinned_at && c.folder_id === id);
@@ -284,7 +293,7 @@ export function RecentsPanel({
         </div>
       ))}
 
-      {loaded && conversations.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
+      {loaded && filtered.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
       <ArchivedChatsDialog
         open={archivedOpen}
         onClose={() => setArchivedOpen(false)}
@@ -363,10 +372,15 @@ function ConvoList({
           aria-current={c.id === activeConversationId ? 'page' : undefined}
           className={mergeClasses(styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
-          <span className={styles.convoTitle}>
+          {/* A composite List is a grid, and a grid row holds cells. Without
+              them Fluent logged a warning per row on every render (82+) and a
+              screen reader heard rows with nothing in them. */}
+          <span role="gridcell" className={styles.convoTitle} dir="auto">
             {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
           </span>
-          <RowMenu conversation={c} actions={actions} />
+          <span role="gridcell" className={styles.convoCell}>
+            <RowMenu conversation={c} actions={actions} />
+          </span>
         </ListItem>
       ))}
     </List>

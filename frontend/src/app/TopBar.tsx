@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   Caption1,
@@ -33,6 +33,7 @@ import {
 import { useThemeMode } from '@primnox/ui';
 import { NameDialog } from './NameDialog';
 import { TaskIndicator } from './TaskIndicator';
+import { useElementWidth } from './useWidth';
 
 const useStyles = makeStyles({
   bar: {
@@ -40,16 +41,20 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
     minHeight: '72px',
+    minWidth: 0,
     padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXXL} ${tokens.spacingVerticalM} ${tokens.spacingHorizontalXXXL}`,
     boxSizing: 'border-box',
   },
+  // Beside a narrow window the padding is what gives way first.
+  barTight: { gap: tokens.spacingHorizontalXS, padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}` },
   // The conversation screen keeps a hairline under the bar so the transcript
   // has an edge to scroll under; home has nothing beneath it to separate.
   divided: { borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
   // The title keeps its words; the search field is what gives way on a
   // narrow window, since its placeholder is the least important text here.
   title: {
-    flexShrink: 0,
+    flexShrink: 1,
+    minWidth: 0,
     fontSize: tokens.fontSizeBase500,
     fontWeight: tokens.fontWeightRegular,
     maxWidth: '420px',
@@ -119,9 +124,19 @@ export function TopBar({
   const dark = effectiveMode === 'dark';
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /* Sized by the bar's own width, not the window's. Its contents used to keep
+     their full size whatever the space: at a 1000px window the search field
+     slid under the context panel, which took every click meant for it, and at
+     375px the theme and panel toggles were off-screen with no way to reach
+     them. Now the search becomes an icon and the title truncates, and the
+     controls on the right always fit. */
+  const barRef = useRef<HTMLDivElement>(null);
+  const width = useElementWidth(barRef);
+  const compact = width < 620;
+  const tight = width < 420;
 
   return (
-    <div className={mergeClasses(styles.bar, !home && styles.divided)}>
+    <div ref={barRef} className={mergeClasses(styles.bar, !home && styles.divided, tight && styles.barTight)}>
       {railCollapsed && onExpandRail && (
         <Tooltip content="Show sidebar" relationship="label">
           <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onExpandRail} aria-label="Show sidebar" />
@@ -169,12 +184,18 @@ export function TopBar({
       <TaskIndicator />
       <div className={styles.spacer} />
 
-      <button type="button" className={styles.search} onClick={onOpenSearch}>
-        <Search20Regular />
-        <Caption1 className={styles.searchLabel}>Search chats, files, or anything…</Caption1>
-        <span className={styles.kbd}>Ctrl</span>
-        <span className={styles.kbd}>K</span>
-      </button>
+      {compact ? (
+        <Tooltip content="Search (Ctrl+K)" relationship="label">
+          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
+        </Tooltip>
+      ) : (
+        <button type="button" className={styles.search} onClick={onOpenSearch}>
+          <Search20Regular />
+          <Caption1 className={styles.searchLabel}>Search chats, files, or anything…</Caption1>
+          <span className={styles.kbd}>Ctrl</span>
+          <span className={styles.kbd}>K</span>
+        </button>
+      )}
 
       <Tooltip content={dark ? 'Switch to light theme' : 'Switch to dark theme'} relationship="label">
         <Button

@@ -56,7 +56,11 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
   { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <DocumentText20Regular />, group: 'Make' },
   { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <SlideLayout20Regular />, group: 'Make' },
   { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <Search20Regular />, group: 'Find' },
-  { tool: 'read_page', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <Globe20Regular />, group: 'Find' },
+  /* Offered only when something can actually fetch a URL. It was keyed to
+     `read_page`, which reads a page inside a browser window Primnox already
+     controls — so the entry was always there, and the model answered "I
+     can't access external websites". */
+  { tool: 'fetch_url', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <Globe20Regular />, group: 'Find' },
   { tool: 'recall_memory', label: 'Ask what it remembers', prompt: 'What do you remember about ', icon: <BrainCircuit20Regular />, group: 'Find' },
   { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <WindowConsole20Regular />, group: 'Act' },
   { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <WindowNew20Regular />, group: 'Act' },
