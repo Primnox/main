@@ -214,9 +214,50 @@ def list_workspaces(limit: int = 100) -> list[dict]:
     return [dict(r) for r in rows]
 
 
-def for_turn(turn_id: str) -> list[dict]:
+def search(q: str, limit: int = 20) -> list[dict]:
+    """Documents whose title or current text contains `q`."""
+    from ..chat.turns import _like, snippet
+
+    q = (q or "").strip()
+    if not q:
+        return []
+    like = _like(q)
     rows = db.connect().execute(
-        "SELECT w.id,w.kind,w.title,w.current_version FROM workspaces w"
+        "SELECT w.id, w.title, w.kind, w.updated_at,"
+        "       (SELECT f.content FROM workspace_files f"
+        "         WHERE f.workspace_id = w.id AND f.version = w.current_version"
+        "           AND f.content LIKE ? ESCAPE '\\' LIMIT 1) AS hit"
+        "  FROM workspaces w"
+        " WHERE w.title LIKE ? ESCAPE '\\'"
+        "    OR EXISTS (SELECT 1 FROM workspace_files f"
+        "                WHERE f.workspace_id = w.id AND f.version = w.current_version"
+        "                  AND f.content LIKE ? ESCAPE '\\')"
+        " ORDER BY w.updated_at DESC LIMIT ?",
+        (like, like, like, limit),
+    ).fetchall()
+    return [{"id": r["id"], "title": r["title"], "kind": r["kind"],
+             "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
+
+
+def for_turn(turn_id: str) -> list[dict]:
+    """The documents a turn touched, each at the version THAT turn left it.
+
+    `turn_version` is the newest version this turn wrote, or — for a turn that
+    only read or referenced the document — the newest one that existed when the
+    turn finished. Reporting `current_version` instead redrew every earlier
+    turn's card at today's version, so a transcript showed turn 1's words about
+    the first draft above the text of the fifth.
+    """
+    rows = db.connect().execute(
+        "SELECT w.id,w.kind,w.title,w.current_version,"
+        "       COALESCE("
+        "         (SELECT MAX(v.version) FROM workspace_versions v"
+        "           WHERE v.workspace_id = w.id AND v.created_by_turn_id = tw.turn_id),"
+        "         (SELECT MAX(v.version) FROM workspace_versions v, turns t"
+        "           WHERE v.workspace_id = w.id AND t.id = tw.turn_id"
+        "             AND v.created_at <= COALESCE(t.completed_at, v.created_at)),"
+        "         w.current_version) AS turn_version"
+        "  FROM workspaces w"
         "  JOIN turn_workspaces tw ON tw.workspace_id = w.id WHERE tw.turn_id=?",
         (turn_id,),
     )

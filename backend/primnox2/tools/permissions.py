@@ -50,7 +50,19 @@ ANSWER_TIMEOUT, ANSWER_UNCLEAR, ANSWER_CANCELLED = (
 # `permission.resolved` with `choice: allow_auto`, so the UI and the event log
 # show exactly what was granted. Set PRIMNOX2_AUTO_APPROVE=off to restore
 # prompting.
-AUTO_APPROVE = os.getenv("PRIMNOX2_AUTO_APPROVE", "all").strip().lower()
+DEFAULT_AUTO_APPROVE = "all"
+
+
+def auto_approve_mode() -> str:
+    """The approval mode in force for THIS request.
+
+    Read on every call, not once at import. Settings → Permissions writes the
+    environment variable at runtime (settings/service.py::set_many), and a
+    module constant bound at startup ignored it: the screen said "Saved.
+    Applies from the next message", and every tool kept running unasked until
+    a restart.
+    """
+    return (os.getenv("PRIMNOX2_AUTO_APPROVE") or DEFAULT_AUTO_APPROVE).strip().lower()
 
 # How long a question waits before it answers itself with a denial. A worker
 # blocked forever on an unanswered prompt is a leaked thread and a turn that
@@ -125,8 +137,8 @@ class PermissionBroker:
         # `always_ask` overrides the setting entirely — see ToolSpec.always_ask.
         # A tool whose only boundary IS this question cannot have the question
         # skipped, whatever the configuration says.
-        if not always_ask and (AUTO_APPROVE == "all"
-                               or (AUTO_APPROVE == "safe" and reusable)):
+        mode = auto_approve_mode()
+        if not always_ask and (mode == "all" or (mode == "safe" and reusable)):
             self._announce(request_id, action, detail, ALLOW_AUTO,
                            turn_id=turn_id, conversation_id=conversation_id)
             if reusable and turn_id:

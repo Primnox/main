@@ -465,6 +465,13 @@ async def list_conversations(archived: bool = False) -> dict:
             "folders": turns.list_folders()}
 
 
+@app.get("/search")
+async def search(q: str = "") -> dict:
+    """Chats and documents by what they SAY, not only by their titles."""
+    return {"conversations": turns.search_conversations(q),
+            "documents": workspaces.search(q)}
+
+
 @app.post("/conversations")
 async def create_conversation(request: Request) -> dict:
     body = await _json(request)
@@ -594,10 +601,25 @@ async def history(conversation_id: str) -> dict:
         docs = workspaces.for_turn(row["turn_id"])
         if docs:
             row["workspaces"] = [{"id": w["id"], "title": w["title"],
-                                  "kind": w["kind"], "version": w["current_version"]}
+                                  "kind": w["kind"], "version": w["turn_version"],
+                                  "current_version": w["current_version"]}
                                  for w in docs]
     return {"turns": rows, "head": bus.head(),
             "incognito": turns.is_incognito(conversation_id)}
+
+
+@app.get("/conversations/{conversation_id}/established")
+async def established(conversation_id: str) -> dict:
+    """What this conversation has settled so far, in words.
+
+    The context panel's graph only draws entities, files and decisions, so a
+    conversation that fixed dates, a diet and a budget showed "has not
+    established anything yet". The session already holds those as working
+    facts; this lets the panel list them.
+    """
+    ctx = session_context.for_conversation(conversation_id)
+    return {"facts": [{"id": f["id"], "text": f["text"]} for f in ctx.working_facts],
+            "goal": ctx.goal}
 
 
 @app.get("/conversations/{conversation_id}/contradictions")
@@ -1057,12 +1079,16 @@ async def resolve_permission(request_id: str, request: Request) -> dict:
 
 @app.get("/tools")
 async def list_tools() -> dict:
-    return {"tools": [
-        {"name": s.name, "description": s.description, "danger": s.danger,
-         "parameters": s.parameters,
-         "manifest": s.manifest.to_dict() if s.manifest else None}
-        for s in tool_registry.all_specs()
-    ]}
+    tools_out = []
+    for s in tool_registry.all_specs():
+        risk, note = tool_registry.shown_risk(s)
+        tools_out.append({
+            "name": s.name, "description": s.description, "danger": s.danger,
+            # What the Tools page shows; `danger` is what decides prompting.
+            "risk": risk, "risk_note": note,
+            "parameters": s.parameters,
+            "manifest": s.manifest.to_dict() if s.manifest else None})
+    return {"tools": tools_out}
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────

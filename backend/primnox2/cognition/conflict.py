@@ -77,8 +77,9 @@ def is_refinement(a: str, b: str) -> bool:
 # DIFFERENT values are a contradiction even when the values share no words
 # ("favourite language is Python" vs "favourite language is Rust").
 _SLOT_RE = re.compile(
-    r"^(?:my |the user's |user'?s? |i'?m? |i am )?"
+    r"^(?:my |the user's |user'?s? |i'?m? |i am |the )?"
     r"(?P<key>favou?rite [a-z ]{2,25}?|name|"
+    r"(?:daily |monthly |total |travel |weekly )?budget|diet|deadline|"
     r"(?:main |primary |default |preferred )?"
     r"(?:language|editor|ide|database|db|browser|os|operating system|shell|"
     r"distro|framework|city|country|location|timezone|time zone|role|title|"

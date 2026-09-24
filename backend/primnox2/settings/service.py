@@ -225,9 +225,23 @@ def describe() -> dict:
     except Exception:
         privacy_model = "unavailable"
 
+    # What each setting does when nothing is stored and no variable is set, so
+    # the screen can show the behaviour actually in force. Settings → Advanced
+    # guessed "Ask for shell only" for an unset approval mode while the runtime
+    # approved everything — the one setting that decides whether generated
+    # shell code needs your OK, misreported.
+    from ..tools.permissions import DEFAULT_AUTO_APPROVE
+    defaults = {
+        "sandbox.auto_approve": DEFAULT_AUTO_APPROVE,
+        "privacy.mirror_enabled": "on",
+        "model.thinking_enabled": "off",
+        "assets.version_retention": "keep",
+    }
+
     return {
         "stored": stored,
         "effective": effective,
+        "defaults": defaults,
         "allowed": {k: sorted(v) for k, v in ALLOWED.items()},
         "api_key_present": has_api_key(),
         "env_file": str(ENV_FILE),

@@ -133,7 +133,7 @@ def test_auto_approve_never_answers_a_question(monkeypatch):
     and present the invention as confirmed. Worse than the unaided guess.
     """
     import primnox2.tools.permissions as perms
-    monkeypatch.setattr(perms, "AUTO_APPROVE", "all", raising=False)
+    monkeypatch.setenv("PRIMNOX2_AUTO_APPROVE", "all")
     monkeypatch.setattr(perms, "DEFAULT_TIMEOUT_S", 1, raising=False)
 
     r = builtins._ask_user({"question": "Delete which?", "options": ["a", "b"]}, _ctx())

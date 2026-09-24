@@ -450,7 +450,9 @@ def system_prompt(*, incognito: bool = False,
         prompt += (
             "\n\nThis is an incognito conversation. Nothing in it is written to "
             "disk, so the tools that would leave something behind — running "
-            "code, creating or editing workspaces — are unavailable here. Say "
+            "code, creating or editing workspaces, saving or forgetting "
+            "memories — are unavailable here. If the user asks you to remember "
+            "something, tell them memory is off in incognito. Say "
             "so plainly if the user asks for one; it is a property of the mode, "
             "not a failure."
         )

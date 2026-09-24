@@ -7,6 +7,7 @@ V1 could have none of those things.
 from __future__ import annotations
 
 import json
+import threading
 import time
 from typing import Any
 
@@ -37,6 +38,90 @@ _LEGAL: dict[str, set[str]] = {
 }
 
 now_ms = lambda: int(time.time() * 1000)
+
+
+# ── What a turn showed while it ran ──────────────────────────────────────────
+# Tool steps, reasoning and permission grants reach the client as events and
+# nowhere else, so reopening a chat used to lose all of them: a turn that saved
+# four memories came back as its last sentence, with no sign anything was
+# written. They are collected here as they are emitted and stored with the
+# assistant message (`messages.blocks`) when the turn ends — the history read
+# stays a state read, and nothing is replayed.
+_RECORDED = {"tool.call", "tool.result", "thinking", "permission.request",
+             "permission.resolved", "turn.notice"}
+_ARG_CHARS = 2000        # a run_python body is already stored with its execution
+_DETAIL_CHARS = 4000
+_MAX_OPEN = 500          # turns whose worker died never collect theirs
+_steps: dict[str, dict] = {}
+_steps_lock = threading.Lock()
+
+
+def _clip(value: Any, limit: int) -> Any:
+    if isinstance(value, str) and len(value) > limit:
+        return value[:limit] + "…"
+    if isinstance(value, dict):
+        return {k: _clip(v, limit) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clip(v, limit) for v in value]
+    return value
+
+
+def _record(event: dict) -> None:
+    kind, turn_id = event.get("kind"), event.get("turn_id")
+    if kind not in _RECORDED or not turn_id:
+        return
+    p = event.get("payload") or {}
+    with _steps_lock:
+        rec = _steps.get(turn_id)
+        if rec is None:
+            if len(_steps) >= _MAX_OPEN:
+                _steps.pop(next(iter(_steps)))
+            rec = _steps[turn_id] = {"tools": [], "thinking": [], "permissions": {}, "notices": []}
+        if kind == "tool.call":
+            rec["tools"].append({"type": "tool_call", "name": p.get("name"), "status": "running",
+                                 "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
+        elif kind == "tool.result" and rec["tools"]:
+            rec["tools"][-1].update(status=p.get("status") or "done", summary=p.get("summary", ""))
+        elif kind == "thinking":
+            rec["thinking"].append(p.get("text") or "")
+        elif kind == "permission.request":
+            rec["permissions"].setdefault(p.get("job_id"), {
+                "type": "permission", "id": p.get("job_id"), "action": p.get("action"),
+                "detail": _clip(p.get("detail") or "", _DETAIL_CHARS),
+                "options": p.get("options") or [], "auto": bool(p.get("auto")), "resolved": None})
+        elif kind == "permission.resolved" and p.get("job_id") in rec["permissions"]:
+            rec["permissions"][p["job_id"]]["resolved"] = p.get("choice")
+        elif kind == "turn.notice":
+            rec["notices"].append({"type": "notice", "code": p.get("code"), "message": p.get("message")})
+
+
+bus.subscribe(_record)
+
+
+def _take_blocks(turn_id: str) -> list[dict]:
+    with _steps_lock:
+        rec = _steps.pop(turn_id, None)
+    if not rec:
+        return []
+    blocks: list[dict] = []
+    thinking = "".join(rec["thinking"]).strip()
+    if thinking:
+        blocks.append({"type": "thinking", "text": thinking})
+    blocks.extend(rec["permissions"].values())
+    blocks.extend(rec["tools"])
+    blocks.extend(rec["notices"])
+    return blocks
+
+
+def add_notice(turn_id: str, code: str, message: str) -> None:
+    """Something the user should know about how a turn ended, said apart from
+    the reply. It used to be appended to the reply as bracketed text — which
+    read as the assistant talking, was copied with it, and could not carry a
+    Retry."""
+    conversation_id = conversation_of(turn_id)
+    if conversation_id:
+        bus.emit("turn.notice", {"code": code, "message": message},
+                 conversation_id=conversation_id, turn_id=turn_id)
 
 
 # ── Conversations ────────────────────────────────────────────────────────────
@@ -90,6 +175,52 @@ def close_incognito(conversation_id: str) -> dict:
     ephemeral.forget_conversation(conversation_id)
     live.drop(conversation_id)
     return {"ok": True}
+
+
+_SNIPPET = 140
+
+
+def snippet(text: str, needle: str, width: int = _SNIPPET) -> str:
+    """The part of `text` around the first match, on one line."""
+    flat = " ".join((text or "").split())
+    at = flat.lower().find(needle.lower())
+    if at < 0:
+        return flat[:width]
+    start = max(0, at - width // 3)
+    end = min(len(flat), start + width)
+    return ("…" if start else "") + flat[start:end] + ("…" if end < len(flat) else "")
+
+
+def _like(q: str) -> str:
+    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
+def search_conversations(q: str, limit: int = 20) -> list[dict]:
+    """Conversations whose title or any message contains `q`, newest first.
+
+    Global search only matched titles, and a title is the first sixty
+    characters of the first message — so a word later in that message, in any
+    reply, or in any later question could not be found at all. Archived
+    conversations are included and marked; incognito ones are never stored.
+    """
+    q = (q or "").strip()
+    if not q:
+        return []
+    like = _like(q)
+    rows = db.connect().execute(
+        "SELECT c.id, c.title, c.archived_at, c.updated_at,"
+        "       (SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
+        "         WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\'"
+        "         ORDER BY t.seq_in_conversation LIMIT 1) AS hit"
+        "  FROM conversations c"
+        " WHERE c.title LIKE ? ESCAPE '\\'"
+        "    OR EXISTS (SELECT 1 FROM messages m JOIN turns t ON t.id = m.turn_id"
+        "                WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\')"
+        " ORDER BY c.updated_at DESC, c.id DESC LIMIT ?",
+        (like, like, like, limit),
+    ).fetchall()
+    return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
+             "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
 
 
 def list_conversations(limit: int = 100, archived: bool = False) -> list[dict]:
@@ -430,6 +561,15 @@ def create_turn(conversation_id: str, text: str, *,
     # cheap and needs no "is this the first turn" bookkeeping.
     maybe_autotitle(conversation_id, text)
 
+    # Writing in a conversation brings it back from the archive. Archived in
+    # another window while this one still had it open, the message went in
+    # and was answered — and the conversation stayed hidden, with new content
+    # nobody would find.
+    if not ephemeral.is_incognito(conversation_id):
+        with db.tx() as c:
+            c.execute("UPDATE conversations SET archived_at = NULL"
+                      " WHERE id = ? AND archived_at IS NOT NULL", (conversation_id,))
+
     if ephemeral.is_incognito(conversation_id):
         seq = ephemeral.next_seq(conversation_id)
         ephemeral.put_turn({
@@ -624,6 +764,7 @@ def _observe_settled_turn(turn_id: str, assistant_text: str) -> None:
 
 def complete(turn_id: str, text: str, blocks: list | None = None, usage: dict | None = None) -> None:
     _observe_settled_turn(turn_id, text)
+    blocks = _take_blocks(turn_id) + list(blocks or [])
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
         if record["status"] in TERMINAL:
@@ -703,6 +844,7 @@ def fail(turn_id: str, code: str, message: str, retryable: bool, partial_text: s
     `error thinking: Expecting value: line 1 column 1 (char 0)` ended up
     rendered five times as though the assistant had said it.
     """
+    blocks = _take_blocks(turn_id)
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
         if record["status"] in TERMINAL:
@@ -713,9 +855,9 @@ def fail(turn_id: str, code: str, message: str, retryable: bool, partial_text: s
         error = {"code": code, "message": message,
                  "retryable": retryable, "attempt": attempt}
         fields: dict = {"status": "failed", "error": error}
-        if partial_text:
+        if partial_text or blocks:
             fields["assistant_message"] = {"text": partial_text, "partial": True,
-                                           "blocks": [], "created_at": now_ms()}
+                                           "blocks": blocks, "created_at": now_ms()}
         ephemeral.update_turn(turn_id, **fields)
         bus.emit("turn.failed", dict(error),
                  conversation_id=record["conversation_id"], turn_id=turn_id,
@@ -732,10 +874,10 @@ def fail(turn_id: str, code: str, message: str, retryable: bool, partial_text: s
             "UPDATE turns SET status='failed', error_code=?, error_message=?, error_retryable=?, completed_at=? WHERE id=?",
             (code, message, int(retryable), ts, turn_id),
         )
-        if partial_text:
+        if partial_text or blocks:
             c.execute(
-                "INSERT INTO messages (id,turn_id,role,text,partial,created_at) VALUES (?,?,?,?,1,?)",
-                (new_id(MSG), turn_id, "assistant", partial_text, ts),
+                "INSERT INTO messages (id,turn_id,role,text,partial,blocks,created_at) VALUES (?,?,?,?,1,?,?)",
+                (new_id(MSG), turn_id, "assistant", partial_text, json.dumps(blocks), ts),
             )
         pending.append(
             bus.emit(
@@ -800,6 +942,7 @@ def finish_cancelled(turn_id: str, partial_text: str) -> None:
     point of `_observe_settled_turn`. A turn the user stopped still happened.
     """
     _observe_settled_turn(turn_id, partial_text)
+    blocks = _take_blocks(turn_id)
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
         if record["status"] in TERMINAL:
@@ -807,7 +950,7 @@ def finish_cancelled(turn_id: str, partial_text: str) -> None:
         fields: dict = {"status": "cancelled"}
         if partial_text:
             fields["assistant_message"] = {"text": partial_text, "partial": True,
-                                           "blocks": [], "created_at": now_ms()}
+                                           "blocks": blocks, "created_at": now_ms()}
         ephemeral.update_turn(turn_id, **fields)
         bus.emit("turn.cancelled", {"partial_text": partial_text},
                  conversation_id=record["conversation_id"], turn_id=turn_id,
@@ -822,9 +965,12 @@ def finish_cancelled(turn_id: str, partial_text: str) -> None:
             return
         c.execute("UPDATE turns SET status='cancelled', completed_at=? WHERE id=?", (ts, turn_id))
         if partial_text:
+            # Only with text: a cancelled turn that has an assistant message is
+            # replayed as history, and one stopped before its first token must
+            # not put its question back in front of the model.
             c.execute(
-                "INSERT INTO messages (id,turn_id,role,text,partial,created_at) VALUES (?,?,?,?,1,?)",
-                (new_id(MSG), turn_id, "assistant", partial_text, ts),
+                "INSERT INTO messages (id,turn_id,role,text,partial,blocks,created_at) VALUES (?,?,?,?,1,?,?)",
+                (new_id(MSG), turn_id, "assistant", partial_text, json.dumps(blocks), ts),
             )
         pending.append(
             bus.emit("turn.cancelled", {"partial_text": partial_text},

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import queue
+import re
 import threading
 import time
 import traceback
@@ -401,6 +402,17 @@ class Scheduler:
         ctx = ToolContext(job_id=job["id"], turn_id=turn_id,
                           conversation_id=conversation_id, should_cancel=cancelled)
         corrections = 0
+        # Calls already made this turn, by name and exact arguments, with how
+        # each one came out. A weak model repeats itself: measured on
+        # qwen3.5:0.8b, the same create_workspace ran seven times (seven
+        # identical documents) and the same run_python eight, until the step
+        # limit ended a turn that had done its work on the first call.
+        seen_calls: dict[str, dict] = {}
+        blocked_repeats = 0
+        # Why the loop ended early, when it did. Decides whether the model gets
+        # one last call to answer from what it has, and what the turn says
+        # about it — apart from the reply, not appended to it.
+        ended_early: str | None = None
 
         # Bound once, not per iteration: a settings change landing mid-turn
         # would otherwise move the ceiling under a loop that is already running.
@@ -482,7 +494,7 @@ class Scheduler:
 
             if step == max_steps:
                 # A model that keeps calling tools is looping, not working.
-                visible_total.append("\n\n[Stopped: too many tool steps in one turn.]")
+                ended_early = "step_limit"
                 break
 
             if call.get("malformed"):
@@ -494,9 +506,7 @@ class Scheduler:
                 # zero executions.
                 corrections += 1
                 if corrections > 1:
-                    visible_total.append(
-                        "\n\n[I couldn't read the tool call that was produced, "
-                        "so nothing was run.]")
+                    ended_early = "unreadable_call"
                     break
                 messages.append({"role": "assistant", "content": reply})
                 # Two things had to change here, and the second matters more.
@@ -521,9 +531,26 @@ class Scheduler:
                                  + f'\n\nThe request is still: {payload["text"]}'})
                 continue
 
+            key = _call_key(call)
+            earlier = seen_calls.get(key)
+            if earlier is not None and _repeat_is_pointless(call["name"], earlier):
+                # Not run again: it would fail the same way, or do the same
+                # thing twice. The model is told so, with the result it
+                # already has, instead of a second identical side effect.
+                blocked_repeats += 1
+                if blocked_repeats > 1:
+                    ended_early = "repeating"
+                    break
+                messages.append({"role": "assistant", "content": reply})
+                messages.append({"role": "user", "content": _repeat_note(call["name"], earlier)
+                                 + f'\n\nThe request is still: {payload["text"]}'})
+                continue
+
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
             result = tools.execute(call["name"], call["arguments"], ctx)
+            seen_calls[key] = {"status": result.get("status", "success"),
+                               "summary": result.get("summary", "")}
 
             if cancelled():
                 turns.finish_cancelled(turn_id, "".join(visible_total))
@@ -581,12 +608,43 @@ class Scheduler:
                 "content": ledger.record(tools.format_result(result), result),
             })
 
+        if ended_early in ("step_limit", "repeating") and not cancelled():
+            # One more call, with tools off the table, so the turn ends with
+            # an answer built from what the steps found rather than with no
+            # answer at all. Any tool call in it is ignored — the stream filter
+            # already keeps its markup off the screen.
+            messages.append({"role": "assistant", "content": reply})
+            messages.append({"role": "user", "content": _WRAP_UP.format(request=payload["text"])})
+            if visible_total and not visible_total[-1].endswith(("\n", " ")):
+                visible_total.append("\n\n")
+                bus.emit("token", {"text": "\n\n"},
+                         conversation_id=conversation_id, turn_id=turn_id)
+            reply, stopped = self._stream_once(job, turn_id, conversation_id,
+                                               messages, visible_total, totals)
+            if stopped:
+                return
+            raw_total.append(reply)
+
         if ledger.compacted:
             _routing_log.debug("turn %s compacted %s (%d stored but sent whole)",
                                turn_id, ", ".join(ledger.compacted),
                                ledger.stored_but_sent_whole)
 
-        final = "".join(visible_total).strip()
+        final = _strip_breadcrumbs("".join(visible_total)).strip()
+        if not final and ended_early:
+            message = {
+                "step_limit": f"Stopped after {max_steps} tool steps without an answer. "
+                              "The model kept calling tools instead of replying — try "
+                              "again, or ask for less in one message.",
+                "repeating": "Stopped because the model kept repeating the same tool "
+                             "call. Nothing more was run — try again, or rephrase.",
+                "unreadable_call": "The model's tool call couldn't be read, twice, so "
+                                   "nothing was run. Try again, or use a stronger model "
+                                   "for this.",
+            }[ended_early]
+            turns.fail(turn_id, ended_early, message, retryable=True)
+            self._finish(job["id"], "failed", error=ended_early)
+            return
         if not final:
             # A turn that completes with nothing to show is not a success. A
             # failure with a reason and a Retry beats a blank reply (§10.1) —
@@ -611,6 +669,16 @@ class Scheduler:
                 message = ("The model replied with an unfinished tool call and no "
                            "text. Nothing was lost — try again.")
                 reason = "markup only, no prose"
+            elif _served_locally():
+                # A model on this machine has no rate limit to blame. What
+                # actually empties a local reply is a prompt longer than the
+                # context it was loaded with, or a model too small to answer.
+                message = ("The model on this computer sent no text back. The "
+                           "conversation may be too long for the context it is "
+                           "loaded with, or the model may be too small for this "
+                           "request — try again, start a new chat, or pick a larger "
+                           "model. Nothing was lost.")
+                reason = "local model returned zero tokens"
             else:
                 message = ("The provider accepted the request and sent no text back. "
                            "That is usually a rate limit or a model that is "
@@ -628,6 +696,16 @@ class Scheduler:
             self._finish(job["id"], "failed", error=reason)
             return
 
+        if ended_early:
+            turns.add_notice(turn_id, ended_early, {
+                "step_limit": f"Stopped after {max_steps} tool steps. This answer is "
+                              "built from what those steps found, so it may be "
+                              "incomplete.",
+                "repeating": "Stopped the model repeating the same tool call. This "
+                             "answer is built from the results it already had.",
+                "unreadable_call": "A tool call in this reply couldn't be read, so "
+                                   "it was not run.",
+            }[ended_early])
         turns.complete(turn_id, final, usage=totals)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
                  conversation_id=conversation_id, turn_id=turn_id)
@@ -782,6 +860,69 @@ class Scheduler:
             return "", True
 
         return "".join(raw), False
+
+
+_WRAP_UP = (
+    "[tool limit] No more tools can be used in this turn. Do not call any tool. "
+    "Answer the request now from what the tool results above show, and say "
+    "plainly what you could not finish.\n\nThe request is still: {request}"
+)
+
+# Tools that watch something change. Calling one twice with the same arguments
+# is how a turn waits for a window or re-reads a document after editing it.
+_OBSERVING = frozenset({
+    "list_windows", "read_window", "read_page", "wait_for", "read_workspace",
+    "read_result", "read_asset", "recall_memory", "recall_conversation",
+    "search_assets", "graph_query",
+})
+
+
+def _call_key(call: dict) -> str:
+    try:
+        args = json.dumps(call.get("arguments") or {}, sort_keys=True, default=str)
+    except (TypeError, ValueError):
+        args = repr(call.get("arguments"))
+    return f'{call.get("name")}:{args}'
+
+
+def _repeat_is_pointless(name: str, earlier: dict) -> bool:
+    """An identical call is refused when it cannot come out differently.
+
+    It failed last time (it will fail the same way), or it changes something
+    (running it again does the same thing twice). A read that succeeded may be
+    repeated — the thing it reads can have changed in between.
+    """
+    return earlier["status"] == "error" or name not in _OBSERVING
+
+
+def _repeat_note(name: str, earlier: dict) -> str:
+    outcome = "failed" if earlier["status"] == "error" else "already ran"
+    return (f"[tool note] You already called {name} with exactly these arguments "
+            f"in this turn, and it {outcome}: {earlier['summary'] or 'no summary'}. "
+            "It was not run again, because it would come out the same. Use that "
+            "result and answer the user, or do something different.")
+
+
+# `context/service.py` appends "[workspace ws_… — call read_workspace …]" to
+# past replies so a later turn can find its documents. A model reading its own
+# replies with that on the end learns to write it — measured: a revised
+# document's reply ended with the internal id, and was stored with it.
+_BREADCRUMB = re.compile(r"\n*\[workspace ws_[0-9a-f]+[^\]\n]*\]")
+
+
+def _strip_breadcrumbs(text: str) -> str:
+    return _BREADCRUMB.sub("", text)
+
+
+def _served_locally() -> bool:
+    try:
+        provider, _ = gateway.active_provider()
+    except Exception:
+        return False
+    if getattr(provider, "is_ollama", False):
+        return True
+    base = str(getattr(provider, "base_url", "") or "")
+    return any(h in base for h in ("127.0.0.1", "localhost", "[::1]"))
 
 
 def _classify(exc: Exception) -> tuple[str, str, bool]:
