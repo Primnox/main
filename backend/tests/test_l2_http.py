@@ -147,6 +147,51 @@ def test_history_round_trips_the_user_message(client):
     client.delete(f"/conversations/{cid}")
 
 
+def test_a_turns_model_profile_reaches_the_job_payload(client, monkeypatch):
+    """The per-turn override (2026-09-14) is a job-payload field, not a
+    turns.create_turn() parameter — this is the one place that would catch a
+    regression where app.py stopped reading it, or stopped forwarding it."""
+    from primnox2 import app as app_module
+
+    seen = {}
+    real_enqueue = app_module.scheduler.enqueue
+
+    def spy(turn_id, kind, payload, **kw):
+        seen["payload"] = payload
+        return real_enqueue(turn_id, kind, payload, **kw)
+
+    monkeypatch.setattr(app_module.scheduler, "enqueue", spy)
+
+    cid = client.post("/conversations", json={"title": "Override test"}).json()["id"]
+    r = client.post(f"/conversations/{cid}/turns",
+                    json={"text": "hi", "model_profile": "fast-local"})
+    assert r.status_code == 200
+    assert seen["payload"]["model_profile"] == "fast-local"
+    client.delete(f"/conversations/{cid}")
+
+
+def test_omitting_model_profile_sends_none_not_a_missing_key(client, monkeypatch):
+    """`_stream_once`/`stream_completion` read this with `.get()`, so a
+    missing key is harmless either way — but a present key with value None is
+    what app.py actually sends, and worth pinning so that doesn't silently
+    change to a KeyError-prone omission later."""
+    from primnox2 import app as app_module
+
+    seen = {}
+    real_enqueue = app_module.scheduler.enqueue
+
+    def spy(turn_id, kind, payload, **kw):
+        seen["payload"] = payload
+        return real_enqueue(turn_id, kind, payload, **kw)
+
+    monkeypatch.setattr(app_module.scheduler, "enqueue", spy)
+
+    cid = client.post("/conversations", json={"title": "No override"}).json()["id"]
+    client.post(f"/conversations/{cid}/turns", json={"text": "hi"})
+    assert seen["payload"]["model_profile"] is None
+    client.delete(f"/conversations/{cid}")
+
+
 def test_retry_of_an_unknown_turn_is_not_a_500(client):
     r = client.post("/turns/turn_missing/retry")
     assert r.status_code in (404, 409), f"got {r.status_code}: {r.text[:200]}"

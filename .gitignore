@@ -174,3 +174,4 @@ web/**/dist/
 web/**/.env
 web/**/.env.local
 web/client/.vite/
+.worktrees/

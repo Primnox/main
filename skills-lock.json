@@ -97,6 +97,12 @@
       "skillPath": "skills/imagegen-frontend-web/SKILL.md",
       "computedHash": "27255c7c50181e58add156b2aa2bd5325285b85f04027e4c8b73742d98d7be0a"
     },
+    "img2threejs": {
+      "source": "img2threejs/img2threejs",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "9bc8616bf4db15d313853e4c06242bb8ca7bf0fdd70c0785a601e2bc4c7a6fae"
+    },
     "improve-animations": {
       "source": "emilkowalski/skill",
       "sourceType": "github",

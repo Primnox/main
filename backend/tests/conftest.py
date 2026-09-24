@@ -248,7 +248,7 @@ def scripted(monkeypatch):
         # over, so it stays empty — but the signature has to accept it or
         # every scripted test fails inside the scheduler instead of the model.
         def fake_stream(messages, usage=None, scrub_map=None, on_thinking=None,
-                        route=None):
+                        route=None, override_profile=None):
             reply = replies[min(state["n"], len(replies) - 1)]
             state["n"] += 1
             # Report plausible usage the way a real provider does, so the

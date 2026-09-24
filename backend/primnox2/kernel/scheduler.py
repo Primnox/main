@@ -459,7 +459,8 @@ class Scheduler:
             step_scrub_map: list = []
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
-                                               scrub_map_out=step_scrub_map)
+                                               scrub_map_out=step_scrub_map,
+                                               model_profile=payload.get("model_profile"))
             if stopped:
                 return
             raw_total.append(reply)
@@ -624,7 +625,8 @@ class Scheduler:
                 bus.emit("token", {"text": "\n\n"},
                          conversation_id=conversation_id, turn_id=turn_id)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
-                                               messages, visible_total, totals)
+                                               messages, visible_total, totals,
+                                               model_profile=payload.get("model_profile"))
             if stopped:
                 return
             raw_total.append(reply)
@@ -742,7 +744,8 @@ class Scheduler:
     def _stream_once(self, job: dict, turn_id: str, conversation_id: str,
                      messages: list[dict], visible_total: list[str],
                      totals: dict | None = None,
-                     scrub_map_out: list | None = None) -> tuple[str, bool]:
+                     scrub_map_out: list | None = None,
+                     model_profile: str | None = None) -> tuple[str, bool]:
         """One model call. Returns (raw reply, turn_ended?).
 
         Protocol markup is kept out of the token stream: the user reads prose,
@@ -754,6 +757,13 @@ class Scheduler:
         the caller can rehydrate a tool-call argument the model composed from
         the placeholders scrubbed for THIS step, before anything is persisted
         locally. Left empty when nothing was scrubbed.
+
+        `model_profile` names a saved profile to try first for THIS call —
+        the per-turn override read from the job payload in `_run_chat`
+        (`app.py`'s `create_turn` is where a caller sets it). Every step of
+        a multi-step tool loop uses the same override, not just the first —
+        a turn that opens a desktop session with a chosen model should not
+        silently switch models mid-loop.
         """
         from ..tools.runtime import StreamFilter
 
@@ -803,7 +813,8 @@ class Scheduler:
         route: list = []
         try:
             for token in gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
-                                                    on_thinking=on_thinking, route=route):
+                                                    on_thinking=on_thinking, route=route,
+                                                    override_profile=model_profile):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.
@@ -842,6 +853,14 @@ class Scheduler:
                               "cache_creation_input_tokens", "cache_read_input_tokens"):
                     totals[field] = totals.get(field, 0) + (usage.get(field) or 0)
                 totals["model"] = usage.get("model") or totals.get("model")
+                if route:
+                    # Which CANDIDATE served this step — "active", "override",
+                    # or a fallback profile's name (routing.py's Candidate.label)
+                    # — distinct from `model`, the raw model string, because two
+                    # saved profiles can point at the same model name. Persisted
+                    # into `messages.usage` by turns.complete() the same way
+                    # `model` already is; no schema change needed.
+                    totals["model_profile"] = route[-1].get("provider") or totals.get("model_profile")
             if len(route) > 1:
                 # Only when something actually failed over. Logging the route
                 # on every successful turn would bury the turns that did.

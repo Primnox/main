@@ -722,8 +722,16 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     for asset_id in asset_ids:
         assets.attach(turn["turn_id"], asset_id)
 
+    # A per-turn model choice, not a settings change (models/routing.py's
+    # `chain()` docstring) — carried in the job payload rather than through
+    # `turns.create_turn()`, because it belongs to how THIS reply gets
+    # generated, not to the turn row itself. Optional and best-effort: an
+    # unset or unrecognised profile name degrades to the normal active
+    # provider (`routing.head_candidate_for()`), never a 400.
+    model_profile = (body.get("model_profile") or "").strip() or None
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text})
+                      {"conversation_id": conversation_id, "text": text,
+                       "model_profile": model_profile})
     return turn
 
 

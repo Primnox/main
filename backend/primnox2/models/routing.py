@@ -218,8 +218,69 @@ def head_candidate() -> Candidate:
     )
 
 
-def fallback_candidates(allow_cloud: bool) -> list[Candidate]:
-    """Saved profiles other than the active one, best-first.
+def _candidate_from_row(row: dict, *, origin: str, preference: float,
+                        allow_cloud: bool = True) -> "Candidate | None":
+    """Build a Candidate from one saved-profile row, or None if it cannot
+    serve a request right now — no base/model chosen, needs a key the
+    keyring doesn't have, or crosses the local-never-falls-back-to-cloud
+    boundary. Shared by `fallback_candidates` and `head_candidate_for` so a
+    profile's usability can't be judged two different ways depending on
+    which list it's being considered for.
+    """
+    from ..settings import models as profile_store
+    from .gateway import on_device_for, requires_key_for
+
+    base = str(row.get("base_url") or "").strip()
+    model = str(row.get("model") or "").strip()
+    name = str(row.get("name") or "").strip()
+    if not base or not model:
+        log.debug("profile %r is not a usable candidate (base_url=%r model=%r)",
+                  name, base, model)
+        return None
+
+    # `kind`, not the URL — a gateway listening on 127.0.0.1 is a cloud
+    # destination wearing a local address, and treating it as on-device
+    # here would let a local session fall back to it and skip scrubbing.
+    kind = str(row.get("kind") or "")
+    local = on_device_for(kind, base)
+    if not local and not allow_cloud:
+        log.info("excluding cloud profile %r: the active provider is local, "
+                 "and a local session never falls back off-device", name)
+        return None
+
+    needs_key = requires_key_for(kind, base)
+    key = profile_store.get_key(name) if needs_key else ""
+    if needs_key and not key:
+        # No credential, so this would be a 401 with extra steps. Silent
+        # here and loud for the ACTIVE profile, where a missing key is the
+        # answer the user actually needs to hear.
+        log.debug("skipping profile %r: no key in the keyring", name)
+        return None
+
+    return Candidate(
+        label=name,
+        provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind),
+        # OmniRoute answers on its free tier with nothing configured, so a
+        # keyless gateway belongs in the chain; a keyless cloud endpoint
+        # does not, and was filtered out above.
+        model=model, origin=origin,
+        capability=_capability_score(base, model),
+        # Local costs nothing to run, so it wins a tie against a paid
+        # endpoint of equal health. It is a tiebreak, not a thumb on the
+        # scale: 1.0 vs 0.9 cannot outrank a real health difference.
+        cost=1.0 if local else 0.9,
+        preference=preference,
+    )
+
+
+def fallback_candidates(allow_cloud: bool, *, exclude: str | None = None) -> list[Candidate]:
+    """Saved profiles other than the one already tried, best-first.
+
+    `exclude` defaults to the globally active profile (`profile_store.chain`'s
+    own default) — the normal case. A per-turn override passes its own name
+    here instead, so the chain still falls back through every OTHER saved
+    profile (the globally active one included) without retrying the profile
+    that just failed.
 
     THE TRUST BOUNDARY LIVES HERE. A local provider never falls back to a cloud
     one. Someone running Ollama chose that, and answering an outage by shipping
@@ -229,56 +290,14 @@ def fallback_candidates(allow_cloud: bool) -> list[Candidate]:
     """
     try:
         from ..settings import models as profile_store
-        rows = profile_store.chain()
+        rows = profile_store.chain(exclude=exclude)
     except Exception as exc:                                  # noqa: BLE001
         log.debug("no profile store (%s); the chain is the active provider alone", exc)
         return []
 
-    from .gateway import on_device_for
-    out: list[Candidate] = []
-    for row in rows:
-        base = str(row.get("base_url") or "").strip()
-        model = str(row.get("model") or "").strip()
-        name = str(row.get("name") or "").strip()
-        if not base or not model:
-            log.debug("profile %r is not a usable candidate (base_url=%r model=%r)",
-                      name, base, model)
-            continue
-
-        # `kind`, not the URL — a gateway listening on 127.0.0.1 is a cloud
-        # destination wearing a local address, and treating it as on-device
-        # here would let a local session fall back to it and skip scrubbing.
-        kind = str(row.get("kind") or "")
-        local = on_device_for(kind, base)
-        if not local and not allow_cloud:
-            log.info("excluding cloud profile %r: the active provider is local, "
-                     "and a local session never falls back off-device", name)
-            continue
-
-        from .gateway import requires_key_for
-        needs_key = requires_key_for(kind, base)
-        key = profile_store.get_key(name) if needs_key else ""
-        if needs_key and not key:
-            # No credential, so this would be a 401 with extra steps. Silent
-            # here and loud for the ACTIVE profile, where a missing key is the
-            # answer the user actually needs to hear.
-            log.debug("skipping profile %r: no key in the keyring", name)
-            continue
-
-        out.append(Candidate(
-            label=name,
-            provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind),
-            # OmniRoute answers on its free tier with nothing configured, so a
-            # keyless gateway belongs in the chain; a keyless cloud endpoint
-            # does not, and was filtered out above.
-            model=model, origin="profile",
-            capability=_capability_score(base, model),
-            # Local costs nothing to run, so it wins a tie against a paid
-            # endpoint of equal health. It is a tiebreak, not a thumb on the
-            # scale: 1.0 vs 0.9 cannot outrank a real health difference.
-            cost=1.0 if local else 0.9,
-            preference=0.5,
-        ))
+    out = [c for c in (_candidate_from_row(row, origin="profile", preference=0.5,
+                                           allow_cloud=allow_cloud) for row in rows)
+           if c is not None]
 
     ranked = rank(out)
     if ranked:
@@ -288,19 +307,70 @@ def fallback_candidates(allow_cloud: bool) -> list[Candidate]:
     return [c for c, _ in ranked]
 
 
-def chain(limit: int | None = None):
+def head_candidate_for(profile_name: str) -> "Candidate | None":
+    """The named saved profile as the head candidate for THIS turn only —
+    tried first, unconditionally, the same respect `chain()`'s docstring
+    gives the globally active profile: something chose it on purpose, so
+    scoring never demotes it. Crossing the local/cloud boundary is allowed
+    here (`allow_cloud=True`) for the same reason the active profile is
+    exempt from it: an explicit choice for this specific turn is consent,
+    not the silent fallback the boundary exists to prevent.
+
+    None if the name doesn't match a saved, currently-usable profile — the
+    caller falls back to `head_candidate()` in that case. A per-turn model
+    request that doesn't resolve degrades to "the normal default", never a
+    hard failure of the whole turn.
+    """
+    from ..settings import models as profile_store
+    try:
+        rows = profile_store.profiles()
+    except Exception as exc:                                  # noqa: BLE001
+        log.debug("no profile store (%s); cannot resolve override %r", exc, profile_name)
+        return None
+
+    row = next((r for r in rows if str(r.get("name") or "") == profile_name), None)
+    if row is None:
+        log.info("turn asked for profile %r, which does not exist; "
+                 "using the active provider instead", profile_name)
+        return None
+
+    candidate = _candidate_from_row(row, origin="override", preference=1.0, allow_cloud=True)
+    if candidate is None:
+        log.info("profile %r exists but is not currently usable (missing model or "
+                 "key); using the active provider instead", profile_name)
+    return candidate
+
+
+def chain(limit: int | None = None, *, override_profile: str | None = None):
     """The active provider, then the ranked fallbacks. Lazily.
 
     Laziness is load-bearing: `fallback_candidates()` reads the OS credential
     store, and a turn that succeeds on the first provider — nearly all of them
     — must not pay a keyring round-trip per saved profile to build a list it
     never looks at.
+
+    `override_profile` is a per-turn choice, not a settings change — it never
+    touches `os.environ` or the saved "active" profile, so every OTHER
+    in-flight turn is unaffected. If the name doesn't resolve to a usable
+    profile, this silently falls back to the normal head candidate rather
+    than failing the turn over a stale or mistyped profile name.
     """
-    head = head_candidate()
-    log.debug("head candidate: %s (%s) local=%s", head.label, head.model, head.is_local)
+    head = head_candidate_for(override_profile) if override_profile else None
+    if head is None:
+        head = head_candidate()
+    log.debug("head candidate: %s (%s) local=%s origin=%s",
+              head.label, head.model, head.is_local, head.origin)
     yield head
 
     if limit is not None and limit <= 1:
         log.debug("failover disabled (models.failover_attempts=%s)", limit)
         return
-    yield from fallback_candidates(allow_cloud=not head.is_local)
+    # Passing `exclude` only when there's actually an override to exclude —
+    # not `exclude=None` unconditionally — keeps the ordinary call shape
+    # (`fallback_candidates(allow_cloud=...)`, one argument) identical to
+    # before this override existed, which is what several existing tests
+    # monkeypatch `fallback_candidates` to expect.
+    if head.origin == "override":
+        yield from fallback_candidates(allow_cloud=not head.is_local, exclude=override_profile)
+    else:
+        yield from fallback_candidates(allow_cloud=not head.is_local)

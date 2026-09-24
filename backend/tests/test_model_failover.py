@@ -477,3 +477,113 @@ def test_a_keyless_gateway_is_called_and_a_keyless_cloud_endpoint_is_not():
     assert gateway.requires_key_for("ollama", "http://127.0.0.1:11434/v1") is False
     # Unclassified falls back to the address, which is the old behaviour.
     assert gateway.requires_key_for("", "https://api.example.com/v1") is True
+
+
+# ── Per-turn model override (2026-09-14) ─────────────────────────────────────
+"""A per-turn choice, not a settings change — os.environ / the saved "active"
+profile are never touched. Measured motivation:
+.primnox/construction/open-questions.md, the per-turn model override entry."""
+
+
+def _fake_profile_store(monkeypatch, rows, keys=None):
+    from primnox2.settings import models as profile_store
+
+    monkeypatch.setattr(profile_store, "profiles", lambda: rows)
+    monkeypatch.setattr(profile_store, "get_key",
+                        lambda name: (keys or {}).get(name, ""))
+    monkeypatch.setattr(profile_store, "chain",
+                        lambda exclude=None: [r for r in rows if r["name"] != exclude])
+    return profile_store
+
+
+def test_head_candidate_for_resolves_a_named_profile(monkeypatch):
+    rows = [{"name": "fast-local", "base_url": "http://127.0.0.1:11434/v1",
+             "model": "qwen2.5:7b", "kind": "ollama", "api_type": "openai"}]
+    _fake_profile_store(monkeypatch, rows)
+
+    cand = routing.head_candidate_for("fast-local")
+    assert cand is not None
+    assert cand.label == "fast-local" and cand.model == "qwen2.5:7b"
+    assert cand.origin == "override"
+    # Same respect chain()'s docstring gives the globally active profile:
+    # never demoted by scoring.
+    assert cand.preference == 1.0
+
+
+def test_an_unknown_profile_name_resolves_to_nothing():
+    """The caller (chain()) falls back to the normal active provider — a
+    stale or mistyped profile name must not fail the whole turn."""
+    assert routing.head_candidate_for("does-not-exist") is None
+
+
+def test_a_profile_missing_its_key_resolves_to_nothing(monkeypatch):
+    rows = [{"name": "needs-key", "base_url": "https://api.openai.com/v1",
+             "model": "gpt-4o", "kind": "cloud", "api_type": "openai"}]
+    _fake_profile_store(monkeypatch, rows, keys={})  # no key stored
+    assert routing.head_candidate_for("needs-key") is None
+
+
+def test_an_override_may_cross_the_local_cloud_boundary(monkeypatch):
+    """The active profile is exempt from the local-never-falls-back-to-cloud
+    rule because the user chose it; an explicit per-turn override is the same
+    kind of explicit choice, so it gets the same exemption."""
+    rows = [{"name": "cloud-one-off", "base_url": "https://api.openai.com/v1",
+             "model": "gpt-4o", "kind": "cloud", "api_type": "openai"}]
+    _fake_profile_store(monkeypatch, rows, keys={"cloud-one-off": "sk-test"})
+    cand = routing.head_candidate_for("cloud-one-off")
+    assert cand is not None and cand.is_local is False
+
+
+def test_chain_uses_the_override_as_head_and_falls_back_normally(monkeypatch):
+    rows = [{"name": "override-me", "base_url": "http://127.0.0.1:11434/v1",
+             "model": "qwen2.5:7b", "kind": "ollama", "api_type": "openai"},
+            {"name": "backup", "base_url": "http://127.0.0.1:11434/v1",
+             "model": "qwen3.5:9b", "kind": "ollama", "api_type": "openai"}]
+    _fake_profile_store(monkeypatch, rows)
+
+    chain = list(routing.chain(3, override_profile="override-me"))
+    assert chain[0].label == "override-me" and chain[0].origin == "override"
+    # The override itself must not also appear in the fallback tail — the
+    # `exclude` passthrough this depends on.
+    assert "override-me" not in [c.label for c in chain[1:]]
+    assert "backup" in [c.label for c in chain[1:]]
+
+
+def test_an_unresolvable_override_falls_back_to_the_active_provider(monkeypatch):
+    monkeypatch.setattr(routing, "head_candidate",
+                        lambda: routing.Candidate("active", FakeProvider(), "m", origin="active"))
+    chain = list(routing.chain(1, override_profile="does-not-exist"))
+    assert len(chain) == 1 and chain[0].origin == "active"
+
+
+def test_no_override_leaves_the_ordinary_chain_shape_untouched(monkeypatch):
+    """Regression guard for the exact bug this session hit while building the
+    override: `chain()` must not pass a keyword `fallback_candidates` (or a
+    caller's monkeypatch of it) doesn't expect when there is no override."""
+    monkeypatch.setattr(routing, "head_candidate",
+                        lambda: routing.Candidate("active", FakeProvider(), "m", origin="active"))
+    calls = []
+    monkeypatch.setattr(routing, "fallback_candidates",
+                        lambda allow_cloud: calls.append(allow_cloud) or [])
+    list(routing.chain(3))
+    assert calls == [False]  # no TypeError from an unexpected kwarg
+
+
+def test_stream_completion_threads_the_override_through(monkeypatch):
+    """End-to-end-ish: gateway.stream_completion's override_profile reaches
+    routing.chain, and the SAME regression guard as above — the ordinary
+    (no-override) call shape must survive untouched too."""
+    seen = {}
+
+    def fake_chain(limit=None, override_profile=None):
+        seen["limit"] = limit
+        seen["override_profile"] = override_profile
+        yield candidate("only", FakeProvider())
+
+    monkeypatch.setattr(routing, "chain", fake_chain)
+    list(gateway.stream_completion([{"role": "user", "content": "hi"}],
+                                   override_profile="picked-for-this-turn"))
+    assert seen["override_profile"] == "picked-for-this-turn"
+
+    monkeypatch.setattr(routing, "chain", chain_of(candidate("only", FakeProvider())))
+    list(gateway.stream_completion([{"role": "user", "content": "hi"}]))  # must not raise

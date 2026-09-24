@@ -901,8 +901,17 @@ def _open_stream(provider, messages, model, usage, thinking, on_thinking):
 def stream_completion(messages: list[dict], usage: dict | None = None,
                        scrub_map: list | None = None,
                        on_thinking: Callable[[str], None] | None = None,
-                       route: list | None = None) -> Iterator[str]:
+                       route: list | None = None,
+                       override_profile: str | None = None) -> Iterator[str]:
     """Every outbound model call passes through here.
+
+    `override_profile` names a saved model profile to try FIRST for this one
+    call — a per-turn choice, never a settings change (see
+    `routing.chain()`'s docstring). Everything downstream of the candidate
+    chosen — failover to the rest of the chain on failure, health tracking,
+    the Privacy Mirror gate, the local/cloud trust boundary — behaves exactly
+    as it does for the globally active provider, because it IS the same
+    machinery: `routing.chain()` just resolves a different head candidate.
 
     Local providers skip scrubbing entirely — nothing leaves the device, so
     there is nothing to pseudonymize. Cloud providers get the Privacy Mirror
@@ -970,7 +979,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     log.debug("turn starting: %d message(s), thinking=%s, budget=%d attempt(s)",
               len(messages), thinking, policy.max_attempts)
 
-    for cand in routing.chain(policy.max_attempts):
+    # `override_profile=` passed only when actually set, not unconditionally
+    # — keeps the ordinary call shape (`routing.chain(limit)`, one argument)
+    # identical to before this parameter existed, which several existing
+    # tests monkeypatch `routing.chain` to expect.
+    chain_call = (routing.chain(policy.max_attempts, override_profile=override_profile)
+                 if override_profile else routing.chain(policy.max_attempts))
+    for cand in chain_call:
         if tried >= policy.max_attempts:
             log.warning("attempt budget of %d exhausted; %s and anything after it "
                         "will not be tried", policy.max_attempts, cand.label)
