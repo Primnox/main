@@ -520,6 +520,17 @@ export class CrsSocket {
    written for the user ("Attachments aren't available in an incognito chat…",
    a memory that is too long). Throwing only the status line threw that away,
    so a caller surfacing the error could say nothing more useful than "400". */
+/* Some routes (the /account family) answer a refusal with `detail: {code,
+   message}` so the UI can branch on the code and still show a sentence. An
+   ApiError is still an Error, so every existing `catch (e) { e.message }`
+   keeps working unchanged. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string | null) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
 const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
@@ -528,10 +539,105 @@ const json = async (r: Response) => {
     } catch {
       detail = undefined;
     }
-    throw new Error(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`);
+    if (detail && typeof detail === 'object') {
+      const { code, message } = detail as { code?: unknown; message?: unknown };
+      throw new ApiError(
+        typeof message === 'string' && message ? message : `${r.status} ${r.statusText}`,
+        r.status,
+        typeof code === 'string' ? code : null,
+      );
+    }
+    throw new ApiError(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`, r.status, null);
   }
   return r.json();
 };
+
+// ── Account (backend/primnox2/account/routes.py) ─────────────────────────────
+export type AccountBackupState =
+  | 'off' | 'needs_install' | 'ready' | 'running' | 'error' | 'blocked_account_mismatch';
+
+export type AccountBackup = {
+  state: AccountBackupState;
+  repo_full_name: string | null;
+  repo_url: string | null;
+  install_url: string | null;
+  last_pushed_at: string | null;
+  last_error: string | null;
+  /** Set when Primnox's GitHub installation reaches every repository, not
+      only primnox-data — the screens promise one repository, so this says
+      when that isn't true. */
+  access_warning?: string | null;
+};
+
+export type DeviceCode = {
+  user_code: string;
+  verification_uri: string;
+  expires_at: string;
+  status: 'pending' | 'expired' | 'denied' | 'disabled' | 'failed';
+  error: string | null;
+};
+
+/** GET /account — every account route answers with this whole view.
+ *
+ * Two relationships, kept apart as Primnox Web keeps them: `user` is the
+ * Primnox account (the same Supabase account as on the web), `github` is the
+ * repository connection backup writes through. */
+export type Account = {
+  state: 'signed_out' | 'signing_in' | 'signed_in';
+  user: { name: string | null; email: string | null; avatar_url: string | null; provider: string } | null;
+  credentials_saved: boolean;
+  /** A browser sign-in (Continue with GitHub) in progress, or why it failed.
+      `url` is set only when Primnox could not open a browser itself, so the
+      person can open the address by hand. */
+  pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null; url?: string | null } | null;
+  github: {
+    connected: boolean;
+    login: string | null;
+    avatar_url: string | null;
+    reauth_needed: boolean;
+    credentials_saved: boolean;
+    device: DeviceCode | null;
+  };
+  backup: AccountBackup;
+  /** Beta only, both the person's own choice. `checkin` writes one row saying
+      this build is still in use; `escrow` puts the recovery words and the
+      GitHub token somewhere the Primnox team can read them. */
+  beta: {
+    checkin: boolean;
+    escrow: boolean;
+    /** Switched off, but the copies aren't confirmed deleted yet (offline).
+        Retried every launch until they are. */
+    escrow_withdraw_pending: boolean;
+    /** When the keys last reached Primnox. Null with `escrow` on means the
+        person agreed but nothing has arrived — a different thing to say. */
+    escrow_pushed_at: string | null;
+    escrow_error: string | null;
+    escrow_warning: string;
+  };
+  revoke_url: string;
+  /** Only on create-account: what to tell the person when email must be confirmed first. */
+  notice?: string | null;
+};
+
+/* Every failure the account screens can hit, in words. A raw "Failed to
+   fetch" or "422 Unprocessable Entity" tells the person nothing they can do. */
+export function friendlyError(e: unknown, fallback = 'That didn\u2019t work. Try again.'): string {
+  if (e instanceof ApiError) {
+    if (e.code) return e.message;
+    if (e.status === 422 || e.status === 400) return 'Primnox couldn\u2019t read that request. Try again.';
+    if (e.status >= 500) return 'Primnox\u2019s background service had a problem. Try again.';
+    return e.message || fallback;
+  }
+  // fetch() rejects with TypeError when the backend isn't listening.
+  if (e instanceof TypeError) return 'Primnox\u2019s background service isn\u2019t responding. Give it a moment, then try again.';
+  return e instanceof Error && e.message ? e.message : fallback;
+}
+
+const post = (path: string, body?: unknown): Promise<Account> =>
+  fetch(`${API}${path}`, {
+    method: 'POST',
+    ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  }).then(json);
 
 /** A row of GET /assets — assets/service.py::list_assets. */
 export type AssetRow = {
@@ -992,11 +1098,46 @@ export const api = {
   /* ── Vault ─────────────────────────────────────────────────────────────
      `setup` returns the mnemonic exactly once; nothing can reproduce it. */
   vault: (): Promise<{ enabled: boolean; locked: boolean }> => fetch(`${API}/vault`).then(json),
-  setupVault: (): Promise<{ mnemonic: string }> =>
+  /** A phrase to show, not yet in use — encryption is only switched on once
+      the person confirms they wrote it down (see newVaultPhrase + setupVault). */
+  newVaultPhrase: (): Promise<{ mnemonic: string }> =>
+    fetch(`${API}/vault/phrase`, { method: 'POST' }).then(json),
+  setupVault: (mnemonic?: string): Promise<{ mnemonic: string }> =>
     fetch(`${API}/vault/setup`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mnemonic ? { mnemonic } : {}),
     }).then(json),
   disableVault: () => fetch(`${API}/vault/disable`, { method: 'POST' }).then(json),
+
+  /* ── Account: sign in with GitHub, encrypted backup ──────────────────────
+     GET never reaches GitHub, so it answers instantly offline — it is what
+     the sign-in gate asks on every launch. */
+  account: (): Promise<Account> => fetch(`${API}/account`).then(json),
+  /* The password goes to the local backend and on to Supabase over TLS; the
+     backend never stores it and no response carries it back. */
+  signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),
+  signupPassword: (email: string, password: string) => post('/account/signup/password', { email, password }),
+  signinGithub: () => post('/account/signin/github'),
+  signinCancel: () => post('/account/signin/cancel'),
+  signout: () => post('/account/signout'),
+  githubConnect: () => post('/account/github/connect'),
+  githubOpen: () => post('/account/github/open'),
+  githubCancel: () => post('/account/github/cancel'),
+  githubDisconnect: () => post('/account/github/disconnect'),
+  backupEnable: () => post('/account/backup/enable'),
+  backupDisable: () => post('/account/backup/disable'),
+  backupRun: () => post('/account/backup/run'),
+  backupConfirmOwner: () => post('/account/backup/confirm_owner'),
+  /** The two beta switches. Turning escrow on uploads the keys and turning it
+      off deletes them before this answers, so what comes back is what is
+      actually true, not what was asked for. */
+  setBeta: (change: { checkin?: boolean; escrow?: boolean }) => post('/account/beta', change),
+  /** Opens a named GitHub page in the user's own browser (where they are
+      signed in to GitHub) — never an arbitrary URL. */
+  openAccountPage: (target: 'install' | 'revoke' | 'repo'): Promise<Account> =>
+    fetch(`${API}/account/open`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }),
+    }).then(json),
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),

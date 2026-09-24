@@ -109,7 +109,7 @@ pub fn free_port(port: u16) {
 }
 
 /// Spawn the bundled backend. No-op in dev, where it is already running.
-pub fn start(resource_dir: &Path, is_dev: bool) {
+pub fn start(resource_dir: &Path, is_dev: bool, version: &str) {
     if is_dev {
         println!("Dev mode: using already-running backend on http://127.0.0.1:{BACKEND_PORT}");
         return;
@@ -124,7 +124,11 @@ pub fn start(resource_dir: &Path, is_dev: bool) {
     }
 
     let cwd = exe.parent().map(Path::to_path_buf).unwrap_or_default();
-    match Command::new(&exe).current_dir(cwd).spawn() {
+    match Command::new(&exe)
+        .current_dir(cwd)
+        .env("PRIMNOX2_APP_VERSION", version)
+        .spawn()
+    {
         Ok(child) => {
             if let Ok(mut slot) = BACKEND_CHILD.lock() {
                 *slot = Some(child);

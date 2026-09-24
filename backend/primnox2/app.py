@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import sys
 import re
 import shutil
 import threading
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from . import paths
@@ -40,6 +42,10 @@ from .sandbox import manager as sandbox
 from .sandbox import supervisor
 from .kernel.trace import recorder
 from .storage import db, vault
+from .account import backup as account_backup
+from .account import checkin as account_checkin
+from .account import escrow as account_escrow
+from .account import routes as account_routes
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
 from .tools.permissions import broker
@@ -50,13 +56,40 @@ CRS_VERSION = "CRS/1.0"
 REPLAY_LIMIT = 5000
 
 APPDATA = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
-ALLOWED_ORIGINS = {
+_APP_ORIGINS = {"tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"}
+# Vite's dev servers. The installed app loads its UI from the Tauri origins
+# above and never from these — trusting them there would let any page served
+# on localhost:5173 or :5273 (any Vite project, any local tool) drive the
+# account API: switch escrow on, sign out, read the signed-in email.
+_DEV_ORIGINS = {
     "http://localhost:5273", "http://127.0.0.1:5273",
     "http://localhost:5173", "http://127.0.0.1:5173",
-    "tauri://localhost", "http://tauri.localhost", "https://tauri.localhost",
 }
 
+
+def allowed_origins(frozen: bool) -> set[str]:
+    return set(_APP_ORIGINS) if frozen else _APP_ORIGINS | _DEV_ORIGINS
+
+
+def allowed_hosts(testing: bool) -> list[str]:
+    # "testserver" is the Host header FastAPI's TestClient sends. Outside the
+    # test suite it is just a single-label name, and on a LAN one of those can
+    # be answered by anyone (LLMNR / NetBIOS) — the rebinding this list exists
+    # to stop.
+    return ["127.0.0.1", "localhost", "[::1]"] + (["testserver"] if testing else [])
+
+
+ALLOWED_ORIGINS = allowed_origins(frozen=bool(getattr(sys, "frozen", False)))
+
 app = FastAPI(title="Primnox V2")
+# A name that resolves to 127.0.0.1 is same-origin with this server, so the
+# Origin check below cannot see it (DNS rebinding). The Host header is what
+# tells "the app talking to its own backend" from "a page on the internet
+# pointed at your machine", and only these names are this backend's.
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=allowed_hosts(testing="pytest" in sys.modules),
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(ALLOWED_ORIGINS),
@@ -64,6 +97,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(account_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
@@ -170,6 +204,11 @@ async def _startup() -> None:
     _push_sub_id = bus.subscribe(_push_to_clients)
     recorder.start()
     scheduler.scheduler.start()
+    # After db.init(): the schedule reads its interval from the tunables table.
+    account_backup.start_scheduler(APPDATA)
+    # Beta only: says this build is still in use, on its own thread so a slow
+    # network cannot delay the window. Does nothing when signed out or off.
+    account_checkin.start(APPDATA)
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -201,6 +240,11 @@ async def _shutdown() -> None:
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     clean = scheduler.scheduler.join(timeout=10.0)
+    # The backup reads primnox.db through its own connection, which the
+    # scheduler's join() knows nothing about; the vault lock below deletes
+    # that file. Wait out a snapshot in progress and let no new one start.
+    if not account_backup.stop(timeout=10.0):
+        clean = False
 
     # Release every Computer Use grant before anything else unwinds. Authority
     # over the user's own applications is a live thing, not stored state: a
@@ -1400,6 +1444,23 @@ async def vault_status() -> dict:
     }
 
 
+@app.post("/vault/phrase")
+async def vault_phrase() -> dict:
+    """A phrase to show, with nothing switched on yet.
+
+    Backup setup shows the twelve words before encrypting anything, because
+    the words are shown exactly once: if setup_vault() ran first and the
+    person closed the window at that screen, their data would be keyed to
+    twelve words nobody had read, and no part of this app could show them
+    again. Nothing here is stored — the phrase becomes real only when it
+    comes back to /vault/setup.
+    """
+    db_path = APPDATA / "primnox.db"
+    if vault.is_enabled(db_path):
+        raise HTTPException(status_code=409, detail="Vault is already enabled")
+    return {"mnemonic": vault.generate_mnemonic()}
+
+
 @app.post("/vault/setup")
 async def vault_setup(request: Request) -> dict:
     db_path = APPDATA / "primnox.db"
@@ -1411,6 +1472,10 @@ async def vault_setup(request: Request) -> dict:
         phrase = vault.setup_vault(db_path, mnemonic)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    # Beta only, and only for someone who switched it on: the words exist as
+    # of this moment, and waiting for the next launch to copy them would miss
+    # exactly the person who loses them today.
+    account_escrow.push_soon(APPDATA)
     # Returned once. The caller MUST show this to the user now — neither the
     # keychain entry nor primnox.db itself can reproduce it afterwards.
     return {"mnemonic": phrase}

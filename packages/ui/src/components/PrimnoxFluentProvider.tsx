@@ -7,7 +7,7 @@
  * `defaultMode` only seeds the very first render before localStorage/system
  * preference is read.
  */
-import { FluentProvider } from '@fluentui/react-components';
+import { AriaLiveAnnouncer, FluentProvider } from '@fluentui/react-components';
 import { ThemeModeContext, useThemeModeState, type ThemeMode } from '../lib/theme-mode';
 import { primnoxDarkTheme, primnoxLightTheme } from '../lib/fluent-theme';
 
@@ -23,7 +23,12 @@ export function PrimnoxFluentProvider({
 
   return (
     <ThemeModeContext.Provider value={themeModeState}>
-      <FluentProvider theme={effectiveMode === 'dark' ? primnoxDarkTheme : primnoxLightTheme}>{children}</FluentProvider>
+      {/* Fluent's MessageBar announces through useAnnounce(), which does
+          nothing unless this provider is mounted — without it every error and
+          warning in the app is silent to a screen reader. */}
+      <AriaLiveAnnouncer>
+        <FluentProvider theme={effectiveMode === 'dark' ? primnoxDarkTheme : primnoxLightTheme}>{children}</FluentProvider>
+      </AriaLiveAnnouncer>
     </ThemeModeContext.Provider>
   );
 }

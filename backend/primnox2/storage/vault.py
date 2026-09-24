@@ -472,6 +472,27 @@ def disable_vault(db_path: Path) -> None:
     log.info(f"Local vault disabled for {db_path.name}")
 
 
+def current_key() -> Optional[bytes]:
+    """The vault key from the OS keychain, or None when the vault is off or
+    the keychain cannot be read. For the backup (account/snapshot.py), which
+    must seal with exactly the key the 12 words derive."""
+    return _keychain_load()
+
+
+def seal(data: bytes, key: bytes) -> bytes:
+    """Encrypt bytes into the same PRN2 format as primnox.db.vault, so a
+    backup opens with the same 12 words and the same code."""
+    return _encrypt_bytes(data, key)
+
+
+def open_sealed(blob: bytes, key: bytes) -> bytes:
+    return _decrypt_bytes(blob, key)
+
+
+def secure_delete(path: Path) -> None:
+    _secure_delete(path)
+
+
 def get_stored_phrase() -> Optional[str]:
     """Retrieve the mnemonic stored in the OS keychain (set during
     setup_vault). Returns None if the vault was set up without mnemonic

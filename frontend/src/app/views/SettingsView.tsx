@@ -26,6 +26,7 @@ import {
 } from '@fluentui/react-icons';
 import { PrimnoxMark, useThemeMode, type ThemeMode } from '@primnox/ui';
 import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
+import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
 import { CompareSection } from '../settings/CompareSection';
 import { HelpTab } from '../settings/HelpTab';
@@ -44,7 +45,7 @@ import { useSettingsStyles } from '../settings/shared';
  * backend. Integrations came back once there was something real behind them —
  * a "Connected" row nothing connects is privacy theatre.
  */
-export const SETTINGS_TABS = ['General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Help', 'About'] as const;
+export const SETTINGS_TABS = ['Account', 'General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Help', 'About'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 type Health = {
@@ -166,6 +167,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
 
       <div className={styles.body}>
         <div className={styles.inner}>
+          {tab === 'Account' && <AccountTab />}
           {tab === 'General' && (
             <>
               <Title2>General</Title2>
