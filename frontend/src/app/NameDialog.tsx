@@ -52,6 +52,13 @@ export function NameDialog({
       setError('A name is required.');
       return;
     }
+    // Nothing changed: nothing to write. A chat's automatic title is its first
+    // message cut short with "…", and opening Rename only to read it and
+    // pressing Enter used to save that cut-short text as a chosen name.
+    if (name === initial.trim()) {
+      onClose();
+      return;
+    }
     setBusy(true);
     try {
       await onSubmit(name);
@@ -76,7 +83,9 @@ export function NameDialog({
             <DialogTitle>{title}</DialogTitle>
             <DialogContent>
               <Field label={label} validationMessage={error ?? undefined} validationState={error ? 'error' : 'none'}>
-                <Input value={value} onChange={(_, d) => setValue(d.value)} autoFocus />
+                {/* Selected on open, so typing replaces the old name
+                    rather than appending to a title that may be cut short. */}
+                <Input value={value} onChange={(_, d) => setValue(d.value)} onFocus={(e) => e.currentTarget.select()} autoFocus />
               </Field>
             </DialogContent>
             <DialogActions>

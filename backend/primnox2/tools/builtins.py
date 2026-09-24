@@ -404,6 +404,10 @@ register(ToolSpec(
                           "description": "True when they explicitly asked."},
     },
     danger=LOW,
+    # A memory outlives the conversation, so an incognito chat is never
+    # offered this. Offered anyway, the refusal read as a failure and a small
+    # model retried it eight times, until the step limit ended the turn.
+    persistent=True,
     handler=_remember,
 ))
 
@@ -496,7 +500,10 @@ register(ToolSpec(
                   "description": "Max facts to forget in one call (default 5)."},
     },
     danger=LOW,
+    persistent=True,
     handler=_forget_memory,
+    shown_risk="medium",
+    risk_note="Removes saved memories (recoverable from the Memory page).",
 ))
 
 

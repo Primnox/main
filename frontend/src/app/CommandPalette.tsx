@@ -54,11 +54,14 @@ const useStyles = makeStyles({
  * owns the draft text and closes this on selection or Escape.
  */
 export function CommandPalette({
+  id,
   filter,
   onSelect,
   onActiveIndexChange,
   activeIndex,
 }: {
+  /** The listbox id the composer points at with aria-controls. */
+  id?: string;
   filter: string;
   onSelect: (command: SlashCommand) => void;
   activeIndex: number;
@@ -78,11 +81,16 @@ export function CommandPalette({
   if (matches.length === 0) return null;
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} id={id} role="listbox" aria-label="Commands">
       {matches.map((c, i) => (
         <button
           key={c.id}
+          id={id ? `${id}-${c.id}` : undefined}
           type="button"
+          role="option"
+          aria-selected={i === activeIndex}
+          // Focus stays in the composer; the list is navigated from there.
+          tabIndex={-1}
           className={mergeClasses(styles.row, i === activeIndex && styles.rowActive)}
           onMouseEnter={() => onActiveIndexChange(i)}
           onClick={() => onSelect(c)}

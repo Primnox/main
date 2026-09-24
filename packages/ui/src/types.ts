@@ -75,6 +75,8 @@ export type PermissionRequest = {
   id: string;
   action: string;
   detail: string;
+  /* The program being approved, when there is one — shown as code. */
+  code?: string;
   options: { id: string; label: string }[];
   auto: boolean;
   resolved: string | null;
@@ -167,8 +169,14 @@ export type Turn = {
      leaves the machine. Empty means nothing matched, which is a different
      statement from "the mirror was off"; the composer badge carries that one. */
   privacyScrub: ScrubItem[];
+  /* How the turn ended when that is not the reply itself — it hit the step
+     limit, or stopped a repeated tool call. Said beside the reply rather than
+     inside it, so it is not copied as the assistant's words. */
+  notices?: TurnNotice[];
   createdAt: number;
 };
+
+export type TurnNotice = { code: string; message: string };
 
 export type ConversationState = {
   id: string | null;

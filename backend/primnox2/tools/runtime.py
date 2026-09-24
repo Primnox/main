@@ -450,7 +450,9 @@ def system_prompt(*, incognito: bool = False,
         prompt += (
             "\n\nThis is an incognito conversation. Nothing in it is written to "
             "disk, so the tools that would leave something behind — running "
-            "code, creating or editing workspaces — are unavailable here. Say "
+            "code, creating or editing workspaces, saving or forgetting "
+            "memories — are unavailable here. If the user asks you to remember "
+            "something, tell them memory is off in incognito. Say "
             "so plainly if the user asks for one; it is a property of the mode, "
             "not a failure."
         )
@@ -898,7 +900,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             # raw arguments to it would bury the sentence that was written to
             # be read under the boilerplate it was written to replace.
             detail=(detail if spec.prompt is not None else
-                    f"{spec.description}\n\n{detail}\n\n{_preview(arguments)}"),
+                    f"{spec.description}\n\n{detail}"),
+            code=None if spec.prompt is not None else _preview(arguments),
             turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
             reusable=_reusable(spec), should_cancel=ctx.should_cancel,
             always_ask=spec.always_ask,

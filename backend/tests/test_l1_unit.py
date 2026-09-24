@@ -473,7 +473,7 @@ class TestPermissionBroker:
              request_id: str = "req_test_1", park: bool = True):
         from primnox2.tools import permissions as broker_mod
 
-        monkeypatch.setattr(broker_mod, "AUTO_APPROVE", "off")
+        monkeypatch.setenv("PRIMNOX2_AUTO_APPROVE", "off")
         if park:
             # A turn only reaches a tool call by running, and `awaiting_input`
             # is only legal from there (§5.2).
@@ -617,7 +617,7 @@ class TestPermissionBroker:
         """
         from primnox2.tools import permissions as broker_mod
 
-        monkeypatch.setattr(broker_mod, "AUTO_APPROVE", "all")
+        monkeypatch.setenv("PRIMNOX2_AUTO_APPROVE", "all")
         turn_id = turns.create_turn(conversation, "run three things")["turn_id"]
 
         for _ in range(3):

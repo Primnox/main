@@ -82,6 +82,13 @@ def ingest_bytes(
         asset = dict(existing)
         if turn_id:
             attach(turn_id, asset["id"])
+            # No ingest job runs for bytes already stored, so nothing else
+            # would tell the turn it has this file until the chat is reopened.
+            if conversation_id and asset.get("status") == "ready":
+                bus.emit("asset.ready", {
+                    "asset_id": asset["id"], "kind": asset["kind"],
+                    "name": original_name or asset["original_name"],
+                }, conversation_id=conversation_id, turn_id=turn_id)
         return {**asset, "deduplicated": True}
 
     path = paths.asset_path(sha)
@@ -310,7 +317,12 @@ def _run_ingest(sched, job: dict) -> None:
         sched._finish(job["id"], "failed", error=f"asset {asset_id} vanished")
         return
 
-    scope = {"conversation_id": conversation_id} if conversation_id else {"scope": "ambient"}
+    # The turn goes with it. The client files `asset.ready` under the turn it
+    # names and drops an event that names none — so a PDF a tool had just made
+    # showed nowhere, not on the reply and not in Files, until the chat was
+    # reopened and history carried it.
+    scope = ({"conversation_id": conversation_id, "turn_id": payload.get("turn_id")}
+             if conversation_id else {"scope": "ambient"})
     bus.emit("job.started", {"job_id": job["id"], "kind": "asset.ingest",
                              "label": f"Reading {row['original_name']}"}, **scope)
 

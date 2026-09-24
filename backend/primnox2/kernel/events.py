@@ -33,6 +33,9 @@ CONVERSATION_KINDS = {
     "tool.call", "tool.result", "permission.request", "permission.resolved",
     "asset.ready", "asset.failed", "workspace.created", "workspace.updated",
     "privacy.scrub", "memory.written",
+    # How a turn ended when that is not the reply itself — a step limit, a
+    # tool call that could not be read. Stored with the turn (chat/turns.py).
+    "turn.notice",
     # Emitted by knowledge/service.py's build job on completion. It was never
     # registered here, so every index build ran to completion and then died on
     # the announcement — the graph was built, the job was marked completed, and

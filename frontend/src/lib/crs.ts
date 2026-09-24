@@ -37,6 +37,7 @@ export type {
   ToolCall,
   Turn,
   TurnError,
+  TurnNotice,
   TurnStatus,
   UserQuestion,
 } from '@primnox/ui';
@@ -94,7 +95,7 @@ export type Fact = {
 export const emptyTurn = (id: string, userText: string, createdAt: number): Turn => ({
   id, status: 'queued', userText, assistantText: '', thinking: '', partial: false, error: null,
   plan: null, toolCalls: [], executions: [], workspaces: [], assets: [],
-  permissions: [], questions: [], computer: [], privacyScrub: [], createdAt,
+  permissions: [], questions: [], computer: [], privacyScrub: [], notices: [], createdAt,
 });
 
 export type CrsEvent = {
@@ -295,7 +296,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           ...t,
           permissions: [...t.permissions, {
             id: e.payload.job_id, action: e.payload.action, detail: e.payload.detail,
-            options: e.payload.options ?? [], auto: !!e.payload.auto, resolved: null,
+            code: e.payload.code, options: e.payload.options ?? [], auto: !!e.payload.auto, resolved: null,
           }],
         }
       )) };
@@ -366,6 +367,12 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         computer: t.computer.map(c => c.id === e.payload.session_id
           ? { ...c, endedAt: Date.now(), endReason: e.payload.reason ?? 'finished' }
           : c),
+      })) };
+
+    case 'turn.notice':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        notices: [...(t.notices ?? []), { code: e.payload.code, message: e.payload.message }],
       })) };
 
     case 'question.resolved':
@@ -571,6 +578,17 @@ export type ToolSpec = {
   name: string;
   description: string;
   danger: 'low' | 'medium' | 'high' | string;
+  /* What the Tools page shows. `danger` also decides who is asked first, so
+     a desktop tool gated once by control_window is `danger: low` but `risk:
+     high`. */
+  risk?: 'low' | 'medium' | 'high' | string;
+  risk_note?: string | null;
+};
+
+/** GET /search — chats and documents whose text matches. */
+export type SearchResults = {
+  conversations: { id: string; title: string; archived: boolean; snippet: string }[];
+  documents: { id: string; title: string; kind: string; snippet: string }[];
 };
 
 export const api = {
@@ -640,6 +658,13 @@ export const api = {
   preview: (id: string) => fetch(`${API}/assets/${id}/preview`).then(json),
 
   workspaces: (): Promise<{ workspaces: WorkspaceRow[] }> => fetch(`${API}/workspaces`).then(json),
+
+  /* What chats and documents SAY, not only their titles. */
+  search: (q: string): Promise<SearchResults> =>
+    fetch(`${API}/search?q=${encodeURIComponent(q)}`).then(json),
+  /* What a conversation has settled — the session's working facts. */
+  established: (conversationId: string): Promise<{ facts: { id: string; text: string }[]; goal: string | null }> =>
+    fetch(`${API}/conversations/${conversationId}/established`).then(json),
 
   /* Permanent memory. `q` switches the backend from the live list to a
      search, so a filtered view is the server's ranking, not a client-side
@@ -933,6 +958,8 @@ export type ModelProfiles = {
 export type SettingsDescription = {
   stored: Record<string, any>;
   effective: Record<string, string>;
+  /* What a setting does when nothing is stored and no variable is set. */
+  defaults?: Record<string, string>;
   allowed: Record<string, string[]>;
   api_key_present: boolean;
   env_file: string;
@@ -1091,7 +1118,35 @@ export type Tunable = {
 
 /** Rehydrate turns from a history read (state tables), not from events. */
 export function turnsFromHistory(rows: any[]): Turn[] {
-  return rows.map(r => ({
+  return rows.map(r => {
+    const turn = turnFromHistory(r);
+    return { ...turn, ...fromBlocks(r.assistant_message?.blocks ?? [], turn) };
+  });
+}
+
+/* What the turn showed while it ran, stored with its reply (chat/turns.py).
+   Without it a reopened chat lost every tool step, the reasoning, the record
+   of what was allowed automatically, and why a turn stopped. */
+function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
+  if (!Array.isArray(blocks) || blocks.length === 0) return {};
+  const pick = (type: string) => blocks.filter(b => b && b.type === type);
+  const stored = pick('permission').map((b: any) => ({
+    id: b.id, action: b.action, detail: b.detail ?? '', code: b.code || undefined,
+    options: b.options ?? [], auto: !!b.auto, resolved: b.resolved ?? null,
+  }));
+  return {
+    thinking: pick('thinking').map((b: any) => b.text).join('\n\n'),
+    toolCalls: pick('tool_call').map((b: any) => ({
+      name: b.name, status: b.status ?? 'done', arguments: b.arguments, summary: b.summary,
+    })),
+    // A question still parked comes from the history row itself; keep it.
+    permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],
+    notices: pick('notice').map((b: any) => ({ code: b.code, message: b.message })),
+  };
+}
+
+function turnFromHistory(r: any): Turn {
+  return ({
     ...emptyTurn(r.turn_id, r.user_message?.text ?? '', r.user_message?.created_at ?? 0),
     status: r.status as TurnStatus,
     retryOf: r.retry_of ?? null,
@@ -1121,5 +1176,5 @@ export function turnsFromHistory(rows: any[]): Turn[] {
           auto: false, resolved: null,
         }]
       : [],
-  }));
+  });
 }

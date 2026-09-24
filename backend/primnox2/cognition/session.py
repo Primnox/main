@@ -111,6 +111,22 @@ _LABELLED = re.compile(
     r"([A-Za-z0-9][\w-]{2,40})",
     re.IGNORECASE,
 )
+# "My budget is now 120 USD a day" — a preference restated with a new value.
+# The two shapes above never matched it, so the session held nothing to set
+# against the memory that still said 200, and "Disagrees with memory" could
+# not fire: the model answered with the new number while every later chat went
+# on using the old one. Bounded to keys that describe the user, so "my code is
+# broken" does not become a fact. Identity facts (name, email, phone) are left
+# to `remember`, which the model reliably calls for them.
+_STATED_PREFERENCE = re.compile(
+    r"\bmy\s+(?P<key>(?:daily |monthly |total |travel |weekly )?budget|"
+    r"city|country|timezone|time zone|diet|deadline|"
+    r"(?:favou?rite|preferred|main|primary|default) [a-z]{2,20}|"
+    r"language|editor|browser|os)"
+    r"\s+(?:is|was changed to|has changed to)\s+(?:now\s+)?"
+    r"(?P<val>[^.,;!?\n]{1,60})",
+    re.IGNORECASE,
+)
 _MAX_FACTS_PER_MESSAGE = 3
 
 
@@ -121,7 +137,8 @@ def extract_stated_facts(text: str) -> list[tuple[str, str]]:
     lowercased so `note_stated_facts` can match "A = 2" against a prior
     "a = 3" without the case of a one-letter variable mattering.
     """
-    if not text or "=" not in text and not _LABELLED.search(text):
+    if not text or ("=" not in text and not _LABELLED.search(text)
+                    and not _STATED_PREFERENCE.search(text)):
         return []
     out: list[tuple[str, str]] = []
     seen_subjects: set[str] = set()
@@ -138,6 +155,15 @@ def extract_stated_facts(text: str) -> list[tuple[str, str]]:
             continue
         seen_subjects.add(key)
         out.append((key, f"The {label} is {value}"))
+    for m in _STATED_PREFERENCE.finditer(text):
+        key = " ".join(m.group("key").lower().split())
+        value = m.group("val").strip().rstrip(".,;: ")
+        if not value or key in seen_subjects:
+            continue
+        seen_subjects.add(key)
+        # "The user's …" rather than "My …": the fact is read back to the model
+        # and compared with memories that describe the user in the third person.
+        out.append((f"the user's {key}", f"The user's {key} is {value}"))
     return out[:_MAX_FACTS_PER_MESSAGE]
 
 

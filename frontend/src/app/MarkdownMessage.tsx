@@ -27,6 +27,7 @@ import { ImageRegular } from '@fluentui/react-icons';
 import { slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
+import { protectCurrency, remarkSoftBreaks } from './markdownText';
 import { DiagramBlock } from './DiagramBlock';
 
 const useStyles = makeStyles({
@@ -207,9 +208,9 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
   };
 
   return (
-    <div className={styles.root} ref={rootRef}>
+    <div className={styles.root} ref={rootRef} dir="auto">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={[remarkGfm, remarkMath, remarkSoftBreaks]}
         // Order matters: raw HTML is parsed, then sanitised, and only then is
         // math rendered, so KaTeX's own markup is not stripped by the allowlist.
         rehypePlugins={[rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex]}
@@ -294,7 +295,7 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
           pre: ({ children }) => <>{children}</>,
         }}
       >
-        {text}
+        {protectCurrency(text)}
       </ReactMarkdown>
     </div>
   );

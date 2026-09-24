@@ -87,6 +87,13 @@ class ToolSpec:
     # IS the boundary. Auto-approving it does not weaken the defence, it
     # removes it — so these tools ask even when the setting says not to.
     always_ask: bool = False
+    # How risky the tool looks on the Tools page, when that differs from
+    # `danger`. `danger` also decides whether a call asks first, so it is not
+    # the right field for a desktop tool: typing into a window is plainly not
+    # "low risk", but it is gated once, by the control_window grant, and a
+    # prompt per keystroke would make the grant meaningless.
+    shown_risk: str | None = None
+    risk_note: str | None = None
 
     def required(self) -> list[str]:
         return [k for k, v in self.parameters.items() if v.get("required")]
@@ -176,6 +183,25 @@ DESKTOP_TOOLS = frozenset({
     "wait_for", "run_steps", "undo_last", "record_workflow",
     "replay_workflow", "end_control",
 })
+
+# The desktop tools that change something in the user's real applications.
+# Each is `danger=LOW` so that the one control_window grant covers a whole
+# task, but the Tools page must not call typing into a window "low risk".
+ACTING_DESKTOP_TOOLS = frozenset({
+    "click_element", "type_into", "click_at", "scroll_window", "press_keys",
+    "run_steps", "undo_last", "replay_workflow",
+})
+
+
+def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
+    """The risk the Tools page shows, and a sentence on how it is gated."""
+    if spec.shown_risk:
+        return spec.shown_risk, spec.risk_note
+    if spec.name in ACTING_DESKTOP_TOOLS:
+        return HIGH, ("Types, clicks or scrolls in your real apps — only inside a "
+                      "window you have let Primnox control, which always asks.")
+    return spec.danger, spec.risk_note
+
 
 # Tools that survive every narrowing, because hiding them contradicts the
 # prompt rather than merely trimming it.

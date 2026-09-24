@@ -34,6 +34,8 @@ const MEMORY_PREVIEW = 8;
 const useStyles = makeStyles({
   root: {
     width: '300px',
+    // Floated over a phone-width window it must still fit, Close included.
+    maxWidth: '100%',
     flex: 'none',
     display: 'flex',
     flexDirection: 'column',
@@ -91,6 +93,7 @@ export function ContextPanel({
   conversationId,
   conversationTitle,
   turnCount,
+  memoryVersion = 0,
   incognito,
   files,
   onOpenFile,
@@ -102,6 +105,8 @@ export function ContextPanel({
   conversationId: string | null;
   conversationTitle: string;
   turnCount: number;
+  /** Moves whenever this conversation writes memory or a turn settles. */
+  memoryVersion?: number;
   incognito: boolean;
   files: { id: string; name: string; kind: string }[];
   onOpenFile: (id: string, name: string) => void;
@@ -117,6 +122,7 @@ export function ContextPanel({
   const [memoryError, setMemoryError] = useState(false);
   const [contradictions, setContradictions] = useState<Contradiction[]>([]);
   const [resolving, setResolving] = useState<string | null>(null);
+  const [established, setEstablished] = useState<{ id: string; text: string }[]>([]);
 
   /* The standing form of the context-priority check: does this conversation
      currently hold something that disagrees with a live memory. Re-read after
@@ -135,7 +141,25 @@ export function ContextPanel({
     return () => {
       live = false;
     };
-  }, [conversationId, incognito, turnCount]);
+  }, [conversationId, incognito, turnCount, memoryVersion]);
+
+  /* What this conversation has settled — dates, a budget, a diet — as the
+     session holds it. The graph only draws entities, files and decisions, so
+     a trip planned over six turns showed "has not established anything yet". */
+  useEffect(() => {
+    if (!conversationId || incognito) {
+      setEstablished([]);
+      return;
+    }
+    let live = true;
+    api
+      .established(conversationId)
+      .then((d) => live && setEstablished(d.facts ?? []))
+      .catch(() => live && setEstablished([]));
+    return () => {
+      live = false;
+    };
+  }, [conversationId, incognito, memoryVersion]);
 
   /* Forgetting the memory is the resolution offered, because the conversation
      is the newer statement; the other way round is simply carrying on. */
@@ -180,7 +204,7 @@ export function ContextPanel({
     return () => {
       live = false;
     };
-  }, [tab, turnCount]);
+  }, [tab, turnCount, memoryVersion]);
 
   const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
@@ -238,6 +262,19 @@ export function ContextPanel({
                 </MessageBarBody>
               </MessageBar>
             ))}
+
+            {established.length > 0 && (
+              <>
+                <Text className={styles.sectionLabel}>Established in this chat</Text>
+                {established.slice(0, 8).map((f) => (
+                  <div key={f.id} className={styles.item}>
+                    <Text size={200} className={styles.itemText}>
+                      {f.text}
+                    </Text>
+                  </div>
+                ))}
+              </>
+            )}
 
             {conversationId && !incognito && (
               <Dialog>

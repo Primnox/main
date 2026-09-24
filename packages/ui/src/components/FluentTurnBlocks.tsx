@@ -33,7 +33,20 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground1,
   },
   cardHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalXS },
-  detail: { display: 'block', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalM },
+  detail: { display: 'block', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalM, whiteSpace: 'pre-wrap' },
+  code: {
+    margin: `0 0 ${tokens.spacingVerticalM}`,
+    padding: tokens.spacingHorizontalS,
+    maxHeight: '240px',
+    overflow: 'auto',
+    whiteSpace: 'pre',
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground3,
+    color: tokens.colorNeutralForeground1,
+  },
   options: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   resolved: { color: tokens.colorNeutralForeground3 },
 });
@@ -90,6 +103,12 @@ export function PrivacyMirror({ items }: { items: ScrubItem[] }) {
  * it never asked for visibly. `auto` requests were already decided by policy
  * and are shown as a record rather than as a prompt.
  */
+const RESOLVED_LABEL: Record<string, string> = {
+  allow_once: 'Allow once',
+  allow_turn: 'Allow for this turn',
+  deny: "Don't allow",
+};
+
 export function PermissionPrompt({
   request,
   onResolve,
@@ -122,11 +141,15 @@ export function PermissionPrompt({
         <Body1Strong>{request.action}</Body1Strong>
       </div>
       <Body1 className={styles.detail}>{request.detail}</Body1>
+      {request.code && <pre className={styles.code}>{request.code}</pre>}
 
       {request.resolved ? (
         <Caption1 className={styles.resolved}>
-          {request.auto ? 'Allowed automatically' : 'You chose'} ·{' '}
-          {request.options.find((o) => o.id === request.resolved)?.label ?? request.resolved}
+          {/* An automatic grant has no option the user picked, so there is no
+              label to show — it used to print the internal id `allow_auto`. */}
+          {request.auto || request.resolved === 'allow_auto'
+            ? 'Allowed automatically'
+            : `You chose · ${request.options.find((o) => o.id === request.resolved)?.label ?? RESOLVED_LABEL[request.resolved] ?? request.resolved}`}
         </Caption1>
       ) : (
         <>

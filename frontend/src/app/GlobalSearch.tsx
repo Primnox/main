@@ -1,18 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   Dialog,
   DialogBody,
   DialogContent,
   DialogSurface,
+  DialogTitle,
   SearchBox,
   Spinner,
   Text,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular } from '@fluentui/react-icons';
 import { fileKindLabel } from '@primnox/ui';
-import { api, type AssetRow, type MemoryRow, type WorkspaceRow } from '../lib/crs';
+import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
 
@@ -21,6 +23,9 @@ const PER_GROUP = 5;
 const useStyles = makeStyles({
   surface: { maxWidth: '600px' },
   body: { padding: tokens.spacingHorizontalM },
+  // The box spans the dialog; it stopped at 40% and cut its own placeholder.
+  searchBox: { width: '100%', maxWidth: '100%' },
+  srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   results: {
     marginTop: tokens.spacingVerticalM,
     maxHeight: '420px',
@@ -47,7 +52,16 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
     ':focus-visible': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
+  rowActive: { backgroundColor: tokens.colorNeutralBackground1Selected },
+  rowBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
   rowText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  rowSnippet: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   rowMeta: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, flex: 'none' },
   fileIcon: { width: '16px', height: '16px' },
   empty: {
@@ -57,15 +71,20 @@ const useStyles = makeStyles({
   },
 });
 
-type Group = { label: string; items: { key: string; icon: React.ReactNode; text: string; meta?: string; run: () => void }[] };
+type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
+type Group = { label: string; items: Item[] };
 
 /* Ctrl+K — one box over everything Primnox holds.
  *
- * Titles, file names and project names are matched here against lists read
- * when the box opens; memory is matched by the backend's own search, because
- * a memory's text is what is being searched and the server ranks it. A
- * file opens straight into its preview, a document into Notes, a memory into
- * the Memory screen.
+ * File and project names are matched here against lists read when the box
+ * opens. Chats and documents are matched by what they SAY, through the
+ * backend's /search: matching titles alone missed any word in a reply, in a
+ * document's body, or past the sixty characters a chat's title keeps of its
+ * first message. Memory uses the backend's own ranked search. A file opens
+ * into its preview, a document into Notes, a memory into the Memory screen.
+ *
+ * Arrow keys move through the results and Enter opens one, as in any command
+ * palette; the results were buttons only a Tab could reach.
  */
 export function GlobalSearch({
   open,
@@ -90,7 +109,10 @@ export function GlobalSearch({
   const [documents, setDocuments] = useState<WorkspaceRow[]>([]);
   const [memories, setMemories] = useState<MemoryRow[]>([]);
   const [searchingMemory, setSearchingMemory] = useState(false);
+  const [content, setContent] = useState<SearchResults>({ conversations: [], documents: [] });
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  const [active, setActive] = useState(0);
+  const listId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -112,6 +134,10 @@ export function GlobalSearch({
         .then((d) => live && setMemories(d.memories ?? []))
         .catch(() => live && setMemories([]))
         .finally(() => live && setSearchingMemory(false));
+      api
+        .search(q)
+        .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [] }))
+        .catch(() => live && setContent({ conversations: [], documents: [] }));
     }, 200);
     return () => {
       live = false;
@@ -119,8 +145,11 @@ export function GlobalSearch({
     };
   }, [query, open]);
 
+  useEffect(() => setActive(0), [query]);
+
   const close = () => {
     setQuery('');
+    setContent({ conversations: [], documents: [] });
     onClose();
   };
 
@@ -131,13 +160,17 @@ export function GlobalSearch({
     return [
       {
         label: 'Chats',
-        items: conversations
-          .filter((c) => has(c.title))
+        items: [
+          ...conversations.filter((c) => has(c.title)).map((c) => ({ id: c.id, title: c.title, snippet: '' })),
+          ...content.conversations.filter((c) => !c.archived),
+        ]
+          .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i)
           .slice(0, PER_GROUP)
           .map((c) => ({
             key: c.id,
             icon: <ChatRegular fontSize={16} />,
             text: c.title,
+            snippet: c.snippet || undefined,
             run: () => {
               onOpenConversation(c.id);
               close();
@@ -174,14 +207,18 @@ export function GlobalSearch({
       },
       {
         label: 'Documents',
-        items: documents
-          .filter((w) => has(w.title))
+        items: [
+          ...documents.filter((w) => has(w.title)).map((w) => ({ id: w.id, title: w.title, snippet: '', meta: `v${w.current_version}` })),
+          ...content.documents.map((w) => ({ id: w.id, title: w.title, snippet: w.snippet, meta: undefined as string | undefined })),
+        ]
+          .filter((w, i, all) => all.findIndex((x) => x.id === w.id) === i)
           .slice(0, PER_GROUP)
           .map((w) => ({
             key: w.id,
             icon: <DocumentTextRegular fontSize={16} />,
             text: w.title,
-            meta: `v${w.current_version}`,
+            snippet: w.snippet || undefined,
+            meta: w.meta,
             run: () => {
               onOpenDocument(w.id);
               close();
@@ -203,22 +240,47 @@ export function GlobalSearch({
       },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, folders, assets, documents, memories]);
+  }, [query, conversations, folders, assets, documents, memories, content]);
+
+  const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
+  const activeItem = flat[Math.min(active, flat.length - 1)];
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (flat.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActive((i) => (i + 1) % flat.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActive((i) => (i - 1 + flat.length) % flat.length);
+    } else if (e.key === 'Enter' && activeItem) {
+      e.preventDefault();
+      activeItem.run();
+    }
+  };
+  const optionId = (key: string) => `${listId}-${key}`;
 
   return (
     <>
       <Dialog open={open} onOpenChange={(_, data) => !data.open && close()}>
         <DialogSurface className={styles.surface}>
           <DialogBody>
+            {/* Named for assistive tech. The surface pointed its
+                aria-labelledby at a title that was never rendered. */}
+            <DialogTitle className={styles.srOnly}>Search</DialogTitle>
             <DialogContent className={styles.body}>
               <SearchBox
                 autoFocus
+                className={styles.searchBox}
+                aria-label="Search chats, projects, files, documents and memory"
                 placeholder="Search chats, projects, files, documents, memory…"
                 value={query}
                 onChange={(_, data) => setQuery(data.value)}
+                onKeyDown={onKeyDown}
+                aria-controls={flat.length ? listId : undefined}
+                aria-activedescendant={activeItem ? optionId(activeItem.key) : undefined}
               />
               {groups && (
-                <div className={styles.results}>
+                <div className={styles.results} id={listId} role="listbox" aria-label="Results">
                   {groups.length === 0 &&
                     (searchingMemory ? (
                       <Spinner size="tiny" />
@@ -226,12 +288,33 @@ export function GlobalSearch({
                       <Text className={styles.empty}>No matches for "{query}"</Text>
                     ))}
                   {groups.map((g) => (
-                    <div key={g.label}>
-                      <Text className={styles.groupLabel}>{g.label}</Text>
+                    <div key={g.label} role="group" aria-label={g.label}>
+                      <Text className={styles.groupLabel} aria-hidden="true">
+                        {g.label}
+                      </Text>
                       {g.items.map((item) => (
-                        <button key={item.key} type="button" className={styles.row} onClick={item.run}>
+                        <button
+                          key={item.key}
+                          id={optionId(item.key)}
+                          type="button"
+                          role="option"
+                          aria-selected={item === activeItem}
+                          tabIndex={-1}
+                          className={mergeClasses(styles.row, item === activeItem && styles.rowActive)}
+                          onClick={item.run}
+                          onMouseEnter={() => setActive(flat.indexOf(item))}
+                        >
                           {item.icon}
-                          <Text className={styles.rowText}>{item.text}</Text>
+                          <span className={styles.rowBody}>
+                            <Text className={styles.rowText} dir="auto">
+                              {item.text}
+                            </Text>
+                            {item.snippet && (
+                              <span className={styles.rowSnippet} dir="auto">
+                                {item.snippet}
+                              </span>
+                            )}
+                          </span>
                           {item.meta && <span className={styles.rowMeta}>{item.meta}</span>}
                         </button>
                       ))}

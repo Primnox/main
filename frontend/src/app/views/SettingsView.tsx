@@ -288,13 +288,14 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                       <Text weight="semibold" className={s.mono}>
                         {t.name}
                       </Text>
-                      <Badge appearance="tint" size="small" color={DANGER_COLOR[t.danger] ?? 'informative'}>
-                        {t.danger} risk
+                      <Badge appearance="tint" size="small" color={DANGER_COLOR[t.risk ?? t.danger] ?? 'informative'}>
+                        {t.risk ?? t.danger} risk
                       </Badge>
                     </div>
                     <Caption1 className={styles.toolDescription} title={t.description}>
                       {t.description}
                     </Caption1>
+                    {t.risk_note && <Caption1>{t.risk_note}</Caption1>}
                   </div>
                 </Card>
               ))}

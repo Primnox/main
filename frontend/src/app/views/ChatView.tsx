@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
   Body1,
@@ -51,7 +51,24 @@ import {
 } from '@primnox/ui';
 
 const useStyles = makeStyles({
-  frame: { flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
+  frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
+  /* Below a laptop's width the context panel floats over the transcript
+     instead of taking 300px from it — beside the rail it left the
+     conversation a 200px strip, and at phone width 79px. */
+  panelScrim: { position: 'absolute', inset: 0, zIndex: 19, backgroundColor: tokens.colorBackgroundOverlay },
+  panelOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+    display: 'flex',
+    maxWidth: '100%',
+    boxShadow: tokens.shadow28,
+    backgroundColor: tokens.colorNeutralBackground3,
+  },
+  stopped: { color: tokens.colorNeutralForeground3, fontStyle: 'italic' },
+  notice: { marginTop: tokens.spacingVerticalXS },
   root: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 },
   empty: {
     flex: 1,
@@ -168,6 +185,17 @@ const HISTORY_RUN_TURNS = 30;
 const RUN_STATUS: Record<string, string> = { destroyed: 'finished', completed: 'finished' };
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayTimeFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const fullFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+/* A time alone only for today. Reopening yesterday's chat showed "11:48 PM"
+   with nothing to say it was not this evening. */
+export function messageStamp(ms: number, now = new Date()): string {
+  const d = new Date(ms);
+  if (d.toDateString() === now.toDateString()) return timeFormat.format(d);
+  if (d.getFullYear() === now.getFullYear()) return dayTimeFormat.format(d);
+  return fullFormat.format(d);
+}
 
 type PendingAttachment = {
   localId: string;
@@ -198,6 +226,8 @@ export function ChatView({
   railCollapsed,
   onExpandRail,
   onOpenToolSettings,
+  contextOverlay = false,
+  onOpenDocument,
 }: {
   state: ConversationState;
   conversationTitle: string;
@@ -219,9 +249,52 @@ export function ChatView({
   railCollapsed: boolean;
   onExpandRail: () => void;
   onOpenToolSettings: () => void;
+  /** Float the context panel over the transcript rather than beside it. */
+  contextOverlay?: boolean;
+  /** Open a document in Notes. */
+  onOpenDocument?: (id: string) => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const paletteId = useId();
+
+  /* Each conversation keeps its own unsent text. One draft used to follow you
+     from chat to chat — typed in one, it sat in the next one's composer, and
+     Enter sent it there; typed in an incognito chat, it landed in a saved one.
+     An incognito chat's draft is never kept at all. */
+  const drafts = useRef(new Map<string, string>());
+  const draftOwner = useRef<{ id: string | null; incognito: boolean }>({ id: state.id, incognito: state.incognito });
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
+  useLayoutEffect(() => {
+    const prev = draftOwner.current;
+    if (prev.id === state.id) {
+      prev.incognito = state.incognito;
+      return;
+    }
+    if (prev.id && !prev.incognito) drafts.current.set(prev.id, draftNow.current);
+    if (prev.id && prev.incognito) drafts.current.delete(prev.id);
+    draftOwner.current = { id: state.id, incognito: state.incognito };
+    setDraft((state.id && drafts.current.get(state.id)) || '');
+  }, [state.id, state.incognito]);
+
+  /* Choosing a tool, a starter or a command puts text in the composer; the
+     caret has to follow it. Focus used to stay on the button that was
+     pressed, so the next keystrokes went nowhere — or, once they reached the
+     box, landed in front of the inserted text. After the menu has restored
+     focus to its trigger, so this one wins. */
+  const focusComposer = () =>
+    requestAnimationFrame(() =>
+      window.setTimeout(() => {
+        const el = inputRef.current;
+        if (!el) return;
+        el.focus();
+        const end = el.value.length;
+        el.setSelectionRange(end, end);
+      }, 0),
+    );
+  const refocusAfterSend = useRef(false);
   const [paletteActiveIndex, setPaletteActiveIndex] = useState(0);
   const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
   const [composerError, setComposerError] = useState<string | null>(null);
@@ -302,9 +375,26 @@ export function ChatView({
   const conversationFiles = useMemo(() => {
     const seen = new Map<string, { id: string; name: string; kind: string }>();
     for (const t of state.turns) for (const a of t.assets) if (!seen.has(a.id)) seen.set(a.id, a);
+    for (const t of state.turns)
+      for (const x of t.executions)
+        for (const a of x.artifacts) if (a.asset_id && !seen.has(a.asset_id)) seen.set(a.asset_id, { id: a.asset_id, name: a.name, kind: '' });
     for (const a of sentFiles) if (!seen.has(a.id)) seen.set(a.id, a);
     return [...seen.values()];
   }, [state.turns, sentFiles]);
+
+  /* Changes whenever this conversation writes or forgets a memory, or a turn
+     settles (memory is also extracted after a turn). The Memory tab keyed its
+     re-read on the number of turns, which does not move while a turn saves
+     four memories — they appeared only after leaving and coming back. */
+  const memoryVersion = useMemo(() => {
+    let n = 0;
+    for (const t of state.turns) {
+      if (TERMINAL.includes(t.status)) n += 1;
+      for (const c of t.toolCalls)
+        if ((c.name === 'remember' || c.name === 'forget_memory') && c.status !== 'running') n += 1000;
+    }
+    return n;
+  }, [state.turns]);
 
   /* Whether every turn is traced. Read once per conversation: it is a global
      setting and the Trace control only needs to know whether to offer itself. */
@@ -496,6 +586,9 @@ export function ChatView({
     }
     sendingRef.current = true;
     followEnd.current = true;                         // your own message is always shown
+    // The first message from home swaps the home composer for the chat's;
+    // the one you were typing in is unmounted and focus fell to <body>.
+    refocusAfterSend.current = document.activeElement === inputRef.current;
     const sent = attachments;
     const ids = sent.filter((a) => a.status === 'ready' && a.id).map((a) => a.id as string);
     setDraft('');
@@ -524,19 +617,37 @@ export function ChatView({
     }
     setDraft(command.template ?? '');
     setPaletteActiveIndex(0);
+    focusComposer();
   };
 
   const isHome = !state.id || state.turns.length === 0;
+  useEffect(() => {
+    if (!isHome && refocusAfterSend.current) {
+      refocusAfterSend.current = false;
+      focusComposer();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHome]);
 
-  /* A lead-in from the Tools menu replaces an empty draft and is prepended to
-     one that has text, so choosing a tool never throws away what was typed. */
-  const insertLeadIn = (text: string) => setDraft((d) => (d.trim() ? `${text}${d}` : text));
+  /* A lead-in from the Tools menu or a starter card replaces an empty draft
+     and is prepended to one that has text, so choosing one never throws away
+     what was typed. The starter cards used to replace it outright. */
+  const insertLeadIn = (text: string) => {
+    setDraft((d) => (d.trim() ? `${text}${d}` : text));
+    focusComposer();
+  };
+
+  const paletteMatches = paletteOpen
+    ? SLASH_COMMANDS.filter((c) => c.label.toLowerCase().includes(paletteFilter.trim().toLowerCase()))
+    : [];
+  const activeCommand = paletteMatches[paletteActiveIndex];
 
   const composer = (
     <div className={mergeClasses(styles.composerWrap, isHome && styles.composerWrapHome)}>
       <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
+            id={paletteId}
             filter={paletteFilter}
             activeIndex={paletteActiveIndex}
             onActiveIndexChange={setPaletteActiveIndex}
@@ -577,7 +688,15 @@ export function ChatView({
           </TagGroup>
         )}
         <Textarea
+          ref={inputRef}
           value={draft}
+          dir="auto"
+          aria-label="Message"
+          // The "/" menu is announced as a list whose highlighted entry the
+          // screen reader follows; it was a purely visual highlight.
+          aria-autocomplete="list"
+          aria-controls={paletteOpen && paletteMatches.length ? paletteId : undefined}
+          aria-activedescendant={paletteOpen && activeCommand ? `${paletteId}-${activeCommand.id}` : undefined}
           onChange={(_, data) => setDraft(data.value)}
           onKeyDown={(e) => {
             // Enter that confirms an IME candidate (Chinese, Japanese, Korean
@@ -686,7 +805,7 @@ export function ChatView({
           accountName={accountName}
           resumeTitle={resumeTitle}
           onResume={onResume}
-          onPickSuggestion={setDraft}
+          onPickSuggestion={insertLeadIn}
           disabled={!state.id}
           composer={composer}
         />
@@ -715,9 +834,11 @@ export function ChatView({
                 <div className={styles.assistantBody}>
                   <div className={styles.messageHead}>
                     <Body1Strong>You</Body1Strong>
-                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                   </div>
-                  <Body1 className={styles.userText}>{t.userText}</Body1>
+                  <Body1 className={styles.userText} dir="auto">
+                    {t.userText}
+                  </Body1>
                 </div>
               </div>
 
@@ -727,7 +848,7 @@ export function ChatView({
                   <div className={styles.assistantBody}>
                     <div className={styles.messageHead}>
                       <Body1Strong>Primnox</Body1Strong>
-                      {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                      {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                     </div>
 
                     {/* Everything the runtime reported about the turn, in the
@@ -775,11 +896,25 @@ export function ChatView({
                     ))}
                     <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
                     {t.workspaces.map((w) => (
-                      <CanvasBlock key={w.id} id={w.id} title={w.title} version={w.version} />
+                      <CanvasBlock
+                        key={w.id}
+                        id={w.id}
+                        title={w.title}
+                        version={w.version}
+                        pinned
+                        onOpen={onOpenDocument ? () => onOpenDocument(w.id) : undefined}
+                      />
                     ))}
 
                     {t.assistantText ? (
-                      <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
+                      <>
+                        <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
+                        {/* A reply cut short with Stop ended mid-word with
+                            nothing to say so, before and after a reload. */}
+                        {t.status === 'cancelled' && (
+                          <Caption1 className={styles.stopped}>Stopped — this reply is incomplete.</Caption1>
+                        )}
+                      </>
                     ) : (
                       /* A failed turn has no text and never will — showing the
                          spinner next to its own error message left it
@@ -796,6 +931,12 @@ export function ChatView({
                         )
                       ))
                     )}
+
+                    {(t.notices ?? []).map((n, i) => (
+                      <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
+                        <MessageBarBody>{n.message}</MessageBarBody>
+                      </MessageBar>
+                    ))}
 
                     {/* layout="multiline" is load-bearing: provider errors are
                         full sentences, and MessageBar's default single-line
@@ -878,19 +1019,25 @@ export function ChatView({
   return (
     <div className={styles.frame}>
       {body}
+      {contextOpen && !isHome && contextOverlay && (
+        <div className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true" />
+      )}
       {contextOpen && !isHome && (
-        <ContextPanel
-          conversationId={state.id}
-          conversationTitle={conversationTitle}
-          turnCount={state.turns.length}
-          incognito={state.incognito}
-          files={conversationFiles}
-          onOpenFile={(id, name) => setPreview({ id, name })}
-          onOpenMemory={onOpenMemory}
-          outline={outline}
-          onJump={jumpToSection}
-          onClose={onToggleContext}
-        />
+        <div className={contextOverlay ? styles.panelOverlay : undefined} style={contextOverlay ? undefined : { display: 'contents' }}>
+          <ContextPanel
+            conversationId={state.id}
+            conversationTitle={conversationTitle}
+            turnCount={state.turns.length}
+            memoryVersion={memoryVersion}
+            incognito={state.incognito}
+            files={conversationFiles}
+            onOpenFile={(id, name) => setPreview({ id, name })}
+            onOpenMemory={onOpenMemory}
+            outline={outline}
+            onJump={jumpToSection}
+            onClose={onToggleContext}
+          />
+        </div>
       )}
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
       <TraceDialog turnId={traceTurn} onClose={() => setTraceTurn(null)} />

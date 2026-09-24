@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { makeStyles, tokens } from '@fluentui/react-components';
+import { Spinner, makeStyles, tokens } from '@fluentui/react-components';
 import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { GlobalSearch } from './GlobalSearch';
@@ -11,6 +11,15 @@ import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
+import { useWindowWidth } from './useWidth';
+
+/* Below these window widths the rail and the context panel stop taking room
+   from the conversation: the rail stays as icons (its full form opens over
+   the page), and the context panel floats over the transcript. Side by side,
+   at a half-screen window they left the conversation a 200px strip, and at
+   phone width 79px. */
+const RAIL_INLINE_MIN = 900;
+const PANEL_INLINE_MIN = 1100;
 
 const useStyles = makeStyles({
   frame: {
@@ -23,9 +32,31 @@ const useStyles = makeStyles({
     overflow: 'hidden',
   },
   body: {
+    position: 'relative',
     display: 'flex',
     flex: 1,
     minHeight: 0,
+  },
+  railScrim: { position: 'absolute', inset: 0, zIndex: 29, backgroundColor: tokens.colorBackgroundOverlay },
+  railOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    zIndex: 30,
+    display: 'flex',
+    maxWidth: '100%',
+    boxShadow: tokens.shadow28,
+    backgroundColor: tokens.colorNeutralBackground3,
+  },
+  loading: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.spacingVerticalM,
+    color: tokens.colorNeutralForeground3,
   },
   main: {
     flex: 1,
@@ -79,10 +110,40 @@ export function App() {
   const chat = useChat();
   const { conversations, folders, conversationsLoaded, state, openConversation, newChat } = chat;
 
+  const width = useWindowWidth();
+  const railForced = width < RAIL_INLINE_MIN;
+  const panelOverlay = width < PANEL_INLINE_MIN;
+  const [railOverlay, setRailOverlay] = useState(false);
+  useEffect(() => {
+    if (!railForced) setRailOverlay(false);
+  }, [railForced]);
+  /* Crossing into the narrow layout closes the panel once; it can still be
+     opened, and then floats over the conversation. */
+  useEffect(() => {
+    if (panelOverlay) setContextOpen(false);
+  }, [panelOverlay]);
+  const effectiveCollapsed = railForced || railCollapsed;
+  const toggleSidebar = railForced ? () => setRailOverlay((o) => !o) : toggleRail;
+
+  /* Search gives focus back to wherever it was opened from. Closing it left
+     focus on <body>, so the next keystrokes went nowhere. */
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const openSearch = () => {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSearchOpen(true);
+  };
+  const closeSearch = () => {
+    setSearchOpen(false);
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    if (target) window.setTimeout(() => target.isConnected && target.focus(), 0);
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setSearchOpen(true);
       }
     };
@@ -99,7 +160,10 @@ export function App() {
   useEffect(() => {
     if (!conversationsLoaded || openedInitial.current) return;
     openedInitial.current = true;
-    const latest = byRecency(conversations)[0];
+    // Never an incognito chat left over from before a reload: useChat ends
+    // those as the list arrives, and opening one here would land on it just
+    // as it disappears.
+    const latest = byRecency(conversations.filter((c) => !c.incognito))[0];
     if (latest) openConversation(latest.id);
     else newChat();
   }, [conversationsLoaded, conversations, openConversation, newChat]);
@@ -107,6 +171,7 @@ export function App() {
   const navigate = (view: RailView) => {
     setSettingsOpen(false);
     setActiveView(view);
+    setRailOverlay(false);
   };
 
   const goToConversation = (id: string) => {
@@ -118,53 +183,83 @@ export function App() {
   // up where you left off" would actually return you to. Undefined when there
   // is nothing to go back to, which hides the card rather than showing a
   // dead-end.
-  const resumeConversation = byRecency(conversations).find((c) => c.id !== state.id);
-  const openTitle = conversations.find((c) => c.id === state.id)?.title ?? '';
+  //
+  // Not an empty chat (it led to another blank "New Chat") and not an
+  // incognito one (it offered back a chat that promised to keep nothing).
+  const resumeConversation = byRecency(conversations).find(
+    (c) => c.id !== state.id && !c.incognito && (c.turn_count ?? 0) > 0,
+  );
+  /* The title is remembered per conversation, so a list that briefly lacks
+     the open chat (archived from another window, a refresh mid-flight) does
+     not flip the header to "New Chat" while you are still typing in it. */
+  const titles = useRef(new Map<string, string>());
+  for (const c of conversations) if (c.id && c.title) titles.current.set(c.id, c.title);
+  const openTitle = conversations.find((c) => c.id === state.id)?.title ?? (state.id ? titles.current.get(state.id) ?? '' : '');
+
+  const rail = (collapsed: boolean, onToggle: () => void) => (
+    <FluentRail
+      activeView={activeView}
+      onNavigate={navigate}
+      onNewChat={() => {
+        navigate('chats');
+        newChat();
+      }}
+      onSearch={openSearch}
+      collapsed={collapsed}
+      onToggleCollapsed={onToggle}
+      connected={state.connected}
+      onSettings={() => {
+        setSettingsTab('General');
+        setSettingsOpen(true);
+        setRailOverlay(false);
+      }}
+    >
+      <RecentsPanel
+        chat={chat}
+        activeConversationId={state.id ?? ''}
+        onOpen={goToConversation}
+        onIncognito={() => {
+          navigate('chats');
+          newChat(true);
+        }}
+      />
+    </FluentRail>
+  );
 
   return (
     <div className={styles.frame}>
       <FluentTitleBar />
       <div className={styles.body}>
-        <FluentRail
-          activeView={activeView}
-          onNavigate={navigate}
-          onNewChat={() => {
-            navigate('chats');
-            newChat();
-          }}
-          onSearch={() => setSearchOpen(true)}
-          collapsed={railCollapsed}
-          onToggleCollapsed={toggleRail}
-          connected={state.connected}
-          onSettings={() => {
-            setSettingsTab('General');
-            setSettingsOpen(true);
-          }}
-        >
-          <RecentsPanel
-            chat={chat}
-            activeConversationId={state.id ?? ''}
-            onOpen={goToConversation}
-            onIncognito={() => {
-              navigate('chats');
-              newChat(true);
-            }}
-          />
-        </FluentRail>
+        {rail(effectiveCollapsed, toggleSidebar)}
+        {railForced && railOverlay && (
+          <>
+            <div className={styles.railScrim} onClick={() => setRailOverlay(false)} aria-hidden="true" />
+            <div className={styles.railOverlay}>{rail(false, () => setRailOverlay(false))}</div>
+          </>
+        )}
 
         <main className={styles.main}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} />
           ) : (
             <>
-              {activeView === 'chats' && (
+              {activeView === 'chats' && !state.id && (
+                /* Until the last chat is open. The home screen used to flash
+                   first, "New Chat" with a disabled composer, and anything
+                   typed into it in that second went nowhere. */
+                <div className={styles.loading} role="status">
+                  <Spinner size="small" />
+                  {conversationsLoaded ? 'Opening your chat…' : state.connected ? 'Loading your chats…' : 'Waiting for the Primnox service…'}
+                </div>
+              )}
+              {activeView === 'chats' && state.id && (
                 <ChatView
                   state={state}
                   conversationTitle={openTitle}
                   onSend={chat.sendMessage}
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
-                  onOpenSearch={() => setSearchOpen(true)}
+                  onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
@@ -185,8 +280,13 @@ export function App() {
                     newChat(true);
                   }}
                   onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
-                  railCollapsed={railCollapsed}
-                  onExpandRail={toggleRail}
+                  railCollapsed={effectiveCollapsed}
+                  onExpandRail={toggleSidebar}
+                  contextOverlay={panelOverlay}
+                  onOpenDocument={(id) => {
+                    setDocumentId(id);
+                    navigate('notes');
+                  }}
                 />
               )}
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
@@ -201,7 +301,7 @@ export function App() {
 
       <GlobalSearch
         open={searchOpen}
-        onClose={() => setSearchOpen(false)}
+        onClose={closeSearch}
         conversations={conversations}
         folders={folders}
         onOpenConversation={goToConversation}
