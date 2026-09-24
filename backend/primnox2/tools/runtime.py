@@ -1023,14 +1023,33 @@ def _error(name: str, code: str, message: str) -> dict:
             "code": code, "summary": message, "output": ""}
 
 
-def format_result(result: dict) -> str:
+def format_result(result: dict, *, reading: bool = False, request: str | None = None) -> str:
     """Structured continuation (ARCH §5.5) — a typed record, not a log dump.
 
     The model is told what happened in one line, then given the output. Dumping
     a raw terminal transcript is what makes weaker models start narrating shell
     prompts back at the user.
+
+    `reading` is for a tool whose output is the thing the model asked to read
+    (registry.READING_TOOLS). The framing below was written for tools that DO
+    something, and for a page or a transcript it said the wrong things: "send
+    the next <tool> block", "only the Summary above actually happened", "Full
+    output stored as asset". Measured with the local 9B on a YouTube link: it
+    read those as "the transcript is somewhere else", filed a session note
+    about the asset, and ended the turn on a broken tool call — three links in
+    a row, zero answers.
     """
     status = result.get("status", "success")
+    output = (result.get("output") or "").strip()
+    if reading and status == "success" and output:
+        lines = [f'Tool {result.get("tool")} returned the content you asked to read '
+                 f'({result.get("summary", "")}). It is all below.',
+                 "Answer the request from it now — quote or summarise what it actually says. Call another "
+                 "tool only if something you need is genuinely missing from it."]
+        if request:
+            lines.append(f"The request is: {request}")
+        lines.append("Content:\n" + output)
+        return "\n".join(lines)
     lines = [
         f'Tool {result.get("tool")} {"completed successfully" if status == "success" else "failed"}.',
         f'Summary: {result.get("summary", "")}',
@@ -1068,7 +1087,6 @@ def format_result(result: dict) -> str:
             "above actually happened.")
     if result.get("result_ref"):
         lines.append(f'Full output stored as asset {result["result_ref"]}.')
-    output = (result.get("output") or "").strip()
     if output:
         lines.append("Output:\n" + output)
     return "\n".join(lines)
