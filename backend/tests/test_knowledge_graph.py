@@ -745,3 +745,25 @@ def test_a_single_decision_is_always_worth_printing():
     graph.note("YouTube", live.ENTITY, turn=1)
     out = graph.render()
     assert "Decisions so far:" in out
+
+
+# ── Where the folder lives ───────────────────────────────────────────────────
+@pytest.mark.skipif(not importer.available(), reason="graphify not installed")
+@pytest.mark.parametrize("above", [".worktrees", "build", "out"])
+def test_a_folder_imports_wherever_it_lives(tmp_path, above):
+    """Graphify returns NOTHING for a folder with a "noise" name anywhere above
+    it — `.worktrees`, `build`, `dist`, `out`, `target`, `.cache`. The person
+    chose that folder; what sits above it is not theirs to have filtered. It
+    showed up as every graph test failing inside a git worktree, and would
+    have been a project at D:\build\app indexing as empty, silently."""
+    project = tmp_path / above / "app"
+    (project / "pkg").mkdir(parents=True)
+    (project / "pkg" / "core.py").write_text("def ingest():\n    return 1\n")
+    (project / "node_modules" / "dep").mkdir(parents=True)
+    (project / "node_modules" / "dep" / "index.js").write_text("module.exports = 1;\n")
+    (project / "skipme.py").write_text("x = 1\n")
+    (project / ".graphifyignore").write_text("skipme.py\n")
+
+    found = [p.relative_to(project).as_posix() for p in importer.collect(project)]
+
+    assert found == ["pkg/core.py"], "noise and ignored files INSIDE the folder are still left out"

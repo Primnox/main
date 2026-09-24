@@ -38,6 +38,9 @@ def _make_pdf(text: str = PDF_SENTENCE) -> bytes:
 # ── PDF conversation ─────────────────────────────────────────────────────────
 class TestPdfConversation:
     def test_upload_ingest_context_chat(self, conversation, events, scripted):
+        # The turn below is really run. Unscripted, it went to whatever model
+        # the routing could reach — a real one, on a machine running Ollama.
+        scripted("It says the store is content addressed.")
         pdf = _make_pdf()
         turn = turns.create_turn(conversation, "summarise the attached pdf")
         tid = turn["turn_id"]
