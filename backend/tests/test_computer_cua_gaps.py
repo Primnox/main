@@ -11,6 +11,7 @@ import pytest
 
 from primnox2.cognition.tool_domain import names_open_window, wants_desktop
 from primnox2.computer import chromium, operations, targets, tree
+from primnox2.tools import computer as computer_tools
 from primnox2.tools import registry
 
 
@@ -189,3 +190,79 @@ def test_select_selects_a_file_that_invoke_would_open():
     with pytest.raises(actions.ActionFailed):
         actions.select(element(role="Button", name="Go", patterns=["invoke"], control=control))
     assert "action" in registry.get("click_element").parameters
+
+
+# ── find reaches inside what it matches ──────────────────────────────────────
+def _snapshot(elements):
+    return tree.Snapshot(handle="win_1_1", title="hop - File Explorer", elements=elements,
+                         generation=1, truncated=False)
+
+
+def _explorer_like():
+    """A window shaped like File Explorer: chrome, then a list of file rows."""
+    rows = []
+    ref = 0
+
+    def add(role, name, depth, value=""):
+        nonlocal ref
+        ref += 1
+        rows.append(element(ref=f"e{ref}", role=role, name=name, value=value, depth=depth, patterns=[]))
+
+    add("Window", "hop - File Explorer", 0)
+    add("ToolBar", "Command bar", 1)
+    add("Button", "New", 2)
+    add("Tree", "Navigation Pane", 1)
+    add("TreeItem", "Desktop", 2)
+    add("List", "Items View", 1)
+    for name, size in (("notes.txt", "1 KB"), ("archive-2019.zip", "39 KB"), ("readme.md", "1 KB")):
+        add("ListItem", name, 2)
+        add("Edit", "Name", 3, name)
+        add("Edit", "Size", 3, size)
+    return rows
+
+
+def test_find_returns_the_rows_inside_a_matching_list():
+    """The measured failure: a full read of File Explorer is clipped before the
+    files, and find='Items View' answered with the one line naming the list."""
+    out = computer_tools._found(_snapshot(_explorer_like()), "Items View", only=False)
+
+    assert "archive-2019.zip" in out and "39 KB" in out, "the rows inside the list are the point"
+    assert "Navigation Pane" not in out, "only what is inside the match"
+    assert "1 element(s) matching 'Items View', with the 9 element(s) inside them:" in out
+
+
+def test_find_on_the_whole_window_does_not_repeat_the_full_read():
+    """Matching the root would be a full read under another name — and would be
+    clipped in the same place, which is what the model was trying to escape."""
+    out = computer_tools._found(_snapshot(_explorer_like()), "hop - File Explorer", only=False)
+    assert out.count("\n") == 1 and "Items View" not in out
+
+
+def test_find_still_says_when_nothing_matches():
+    assert "No element's name or text contains" in computer_tools._found(
+        _snapshot(_explorer_like()), "Spotify", only=False)
+
+
+# ── a key that cannot land must not be reported as pressed ───────────────────
+def _target(**kw) -> targets.Target:
+    base = dict(handle="win_1_2", hwnd=1, pid=2, title="Calculator",
+                window_class="ApplicationFrameWindow", process="ApplicationFrameHost.exe",
+                bounds=(0, 0, 10, 10), foreground=False, minimized=False)
+    return targets.Target(**{**base, **kw})
+
+
+def test_a_xaml_window_is_recognised():
+    assert _target().is_xaml
+    assert _target(window_class="Windows.UI.Core.CoreWindow", process="Calculator.exe").is_xaml
+    assert not _target(window_class="CabinetWClass", process="explorer.exe").is_xaml
+    assert not _target(window_class="Notepad", process="notepad.exe").is_xaml
+
+
+def test_background_keys_are_refused_for_a_window_that_would_drop_them(monkeypatch):
+    """Measured on Calculator: every digit came back 'pressed' and the display
+    stayed at 0, so the model believed it had typed and went looking for why."""
+    from primnox2.computer import actions
+
+    with pytest.raises(actions.NeedsFocus) as caught:
+        actions.press_keys(_target(), ["4 8 2"], take_focus=False)
+    assert "click_element" in str(caught.value) and "take_focus" in str(caught.value)

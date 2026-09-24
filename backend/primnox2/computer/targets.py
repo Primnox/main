@@ -122,6 +122,19 @@ class Target:
         """
         return self.is_browser or self.window_class == "Chrome_WidgetWin_1"
 
+    @property
+    def is_xaml(self) -> bool:
+        """Whether this is a UWP/WinUI window — Calculator, Settings, Photos.
+
+        They draw their controls in XAML rather than as child windows, so
+        there is no control to post a key message to: a posted key is accepted
+        by the frame and dropped. Measured on Calculator: "4", "8", "2" each
+        reported as pressed while the display stayed at 0. Acting on such a
+        window means invoking its elements, or taking the foreground.
+        """
+        return (self.window_class in ("ApplicationFrameWindow", UWP_CORE_CLASS)
+                or self.process.lower() in ("applicationframehost.exe", "calculatorapp.exe"))
+
     def to_json(self) -> dict:
         data = asdict(self)
         data["bounds"] = list(self.bounds)

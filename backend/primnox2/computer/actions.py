@@ -108,7 +108,19 @@ VK = {
     # F1–F12. Left out at first, which made `f2` (rename) and `f5` (refresh)
     # — two of the most useful shortcuts there are — parse as unknown keys.
     **{f"f{n}": win32con.VK_F1 + n - 1 for n in range(1, 13)},
+    # Arithmetic, by the names a model reaches for. Without these a model
+    # driving Calculator asked for "multiply", was told it was not a key, and
+    # spent its remaining steps hunting for the button instead.
+    "plus": win32con.VK_ADD, "add": win32con.VK_ADD,
+    "minus": win32con.VK_SUBTRACT, "subtract": win32con.VK_SUBTRACT,
+    "multiply": win32con.VK_MULTIPLY, "times": win32con.VK_MULTIPLY,
+    "star": win32con.VK_MULTIPLY, "asterisk": win32con.VK_MULTIPLY,
+    "divide": win32con.VK_DIVIDE, "slash": win32con.VK_DIVIDE,
+    "equals": 0xBB, "equal": 0xBB,                     # VK_OEM_PLUS, the "=" key
+    "period": win32con.VK_DECIMAL, "dot": win32con.VK_DECIMAL,
+    "decimal": win32con.VK_DECIMAL, "comma": 0xBC,     # VK_OEM_COMMA
 }
+_CHARACTER_KEYS = set("abcdefghijklmnopqrstuvwxyz0123456789")
 MODIFIERS = frozenset({"ctrl", "control", "alt", "shift", "win"})
 
 # The left-hand twin of each modifier, marked down alongside the neutral one.
@@ -526,24 +538,54 @@ def press_keys(target: targets.Target, keys: list[str], *,
     to an unfocused window by any mechanism Windows provides, so this either
     takes focus with the user's knowledge or declines.
     """
-    names = [k.strip().lower() for k in keys if k and k.strip()]
+    names = expand_keys(keys)
     if not names:
         raise ActionFailed("No keys were given.")
 
     modifiers = [k for k in names if k in MODIFIERS]
     plain = [k for k in names if k not in MODIFIERS]
-    if len(plain) != 1:
+    if not plain:
+        raise ActionFailed("A key press needs a key, not only modifiers.")
+    if modifiers and len(plain) != 1:
         raise ActionFailed(
-            "A key press needs exactly one non-modifier key, "
-            f"got {plain or 'none'}.")
+            "A shortcut is one key plus its modifiers; "
+            f"got {plain}. Send them as separate presses.")
 
-    key = plain[0]
-    code = VK.get(key) or (ord(key.upper()) if len(key) == 1 else None)
-    if code is None:
-        raise ActionFailed(
-            f"{key!r} is not a key this can send. Known names: "
-            + ", ".join(sorted(VK)))
+    # A XAML app has no child control to post to, and the frame drops what it
+    # is sent: measured on Calculator, "4", "8", "2" each came back as pressed
+    # while the display stayed at 0. Saying so beats reporting a press that
+    # never happened — the model then clicks the buttons instead, which works.
+    if target.is_xaml and not take_focus:
+        raise NeedsFocus(
+            f"{target.label()} draws its controls rather than owning them, so a key "
+            "pressed in the background never reaches it. Click the elements with "
+            "click_element instead — that route does work here — or, if the keyboard "
+            "is genuinely required, call again with take_focus=true, which interrupts "
+            "the user.")
 
+    codes = []
+    for key in plain:
+        code = VK.get(key) or (ord(key.upper()) if len(key) == 1 else None)
+        if code is None:
+            raise ActionFailed(
+                f"{key!r} is not a key this can send. Known names: "
+                + ", ".join(sorted(VK)))
+        codes.append(code)
+
+    # A run of plain keys is typed in order — "482" or "4 8 2" into a
+    # calculator, which has no text field to write into. One key per call cost
+    # a model-round-trip per digit and ran turns out of steps.
+    if not modifiers and len(codes) > 1:
+        hwnd = _focused_control(target)
+        for code in codes:
+            scan = _u32.MapVirtualKeyW(code, 0)
+            win32api.PostMessage(hwnd, win32con.WM_KEYDOWN, code, 1 | (scan << 16))
+            win32api.PostMessage(hwnd, win32con.WM_KEYUP, code,
+                                 1 | (scan << 16) | (1 << 30) | (1 << 31))
+            _settle()
+        return "pressed " + ", ".join(plain)
+
+    key, code = plain[0], codes[0]
     if not modifiers:
         # No modifier state to carry, so a plain post is enough — but to the
         # control the application has focused. Posted to the top-level window
@@ -567,6 +609,27 @@ def press_keys(target: targets.Target, keys: list[str], *,
         if take_focus:
             return _press_focused(target, names, modifiers, code)
         raise
+
+
+def expand_keys(keys: list[str]) -> list[str]:
+    """What the caller wrote, as a list of key names.
+
+    "ctrl+a" arrives already split by the tool. This handles the rest: a
+    sequence written with spaces or commas ("4 8 2", "h,i"), and a bare run of
+    characters ("482") that is not itself the name of a key — "enter" and "f5"
+    stay whole, "abc" becomes three presses.
+    """
+    out: list[str] = []
+    for key in keys:
+        for token in str(key).replace(",", " ").split():
+            name = token.strip().lower()
+            if not name:
+                continue
+            if len(name) > 1 and name not in VK and set(name) <= _CHARACTER_KEYS:
+                out.extend(name)
+            else:
+                out.append(name)
+    return out
 
 
 def _focused_in(target: targets.Target) -> int:

@@ -222,6 +222,13 @@ class Element:
         if len(label) > 70:
             label = label[:70] + "…"
         parts = [f"[{self.qualified(generation)}]", self.role, repr(label)]
+        # What a labelled field actually CONTAINS. Only the label was shown, so
+        # a File Explorer row read as `Edit 'Size'` with the size itself — the
+        # single thing the question was about — nowhere in the output, and the
+        # same for every named text box holding text.
+        if self.value and self.value != self.name:
+            content = self.value if len(self.value) <= 70 else self.value[:70] + "…"
+            parts.append("= " + repr(content))
         if self.state:
             parts.append(self.state.upper())
         if self.patterns:

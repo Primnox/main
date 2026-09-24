@@ -822,7 +822,9 @@ register(ToolSpec(
                  "description": "Return the whole tree instead of only what "
                                 "changed since the last read."},
         "find": {"type": "string", "required": False,
-                 "description": "Only list elements whose name or text contains this."},
+                 "description": "Only list elements whose name or text contains this, "
+                                "and everything inside them — the way to read the rows "
+                                "of a list or table that a full read cuts off."},
         "screenshot": {"type": "boolean", "required": False,
                        "description": "Also capture a picture of the window."},
     },
@@ -1139,14 +1141,45 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
     those elements, with refs that work like any other read's.
     """
     words = needle.lower()
-    hits = [e for e in snapshot.elements
-            if (words in (e.name or "").lower() or words in (e.value or "").lower())
-            and (not only or e.actionable())]
-    if not hits:
+    elements = snapshot.elements
+    matched = [i for i, e in enumerate(elements)
+               if (words in (e.name or "").lower() or words in (e.value or "").lower())
+               and (not only or e.actionable())]
+    if not matched:
         return f"No element's name or text contains {needle!r}."
+
+    # What is INSIDE a match, not just the match. Measured on File Explorer: a
+    # full read is clipped long before the file rows, so the model asked for
+    # find='Items View' — the list holding them — and got back a single line
+    # naming the list it already knew about. It asked again, four times, and
+    # ran out of steps. The rows are what "find the list" means.
+    #
+    # Unless the match is the window itself, or all but a fraction of it: that
+    # is a full read under another name, and the clip would cut it in the same
+    # place — which is what the model was trying to escape.
+    chosen: dict[str, object] = {}
+    for i in matched:
+        subtree = _subtree(elements, i)
+        whole = elements[i].depth == 0 or len(subtree) > len(elements) * 0.9
+        for element in ([elements[i]] if whole else subtree):
+            chosen.setdefault(element.ref, element)
+
     stamp = snapshot.generation or None
-    return (f"{len(hits)} element(s) matching {needle!r}:\n"
-            + "\n".join(e.describe(stamp).strip() for e in hits))
+    inside = len(chosen) - len(matched)
+    head = f"{len(matched)} element(s) matching {needle!r}"
+    head += f", with the {inside} element(s) inside them:" if inside > 0 else ":"
+    return head + "\n" + "\n".join(e.describe(stamp).strip() for e in chosen.values())
+
+
+def _subtree(elements: list, index: int) -> list:
+    """A matching element and everything nested under it, in reading order."""
+    root = elements[index]
+    out = [root]
+    for element in elements[index + 1:]:
+        if element.depth <= root.depth:
+            break
+        out.append(element)
+    return out
 
 
 def _tree_or_delta_page(active, snapshot, *, full: bool) -> str:
@@ -1177,7 +1210,8 @@ register(ToolSpec(
                                 "changed since the last page read."},
         "find": {"type": "string", "required": False,
                  "description": "Only list elements whose name or text contains "
-                                "this — use it to reach items further down a long page."},
+                                "this, and everything inside them — use it to reach "
+                                "items further down a long page, or a list's rows."},
     },
     danger=LOW,
     handler=_read_page,
@@ -1424,15 +1458,18 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
 
 register(ToolSpec(
     name="press_keys",
-    description=("Press a key or key combination in a controlled window, in "
-                 "the background. Confirm the effect with read_window "
-                 "afterwards — the keys are delivered, but whether the "
-                 "application acted on them cannot be seen from here."),
+    description=("Press a key, a key combination, or a run of keys in a "
+                 "controlled window, in the background. Confirm the effect "
+                 "with read_window afterwards — the keys are delivered, but "
+                 "whether the application acted on them cannot be seen from "
+                 "here."),
     parameters={
         **_window_argument(),
         "keys": {"type": "string", "required": True,
-                 "description": "A key or combination, e.g. 'enter', 'tab', "
-                                "'ctrl+s', 'ctrl+shift+end'."},
+                 "description": "A key ('enter', 'f2'), a combination "
+                                "('ctrl+s', 'ctrl+shift+end'), or several keys "
+                                "pressed in order, separated by spaces: "
+                                "'4 8 2 multiply 3 7 enter', or just '482'."},
         "take_focus": {"type": "boolean", "required": False,
                        "description": "Permit bringing the window to the front "
                                       "if the background route is refused, "

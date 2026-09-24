@@ -801,3 +801,34 @@ def test_ambiguity_is_asked_about_never_guessed(window):
     finally:
         for process in extra:
             process.terminate()
+
+
+def test_a_run_of_keys_is_typed_in_order(window):
+    """One key per call cost a model-round-trip per digit: driving Calculator,
+    a turn spent its whole step budget on "4", then "8", then "2"."""
+    field = tree.find_text_target(tree.read(window))
+    actions.set_value(field, "")
+    time.sleep(0.2)
+
+    actions.press_keys(window, ["4 8 2"], take_focus=False)
+    time.sleep(0.3)
+
+    assert tree.find_text_target(tree.read(window)).value == "482"
+
+
+def test_a_bare_run_of_characters_is_split_but_a_key_name_is_not():
+    assert actions.expand_keys(["482"]) == ["4", "8", "2"]
+    assert actions.expand_keys(["4 8 2"]) == ["4", "8", "2"]
+    assert actions.expand_keys(["enter"]) == ["enter"]
+    assert actions.expand_keys(["f5"]) == ["f5"]
+    assert actions.expand_keys(["ctrl", "a"]) == ["ctrl", "a"]
+
+
+def test_arithmetic_keys_have_the_names_a_model_reaches_for():
+    for name in ("multiply", "times", "plus", "minus", "divide", "equals"):
+        assert name in actions.VK, name
+
+
+def test_a_shortcut_still_wants_exactly_one_key(window):
+    with pytest.raises(actions.ActionFailed):
+        actions.press_keys(window, ["ctrl", "a b"], take_focus=False)
