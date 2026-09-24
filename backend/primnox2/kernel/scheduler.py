@@ -21,6 +21,7 @@ from ..ids import JOB, new_id
 from ..models import gateway
 from ..skills import loader as skills
 from ..tools import observations
+from ..tools.registry import READING_TOOLS
 from ..storage import db
 from .events import bus
 
@@ -578,7 +579,10 @@ class Scheduler:
             # that growing.
             messages.append({
                 "role": "user",
-                "content": ledger.record(tools.format_result(result), result),
+                "content": ledger.record(
+                    tools.format_result(result, reading=call["name"] in READING_TOOLS,
+                                        request=payload["text"]),
+                    result, whole=call["name"] in READING_TOOLS),
             })
 
         if ledger.compacted:

@@ -131,6 +131,19 @@ def test_stack_overflow_question_comes_with_its_answers_accepted_first(http):
     assert all(c.url.params["site"] == "stackoverflow" for c in http.calls)
 
 
+def test_a_long_answer_is_cut_at_a_paragraph_and_says_so(http):
+    paragraphs = "".join(f"<p>{'word ' * 150}number {i}.</p>" for i in range(40))
+    long_answers = {"items": [{"answer_id": 1, "score": 17000, "is_accepted": True,
+                               "owner": {"display_name": "e-satis"}, "body": paragraphs}]}
+    http.add("GET", "https://api.stackexchange.com/2.3/questions/231767/answers", long_answers)
+    http.add("GET", "https://api.stackexchange.com/2.3/questions/231767", QUESTION)
+    out = fetch("https://stackoverflow.com/questions/231767/x")["output"]
+    assert "[This answer continues for" in out and "don't reconstruct the rest" in out
+    # Cut between paragraphs, well inside the page cap, so nothing ends mid-sentence.
+    kept = out.split("[This answer continues")[0].rstrip()
+    assert kept.endswith(".") and "more characters not shown" not in out
+
+
 def test_an_answer_link_opens_its_question(http):
     http.add("GET", "https://api.stackexchange.com/2.3/answers/231855", {"items": [{"question_id": 231767}]})
     http.add("GET", "https://api.stackexchange.com/2.3/questions/231767/answers", ANSWERS)
@@ -371,6 +384,39 @@ def test_a_browser_check_page_is_named_not_summarised(http):
                                                               "cf-mitigated": "challenge"}))
     result = fetch("http://8.8.8.8/protected")
     assert result["status"] == "error" and "checking your browser" in result["output"]
+
+
+def test_what_the_model_asked_to_read_is_never_compacted_away():
+    """A turn predicted long compacts from its first result (threshold 0). A
+    page, transcript or thread swapped for a stub before the model had seen
+    it left the 9B with nothing to answer from."""
+    from primnox2.tools import observations
+    from primnox2.tools.registry import READING_TOOLS
+
+    page = "Transcript line. " * 800
+    ledger = observations.Ledger(threshold=0)
+    sent = ledger.record(f"Summary: video\n{page}", {"tool": "fetch_url", "status": "success",
+                                                      "summary": "video", "output": page},
+                         whole="fetch_url" in READING_TOOLS)
+    assert page in sent
+    assert {"fetch_url", "read_result", "read_asset"} <= READING_TOOLS
+    # Everything else still compacts once a turn is long.
+    other = ledger.record(f"Summary: ran\n{page}", {"tool": "run_python", "status": "success",
+                                                    "summary": "ran", "output": page, "result_ref": "asset_x"})
+    assert page not in other
+
+
+def test_a_page_read_is_framed_as_content_to_answer_from():
+    """Framed like an action's result, a transcript read as "the output is
+    stored elsewhere, send the next tool" and the 9B never answered."""
+    result = {"tool": "fetch_url", "status": "success", "summary": "Never Gonna — transcript",
+              "output": "[0:01] We're no strangers to love", "result_ref": "asset_x"}
+    text = runtime.format_result(result, reading=True, request="Summarise this video")
+    assert "content you asked to read" in text and "Answer the request from it now" in text
+    assert "The request is: Summarise this video" in text and "We're no strangers to love" in text
+    assert "stored as asset" not in text and "send the next" not in text
+    # An action's result keeps its own framing.
+    assert "send the next <tool" in runtime.format_result({**result, "tool": "run_python"})
 
 
 def test_generic_pages_still_cannot_reach_inside_the_network():

@@ -59,6 +59,28 @@ def _date(ts) -> str:
     return when(ts) if ts else ""
 
 
+def _part(text: str, limit: int, what: str) -> str:
+    """At most `limit` characters of one part of a page, cut at a paragraph.
+
+    Each part gets its own budget rather than the page being cut as a whole.
+    Cut as a whole, Stack Overflow's famous "yield" question lost its accepted
+    answer mid-sentence at 12,000 characters — and the local 9B spent 8,400
+    characters of reasoning trying to reconstruct the rest, then never
+    answered. A part that ends at a paragraph, with a plain note of what was
+    left out, is one a small model can work from.
+    """
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text.rfind("\n\n", 0, limit)
+    if cut < limit // 2:
+        cut = text.rfind("\n", 0, limit)
+    if cut < limit // 2:
+        cut = limit
+    return (f"{text[:cut].rstrip()}\n\n[This {what} continues for {len(text) - cut:,} more characters, "
+            "not shown. Work from the part above; don't reconstruct the rest.]")
+
+
 # ── Stack Exchange ───────────────────────────────────────────────────────────
 SE_API = "https://api.stackexchange.com/2.3"
 _SE_SITES = {
@@ -67,6 +89,9 @@ _SE_SITES = {
     "mathoverflow.net": "mathoverflow.net", "stackapps.com": "stackapps",
 }
 _SE_PATH = re.compile(r"^/(questions|q|a)/(\d+)")
+# Budgets that fit a question, its best answer and two more inside one page
+# (text.MAX_CHARS) without anything being cut mid-sentence.
+SE_QUESTION_CHARS, SE_FIRST_ANSWER_CHARS, SE_OTHER_ANSWER_CHARS, SE_ANSWERS = 2_500, 5_000, 1_500, 3
 _SE_SUB = re.compile(r"^([a-z0-9-]+)\.stackexchange\.com$")
 
 
@@ -116,13 +141,16 @@ def _stack_exchange(host: str, parts, ctx) -> dict | None:
     head = [f"# {title}", q.get("link", ""),
             f"Score {q.get('score', 0)} · {q.get('answer_count', 0)} answers · {q.get('view_count', 0):,} views · "
             f"asked by {htmllib.unescape(owner)} {_date(q.get('creation_date'))}",
-            f"Tags: {', '.join(q.get('tags') or [])}", "", fragment_to_markdown(q.get("body", ""))]
+            f"Tags: {', '.join(q.get('tags') or [])}", "",
+            _part(fragment_to_markdown(q.get("body", "")), SE_QUESTION_CHARS, "question")]
     answers.sort(key=lambda a: (not a.get("is_accepted"), -a.get("score", 0)))
-    for a in answers:
+    answers = answers[:SE_ANSWERS]
+    for i, a in enumerate(answers):
         who = htmllib.unescape((a.get("owner") or {}).get("display_name", "someone"))
         label = "Accepted answer" if a.get("is_accepted") else "Answer"
+        budget = SE_FIRST_ANSWER_CHARS if i == 0 else SE_OTHER_ANSWER_CHARS
         head += ["", f"## {label} — score {a.get('score', 0)}, by {who} {_date(a.get('creation_date'))}",
-                 fragment_to_markdown(a.get("body", ""))]
+                 _part(fragment_to_markdown(a.get("body", "")), budget, "answer")]
     if not answers:
         head += ["", "No answers yet."]
     return _ok(f"{title} ({len(answers)} answers)", "\n".join(head), q.get("link", ""), title)
@@ -138,6 +166,7 @@ _R_SHORT = re.compile(r"^/([a-z0-9]{2,10})/?$")
 _R_SUB = re.compile(r"^/r/([A-Za-z0-9_]{2,21})(?:/(hot|new|top|rising))?/?$")
 REDDIT_UA = "windows:primnox:2.0 (reading a link the user shared)"
 MAX_COMMENTS = 30
+REDDIT_POST_CHARS, REDDIT_COMMENT_CHARS = 3_000, 600
 
 
 def _reddit_cookie() -> str | None:
@@ -221,11 +250,12 @@ def _reddit_rss(path: str, listing: bool) -> dict:
         return _err("thread not found", f"Reddit has no readable thread at {url} — it may have been removed.")
     post, comments = feed.entries[0], feed.entries[1:MAX_COMMENTS + 1]
     title = htmllib.unescape(post.get("title", ""))
-    body = fragment_to_markdown((post.get("content") or [{}])[0].get("value", ""))
+    body = _part(fragment_to_markdown((post.get("content") or [{}])[0].get("value", "")), REDDIT_POST_CHARS, "post")
     lines = [f"# {title}", post.get("link", url), f"{post.get('author', '')} · {post.get('updated', '')}", note,
              "", body, "", "Comments:"]
     for c in comments:
-        text = fragment_to_markdown((c.get("content") or [{}])[0].get("value", ""))
+        text = _part(fragment_to_markdown((c.get("content") or [{}])[0].get("value", "")),
+                     REDDIT_COMMENT_CHARS, "comment")
         lines.append(f"— {c.get('author', '')}: {text}")
     if not comments:
         lines.append("No comments yet.")
@@ -247,7 +277,7 @@ def _reddit_thread(data) -> dict:
     if not post.get("is_self") and post.get("url"):
         lines.append(f"Link: {post['url']}")
     if post.get("selftext"):
-        lines += ["", post["selftext"]]
+        lines += ["", _part(post["selftext"], REDDIT_POST_CHARS, "post")]
 
     shown = 0
 
@@ -258,7 +288,7 @@ def _reddit_thread(data) -> dict:
                 continue
             c = child.get("data") or {}
             indent = "   " * depth
-            body = (c.get("body") or "").replace("\n", f"\n{indent}  ")
+            body = _part(c.get("body") or "", REDDIT_COMMENT_CHARS, "comment").replace("\n", f"\n{indent}  ")
             lines.append(f"{indent}— u/{c.get('author', '[deleted]')} ({c.get('score', 0)}): {body}")
             shown += 1
             replies = c.get("replies")

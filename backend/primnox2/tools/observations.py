@@ -80,11 +80,20 @@ class Ledger:
         # the threshold is set anywhere near right.
         self.stored_but_sent_whole = 0
 
-    def record(self, formatted: str, result: dict) -> str:
+    def record(self, formatted: str, result: dict, *, whole: bool = False) -> str:
         """The text to append for this result — full, or compact.
 
         Called once per tool result, in order. The answer for a given result
         never changes after this returns.
+
+        `whole` is for a tool whose output IS what the model asked for — a
+        page, a file, a transcript. Compacting one of those does not defer
+        detail, it withholds the answer: measured with the local 9B, a turn
+        predicted long compacted from the first result (threshold 0), so
+        "summarise this video" got a stub in place of the transcript, reasoned
+        "I didn't actually read the asset yet", and ended on a broken tool
+        call. read_result, the way back to a compacted result, was itself
+        subject to compaction, so the stub could not be redeemed either.
         """
         self.count += 1
         cost = _estimate(formatted)
@@ -94,6 +103,10 @@ class Ledger:
         # would mean the early results of a turn are unrecoverable — which is
         # exactly the state that made most tools ineligible before.
         ref = self._store(result)
+
+        if whole:
+            self.accumulated += cost
+            return formatted
 
         if self.accumulated < self.threshold:
             # Still cheap. Send it whole, and count it against the budget so
