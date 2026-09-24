@@ -46,6 +46,8 @@ from .tools.permissions import broker
 from .workspaces import service as workspaces
 
 CRS_VERSION = "CRS/1.0"
+# Most events a reconnect replays before it asks the client to resync instead.
+REPLAY_LIMIT = 5000
 
 APPDATA = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
 ALLOWED_ORIGINS = {
@@ -405,7 +407,18 @@ async def ws_endpoint(ws: WebSocket) -> None:
                 }))
                 continue
 
-            for event in bus.replay(last_seen, conversations):
+            replay = bus.replay(last_seen, conversations, limit=REPLAY_LIMIT)
+            if len(replay) >= REPLAY_LIMIT:
+                # A full page means there may be more. sync.complete would tell
+                # the client to adopt `head` and jump over everything past the
+                # page — turn.completed included, leaving a reply "running" for
+                # ever. A resync re-reads the conversation's state instead.
+                await ws.send_text(json.dumps({
+                    "kind": "sync.required", "scope": "system",
+                    "payload": {"reason": "backlog", "head": head},
+                }))
+                continue
+            for event in replay:
                 await ws.send_text(json.dumps(event))
 
             # §8.1.2 — sent even when zero events were replayed. It is the
@@ -618,7 +631,19 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
         )
 
     incognito = turns.is_incognito(conversation_id)
-    if incognito and body.get("asset_ids"):
+    asset_ids = [a for a in (body.get("asset_ids") or []) if isinstance(a, str)]
+    # Checked BEFORE the turn is written. A file removed since it was attached
+    # (deleted in the Library, or cleared by a chat switch) failed the link on
+    # a foreign key after the turn already existed — a 500, and a turn nothing
+    # would ever run, "Thinking…" for ever beside the draft handed back.
+    missing = [a for a in asset_ids if assets.get(a) is None]
+    if missing:
+        raise HTTPException(
+            status_code=409,
+            detail="One of the attached files is no longer available. Remove it "
+                   "and attach it again, then send.",
+        )
+    if incognito and asset_ids:
         raise HTTPException(
             status_code=400,
             detail="Attachments aren't available in an incognito chat: an "
@@ -628,7 +653,7 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # Returns before any model work starts (ARCH §4.1). The turn_id in this
     # response is what makes cancellation and attribution possible at all.
     turn = turns.create_turn(conversation_id, text)
-    for asset_id in body.get("asset_ids") or []:
+    for asset_id in asset_ids:
         assets.attach(turn["turn_id"], asset_id)
 
     scheduler.enqueue(turn["turn_id"], "chat.reply",

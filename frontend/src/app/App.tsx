@@ -45,6 +45,10 @@ const useStyles = makeStyles({
  *   Calendar  — a real month grid; there is no calendar backend, and the
  *               screen says so instead of inventing events
  */
+/* Newest activity first, whatever is pinned. */
+const byRecency = <T extends { updated_at?: number | null }>(list: T[]): T[] =>
+  [...list].sort((a, b) => (b.updated_at ?? 0) - (a.updated_at ?? 0));
+
 export function App() {
   const styles = useStyles();
   const [activeView, setActiveView] = useState<RailView>('chats');
@@ -88,12 +92,15 @@ export function App() {
 
   // Open the most recent conversation if one exists, otherwise start a fresh
   // one — never leave the chat view pointed at nothing once the list has
-  // actually loaded.
+  // actually loaded. "Most recent" by updated_at: the list puts pins first,
+  // oldest pin on top, so row 0 was a reference chat pinned months ago rather
+  // than whatever the person was doing yesterday.
   const openedInitial = useRef(false);
   useEffect(() => {
     if (!conversationsLoaded || openedInitial.current) return;
     openedInitial.current = true;
-    if (conversations.length > 0) openConversation(conversations[0].id);
+    const latest = byRecency(conversations)[0];
+    if (latest) openConversation(latest.id);
     else newChat();
   }, [conversationsLoaded, conversations, openConversation, newChat]);
 
@@ -111,7 +118,7 @@ export function App() {
   // up where you left off" would actually return you to. Undefined when there
   // is nothing to go back to, which hides the card rather than showing a
   // dead-end.
-  const resumeConversation = conversations.find((c) => c.id !== state.id);
+  const resumeConversation = byRecency(conversations).find((c) => c.id !== state.id);
   const openTitle = conversations.find((c) => c.id === state.id)?.title ?? '';
 
   return (
@@ -129,7 +136,6 @@ export function App() {
           collapsed={railCollapsed}
           onToggleCollapsed={toggleRail}
           connected={state.connected}
-          accountName="Aniketh Pani"
           onSettings={() => {
             setSettingsTab('General');
             setSettingsOpen(true);
@@ -162,7 +168,6 @@ export function App() {
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
-                  accountName="Aniketh Pani"
                   resumeTitle={resumeConversation?.title}
                   onResume={() => resumeConversation && openConversation(resumeConversation.id)}
                   onEndIncognito={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}

@@ -186,7 +186,10 @@ export function ComposerActions({
       <div className={styles.spacer} />
       {extras && <div className={styles.extras}>{extras}</div>}
 
-      {running && !canSend ? (
+      {/* Stop stays while a reply runs, even once a follow-up is being typed —
+          it used to turn back into Send at the first keystroke, and then
+          nothing on screen could stop a long generation. */}
+      {running && (
         <Tooltip content="Stop" relationship="label">
           <Button
             appearance="secondary"
@@ -197,7 +200,8 @@ export function ComposerActions({
             aria-label="Stop"
           />
         </Tooltip>
-      ) : (
+      )}
+      {(!running || canSend) && (
         <Tooltip content="Send" relationship="label">
           <Button
             appearance="primary"

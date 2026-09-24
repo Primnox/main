@@ -21,6 +21,10 @@ export function useChat() {
   const stateRef = useRef(state);
   stateRef.current = state;
   const socketRef = useRef<CrsSocket | null>(null);
+  /* Which open the screen is waiting on. Clicking A then B quickly used to let
+     A's slower history land last and replace B — the rail said B, the
+     transcript was A. Only the latest request may apply. */
+  const openSeq = useRef(0);
 
   const refreshList = useCallback(async () => {
     const { conversations: list, folders: fl } = await api.listConversations();
@@ -31,7 +35,9 @@ export function useChat() {
   }, []);
 
   const openConversation = useCallback(async (id: string) => {
+    const mine = ++openSeq.current;
     const { turns, head, incognito, gone } = await api.history(id);
+    if (mine !== openSeq.current) return;          // a later open won
     setState((s) => ({
       ...s,
       id,
@@ -40,15 +46,22 @@ export function useChat() {
       incognito: !!incognito,
       gone: !!gone,
     }));
-    socketRef.current?.resubscribe();
+    socketRef.current?.resubscribe([id]);
   }, []);
 
   const newChat = useCallback(
     async (incognito = false) => {
+      /* Already on a chat nobody has written in: that IS a new chat. Making
+         another left a trail of empty "New Chat" rows, one per click. */
+      const current = stateRef.current;
+      if (!incognito && current.id && !current.incognito && !current.gone && current.turns.length === 0) {
+        return current.id;
+      }
+      openSeq.current++;                              // nothing still loading may land over it
       const c = await api.createConversation(incognito ? 'Incognito' : 'New Chat', incognito);
       await refreshList();
       setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false }));
-      socketRef.current?.resubscribe();
+      socketRef.current?.resubscribe([c.id]);
       return c.id as string;
     },
     [refreshList],

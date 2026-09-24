@@ -31,7 +31,7 @@ function greeting(now = new Date()): string {
   return 'Good evening';
 }
 
-/** First name only — "Good evening, Aniketh Pani." reads like a form letter. */
+/** First name only — "Good evening, Ada Lovelace." reads like a form letter. */
 function firstName(full?: string): string | null {
   const name = full?.trim().split(/\s+/)[0];
   return name || null;

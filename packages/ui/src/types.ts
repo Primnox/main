@@ -145,6 +145,9 @@ export type Turn = {
   thinking: string;
   partial: boolean;
   error: TurnError | null;
+  /* The failed turn this one retries (CRS §5.2.3 — a retry is a new turn). Lets
+     the screen stop offering Retry on a failure that has already been retried. */
+  retryOf?: string | null;
   plan: string | null;
   toolCalls: ToolCall[];
   executions: Execution[];
