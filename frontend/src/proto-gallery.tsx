@@ -22,6 +22,7 @@ import FamiliarityDesignProto from './components/proto/familiarity-design'
 import { LongRunningAgentsDemo } from './components/proto/long-running-agents/Demo'
 import { BenchmarkRoadmapDemo } from './components/proto/benchmark-roadmap'
 import { FluentFoundationDemo } from './components/proto/fluent-foundation/Demo'
+import { DeckBuilderDemo } from './components/proto/deck-builder/Demo'
 
 // The thirteen research units each built a prototype in isolation, on its own
 // port, against its own mock data. That was right for producing them and wrong
@@ -148,10 +149,21 @@ const PROTOS: Proto[] = [
     blurb: 'Theme tokens, radius, and shadow proved against real Fluent v9 components.',
     render: () => <FluentFoundationDemo />,
   },
+  // A feature prototype, like fluent-foundation: the Design Gate artifact for
+  // .planning/design/screens/deck-builder.md.
+  {
+    id: 'deck-builder',
+    unit: 0,
+    title: 'Deck builder',
+    blurb: 'Live deck card: the agent cursor builds each slide from real events; busy-model notice.',
+    render: () => <DeckBuilderDemo />,
+  },
 ]
 
 function Gallery() {
-  const [activeId, setActiveId] = useState(PROTOS[0].id)
+  // ?proto=<id> opens one directly — for review links and screenshots.
+  const [activeId, setActiveId] = useState(
+    () => new URLSearchParams(window.location.search).get('proto') ?? PROTOS[0].id)
   const active = PROTOS.find((p) => p.id === activeId) ?? PROTOS[0]
 
   return (
