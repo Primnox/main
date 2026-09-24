@@ -77,8 +77,9 @@ def _part(text: str, limit: int, what: str) -> str:
         cut = text.rfind("\n", 0, limit)
     if cut < limit // 2:
         cut = limit
-    return (f"{text[:cut].rstrip()}\n\n[This {what} continues for {len(text) - cut:,} more characters, "
-            "not shown. Work from the part above; don't reconstruct the rest.]")
+    # Worded as a marker, not an instruction: an instruction here was taken by
+    # the 9B as the task itself and discussed instead of the answer.
+    return f"{text[:cut].rstrip()}\n\n[… {len(text) - cut:,} more characters of this {what} not shown]"
 
 
 # ── Stack Exchange ───────────────────────────────────────────────────────────

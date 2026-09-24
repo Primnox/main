@@ -138,9 +138,9 @@ def test_a_long_answer_is_cut_at_a_paragraph_and_says_so(http):
     http.add("GET", "https://api.stackexchange.com/2.3/questions/231767/answers", long_answers)
     http.add("GET", "https://api.stackexchange.com/2.3/questions/231767", QUESTION)
     out = fetch("https://stackoverflow.com/questions/231767/x")["output"]
-    assert "[This answer continues for" in out and "don't reconstruct the rest" in out
+    assert "more characters of this answer not shown]" in out
     # Cut between paragraphs, well inside the page cap, so nothing ends mid-sentence.
-    kept = out.split("[This answer continues")[0].rstrip()
+    kept = out.split("[…")[0].rstrip()
     assert kept.endswith(".") and "more characters not shown" not in out
 
 
