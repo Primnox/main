@@ -229,3 +229,25 @@ def test_a_changed_preference_disagrees_with_memory(conversation):
         for m in memory.live():
             if m["text"] == "Budget is 200 USD per day":
                 memory.forget(m["id"])
+
+
+# ── A file a tool makes is announced on its turn ─────────────────────────────
+def test_a_file_made_during_a_turn_is_announced_on_that_turn(events, conversation):
+    """A PDF run_python had just made showed nowhere — not on the reply, not in
+    Files — until the chat was reopened: `asset.ready` named no turn, and the
+    client drops a conversation event that names none."""
+    from conftest import wait_until
+    from primnox2.assets import service as assets
+
+    turn_id = turns.create_turn(conversation, "make a report")["turn_id"]
+    made = assets.ingest_bytes(b"%PDF-1.4 fe-hunt report", "report.pdf", source="tool_output",
+                               conversation_id=conversation, turn_id=turn_id)
+    wait_until(lambda: any(e["payload"].get("asset_id") == made["id"]
+                           for e in events.of_kind("asset.ready", turn_id)),
+               what="asset.ready on the turn that made the file")
+
+    # The same bytes made again, by a later turn, are announced on THAT turn.
+    later = turns.create_turn(conversation, "make it again")["turn_id"]
+    assets.ingest_bytes(b"%PDF-1.4 fe-hunt report", "report.pdf", source="tool_output",
+                        conversation_id=conversation, turn_id=later)
+    assert any(e["payload"].get("asset_id") == made["id"] for e in events.of_kind("asset.ready", later))
