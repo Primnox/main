@@ -53,6 +53,25 @@ export function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(true);
   const [documentId, setDocumentId] = useState<string | null>(null);
+  /* Remembered per window: someone who collapses the rail wants the room on
+     the next launch too. Storage can throw (private mode, blocked site data),
+     in which case the rail simply starts open. */
+  const [railCollapsed, setRailCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('primnox.rail-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleRail = () =>
+    setRailCollapsed((c) => {
+      try {
+        localStorage.setItem('primnox.rail-collapsed', c ? '0' : '1');
+      } catch {
+        /* the choice just won't survive a restart */
+      }
+      return !c;
+    });
   const chat = useChat();
   const { conversations, folders, conversationsLoaded, state, openConversation, newChat } = chat;
 
@@ -107,6 +126,8 @@ export function App() {
             newChat();
           }}
           onSearch={() => setSearchOpen(true)}
+          collapsed={railCollapsed}
+          onToggleCollapsed={toggleRail}
           connected={state.connected}
           accountName="Aniketh Pani"
           onSettings={() => {
@@ -149,6 +170,18 @@ export function App() {
                     setSettingsTab('Models');
                     setSettingsOpen(true);
                   }}
+                  onOpenToolSettings={() => {
+                    setSettingsTab('Tools');
+                    setSettingsOpen(true);
+                  }}
+                  onRenameConversation={(title) => (state.id ? chat.renameConversation(state.id, title) : Promise.resolve())}
+                  onStartIncognito={() => {
+                    navigate('chats');
+                    newChat(true);
+                  }}
+                  onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
+                  railCollapsed={railCollapsed}
+                  onExpandRail={toggleRail}
                 />
               )}
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}

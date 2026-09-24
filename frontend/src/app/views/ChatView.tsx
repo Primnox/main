@@ -87,15 +87,12 @@ const useStyles = makeStyles({
      surface, corner radius, spacing ramp), not invented values. Everything
      around it is a real component: Avatar for authorship, MessageBar for
      failures, Spinner for in-flight turns, and the Body/Caption type ramp. */
-  userBubble: {
-    alignSelf: 'flex-end',
-    maxWidth: '80%',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
-    borderRadius: tokens.borderRadiusXLarge,
-    borderBottomRightRadius: tokens.borderRadiusSmall,
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorNeutralForeground1,
-  },
+  /* Both sides of the conversation share one row shape, as in the reference:
+     avatar, name and time, then the message. A right-aligned bubble collapsed
+     the user's line breaks and forced long text into a narrow column. */
+  messageHead: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS },
+  messageTime: { color: tokens.colorNeutralForeground3 },
+  userText: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   assistantRow: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'flex-start' },
   assistantBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
@@ -114,6 +111,25 @@ const useStyles = makeStyles({
     padding: tokens.spacingHorizontalM,
   },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  /* The home composer is the reference's larger card: it sits under the
+     greeting as the page's main object rather than docked at the bottom. */
+  composerWrapHome: { padding: 0 },
+  composerHome: {
+    maxWidth: 'none',
+    minHeight: '140px',
+    gap: tokens.spacingVerticalM,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`,
+    borderRadius: '18px',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow8,
+  },
+  textareaHome: {
+    border: 'none',
+    backgroundColor: 'transparent',
+    '::after': { display: 'none' },
+    '& textarea': { fontSize: tokens.fontSizeBase500, lineHeight: tokens.lineHeightBase500, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}` },
+  },
   composerHint: {
     maxWidth: '680px',
     margin: `${tokens.spacingVerticalXS} auto 0`,
@@ -151,6 +167,8 @@ const HISTORY_RUN_TURNS = 30;
 /* "destroyed" is the sandbox's word for a normal teardown after the run. */
 const RUN_STATUS: Record<string, string> = { destroyed: 'finished', completed: 'finished' };
 
+const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+
 type PendingAttachment = {
   localId: string;
   id: string | null;
@@ -174,6 +192,12 @@ export function ChatView({
   onResume,
   onEndIncognito,
   onManageModels,
+  onRenameConversation,
+  onStartIncognito,
+  onDeleteConversation,
+  railCollapsed,
+  onExpandRail,
+  onOpenToolSettings,
 }: {
   state: ConversationState;
   conversationTitle: string;
@@ -189,6 +213,12 @@ export function ChatView({
   onResume: () => void;
   onEndIncognito: () => void;
   onManageModels: () => void;
+  onRenameConversation: (title: string) => Promise<unknown>;
+  onStartIncognito: () => void;
+  onDeleteConversation: () => void;
+  railCollapsed: boolean;
+  onExpandRail: () => void;
+  onOpenToolSettings: () => void;
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
@@ -413,9 +443,15 @@ export function ChatView({
     setPaletteActiveIndex(0);
   };
 
+  const isHome = !state.id || state.turns.length === 0;
+
+  /* A lead-in from the Tools menu replaces an empty draft and is prepended to
+     one that has text, so choosing a tool never throws away what was typed. */
+  const insertLeadIn = (text: string) => setDraft((d) => (d.trim() ? `${text}${d}` : text));
+
   const composer = (
-    <div className={styles.composerWrap}>
-      <div className={styles.composer}>
+    <div className={mergeClasses(styles.composerWrap, isHome && styles.composerWrapHome)}>
+      <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
             filter={paletteFilter}
@@ -489,9 +525,10 @@ export function ChatView({
               submit();
             }
           }}
-          placeholder={state.id ? 'Ask anything… (try / for commands)' : 'Start a new chat to begin…'}
+          placeholder={state.id ? (isHome ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
           resize="none"
           appearance="filled-lighter"
+          className={isHome ? styles.textareaHome : undefined}
           disabled={!state.id}
         />
         <ComposerActions
@@ -507,6 +544,17 @@ export function ChatView({
           }
           running={!!runningTurn}
           onStop={() => runningTurn && onCancel(runningTurn.id).catch(() => undefined)}
+          onInsert={insertLeadIn}
+          onOpenToolSettings={onOpenToolSettings}
+          size={isHome ? 'large' : 'medium'}
+          extras={
+            isHome ? (
+              <>
+                <PrivacyBadge />
+                <ModelPicker onManage={onManageModels} />
+              </>
+            ) : undefined
+          }
         />
       </div>
       {composerError && (
@@ -514,27 +562,36 @@ export function ChatView({
           <MessageBarBody>{composerError}</MessageBarBody>
         </MessageBar>
       )}
-      <div className={styles.composerHint}>
-        <Text size={100}>Enter to send · Shift+Enter for new line</Text>
-        <div className={styles.composerHintSpacer} />
-        <PrivacyBadge />
-        <ModelPicker onManage={onManageModels} />
-      </div>
+      {!isHome && (
+        <div className={styles.composerHint}>
+          <Text size={100}>Enter to send · Shift+Enter for new line</Text>
+          <div className={styles.composerHintSpacer} />
+          <PrivacyBadge />
+          <ModelPicker onManage={onManageModels} />
+        </div>
+      )}
     </div>
   );
 
   const topBar = (
     <TopBar
+      title={conversationTitle}
+      home={isHome}
       onOpenSearch={onOpenSearch}
       contextOpen={contextOpen}
       onToggleContext={onToggleContext}
       incognito={state.incognito}
       onEndIncognito={onEndIncognito}
+      onRename={state.id ? onRenameConversation : undefined}
+      onStartIncognito={onStartIncognito}
+      onDelete={state.id ? onDeleteConversation : undefined}
+      railCollapsed={railCollapsed}
+      onExpandRail={onExpandRail}
     />
   );
 
   const body =
-    !state.id || state.turns.length === 0 ? (
+    isHome ? (
       <div className={styles.root}>
         {topBar}
         <ChatHome
@@ -543,8 +600,8 @@ export function ChatView({
           onResume={onResume}
           onPickSuggestion={setDraft}
           disabled={!state.id}
+          composer={composer}
         />
-        {composer}
       </div>
     ) : (
       <div className={styles.root}>
@@ -565,15 +622,25 @@ export function ChatView({
           )}
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
-              <div className={styles.userBubble}>
-                <Body1>{t.userText}</Body1>
+              <div className={styles.assistantRow}>
+                <Avatar size={28} name={accountName ?? 'You'} color="colorful" aria-hidden="true" />
+                <div className={styles.assistantBody}>
+                  <div className={styles.messageHead}>
+                    <Body1Strong>You</Body1Strong>
+                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                  </div>
+                  <Body1 className={styles.userText}>{t.userText}</Body1>
+                </div>
               </div>
 
               {(t.assistantText || t.status !== 'queued') && (
                 <div className={styles.assistantRow}>
                   <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
                   <div className={styles.assistantBody}>
-                    <Body1Strong>Primnox</Body1Strong>
+                    <div className={styles.messageHead}>
+                      <Body1Strong>Primnox</Body1Strong>
+                      {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{timeFormat.format(new Date(t.createdAt))}</Caption1>}
+                    </div>
 
                     {/* Everything the runtime reported about the turn, in the
                         order the CRT TurnBlock established: evidence and
@@ -624,7 +691,7 @@ export function ChatView({
                     ))}
 
                     {t.assistantText ? (
-                      <MarkdownMessage text={t.assistantText} turnId={t.id} />
+                      <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
                     ) : (
                       /* A failed turn has no text and never will — showing the
                          spinner next to its own error message left it
@@ -720,7 +787,7 @@ export function ChatView({
   return (
     <div className={styles.frame}>
       {body}
-      {contextOpen && (
+      {contextOpen && !isHome && (
         <ContextPanel
           conversationId={state.id}
           conversationTitle={conversationTitle}

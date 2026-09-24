@@ -1,26 +1,78 @@
-import { useRef } from 'react';
-import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
-import { ArrowUpRegular, AttachRegular, StopRegular } from '@fluentui/react-icons';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Button,
+  Menu,
+  MenuButton,
+  MenuDivider,
+  MenuGroup,
+  MenuGroupHeader,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+} from '@fluentui/react-components';
+import {
+  Add20Regular,
+  AppsList20Regular,
+  ArrowUp20Regular,
+  BrainCircuit20Regular,
+  Code20Regular,
+  DocumentText20Regular,
+  Globe20Regular,
+  Options20Regular,
+  Search20Regular,
+  SlideLayout20Regular,
+  Stop20Filled,
+  WindowConsole20Regular,
+  WindowNew20Regular,
+} from '@fluentui/react-icons';
+import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
-  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
+  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   spacer: { flex: 1 },
   hiddenInput: { display: 'none' },
+  extras: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
+  // The home composer's controls are the larger, rounder set from the
+  // reference: 44px circles and pill-shaped outline buttons.
+  circleLarge: { minWidth: '44px', width: '44px', height: '44px' },
+  pillLarge: { height: '44px', paddingLeft: tokens.spacingHorizontalL, paddingRight: tokens.spacingHorizontalL, fontWeight: tokens.fontWeightRegular },
+  pill: { fontWeight: tokens.fontWeightRegular },
+  send: { flex: 'none' },
 });
 
-/* Deliberately sparse.
- *
- * This row briefly carried Search / Tools / Code / Analyze pills, taken from
- * the reference board. They were removed on purpose: Primnox is meant to work
- * out which capabilities a request needs from the request itself, so making
- * someone press "Analyze" before asking for an analysis contradicts the
- * product. "Analyze this PDF and quiz me" should turn those on by itself.
+/* The tools a turn can be pointed at, each mapped to the backend tool that
+ * does it. An entry only appears when GET /tools lists that tool, so the menu
+ * can't offer something this install can't do. Choosing one writes a lead-in
+ * into the composer — it doesn't switch a mode, because Primnox still decides
+ * from the request which tools to use; this just says so up front.
+ */
+const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.ReactElement; group: 'Make' | 'Find' | 'Act' }[] = [
+  { tool: 'run_python', label: 'Run Python', prompt: 'Use Python to ', icon: <Code20Regular />, group: 'Make' },
+  { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <DocumentText20Regular />, group: 'Make' },
+  { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <SlideLayout20Regular />, group: 'Make' },
+  { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <Search20Regular />, group: 'Find' },
+  { tool: 'read_page', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <Globe20Regular />, group: 'Find' },
+  { tool: 'recall_memory', label: 'Ask what it remembers', prompt: 'What do you remember about ', icon: <BrainCircuit20Regular />, group: 'Find' },
+  { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <WindowConsole20Regular />, group: 'Act' },
+  { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <WindowNew20Regular />, group: 'Act' },
+];
+
+/* Attach, tools, and send.
  *
  * Attach uploads through POST /assets. In an incognito chat it is disabled and
  * says why: an uploaded file is bytes on disk, which is exactly what an
  * incognito conversation promises not to write, and the server refuses it
- * anyway. The reference's microphone is absent — there is no speech capture
- * to wire it to.
+ * anyway.
+ *
+ * The reference's microphone and web-search pill are not here: there is no
+ * speech capture and no web-search tool behind them (read_page fetches a page
+ * you name; it cannot search), and a control that looks live but does nothing
+ * is worse than its absence.
  *
  * While a turn is running the send button becomes Stop, because that is the
  * one thing worth doing with it then.
@@ -32,6 +84,10 @@ export function ComposerActions({
   attachDisabledReason,
   running,
   onStop,
+  onInsert,
+  onOpenToolSettings,
+  extras,
+  size = 'medium',
 }: {
   canSend: boolean;
   onSend: () => void;
@@ -40,9 +96,27 @@ export function ComposerActions({
   attachDisabledReason?: string;
   running: boolean;
   onStop: () => void;
+  /** Writes a lead-in into the composer. */
+  onInsert: (text: string) => void;
+  onOpenToolSettings?: () => void;
+  /** Status controls shown beside Send (privacy, model). */
+  extras?: React.ReactNode;
+  size?: 'medium' | 'large';
 }) {
   const styles = useStyles();
   const inputRef = useRef<HTMLInputElement>(null);
+  const [available, setAvailable] = useState<Set<string> | null>(null);
+  const large = size === 'large';
+
+  useEffect(() => {
+    api
+      .tools()
+      .then((d) => setAvailable(new Set((d.tools ?? []).map((t) => t.name))))
+      .catch(() => setAvailable(new Set()));
+  }, []);
+
+  const offered = TOOL_PROMPTS.filter((t) => available?.has(t.tool));
+  const groups = (['Make', 'Find', 'Act'] as const).map((g) => [g, offered.filter((t) => t.group === g)] as const).filter(([, items]) => items.length);
 
   return (
     <div className={styles.row}>
@@ -60,27 +134,76 @@ export function ComposerActions({
       />
       <Tooltip content={attachDisabledReason ?? 'Attach files'} relationship="label">
         <Button
-          appearance="subtle"
+          appearance="outline"
           shape="circular"
-          icon={<AttachRegular />}
+          icon={<Add20Regular />}
+          className={mergeClasses(large && styles.circleLarge)}
           disabledFocusable={!!attachDisabledReason}
           onClick={() => inputRef.current?.click()}
           aria-label="Attach files"
         />
       </Tooltip>
 
+      <Menu>
+        <MenuTrigger disableButtonEnhancement>
+          <MenuButton
+            appearance="outline"
+            shape="circular"
+            icon={<Options20Regular />}
+            className={mergeClasses(styles.pill, large && styles.pillLarge)}
+            disabled={!available || offered.length === 0}
+          >
+            Tools
+          </MenuButton>
+        </MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            {groups.map(([group, items], i) => (
+              <div key={group}>
+                {i > 0 && <MenuDivider />}
+                <MenuGroup>
+                  <MenuGroupHeader>{group}</MenuGroupHeader>
+                  {items.map((t) => (
+                    <MenuItem key={t.tool} icon={t.icon} onClick={() => onInsert(t.prompt)}>
+                      {t.label}
+                    </MenuItem>
+                  ))}
+                </MenuGroup>
+              </div>
+            ))}
+            {onOpenToolSettings && (
+              <>
+                <MenuDivider />
+                <MenuItem icon={<AppsList20Regular />} onClick={onOpenToolSettings}>
+                  All tools…
+                </MenuItem>
+              </>
+            )}
+          </MenuList>
+        </MenuPopover>
+      </Menu>
+
       <div className={styles.spacer} />
+      {extras && <div className={styles.extras}>{extras}</div>}
 
       {running && !canSend ? (
         <Tooltip content="Stop" relationship="label">
-          <Button appearance="secondary" shape="circular" icon={<StopRegular />} onClick={onStop} aria-label="Stop" />
+          <Button
+            appearance="secondary"
+            shape="circular"
+            icon={<Stop20Filled />}
+            className={mergeClasses(styles.send, large && styles.circleLarge)}
+            onClick={onStop}
+            aria-label="Stop"
+          />
         </Tooltip>
       ) : (
         <Tooltip content="Send" relationship="label">
           <Button
             appearance="primary"
             shape="circular"
-            icon={<ArrowUpRegular />}
+            icon={<ArrowUp20Regular />}
+            className={mergeClasses(styles.send, large && styles.circleLarge)}
             disabled={!canSend}
             onClick={onSend}
             aria-label="Send message"
