@@ -177,11 +177,14 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "4,318 — so a local model lost its tool instructions on every "
        "Computer Use turn and answered in prose. Larger costs memory while "
        "the model is loaded; a model's own maximum still caps it."),
-    _t("tools.max_steps", 8, int, 1, 100,
+    _t("tools.max_steps", 16, int, 1, 100,
        "Tool calls the model may chain inside one turn.",
        "Each step is a full model round-trip. Too low and a multi-step task "
        "stops half-finished; too high and a model stuck in a loop spends the "
-       "whole turn before answering."),
+       "whole turn before answering. It was 8, which is fewer than a desktop "
+       "task needs before anything goes wrong: find the window, control it, "
+       "read it, act, read again to check. Measured on the computer-use "
+       "benchmark, 8 ended 7 of 12 real-app tasks mid-way."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

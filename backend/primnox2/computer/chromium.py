@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -422,6 +423,159 @@ class _Text:
         return self._node._call("return this.textContent ?? '';", returns=True)
 
 
+# ── Input the page receives directly ────────────────────────────────────────
+#
+# Keys and wheel messages posted to a browser's window are delivered to the
+# browser process, which decides what to do with them — and a background or
+# minimised window mostly drops them. Measured in the CUA benchmark: `ctrl+s`
+# "sent in the background" never reached the page's keydown handler, and
+# scrolling a lazy list never loaded its tail. Over the protocol the page
+# gets the event itself, focus or no focus, which is the same reason
+# `click_element` on a page element already goes through `this.click()`.
+
+MODIFIER_BITS = {"alt": 1, "ctrl": 2, "control": 2, "meta": 4, "win": 4, "cmd": 4, "shift": 8}
+NAMED_KEYS = {
+    "enter": ("Enter", "Enter", 13, "\r"), "return": ("Enter", "Enter", 13, "\r"),
+    "tab": ("Tab", "Tab", 9, ""), "escape": ("Escape", "Escape", 27, ""), "esc": ("Escape", "Escape", 27, ""),
+    "backspace": ("Backspace", "Backspace", 8, ""), "delete": ("Delete", "Delete", 46, ""),
+    "space": (" ", "Space", 32, " "), "up": ("ArrowUp", "ArrowUp", 38, ""), "down": ("ArrowDown", "ArrowDown", 40, ""),
+    "left": ("ArrowLeft", "ArrowLeft", 37, ""), "right": ("ArrowRight", "ArrowRight", 39, ""),
+    "home": ("Home", "Home", 36, ""), "end": ("End", "End", 35, ""), "pageup": ("PageUp", "PageUp", 33, ""),
+    "pagedown": ("PageDown", "PageDown", 34, ""),
+    **{f"f{i}": (f"F{i}", f"F{i}", 111 + i, "") for i in range(1, 13)},
+}
+
+
+def page_link(target: targets.Target) -> "Link | None":
+    """A connection to the tab this window is showing, or None if there is none."""
+    endpoint = endpoint_for(target)
+    if endpoint is None:
+        return None
+    try:
+        return Link(_page_for(endpoint, target)["webSocketDebuggerUrl"])
+    except Unavailable:
+        return None
+
+
+def press_keys(link: Link, keys: list[str]) -> str:
+    names = [k.strip().lower() for k in keys if k.strip()]
+    modifiers = [k for k in names if k in MODIFIER_BITS]
+    main = [k for k in names if k not in MODIFIER_BITS]
+    if len(main) != 1:
+        raise Unavailable("A key press needs exactly one non-modifier key, e.g. 'ctrl+s'.")
+    key = main[0]
+    if key in NAMED_KEYS:
+        dom_key, code, vk, text = NAMED_KEYS[key]
+    elif len(key) == 1:
+        dom_key = key.upper() if "shift" in modifiers else key
+        code = f"Key{key.upper()}" if key.isalpha() else (f"Digit{key}" if key.isdigit() else "")
+        vk, text = ord(key.upper()), dom_key
+    else:
+        raise Unavailable(f"{key!r} is not a key this can send.")
+    bits = 0
+    for m in modifiers:
+        bits |= MODIFIER_BITS[m]
+    # A shortcut produces no text; typing it would insert the letter.
+    if bits & (1 | 2 | 4):
+        text = ""
+    common = {"modifiers": bits, "key": dom_key, "code": code, "windowsVirtualKeyCode": vk,
+              "nativeVirtualKeyCode": vk}
+    link.send("Input.dispatchKeyEvent", {"type": "keyDown" if text else "rawKeyDown", **common,
+                                         **({"text": text} if text else {})})
+    link.send("Input.dispatchKeyEvent", {"type": "keyUp", **common})
+    return f"pressed {'+'.join(names)} in the page"
+
+
+_SCROLL_JS = """
+(dy) => {
+  const probe = innerWidth && innerHeight ? document.elementFromPoint(innerWidth / 2, innerHeight / 2) : null;
+  let node = probe;
+  const scrollable = (n) => n && n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY);
+  while (node && node !== document.body && node !== document.documentElement && !scrollable(node)) node = node.parentElement;
+  const box = scrollable(node) ? node : document.scrollingElement;
+  const before = box.scrollTop;
+  box.dispatchEvent(new WheelEvent('wheel', {deltaY: dy, bubbles: true, cancelable: true}));
+  box.scrollBy(0, dy);
+  // Chromium delivers scroll events with the next rendered frame, and a
+  // minimised window renders none — so a page that loads more on scroll
+  // would never hear it. Said explicitly instead.
+  if (box.scrollTop !== before) {
+    if (box === document.scrollingElement) document.dispatchEvent(new Event('scroll', {bubbles: true}));
+    else box.dispatchEvent(new Event('scroll'));
+  }
+  return [before, box.scrollTop];
+}"""
+
+
+def wheel(link: Link, clicks: int) -> str:
+    """Scroll the page, or the scrollable part of it under the middle of the view.
+
+    Done in the page rather than with `Input.dispatchMouseEvent`: a synthesised
+    wheel waits for the renderer to acknowledge it, and a minimised or occluded
+    window's renderer never does — measured, the call timed out after 8s. A
+    real scroll of the right container fires the same `scroll` events and
+    intersection updates a lazy list loads on, and a `wheel` event goes with it
+    for pages that listen for that instead.
+    """
+    delta = -int(clicks) * 120
+    result = link.send("Runtime.evaluate", {"expression": f"({_SCROLL_JS})({delta})", "returnByValue": True})
+    before, after = (result.get("result", {}).get("value") or [0, 0])[:2]
+    return (f"scrolled the page {'up' if clicks > 0 else 'down'}"
+            + ("" if before != after else " — the page did not move; it may already be at the end"))
+
+
+_POINTER_JS = """
+function(kind) {
+  this.scrollIntoView({block: 'center', inline: 'center'});
+  const r = this.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const opts = {bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, view: window};
+  if (kind === 'right') {
+    this.dispatchEvent(new PointerEvent('pointerdown', {...opts, button: 2, buttons: 2}));
+    this.dispatchEvent(new MouseEvent('mousedown', {...opts, button: 2, buttons: 2}));
+    this.dispatchEvent(new PointerEvent('pointerup', {...opts, button: 2}));
+    this.dispatchEvent(new MouseEvent('mouseup', {...opts, button: 2}));
+    this.dispatchEvent(new MouseEvent('contextmenu', {...opts, button: 2}));
+  } else if (kind === 'double') {
+    this.click(); this.click();
+    this.dispatchEvent(new MouseEvent('dblclick', {...opts, button: 0, detail: 2}));
+  }
+}"""
+
+_DRAG_JS = """
+function(target) {
+  const centre = (el) => { el.scrollIntoView({block: 'center'}); const r = el.getBoundingClientRect();
+    return {clientX: r.left + r.width / 2, clientY: r.top + r.height / 2}; };
+  const data = new DataTransfer();
+  const from = centre(this), to = centre(target);
+  const ev = (type, el, at) => el.dispatchEvent(new DragEvent(type, {bubbles: true, cancelable: true, composed: true,
+                                                                   dataTransfer: data, ...at}));
+  const mouse = (type, el, at) => el.dispatchEvent(new MouseEvent(type, {bubbles: true, cancelable: true, ...at}));
+  mouse('mousedown', this, from);
+  ev('dragstart', this, from);
+  ev('drag', this, from);
+  ev('dragenter', target, to);
+  ev('dragover', target, to);
+  const accepted = !ev('drop', target, to) || true;
+  ev('dragend', this, to);
+  mouse('mouseup', target, to);
+  return accepted;
+}"""
+
+
+def pointer(node: "_Node", kind: str) -> None:
+    node._link.send("Runtime.callFunctionOn", {
+        "objectId": node._object_id(), "functionDeclaration": _POINTER_JS,
+        "arguments": [{"value": kind}]})
+
+
+def drag(source: "_Node", target: "_Node") -> None:
+    target_object = target._object_id()
+    source._link.send("Runtime.callFunctionOn", {
+        "objectId": source._object_id(), "functionDeclaration": _DRAG_JS,
+        "arguments": [{"objectId": target_object}], "returnByValue": True})
+
+
 # ── Reading ─────────────────────────────────────────────────────────────────
 
 def read(target: targets.Target) -> tree.Snapshot:
@@ -481,6 +635,7 @@ def read(target: targets.Target) -> tree.Snapshot:
                 bounds_left -= 1
 
             elements.append(tree.Element(
+                state=_state(node),
                 ref=f"e{len(elements) + 1}",
                 role=our_role,
                 name=name,
@@ -517,6 +672,23 @@ def _depths(nodes: list) -> dict:
         depths[node_id] = depth
         stack.extend((child, depth + 1) for child in children.get(node_id, []))
     return depths
+
+
+def _state(node: dict) -> str:
+    """checked / pressed / selected / expanded, from the page's own AX properties."""
+    props = {p.get("name"): (p.get("value") or {}).get("value") for p in node.get("properties") or []}
+    checked = props.get("checked")
+    if checked is not None:
+        return {"true": "checked", True: "checked", "mixed": "mixed"}.get(checked, "unchecked")
+    pressed = props.get("pressed")
+    if pressed is not None:
+        return {"true": "pressed", True: "pressed", "mixed": "mixed"}.get(pressed, "not pressed")
+    if props.get("selected") in (True, "true"):
+        return "selected"
+    expanded = props.get("expanded")
+    if expanded is not None:
+        return "expanded" if expanded in (True, "true") else "collapsed"
+    return ""
 
 
 def _disabled(node: dict) -> bool:

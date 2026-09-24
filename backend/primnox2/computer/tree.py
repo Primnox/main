@@ -195,6 +195,11 @@ class Element:
     depth: int
     hwnd: int                      # 0 for XAML/WinUI elements — see docstring
     control: object = field(repr=False, default=None)   # live COM handle
+    # checked / unchecked / mixed, pressed, selected, expanded / collapsed.
+    # Without it a model could toggle a switch but never see which way it
+    # points — measured: "make sure Wi-Fi is on" was unanswerable from a read,
+    # and a checkbox click came back "its state stayed unknown".
+    state: str = ""
 
     def actionable(self) -> bool:
         return self.enabled and bool(self.patterns)
@@ -217,6 +222,15 @@ class Element:
         if len(label) > 70:
             label = label[:70] + "…"
         parts = [f"[{self.qualified(generation)}]", self.role, repr(label)]
+        # What a labelled field actually CONTAINS. Only the label was shown, so
+        # a File Explorer row read as `Edit 'Size'` with the size itself — the
+        # single thing the question was about — nowhere in the output, and the
+        # same for every named text box holding text.
+        if self.value and self.value != self.name:
+            content = self.value if len(self.value) <= 70 else self.value[:70] + "…"
+            parts.append("= " + repr(content))
+        if self.state:
+            parts.append(self.state.upper())
         if self.patterns:
             parts.append("can=" + ",".join(self.patterns))
         if not self.enabled:
@@ -228,7 +242,7 @@ class Element:
             "ref": self.ref, "role": self.role, "name": self.name,
             "value": self.value, "patterns": self.patterns,
             "bounds": list(self.bounds), "enabled": self.enabled,
-            "depth": self.depth,
+            "depth": self.depth, "state": self.state,
         }
 
 
@@ -346,6 +360,29 @@ def live_value(element: "Element") -> "str | None":
         return element.control.GetValuePattern().Value or ""
     except Exception:
         return None
+
+
+_TOGGLE_STATES = {0: "unchecked", 1: "checked", 2: "mixed"}
+_EXPAND_STATES = {0: "collapsed", 1: "expanded", 2: "partly expanded"}
+
+
+def _read_state(control, patterns: list[str]) -> str:
+    """The one-word state of a toggle, selectable or expandable control.
+
+    Asked only of elements that support those patterns, so an ordinary button
+    pays nothing. A control that won't answer simply has no state shown —
+    never an invented one.
+    """
+    try:
+        if "toggle" in patterns:
+            return _TOGGLE_STATES.get(int(control.GetTogglePattern().ToggleState), "")
+        if "select" in patterns and bool(control.GetSelectionItemPattern().IsSelected):
+            return "selected"
+        if "expand" in patterns:
+            return _EXPAND_STATES.get(int(control.GetExpandCollapsePattern().ExpandCollapseState), "")
+    except Exception:
+        return ""
+    return ""
 
 
 def live_toggle(element: "Element") -> "str | None":
@@ -564,9 +601,9 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     """
     _ensure_uia()
     if max_depth is None:
-        max_depth = BROWSER_MAX_DEPTH if target.is_browser else MAX_DEPTH
+        max_depth = BROWSER_MAX_DEPTH if target.is_chromium else MAX_DEPTH
     if max_elements is None:
-        max_elements = BROWSER_MAX_ELEMENTS if target.is_browser else MAX_ELEMENTS
+        max_elements = BROWSER_MAX_ELEMENTS if target.is_chromium else MAX_ELEMENTS
 
     root = _cached_root(target.hwnd) if cached else None
     if root is None:
@@ -613,6 +650,7 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
                     patterns = _pattern_names(child)
                     value = _read_value(child, patterns)
                 rect = child.BoundingRectangle
+                state = _read_state(child, patterns)
                 element = Element(
                     ref=f"e{len(elements) + 1}",
                     role=role,
@@ -624,6 +662,7 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
                     depth=depth,
                     hwnd=child.NativeWindowHandle or 0,
                     control=child,
+                    state=state,
                 )
             except Exception:
                 continue
@@ -654,13 +693,33 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     # the renderer answer a request that the first walk itself made, and
     # accessibility STAYS on once switched on. A page that loads content later
     # is read normally on the next pass, with no waiting needed.
-    if (target.is_browser and not any(e.actionable() for e in elements)
+    if (target.is_chromium and (not any(e.actionable() for e in elements) or _stub_document(elements))
             and _claim_activation(target.hwnd)):
         time.sleep(BROWSER_ACTIVATION_S)
         walk()
 
     return Snapshot(handle=target.handle, title=target.title,
                     elements=elements, truncated=truncated)
+
+
+def _stub_document(elements: "list[Element]") -> bool:
+    """A page whose document exists but whose content hasn't been built yet.
+
+    An Electron app's own chrome (buttons, tabs) is actionable from the first
+    read, so "nothing actionable" never fires for it — the stub is inside the
+    document: a handful of nameless groups where the content should be.
+    """
+    doc = next((i for i, e in enumerate(elements) if e.role == "Document"), None)
+    if doc is None:
+        return False
+    depth = elements[doc].depth
+    inside = []
+    for e in elements[doc + 1:]:
+        if e.depth <= depth:
+            break
+        inside.append(e)
+    named = [e for e in inside if (e.name or "").strip()]
+    return len(named) < 8
 
 
 @dataclass
@@ -680,11 +739,13 @@ class Change:
         if self.kind == "added":
             can = (" can=" + ",".join(self.element.patterns)
                    if self.element.patterns else "")
-            return f"  ADDED   {head} {name!r}{can}"
+            state = f" {self.element.state.upper()}" if self.element.state else ""
+            return f"  ADDED   {head} {name!r}{state}{can}"
         parts = []
         for attribute, now in (("value", self.element.value),
                                ("name", self.element.name),
-                               ("enabled", self.element.enabled)):
+                               ("enabled", self.element.enabled),
+                               ("state", self.element.state)):
             if attribute in self.was:
                 parts.append(f"{attribute} {self.was[attribute]!r} -> {now!r}")
         return f"  CHANGED {head} {name!r}: " + "; ".join(parts)
@@ -742,6 +803,8 @@ def diff(before: "Snapshot | None", after: "Snapshot") -> "list[Change]":
             was["value"] = previous.value
         if previous.enabled != element.enabled:
             was["enabled"] = previous.enabled
+        if previous.state != element.state:
+            was["state"] = previous.state
         if was:
             changes.append(Change("changed", element, was))
 

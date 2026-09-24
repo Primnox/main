@@ -30,9 +30,20 @@ import re
 _DESKTOP_SHAPE_RE = re.compile(
     r'\b(window|desktop|screen|click|drag|scroll|taskbar|application|app|'
     r'notepad|excel|chrome|browser tab|minimize|maximize|resize|'
-    r'type into|open .*\.exe)\b',
+    r'type into|open .*\.exe|'
+    # The verbs and nouns of operating an interface. Measured: "press the
+    # Underline button in the formatting toolbar" and "make sure Wi-Fi is
+    # turned on in Settings" matched nothing above, the desktop tools were
+    # hidden, and the model replied that it could not control the computer.
+    r'press|toggle|turn(?:ed)? (?:on|off)|switch (?:on|off|to)|button|toolbar|menu|'
+    r'checkbox|dialog|tab)\b',
     re.IGNORECASE,
 )
+
+# Window-title separators, and words too generic to count as naming an app.
+_TITLE_SPLIT_RE = re.compile(r"\s+[-—–·|:]\s+")
+_GENERIC = {"new", "tab", "home", "page", "untitled", "window", "document", "file", "the",
+            "and", "for", "microsoft", "google", "windows"}
 
 
 def wants_desktop(user_text: "str | None") -> bool:
@@ -48,3 +59,30 @@ def wants_desktop(user_text: "str | None") -> bool:
     stronger signal is `tools/runtime.py::_focus()`'s job, not this one's).
     """
     return bool(user_text) and bool(_DESKTOP_SHAPE_RE.search(user_text))
+
+
+def names_open_window(user_text: "str | None", titles: "list[tuple[str, str]]") -> bool:
+    """Whether the request names an app that is open on screen right now.
+
+    The words of a request can say nothing about windows and still be about
+    one: "in Settings, turn on Wi-Fi", "in Mail, open the invoice". Those are
+    only desktop requests because a window called Settings or Mail exists —
+    which no regex over the text can know, and a list of window titles can.
+
+    `titles` is (title, process name) for each open window. An app counts as
+    named when one segment of its title (split on the usual " - " / " · "
+    separators) or its process name appears in the text as a whole word.
+    """
+    if not user_text:
+        return False
+    text = user_text.lower()
+    for title, process in titles:
+        candidates = [s.strip() for s in _TITLE_SPLIT_RE.split(title or "") if s.strip()]
+        candidates.append((process or "").lower().removesuffix(".exe"))
+        for candidate in candidates:
+            word = candidate.lower()
+            if len(word) < 3 or len(word) > 40 or all(part in _GENERIC for part in word.split()):
+                continue
+            if re.search(r"(?<![\w])" + re.escape(word) + r"(?![\w])", text):
+                return True
+    return False

@@ -198,7 +198,7 @@ DESKTOP_TOOLS = frozenset({
     "list_windows", "control_window", "read_window", "read_page",
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
     "wait_for", "run_steps", "undo_last", "record_workflow",
-    "replay_workflow", "end_control",
+    "replay_workflow", "end_control", "drag_element",
 })
 
 # The desktop tools that change something in the user's real applications.

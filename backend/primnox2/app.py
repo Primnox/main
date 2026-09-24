@@ -1121,6 +1121,69 @@ async def resolve_permission(request_id: str, request: Request) -> dict:
     return {"ok": broker.resolve(request_id, choice), "choice": choice}
 
 
+# ── Computer-use benchmark ───────────────────────────────────────────────────
+@app.get("/benchmark")
+async def benchmark_status() -> dict:
+    from .benchmark import service as benchmark
+    return {**benchmark.status(), "runs": benchmark.list_runs()}
+
+
+@app.post("/benchmark/runs")
+async def start_benchmark(request: Request) -> dict:
+    """Start a run. "primnox" runs send their tasks back to this server as
+    chat turns, so the address is the one this request arrived on."""
+    from .benchmark import service as benchmark
+    body = await _json(request)
+    try:
+        return benchmark.start(body.get("agent", "primnox"), body.get("scope", "real"),
+                               str(request.base_url).rstrip("/"))
+    except benchmark.BenchmarkError as exc:
+        raise HTTPException(status_code=409 if "already" in str(exc) else 400, detail=str(exc))
+
+
+@app.post("/benchmark/stop")
+async def stop_benchmark() -> dict:
+    from .benchmark import service as benchmark
+    return {"current": benchmark.stop()}
+
+
+@app.get("/benchmark/runs/{run_id}")
+async def benchmark_run(run_id: str) -> dict:
+    from .benchmark import service as benchmark
+    try:
+        return benchmark.get_run(run_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="no such benchmark run")
+
+
+@app.get("/benchmark/runs/{run_id}/report")
+async def benchmark_report(run_id: str):
+    from .benchmark import service as benchmark
+    try:
+        path = benchmark.report_path(run_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="that run has no report yet")
+    return HTMLResponse(path.read_text(encoding="utf-8"))
+
+
+@app.post("/benchmark/guard")
+async def benchmark_guard(request: Request) -> dict:
+    from .benchmark import service as benchmark
+    body = await _json(request)
+    try:
+        benchmark.set_guard(body.get("conversation_id") or "", body.get("guard") or None)
+    except benchmark.BenchmarkError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"ok": True}
+
+
+@app.post("/benchmark/release")
+async def benchmark_release(request: Request) -> dict:
+    from .benchmark import service as benchmark
+    body = await _json(request)
+    return {"closed": benchmark.release(body.get("conversation_id") or "")}
+
+
 @app.get("/tools")
 async def list_tools() -> dict:
     tools_out = []

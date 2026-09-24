@@ -225,10 +225,19 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     except Exception:                                    # pragma: no cover
         return None
     if user_text is not None:
-        from ..cognition.tool_domain import wants_desktop
-        if not wants_desktop(user_text):
+        from ..cognition.tool_domain import names_open_window, wants_desktop
+        if not wants_desktop(user_text) and not names_open_window(user_text, _open_window_titles()):
             return "no_desktop"
     return None
+
+
+def _open_window_titles() -> "list[tuple[str, str]]":
+    """(title, process) for every open window — cheap, and never fatal."""
+    try:
+        from ..computer import targets
+        return [(t.title, t.process) for t in targets.enumerate_windows()]
+    except Exception:
+        return []
 
 
 def _shortlist(request: "str | None") -> "list[str] | None":
@@ -389,7 +398,8 @@ def system_prompt(*, incognito: bool = False,
             # turn, against four tasks a turn each.
             "Anything happening in a window on screen is done with the tools "
             "above — never with run_python or run_shell, which cannot see or "
-            "touch other applications.\n"
+            "touch other applications. An app the user names (Files, Mail, "
+            "Settings…) is a window on screen: find it with list_windows.\n"
             # The prompt-injection boundary, stated once. It belongs here
             # rather than repeated on every tool result: a rule restated on
             # every observation becomes furniture the model skims, and the
@@ -897,6 +907,21 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             "not a fault — and answer without it if you can.",
         )
 
+    # A benchmark task's safety guard (Discord read-only, no Spotify account
+    # changes), held for that task's conversation only while a run from
+    # Settings is in progress. Checked before the permission prompt, because a
+    # call the benchmark forbids is not something to ask about.
+    refusal = _benchmark_refusal(name, arguments, ctx)
+    if refusal:
+        summary = f"blocked: {refusal}"
+        if ctx.conversation_id:
+            bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            bus.emit("tool.result", {"job_id": ctx.job_id, "name": name, "status": "error", "summary": summary},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+        return {**_error(name, "blocked_by_benchmark", summary),
+                "output": f"The benchmark's safety guard blocked this: {refusal}. Do not try it again."}
+
     if needs_permission(spec):
         if spec.prompt is not None:
             try:
@@ -975,6 +1000,15 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
     return {"type": "tool_result", "tool": name, **result}
+
+
+def _benchmark_refusal(name: str, arguments: dict, ctx) -> str | None:
+    from ..benchmark import service as benchmark
+    try:
+        return benchmark.refusal_for(name, arguments, ctx.conversation_id)
+    except Exception as exc:                          # noqa: BLE001
+        # A guard that cannot be evaluated must not wave the call through.
+        return f"the safety guard could not be checked ({type(exc).__name__}: {exc})"
 
 
 def _promote_large_output(name: str, result: dict, ctx) -> None:

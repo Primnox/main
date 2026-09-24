@@ -119,7 +119,7 @@ VERBS: dict[str, Verb] = {
              "narrowing this is the caller's job."),
     "click": Verb(
         "click", IRREVERSIBLE, idempotent=False, reversible=False,
-        routes=(actions.ROUTE_PATTERN, actions.ROUTE_MESSAGE),
+        routes=(actions.ROUTE_PATTERN, actions.ROUTE_PROTOCOL, actions.ROUTE_MESSAGE),
         requires=("the element is enabled",),
         produces=("whatever the application does; unknowable from here",),
         verifier="",
@@ -130,7 +130,7 @@ VERBS: dict[str, Verb] = {
              "element is a toggle and its prior state was captured."),
     "scroll": Verb(
         "scroll", READ, idempotent=False, reversible=False,
-        routes=(actions.ROUTE_MESSAGE,),
+        routes=(actions.ROUTE_PROTOCOL, actions.ROUTE_MESSAGE),
         produces=("the viewport moves; no application state changes",),
         verifier="",
         note="READ because nothing durable changes, and NOT idempotent "
@@ -138,13 +138,22 @@ VERBS: dict[str, Verb] = {
              "genuinely independent here."),
     "keys": Verb(
         "keys", IRREVERSIBLE, idempotent=False, reversible=False,
-        routes=(actions.ROUTE_ATTACHED, actions.ROUTE_FOREGROUND),
+        routes=(actions.ROUTE_PROTOCOL, actions.ROUTE_ATTACHED, actions.ROUTE_FOREGROUND),
         requires=("the window accepts input",),
         produces=("whatever the application binds those keys to",),
         verifier="",
         note="Ctrl+Enter sends the mail. A keystroke is an unlabelled click "
              "with no element to inspect first, so it cannot be classified "
              "lower than the worst thing it might be bound to."),
+    "drag": Verb(
+        "drag", IRREVERSIBLE, idempotent=False, reversible=False,
+        routes=(actions.ROUTE_PROTOCOL,),
+        requires=("both elements are on the same web page",),
+        produces=("whatever the page does with the drop; unknowable from here",),
+        verifier="",
+        note="IRREVERSIBLE for the same reason as click: a drop runs the "
+             "page's code, and 'reorder a list' and 'move to trash' are the "
+             "same gesture."),
     "wait": Verb(
         "wait", READ, idempotent=True, reversible=False,
         routes=(actions.ROUTE_PATTERN,),

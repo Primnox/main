@@ -16,6 +16,8 @@ aggressive and its reasons are written down next to each rule.
 """
 from __future__ import annotations
 
+import re
+
 import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass, asdict
@@ -106,6 +108,32 @@ class Target:
         the browser page's own document element being the thing to act on.
         """
         return self.window_class in BROWSER_CLASSES or self.process.lower() in BROWSER_PROCESSES
+
+    @property
+    def is_chromium(self) -> bool:
+        """Whether the window draws its content with Chromium — every browser
+        above, and every Electron or CEF app (Spotify, Discord, VS Code, Slack).
+
+        Those apps have the browser's accessibility behaviour without being
+        browsers: a deep live tree, and a stub until something asks for it.
+        Measured on the Spotify desktop app: 179 elements, its page a column of
+        unnamed groups with no search box, because nothing treated it as
+        Chromium and asked for the real tree.
+        """
+        return self.is_browser or self.window_class == "Chrome_WidgetWin_1"
+
+    @property
+    def is_xaml(self) -> bool:
+        """Whether this is a UWP/WinUI window — Calculator, Settings, Photos.
+
+        They draw their controls in XAML rather than as child windows, so
+        there is no control to post a key message to: a posted key is accepted
+        by the frame and dropped. Measured on Calculator: "4", "8", "2" each
+        reported as pressed while the display stayed at 0. Acting on such a
+        window means invoking its elements, or taking the foreground.
+        """
+        return (self.window_class in ("ApplicationFrameWindow", UWP_CORE_CLASS)
+                or self.process.lower() in ("applicationframehost.exe", "calculatorapp.exe"))
 
     def to_json(self) -> dict:
         data = asdict(self)
@@ -229,13 +257,29 @@ def _rank(target: Target) -> tuple:
     return (not target.foreground, target.minimized, -(width * height), target.title)
 
 
+_QUERY_FILLER = {"app", "application", "window", "the", "a", "an", "program", "browser"}
+
+
 def find(query: str) -> list[Target]:
-    """Windows matching a human phrase — a title fragment or a process name."""
+    """Windows matching a human phrase — a title fragment or a process name.
+
+    Matched on words, not the whole phrase. A model looking for the Files app
+    asks for "Files app", and no window is titled that — measured, the answer
+    was "no windows match", and the model concluded the app wasn't open. Every
+    meaningful word has to appear; "app" and "window" don't count.
+    """
     needle = (query or "").strip().lower()
     if not needle:
         return []
-    return [t for t in enumerate_windows()
-            if needle in t.title.lower() or needle in t.process.lower()]
+    windows = enumerate_windows()
+    exact = [t for t in windows if needle in t.title.lower() or needle in t.process.lower()]
+    if exact:
+        return exact
+    words = [w for w in re.findall(r"[\w.+#-]+", needle) if w not in _QUERY_FILLER]
+    if not words:
+        return []
+    return [t for t in windows
+            if all(w in t.title.lower() or w in t.process.lower() for w in words)]
 
 
 class Stale(LookupError):
