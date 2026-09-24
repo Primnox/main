@@ -29,6 +29,7 @@ import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs
 import { AdvancedTab } from '../settings/AdvancedTab';
 import { CompareSection } from '../settings/CompareSection';
 import { HelpTab } from '../settings/HelpTab';
+import { IntegrationsTab } from '../settings/IntegrationsTab';
 import { MissionControl } from '../settings/MissionControl';
 import { OmniRouteSection } from '../settings/OmniRouteSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
@@ -39,11 +40,11 @@ import { useSettingsStyles } from '../settings/shared';
 
 /* Every tab reads or writes something the backend actually has.
  *
- * Billing and the integration list stay removed: there is no plan, usage
- * meter or OAuth connection anywhere in the backend, and a "Connected" row
- * nothing connects is privacy theatre.
+ * Billing stays removed: there is no plan or usage meter anywhere in the
+ * backend. Integrations came back once there was something real behind them —
+ * a "Connected" row nothing connects is privacy theatre.
  */
-export const SETTINGS_TABS = ['General', 'Appearance', 'Models', 'Tuning', 'Tools', 'Privacy & Security', 'Advanced', 'Help', 'About'] as const;
+export const SETTINGS_TABS = ['General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Help', 'About'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 type Health = {
@@ -267,6 +268,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
           )}
 
           {tab === 'Tuning' && <TuningTab />}
+          {tab === 'Integrations' && <IntegrationsTab />}
 
           {tab === 'Tools' && (
             <>
@@ -291,6 +293,11 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                       <Badge appearance="tint" size="small" color={DANGER_COLOR[t.risk ?? t.danger] ?? 'informative'}>
                         {t.risk ?? t.danger} risk
                       </Badge>
+                      {t.group && t.group !== 'builtin' && (
+                        <Badge appearance="outline" size="small" color={t.available ? 'brand' : 'subtle'}>
+                          {t.available ? t.group : `${t.group} · not connected`}
+                        </Badge>
+                      )}
                     </div>
                     <Caption1 className={styles.toolDescription} title={t.description}>
                       {t.description}

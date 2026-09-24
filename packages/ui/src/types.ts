@@ -30,6 +30,8 @@ export type ToolCall = {
   status: string;
   arguments?: any;
   summary?: string;
+  /** Pages a web tool searched or opened, for the context panel's Links. */
+  links?: { title: string; url: string }[];
 };
 
 /** One entry in an asset's lineage. `asset_id` repeats once a version has been

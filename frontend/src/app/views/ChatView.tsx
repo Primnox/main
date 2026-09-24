@@ -396,6 +396,23 @@ export function ChatView({
     return n;
   }, [state.turns]);
 
+  /* Pages the web tools searched or opened in this conversation, newest
+     first. An opened page outranks a search result for the same address. */
+  const conversationLinks = useMemo(() => {
+    const seen = new Map<string, { title: string; url: string; opened: boolean }>();
+    for (const t of [...state.turns].reverse()) {
+      for (const c of [...t.toolCalls].reverse()) {
+        for (const l of c.links ?? []) {
+          const opened = c.name === 'fetch_url';
+          const prev = seen.get(l.url);
+          if (!prev) seen.set(l.url, { title: l.title, url: l.url, opened });
+          else if (opened && !prev.opened) seen.set(l.url, { title: l.title || prev.title, url: l.url, opened });
+        }
+      }
+    }
+    return [...seen.values()];
+  }, [state.turns]);
+
   /* Whether every turn is traced. Read once per conversation: it is a global
      setting and the Trace control only needs to know whether to offer itself. */
   const [tracingOn, setTracingOn] = useState(false);
@@ -1031,6 +1048,7 @@ export function ChatView({
             memoryVersion={memoryVersion}
             incognito={state.incognito}
             files={conversationFiles}
+            links={conversationLinks}
             onOpenFile={(id, name) => setPreview({ id, name })}
             onOpenMemory={onOpenMemory}
             outline={outline}

@@ -34,7 +34,9 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 #
 # v10 widens assets.kind's CHECK to admit 'pptx', 'docx', 'xlsx' — a
 # constraint change like v2's, so it needs the same rebuild-and-copy dance.
-SCHEMA_VERSION = 10
+#
+# v11 adds `integrations` and `calendar_events` — pure table additions.
+SCHEMA_VERSION = 11
 
 _local = threading.local()
 _db_path: Path | None = None

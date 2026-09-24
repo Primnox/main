@@ -14,6 +14,15 @@ python-multipart
 cryptography
 keyring
 
+# Integrations (primnox2/integrations/) — service APIs, web search and page
+# reading. `ddgs` is DuckDuckGo search with no account; the rest turn a page
+# into text a model can read.
+httpx
+ddgs
+beautifulsoup4
+lxml
+markdownify
+
 # Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
 # the DeBERTa PII model needs the rest of this block.
 torch

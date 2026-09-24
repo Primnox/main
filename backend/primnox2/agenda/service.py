@@ -1,0 +1,218 @@
+"""Primnox's own calendar, and the one view of it that includes Google's.
+
+Times are stored as UTC epoch milliseconds and always read back in this
+device's local time, because that is the only time zone the person at the
+keyboard means when they say "3pm". A time written without an offset is
+taken as local, for the same reason.
+
+An all-day event is stored the way Google, iCalendar and Outlook store it —
+local midnight to the midnight AFTER its last day — but everything outside
+this module speaks in its LAST DAY, inclusive: "the 15th to the 17th" is
+start 15, end 17. That is how a person and a model both say it, and doing the
+conversion in one place is what keeps Google's exclusive end dates and ours
+from drifting a day apart on screen.
+"""
+from __future__ import annotations
+
+import logging
+import time
+from datetime import date, datetime, timedelta
+
+from ..ids import new_id
+from ..storage import db
+
+log = logging.getLogger("primnox2.agenda")
+
+EVT = "cal"
+DEFAULT_DURATION = timedelta(hours=1)
+
+
+class EventError(ValueError):
+    pass
+
+
+def now_ms() -> int:
+    return int(time.time() * 1000)
+
+
+def local_now() -> datetime:
+    return datetime.now().astimezone()
+
+
+# ── time parsing ─────────────────────────────────────────────────────────────
+def parse(value: str | int | float | None, *, field: str = "time") -> datetime | None:
+    """An ISO date or date-time (or epoch ms) as an aware local datetime."""
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value / 1000).astimezone()
+    text = str(value).strip().replace("Z", "+00:00")
+    if len(text) == 10:
+        try:
+            d = date.fromisoformat(text)
+        except ValueError as exc:
+            raise EventError(f"{field} {value!r} isn't a date like 2026-09-15.") from exc
+        return datetime(d.year, d.month, d.day).astimezone()
+    try:
+        dt = datetime.fromisoformat(text.replace(" ", "T", 1))
+    except ValueError as exc:
+        raise EventError(f"{field} {value!r} isn't a date and time like 2026-09-15T15:00.") from exc
+    return dt.astimezone()          # a naive time is taken as local; an aware one converted to it
+
+
+def _ms(dt: datetime) -> int:
+    return int(dt.timestamp() * 1000)
+
+
+def _local(ms: int) -> datetime:
+    return datetime.fromtimestamp(ms / 1000).astimezone()
+
+
+def _midnight(d: date) -> datetime:
+    return datetime(d.year, d.month, d.day).astimezone()
+
+
+def _span(start: datetime, end: datetime | None, all_day: bool) -> tuple[int, int]:
+    """Storage span from user-facing start/end (for all-day: first and last day)."""
+    if all_day:
+        last = (end or start).date()
+        if last < start.date():
+            raise EventError("The event ends before it starts.")
+        return _ms(_midnight(start.date())), _ms(_midnight(last + timedelta(days=1)))
+    stop = end or start + DEFAULT_DURATION
+    if stop < start:
+        raise EventError("The event ends before it starts.")
+    return _ms(start), _ms(stop)
+
+
+def last_day(ends_at_ms: int) -> date:
+    # Noon of the day before the stored midnight: immune to a DST hour.
+    return (_local(ends_at_ms) - timedelta(hours=12)).date()
+
+
+# ── rows ─────────────────────────────────────────────────────────────────────
+def to_dict(row) -> dict:
+    r = dict(row)
+    all_day = bool(r["all_day"])
+    start, end = _local(r["starts_at"]), _local(r["ends_at"])
+    return {
+        "id": r["id"], "source": "local", "calendar": "Primnox", "title": r["title"],
+        "start": start.date().isoformat() if all_day else start.isoformat(timespec="minutes"),
+        "end": last_day(r["ends_at"]).isoformat() if all_day else end.isoformat(timespec="minutes"),
+        "all_day": all_day, "location": r["location"], "notes": r["notes"],
+        "created_at": r["created_at"], "updated_at": r["updated_at"],
+    }
+
+
+def get(event_id: str) -> dict | None:
+    row = db.connect().execute("SELECT * FROM calendar_events WHERE id=?", (event_id,)).fetchone()
+    return to_dict(row) if row else None
+
+
+def create(title: str, start, end=None, *, all_day: bool = False, location: str | None = None,
+           notes: str | None = None, origin_turn_id: str | None = None) -> dict:
+    title = (title or "").strip()
+    if not title:
+        raise EventError("An event needs a title.")
+    begin = parse(start, field="start")
+    if begin is None:
+        raise EventError("An event needs a start.")
+    if not all_day and isinstance(start, str) and len(start.strip()) == 10 and end in (None, ""):
+        all_day = True
+    starts, ends = _span(begin, parse(end, field="end"), all_day)
+    eid, ts = new_id(EVT), now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO calendar_events (id,title,starts_at,ends_at,all_day,location,notes,origin_turn_id,created_at,updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (eid, title, starts, ends, int(all_day), (location or "").strip() or None, (notes or "").strip() or None,
+             origin_turn_id, ts, ts),
+        )
+    return get(eid) or {}
+
+
+def update(event_id: str, **changes) -> dict:
+    current = db.connect().execute("SELECT * FROM calendar_events WHERE id=?", (event_id,)).fetchone()
+    if current is None:
+        raise EventError(f"There is no Primnox calendar event {event_id!r}.")
+    row = dict(current)
+    was_all_day = bool(row["all_day"])
+    all_day = was_all_day if changes.get("all_day") is None else bool(changes["all_day"])
+    given = lambda key: changes.get(key) not in (None, "")
+
+    if given("start") or given("end") or all_day != was_all_day:
+        old_start = _local(row["starts_at"])
+        old_end = _midnight(last_day(row["ends_at"])) if was_all_day else _local(row["ends_at"])
+        begin = parse(changes.get("start"), field="start") if given("start") else old_start
+        if given("end"):
+            finish = parse(changes["end"], field="end")
+        elif given("start"):
+            # Moving the start keeps the length — "move it to 4pm" means the
+            # whole event, not a longer one.
+            finish = begin + (old_end - old_start)
+        elif all_day and not was_all_day:
+            finish = None                       # becomes a one-day event
+        else:
+            finish = old_end
+        row["starts_at"], row["ends_at"] = _span(begin, finish, all_day)
+
+    if changes.get("title") is not None:
+        if not str(changes["title"]).strip():
+            raise EventError("An event needs a title.")
+        row["title"] = str(changes["title"]).strip()
+    for key in ("location", "notes"):
+        if changes.get(key) is not None:
+            row[key] = str(changes[key]).strip() or None
+    with db.tx() as c:
+        c.execute(
+            "UPDATE calendar_events SET title=?, starts_at=?, ends_at=?, all_day=?, location=?, notes=?, updated_at=?"
+            " WHERE id=?",
+            (row["title"], row["starts_at"], row["ends_at"], int(all_day), row["location"], row["notes"], now_ms(), event_id),
+        )
+    return get(event_id) or {}
+
+
+def delete(event_id: str) -> dict:
+    event = get(event_id)
+    if event is None:
+        raise EventError(f"There is no Primnox calendar event {event_id!r}.")
+    with db.tx() as c:
+        c.execute("DELETE FROM calendar_events WHERE id=?", (event_id,))
+    return event
+
+
+def in_range(start: datetime, end: datetime, query: str | None = None) -> list[dict]:
+    rows = db.connect().execute(
+        "SELECT * FROM calendar_events WHERE starts_at < ? AND ends_at > ? ORDER BY starts_at",
+        (_ms(end), _ms(start)),
+    ).fetchall()
+    events = [to_dict(r) for r in rows]
+    if query:
+        q = query.lower()
+        events = [e for e in events if q in f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()]
+    return events
+
+
+def combined(start: datetime, end: datetime, query: str | None = None) -> dict:
+    """Primnox's events and, if connected, Google's — with Google's failure
+    reported rather than hidden, so an empty week is never mistaken for a
+    calendar that couldn't be read."""
+    from ..integrations import google
+    from ..integrations.net import IntegrationError
+
+    events = in_range(start, end, query)
+    google_state: dict = {"connected": google.calendar_ready()}
+    if google_state["connected"]:
+        try:
+            events += google.calendar_events(start, end, query)
+        except IntegrationError as exc:
+            google_state["error"] = str(exc)
+    events.sort(key=lambda e: (_sort_key(e["start"]), e["title"]))
+    return {"events": events, "google": google_state}
+
+
+def _sort_key(value: str) -> float:
+    try:
+        return parse(value).timestamp()
+    except (EventError, TypeError):
+        return 0.0

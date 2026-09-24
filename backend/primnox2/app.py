@@ -1087,8 +1087,15 @@ async def list_tools() -> dict:
             # What the Tools page shows; `danger` is what decides prompting.
             "risk": risk, "risk_note": note,
             "parameters": s.parameters,
-            "manifest": s.manifest.to_dict() if s.manifest else None})
+            "manifest": s.manifest.to_dict() if s.manifest else None,
+            "group": s.group, "available": s.is_available()})
     return {"tools": tools_out}
+
+
+# Integrations, the calendar and notes (integrations/routes.py).
+from .integrations.routes import router as _integrations_router  # noqa: E402
+
+app.include_router(_integrations_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────

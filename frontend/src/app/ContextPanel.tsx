@@ -19,14 +19,22 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { BrainCircuitRegular, ChatRegular, DismissRegular, EyeOffRegular, OrganizationRegular } from '@fluentui/react-icons';
+import {
+  BrainCircuitRegular,
+  ChatRegular,
+  DismissRegular,
+  DocumentGlobeRegular,
+  EyeOffRegular,
+  GlobeSearchRegular,
+  OrganizationRegular,
+} from '@fluentui/react-icons';
 import { fileKindLabel, type OutlineItem } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
 import { OutlinePanel } from './OutlinePanel';
 
-const BASE_TABS = ['Context', 'Files', 'Memory'] as const;
+const BASE_TABS = ['Context', 'Files', 'Links', 'Memory'] as const;
 type PanelTab = (typeof BASE_TABS)[number] | 'Plan';
 
 const MEMORY_PREVIEW = 8;
@@ -59,6 +67,7 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusMedium,
     textAlign: 'left',
     color: tokens.colorNeutralForeground1,
+    textDecorationLine: 'none',
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   itemIcon: { color: tokens.colorNeutralForeground3, marginTop: '2px', flex: 'none' },
@@ -81,6 +90,14 @@ const useStyles = makeStyles({
   graphButton: { marginTop: tokens.spacingVerticalS },
 });
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
 /* The right-hand rail of the chat screen, all of it live.
  *
  * Context is the open conversation. Files are the ones this conversation has
@@ -96,6 +113,7 @@ export function ContextPanel({
   memoryVersion = 0,
   incognito,
   files,
+  links,
   onOpenFile,
   onOpenMemory,
   outline,
@@ -109,6 +127,7 @@ export function ContextPanel({
   memoryVersion?: number;
   incognito: boolean;
   files: { id: string; name: string; kind: string }[];
+  links: { title: string; url: string; opened: boolean }[];
   onOpenFile: (id: string, name: string) => void;
   onOpenMemory: () => void;
   outline: OutlineItem[];
@@ -319,6 +338,32 @@ export function ContextPanel({
                   <span className={styles.sub}>{fileKindLabel(f.kind, f.name)}</span>
                 </div>
               </button>
+            ))}
+          </>
+        )}
+
+        {tab === 'Links' && (
+          <>
+            <Text className={styles.sectionLabel}>Found on the web</Text>
+            {links.length === 0 && (
+              <Text className={styles.empty}>No web pages yet. Ask something current and Primnox will search.</Text>
+            )}
+            {links.map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className={styles.item} title={l.url}>
+                {l.opened ? (
+                  <DocumentGlobeRegular fontSize={16} className={styles.itemIcon} />
+                ) : (
+                  <GlobeSearchRegular fontSize={16} className={styles.itemIcon} />
+                )}
+                <div className={styles.itemText}>
+                  <Text>{l.title || hostOf(l.url)}</Text>
+                  <br />
+                  <span className={styles.sub}>
+                    {hostOf(l.url)}
+                    {l.opened ? ' · read' : ' · search result'}
+                  </span>
+                </div>
+              </a>
             ))}
           </>
         )}

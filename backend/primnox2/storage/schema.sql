@@ -627,3 +627,41 @@ CREATE TABLE IF NOT EXISTS settings (
 --   UPDATE turns SET status='failed', error_code='internal',
 --                    error_message='interrupted by shutdown', completed_at=:now
 --    WHERE status NOT IN ('completed','failed','cancelled');
+
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- v11 — connected services (integrations/store.py).
+--
+-- A row means a service is connected, and as whom. The credential itself is
+-- never here: tokens and refresh tokens live in the OS keyring, the same place
+-- model keys do, so a copied primnox.db carries no way into anyone's GitHub or
+-- Gmail. `config` holds only what is safe to read back to a screen.
+-- ─────────────────────────────────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS integrations (
+    id           TEXT PRIMARY KEY,
+    account      TEXT,
+    config       TEXT    NOT NULL DEFAULT '{}',   -- JSON, never a secret
+    status       TEXT    NOT NULL DEFAULT 'connected',
+    error        TEXT,
+    connected_at INTEGER NOT NULL,
+    updated_at   INTEGER NOT NULL,
+    CHECK (status IN ('connected','error'))
+);
+
+-- v11 — Primnox's own calendar (agenda/service.py). Times are UTC epoch ms;
+-- an all-day event spans local midnight to local midnight of its last day.
+CREATE TABLE IF NOT EXISTS calendar_events (
+    id             TEXT    PRIMARY KEY,
+    title          TEXT    NOT NULL,
+    starts_at      INTEGER NOT NULL,
+    ends_at        INTEGER NOT NULL,
+    all_day        INTEGER NOT NULL DEFAULT 0,
+    location       TEXT,
+    notes          TEXT,
+    origin_turn_id TEXT,                          -- no FK: informational only
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    CHECK (all_day IN (0,1)),
+    CHECK (ends_at >= starts_at)
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_events_start ON calendar_events(starts_at);

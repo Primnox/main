@@ -215,7 +215,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links }
           : c),
       })) };
 
@@ -583,6 +583,10 @@ export type ToolSpec = {
      high`. */
   risk?: 'low' | 'medium' | 'high' | string;
   risk_note?: string | null;
+  /** "builtin", or the integration the tool belongs to. */
+  group?: string;
+  /** Whether the model is currently told about it (its service is connected). */
+  available?: boolean;
 };
 
 /** GET /search — chats and documents whose text matches. */
@@ -590,6 +594,59 @@ export type SearchResults = {
   conversations: { id: string; title: string; archived: boolean; snippet: string }[];
   documents: { id: string; title: string; kind: string; snippet: string }[];
 };
+
+/** A connectable service from GET /integrations. Credentials never come back. */
+export type Integration = {
+  id: string;
+  name: string;
+  description: string;
+  reads: string;
+  auth: 'token' | 'oauth' | 'none';
+  icon: string | null;
+  note: string | null;
+  fields: { key: string; label: string; secret: boolean; optional: boolean; placeholder: string; help: string }[];
+  setup: { text: string; url: string | null }[];
+  tools: { name: string; description: string; danger: string }[];
+  connected: boolean;
+  status: 'connected' | 'error' | 'disconnected';
+  account: string | null;
+  error: string | null;
+  config: Record<string, unknown>;
+  connected_at: number | null;
+};
+
+/** An event from GET /calendar/events. All-day `end` is the LAST day, inclusive. */
+export type CalendarEvent = {
+  id: string;
+  source: 'local' | 'google';
+  calendar: string | null;
+  color?: string | null;
+  title: string;
+  start: string;
+  end: string;
+  all_day: boolean;
+  location: string | null;
+  notes: string | null;
+  url?: string | null;
+};
+
+export type CalendarEventInput = {
+  title: string;
+  start: string;
+  end?: string | null;
+  all_day?: boolean;
+  location?: string | null;
+  notes?: string | null;
+};
+
+/* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
+   toISOString() would move a local midnight to the previous day in UTC. */
+export function localIso(d: Date): string {
+  const pad = (n: number) => String(Math.abs(n)).padStart(2, '0');
+  const offset = -d.getTimezoneOffset();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`
+    + `${offset >= 0 ? '+' : '-'}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`;
+}
 
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
@@ -688,6 +745,47 @@ export const api = {
     fetch(`${API}/memories`, { method: 'DELETE' }).then(json),
 
   tools: (): Promise<{ tools: ToolSpec[] }> => fetch(`${API}/tools`).then(json),
+
+  integrations: (): Promise<{ integrations: Integration[] }> => fetch(`${API}/integrations`).then(json),
+  /** Verifies the credential with the service before anything is stored. */
+  connectIntegration: (id: string, fields: Record<string, string>): Promise<Integration> =>
+    fetch(`${API}/integrations/${id}/connect`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }),
+    }).then(json),
+  testIntegration: (id: string): Promise<Integration> =>
+    fetch(`${API}/integrations/${id}/test`, { method: 'POST' }).then(json),
+  disconnectIntegration: (id: string): Promise<Integration> =>
+    fetch(`${API}/integrations/${id}`, { method: 'DELETE' }).then(json),
+  /** Starts Google sign-in; the backend opens the system browser itself. */
+  googleAuthorize: (clientId: string, clientSecret: string): Promise<{ auth_url: string; opened: boolean }> =>
+    fetch(`${API}/integrations/google/authorize`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
+    }).then(json),
+
+  calendarEvents: (start: Date, end: Date): Promise<{ events: CalendarEvent[]; google: { connected: boolean; error?: string } }> =>
+    fetch(`${API}/calendar/events?start=${encodeURIComponent(localIso(start))}&end=${encodeURIComponent(localIso(end))}`).then(json),
+  createEvent: (event: CalendarEventInput): Promise<CalendarEvent> =>
+    fetch(`${API}/calendar/events`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(event),
+    }).then(json),
+  updateEvent: (id: string, changes: Partial<CalendarEventInput>): Promise<CalendarEvent> =>
+    fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+    }).then(json),
+  deleteEvent: (id: string): Promise<CalendarEvent> =>
+    fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+
+  /** A note written outside a chat: a one-file markdown workspace. */
+  createNote: (title: string, content: string) =>
+    fetch(`${API}/workspaces`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title, content }),
+    }).then(json),
+  /** Saves as a new version, so an edit is as reversible as the model's. */
+  saveWorkspaceFiles: (id: string, files: Record<string, string>, title?: string) =>
+    fetch(`${API}/workspaces/${id}/files`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files, title }),
+    }).then(json),
   workspace: (id: string, version?: number) =>
     fetch(`${API}/workspaces/${id}${version ? `?version=${version}` : ''}`).then(json),
   /** Undo as a forward move — the reverted version is never destroyed. */

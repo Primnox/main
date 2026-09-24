@@ -1,26 +1,54 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Body1,
   Button,
+  Caption1,
+  Dialog,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Field,
+  Input,
+  Link,
   MessageBar,
   MessageBarBody,
-  MessageBarTitle,
+  Spinner,
+  Switch,
   Text,
+  Textarea,
   Title2,
+  Title3,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ChevronLeftRegular, ChevronRightRegular } from '@fluentui/react-icons';
+import {
+  AddRegular,
+  CalendarLtrRegular,
+  ChevronLeftRegular,
+  ChevronRightRegular,
+  LocationRegular,
+  OpenRegular,
+} from '@fluentui/react-icons';
+import { api, type CalendarEvent, type CalendarEventInput } from '../../lib/crs';
+
+const MAX_CHIPS = 3;
+const DAY_MS = 86_400_000;
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalL },
+  root: { display: 'flex', height: '100%', minHeight: 0 },
+  main: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
+  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalM },
+  label: { minWidth: '11ch' },
   spacer: { flex: 1 },
-  notice: { marginBottom: tokens.spacingVerticalL },
+  notice: { marginBottom: tokens.spacingVerticalM },
+  hint: { color: tokens.colorNeutralForeground3, display: 'block', marginBottom: tokens.spacingVerticalM },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
+    gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     borderRadius: tokens.borderRadiusMedium,
     overflow: 'hidden',
@@ -35,12 +63,23 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
   },
   day: {
-    minHeight: '88px',
+    minHeight: '104px',
     padding: tokens.spacingHorizontalXS,
     borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    minWidth: 0,
+    cursor: 'pointer',
+    textAlign: 'left',
+    backgroundColor: tokens.colorNeutralBackground1,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
-  dayNum: { fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3 },
+  outside: { backgroundColor: tokens.colorNeutralBackground2, color: tokens.colorNeutralForeground4 },
+  selected: { boxShadow: `inset 0 0 0 2px ${tokens.colorBrandStroke1}` },
+  // The cell is a flex column, which would stretch the today badge across it.
+  dayNum: { alignSelf: 'flex-start', fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3, marginBottom: '2px' },
   today: {
     display: 'inline-grid',
     placeItems: 'center',
@@ -51,82 +90,476 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForegroundOnBrand,
     fontWeight: tokens.fontWeightSemibold,
   },
+  chip: {
+    display: 'block',
+    width: '100%',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontSize: tokens.fontSizeBase100,
+    lineHeight: tokens.lineHeightBase200,
+    padding: `1px ${tokens.spacingHorizontalXS}`,
+    borderRadius: tokens.borderRadiusSmall,
+    borderLeft: `3px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorNeutralForeground1,
+    textAlign: 'left',
+    cursor: 'pointer',
+    ':hover': { backgroundColor: tokens.colorBrandBackground2Hover },
+  },
+  chipGoogle: { backgroundColor: tokens.colorNeutralBackground3, ':hover': { backgroundColor: tokens.colorNeutralBackground3Hover } },
+  more: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
+  side: {
+    width: '320px',
+    flex: 'none',
+    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    padding: tokens.spacingHorizontalL,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    overflowY: 'auto',
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  sideHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  item: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    width: '100%',
+    padding: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusMedium,
+    borderLeft: `3px solid ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    textAlign: 'left',
+    cursor: 'pointer',
+    color: tokens.colorNeutralForeground1,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
+  itemMeta: { color: tokens.colorNeutralForeground3, display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  empty: { color: tokens.colorNeutralForeground3 },
+  form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
+  pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
+  readOnly: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  notes: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
 });
 
-/* A real month grid — today is today, and the arrows move — with nothing on
- * it, because nothing exists to put there.
+/* ── dates ─────────────────────────────────────────────────────────────── */
+const pad = (n: number) => String(n).padStart(2, '0');
+const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const timeKey = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/** A date-only string is a local calendar day, not UTC midnight. */
+function parseWhen(value: string): Date {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [y, m, d] = value.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+  return new Date(value);
+}
+
+/** [start, end) in real time — an all-day event runs to the midnight after its last day. */
+function span(e: CalendarEvent): [number, number] {
+  const start = parseWhen(e.start).getTime();
+  const end = e.all_day ? addDays(parseWhen(e.end), 1).getTime() : parseWhen(e.end).getTime();
+  return [start, Math.max(end, start + 1)];
+}
+
+const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+function describeWhen(e: CalendarEvent): string {
+  const start = parseWhen(e.start);
+  const end = parseWhen(e.end);
+  if (e.all_day) {
+    return dateKey(start) === dateKey(end) ? 'All day' : `${shortDayFmt.format(start)} – ${shortDayFmt.format(end)}`;
+  }
+  return dateKey(start) === dateKey(end)
+    ? `${timeFmt.format(start)} – ${timeFmt.format(end)}`
+    : `${shortDayFmt.format(start)} ${timeFmt.format(start)} – ${shortDayFmt.format(end)} ${timeFmt.format(end)}`;
+}
+
+/* The calendar: Primnox's own events, and Google Calendar's beside them when
+ * Google is connected.
  *
- * There is no calendar store in the backend and no calendar tool the model
- * can call, so every event this screen used to show was invented. Showing a
- * plausible "Project Meeting" on the 15th is worse than an empty grid: it
- * reads as the app knowing your schedule. The notice says what is missing
- * rather than leaving the emptiness to be mistaken for a quiet month.
+ * Primnox events are the user's to edit here and the model's to add through
+ * the calendar tools — the same store, so something scheduled in a chat is on
+ * this grid the next time it loads. Google events are shown read-only with a
+ * link back to Google, because Primnox's Google connection cannot write, and
+ * an edit field that silently does nothing is worse than no field.
  */
-export function CalendarView() {
+export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void }) {
   const styles = useStyles();
-  const now = new Date();
-  const [cursor, setCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
+  const today = startOfDay(new Date());
+  const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [selected, setSelected] = useState<Date>(today);
+  const [events, setEvents] = useState<CalendarEvent[] | null>(null);
+  const [google, setGoogle] = useState<{ connected: boolean; error?: string } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
 
-  const { cells, label } = useMemo(() => {
-    const year = cursor.getFullYear();
-    const month = cursor.getMonth();
-    const startDow = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    return {
-      cells: [...Array(startDow).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)] as (number | null)[],
-      label: new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(cursor),
-    };
-  }, [cursor]);
+  /* Six rows from the Sunday on or before the 1st: every month fits, and the
+     grid doesn't jump in height as the arrows move. */
+  const gridStart = useMemo(() => addDays(cursor, -cursor.getDay()), [cursor]);
+  const days = useMemo(() => Array.from({ length: 42 }, (_, i) => addDays(gridStart, i)), [gridStart]);
 
+  const load = useCallback(async () => {
+    try {
+      const d = await api.calendarEvents(gridStart, addDays(gridStart, 42));
+      setEvents(d.events ?? []);
+      setGoogle(d.google ?? null);
+      setLoadError(null);
+    } catch (e) {
+      setEvents((prev) => prev ?? []);
+      setLoadError(e instanceof Error ? e.message : String(e));
+    }
+  }, [gridStart]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const byDay = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    for (const e of events ?? []) {
+      const [s, end] = span(e);
+      for (let d = startOfDay(new Date(s)); d.getTime() < end; d = addDays(d, 1)) {
+        const key = dateKey(d);
+        map.set(key, [...(map.get(key) ?? []), e]);
+      }
+    }
+    // All-day first, then by start time.
+    for (const list of map.values()) {
+      list.sort((a, b) => Number(b.all_day) - Number(a.all_day) || span(a)[0] - span(b)[0]);
+    }
+    return map;
+  }, [events]);
+
+  const label = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(cursor);
   const dow = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-    // 2023-01-01 was a Sunday; the grid starts on Sunday to match getDay().
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));
+    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));   // 2023-01-01 was a Sunday
   }, []);
-
-  const isThisMonth = cursor.getFullYear() === now.getFullYear() && cursor.getMonth() === now.getMonth();
   const move = (delta: number) => setCursor((c) => new Date(c.getFullYear(), c.getMonth() + delta, 1));
+  const goToday = () => {
+    setCursor(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelected(today);
+  };
+  const selectedEvents = byDay.get(dateKey(selected)) ?? [];
 
   return (
     <div className={styles.root}>
-      <div className={styles.header}>
-        <Tooltip content="Previous month" relationship="label">
-          <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
-        </Tooltip>
-        <Title2>{label}</Title2>
-        <Tooltip content="Next month" relationship="label">
-          <Button appearance="subtle" icon={<ChevronRightRegular />} onClick={() => move(1)} />
-        </Tooltip>
-        <div className={styles.spacer} />
-        {!isThisMonth && (
-          <Button appearance="outline" onClick={() => setCursor(new Date(now.getFullYear(), now.getMonth(), 1))}>
+      <div className={styles.main}>
+        <div className={styles.header}>
+          <Tooltip content="Previous month" relationship="label">
+            <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
+          </Tooltip>
+          <Tooltip content="Next month" relationship="label">
+            <Button appearance="subtle" icon={<ChevronRightRegular />} onClick={() => move(1)} />
+          </Tooltip>
+          <Title2 className={styles.label}>{label}</Title2>
+          {events === null && <Spinner size="tiny" />}
+          <div className={styles.spacer} />
+          <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
+          <Button appearance="primary" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })}>
+            New event
+          </Button>
+        </div>
+
+        {loadError && (
+          <MessageBar intent="error" className={styles.notice}>
+            <MessageBarBody>Couldn't load the calendar: {loadError}</MessageBarBody>
+          </MessageBar>
         )}
+        {google?.error && (
+          <MessageBar intent="warning" layout="multiline" className={styles.notice}>
+            <MessageBarBody>Google Calendar couldn't be read, so only Primnox events are shown. {google.error}</MessageBarBody>
+          </MessageBar>
+        )}
+        {google && !google.connected && (
+          <Caption1 className={styles.hint}>
+            Showing Primnox's calendar. Events you or Primnox add in a chat appear here.{' '}
+            {onConnectGoogle && <Link onClick={onConnectGoogle}>Connect Google Calendar</Link>}
+          </Caption1>
+        )}
+
+        <div className={styles.grid}>
+          {dow.map((d) => (
+            <div key={d} className={styles.dow}>
+              {d}
+            </div>
+          ))}
+          {days.map((day) => {
+            const key = dateKey(day);
+            const list = byDay.get(key) ?? [];
+            const inMonth = day.getMonth() === cursor.getMonth();
+            return (
+              <div
+                key={key}
+                role="button"
+                tabIndex={0}
+                aria-label={`${dayFmt.format(day)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
+                className={mergeClasses(styles.day, !inMonth && styles.outside, key === dateKey(selected) && styles.selected)}
+                onClick={() => setSelected(day)}
+                onDoubleClick={() => setEditing({ event: null, day })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') setSelected(day);
+                }}
+              >
+                <Text className={mergeClasses(styles.dayNum, key === dateKey(today) && styles.today)}>{day.getDate()}</Text>
+                {list.slice(0, MAX_CHIPS).map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    className={mergeClasses(styles.chip, e.source === 'google' && styles.chipGoogle)}
+                    style={e.source === 'google' && e.color ? { borderLeftColor: e.color } : undefined}
+                    title={`${e.title} · ${describeWhen(e)}`}
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      setSelected(day);
+                      setEditing({ event: e, day });
+                    }}
+                  >
+                    {e.all_day ? '' : `${timeFmt.format(parseWhen(e.start))} `}
+                    {e.title}
+                  </button>
+                ))}
+                {list.length > MAX_CHIPS && <span className={styles.more}>+{list.length - MAX_CHIPS} more</span>}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
-      <MessageBar intent="info" layout="multiline" className={styles.notice}>
-        <MessageBarBody>
-          <MessageBarTitle>No calendar connected</MessageBarTitle>
-          Primnox doesn't have access to a calendar yet, so there are no events to show and it can't schedule anything
-          for you.
-        </MessageBarBody>
-      </MessageBar>
-
-      <div className={styles.grid}>
-        {dow.map((d) => (
-          <div key={d} className={styles.dow}>
-            {d}
-          </div>
-        ))}
-        {cells.map((day, i) => (
-          <div key={i} className={styles.day}>
-            {day && (
-              <Text className={mergeClasses(styles.dayNum, isThisMonth && day === now.getDate() && styles.today)}>{day}</Text>
+      <aside className={styles.side} aria-label="Selected day">
+        <div className={styles.sideHead}>
+          <Title3>{dayFmt.format(selected)}</Title3>
+          <Tooltip content="Add an event on this day" relationship="label">
+            <Button appearance="subtle" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })} />
+          </Tooltip>
+        </div>
+        {selectedEvents.length === 0 && <Body1 className={styles.empty}>Nothing scheduled.</Body1>}
+        {selectedEvents.map((e) => (
+          <button
+            key={e.id}
+            type="button"
+            className={styles.item}
+            style={e.source === 'google' && e.color ? { borderLeftColor: e.color } : undefined}
+            onClick={() => setEditing({ event: e, day: selected })}
+          >
+            <Text weight="semibold">{e.title}</Text>
+            <Caption1 className={styles.itemMeta}>
+              {describeWhen(e)} · {e.source === 'google' ? `Google · ${e.calendar}` : 'Primnox'}
+            </Caption1>
+            {e.location && (
+              <Caption1 className={styles.itemMeta}>
+                <LocationRegular fontSize={12} /> {e.location}
+              </Caption1>
             )}
-          </div>
+          </button>
         ))}
-      </div>
+      </aside>
+
+      {editing && (
+        <EventDialog
+          event={editing.event}
+          day={editing.day}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            setEditing(null);
+            await load();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function EventDialog({
+  event,
+  day,
+  onClose,
+  onSaved,
+}: {
+  event: CalendarEvent | null;
+  day: Date;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const styles = useStyles();
+  const initialStart = event ? parseWhen(event.start) : new Date(day.getFullYear(), day.getMonth(), day.getDate(), 9, 0);
+  const initialEnd = event ? parseWhen(event.end) : new Date(initialStart.getTime() + 3_600_000);
+  const [title, setTitle] = useState(event?.title ?? '');
+  const [allDay, setAllDay] = useState(event?.all_day ?? false);
+  const [startDate, setStartDate] = useState(dateKey(initialStart));
+  const [startTime, setStartTime] = useState(timeKey(initialStart));
+  const [endDate, setEndDate] = useState(dateKey(initialEnd));
+  const [endTime, setEndTime] = useState(timeKey(initialEnd));
+  const [location, setLocation] = useState(event?.location ?? '');
+  const [notes, setNotes] = useState(event?.notes ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  if (event?.source === 'google') {
+    return (
+      <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
+        <DialogSurface>
+          <DialogBody>
+            <DialogTitle>{event.title}</DialogTitle>
+            <DialogContent className={styles.readOnly}>
+              <Body1>{describeWhen(event)}{event.all_day ? '' : ` · ${shortDayFmt.format(parseWhen(event.start))}`}</Body1>
+              <Caption1 className={styles.itemMeta}>
+                <CalendarLtrRegular fontSize={14} /> Google Calendar · {event.calendar}
+              </Caption1>
+              {event.location && (
+                <Caption1 className={styles.itemMeta}>
+                  <LocationRegular fontSize={14} /> {event.location}
+                </Caption1>
+              )}
+              {event.notes && <Body1 className={styles.notes}>{event.notes}</Body1>}
+              <Caption1 className={styles.empty}>Primnox can read Google Calendar but not change it.</Caption1>
+            </DialogContent>
+            <DialogActions>
+              {event.url && (
+                <Link href={event.url} target="_blank" rel="noreferrer">
+                  <OpenRegular fontSize={14} /> Open in Google Calendar
+                </Link>
+              )}
+              <Button appearance="primary" onClick={onClose}>
+                Close
+              </Button>
+            </DialogActions>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
+    );
+  }
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    const input: CalendarEventInput = {
+      title,
+      all_day: allDay,
+      start: allDay ? startDate : `${startDate}T${startTime}`,
+      end: allDay ? endDate : `${endDate}T${endTime}`,
+      location,
+      notes,
+    };
+    try {
+      if (event) await api.updateEvent(event.id, input);
+      else await api.createEvent(input);
+      onSaved();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!event) return;
+    setBusy(true);
+    try {
+      await api.deleteEvent(event.id);
+      onSaved();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+
+  /* Moving the start date carries the end with it, so a one-hour event stays
+     one hour instead of quietly becoming three days long. */
+  const changeStartDate = (value: string) => {
+    if (!value) return;
+    const shift = parseWhen(value).getTime() - parseWhen(startDate).getTime();
+    setStartDate(value);
+    setEndDate((end) => dateKey(new Date(parseWhen(end).getTime() + Math.round(shift / DAY_MS) * DAY_MS)));
+  };
+
+  return (
+    <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>{event ? 'Edit event' : 'New event'}</DialogTitle>
+          <DialogContent>
+            <form
+              className={styles.form}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (title.trim() && !busy) save();
+              }}
+              onKeyDown={(e) => {
+                // A form with date and time fields never submits on Enter by
+                // itself, so Enter in any single-line field saves explicitly.
+                if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT') {
+                  e.preventDefault();
+                  if (title.trim() && !busy) save();
+                }
+              }}
+            >
+              <Field label="Title" required>
+                <Input value={title} onChange={(_, d) => setTitle(d.value)} autoFocus />
+              </Field>
+              <Switch checked={allDay} onChange={(_, d) => setAllDay(d.checked)} label="All day" />
+              <div className={styles.pair}>
+                <Field label={allDay ? 'First day' : 'Starts'}>
+                  <Input type="date" value={startDate} onChange={(_, d) => changeStartDate(d.value)} />
+                </Field>
+                {!allDay && (
+                  <Field label="at">
+                    <Input type="time" value={startTime} onChange={(_, d) => setStartTime(d.value)} />
+                  </Field>
+                )}
+                <Field label={allDay ? 'Last day' : 'Ends'}>
+                  <Input type="date" value={endDate} onChange={(_, d) => setEndDate(d.value)} />
+                </Field>
+                {!allDay && (
+                  <Field label="at">
+                    <Input type="time" value={endTime} onChange={(_, d) => setEndTime(d.value)} />
+                  </Field>
+                )}
+              </div>
+              <Field label="Location">
+                <Input value={location} onChange={(_, d) => setLocation(d.value)} />
+              </Field>
+              <Field label="Notes">
+                <Textarea value={notes} onChange={(_, d) => setNotes(d.value)} resize="vertical" />
+              </Field>
+              {error && (
+                <MessageBar intent="error">
+                  <MessageBarBody>{error}</MessageBarBody>
+                </MessageBar>
+              )}
+            </form>
+          </DialogContent>
+          <DialogActions fluid>
+            {event &&
+              (confirmDelete ? (
+                <Button appearance="primary" disabled={busy} onClick={remove}>
+                  Confirm delete
+                </Button>
+              ) : (
+                <Button appearance="subtle" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                  Delete
+                </Button>
+              ))}
+            <div className={styles.spacer} />
+            <Button appearance="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button appearance="primary" disabled={!title.trim() || busy} onClick={save}>
+              {busy ? 'Saving…' : 'Save'}
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
   );
 }
