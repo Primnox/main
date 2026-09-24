@@ -24,7 +24,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GlobeRegular, LockClosedRegular } from '@fluentui/react-icons';
+import { ChatMultipleRegular, GlobeRegular, LockClosedRegular } from '@fluentui/react-icons';
 import { api, type Integration } from '../../lib/crs';
 import { StatusDot, useSettingsStyles } from './shared';
 
@@ -65,6 +65,15 @@ function Logos({ integration }: { integration: Integration }) {
     );
   }
   const logos = LOGOS[integration.id] ?? [];
+  // A service without a logo file (Reddit) gets a neutral glyph rather than
+  // an empty gap where the others have one.
+  if (logos.length === 0) {
+    return (
+      <span className={styles.logos} aria-hidden="true">
+        <ChatMultipleRegular className={styles.webLogo} />
+      </span>
+    );
+  }
   return (
     <span className={styles.logos} aria-hidden="true">
       {logos.map((src) => (

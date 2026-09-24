@@ -108,7 +108,7 @@ def advertised() -> str:
 # ── catalogue and availability ───────────────────────────────────────────────
 def test_catalogue_lists_every_service_read_only():
     ids = {i["id"] for i in catalog.list_all()}
-    assert ids == {"github", "google", "notion", "slack", "web"}
+    assert ids == {"github", "google", "notion", "reddit", "slack", "web"}
     for item in catalog.list_all():
         assert item["setup"], f"{item['id']} has no setup steps"
         # Every account-backed service says, before connecting, that it cannot write.

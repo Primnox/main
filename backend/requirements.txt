@@ -22,6 +22,10 @@ ddgs
 beautifulsoup4
 lxml
 markdownify
+# Agent Reach readers (integrations/reach.py): RSS/Atom/RDF feeds, and YouTube
+# captions. Both talk to the site directly from this computer.
+feedparser
+youtube-transcript-api
 
 # Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
 # the DeBERTa PII model needs the rest of this block.

@@ -13,11 +13,12 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 
 from ..settings import models as settings_store
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
-from . import catalog, net, store
-from .text import cap, html_to_text
+from . import catalog, net, reach, store
+from .text import cap, html_to_text, is_bot_check
 
 log = logging.getLogger("primnox2.integrations.web")
 
@@ -163,19 +164,40 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
     url = str(args["url"]).strip()
     if "://" not in url:
         url = "https://" + url
+
+    # Stack Exchange, Reddit, X, YouTube and GitHub each have a reader of their
+    # own (integrations/reach.py) that returns the thread, the post or the
+    # transcript instead of the page's chrome. Anything else is read as a page.
+    site = reach.read_site(url, ctx)
+    if site is not None:
+        return site
+
     try:
         resp, body = net.fetch_public(url, max_bytes=MAX_FETCH_BYTES)
     except net.IntegrationError as exc:
         return catalog.failure(exc)
     final = str(resp.url)
+    ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
     if resp.status_code >= 400:
+        page = body.decode(_charset(resp), "replace") if body else ""
+        title = ""
+        if "html" in ctype:
+            title = (re.search(r"<title[^>]*>(.*?)</title>", page, re.I | re.S) or [None, ""])[1].strip()
+        if is_bot_check(title, page, resp.headers):
+            return _bot_check(final)
         return {"status": "error", "summary": f"HTTP {resp.status_code}",
                 "output": f"{final} answered HTTP {resp.status_code}; there is no page to read."}
-    ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
     link = [{"title": "", "url": final}]
 
+    feed_url = final.lower().rstrip("/").endswith((".rss", "/feed", "/rss", ".atom", ".xml"))
+    if reach.looks_like_feed(ctype, body) or (feed_url and "html" not in ctype and body.lstrip()[:1] == b"<"):
+        return reach.read_feed(body, final)
+
     if ctype in ("text/html", "application/xhtml+xml") or (not ctype and body.lstrip()[:1] == b"<"):
-        title, text = html_to_text(body.decode(_charset(resp), "replace"))
+        page = body.decode(_charset(resp), "replace")
+        title, text = html_to_text(page)
+        if is_bot_check(title, page, resp.headers):
+            return _bot_check(final)
         link[0]["title"] = title
         if not text:
             return {"status": "success", "summary": "no readable text", "links": link,
@@ -209,8 +231,18 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
             "output": f"{final} is {ctype or 'an unknown type'}, which can't be read as text."}
 
 
+def _bot_check(url: str) -> dict:
+    return {"status": "error", "summary": "the site asked for a browser check",
+            "output": f"{url} answered with a \"checking your browser\" page instead of its content. Pages are "
+                      "read directly from this computer, and this site only serves people in a full browser. "
+                      "Tell the user; web_search may find the same text elsewhere."}
+
+
 register(ToolSpec(
     name="fetch_url", group=ID, available=_available, danger=LOW, handler=_fetch_url,
-    description="Open a web page (or a PDF, or a raw text file) by URL and read its text.",
+    description=("Open a link and read it: any web page, PDF, text file or RSS/Atom feed. It reads these "
+                 "sites properly — Stack Overflow and other Stack Exchange sites (question with ranked "
+                 "answers), Reddit threads and subreddits, X/Twitter posts, YouTube videos (the transcript), "
+                 "and GitHub repos, files, issues and pull requests. Use it on any link the user shares."),
     parameters={"url": {"type": "string", "required": True, "description": "The full address, e.g. from web_search."}},
 ))

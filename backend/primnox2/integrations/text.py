@@ -32,16 +32,61 @@ def html_to_text(html: str, *, markdown: bool = True) -> tuple[str, str]:
     for tag in soup(["script", "style", "noscript", "template", "svg", "iframe", "form",
                      "nav", "footer", "aside"]):
         tag.decompose()
-    root = soup.find("article") or soup.find("main") or soup.body or soup
+    roots = _content_roots(soup)
     if markdown:
         from markdownify import markdownify
 
-        text = markdownify(str(root), heading_style="ATX", strip=["img"])
+        text = "\n\n---\n\n".join(markdownify(str(r), heading_style="ATX", strip=["img"]) for r in roots)
     else:
-        text = root.get_text("\n")
+        text = "\n\n".join(r.get_text("\n") for r in roots)
     text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return title, text.strip()
+
+
+def _content_roots(soup) -> list:
+    """Where the page's own words are.
+
+    A forum thread (XDA, XenForo, Discourse) marks every post as its own
+    `<article>`; taking only the first kept the opening post and dropped the
+    whole discussion. So every top-level article is kept. A page with no
+    article or main element falls back to the block holding the most paragraph
+    text, rather than the whole body with its menus.
+    """
+    articles = [a for a in soup.find_all("article") if a.find_parent("article") is None]
+    if articles:
+        return articles
+    main = soup.find("main")
+    if main is not None:
+        return [main]
+    best, best_len = None, 0
+    for block in soup.find_all(["div", "section", "td"]):
+        length = sum(len(p.get_text(" ", strip=True)) for p in block.find_all("p", recursive=False))
+        if length > best_len:
+            best, best_len = block, length
+    if best is not None and best_len >= 400:
+        return [best]
+    return [soup.body or soup]
+
+
+def fragment_to_markdown(html: str) -> str:
+    """A fragment of HTML — an answer's body, a feed entry — as markdown."""
+    if not html:
+        return ""
+    from markdownify import markdownify
+
+    text = markdownify(html, heading_style="ATX", strip=["img"])
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def is_bot_check(title: str, body: str, headers) -> bool:
+    """A "checking your browser" page, which has text but none of the page's."""
+    if (headers.get("cf-mitigated") or "").lower() == "challenge":
+        return True
+    t = (title or "").lower()
+    return t in ("just a moment...", "just a moment…", "attention required! | cloudflare", "access denied") \
+        or "cf-browser-verification" in body[:5000] or "challenge-platform" in body[:20000]
 
 
 def when(value: str | int | float | None) -> str:

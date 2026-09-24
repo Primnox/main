@@ -56,7 +56,11 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
   { tool: 'create_workspace', label: 'Write a document', prompt: 'Write a document about ', icon: <DocumentText20Regular />, group: 'Make' },
   { tool: 'render_slide_json', label: 'Make a slide deck', prompt: 'Make a slide deck about ', icon: <SlideLayout20Regular />, group: 'Make' },
   { tool: 'search_assets', label: 'Search my files', prompt: 'Search my files for ', icon: <Search20Regular />, group: 'Find' },
-  { tool: 'read_page', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <Globe20Regular />, group: 'Find' },
+  /* fetch_url, not read_page: read_page only reads a page inside a browser
+     window Primnox already controls, so the entry was offered when nothing
+     could actually open a link. fetch_url reads any public page, and the sites
+     Agent Reach covers (integrations/reach.py). */
+  { tool: 'fetch_url', label: 'Read a web page', prompt: 'Read this page and summarize it: ', icon: <Globe20Regular />, group: 'Find' },
   { tool: 'recall_memory', label: 'Ask what it remembers', prompt: 'What do you remember about ', icon: <BrainCircuit20Regular />, group: 'Find' },
   { tool: 'run_shell', label: 'Run a shell command', prompt: 'Run a shell command to ', icon: <WindowConsole20Regular />, group: 'Act' },
   { tool: 'control_window', label: 'Work in an open window', prompt: 'In the window I have open, ', icon: <WindowNew20Regular />, group: 'Act' },
@@ -70,9 +74,8 @@ const TOOL_PROMPTS: { tool: string; label: string; prompt: string; icon: React.R
  * anyway.
  *
  * The reference's microphone and web-search pill are not here: there is no
- * speech capture and no web-search tool behind them (read_page fetches a page
- * you name; it cannot search), and a control that looks live but does nothing
- * is worse than its absence.
+ * speech capture behind them, web search is reached by asking for it, and a
+ * control that looks live but does nothing is worse than its absence.
  *
  * While a turn is running the send button becomes Stop, because that is the
  * one thing worth doing with it then.
