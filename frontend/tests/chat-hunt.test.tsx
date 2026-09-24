@@ -300,6 +300,9 @@ describe('what a reply may load', () => {
 describe('opening the app', () => {
   it('c20 — lands on the most recent chat, not the oldest pin', async () => {
     const { App } = await import('../src/app/App');
+    // The app now sits behind the sign-in gate; this is about what opens once in.
+    const { makeAccount } = await import('./account-helpers');
+    vi.spyOn(api, 'account').mockResolvedValue(makeAccount());
     vi.spyOn(api, 'listConversations').mockResolvedValue({
       conversations: [
         // The server puts pins first, oldest pin on top — so row 0 is not "the most recent".
