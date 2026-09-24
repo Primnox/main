@@ -171,6 +171,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "modest, and it is not the whole story — one of the three requests "
        "failed at every temperature tried, which is a prompting problem rather "
        "than a sampling one. Raise it if replies feel flat."),
+    _t("models.ollama_context", 32_768, int, 2_048, 262_144,
+       "Context window, in tokens, Ollama loads a model with.",
+       "Ollama's default is 4,096, and the desktop system prompt alone is "
+       "4,318 — so a local model lost its tool instructions on every "
+       "Computer Use turn and answered in prose. Larger costs memory while "
+       "the model is loaded; a model's own maximum still caps it."),
     _t("tools.max_steps", 8, int, 1, 100,
        "Tool calls the model may chain inside one turn.",
        "Each step is a full model round-trip. Too low and a multi-step task "

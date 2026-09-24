@@ -79,8 +79,7 @@ class ContextBundle:
 
 def budget_for_model() -> int:
     provider, model = gateway.active_provider()
-    caps = gateway.capabilities_for(getattr(provider, "base_url", "local"), model)
-    return max(1024, int(caps.context_window * (1 - output_reserve())))
+    return max(1024, int(gateway.context_window_for(provider, model) * (1 - output_reserve())))
 
 
 def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
