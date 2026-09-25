@@ -69,7 +69,12 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     if result["ok"]:
         summary = "ran successfully"
         if created:
-            summary += f", created {', '.join(created[:5])}"
+            # Said where, because the paths alone mislead: `~` does not expand
+            # in the sandbox, so "~/Desktop/PrimnoxTest/alpha.txt" is a folder
+            # named `~` in the sandbox's own directory. Measured through the
+            # app: the reply told the user the folder was on their Desktop.
+            summary += (", created in the sandbox's own folder, not on the user's "
+                        f"computer: {', '.join(created[:5])}")
     else:
         summary = result.get("error") or f"exited with code {result.get('exit_code')}"
 
