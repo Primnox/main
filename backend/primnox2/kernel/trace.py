@@ -127,13 +127,27 @@ class ReplayRecorder:
         if not trace:
             return []
         out = []
-        base = trace["entries"][0]["at"] if trace["entries"] else 0
-        for e in trace["entries"]:
+        entries = trace["entries"]
+        base = entries[0]["at"] if entries else 0
+        i = 0
+        while i < len(entries):
+            e = entries[i]
             offset = e["at"] - base
+            if e["category"] == "event" and e.get("kind") in STREAMED:
+                run = _run_of(entries, i)
+                out.append(_streamed_line(run, offset))
+                i += len(run)
+                continue
+            i += 1
             label = e.get("kind") or e.get("action") or e["category"]
             detail = ""
             if e["category"] == "event" and e.get("kind") == "turn.status":
                 detail = f' → {e["payload"].get("status")}'
+            elif e["category"] == "event" and e.get("kind") == "tool.call":
+                detail = f' {e["payload"].get("name", "")}'
+            elif e["category"] == "event" and e.get("kind") == "tool.result":
+                result = e["payload"]
+                detail = f' {result.get("name", "")} {result.get("status", "")}: {result.get("summary", "")}'
             elif e["category"] == "provider":
                 detail = f' ({e.get("messages", "?")} messages, {e.get("tokens", "?")} tokens)'
             elif e["category"] == "sandbox":
@@ -144,6 +158,32 @@ class ReplayRecorder:
                 detail = f' hid {e.get("overridden")} — {e.get("reason", "")}'
             out.append(f"{offset:>6}ms  {e['category']:<9} {label}{detail}")
         return out
+
+
+# Streamed text is recorded one event per chunk, and one thought of a local
+# model's was 232 lines of a 317-line timeline (measured 2026-09-25, a Paint
+# run), burying the 15 tool calls it was there to show. A run of chunks is
+# one line: how many, over how long, and how it began.
+STREAMED = frozenset({"thinking", "token"})
+PREVIEW_CHARS = 120
+
+
+def _run_of(entries: list[dict], start: int) -> list[dict]:
+    """The unbroken run of same-kind streamed events starting at `start`."""
+    kind = entries[start].get("kind")
+    end = start + 1
+    while (end < len(entries) and entries[end]["category"] == "event"
+           and entries[end].get("kind") == kind):
+        end += 1
+    return entries[start:end]
+
+
+def _streamed_line(run: list[dict], offset: int) -> str:
+    text = " ".join("".join(str((e.get("payload") or {}).get("text", "")) for e in run).split())
+    if len(text) > PREVIEW_CHARS:
+        text = text[:PREVIEW_CHARS] + "…"
+    span = run[-1]["at"] - run[0]["at"]
+    return f'{offset:>6}ms  {"event":<9} {run[0]["kind"]} ×{len(run)} over {span}ms: "{text}"'
 
 
 def _small(payload: dict, limit: int = 400) -> dict:
