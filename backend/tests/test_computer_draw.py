@@ -48,6 +48,23 @@ def paint():
         _close_without_saving(window)
 
 
+def test_controlling_paint_says_to_draw_with_shapes(paint):
+    """Measured through the app on 2026-09-25: with draw listed as one of 27
+    tools, huihui qwen3.5 9B read Paint's toolbar sixteen times over and never
+    called it. The result it is reading when it decides is the place to say
+    so."""
+    ctx = ToolContext(conversation_id=f"conv_draw_hint_{time.time_ns()}")
+    try:
+        opened = computer_tools._control_window({"window": paint.handle, "reason": "draw"}, ctx)
+        read = computer_tools._read_window({"full": True}, ctx)
+    finally:
+        session = sessions.current(ctx.conversation_id)
+        if session:
+            session.close("test finished")
+    for output in (opened["output"], read["output"]):
+        assert "call draw" in output, output[-400:]
+
+
 def _hue(rgb) -> "tuple[float, float, float]":
     return colorsys.rgb_to_hsv(*(c / 255 for c in rgb[:3]))
 

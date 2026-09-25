@@ -215,6 +215,23 @@ def _available() -> bool:
     return cua_driver.available()
 
 
+# Measured through the app on 2026-09-25: with draw listed as one of 27 tools,
+# huihui qwen3.5 9B read Paint's toolbar sixteen times over and never called
+# it. A small model acts on the result in front of it far more than on a
+# catalogue line, so the controlled window's own reads carry the pointer.
+PAINT_HINT = ("\nThis is Paint. To draw, call draw with the shapes you want, e.g. "
+              '{"shapes": [{"shape": "circle", "center": [0.5, 0.5], "radius": 0.2, '
+              '"color": "blue", "fill": true}]} — no need to read its toolbar or work '
+              "out coordinates.")
+
+
+def hint_for(target: targets.Target) -> str:
+    """The line a controlled window's reads end with, when there is one."""
+    if (target.process or "").lower() == PAINT_PROCESS and _available():
+        return PAINT_HINT
+    return ""
+
+
 register(ToolSpec(
     name="draw",
     description=("Draw shapes on the canvas of a controlled Paint window. Say what to draw "

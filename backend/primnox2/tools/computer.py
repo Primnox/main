@@ -164,6 +164,16 @@ def _bounded(output: str, name: str, ctx: ToolContext) -> str:
             "an element is absent from it.")
 
 
+def _app_hint(target) -> str:
+    """A line for an app Primnox has a better tool for than clicking through
+    it (tools/drawing.py). Imported late: drawing builds on this module."""
+    try:
+        from . import drawing
+    except ImportError:                                  # pragma: no cover
+        return ""
+    return drawing.hint_for(target)
+
+
 def _tree_room(*around: str) -> int:
     """What is left of the inline budget for a tree, after the text around it.
 
@@ -677,6 +687,10 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
             body.append(heading + listing)
             body.append(advice)
 
+        hint = _app_hint(target)
+        if hint and not snapshot.blind:
+            body.append(hint)
+
         others = [s for s in sessions.live(ctx.conversation_id) if s is not active]
         if others:
             body.append("\nAlso under control: "
@@ -860,6 +874,9 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                 content = _tree_or_delta(active, snapshot, only=only,
                                          full=_truthy(args.get("full")), budget=room)
             body.append(_fenced(content, source=source, active=active))
+            hint = _app_hint(active.target)
+            if hint:
+                body.append(hint)
 
         ref = None
         if wants_image:
