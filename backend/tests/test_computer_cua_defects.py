@@ -159,6 +159,45 @@ def test_find_works_on_a_window_read_through_the_driver(explorer):
     assert len(found) < len(whole)
 
 
+def test_a_window_read_reaches_the_model_whole_late_in_a_turn(explorer):
+    """Measured through the app, not the scripted harness: past the ledger's
+    threshold a read_window arrived as "Observation R9: read_window
+    completed…", with none of the refs, so the model read again, and spent 7
+    of its 16 steps re-reading one Notepad window. The harness never saw it:
+    it appends results without the ledger."""
+    from primnox2.kernel import scheduler
+    from primnox2.tools import observations
+
+    ctx = _control(explorer)
+    try:
+        result = computer_tools._read_window({"full": True}, ctx)
+    finally:
+        _release(ctx)
+    result["tool"] = "read_window"
+    formatted = runtime.format_result(result)
+
+    stubbed = observations.Ledger(threshold=0).record(formatted, dict(result))
+    assert "Observation R" in stubbed, "the ledger must be compacting at all, or this proves nothing"
+    sent = observations.Ledger(threshold=0).record(
+        formatted, dict(result), whole=scheduler._sent_whole("read_window"))
+    assert "draft.txt" in sent and "Observation R" not in sent
+
+
+def test_a_finished_batch_stops_showing_as_running(explorer):
+    """Seen in the app: 'about to run 1 steps (type)' kept its spinner after
+    the step had long finished, because the batch's announcement was never
+    settled."""
+    ctx = _control(explorer)
+    try:
+        result = computer_tools._run_steps({"steps": [{"verb": "read"}]}, ctx)
+        assert result["status"] != "error", result
+        session = sessions.current(ctx.conversation_id)
+        batch = [entry for entry in session.log if entry["kind"] == "batch"]
+    finally:
+        _release(ctx)
+    assert [entry["status"] for entry in batch] == ["done"]
+
+
 def test_a_ref_is_resolved_against_the_read_it_came_from(explorer):
     ctx = _control(explorer)
     try:

@@ -1698,7 +1698,7 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
         # already committed to. Worst case rather than average, for the same
         # reason `batch_severity` takes a max: nine reads and one send is a
         # send, and that is the sentence somebody needs before it runs.
-        active.record(
+        announced = active.record(
             "batch",
             f"about to run {len(parsed)} steps ({', '.join(v for v, _ in parsed)}) "
             f"— worst case {severity}",
@@ -1719,6 +1719,8 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
                     "whatever state step " + str(index - 1 if index > 1 else 1)
                     + " left it, which is not the state the rest of the plan "
                     "assumed — read it before continuing.")
+                active.settle(announced, "failed", announced["description"],
+                              f"stopped at step {index} of {len(parsed)} ({verb})")
                 return {"status": "error", "summary": "\n".join(lines),
                         "output": "\n".join(lines),
                         "code": result.get("code", failures.EXECUTION_FAILED),
@@ -1728,6 +1730,8 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
 
         lines.append(f"\nAll {len(parsed)} steps completed. Read the window to "
                      "see where it ended up.")
+        active.settle(announced, "done", announced["description"],
+                      f"all {len(parsed)} steps ran")
         return _ok(f"ran {len(parsed)} steps on {active.target.title}",
                    _bounded("\n".join(lines), "batch.txt", ctx))
 

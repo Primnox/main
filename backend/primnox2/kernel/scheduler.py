@@ -22,7 +22,7 @@ from ..ids import JOB, new_id
 from ..models import gateway
 from ..skills import loader as skills
 from ..tools import observations
-from ..tools.registry import READING_TOOLS
+from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
 from .events import bus
 
@@ -610,7 +610,7 @@ class Scheduler:
                 "content": ledger.record(
                     tools.format_result(result, reading=call["name"] in READING_TOOLS,
                                         request=payload["text"]),
-                    result, whole=call["name"] in READING_TOOLS),
+                    result, whole=_sent_whole(call["name"])),
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -890,6 +890,13 @@ _WRAP_UP = (
     "Answer the request now from what the tool results above show, and say "
     "plainly what you could not finish.\n\nThe request is still: {request}"
 )
+
+def _sent_whole(name: str) -> bool:
+    """Whether a result must reach the model intact rather than as a stub: a
+    reading tool's output is the answer, and a desktop read's is the refs the
+    next action needs (registry.SIGHT_TOOLS)."""
+    return name in READING_TOOLS or name in SIGHT_TOOLS
+
 
 # Tools that watch something change. Calling one twice with the same arguments
 # is how a turn waits for a window or re-reads a document after editing it.

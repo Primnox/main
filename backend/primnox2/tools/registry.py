@@ -220,6 +220,18 @@ def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
     return spec.danger, spec.risk_note
 
 
+# Desktop reads whose output is what the next action is taken FROM: the refs,
+# the handles. Sent whole like READING_TOOLS, but framed as ordinary tool
+# output. Measured through the app on 2026-09-25: once a turn passed the
+# ledger's threshold, read_window came back as "Observation R9: read_window
+# completed…", the model had no refs to act on, read again, and spent 7 of its
+# 16 steps re-reading one Notepad window. Each output is already capped at
+# tools.inline_output_chars, so whole is bounded.
+SIGHT_TOOLS = frozenset({
+    "list_windows", "control_window", "read_window", "read_page", "wait_for",
+    "list_apps", "launch_app",
+})
+
 # Tools whose output is the thing the model asked to read — a page, a file, a
 # transcript, a thread. Their results are always sent whole (see
 # observations.Ledger.record): compacting them withholds the answer itself.

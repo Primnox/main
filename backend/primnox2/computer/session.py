@@ -355,6 +355,11 @@ class Session:
         except Exception:                                # pragma: no cover
             pass
 
+    def settle(self, entry: dict, status: str, description: str, detail: str = "") -> None:
+        """Settle a record announced as running that `act` does not settle —
+        a batch, which is several actions rather than one."""
+        self._resolve(entry, status, description, detail)
+
     def _resolve(self, entry: dict, status: str, description: str,
                  detail: str = "", verification: "Verification | None" = None) -> None:
         with self._lock:
