@@ -123,25 +123,33 @@ def _session(ctx: ToolContext, args: dict) -> sessions.Session:
     return active
 
 
-def _guarded(strokes: list, stroke) -> "tuple[list[str], bool]":
-    """Run strokes on the borrowed real mouse, stopping at the user's own
-    movement. Returns what was done and whether it stopped early.
+def _holding_input(strokes: list, stroke, seconds: float) -> "tuple[list[str], bool]":
+    """Run strokes on the real mouse with the user's own mouse and keyboard
+    held back, stopping if they hold Esc. Returns what was done and whether
+    it stopped early.
 
     Checked between strokes: a stroke is a third of a second, and one already
     under way finishes rather than being cut into a stray line.
     """
     done: list[str] = []
-    with input_watch.mouse_guard() as guard:
+    with input_watch.holding_input(seconds) as held:
         for item in strokes:
-            if guard.tripped:
+            if held is not None and held.released:
                 return done, True
             done.append(stroke(item))
-        return done, guard.tripped
+        return done, held is not None and held.released
 
 
-def _moved_note(done: int, total: int) -> str:
-    return (f"Stopped after {done} of {total} strokes: the user moved the mouse while "
-            "Primnox was drawing with it. Nothing more was drawn. Ask whether to carry on.")
+def _taken_back_note(done: int, total: int) -> str:
+    return (f"Stopped after {done} of {total} strokes: the user held Esc to take back "
+            "control while Primnox was drawing. Nothing more was drawn. Do not carry on "
+            "unless they ask.")
+
+
+def _hold_seconds(strokes: int) -> float:
+    """How long to hold the user's input for this many strokes: their own time
+    and a margin, so a slow stroke does not hand the mouse back mid-line."""
+    return strokes * (STROKE_MS / 1000 + 0.5) + 5.0
 
 
 def _ok(summary: str, output: str = "", **extra) -> dict:
@@ -1624,9 +1632,9 @@ def _drag_at(args: dict, ctx: ToolContext) -> dict:
                               gesture, at=(left + x1, top + y1),
                               route=actions.ROUTE_FOREGROUND)
 
-        done, stopped = _guarded(strokes, one)
+        done, stopped = _holding_input(strokes, one, _hold_seconds(len(strokes)))
         if stopped:
-            return _fail(_moved_note(len(done), len(strokes)), failures.USER_INTERVENED)
+            return _fail(_taken_back_note(len(done), len(strokes)), failures.USER_INTERVENED)
         return _ok(f"made {len(done)} drag(s) in {target.title}",
                    "\n".join(done) + "\n\nRead the window, or capture it, to see the result.")
     return _guard(run, verb="drag", ctx=ctx, args=args)
@@ -1637,8 +1645,9 @@ def _describe_drag(args: dict) -> str:
     count = len(strokes)
     return (f"Primnox wants to use your mouse for a moment, to make {count} "
             f"drag{'' if count == 1 else 's'} in the window it is controlling. That window "
-            "will come to the front and your pointer will move while it draws — don't "
-            "move the mouse until it finishes. Your window comes back afterwards.")
+            "will come to the front, and your mouse and keyboard will be held for those "
+            "seconds so nothing you do gets mixed into the drawing. Hold Esc to stop it "
+            "at any time. Your window comes back afterwards.")
 
 
 register(ToolSpec(

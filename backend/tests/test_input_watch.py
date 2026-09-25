@@ -10,7 +10,7 @@ apart from input a person made.
 """
 from __future__ import annotations
 
-from primnox2.computer.input_watch import EscHold, MouseGuard
+from primnox2.computer.input_watch import MAX_HOLD_S, EscHold, InputHold
 
 ESC = 0x1B
 
@@ -41,9 +41,41 @@ def test_other_keys_do_not_count_or_reset_nothing():
     assert hold.feed(ESC, down=True, injected=False, at=1.1) is True
 
 
-def test_the_users_mouse_trips_the_guard_but_primnoxs_does_not():
-    guard = MouseGuard()
-    guard.feed(injected=True)
-    assert guard.tripped is False, "the driver's own strokes are injected"
-    guard.feed(injected=False)
-    assert guard.tripped is True
+MOVE, LEFT_DOWN, LEFT_UP = 0x0200, 0x0201, 0x0202
+SHIFT = 0x10
+
+
+def test_a_hold_keeps_the_users_mouse_and_keys_but_not_primnoxs():
+    held = InputHold(10, now=0.0)
+    assert held.swallows_mouse(MOVE, injected=False, at=1.0)
+    assert held.swallows_mouse(LEFT_DOWN, injected=False, at=1.1)
+    assert held.swallows_key(0x41, down=True, injected=False, at=1.2)
+    assert not held.swallows_mouse(MOVE, injected=True, at=1.3), "Primnox's own strokes are injected"
+    assert not held.swallows_key(0x41, down=True, injected=True, at=1.4)
+
+
+def test_a_release_whose_press_came_before_the_hold_still_gets_through():
+    """Holding Shift when a drawing starts and letting go during it: a held
+    back release would leave Shift down in the app after the drawing."""
+    held = InputHold(10, now=0.0)
+    assert not held.swallows_key(SHIFT, down=False, injected=False, at=1.0)
+    assert not held.swallows_mouse(LEFT_UP, injected=False, at=1.0)
+    assert held.swallows_key(SHIFT, down=True, injected=False, at=2.0)
+    assert held.swallows_key(SHIFT, down=False, injected=False, at=2.1), "its press was held back"
+    assert held.swallows_mouse(LEFT_DOWN, injected=False, at=2.2)
+    assert held.swallows_mouse(LEFT_UP, injected=False, at=2.3)
+
+
+def test_a_hold_ends_by_itself_and_never_lasts_past_the_cap():
+    held = InputHold(5, now=100.0)
+    assert held.swallows_mouse(MOVE, injected=False, at=104.9)
+    assert not held.swallows_mouse(MOVE, injected=False, at=105.0)
+    forever = InputHold(10_000, now=0.0)
+    assert not forever.swallows_mouse(MOVE, injected=False, at=MAX_HOLD_S), "nobody is locked out"
+
+
+def test_holding_esc_hands_input_back_at_once():
+    held = InputHold(10, now=0.0)
+    held.released = True
+    assert not held.swallows_mouse(MOVE, injected=False, at=1.0)
+    assert not held.swallows_key(0x41, down=True, injected=False, at=1.0)

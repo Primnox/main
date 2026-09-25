@@ -66,7 +66,7 @@ FPS = 30
 CHECK_S = 0.5                    # how often "is anything still under control?" is asked
 TOPMOST_S = 2.0                  # the taskbar can rise above a topmost window when clicked
 
-LABEL = "Primnox is using your mouse · hold Esc to stop"
+LABEL = "Primnox is using your mouse and keyboard · hold Esc to stop"
 LABEL_INK = (0x0B, 0x0B, 0x0D)   # on the periwinkle: 7.06:1
 LABEL_PX = 13
 LABEL_TOP = 12

@@ -31,7 +31,8 @@ from . import computer as computer_tools
 from .registry import HIGH, ToolContext, ToolSpec, register
 
 PAINT_PROCESS = "mspaint.exe"
-PAINT_TOOLS = {"oval": "Oval", "rectangle": "Rectangle", "line": "Line", "fill": "Fill"}
+PAINT_TOOLS = {"oval": "Oval", "rectangle": "Rectangle", "line": "Line", "pencil": "Pencil",
+               "fill": "Fill"}
 CANVAS_SUFFIX = "on canvas"          # "Using Brush tool on Canvas"
 # Paint's default canvas, used to check a plan before the user is asked.
 NOMINAL_CANVAS = (0, 0, 1152, 648)
@@ -72,8 +73,9 @@ def _describe(args: dict) -> str:
                   for step in _nominal(args) or [])
     seconds = max(2, round(strokes * (STROKE_MS / 1000 + 0.15)))
     return ("Primnox wants to draw in Paint: " + ", ".join(words) + ".\n\n"
-            f"Paint will come to the front and your mouse will move for about {seconds} "
-            "seconds while it draws — don't move the mouse until it finishes. Your "
+            f"Paint will come to the front and Primnox will draw with your mouse for about "
+            f"{seconds} seconds. Your mouse and keyboard are held for that time, so nothing "
+            "you do gets mixed into the drawing; hold Esc to stop it at any time. Your "
             "window comes back afterwards.")
 
 
@@ -133,13 +135,51 @@ def _stroke(active, target: targets.Target, stroke: shapes.Stroke) -> str:
 
 
 def _marks(step: shapes.Step) -> list[tuple[int, int]]:
-    """Points on the canvas where this step must have left something."""
-    if step.fill_at:
-        return [step.fill_at]
+    """Points on the canvas where this step must have left something: its
+    outline, and its fill. Checking the fill point alone passed a star whose
+    fill had flooded the whole canvas."""
     if step.tool == "oval":
         (x1, y1), (x2, y2) = step.strokes[0].start, step.strokes[0].end
-        return [((x1 + x2) // 2, min(y1, y2))]          # the top of the outline
-    return [((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2) for s in step.strokes]
+        marks = [((x1 + x2) // 2, min(y1, y2))]         # the top of the outline
+    else:
+        marks = [((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2) for s in step.strokes]
+    return marks + ([step.fill_at] if step.fill_at else [])
+
+
+# How far past its outline a fill may change pixels: the outline's own
+# antialiasing. Anything further out is the fill leaking through a gap.
+SPILL_MARGIN = 3
+
+
+def _outline_box(step: shapes.Step) -> tuple[int, int, int, int]:
+    xs = [p[0] for s in step.strokes for p in (s.start, s.end)]
+    ys = [p[1] for s in step.strokes for p in (s.start, s.end)]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _spilled(pre, post, box, canvas, origin, scale) -> bool:
+    """Whether a fill changed anything outside its outline's box. Compared
+    inside the canvas only: Paint's status bar follows the pointer."""
+    def image(rect):
+        return tuple(int(round((v - origin[i % 2]) * scale)) for i, v in enumerate(rect))
+
+    area = image(canvas)
+    changed = ImageChops.difference(pre.convert("RGB").crop(area), post.convert("RGB").crop(area)).getbbox()
+    if changed is None:
+        return False
+    left, top, right, bottom = image(box)
+    m = SPILL_MARGIN * scale
+    return (changed[0] + area[0] < left - m or changed[1] + area[1] < top - m
+            or changed[2] + area[0] > right + m or changed[3] + area[1] > bottom + m)
+
+
+def _undo(active) -> bool:
+    button = _named(active.read_tree(), "Undo", "Button")
+    if button is None:
+        return False
+    active.act("click", "undo the fill in Paint", lambda: actions.invoke(button),
+               route=actions.ROUTE_PATTERN)
+    return True
 
 
 def _changed_near(before, after, point: tuple[int, int], origin: tuple[int, int], scale: float) -> bool:
@@ -182,7 +222,10 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
 
         total = sum(len(s.strokes) + (1 if s.fill_at else 0) for s in steps)
         drawn = 0
-        with input_watch.mouse_guard() as guard:
+        spills: list[str] = []
+        # Tool and colour choices go through UIA, so the hold covers them too:
+        # the user's clicks are held back from the first choice to the last stroke.
+        with input_watch.holding_input(computer_tools._hold_seconds(total) + 2 * len(steps)) as held:
             for step in steps:
                 snapshot = active.read_tree()
                 _primary_colour(active, snapshot)
@@ -192,12 +235,23 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
                 if step.fill_at:
                     strokes.append(None)                  # the fill, after its outline
                 for stroke in strokes:
-                    if guard.tripped:
+                    if held is not None and held.released:
                         return computer_tools._fail(
-                            computer_tools._moved_note(drawn, total), failures.USER_INTERVENED)
+                            computer_tools._taken_back_note(drawn, total), failures.USER_INTERVENED)
                     if stroke is None:
                         _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
-                        stroke = shapes.Stroke(step.fill_at, step.fill_at)
+                        pre = vision.capture(target)
+                        _stroke(active, target, shapes.Stroke(step.fill_at, step.fill_at))
+                        drawn += 1
+                        time.sleep(SETTLE_S)
+                        if _spilled(pre, vision.capture(target), _outline_box(step), canvas.bounds,
+                                    (rect[0], rect[1]), scale):
+                            undone = _undo(active)
+                            spills.append(f"The fill of {step.words} leaked out through a gap in its "
+                                          "outline" + (" and was undone" if undone else
+                                                       ", and Paint's Undo could not be found")
+                                          + ".")
+                        continue
                     _stroke(active, target, stroke)
                     drawn += 1
 
@@ -214,6 +268,10 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
                                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
         summary = (f"drew {', '.join(s.words for s in steps)} in Paint — "
                    f"{confirmed} of {total} marks confirmed on the canvas")
+        if spills:
+            return {**computer_tools._fail(
+                f"{summary}, but {' '.join(spills)} Tell the user plainly; do not call the "
+                "drawing finished.", failures.POSTCONDITION_FAILED), "result_ref": stored["id"]}
         return computer_tools._ok(
             summary, "\n".join(report) + "\n\nA picture of the canvas is attached for the user.",
             result_ref=stored["id"])

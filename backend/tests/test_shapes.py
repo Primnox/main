@@ -73,3 +73,15 @@ def test_the_plan_reads_as_words():
         {"shape": "rays", "center": [0.5, 0.5], "from": 0.2, "to": 0.3, "count": 12, "color": "orange"},
     ])
     assert words == ["a filled yellow circle", "12 orange rays"]
+
+
+def test_closed_outlines_are_drawn_with_the_pencil():
+    """Measured on real Paint: Paint keeps each new line selected with a handle
+    on each end, and a star's next edge started on that handle and moved the
+    line instead of drawing one. Pencil marks have no handles."""
+    for shape in ({"shape": "star", "center": [0.5, 0.5], "radius": 0.3, "points": 5},
+                  {"shape": "polygon", "center": [0.5, 0.5], "radius": 0.3, "sides": 6}):
+        [step] = shapes.plan([shape], CANVAS)
+        assert step.tool == "pencil", shape
+        for edge, following in zip(step.strokes, step.strokes[1:] + step.strokes[:1]):
+            assert edge.end == following.start, "the outline has a gap"

@@ -4,18 +4,26 @@ Two jobs, one low-level hook thread (spec: .planning/specs/agent-presence.md):
 
   Hold Esc for a second and Primnox lets go of every window — the "take back
   control" of Microsoft Teams' Give Control, for an agent. A short press is
-  still just Esc for whatever app has focus: the hook watches and never
-  swallows a key.
+  still just Esc for whatever app has focus.
 
-  While a drawing borrows the real mouse, the user's own movement stops it.
-  Measured on 2026-09-25: a freehand scribble ended up in a test sun because
-  the mouse moved while the drag held the button down.
+  While Primnox uses the real mouse (draw, drag_at), the user's own mouse and
+  keyboard are held back, so a hand on the mouse cannot scribble into the
+  drawing. Measured on 2026-09-25: a freehand scribble ended up in a test sun
+  because the mouse moved while a drag held the button down; stopping at the
+  first movement (the first answer) cost the drawing instead. The user asked
+  for their input to be blocked for those seconds.
 
 Windows marks input a program sent (injected) apart from input a person made,
-which is what keeps Primnox's own Esc presses and drag strokes from counting.
-The keyboard hook runs only while a window is under control; the mouse hook
-only while a drawing is in progress, since a low-level mouse hook sees every
-movement on the machine.
+which is what lets Primnox's own strokes through a hold and keeps its own Esc
+presses from counting. Held Esc is read before anything is held back, so it
+always works. The keyboard hook runs only while a window is under control; the
+mouse hook only while the mouse is in use, since a low-level mouse hook sees
+every movement on the machine.
+
+Nothing here can lock a person out: a hold ends by itself after MAX_HOLD_S,
+checked inside the hook on every event; Windows drops a hook whose thread
+stops answering, and every hook goes with the process; and Ctrl+Alt+Del
+never reaches a hook at all.
 """
 from __future__ import annotations
 
@@ -61,15 +69,58 @@ class EscHold:
         return False
 
 
-class MouseGuard:
-    """Tripped by the first mouse input a person makes while it is armed."""
+# The longest a hold can last, whatever asked for it: a drawing that takes
+# longer finishes with the user's input back, rather than anyone being locked
+# out of their own machine by a hold that was never let go.
+MAX_HOLD_S = 60.0
 
-    def __init__(self) -> None:
-        self.tripped = False
+# Button presses and their releases, as (down, up) message pairs.
+BUTTONS = {0x0201: 0x0202, 0x0204: 0x0205, 0x0207: 0x0208, 0x020B: 0x020C}
+RELEASES = {up: down for down, up in BUTTONS.items()}
 
-    def feed(self, *, injected: bool) -> None:
-        if not injected:
-            self.tripped = True
+
+class InputHold:
+    """The user's own mouse and keyboard, held back while Primnox uses the
+    real mouse.
+
+    Presses, movement and the wheel are held back. A release is held back only
+    when its press was: a key or button that was already down when the hold
+    began must still come up, or it stays down in the app after the hold.
+    """
+
+    def __init__(self, seconds: float, *, now: float) -> None:
+        self.until = now + min(seconds, MAX_HOLD_S)
+        self.released = False            # the user held Esc: control is theirs again
+        self.held_back = 0
+        self._keys: set[int] = set()
+        self._buttons: set[int] = set()
+
+    def active(self, *, injected: bool, at: float) -> bool:
+        return not injected and not self.released and at < self.until
+
+    def swallows_key(self, vk: int, *, down: bool, injected: bool, at: float) -> bool:
+        if not self.active(injected=injected, at=at):
+            return False
+        if down:
+            self._keys.add(vk)
+        elif vk in self._keys:
+            self._keys.discard(vk)
+        else:
+            return False
+        self.held_back += 1
+        return True
+
+    def swallows_mouse(self, message: int, *, injected: bool, at: float) -> bool:
+        if not self.active(injected=injected, at=at):
+            return False
+        if message in BUTTONS:
+            self._buttons.add(message)
+        elif message in RELEASES:
+            if RELEASES[message] not in self._buttons:
+                return False
+            self._buttons.discard(RELEASES[message])
+        self.held_back += 1
+        return True
 
 
 class _KBDLLHOOKSTRUCT(ctypes.Structure):
@@ -92,7 +143,7 @@ class _Watcher(threading.Thread):
         super().__init__(daemon=True, name="primnox-input-watch")
         self.on_escape = on_escape
         self.hold = EscHold()
-        self.guard: "MouseGuard | None" = None
+        self.input_hold: "InputHold | None" = None
         self.thread_id = 0
         self.keyboard_hook = None
         self._mouse_hook = None
@@ -114,15 +165,24 @@ class _Watcher(threading.Thread):
         if code >= 0:
             info = ctypes.cast(lparam, ctypes.POINTER(_KBDLLHOOKSTRUCT)).contents
             down = wparam in (WM_KEYDOWN, WM_SYSKEYDOWN)
-            if self.hold.feed(info.vkCode, down=down, injected=bool(info.flags & LLKHF_INJECTED),
-                              at=time.monotonic()):
+            injected, now = bool(info.flags & LLKHF_INJECTED), time.monotonic()
+            held = self.input_hold
+            # Esc first, so holding it works through a hold, and ends it.
+            if self.hold.feed(info.vkCode, down=down, injected=injected, at=now):
+                if held is not None:
+                    held.released = True
                 threading.Thread(target=self.on_escape, daemon=True).start()
+            if held is not None and held.swallows_key(info.vkCode, down=down, injected=injected, at=now):
+                return 1
         return self._user32.CallNextHookEx(None, code, wparam, lparam)
 
     def _on_mouse(self, code: int, wparam: int, lparam: int) -> int:
-        if code >= 0 and self.guard is not None:
+        held = self.input_hold
+        if code >= 0 and held is not None:
             info = ctypes.cast(lparam, ctypes.POINTER(_MSLLHOOKSTRUCT)).contents
-            self.guard.feed(injected=bool(info.flags & LLMHF_INJECTED))
+            if held.swallows_mouse(wparam, injected=bool(info.flags & LLMHF_INJECTED),
+                                   at=time.monotonic()):
+                return 1
         return self._user32.CallNextHookEx(None, code, wparam, lparam)
 
     def run(self) -> None:
@@ -181,20 +241,22 @@ def watching() -> bool:
 
 
 @contextmanager
-def mouse_guard():
-    """While a drawing holds the real mouse: yields a MouseGuard the user's
-    own movement trips. Without a running watcher it never trips. The screen's
-    glow brightens and says so for as long as it is held."""
-    guard = MouseGuard()
-    watcher = _watcher
+def holding_input(seconds: float = MAX_HOLD_S):
+    """While Primnox uses the real mouse: the user's own mouse and keyboard
+    are held back for at most `seconds` (and never past MAX_HOLD_S). Yields
+    the InputHold, whose `released` says the user held Esc; None when no
+    window is under control, since then nothing watches. The screen's glow
+    brightens and says so for as long as it lasts."""
     with glow.borrowing():
+        watcher = _watcher
         if watcher is None:
-            yield guard
+            yield None
             return
-        watcher.guard = guard
+        held = InputHold(seconds, now=time.monotonic())
+        watcher.input_hold = held
         watcher.post(ARM_MOUSE)
         try:
-            yield guard
+            yield held
         finally:
+            watcher.input_hold = None
             watcher.post(DISARM_MOUSE)
-            watcher.guard = None

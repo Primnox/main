@@ -40,24 +40,47 @@ def test_holding_esc_lets_go_of_every_window_and_says_so(explorer):  # noqa: F81
     assert result["status"] == "error" and "took back control" in result["summary"], result
 
 
-def test_a_drawing_stops_at_the_users_own_mouse(monkeypatch):
-    guard = input_watch.MouseGuard()
+def test_a_drawing_stops_when_the_user_holds_esc(monkeypatch):
+    held = input_watch.InputHold(30, now=time.monotonic())
 
     @contextmanager
-    def armed():
-        yield guard
+    def holding(seconds):
+        yield held
 
-    monkeypatch.setattr(input_watch, "mouse_guard", armed)
+    monkeypatch.setattr(input_watch, "holding_input", holding)
     drawn = []
 
     def stroke(n):
         drawn.append(n)
         if n == 2:
-            guard.feed(injected=False)              # the user moves the mouse mid-drawing
+            held.released = True                    # the user holds Esc mid-drawing
         return f"stroke {n}"
 
-    done, stopped = computer_tools._guarded([1, 2, 3, 4], stroke)
+    done, stopped = computer_tools._holding_input([1, 2, 3, 4], stroke, 10)
     assert drawn == [1, 2] and stopped is True and done == ["stroke 1", "stroke 2"]
+
+
+def test_primnoxs_own_mouse_input_gets_through_a_hold():
+    """A hold must never stop the strokes it exists to protect: those are
+    injected, and pass. Real input cannot be made by a test — anything a
+    program sends is injected — so what it holds back is covered by the rules
+    in test_input_watch.py and by hand."""
+    import win32api
+    import win32con
+    import win32gui
+
+    home = win32gui.GetCursorPos()
+    input_watch.watch(on_escape=lambda: None)
+    try:
+        with input_watch.holding_input(5) as held:
+            assert held is not None
+            time.sleep(0.2)                         # the mouse hook is armed
+            win32api.mouse_event(win32con.MOUSEEVENTF_MOVE, 40, 0, 0, 0)
+            time.sleep(0.2)
+            assert win32gui.GetCursorPos() != home, "an injected move was held back"
+    finally:
+        win32api.SetCursorPos(home)
+        input_watch.unwatch()
 
 
 def test_stopping_the_reply_lets_go_of_its_windows(explorer, conversation):  # noqa: F811

@@ -110,7 +110,7 @@ def test_an_approval_card_or_a_question_holds_the_glow_steady(held):
 
 
 def test_borrowing_the_mouse_brightens_the_glow_for_as_long_as_it_is_held(held):
-    with input_watch.mouse_guard():
+    with input_watch.holding_input(5):
         assert glow.current() == BORROWED
     assert glow.current() == WORKING
 

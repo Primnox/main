@@ -100,3 +100,62 @@ def test_a_sun_drawn_from_shapes_is_on_the_canvas(paint, tmp_path):
     cx, cy = (left + right) / 2 - rect[0], (top + bottom) / 2 - rect[1]
     h, s, v = _hue(picture.getpixel((int(cx), int(cy))))
     assert s > 0.5 and 0.10 < h < 0.20, f"the centre is not yellow: hsv={h:.2f},{s:.2f},{v:.2f}"
+
+
+def _draw_in_paint(paint, shapes_to_draw, tmp_path, name):
+    """Draw through the tool; return its result, a capture of Paint, the
+    canvas rectangle and the window rectangle, all in screen pixels."""
+    import win32gui
+
+    from primnox2.tools import drawing
+
+    ctx = ToolContext(conversation_id=f"conv_{name}_{time.time_ns()}")
+    opened = computer_tools._control_window({"window": paint.handle, "reason": name}, ctx)
+    assert opened["status"] != "error", opened
+    try:
+        canvas = drawing._canvas(sessions.current(ctx.conversation_id).read_tree())
+        assert canvas is not None, "no canvas element in Paint's tree"
+        result = drawing._draw({"shapes": shapes_to_draw}, ctx)
+        target = targets.resolve(paint.handle)
+        picture = vision.capture(target)
+        picture.save(tmp_path / f"{name}.png")
+        rect = win32gui.GetWindowRect(target.hwnd)
+    finally:
+        session = sessions.current(ctx.conversation_id)
+        if session:
+            session.close("test finished")
+    if result.get("code") == failures.USER_INTERVENED:
+        pytest.skip("the mouse was moved during the test, so drawing stopped as it should")
+    return result, picture, canvas.bounds, rect
+
+
+def _inked_near(picture, point, rect, radius=3) -> bool:
+    x, y = point[0] - rect[0], point[1] - rect[1]
+    return any(sum(picture.getpixel((x + dx, y + dy))[:3]) < 3 * 120
+               for dx in range(-radius, radius + 1) for dy in range(-radius, radius + 1))
+
+
+def test_a_star_outline_is_closed(paint, tmp_path):
+    """Every edge of a star is its own Line stroke, starting where the last
+    one ended. Measured 2026-09-25: a 9B's filled star flooded the whole
+    canvas, so its outline had gaps."""
+    from primnox2.computer import shapes
+
+    star = [{"shape": "star", "center": [0.5, 0.5], "radius": 0.3, "points": 5, "color": "black"}]
+    result, picture, bounds, rect = _draw_in_paint(paint, star, tmp_path, "star-outline")
+    assert result["status"] == "success", result
+    left, top, right, bottom = bounds
+    edges = shapes.plan(star, (left, top, right - left, bottom - top))[0].strokes
+    missing = [i for i, s in enumerate(edges)
+               if not _inked_near(picture, ((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2), rect)]
+    assert not missing, f"edges {missing} of {len(edges)} are not on the canvas ({tmp_path})"
+
+
+def test_a_filled_star_stays_inside_its_outline(paint, tmp_path):
+    star = [{"shape": "star", "center": [0.5, 0.5], "radius": 0.3, "points": 5, "color": "yellow",
+             "fill": True}]
+    result, picture, bounds, rect = _draw_in_paint(paint, star, tmp_path, "star-filled")
+    left, top, right, bottom = bounds
+    corner = picture.getpixel((left + 8 - rect[0], top + 8 - rect[1]))[:3]
+    assert min(corner) > 230, f"the fill spilled past the star to the canvas corner: {corner} ({tmp_path})"
+    assert result["status"] == "success", result

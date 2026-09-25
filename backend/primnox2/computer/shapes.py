@@ -35,7 +35,7 @@ class Stroke:
 @dataclass
 class Step:
     """One tool and colour in the app, and what to do with them."""
-    tool: str                                   # "oval" | "rectangle" | "line"
+    tool: str                                   # "oval" | "rectangle" | "line" | "pencil"
     color: str
     strokes: list[Stroke] = field(default_factory=list)
     fill_at: "tuple[int, int] | None" = None
@@ -90,6 +90,15 @@ class _Canvas:
 
 def _closed(points: list[tuple[int, int]]) -> list[Stroke]:
     return [Stroke(points[i], points[(i + 1) % len(points)]) for i in range(len(points))]
+
+
+# A closed outline is drawn with the pencil, not the line tool. Measured on
+# real Paint, 2026-09-25: Paint keeps each new line selected with a handle on
+# each end, and every edge of a star starts where the last one ended — so each
+# drag took the previous line by its handle and moved it instead of drawing.
+# The star collapsed into one handle and its fill flooded the whole canvas.
+# Pencil marks have no handles.
+OUTLINE_TOOL = "pencil"
 
 
 def _step(index: int, shape: dict, canvas: _Canvas) -> Step:
@@ -147,13 +156,13 @@ def _step(index: int, shape: dict, canvas: _Canvas) -> Step:
         sides = _count(shape.get("sides", 6), f"{what} sides")
         points = [canvas.around(centre, radius, -math.pi / 2 + 2 * math.pi * k / sides, what)
                   for k in range(sides)]
-        return Step("line", color, _closed(points), middle if fill else None, words)
+        return Step(OUTLINE_TOOL, color, _closed(points), middle if fill else None, words)
 
     points_count = _count(shape.get("points", 5), f"{what} points")
     points = [canvas.around(centre, radius if k % 2 == 0 else radius * STAR_INNER,
                             -math.pi / 2 + math.pi * k / points_count, what)
               for k in range(points_count * 2)]
-    return Step("line", color, _closed(points), middle if fill else None, words)
+    return Step(OUTLINE_TOOL, color, _closed(points), middle if fill else None, words)
 
 
 def plan(shapes: object, canvas_bounds: tuple[int, int, int, int]) -> list[Step]:
