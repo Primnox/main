@@ -895,6 +895,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
             room = _tree_room(*body, observed.fence("", source=source))
             if needle:
                 content = _found(snapshot, needle, only=only)
+                _look_at(active, snapshot, needle, only=only)
             elif via_cua:
                 content = snapshot.render(only_actionable=only, budget=room)
             else:
@@ -1305,11 +1306,8 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
     in the part cut off; asking for the words it is looking for returns just
     those elements, with refs that work like any other read's.
     """
-    words = needle.lower()
     elements = snapshot.elements
-    matched = [i for i, e in enumerate(elements)
-               if (words in (e.name or "").lower() or words in (e.value or "").lower())
-               and (not only or e.actionable())]
+    matched = _matching(elements, needle, only=only)
     if not matched:
         return f"No element's name or text contains {needle!r}."
 
@@ -1334,6 +1332,25 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
     head = f"{len(matched)} element(s) matching {needle!r}"
     head += f", with the {inside} element(s) inside them:" if inside > 0 else ":"
     return head + "\n" + "\n".join(e.describe(stamp).strip() for e in chosen.values())
+
+
+def _matching(elements: list, needle: str, *, only: bool) -> list[int]:
+    words = needle.lower()
+    return [i for i, e in enumerate(elements)
+            if (words in (e.name or "").lower() or words in (e.value or "").lower())
+            and (not only or e.actionable())]
+
+
+def _look_at(active, snapshot, needle: str, *, only: bool) -> None:
+    """Attention: the cursor goes to the first thing a `find` turned up, so
+    the user sees what Primnox is considering before it acts on it — the
+    part of "watching someone work" that a list of reads in the chat misses.
+    A match with no area on screen is passed over rather than pointed at."""
+    for index in _matching(snapshot.elements, needle, only=only):
+        centre = _centre(snapshot.elements[index].bounds)
+        if centre is not None:
+            active.point_at(centre)
+            return
 
 
 def _subtree(elements: list, index: int) -> list:

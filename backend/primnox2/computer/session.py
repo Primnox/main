@@ -287,7 +287,7 @@ class Session:
         except operations.UnknownVerb:
             pass
         if at is not None:
-            self._point_at(at)
+            self.point_at(at)
             origin["at"] = list(at)
         started = self.record(kind, description, status="running",
                               provenance=origin)
@@ -338,7 +338,7 @@ class Session:
             return settled
         return f"{settled} — NOT VERIFIED ({outcome.detail})"
 
-    def _point_at(self, at: "tuple[int, int]") -> None:
+    def point_at(self, at: "tuple[int, int]") -> None:
         """Put the on-screen pointer on the thing about to be acted on.
 
         Never raises, and never delays the action by more than the time it

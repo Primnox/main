@@ -36,7 +36,7 @@ import pytest
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32", reason="Computer Use is Windows-only")
 
-from primnox2.computer import actions, grants, pointer
+from primnox2.computer import actions, cua_driver, grants, pointer
 from primnox2.computer import session as sessions, targets, tree
 from primnox2.computer import vision
 
@@ -406,8 +406,14 @@ POINTER_CONVERSATION = "conv_pointer_tests"
 
 
 @pytest.fixture
-def painted():
-    """A running overlay, torn down so no test inherits another's position."""
+def painted(monkeypatch):
+    """A running overlay, torn down so no test inherits another's position.
+
+    Primnox paints its own arrow only on a machine without the Cua Driver —
+    where there is one, the driver's `cua.default` cursor is shown instead
+    (computer/cursor.py) — so the driver is taken away for these tests.
+    """
+    monkeypatch.setattr(cua_driver, "available", lambda: False)
     pointer.shutdown()
     overlay = pointer.acquire()
     if overlay is None:
