@@ -57,4 +57,6 @@ def test_no_grant_outlives_the_ceiling_however_busy(clock):
 
 def test_the_card_says_how_the_grant_lapses(clock):
     card = _grant(clock).describe()
-    assert "without" in card and f"{grants.MAX_LIFE_S // 60} minutes" in card
+    assert "when this reply finishes" in card
+    assert f"{grants.DEFAULT_TTL_S // 60} minutes without any action" in card
+    assert "Hold Esc" in card

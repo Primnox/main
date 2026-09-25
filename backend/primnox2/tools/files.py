@@ -319,7 +319,7 @@ def _describe_plan(args: dict) -> str:
               "restored from there.")
 
 
-def _precheck(args: dict) -> "str | None":
+def _precheck(args: dict, ctx: ToolContext) -> "str | None":
     try:
         plan(args.get("steps"))
     except Refused as exc:

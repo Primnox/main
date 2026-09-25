@@ -105,8 +105,9 @@ class ToolSpec:
     group: str = "builtin"
     # Checked after the arguments and BEFORE the user is asked: a sentence
     # saying why this call cannot run, or None. A plan that would be refused
-    # must not first be shown to someone as a thing to approve.
-    precheck: "Callable[[dict], str | None] | None" = None
+    # must not first be shown to someone as a thing to approve. Given the
+    # arguments and the ToolContext.
+    precheck: "Callable[[dict, ToolContext], str | None] | None" = None
 
     def is_available(self) -> bool:
         if self.available is None:

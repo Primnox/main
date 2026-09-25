@@ -874,6 +874,8 @@ export const api = {
     }).then(json),
   /** §9.1 — the whole point of the turn having a name. */
   cancel: (turnId: string) => fetch(`${API}/turns/${turnId}`, { method: 'DELETE' }).then(json),
+  takeBackControl: (conversationId: string) =>
+    fetch(`${API}/conversations/${conversationId}/computer`, { method: 'DELETE' }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
 

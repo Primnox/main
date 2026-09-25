@@ -930,7 +930,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
         return _error(name, "invalid_arguments", "; ".join(errors))
-    problem = spec.precheck(arguments) if spec.precheck else None
+    problem = spec.precheck(arguments, ctx) if spec.precheck else None
     if problem:
         return _error(name, "invalid_arguments", problem)
 

@@ -197,6 +197,10 @@ export function messageStamp(ms: number, now = new Date()): string {
   return fullFormat.format(d);
 }
 
+/* The "Take back control" button on a window's timeline: this conversation
+ * lets go of every window it controls. */
+const takeBackFor = (conversationId: string) => () => void api.takeBackControl(conversationId);
+
 type PendingAttachment = {
   localId: string;
   id: string | null;
@@ -888,7 +892,11 @@ export function ChatView({
                         action against the thing it touched, which a bare
                         `type_into` row cannot say. */}
                     {t.computer.map((s) => (
-                      <ComputerTimeline key={s.id} session={s} />
+                      <ComputerTimeline
+                        key={s.id}
+                        session={s}
+                        onTakeBack={state.id ? takeBackFor(state.id) : undefined}
+                      />
                     ))}
                     {t.toolCalls
                       .filter((c) => !COMPUTER_TOOLS.has(c.name))

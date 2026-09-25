@@ -113,8 +113,8 @@ def _session(ctx: ToolContext, args: dict) -> sessions.Session:
                 "the user for the window you actually want.")
         if sessions.taken_back(ctx.conversation_id):
             raise _denied(
-                "The user took back control by holding Esc. Do not ask to control a "
-                "window again in this reply: tell them what you did and what is left.",
+                "The user took back control. Do not ask to control a window again in "
+                "this reply: tell them what you did and what is left.",
                 failures.PERMISSION_DENIED)
         raise _denied(
             "No window is under control right now. Call control_window first "
@@ -517,6 +517,18 @@ register(ToolSpec(
 
 
 # ── The gate ─────────────────────────────────────────────────────────────────
+
+def _window_precheck(args: dict, ctx: ToolContext) -> "str | None":
+    """Why a tool that needs a controlled window cannot run, before its
+    approval card is shown. Measured through the app on 2026-09-25: after the
+    user took back control, a 9B asked to draw, and the user was shown a card
+    to approve a drawing that could only be refused."""
+    try:
+        _session(ctx, args)
+    except grants.Denied as refusal:
+        return str(refusal)
+    return None
+
 
 def _denied(message: str, code: str) -> grants.Denied:
     """A refusal that declares its own kind.
@@ -1672,6 +1684,7 @@ register(ToolSpec(
     always_ask=True,
     available=_driver_ready,
     prompt=_describe_drag,
+    precheck=_window_precheck,
     handler=_drag_at,
 ))
 

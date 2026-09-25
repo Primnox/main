@@ -59,7 +59,7 @@ def test_the_l2_01_plan_runs_on_the_real_folders(name):
 @pytest.mark.parametrize("path", [r"C:\Windows\primnox-probe", "Documents/../../Windows/primnox-probe",
                                   r"C:\primnox-probe"])
 def test_a_path_outside_the_users_folders_is_refused_before_asking(path):
-    problem = files._precheck({"steps": [{"op": "make_folder", "path": path}]})
+    problem = files._precheck({"steps": [{"op": "make_folder", "path": path}]}, ToolContext())
     assert problem and "only" in problem.lower(), problem
     assert not Path(r"C:\Windows\primnox-probe").exists()
 

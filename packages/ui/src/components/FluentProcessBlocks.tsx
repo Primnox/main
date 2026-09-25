@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionPanel,
   Body1,
+  Button,
   Caption1,
   Link,
   Spinner,
@@ -21,6 +22,7 @@ import {
   DesktopRegular,
   DocumentRegular,
   EyeRegular,
+  HandRightRegular,
   KeyboardRegular,
   LightbulbRegular,
   ArrowSortDownLinesRegular,
@@ -239,7 +241,15 @@ function Remaining({ session }: { session: ComputerSession }) {
  * It only collapses on its own if the user has not reached in themselves:
  * opening a panel and having it shut a second later is the kind of small
  * betrayal that makes an interface feel like it is fighting you. */
-export function ComputerTimeline({ session }: { session: ComputerSession }) {
+export function ComputerTimeline({
+  session,
+  onTakeBack,
+}: {
+  session: ComputerSession;
+  /* Let go of every window this conversation controls. Without it the only
+   * way to end control from here was holding Esc, which the card never said. */
+  onTakeBack?: () => void;
+}) {
   const styles = useStyles();
   const live = !session.endedAt;
   const [open, setOpen] = useState<string[]>(live ? ['session'] : []);
@@ -277,6 +287,14 @@ export function ComputerTimeline({ session }: { session: ComputerSession }) {
           </div>
         </AccordionHeader>
         <AccordionPanel>
+          {live && onTakeBack && (
+            <div className={styles.pad}>
+              <Button size="small" icon={<HandRightRegular />} onClick={onTakeBack}>
+                Take back control
+              </Button>
+              <Caption1 className={styles.muted}> or hold Esc</Caption1>
+            </div>
+          )}
           {session.actions.length === 0 ? (
             <Caption1 className={mergeClasses(styles.muted, styles.pad)}>No actions yet.</Caption1>
           ) : (

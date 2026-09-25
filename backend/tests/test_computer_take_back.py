@@ -102,3 +102,60 @@ def test_stopping_the_reply_lets_go_of_its_windows(explorer, conversation):  # n
     TestClient(app).delete(f"/turns/{turn['turn_id']}")
     assert sessions.live(conversation) == []
     assert glow.current() == glow.OFF
+
+
+def test_the_take_back_button_lets_go_and_tells_the_model(explorer):  # noqa: F811
+    """Measured 2026-09-25: the chat's window timeline had no way to end
+    control — only holding Esc, which it never mentioned — so the glow stayed
+    up until the grant ran out."""
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    from primnox2.computer import glow
+
+    ctx = ToolContext(conversation_id=f"conv_button_{time.time_ns()}")
+    computer_tools._control_window({"window": explorer.handle, "reason": "button"}, ctx)
+    assert sessions.live(ctx.conversation_id) and glow.current() != glow.OFF
+
+    reply = TestClient(app).delete(f"/conversations/{ctx.conversation_id}/computer").json()
+    assert reply == {"ok": True, "released": 1}
+    assert sessions.live(ctx.conversation_id) == [] and glow.current() == glow.OFF
+    result = computer_tools._read_window({}, ctx)
+    assert result["status"] == "error" and "took back control" in result["summary"], result
+
+
+def test_a_finished_reply_lets_go_of_its_windows(explorer, conversation):  # noqa: F811
+    """The user, 2026-09-25: "the glow won't go after task completion" — the
+    grant ran on for its five idle minutes after the answer."""
+    from primnox2.chat import turns
+    from primnox2.computer import glow
+    from primnox2.kernel.events import bus
+
+    turn = turns.create_turn(conversation, "draw something")
+    ctx = ToolContext(conversation_id=conversation, turn_id=turn["turn_id"])
+    computer_tools._control_window({"window": explorer.handle, "reason": "finish"}, ctx)
+    assert sessions.live(conversation) and glow.current() != glow.OFF
+
+    bus.emit("turn.completed", {"text": "done"}, conversation_id=conversation, turn_id=turn["turn_id"])
+    assert sessions.live(conversation) == []
+    assert glow.current() == glow.OFF
+
+
+@pytest.mark.parametrize("tool, args", [
+    ("draw", {"shapes": [{"shape": "circle", "center": [0.5, 0.5], "radius": 0.2}]}),
+    ("drag_at", {"strokes": [{"from": [10, 10], "to": [50, 50]}]}),
+])
+def test_no_approval_is_asked_for_a_window_primnox_no_longer_controls(explorer, monkeypatch, tool, args):  # noqa: F811
+    """Measured through the app: after the user took back control, a 9B asked
+    to draw, and the user was shown a card to approve a drawing that could
+    only be refused."""
+    from primnox2.tools import runtime
+
+    ctx = ToolContext(conversation_id=f"conv_precheck_{time.time_ns()}")
+    computer_tools._control_window({"window": explorer.handle, "reason": "precheck"}, ctx)
+    sessions.take_back(ctx.conversation_id)
+    asked = []
+    monkeypatch.setattr(runtime.broker, "request", lambda **kw: asked.append(kw) or runtime.DENY)
+    result = runtime.execute(tool, args, ctx)
+    assert result["status"] == "error" and "took back control" in str(result), result
+    assert asked == [], "the user was asked to approve a call that could only be refused"

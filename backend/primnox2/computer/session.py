@@ -715,6 +715,7 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
     # Held Esc takes control back while any window is under control; a new
     # approval is the user handing it over again.
     _taken_back.pop(conversation_id, None)
+    _listen()
     input_watch.watch(on_escape=take_back_control)
     glow.hold(still_in_control=anything_under_control)
 
@@ -743,6 +744,37 @@ def take_back_control() -> None:
     for conversation_id, session in held:
         _taken_back[conversation_id] = time.time()
         session.close(TAKE_BACK_REASON)
+
+
+# Control is lent for one reply. The user, on 2026-09-25: "the glow won't go
+# after task completion" — the grant ran on for its five idle minutes after
+# the answer, so the screen said Primnox was in control when it had finished.
+# A follow-up message asks for the window again, as after Stop.
+TURN_ENDS = frozenset({"turn.completed", "turn.failed", "turn.cancelled"})
+_listening = False
+
+
+def _on_event(event: dict) -> None:
+    if event.get("kind") in TURN_ENDS and event.get("conversation_id"):
+        close_all("the reply finished", conversation_id=event["conversation_id"])
+
+
+def _listen() -> None:
+    global _listening
+    with _lock:
+        if _listening:
+            return
+        _listening = True
+    from ..kernel.events import bus
+    bus.subscribe(_on_event)
+
+
+def take_back(conversation_id: str) -> int:
+    """The "Take back control" button on a window's timeline in the chat: let
+    go of every window this conversation controls, and remember it, as
+    holding Esc does. Returns how many windows were let go."""
+    _taken_back[conversation_id] = time.time()
+    return close_all("the user took back control", conversation_id=conversation_id)
 
 
 def taken_back(conversation_id: "str | None") -> bool:

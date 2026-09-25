@@ -751,6 +751,17 @@ async def cancel_turn(turn_id: str) -> dict:
     return result
 
 
+@app.delete("/conversations/{conversation_id}/computer")
+async def take_back_control(conversation_id: str) -> dict:
+    """The "Take back control" button on a window's timeline: every window
+    this conversation controls is let go at once — the screen stops glowing,
+    the cursor goes — and the model is told the user took control back."""
+    if not tools.COMPUTER_USE:
+        return {"ok": True, "released": 0}
+    from .computer import session as computer_sessions
+    return {"ok": True, "released": computer_sessions.take_back(conversation_id)}
+
+
 @app.post("/turns/{turn_id}/retry")
 async def retry_turn(turn_id: str) -> dict:
     """CRS §5.2.3 — retry makes a new turn, it never reopens the failed one."""

@@ -113,9 +113,9 @@ class Grant:
             "your focus will not change. Actions inside another program cannot "
             "be undone by Primnox: a message it sends is sent, and a file it "
             "saves is saved.\n\n"
-            f"This applies to this one window. It ends after {self.ttl_s // 60} "
-            f"minutes without any action, and after {MAX_LIFE_S // 60} minutes "
-            "in any case.")
+            "This applies to this one window, and ends when this reply finishes "
+            f"— or sooner, after {self.ttl_s // 60} minutes without any action. "
+            "Hold Esc to take control back at any time.")
 
     def to_json(self) -> dict:
         return {

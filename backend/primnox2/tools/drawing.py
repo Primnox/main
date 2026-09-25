@@ -110,12 +110,12 @@ def _nominal(args: dict) -> "list[shapes.Step] | None":
         return None
 
 
-def _precheck(args: dict) -> "str | None":
+def _precheck(args: dict, ctx: ToolContext) -> "str | None":
     try:
         shapes.plan(args.get("shapes"), NOMINAL_CANVAS)
     except shapes.Refused as exc:
         return f"{exc} Nothing was drawn."
-    return None
+    return computer_tools._window_precheck(args, ctx)
 
 
 def _tools_needed(args: dict) -> set[str]:
