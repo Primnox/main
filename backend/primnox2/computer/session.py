@@ -61,6 +61,10 @@ MAX_SESSIONS = 4
 # fifteen reads ago would be honouring a claim nobody should still trust.
 REBIND_HISTORY = 4
 
+# How many distinct reads a session remembers for "same as read N". A task
+# reads a window a few dozen times at most; this only bounds a runaway.
+READS_REMEMBERED = 64
+
 _sessions: dict[str, dict[str, "Session"]] = {}
 _lock = threading.RLock()
 
@@ -178,6 +182,9 @@ class Session:
         # keeping four of those alive per session is a handle leak with a
         # timer on it.
         self._selectors: dict[int, dict[str, dict]] = {}
+        # What each read showed, so a read that shows exactly what an earlier
+        # one did can say so: {fingerprint: generation}. See `seen_before`.
+        self._reads_seen: dict[int, int] = {}
         self.log: list[dict] = []
         self.reversals: list[Reversal] = []
         self.recording: "list[dict] | None" = None
@@ -387,6 +394,24 @@ class Session:
             for old_generation in sorted(self._selectors)[:-REBIND_HISTORY]:
                 self._selectors.pop(old_generation, None)
         return snapshot
+
+    def seen_before(self, fingerprint: tuple, generation: int) -> "int | None":
+        """The read that showed exactly this before, if one did; this read is
+        remembered as the latest to show it.
+
+        Measured on 2026-09-25: 14 of 87 tool calls in the recorded app runs
+        were exact repeats, most of them reads of a window nothing had
+        touched — a small model re-reads to reassure itself, and every read
+        looks new because its refs carry a new generation. Saying "same as
+        read N" is the fact it was looking for.
+        """
+        key = hash(fingerprint)
+        with self._lock:
+            earlier = self._reads_seen.pop(key, None)
+            self._reads_seen[key] = generation
+            while len(self._reads_seen) > READS_REMEMBERED:
+                self._reads_seen.pop(next(iter(self._reads_seen)))
+        return earlier
 
     def read_page(self) -> tree.Snapshot:
         """The web page inside a browser window, read over its own protocol.

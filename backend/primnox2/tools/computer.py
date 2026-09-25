@@ -837,6 +837,13 @@ def _tree_or_delta(active, snapshot, *, only: bool, full: bool,
             f"{previous.generation}. Pass full=true for the whole tree.")
 
 
+def _showing(snapshot) -> tuple:
+    """What a read shows, without the per-read ref stamps that make every
+    read's text different even when the window has not changed."""
+    return (snapshot.title, tuple((e.role, e.name, e.value, e.state, e.enabled, tuple(e.bounds))
+                                  for e in snapshot.elements))
+
+
 def _read_window(args: dict, ctx: ToolContext) -> dict:
     def run() -> dict:
         active = _session(ctx, args)
@@ -863,6 +870,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         source = snapshot.title or active.target.label()
         body = [source]
         needle = (args.get("find") or "").strip()
+        same_as = None
 
         if snapshot.blind:
             body.append(_blind_advice(active.target))
@@ -901,6 +909,13 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
             else:
                 content = _tree_or_delta(active, snapshot, only=only,
                                          full=_truthy(args.get("full")), budget=room)
+            same_as = active.seen_before(
+                (needle.lower(), only, _truthy(args.get("full")), via_cua, _showing(snapshot)),
+                snapshot.generation)
+            if same_as is not None:
+                body.append(f"Same as read {same_as}: nothing in this window has changed since "
+                            "then, so reading it again will show the same thing. Act on what it "
+                            "shows, or answer.")
             body.append(_fenced(content, source=source, active=active))
             hint = _app_hint(active.target)
             if hint:
@@ -961,7 +976,9 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                    "change that; work from the screenshot or say it cannot be "
                    "driven"
                    if snapshot.blind else
-                   f"read {len(snapshot.elements)} elements from {snapshot.title}")
+                   f"read {len(snapshot.elements)} elements from {snapshot.title}"
+                   + (f" — the same as read {same_as}, nothing has changed"
+                      if same_as is not None else ""))
         return _ok(summary,
                    _bounded("\n".join(body),
                             f"{snapshot.title or 'window'} tree.txt", ctx),
