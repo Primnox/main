@@ -436,6 +436,12 @@ def system_prompt(*, incognito: bool = False,
             + ("To draw in Paint, control its window and call draw with shapes; "
                "never work out pixel coordinates yourself.\n"
                if _advertised("draw") else "")
+            # Measured through the app: after drawing the sun it was asked
+            # for, a 9B went on to click Paint's Save button unasked — a file
+            # on the user's disk nobody wanted, stopped only by Stop.
+            + "Do only what the user asked. When it is done, say so in a sentence "
+              "and stop: don't save, close, send or change anything they did not "
+              "ask for.\n"
             # The prompt-injection boundary, stated once. It belongs here
             # rather than repeated on every tool result: a rule restated on
             # every observation becomes furniture the model skims, and the

@@ -391,6 +391,17 @@ def test_a_desktop_turn_is_told_the_sandbox_cannot_see_the_users_files(monkeypat
     assert "own files" in desktop and "change_files" in desktop and "File Explorer" in desktop
 
 
+def test_a_desktop_turn_is_told_to_do_only_what_was_asked(monkeypatch):
+    """Measured through the app: after drawing the sun it was asked for, a 9B
+    clicked Paint's Save button unasked, until the user pressed Stop."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not available on this platform")
+    monkeypatch.setattr(sessions, "live", lambda cid: [])
+    prompt = runtime.system_prompt(conversation_id="conv", user_text="Draw a sun in Paint.")
+    desktop = prompt[prompt.find("Using the desktop takes three calls"):]
+    assert "Do only what the user asked" in desktop and "don't save" in desktop
+
+
 # ── Batch verbs are accepted by the names of the tools they stand for ───────
 
 @pytest.mark.parametrize("verb", ["press_keys", "wait_for", "type_into", "click_element",
