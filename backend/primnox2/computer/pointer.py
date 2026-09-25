@@ -39,7 +39,7 @@ import threading
 import time
 from ctypes import wintypes
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 user32 = ctypes.windll.user32
 gdi32 = ctypes.windll.gdi32
@@ -172,6 +172,25 @@ gdi32.DeleteDC.restype = wintypes.BOOL
 gdi32.DeleteDC.argtypes = [wintypes.HDC]
 
 
+# Drawn this many times larger, then scaled down. Pillow's shape drawing does
+# not antialias, so at 1:1 every edge was a staircase and the pointer looked
+# low-res on a 100% display — nothing was stretching it, it was drawn that way.
+SUPERSAMPLE = 4
+# Segoe UI, the face the rest of Windows labels things in. Without a font
+# Pillow falls back to its own tiny built-in one, which read as pixel text.
+FONT_FILES = ("seguisb.ttf", "segoeui.ttf")
+LABEL_PX = 12
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    for name in FONT_FILES:
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default(size)
+
+
 def _render(label: str, colour: tuple[int, int, int]) -> Image.Image:
     """Draw the pointer once. RGBA, premultiplied at blit time.
 
@@ -180,24 +199,33 @@ def _render(label: str, colour: tuple[int, int, int]) -> Image.Image:
     Google Docs', and every multiplayer editor since. Inventing a new visual
     language for this would only mean the user has to learn one.
     """
-    image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    s = SUPERSAMPLE
+    image = Image.new("RGBA", (WIDTH * s, HEIGHT * s), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
+    font = _font(LABEL_PX * s)
 
-    # The label chip first, so the arrow sits on top of its corner.
+    # The label chip first, so the arrow sits on top of its corner. Sized to
+    # the text as set, not guessed from its length.
     text = label[:14]
-    chip_left, chip_top = 18, 14
-    chip_width = 12 + 7 * len(text)
-    draw.rounded_rectangle(
-        [chip_left, chip_top, chip_left + chip_width, chip_top + 20],
-        radius=9, fill=(*colour, 235))
-    draw.text((chip_left + 7, chip_top + 5), text, fill=(255, 255, 255, 255))
+    chip_left, chip_top, chip_height, padding = 18 * s, 14 * s, 20 * s, 8 * s
+    chip_right = min(chip_left + int(draw.textlength(text, font=font)) + 2 * padding,
+                     WIDTH * s - s)
+    draw.rounded_rectangle([chip_left, chip_top, chip_right, chip_top + chip_height],
+                           radius=chip_height // 2, fill=(*colour, 235))
+    draw.text((chip_left + padding, chip_top + chip_height // 2), text,
+              font=font, fill=(255, 255, 255, 255), anchor="lm")
 
     # The arrow: a filled polygon with a light outline, so it stays visible
     # against both a white document and a dark editor.
-    arrow = [(6, 4), (6, 26), (12, 20), (16, 29), (20, 27), (16, 18), (24, 18)]
-    draw.polygon(arrow, fill=(*colour, 255))
-    draw.line(arrow + [arrow[0]], fill=(255, 255, 255, 230), width=1)
-    return image
+    arrow = [(x * s, y * s) for x, y in
+             [(6, 4), (6, 26), (12, 20), (16, 29), (20, 27), (16, 18), (24, 18)]]
+    draw.polygon(arrow, fill=(*colour, 255), outline=(255, 255, 255, 230), width=s)
+
+    # Premultiplied while it shrinks, or the transparent black around the
+    # glyph bleeds into its edges as a dark fringe.
+    return (image.convert("RGBa")
+            .resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+            .convert("RGBA"))
 
 
 class Pointer:
