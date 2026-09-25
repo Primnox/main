@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import threading
 import time
+import unicodedata
 from dataclasses import dataclass, field
 
 import uiautomation as auto
@@ -182,6 +183,18 @@ def _ensure_uia() -> None:
     _thread_state.com_ready = True
 
 
+def _visible(text: str) -> str:
+    """The text without invisible format characters.
+
+    Explorer wraps every date in left-to-right marks, and repr() shows each as
+    a six-character escape: `'\\u200e25-\\u200e09-\\u200e2026'` for 25-09-2026.
+    Longer, and harder to read, for no information.
+    """
+    if not text or text.isascii():
+        return text
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+
+
 @dataclass
 class Element:
     """One node, flattened. Everything here was read eagerly."""
@@ -216,9 +229,15 @@ class Element:
         """
         return self.ref if generation is None else f"{self.ref}@{generation}"
 
-    def describe(self, generation: "int | None" = None) -> str:
-        """One line, written to be read by a model choosing what to click."""
-        label = self.name or self.value or "(unlabelled)"
+    def describe(self, generation: "int | None" = None, *, indent_from: int = 0) -> str:
+        """One line, written to be read by a model choosing what to click.
+
+        Indented by depth below `indent_from`, the shallowest row being shown:
+        measured on File Explorer, indenting from the window root spent eight to
+        twelve spaces on every line before any of them said anything.
+        """
+        name, value = _visible(self.name), _visible(self.value)
+        label = name or value or "(unlabelled)"
         if len(label) > 70:
             label = label[:70] + "…"
         parts = [f"[{self.qualified(generation)}]", self.role, repr(label)]
@@ -226,8 +245,8 @@ class Element:
         # a File Explorer row read as `Edit 'Size'` with the size itself — the
         # single thing the question was about — nowhere in the output, and the
         # same for every named text box holding text.
-        if self.value and self.value != self.name:
-            content = self.value if len(self.value) <= 70 else self.value[:70] + "…"
+        if value and value != name:
+            content = value if len(value) <= 70 else value[:70] + "…"
             parts.append("= " + repr(content))
         if self.state:
             parts.append(self.state.upper())
@@ -235,7 +254,7 @@ class Element:
             parts.append("can=" + ",".join(self.patterns))
         if not self.enabled:
             parts.append("DISABLED")
-        return "  " * min(self.depth, 8) + " ".join(parts)
+        return "  " * min(max(self.depth - indent_from, 0), 8) + " ".join(parts)
 
     def to_json(self) -> dict:
         return {
@@ -277,10 +296,39 @@ class Snapshot:
         """
         return not any(e.actionable() for e in self.elements)
 
-    def render(self, *, only_actionable: bool = False) -> str:
+    def render(self, *, only_actionable: bool = False,
+               budget: "int | None" = None) -> str:
+        """One line per element, in reading order.
+
+        With a `budget`, a read too long for it has its long runs of like
+        siblings shortened first, so every part of the window keeps a few rows.
+        Cutting the end instead lands wherever the characters run out, and in
+        tree order that is before the content. Measured on a real Explorer
+        window: 159 elements, of which the model was shown 28, all navigation
+        pane and toolbar, so a folder with files in it read as empty.
+        """
         rows = self.actionable() if only_actionable else self.elements
         stamp = self.generation or None
-        lines = [e.describe(stamp) for e in rows]
+        text = self._lines(rows, stamp, keep=None)
+        if budget is not None and len(text) > budget:
+            for keep in SIBLINGS_KEPT:
+                text = self._lines(rows, stamp, keep=keep)
+                if len(text) <= budget:
+                    break
+        return text
+
+    def _lines(self, rows: list[Element], stamp: "int | None", *,
+               keep: "tuple[int, int] | None") -> str:
+        hidden, summaries = _collapse(rows, *keep) if keep is not None else (set(), {})
+        base = min((e.depth for e in rows), default=0)
+        # The note goes first: a read that still overruns is cut at the end,
+        # and the note is the part that says how to reach what was left out.
+        lines = [SHORTENED_NOTE] if summaries else []
+        for index, element in enumerate(rows):
+            if index in summaries:
+                lines.append(summaries[index])
+            if index not in hidden:
+                lines.append(element.describe(stamp, indent_from=base))
         if self.truncated:
             lines.append(
                 f"… tree truncated at {len(self.elements)} elements. Narrow the read "
@@ -288,6 +336,68 @@ class Snapshot:
         if not lines:
             return "(this window exposes no accessible elements)"
         return "\n".join(lines)
+
+
+# How many of a run of like siblings a shortened read keeps, as (items, the
+# rest), tried in order until the read fits its budget. Items are the rows of
+# a list or grid, which is where a window's content lives; the last step keeps
+# three of those and one of everything else. Measured on a real Explorer
+# window, keeping three of everything was still 3,120 characters, and the
+# navigation pane, breadcrumb and toolbars were most of it.
+SIBLINGS_KEPT = ((10, 10), (6, 6), (3, 3), (3, 1))
+ITEM_ROLES = frozenset({"ListItem", "DataItem"})
+SHORTENED_NOTE = ("(Shortened to fit: '… more' lines stand for rows not listed. "
+                  "read_window with find='<words from a name>' lists the matching "
+                  "elements and what is inside them.)")
+
+
+def _collapse(rows: list[Element], keep_items: int,
+              keep_other: int) -> "tuple[set[int], dict[int, str]]":
+    """Which rows to leave out, and the line that stands in for each run.
+
+    Siblings are rows under the same parent (the nearest earlier row that is
+    shallower) with the same role: the navigation pane's folders, a toolbar's
+    buttons, a list's items. Each run keeps its first few; the rest, and
+    everything nested under them, become one line saying how many.
+    """
+    parents: list[int] = []
+    stack: list[int] = []
+    for index, element in enumerate(rows):
+        while stack and rows[stack[-1]].depth >= element.depth:
+            stack.pop()
+        parents.append(stack[-1] if stack else -1)
+        stack.append(index)
+
+    runs: dict[tuple[int, str], list[int]] = {}
+    for index, element in enumerate(rows):
+        runs.setdefault((parents[index], element.role), []).append(index)
+
+    hidden: set[int] = set()
+    first_left_out: dict[int, int] = {}
+    base = min((e.depth for e in rows), default=0)
+    for (_, role), members in runs.items():
+        left_out = members[keep_items if role in ITEM_ROLES else keep_other:]
+        # One summary line costs about what one row does, so a run only a row
+        # or two over is shown whole.
+        if len(left_out) < 2:
+            continue
+        first_left_out[left_out[0]] = len(left_out)
+        for index in left_out:
+            hidden.add(index)
+            depth = rows[index].depth
+            nested = index + 1
+            while nested < len(rows) and rows[nested].depth > depth:
+                hidden.add(nested)
+                nested += 1
+
+    # A run inside something already left out is covered by that one's line.
+    summaries = {
+        index: "  " * min(max(rows[index].depth - base, 0), 8)
+        + f"… {count} more {rows[index].role} not listed"
+        for index, count in first_left_out.items()
+        if parents[index] not in hidden
+    }
+    return hidden, summaries
 
 
 def _pattern_names(control) -> list[str]:

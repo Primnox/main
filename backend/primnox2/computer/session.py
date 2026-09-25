@@ -69,6 +69,13 @@ class Ambiguous(LookupError):
     """Several windows are under control and the call did not say which."""
 
 
+def _backend_of(ref: str) -> str:
+    """Which read a ref came from. The prefix says so, which is what lets refs
+    from all three reads be held at once without the model or this module
+    having to remember which read produced which."""
+    return "page" if ref.startswith("p") else "cua" if ref.startswith("c") else "window"
+
+
 def _detached(snapshot: "tree.Snapshot | None") -> "tree.Snapshot | None":
     """The same read with its live COM controls dropped.
 
@@ -459,6 +466,22 @@ class Session:
                                f"({image.width}×{image.height})", status="done")
         return image
 
+    def _read_named(self, backend: str) -> "tree.Snapshot | None":
+        return {"page": self.page, "cua": self.cua}.get(backend, self.snapshot)
+
+    def snapshot_for(self, ref: str) -> "tree.Snapshot | None":
+        """The read a ref belongs to, by its prefix.
+
+        Anything that turns an element back into a selector has to count its
+        ordinal within the read the element came from. Measured on 2026-09-18:
+        `type_into` and `click_element` built their selector from the native
+        read unconditionally, which is `None` whenever Primnox is configured to
+        read through the Cua Driver, so both crashed on every call.
+        """
+        parsed, _ = tree.parse_ref(ref)
+        with self._lock:
+            return self._read_named(_backend_of(parsed))
+
     def element(self, ref: str) -> tree.Element:
         """Resolve a ref against the CURRENT read, rebinding it if it is stale.
 
@@ -483,15 +506,9 @@ class Session:
         something else" are not close together.
         """
         parsed, stamp = tree.parse_ref(ref)
-        # The prefix says which backend the ref came from, so refs from all
-        # three reads can be held at the same time without either the model or
-        # this method having to remember which read produced which.
-        backend = ("page" if parsed.startswith("p")
-                   else "cua" if parsed.startswith("c")
-                   else "window")
+        backend = _backend_of(parsed)
         with self._lock:
-            snapshot = {"page": self.page, "cua": self.cua}.get(
-                backend, self.snapshot)
+            snapshot = self._read_named(backend)
             generation = self.generation
             history = dict(self._selectors)
 

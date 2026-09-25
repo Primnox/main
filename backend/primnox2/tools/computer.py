@@ -35,9 +35,9 @@ from __future__ import annotations
 import win32gui
 
 from ..assets import service as assets
-from ..computer import (actions, chromium, failures, grants, observed,
-                        operations, recovery, session as sessions, targets,
-                        tree, vision, waiting, workflows)
+from ..computer import (actions, apps, chromium, cua_driver, failures, grants,
+                        observed, operations, recovery, session as sessions,
+                        targets, tree, vision, waiting, workflows)
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
 
 
@@ -162,6 +162,18 @@ def _bounded(output: str, name: str, ctx: ToolContext) -> str:
     return (output[:cap] + f"\n… {remainder} more characters, not shown "
             "and not stored. This listing is INCOMPLETE — do not conclude that "
             "an element is absent from it.")
+
+
+def _tree_room(*around: str) -> int:
+    """What is left of the inline budget for a tree, after the text around it.
+
+    A tree is shortened to fit this before `_bounded` can cut it, because a cut
+    lands wherever the characters run out. Measured on File Explorer: after
+    the navigation pane and the toolbar, and before the first file.
+    """
+    from .builtins import _inline_chars
+
+    return max(_inline_chars() - sum(len(text) + 1 for text in around), 0)
 
 
 def _fenced(body: str, *, source: str, active) -> str:
@@ -362,6 +374,103 @@ register(ToolSpec(
 ))
 
 
+# ── Programs that are not open yet ───────────────────────────────────────────
+
+APPS_LISTED = 40
+
+
+def _list_apps(args: dict, ctx: ToolContext) -> dict:
+    query = (args.get("query") or "").strip()
+    try:
+        found = apps.find(query) if query else apps.installed()
+    except (cua_driver.Unavailable, cua_driver.DriverError) as exc:
+        return _fail(f"The installed programs could not be listed: {exc}",
+                     failures.EXECUTION_FAILED)
+    if not found:
+        return _ok(f"no installed program matches {query!r}",
+                   f"No installed program's name contains {query!r}. Try a "
+                   "shorter part of the name, or call this with no query.")
+    lines = [f"{app.name}{'  (running)' if app.running else ''}"
+             for app in found[:APPS_LISTED]]
+    more = (f"\n… and {len(found) - APPS_LISTED} more; pass a query to narrow it."
+            if len(found) > APPS_LISTED else "")
+    return _ok(f"found {len(found)} installed programs",
+               "\n".join(lines) + more
+               + "\n\nStart one with launch_app, using the name exactly as shown.")
+
+
+def _launch_app(args: dict, ctx: ToolContext) -> dict:
+    name = (args.get("name") or "").strip()
+    try:
+        app = apps.resolve(name)
+        windows = apps.launch(app)
+    except apps.Refused as exc:
+        return _fail(str(exc), failures.PERMISSION_DENIED)
+    except apps.NotFound as exc:
+        return _fail(str(exc), failures.TARGET_NOT_FOUND)
+    except (cua_driver.Unavailable, cua_driver.DriverError) as exc:
+        return _fail(f"{name} could not be started: {exc}", failures.EXECUTION_FAILED)
+    if not windows:
+        return _ok(f"started {app.name}",
+                   f"Started {app.name}, but its window has not appeared yet. "
+                   "Call list_windows in a moment to find it.")
+    listed = "\n".join(f"{w.handle}  {w.label()}" for w in windows)
+    return _ok(f"started {app.name}",
+               f"Started {app.name}. It opened without taking the user's focus.\n"
+               f"{listed}\n\nTo work in it, call control_window with that handle.")
+
+
+def _describe_launch(args: dict) -> str:
+    """The sentence the user reads before a program starts. Resolved the same
+    way the handler resolves it, so the program approved is the one started."""
+    name = (args.get("name") or "").strip()
+    try:
+        app = apps.resolve(name)
+    except apps.Refused as exc:
+        return f"Primnox asked to start {name!r}. {exc} It will be refused either way."
+    except (apps.NotFound, cua_driver.Unavailable, cua_driver.DriverError):
+        return (f"Start a program called {name!r}? Primnox could not match that to an "
+                "installed program, so it will fail even if you allow it.")
+    again = " It is already running; this opens another window of it." if app.running else ""
+    return (f"Start {app.name} on this computer? It opens without taking your focus, "
+            f"and Primnox will still ask before it controls the window.{again}")
+
+
+def _driver_ready() -> bool:
+    return cua_driver.available()
+
+
+register(ToolSpec(
+    name="list_apps",
+    description=("Find programs installed on this computer, whether or not "
+                 "they are open. Use it to get the name launch_app needs."),
+    parameters={"query": {
+        "type": "string", "required": False,
+        "description": "Optional filter: part of the program's name."}},
+    danger=LOW,
+    available=_driver_ready,
+    handler=_list_apps,
+))
+
+register(ToolSpec(
+    name="launch_app",
+    description=("Start a program installed on this computer, by the name "
+                 "list_apps shows. It opens without taking the user's focus."),
+    parameters={"name": {
+        "type": "string", "required": True,
+        "description": "The program's name as list_apps shows it, e.g. 'Paint'."}},
+    # Outside any window grant, so nothing else would ask. Starting a program
+    # is visible, can do things of its own on launch, and the catalogue it
+    # comes from holds more than apps — hence asking every time, like
+    # control_window, and refusing uninstallers outright (see computer/apps.py).
+    danger=HIGH,
+    always_ask=True,
+    available=_driver_ready,
+    prompt=_describe_launch,
+    handler=_launch_app,
+))
+
+
 # ── The gate ─────────────────────────────────────────────────────────────────
 
 def _denied(message: str, code: str) -> grants.Denied:
@@ -553,9 +662,8 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
         if snapshot.blind:
             body.append(_blind_advice(target))
         else:
-            body.append(f"\nElements you can act on:\n"
-                        f"{snapshot.render(only_actionable=True)}")
-            body.append(
+            heading = "\nElements you can act on:\n"
+            advice = (
                 "\nAct on these with click_element and type_into, using the "
                 "whole ref in brackets, including the part after @, "
                 "which says which read it came from. Quote it back "
@@ -564,6 +672,10 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
                 "than to whatever now sits in its place."
                 if scope == grants.ACT else
                 "\nThis session is read-only; nothing here can be clicked.")
+            listing = snapshot.render(only_actionable=True,
+                                      budget=_tree_room(*body, heading, advice))
+            body.append(heading + listing)
+            body.append(advice)
 
         others = [s for s in sessions.live(ctx.conversation_id) if s is not active]
         if others:
@@ -639,7 +751,8 @@ def _blind_advice(target: targets.Target) -> str:
         "assuming it landed.")
 
 
-def _tree_or_delta(active, snapshot, *, only: bool, full: bool) -> str:
+def _tree_or_delta(active, snapshot, *, only: bool, full: bool,
+                   budget: "int | None" = None) -> str:
     """The whole tree, or only what moved since the last read.
 
     Re-reading is the most common thing a model does and the most wasteful.
@@ -662,7 +775,7 @@ def _tree_or_delta(active, snapshot, *, only: bool, full: bool) -> str:
       model polling a window for a download to finish currently pays a full
       tree per check.
     """
-    whole = snapshot.render(only_actionable=only)
+    whole = snapshot.render(only_actionable=only, budget=budget)
     previous = active.previous
     if full or previous is None:
         return whole
@@ -706,44 +819,47 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         # asked for. Refusing to volunteer the only usable view of it would
         # be technically obedient and useless.
         wants_image = _truthy(args.get("screenshot")) or snapshot.blind
-        body = [snapshot.title or active.target.label()]
+        source = snapshot.title or active.target.label()
+        body = [source]
         needle = (args.get("find") or "").strip()
 
         if snapshot.blind:
             body.append(_blind_advice(active.target))
-        elif via_cua:
-            # Said out loud, for the same reason `recovery.py` says a recovery
-            # out loud: a route change nobody can see is a route change nobody
-            # can audit. The model also has to be told the refs look different,
-            # because `c4` and `e4` are different elements and it has just been
-            # handed the first kind after asking for a window.
-            # Why it went to the driver, accurately. The first version said
-            # "this window exposes no accessibility information" in both cases,
-            # which became false the moment the backend was selectable: a
-            # deliberately-routed read on an ordinary window told the model the
-            # window was unreadable when it plainly was not.
-            body.append(
-                "This window was read through the Cua Driver "
-                + ("because Primnox is configured to use it "
-                   "(PRIMNOX_COMPUTER_BACKEND=cua)."
-                   if _backend() == "cua" else
-                   "because it exposes no accessibility information to Primnox "
-                   "directly.")
-                + " The elements below are real and can be acted on exactly as "
-                "usual; their refs start with `c`. Use them as printed.")
-            body.append(_fenced(
-                snapshot.render(only_actionable=only),
-                source=snapshot.title or active.target.label(),
-                active=active))
-        elif needle:
-            body.append(_fenced(_found(snapshot, needle, only=only),
-                                source=snapshot.title or active.target.label(), active=active))
         else:
-            body.append(_fenced(
-                _tree_or_delta(active, snapshot, only=only,
-                               full=_truthy(args.get("full"))),
-                source=snapshot.title or active.target.label(),
-                active=active))
+            if via_cua:
+                # Said out loud, for the same reason `recovery.py` says a
+                # recovery out loud: a route change nobody can see is a route
+                # change nobody can audit. The model also has to be told the
+                # refs look different, because `c4` and `e4` are different
+                # elements and it has just been handed the first kind after
+                # asking for a window.
+                # Why it went to the driver, accurately. The first version said
+                # "this window exposes no accessibility information" in both
+                # cases, which became false the moment the backend was
+                # selectable: a deliberately-routed read on an ordinary window
+                # told the model the window was unreadable when it plainly was
+                # not.
+                body.append(
+                    "This window was read through the Cua Driver "
+                    + ("because Primnox is configured to use it "
+                       "(PRIMNOX_COMPUTER_BACKEND=cua)."
+                       if _backend() == "cua" else
+                       "because it exposes no accessibility information to Primnox "
+                       "directly.")
+                    + " The elements below are real and can be acted on exactly as "
+                    "usual; their refs start with `c`. Use them as printed.")
+            # `find` before the route: it is the advice every shortened read
+            # gives, and it was ignored on exactly the route those reads came
+            # from.
+            room = _tree_room(*body, observed.fence("", source=source))
+            if needle:
+                content = _found(snapshot, needle, only=only)
+            elif via_cua:
+                content = snapshot.render(only_actionable=only, budget=room)
+            else:
+                content = _tree_or_delta(active, snapshot, only=only,
+                                         full=_truthy(args.get("full")), budget=room)
+            body.append(_fenced(content, source=source, active=active))
 
         ref = None
         if wants_image:
@@ -931,7 +1047,7 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
             return _ok(result, f"{result}. It is selected, not opened.")
         reversal = _reversal_for(element)
         step = workflows.step_for(
-            "click", tree.selector_for(active.snapshot, element), {})
+            "click", tree.selector_for(active.snapshot_for(element.ref), element), {})
         # Read BEFORE the click, or there is nothing to compare against.
         toggled_from = tree.live_toggle(element)
         result = active.act(
@@ -1057,9 +1173,14 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
         if ref:
             element = active.element(ref)
         else:
-            if active.snapshot is None:
-                active.read_tree()
-            element = tree.find_text_target(active.snapshot)
+            # The window's latest read on the configured route. This used to
+            # read natively whatever the route, so with the Cua Driver
+            # configured the field typed into came from a different backend
+            # than every ref the model had been shown.
+            snapshot = active.cua if _backend() == "cua" else active.snapshot
+            if snapshot is None:
+                snapshot, _ = _read_for(active)
+            element = tree.find_text_target(snapshot)
             if element is None:
                 return _fail(
                     "This window has no obvious text field, so there is "
@@ -1080,7 +1201,7 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
         reversal = sessions.Reversal(
             f"setting {element.name or element.role}", restore)
         step = workflows.step_for(
-            "type", tree.selector_for(active.snapshot, element),
+            "type", tree.selector_for(active.snapshot_for(element.ref), element),
             {"text": args.get("text") or "", "append": _truthy(args.get("append"))})
 
         def write() -> str:
@@ -1516,6 +1637,12 @@ _BATCH_STEPS = {
                                      "timeout_s": s.get("timeout_s")}),
 }
 
+# A model writing a batch reaches for the names of the tools it already knows.
+# Measured on 2026-09-18: 4 of 18 steps were `press_keys` or `wait_for`, and
+# each one made the batch refuse the whole plan.
+_BATCH_ALIASES = {"read_window": "read", "click_element": "click", "type_into": "type",
+                  "scroll_window": "scroll", "press_keys": "keys", "wait_for": "wait"}
+
 # The action budget. Not a technical limit — it is the structural answer to a
 # small model that emits forty steps because it has lost track of what it is
 # doing. Eight is more than any single UI interaction needs and few enough
@@ -1546,6 +1673,7 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
                 return _fail(f"step {index} is not an object.",
                              failures.PRECONDITION_FAILED)
             verb = (step.get("verb") or step.get("kind") or "").strip().lower()
+            verb = _BATCH_ALIASES.get(verb, verb)
             if verb not in _BATCH_STEPS:
                 return _fail(
                     f"step {index}: {verb!r} is not something a batch can run. "

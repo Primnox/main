@@ -231,6 +231,12 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     return None
 
 
+def _advertised(name: str) -> bool:
+    """Whether the catalogue lists `name` right now."""
+    spec = get(name)
+    return spec is not None and spec.is_available()
+
+
 def _open_window_titles() -> "list[tuple[str, str]]":
     """(title, process) for every open window — cheap, and never fatal."""
     try:
@@ -284,6 +290,7 @@ def system_prompt(*, incognito: bool = False,
     would silently re-enable the semantic path everywhere `user_text` is
     passed.
     """
+    focus = _focus(conversation_id, user_text)
     prompt = (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
@@ -333,7 +340,7 @@ def system_prompt(*, incognito: bool = False,
         "- Anything you write is captured automatically and shown to the user as a "
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
-            exclude_persistent=incognito, focus=_focus(conversation_id, user_text),
+            exclude_persistent=incognito, focus=focus,
             only=_shortlist(request))
     )
 
@@ -357,7 +364,13 @@ def system_prompt(*, incognito: bool = False,
         from ..computer import observed as _observed
         return _observed.SYSTEM_RULE
 
-    if COMPUTER_USE:
+    # Not on a turn whose catalogue has no desktop tools: teaching the three
+    # calls there told the model to call tools it had not been given. The
+    # observed-content rule stays, because web pages and documents are fenced
+    # the same way.
+    if COMPUTER_USE and focus == "no_desktop":
+        prompt += "\n\n" + observed_rule()
+    elif COMPUTER_USE:
         prompt += (
             "\n\nUsing the desktop takes three calls, always in this order:\n"
             '  <tool name="list_windows">{}</tool>\n'
@@ -400,6 +413,10 @@ def system_prompt(*, incognito: bool = False,
             "above — never with run_python or run_shell, which cannot see or "
             "touch other applications. An app the user names (Files, Mail, "
             "Settings…) is a window on screen: find it with list_windows.\n"
+            # Only when launch_app is advertised: naming a tool the catalogue
+            # does not contain is the bug the no_desktop branch above fixes.
+            + ("If it is not open, start it with launch_app.\n"
+               if _advertised("launch_app") else "")
             # The prompt-injection boundary, stated once. It belongs here
             # rather than repeated on every tool result: a rule restated on
             # every observation becomes furniture the model skims, and the

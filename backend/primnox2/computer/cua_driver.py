@@ -129,6 +129,12 @@ def _run(args: list[str], stdin: str = "") -> str:
     try:
         done = subprocess.run(
             [exe, *args], input=stdin, capture_output=True, text=True,
+            # The driver writes UTF-8. Left to the default, Windows decodes it
+            # with the ANSI code page (cp1252 here), and a byte that page does
+            # not define kills subprocess's reader thread: measured, the emoji
+            # in a Discord window title made every call on that desktop come
+            # back empty.
+            encoding="utf-8", errors="replace",
             timeout=_timeout(),
             # A console window would flash on every call otherwise, which on a
             # subsystem whose whole premise is "the user keeps working
