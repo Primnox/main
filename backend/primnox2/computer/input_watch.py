@@ -26,6 +26,8 @@ from contextlib import contextmanager
 from ctypes import wintypes
 from typing import Callable
 
+from . import glow
+
 VK_ESCAPE = 0x1B
 HOLD_S = 1.0
 
@@ -181,16 +183,18 @@ def watching() -> bool:
 @contextmanager
 def mouse_guard():
     """While a drawing holds the real mouse: yields a MouseGuard the user's
-    own movement trips. Without a running watcher it never trips."""
+    own movement trips. Without a running watcher it never trips. The screen's
+    glow brightens and says so for as long as it is held."""
     guard = MouseGuard()
     watcher = _watcher
-    if watcher is None:
-        yield guard
-        return
-    watcher.guard = guard
-    watcher.post(ARM_MOUSE)
-    try:
-        yield guard
-    finally:
-        watcher.post(DISARM_MOUSE)
-        watcher.guard = None
+    with glow.borrowing():
+        if watcher is None:
+            yield guard
+            return
+        watcher.guard = guard
+        watcher.post(ARM_MOUSE)
+        try:
+            yield guard
+        finally:
+            watcher.post(DISARM_MOUSE)
+            watcher.guard = None

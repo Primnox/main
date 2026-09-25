@@ -45,7 +45,7 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, cursor, grants, input_watch, operations, pointer, targets, tree, vision
+from . import actions, cursor, glow, grants, input_watch, operations, pointer, targets, tree, vision
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -631,6 +631,7 @@ class Session:
             if not live_elsewhere(self):
                 cursor.hide()
                 input_watch.unwatch()
+                glow.release()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -690,6 +691,7 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
     # approval is the user handing it over again.
     _taken_back.pop(conversation_id, None)
     input_watch.watch(on_escape=take_back_control)
+    glow.hold(still_in_control=anything_under_control)
 
     session._emit("computer.session.started", {
         "handle": target.handle, "label": grant.label, "scope": scope,
@@ -730,6 +732,22 @@ def live_elsewhere(closing: "Session") -> bool:
     with _lock:
         others = [s for held in _sessions.values() for s in held.values() if s is not closing]
     return any(not s.closed and not s.grant.expired() for s in others)
+
+
+def anything_under_control() -> bool:
+    """Whether any window is still under control, in any conversation.
+
+    A grant runs out after five minutes without an action, and nothing closes
+    it at that moment, so the cursor, the Esc watch and the glow would carry
+    on for a window Primnox no longer holds. Asked by the glow every half
+    second, so here is where a run-out grant is closed.
+    """
+    with _lock:
+        held = [s for sessions in _sessions.values() for s in sessions.values() if not s.closed]
+    for session in held:
+        if session.grant.expired():
+            session.close("expired")
+    return any(not s.closed for s in held)
 
 
 def live(conversation_id: str) -> list[Session]:
