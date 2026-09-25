@@ -85,3 +85,14 @@ def test_closed_outlines_are_drawn_with_the_pencil():
         assert step.tool == "pencil", shape
         for edge, following in zip(step.strokes, step.strokes[1:] + step.strokes[:1]):
             assert edge.end == following.start, "the outline has a gap"
+
+
+def test_a_filled_outline_is_sealed_against_a_leaking_fill():
+    """Each edge again, a pixel to the right, so a slanted line has no
+    corner-only joins for Paint's fill to pass."""
+    [step] = shapes.plan([{"shape": "star", "center": [0.5, 0.5], "radius": 0.3, "points": 5,
+                           "fill": True}], CANVAS)
+    edges, shifted = step.strokes[:10], step.strokes[10:]
+    assert len(shifted) == 10
+    for edge, copy in zip(edges, shifted):
+        assert copy.start == (edge.start[0] + 1, edge.start[1]) and copy.end == (edge.end[0] + 1, edge.end[1])

@@ -101,6 +101,19 @@ def _closed(points: list[tuple[int, int]]) -> list[Stroke]:
 OUTLINE_TOOL = "pencil"
 
 
+def _sealed(points: list[tuple[int, int]]) -> list[Stroke]:
+    """A closed outline a fill cannot leak out of: every edge, and every edge
+    again one pixel to the right.
+
+    Measured on real Paint: a filled star's closed 1-pixel pencil outline let
+    the fill out. A slanted 1-pixel line joins only at pixel corners, and
+    Paint's fill passes corners. The shifted copy puts a pixel beside every
+    corner step, so the line is joined side to side all along.
+    """
+    edges = _closed(points)
+    return edges + [Stroke((s.start[0] + 1, s.start[1]), (s.end[0] + 1, s.end[1])) for s in edges]
+
+
 def _step(index: int, shape: dict, canvas: _Canvas) -> Step:
     if not isinstance(shape, dict):
         raise Refused(f"Shape {index} is not an object.")
@@ -156,13 +169,15 @@ def _step(index: int, shape: dict, canvas: _Canvas) -> Step:
         sides = _count(shape.get("sides", 6), f"{what} sides")
         points = [canvas.around(centre, radius, -math.pi / 2 + 2 * math.pi * k / sides, what)
                   for k in range(sides)]
-        return Step(OUTLINE_TOOL, color, _closed(points), middle if fill else None, words)
+        return Step(OUTLINE_TOOL, color, _sealed(points) if fill else _closed(points),
+                    middle if fill else None, words)
 
     points_count = _count(shape.get("points", 5), f"{what} points")
     points = [canvas.around(centre, radius if k % 2 == 0 else radius * STAR_INNER,
                             -math.pi / 2 + math.pi * k / points_count, what)
               for k in range(points_count * 2)]
-    return Step(OUTLINE_TOOL, color, _closed(points), middle if fill else None, words)
+    return Step(OUTLINE_TOOL, color, _sealed(points) if fill else _closed(points),
+                    middle if fill else None, words)
 
 
 def plan(shapes: object, canvas_bounds: tuple[int, int, int, int]) -> list[Step]:

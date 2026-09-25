@@ -62,6 +62,30 @@ def _named(snapshot: tree.Snapshot, name: str, role: str) -> "tree.Element | Non
                  if e.role == role and (e.name or "").strip().lower() == wanted and e.patterns), None)
 
 
+# Colour names people use — and small models, measured: "blue" — for colours
+# Paint names otherwise. Its palette is Black, Grey, Dark red, Red, Orange,
+# Yellow, Green, Turquoise, Indigo, Purple, White, Light grey, Brown, Rose,
+# Gold, Light yellow, Lime, Light turquoise, Blue-grey, Lavender.
+COLOUR_NAMES = {
+    "blue": "Indigo", "dark blue": "Indigo", "navy": "Indigo",
+    "light blue": "Turquoise", "sky blue": "Turquoise", "cyan": "Turquoise",
+    "pink": "Rose", "gray": "Grey", "light gray": "Light grey", "dark grey": "Grey",
+    "violet": "Purple", "magenta": "Purple", "light purple": "Lavender",
+    "dark green": "Green", "light green": "Lime", "maroon": "Dark red",
+    "beige": "Light yellow", "cream": "Light yellow", "tan": "Brown",
+}
+
+
+def _in_palette(colour: str, palette: list[str]) -> "str | None":
+    """Paint's own name for a colour, or None when it has no such colour."""
+    names = {name.lower(): name for name in palette}
+    wanted = colour.strip().lower()
+    if wanted in names:
+        return names[wanted]
+    alias = COLOUR_NAMES.get(wanted)
+    return names.get(alias.lower()) if alias else None
+
+
 def _palette(snapshot: tree.Snapshot) -> list[str]:
     return [e.name for e in snapshot.elements if e.role == "ListItem" and "invoke" in e.patterns]
 
@@ -92,6 +116,17 @@ def _precheck(args: dict) -> "str | None":
     except shapes.Refused as exc:
         return f"{exc} Nothing was drawn."
     return None
+
+
+def _tools_needed(args: dict) -> set[str]:
+    """The Paint buttons a drawing will press, from its plan on a nominal canvas."""
+    steps = _nominal(args) or []
+    names = {PAINT_TOOLS[step.tool] for step in steps}
+    return names | ({PAINT_TOOLS["fill"]} if any(step.fill_at for step in steps) else set())
+
+
+def _has_tools(snapshot: tree.Snapshot, names: set[str]) -> bool:
+    return all(_named(snapshot, name, "Button") is not None for name in names)
 
 
 def _choose(active, snapshot: tree.Snapshot, name: str, role: str) -> None:
@@ -142,7 +177,12 @@ def _marks(step: shapes.Step) -> list[tuple[int, int]]:
         (x1, y1), (x2, y2) = step.strokes[0].start, step.strokes[0].end
         marks = [((x1 + x2) // 2, min(y1, y2))]         # the top of the outline
     else:
-        marks = [((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2) for s in step.strokes]
+        marks = []
+        for s in step.strokes:
+            middle = ((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2)
+            # A sealed outline draws each edge twice, a pixel apart: one place.
+            if all(abs(middle[0] - x) + abs(middle[1] - y) > 2 for x, y in marks):
+                marks.append(middle)
     return marks + ([step.fill_at] if step.fill_at else [])
 
 
@@ -202,79 +242,95 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
             time.sleep(SETTLE_S * 2)
             target = active.target = targets.resolve(target.handle)
 
+        # Paint folds its Tools and Shapes groups into dropdowns when its window
+        # is narrow (measured at 900 px wide), and then there is no Oval or
+        # Pencil button to press. The window is maximised for the drawing and
+        # put back exactly as it was afterwards.
         snapshot = active.read_tree()
-        canvas = _canvas(snapshot)
-        if canvas is None:
-            return computer_tools._fail("Paint's canvas is not in this window's accessibility tree.")
-        left, top, right, bottom = canvas.bounds
-        steps = shapes.plan(args.get("shapes"), (left, top, right - left, bottom - top))
-        palette = _palette(snapshot)
-        missing = [s.color for s in steps
-                   if s.color.lower() not in {name.lower() for name in palette}]
-        if missing:
-            return computer_tools._fail(
-                f"Paint has no colour called {missing[0]!r}. Its colours are: "
-                f"{', '.join(palette)}. Nothing was drawn.")
-
-        before = vision.capture(target)
-        rect = win32gui.GetWindowRect(target.hwnd)
-        scale = before.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
-
-        total = sum(len(s.strokes) + (1 if s.fill_at else 0) for s in steps)
-        drawn = 0
-        spills: list[str] = []
-        # Tool and colour choices go through UIA, so the hold covers them too:
-        # the user's clicks are held back from the first choice to the last stroke.
-        with input_watch.holding_input(computer_tools._hold_seconds(total) + 2 * len(steps)) as held:
+        placement = None
+        if not _has_tools(snapshot, _tools_needed(args)):
+            placement = win32gui.GetWindowPlacement(target.hwnd)
+            win32gui.ShowWindow(target.hwnd, win32con.SW_MAXIMIZE)
+            time.sleep(SETTLE_S * 3)
+            target = active.target = targets.resolve(target.handle)
+            snapshot = active.read_tree()
+        try:
+            canvas = _canvas(snapshot)
+            if canvas is None:
+                return computer_tools._fail("Paint's canvas is not in this window's accessibility tree.")
+            left, top, right, bottom = canvas.bounds
+            steps = shapes.plan(args.get("shapes"), (left, top, right - left, bottom - top))
+            palette = [name for name in _palette(snapshot) if name.lower() != "empty"]
             for step in steps:
-                snapshot = active.read_tree()
-                _primary_colour(active, snapshot)
-                _choose(active, snapshot, PAINT_TOOLS[step.tool], "Button")
-                _choose(active, active.read_tree(), step.color, "ListItem")
-                strokes = list(step.strokes)
-                if step.fill_at:
-                    strokes.append(None)                  # the fill, after its outline
-                for stroke in strokes:
-                    if held is not None and held.released:
-                        return computer_tools._fail(
-                            computer_tools._taken_back_note(drawn, total), failures.USER_INTERVENED)
-                    if stroke is None:
-                        _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
-                        pre = vision.capture(target)
-                        _stroke(active, target, shapes.Stroke(step.fill_at, step.fill_at))
+                named = _in_palette(step.color, palette)
+                if named is None:
+                    return computer_tools._fail(
+                        f"Paint has no colour called {step.color!r}. Its colours are: "
+                        f"{', '.join(palette)}. Nothing was drawn.")
+                step.color = named
+
+            before = vision.capture(target)
+            rect = win32gui.GetWindowRect(target.hwnd)
+            scale = before.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
+
+            total = sum(len(s.strokes) + (1 if s.fill_at else 0) for s in steps)
+            drawn = 0
+            spills: list[str] = []
+            # Tool and colour choices go through UIA, so the hold covers them too:
+            # the user's clicks are held back from the first choice to the last stroke.
+            with input_watch.holding_input(computer_tools._hold_seconds(total) + 2 * len(steps)) as held:
+                for step in steps:
+                    snapshot = active.read_tree()
+                    _primary_colour(active, snapshot)
+                    _choose(active, snapshot, PAINT_TOOLS[step.tool], "Button")
+                    _choose(active, active.read_tree(), step.color, "ListItem")
+                    strokes = list(step.strokes)
+                    if step.fill_at:
+                        strokes.append(None)                  # the fill, after its outline
+                    for stroke in strokes:
+                        if held is not None and held.released:
+                            return computer_tools._fail(
+                                computer_tools._taken_back_note(drawn, total), failures.USER_INTERVENED)
+                        if stroke is None:
+                            _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
+                            pre = vision.capture(target)
+                            _stroke(active, target, shapes.Stroke(step.fill_at, step.fill_at))
+                            drawn += 1
+                            time.sleep(SETTLE_S)
+                            if _spilled(pre, vision.capture(target), _outline_box(step), canvas.bounds,
+                                        (rect[0], rect[1]), scale):
+                                undone = _undo(active)
+                                spills.append(f"The fill of {step.words} leaked out through a gap in its "
+                                              "outline" + (" and was undone" if undone else
+                                                           ", and Paint's Undo could not be found")
+                                              + ".")
+                            continue
+                        _stroke(active, target, stroke)
                         drawn += 1
-                        time.sleep(SETTLE_S)
-                        if _spilled(pre, vision.capture(target), _outline_box(step), canvas.bounds,
-                                    (rect[0], rect[1]), scale):
-                            undone = _undo(active)
-                            spills.append(f"The fill of {step.words} leaked out through a gap in its "
-                                          "outline" + (" and was undone" if undone else
-                                                       ", and Paint's Undo could not be found")
-                                          + ".")
-                        continue
-                    _stroke(active, target, stroke)
-                    drawn += 1
 
-        time.sleep(SETTLE_S)
-        after = vision.capture(target)
-        report, confirmed, total = [], 0, 0
-        for step in steps:
-            marks = _marks(step)
-            seen = sum(_changed_near(before, after, m, (rect[0], rect[1]), scale) for m in marks)
-            confirmed, total = confirmed + seen, total + len(marks)
-            report.append(f"{step.words}: {seen} of {len(marks)} checked on the canvas")
+            time.sleep(SETTLE_S)
+            after = vision.capture(target)
+            report, confirmed, total = [], 0, 0
+            for step in steps:
+                marks = _marks(step)
+                seen = sum(_changed_near(before, after, m, (rect[0], rect[1]), scale) for m in marks)
+                confirmed, total = confirmed + seen, total + len(marks)
+                report.append(f"{step.words}: {seen} of {len(marks)} checked on the canvas")
 
-        stored = assets.ingest_bytes(vision.to_png(after), "Paint drawing.png", source="screenshot",
-                                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
-        summary = (f"drew {', '.join(s.words for s in steps)} in Paint — "
-                   f"{confirmed} of {total} marks confirmed on the canvas")
-        if spills:
-            return {**computer_tools._fail(
-                f"{summary}, but {' '.join(spills)} Tell the user plainly; do not call the "
-                "drawing finished.", failures.POSTCONDITION_FAILED), "result_ref": stored["id"]}
-        return computer_tools._ok(
-            summary, "\n".join(report) + "\n\nA picture of the canvas is attached for the user.",
-            result_ref=stored["id"])
+            stored = assets.ingest_bytes(vision.to_png(after), "Paint drawing.png", source="screenshot",
+                                         conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            summary = (f"drew {', '.join(s.words for s in steps)} in Paint — "
+                       f"{confirmed} of {total} marks confirmed on the canvas")
+            if spills:
+                return {**computer_tools._fail(
+                    f"{summary}, but {' '.join(spills)} Tell the user plainly; do not call the "
+                    "drawing finished.", failures.POSTCONDITION_FAILED), "result_ref": stored["id"]}
+            return computer_tools._ok(
+                summary, "\n".join(report) + "\n\nA picture of the canvas is attached for the user.",
+                result_ref=stored["id"])
+        finally:
+            if placement is not None:
+                win32gui.SetWindowPlacement(target.hwnd, placement)
 
     return computer_tools._guard(run, verb="drag", ctx=ctx, args=args)
 

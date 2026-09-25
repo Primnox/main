@@ -42,3 +42,17 @@ def test_a_filled_shape_is_checked_along_its_outline_too():
                            "fill": True}], (100, 100, 600, 400))
     marks = drawing._marks(step)
     assert len(marks) == 10 + 1 and marks[-1] == step.fill_at
+
+
+PALETTE = ["Black", "Grey", "Dark red", "Red", "Orange", "Yellow", "Green", "Turquoise", "Indigo",
+           "Purple", "White", "Light grey", "Brown", "Rose", "Gold", "Light yellow", "Lime",
+           "Light turquoise", "Blue-grey", "Lavender"]
+
+
+def test_colour_names_people_use_find_paints_own():
+    """Measured: "blue" was refused — Paint's blues are Indigo and Turquoise."""
+    assert drawing._in_palette("blue", PALETTE) == "Indigo"
+    assert drawing._in_palette("Pink", PALETTE) == "Rose"
+    assert drawing._in_palette("light blue", PALETTE) == "Turquoise"
+    assert drawing._in_palette("YELLOW", PALETTE) == "Yellow"
+    assert drawing._in_palette("chartreuse", PALETTE) is None
