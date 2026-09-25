@@ -45,7 +45,7 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, cursor, grants, operations, pointer, targets, tree, vision
+from . import actions, cursor, grants, input_watch, operations, pointer, targets, tree, vision
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -630,6 +630,7 @@ class Session:
             pointer.release()
             if not live_elsewhere(self):
                 cursor.hide()
+                input_watch.unwatch()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -685,12 +686,42 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
         # a second one, so the timeline keeps one story per window.
         previous.close("reopened")
 
+    # Held Esc takes control back while any window is under control; a new
+    # approval is the user handing it over again.
+    _taken_back.pop(conversation_id, None)
+    input_watch.watch(on_escape=take_back_control)
+
     session._emit("computer.session.started", {
         "handle": target.handle, "label": grant.label, "scope": scope,
         "process": target.process, "ttl_s": ttl_s,
         "bounds": list(target.bounds),
     })
     return session
+
+
+TAKE_BACK_REASON = "the user held Esc to take back control"
+_taken_back: dict[str, float] = {}
+
+
+def take_back_control() -> None:
+    """Let go of every window at once: the user held Esc.
+
+    Microsoft Teams' "Take back control", for an agent. Every session in every
+    conversation closes, and the conversations remember it, so the model's
+    next desktop call is told why rather than being invited to ask again.
+    """
+    with _lock:
+        held = [(cid, s) for cid, sessions in _sessions.items() for s in sessions.values()
+                if not s.closed]
+    for conversation_id, session in held:
+        _taken_back[conversation_id] = time.time()
+        session.close(TAKE_BACK_REASON)
+
+
+def taken_back(conversation_id: "str | None") -> bool:
+    """Whether the user took control back in this conversation and has not
+    handed a window over again since."""
+    return bool(conversation_id) and conversation_id in _taken_back
 
 
 def live_elsewhere(closing: "Session") -> bool:

@@ -32,6 +32,7 @@ _lock = threading.Lock()
 _shown = False
 _at: "tuple[int, int] | None" = None
 _stop = threading.Event()
+_configured_for = -1          # the driver session revival the settings were applied to
 
 
 def _keep_on_screen(stop: threading.Event) -> None:
@@ -51,6 +52,7 @@ def point(x: int, y: int) -> bool:
     global _shown, _at, _stop
     if not cua_driver.available():
         return False
+    global _configured_for
     with _lock:
         _at = (int(x), int(y))
         starting = not _shown
@@ -58,11 +60,15 @@ def point(x: int, y: int) -> bool:
             _shown = True
             _stop = threading.Event()
     if starting:
-        cua_driver.call("set_agent_cursor_motion", idle_hide_ms=LINGER_MS)
-        cua_driver.call("set_agent_cursor_enabled", enabled=True)
         threading.Thread(target=_keep_on_screen, args=(_stop,), daemon=True,
                          name="primnox-cursor-keepalive").start()
     cua_driver.call("move_cursor", x=int(x), y=int(y), scope="window")
+    # After the move, because the move is what revives an ended session — and a
+    # revived session starts with the driver's defaults, not these.
+    if starting or _configured_for != cua_driver.revivals:
+        cua_driver.call("set_agent_cursor_motion", idle_hide_ms=LINGER_MS)
+        cua_driver.call("set_agent_cursor_enabled", enabled=True)
+        _configured_for = cua_driver.revivals
     return True
 
 

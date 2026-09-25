@@ -46,6 +46,28 @@ def test_driver_calls_share_one_named_session(monkeypatch):
     assert "session" not in sent[1][1], "listing apps is global and refuses a session"
 
 
+def test_an_ended_driver_session_is_revived_and_the_call_retried(monkeypatch):
+    """Measured on the real driver: the named session ended between test runs,
+    and from then on every call in it — drags and clicks included — failed
+    with "session 'primnox' has ended ... Call start_session with this id to
+    revive it". Ordinary actions never revive a name, so the transport does."""
+    sent, ended = [], [True]
+
+    def run(args, stdin=""):
+        tool = args[1]
+        sent.append(tool)
+        if tool == "start_session":
+            ended[0] = False
+            return "{}"
+        if ended[0]:
+            return "session 'primnox' has ended; tool call 'drag' was rejected. Call start_session"
+        return '{"ok": true}'
+
+    monkeypatch.setattr(cua_driver, "_run", run)
+    assert cua_driver.call("drag", from_x=1, from_y=2, to_x=3, to_y=4) == {"ok": True}
+    assert sent == ["drag", "start_session", "drag"]
+
+
 def test_the_cursor_is_kept_on_screen_between_steps(monkeypatch):
     """The user wanted it to stay constantly, and the driver hides it after at
     most 60 seconds idle, so it is nudged back in place until Primnox lets go."""

@@ -26,6 +26,8 @@ from primnox2.tools.registry import ToolContext
 
 
 def _close_without_saving(window: targets.Target) -> None:
+    from _ctypes import COMError
+
     import uiautomation as auto
     import win32con
     import win32gui
@@ -33,9 +35,19 @@ def _close_without_saving(window: targets.Target) -> None:
     if not win32gui.IsWindow(window.hwnd):
         return
     win32gui.PostMessage(window.hwnd, win32con.WM_CLOSE, 0, 0)
-    time.sleep(2.0)
-    if win32gui.IsWindow(window.hwnd):
-        for control, _ in auto.WalkControl(auto.ControlFromHandle(window.hwnd), maxDepth=30):
+    # Paint's save prompt can take longer than two seconds to appear after a
+    # drawing, and a single look for it once left the window open for the
+    # next run to trip over.
+    deadline = time.monotonic() + 10.0
+    while win32gui.IsWindow(window.hwnd) and time.monotonic() < deadline:
+        time.sleep(0.5)
+        try:
+            root = auto.ControlFromHandle(window.hwnd)
+        except COMError:
+            continue                      # the window went away while being asked about
+        if root is None:
+            break
+        for control, _ in auto.WalkControl(root, maxDepth=30):
             if control.ControlTypeName == "ButtonControl" and control.Name in ("Don't save", "Don’t save"):
                 control.GetInvokePattern().Invoke()
                 break

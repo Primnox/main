@@ -18,7 +18,7 @@ import pytest
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Computer Use is Windows-only")
 
-from primnox2.computer import apps, cua_driver, session as sessions, targets, vision
+from primnox2.computer import apps, cua_driver, failures, session as sessions, targets, vision
 from primnox2.tools import computer as computer_tools
 from primnox2.tools.registry import ToolContext
 from test_computer_drag_at import _close_without_saving
@@ -69,7 +69,7 @@ def _hue(rgb) -> "tuple[float, float, float]":
     return colorsys.rgb_to_hsv(*(c / 255 for c in rgb[:3]))
 
 
-def test_a_sun_drawn_from_shapes_is_on_the_canvas(paint):
+def test_a_sun_drawn_from_shapes_is_on_the_canvas(paint, tmp_path):
     from primnox2.tools import drawing
 
     ctx = ToolContext(conversation_id=f"conv_draw_{time.time_ns()}")
@@ -82,8 +82,7 @@ def test_a_sun_drawn_from_shapes_is_on_the_canvas(paint):
         result = drawing._draw({"shapes": SUN}, ctx)
         target = targets.resolve(paint.handle)
         picture = vision.capture(target)
-        picture.save(r"C:\Users\Cyanexani\AppData\Local\Temp\claude\C--project"
-                     r"\ffb038aa-0810-43ad-9842-3db7a2c4f88c\scratchpad\draw-test-sun.png")
+        picture.save(tmp_path / "sun.png")
         import win32gui
         rect = win32gui.GetWindowRect(target.hwnd)
     finally:
@@ -91,6 +90,9 @@ def test_a_sun_drawn_from_shapes_is_on_the_canvas(paint):
         if session:
             session.close("test finished")
 
+    if result.get("code") == failures.USER_INTERVENED:
+        # A person at this machine moved the mouse, and the guard did its job.
+        pytest.skip("the mouse was moved during the test, so drawing stopped as it should")
     assert result["status"] == "success", result
     assert "13 of 13 marks confirmed" in result["summary"], result["summary"]
 

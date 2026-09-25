@@ -36,8 +36,9 @@ import win32gui
 
 from ..assets import service as assets
 from ..computer import (actions, apps, chromium, cua_driver, failures, grants,
-                        observed, operations, recovery, session as sessions,
-                        targets, tree, vision, waiting, workflows)
+                        input_watch, observed, operations, recovery,
+                        session as sessions, targets, tree, vision, waiting,
+                        workflows)
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
 
 
@@ -110,11 +111,37 @@ def _session(ctx: ToolContext, args: dict) -> sessions.Session:
                 + "; ".join(f"{s.grant.label} ({s.grant.handle})" for s in open_now)
                 + ". Use one of those handles, or call control_window to ask "
                 "the user for the window you actually want.")
+        if sessions.taken_back(ctx.conversation_id):
+            raise _denied(
+                "The user took back control by holding Esc. Do not ask to control a "
+                "window again in this reply: tell them what you did and what is left.",
+                failures.PERMISSION_DENIED)
         raise _denied(
             "No window is under control right now. Call control_window first "
             "and let the user approve it — nothing can be read or clicked "
             "until they do.", failures.PRECONDITION_FAILED)
     return active
+
+
+def _guarded(strokes: list, stroke) -> "tuple[list[str], bool]":
+    """Run strokes on the borrowed real mouse, stopping at the user's own
+    movement. Returns what was done and whether it stopped early.
+
+    Checked between strokes: a stroke is a third of a second, and one already
+    under way finishes rather than being cut into a stray line.
+    """
+    done: list[str] = []
+    with input_watch.mouse_guard() as guard:
+        for item in strokes:
+            if guard.tripped:
+                return done, True
+            done.append(stroke(item))
+        return done, guard.tripped
+
+
+def _moved_note(done: int, total: int) -> str:
+    return (f"Stopped after {done} of {total} strokes: the user moved the mouse while "
+            "Primnox was drawing with it. Nothing more was drawn. Ask whether to carry on.")
 
 
 def _ok(summary: str, output: str = "", **extra) -> dict:
@@ -1546,12 +1573,12 @@ def _drag_at(args: dict, ctx: ToolContext) -> dict:
         target = active.target
         strokes = _strokes(args.get("strokes"), target.size)
         left, top = target.bounds[0], target.bounds[1]
-        done = []
-        for stroke in strokes:
+
+        def one(stroke: dict) -> str:
             (x1, y1), (x2, y2) = stroke["from"], stroke["to"]
             held = {"modifier": ["shift"]} if stroke["shift"] else {}
 
-            def gesture(x1=x1, y1=y1, x2=x2, y2=y2, held=held) -> str:
+            def gesture() -> str:
                 cua_driver.call("drag", pid=target.pid, window_id=target.hwnd,
                                 from_x=x1, from_y=y1, to_x=x2, to_y=y2,
                                 duration_ms=STROKE_MS, steps=STROKE_STEPS,
@@ -1559,9 +1586,13 @@ def _drag_at(args: dict, ctx: ToolContext) -> dict:
                 return (f"dragged from ({x1}, {y1}) to ({x2}, {y2})"
                         + (" holding Shift" if held else ""))
 
-            done.append(active.act("drag", f"drag from ({x1}, {y1}) to ({x2}, {y2})",
-                                   gesture, at=(left + x1, top + y1),
-                                   route=actions.ROUTE_FOREGROUND))
+            return active.act("drag", f"drag from ({x1}, {y1}) to ({x2}, {y2})",
+                              gesture, at=(left + x1, top + y1),
+                              route=actions.ROUTE_FOREGROUND)
+
+        done, stopped = _guarded(strokes, one)
+        if stopped:
+            return _fail(_moved_note(len(done), len(strokes)), failures.USER_INTERVENED)
         return _ok(f"made {len(done)} drag(s) in {target.title}",
                    "\n".join(done) + "\n\nRead the window, or capture it, to see the result.")
     return _guard(run, verb="drag", ctx=ctx, args=args)

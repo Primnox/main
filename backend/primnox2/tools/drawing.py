@@ -26,7 +26,7 @@ import win32gui
 from PIL import ImageChops
 
 from ..assets import service as assets
-from ..computer import actions, cua_driver, shapes, targets, tree, vision
+from ..computer import actions, cua_driver, failures, input_watch, shapes, targets, tree, vision
 from . import computer as computer_tools
 from .registry import HIGH, ToolContext, ToolSpec, register
 
@@ -180,16 +180,26 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
         rect = win32gui.GetWindowRect(target.hwnd)
         scale = before.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
 
-        for step in steps:
-            snapshot = active.read_tree()
-            _primary_colour(active, snapshot)
-            _choose(active, snapshot, PAINT_TOOLS[step.tool], "Button")
-            _choose(active, active.read_tree(), step.color, "ListItem")
-            for stroke in step.strokes:
-                _stroke(active, target, stroke)
-            if step.fill_at:
-                _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
-                _stroke(active, target, shapes.Stroke(step.fill_at, step.fill_at))
+        total = sum(len(s.strokes) + (1 if s.fill_at else 0) for s in steps)
+        drawn = 0
+        with input_watch.mouse_guard() as guard:
+            for step in steps:
+                snapshot = active.read_tree()
+                _primary_colour(active, snapshot)
+                _choose(active, snapshot, PAINT_TOOLS[step.tool], "Button")
+                _choose(active, active.read_tree(), step.color, "ListItem")
+                strokes = list(step.strokes)
+                if step.fill_at:
+                    strokes.append(None)                  # the fill, after its outline
+                for stroke in strokes:
+                    if guard.tripped:
+                        return computer_tools._fail(
+                            computer_tools._moved_note(drawn, total), failures.USER_INTERVENED)
+                    if stroke is None:
+                        _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
+                        stroke = shapes.Stroke(step.fill_at, step.fill_at)
+                    _stroke(active, target, stroke)
+                    drawn += 1
 
         time.sleep(SETTLE_S)
         after = vision.capture(target)
