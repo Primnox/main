@@ -45,7 +45,7 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, grants, operations, pointer, targets, tree, vision
+from . import actions, cursor, grants, operations, pointer, targets, tree, vision
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -349,9 +349,7 @@ class Session:
         decoration failed would not be.
         """
         try:
-            overlay = pointer.acquire()
-            if overlay is not None:
-                overlay.move_to(at[0], at[1])
+            cursor.show(at[0], at[1])
         except Exception:                                # pragma: no cover
             pass
 
