@@ -83,7 +83,11 @@ LINGER_S = 2.5
 WIDTH, HEIGHT = 132, 46          # canvas: arrow plus its label
 HOTSPOT = (6, 4)                 # where the arrow tip sits within the canvas
 
-WNDPROC = ctypes.WINFUNCTYPE(ctypes.c_long, wintypes.HWND, wintypes.UINT,
+# A window procedure returns an LRESULT, which is pointer-sized. Declared as a
+# 32-bit long it truncated every handle-sized answer DefWindowProc gave, such
+# as WM_GETOBJECT's when UI Automation walks the desktop.
+LRESULT = ctypes.c_ssize_t
+WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wintypes.HWND, wintypes.UINT,
                              wintypes.WPARAM, wintypes.LPARAM)
 
 
@@ -123,7 +127,7 @@ user32.CreateWindowExW.argtypes = [
     wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
     ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
     wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID]
-user32.DefWindowProcW.restype = ctypes.c_long
+user32.DefWindowProcW.restype = LRESULT
 user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT,
                                   wintypes.WPARAM, wintypes.LPARAM]
 user32.GetDC.restype = wintypes.HDC
@@ -226,6 +230,32 @@ def _render(label: str, colour: tuple[int, int, int]) -> Image.Image:
     return (image.convert("RGBa")
             .resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
             .convert("RGBA"))
+
+
+# One window procedure for the life of the process, because a window class
+# is registered once and keeps the address it was given. It used to belong to
+# the first Pointer: when that pointer stopped, its procedure was collected,
+# the class kept pointing at freed memory, and ctypes handed that memory to
+# the next callback it made — measured, the Esc watcher's keyboard hook, which
+# the next pointer's windows then called with window messages, and the
+# process died with an access violation inside `_on_key`.
+_class_proc = None
+
+
+def _default_proc(hwnd, message, wparam, lparam):
+    return user32.DefWindowProcW(hwnd, message, wparam, lparam)
+
+
+def _register_class(instance) -> None:
+    global _class_proc
+    if _class_proc is not None:
+        return
+    _class_proc = WNDPROC(_default_proc)
+    cls = WNDCLASS()
+    cls.lpfnWndProc = _class_proc
+    cls.hInstance = instance
+    cls.lpszClassName = "PrimnoxPointer"
+    user32.RegisterClassW(ctypes.byref(cls))
 
 
 class Pointer:
@@ -346,16 +376,7 @@ class Pointer:
 
     def _create(self) -> None:
         instance = kernel32.GetModuleHandleW(None)
-
-        def proc(hwnd, message, wparam, lparam):
-            return user32.DefWindowProcW(hwnd, message, wparam, lparam)
-
-        self._proc = WNDPROC(proc)         # kept alive; a GC'd wndproc crashes
-        cls = WNDCLASS()
-        cls.lpfnWndProc = self._proc
-        cls.hInstance = instance
-        cls.lpszClassName = "PrimnoxPointer"
-        user32.RegisterClassW(ctypes.byref(cls))       # already-registered is fine
+        _register_class(instance)
 
         self._hwnd = user32.CreateWindowExW(
             WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST

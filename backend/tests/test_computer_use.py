@@ -530,6 +530,27 @@ def test_the_pointer_leaves_when_the_grant_does(window, painted):
     assert not user32.IsWindowVisible(painted._hwnd)
 
 
+def test_a_pointer_started_after_another_stopped_calls_a_live_window_procedure(painted):
+    """Measured 2026-09-25: the process died with an access violation inside
+    the Esc watcher's keyboard hook, called from the pointer's ShowWindow.
+    The window class kept the first pointer's procedure after that pointer
+    stopped and it was collected; ctypes reused the memory for the hook, and
+    the next pointer's window messages ran the hook. The class must point at
+    a procedure that lives as long as the process."""
+    import gc
+
+    pointer.shutdown()
+    gc.collect()
+    second = pointer.acquire()
+    assert second is not None
+    GCLP_WNDPROC = -24
+    user32 = ctypes.windll.user32
+    user32.GetClassLongPtrW.restype = ctypes.c_void_p
+    user32.GetClassLongPtrW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    registered = user32.GetClassLongPtrW(second._hwnd, GCLP_WNDPROC)
+    assert registered == ctypes.cast(pointer._class_proc, ctypes.c_void_p).value
+
+
 def test_an_overlay_that_will_not_run_does_not_stop_the_work(window, monkeypatch):
     """The priority when the decoration fails, stated as a test.
 
