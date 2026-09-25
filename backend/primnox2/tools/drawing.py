@@ -1,0 +1,243 @@
+"""draw — the model says what shapes, Primnox draws them in Paint.
+
+Asked to "draw a perfect sun in the Paint app" on 2026-09-25, a local model
+spent ten of its sixteen steps re-reading Paint's toolbar, mistyped a window
+handle, dragged a circle with no height and planned four short diagonal lines
+as rays, and ran out of steps with the canvas empty. The parts it got right
+were the parts only it could do: Paint, and "a circle with rays around it".
+
+So the split is: the model writes shapes in canvas terms (fractions of the
+canvas, colours by name — `computer/shapes.py`), and this finds the canvas in
+Paint's accessibility tree, selects Paint's own tool and colour for each
+shape, draws the strokes with the real mouse behind one approval, and checks
+the canvas afterwards, attaching a picture of it to the chat.
+
+Paint only for now: its tool and colour names are read from the live window,
+and any other app is refused in a sentence rather than guessed at.
+"""
+from __future__ import annotations
+
+import ctypes
+import time
+from ctypes import wintypes
+
+import win32con
+import win32gui
+from PIL import ImageChops
+
+from ..assets import service as assets
+from ..computer import actions, cua_driver, shapes, targets, tree, vision
+from . import computer as computer_tools
+from .registry import HIGH, ToolContext, ToolSpec, register
+
+PAINT_PROCESS = "mspaint.exe"
+PAINT_TOOLS = {"oval": "Oval", "rectangle": "Rectangle", "line": "Line", "fill": "Fill"}
+CANVAS_SUFFIX = "on canvas"          # "Using Brush tool on Canvas"
+# Paint's default canvas, used to check a plan before the user is asked.
+NOMINAL_CANVAS = (0, 0, 1152, 648)
+STROKE_MS = 300
+STROKE_STEPS = 20
+SETTLE_S = 0.4
+# A mark counts as drawn if anything changed this close to where it should be.
+CHECK_RADIUS = 4
+
+
+def _frame_origin(hwnd: int) -> tuple[int, int]:
+    """Where the Cua Driver's window-local pixels start: the visible frame,
+    which sits inside GetWindowRect by the invisible resize border."""
+    frame = wintypes.RECT()
+    ctypes.windll.dwmapi.DwmGetWindowAttribute(hwnd, 9, ctypes.byref(frame), ctypes.sizeof(frame))
+    return frame.left, frame.top
+
+
+def _canvas(snapshot: tree.Snapshot) -> "tree.Element | None":
+    return next((e for e in snapshot.elements
+                 if (e.name or "").strip().lower().endswith(CANVAS_SUFFIX)), None)
+
+
+def _named(snapshot: tree.Snapshot, name: str, role: str) -> "tree.Element | None":
+    wanted = name.strip().lower()
+    return next((e for e in snapshot.elements
+                 if e.role == role and (e.name or "").strip().lower() == wanted and e.patterns), None)
+
+
+def _palette(snapshot: tree.Snapshot) -> list[str]:
+    return [e.name for e in snapshot.elements if e.role == "ListItem" and "invoke" in e.patterns]
+
+
+def _describe(args: dict) -> str:
+    listed = args.get("shapes") if isinstance(args.get("shapes"), list) else []
+    words = shapes.describe([s for s in listed if isinstance(s, dict)])
+    strokes = sum(len(step.strokes) + (1 if step.fill_at else 0)
+                  for step in _nominal(args) or [])
+    seconds = max(2, round(strokes * (STROKE_MS / 1000 + 0.15)))
+    return ("Primnox wants to draw in Paint: " + ", ".join(words) + ".\n\n"
+            f"Paint will come to the front and your mouse will move for about {seconds} "
+            "seconds while it draws — don't move the mouse until it finishes. Your "
+            "window comes back afterwards.")
+
+
+def _nominal(args: dict) -> "list[shapes.Step] | None":
+    try:
+        return shapes.plan(args.get("shapes"), NOMINAL_CANVAS)
+    except shapes.Refused:
+        return None
+
+
+def _precheck(args: dict) -> "str | None":
+    try:
+        shapes.plan(args.get("shapes"), NOMINAL_CANVAS)
+    except shapes.Refused as exc:
+        return f"{exc} Nothing was drawn."
+    return None
+
+
+def _choose(active, snapshot: tree.Snapshot, name: str, role: str) -> None:
+    """Press a tool or colour, unless it is already the one selected — a
+    toggle pressed twice is switched back off."""
+    element = _named(snapshot, name, role)
+    if element is None:
+        raise shapes.Refused(f"Paint has no {name!r} {role.lower()} in this window.")
+    if element.state == "checked":
+        return
+    active.act("click", f"choose {name} in Paint", lambda: actions.invoke(element),
+               route=actions.ROUTE_PATTERN)
+
+
+def _primary_colour(active, snapshot: tree.Snapshot) -> None:
+    """Make the palette set the drawing colour. Its button is named after the
+    colour it holds ("Colour 1: Black"), so it is found by the prefix."""
+    element = next((e for e in snapshot.elements if e.role == "RadioButton"
+                    and (e.name or "").lower().startswith("colour 1")), None)
+    if element is None or "selected" in (element.state or "") or "checked" in (element.state or ""):
+        return
+    active.act("click", "choose Colour 1 in Paint", lambda: actions.select(element),
+               route=actions.ROUTE_PATTERN)
+
+
+def _stroke(active, target: targets.Target, stroke: shapes.Stroke) -> str:
+    origin = _frame_origin(target.hwnd)
+    (x1, y1), (x2, y2) = stroke.start, stroke.end
+    held = {"modifier": ["shift"]} if stroke.shift else {}
+
+    def gesture() -> str:
+        cua_driver.call("drag", pid=target.pid, window_id=target.hwnd,
+                        from_x=x1 - origin[0], from_y=y1 - origin[1],
+                        to_x=x2 - origin[0], to_y=y2 - origin[1],
+                        duration_ms=STROKE_MS, steps=STROKE_STEPS,
+                        delivery_mode="foreground", **held)
+        return f"drew from ({x1}, {y1}) to ({x2}, {y2})"
+
+    return active.act("drag", f"draw from ({x1}, {y1}) to ({x2}, {y2})", gesture,
+                      at=(x1, y1), route=actions.ROUTE_FOREGROUND)
+
+
+def _marks(step: shapes.Step) -> list[tuple[int, int]]:
+    """Points on the canvas where this step must have left something."""
+    if step.fill_at:
+        return [step.fill_at]
+    if step.tool == "oval":
+        (x1, y1), (x2, y2) = step.strokes[0].start, step.strokes[0].end
+        return [((x1 + x2) // 2, min(y1, y2))]          # the top of the outline
+    return [((s.start[0] + s.end[0]) // 2, (s.start[1] + s.end[1]) // 2) for s in step.strokes]
+
+
+def _changed_near(before, after, point: tuple[int, int], origin: tuple[int, int], scale: float) -> bool:
+    x, y = (point[0] - origin[0]) * scale, (point[1] - origin[1]) * scale
+    r = CHECK_RADIUS
+    box = (max(0, int(x - r)), max(0, int(y - r)), int(x + r) + 1, int(y + r) + 1)
+    return ImageChops.difference(before.crop(box), after.crop(box)).getbbox() is not None
+
+
+def _draw(args: dict, ctx: ToolContext) -> dict:
+    def run() -> dict:
+        active = computer_tools._session(ctx, args)
+        target = active.target
+        if (target.process or "").lower() != PAINT_PROCESS:
+            return computer_tools._fail(
+                f"draw works in Paint for now, and {target.label()} is not Paint. Start "
+                "Paint with launch_app and control its window instead.")
+        if target.minimized:
+            win32gui.ShowWindow(target.hwnd, win32con.SW_RESTORE)
+            time.sleep(SETTLE_S * 2)
+            target = active.target = targets.resolve(target.handle)
+
+        snapshot = active.read_tree()
+        canvas = _canvas(snapshot)
+        if canvas is None:
+            return computer_tools._fail("Paint's canvas is not in this window's accessibility tree.")
+        left, top, right, bottom = canvas.bounds
+        steps = shapes.plan(args.get("shapes"), (left, top, right - left, bottom - top))
+        palette = _palette(snapshot)
+        missing = [s.color for s in steps
+                   if s.color.lower() not in {name.lower() for name in palette}]
+        if missing:
+            return computer_tools._fail(
+                f"Paint has no colour called {missing[0]!r}. Its colours are: "
+                f"{', '.join(palette)}. Nothing was drawn.")
+
+        before = vision.capture(target)
+        rect = win32gui.GetWindowRect(target.hwnd)
+        scale = before.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
+
+        for step in steps:
+            snapshot = active.read_tree()
+            _primary_colour(active, snapshot)
+            _choose(active, snapshot, PAINT_TOOLS[step.tool], "Button")
+            _choose(active, active.read_tree(), step.color, "ListItem")
+            for stroke in step.strokes:
+                _stroke(active, target, stroke)
+            if step.fill_at:
+                _choose(active, active.read_tree(), PAINT_TOOLS["fill"], "Button")
+                _stroke(active, target, shapes.Stroke(step.fill_at, step.fill_at))
+
+        time.sleep(SETTLE_S)
+        after = vision.capture(target)
+        report, confirmed, total = [], 0, 0
+        for step in steps:
+            marks = _marks(step)
+            seen = sum(_changed_near(before, after, m, (rect[0], rect[1]), scale) for m in marks)
+            confirmed, total = confirmed + seen, total + len(marks)
+            report.append(f"{step.words}: {seen} of {len(marks)} checked on the canvas")
+
+        stored = assets.ingest_bytes(vision.to_png(after), "Paint drawing.png", source="screenshot",
+                                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+        summary = (f"drew {', '.join(s.words for s in steps)} in Paint — "
+                   f"{confirmed} of {total} marks confirmed on the canvas")
+        return computer_tools._ok(
+            summary, "\n".join(report) + "\n\nA picture of the canvas is attached for the user.",
+            result_ref=stored["id"])
+
+    return computer_tools._guard(run, verb="drag", ctx=ctx, args=args)
+
+
+def _available() -> bool:
+    return cua_driver.available()
+
+
+register(ToolSpec(
+    name="draw",
+    description=("Draw shapes on the canvas of a controlled Paint window. Say what to draw "
+                 "in canvas terms; Primnox finds the canvas, picks Paint's tools and "
+                 "colours, and does all the geometry. Never work out pixel coordinates."),
+    parameters={
+        **computer_tools._window_argument(),
+        "shapes": {"type": "array", "required": True,
+                   "description": (
+                       "Each shape, e.g. {\"shape\": \"circle\", \"center\": [0.5, 0.5], "
+                       "\"radius\": 0.2, \"color\": \"yellow\", \"fill\": true}. Positions "
+                       "and sizes are fractions of the canvas: [0.5, 0.5] is the middle, "
+                       "radius 0.2 is a fifth of its height. Shapes: circle (center, "
+                       "radius), ellipse (center, size [w, h]), rectangle (from, to), line "
+                       "(from, to), rays (center, from, to, count — lines spaced evenly "
+                       "around a centre), polygon (center, radius, sides), star (center, "
+                       "radius, points). color is a Paint colour name like yellow, orange, "
+                       "red, blue, green, black.")},
+    },
+    danger=HIGH,
+    always_ask=True,
+    available=_available,
+    prompt=_describe,
+    precheck=_precheck,
+    handler=_draw,
+))

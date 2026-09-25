@@ -27,6 +27,10 @@ from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
 from . import files  # noqa: F401  — the user's own folders
+try:
+    from . import drawing  # noqa: F401  — shapes on a Paint canvas
+except ImportError:                                      # pragma: no cover — not Windows
+    drawing = None
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
 
@@ -426,6 +430,12 @@ def system_prompt(*, incognito: bool = False,
             # does not contain is the bug the no_desktop branch above fixes.
             + ("If it is not open, start it with launch_app.\n"
                if _advertised("launch_app") else "")
+            # Measured through the app: asked for a sun, the model worked out
+            # its own pixels and drew nothing usable. draw takes shapes in
+            # canvas terms and does the geometry itself.
+            + ("To draw in Paint, control its window and call draw with shapes; "
+               "never work out pixel coordinates yourself.\n"
+               if _advertised("draw") else "")
             # The prompt-injection boundary, stated once. It belongs here
             # rather than repeated on every tool result: a rule restated on
             # every observation becomes furniture the model skims, and the

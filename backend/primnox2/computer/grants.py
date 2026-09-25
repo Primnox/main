@@ -33,10 +33,17 @@ from . import targets
 # a model look before it is trusted to touch anything.
 READ, ACT = "read", "act"
 
-# How long a grant stays good. Short by intent: the cost of re-asking is one
-# prompt, and the cost of not re-asking is an agent acting on a window whose
-# contents changed while nobody was watching.
+# How long a grant stays good without being used. Short by intent: the cost of
+# re-asking is one prompt, and the cost of not re-asking is an agent acting on
+# a window whose contents changed while nobody was watching.
 DEFAULT_TTL_S = 300
+
+# How long a grant can live however busy it is. Counting the five minutes from
+# approval rather than from the last action failed a local model mid-task,
+# measured on 2026-09-25: it spent five minutes reading Paint's toolbar and
+# the grant expired as it went to draw. Idle still lapses at five; working
+# carries on, up to this.
+MAX_LIFE_S = 1800
 
 # How many actions one approval covers. A grant was time-boxed and nothing
 # else: `actions_used` was counted and never read, so an approval to control a
@@ -63,12 +70,22 @@ class Grant:
     granted_at: float = field(default_factory=time.time)
     ttl_s: int = DEFAULT_TTL_S
     actions_used: int = 0
+    last_used_at: float = 0.0
+
+    def __post_init__(self) -> None:
+        self.last_used_at = self.last_used_at or self.granted_at
 
     def expired(self) -> bool:
-        return (time.time() - self.granted_at) > self.ttl_s
+        now = time.time()
+        return (now - self.last_used_at) > self.ttl_s or (now - self.granted_at) > MAX_LIFE_S
 
     def remaining_s(self) -> int:
-        return max(0, int(self.ttl_s - (time.time() - self.granted_at)))
+        now = time.time()
+        return max(0, int(min(self.ttl_s - (now - self.last_used_at),
+                              MAX_LIFE_S - (now - self.granted_at))))
+
+    def touch(self) -> None:
+        self.last_used_at = time.time()
 
     def allows(self, scope: str) -> bool:
         if self.expired():
@@ -96,8 +113,9 @@ class Grant:
             "your focus will not change. Actions inside another program cannot "
             "be undone by Primnox: a message it sends is sent, and a file it "
             "saves is saved.\n\n"
-            f"This applies to this one window and expires in "
-            f"{self.ttl_s // 60} minutes.")
+            f"This applies to this one window. It ends after {self.ttl_s // 60} "
+            f"minutes without any action, and after {MAX_LIFE_S // 60} minutes "
+            "in any case.")
 
     def to_json(self) -> dict:
         return {
@@ -145,4 +163,5 @@ def require(grant: "Grant | None", scope: str, target: targets.Target) -> Grant:
             "usually a sign of a loop rather than a long task. Tell the user "
             "what has been done so far and what is left, and ask them to "
             "approve a new session if the work is genuinely unfinished.")
+    grant.touch()
     return grant
