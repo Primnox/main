@@ -26,6 +26,7 @@ from ..kernel.events import bus
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
+from . import files  # noqa: F401  — the user's own folders
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
 
@@ -419,8 +420,8 @@ def system_prompt(*, incognito: bool = False,
             # told the user it could not reach the folder.
             "run_python and run_shell cannot see the user's own files either: "
             "a folder or file on this computer (Documents, Desktop, Downloads, "
-            "any C:\\Users\\… path) is worked on in File Explorer, with the "
-            "tools above.\n"
+            "any C:\\Users\\… path) is worked on with list_folder and "
+            "change_files — one plan for the whole job — or in File Explorer.\n"
             # Only when launch_app is advertised: naming a tool the catalogue
             # does not contain is the bug the no_desktop branch above fixes.
             + ("If it is not open, start it with launch_app.\n"
@@ -913,6 +914,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
         return _error(name, "invalid_arguments", "; ".join(errors))
+    problem = spec.precheck(arguments) if spec.precheck else None
+    if problem:
+        return _error(name, "invalid_arguments", problem)
 
     if ctx.should_cancel():
         return _error(name, "cancelled", "Cancelled before the tool ran.")

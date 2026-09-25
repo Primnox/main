@@ -388,7 +388,7 @@ def test_a_desktop_turn_is_told_the_sandbox_cannot_see_the_users_files(monkeypat
     prompt = runtime.system_prompt(
         conversation_id="conv", user_text=r"In the folder C:\Users\me\x, rename a.txt to b.txt")
     desktop = prompt[prompt.find("Using the desktop takes three calls"):]
-    assert "own files" in desktop and "File Explorer" in desktop
+    assert "own files" in desktop and "change_files" in desktop and "File Explorer" in desktop
 
 
 # ── Batch verbs are accepted by the names of the tools they stand for ───────

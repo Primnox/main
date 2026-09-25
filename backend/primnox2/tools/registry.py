@@ -103,6 +103,10 @@ class ToolSpec:
     available: "Callable[[], bool] | None" = None
     # Where this tool comes from, for Settings: "builtin", or an integration id.
     group: str = "builtin"
+    # Checked after the arguments and BEFORE the user is asked: a sentence
+    # saying why this call cannot run, or None. A plan that would be refused
+    # must not first be shown to someone as a thing to approve.
+    precheck: "Callable[[dict], str | None] | None" = None
 
     def is_available(self) -> bool:
         if self.available is None:
@@ -199,6 +203,7 @@ DESKTOP_TOOLS = frozenset({
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
     "wait_for", "run_steps", "undo_last", "record_workflow",
     "replay_workflow", "end_control", "drag_element", "list_apps", "launch_app",
+    "list_folder", "change_files", "drag_at",
 })
 
 # The desktop tools that change something in the user's real applications.
@@ -206,7 +211,7 @@ DESKTOP_TOOLS = frozenset({
 # task, but the Tools page must not call typing into a window "low risk".
 ACTING_DESKTOP_TOOLS = frozenset({
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
-    "run_steps", "undo_last", "replay_workflow",
+    "run_steps", "undo_last", "replay_workflow", "drag_at",
 })
 
 
@@ -229,7 +234,7 @@ def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
 # tools.inline_output_chars, so whole is bounded.
 SIGHT_TOOLS = frozenset({
     "list_windows", "control_window", "read_window", "read_page", "wait_for",
-    "list_apps", "launch_app",
+    "list_apps", "launch_app", "list_folder",
 })
 
 # Tools whose output is the thing the model asked to read — a page, a file, a

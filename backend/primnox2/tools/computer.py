@@ -1483,6 +1483,108 @@ register(ToolSpec(
 ))
 
 
+# ── Dragging with the real mouse ─────────────────────────────────────────────
+#
+# Measured against real Paint on 2026-09-25: a background drag through the
+# Cua Driver changed nothing on the canvas (the driver answered "effect:
+# unverifiable", and captures before and after were identical); the same drag
+# in the foreground drew. Canvases read the real pointer. So this is the one
+# desktop tool that takes the user's mouse, and it asks every time, because the
+# control_window card promised the pointer would not move.
+
+MAX_STROKES = 40
+STROKE_MS = 350
+STROKE_STEPS = 24
+
+
+def _strokes(value, size: "tuple[int, int]") -> list[dict]:
+    """Every stroke checked before any is drawn."""
+    if not isinstance(value, list) or not value:
+        raise ValueError('drag_at needs a list of strokes, e.g. '
+                         '[{"from": [400, 300], "to": [600, 500]}].')
+    if len(value) > MAX_STROKES:
+        raise ValueError(f"{len(value)} strokes is more than one call may make "
+                         f"({MAX_STROKES}). Draw in parts.")
+    width, height = size
+    parsed = []
+    for index, stroke in enumerate(value, 1):
+        try:
+            (x1, y1), (x2, y2) = stroke["from"], stroke["to"]
+            x1, y1, x2, y2 = (int(round(float(v))) for v in (x1, y1, x2, y2))
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"stroke {index} needs 'from' and 'to' as [x, y].")
+        for x, y in ((x1, y1), (x2, y2)):
+            if not (0 <= x < width and 0 <= y < height):
+                raise ValueError(
+                    f"stroke {index} goes outside the window, which is {width}×{height} "
+                    "(coordinates from its top-left). Nothing was drawn.")
+        parsed.append({"from": (x1, y1), "to": (x2, y2),
+                       "shift": _truthy(stroke.get("shift"))})
+    return parsed
+
+
+def _drag_at(args: dict, ctx: ToolContext) -> dict:
+    def run() -> dict:
+        active = _session(ctx, args)
+        target = active.target
+        strokes = _strokes(args.get("strokes"), target.size)
+        left, top = target.bounds[0], target.bounds[1]
+        done = []
+        for stroke in strokes:
+            (x1, y1), (x2, y2) = stroke["from"], stroke["to"]
+            held = {"modifier": ["shift"]} if stroke["shift"] else {}
+
+            def gesture(x1=x1, y1=y1, x2=x2, y2=y2, held=held) -> str:
+                cua_driver.call("drag", pid=target.pid, window_id=target.hwnd,
+                                from_x=x1, from_y=y1, to_x=x2, to_y=y2,
+                                duration_ms=STROKE_MS, steps=STROKE_STEPS,
+                                delivery_mode="foreground", **held)
+                return (f"dragged from ({x1}, {y1}) to ({x2}, {y2})"
+                        + (" holding Shift" if held else ""))
+
+            done.append(active.act("drag", f"drag from ({x1}, {y1}) to ({x2}, {y2})",
+                                   gesture, at=(left + x1, top + y1),
+                                   route=actions.ROUTE_FOREGROUND))
+        return _ok(f"made {len(done)} drag(s) in {target.title}",
+                   "\n".join(done) + "\n\nRead the window, or capture it, to see the result.")
+    return _guard(run, verb="drag", ctx=ctx, args=args)
+
+
+def _describe_drag(args: dict) -> str:
+    strokes = args.get("strokes") if isinstance(args.get("strokes"), list) else []
+    count = len(strokes)
+    return (f"Primnox wants to use your mouse for a moment, to make {count} "
+            f"drag{'' if count == 1 else 's'} in the window it is controlling. That window "
+            "will come to the front and your pointer will move while it draws — don't "
+            "move the mouse until it finishes. Your window comes back afterwards.")
+
+
+register(ToolSpec(
+    name="drag_at",
+    description=("Press, move and release the mouse in a controlled window — to draw in "
+                 "Paint, or drag where only real mouse input works. Takes the user's "
+                 "mouse for a moment. Several strokes in one call."),
+    parameters={
+        **_window_argument(),
+        "strokes": {"type": "array", "required": True,
+                    # Measured through the app: asked for a sun, the model
+                    # dragged (868, 524) -> (1068, 524) with Shift, a box with
+                    # no height, so Paint drew a circle of size zero.
+                    "description": ("Each {\"from\": [x, y], \"to\": [x, y]}, in pixels from "
+                                    "the window's top-left (list_windows gives its size). A "
+                                    "shape tool draws inside the box between the two corners: "
+                                    "a circle of radius r at (cx, cy) is from [cx-r, cy-r] to "
+                                    "[cx+r, cy+r] with \"shift\": true. A line tool draws from "
+                                    "one end to the other. The same from and to is a click.")},
+    },
+    danger=HIGH,
+    always_ask=True,
+    available=_driver_ready,
+    prompt=_describe_drag,
+    handler=_drag_at,
+))
+
+
 def _client_to_screen(target, x: int, y: int) -> "tuple[int, int] | None":
     """Where a click_at coordinate actually is on the glass.
 
