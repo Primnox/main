@@ -377,6 +377,20 @@ def test_a_turn_without_the_desktop_tools_is_not_taught_to_call_them(monkeypatch
     assert "OBSERVED" in prompt, "the observed-content rule covers web pages too"
 
 
+def test_a_desktop_turn_is_told_the_sandbox_cannot_see_the_users_files(monkeypatch):
+    """Measured through the app: 'In the folder C:\\Users\\…\\L1-04, rename
+    draft.txt to final.txt', with File Explorer open on that folder. The model
+    ran four run_python probes, found nothing (the sandbox has its own
+    directory), and told the user it could not access the folder."""
+    if not runtime.COMPUTER_USE:
+        pytest.skip("Computer Use is not available on this platform")
+    monkeypatch.setattr(sessions, "live", lambda cid: [])
+    prompt = runtime.system_prompt(
+        conversation_id="conv", user_text=r"In the folder C:\Users\me\x, rename a.txt to b.txt")
+    desktop = prompt[prompt.find("Using the desktop takes three calls"):]
+    assert "own files" in desktop and "File Explorer" in desktop
+
+
 # ── Batch verbs are accepted by the names of the tools they stand for ───────
 
 @pytest.mark.parametrize("verb", ["press_keys", "wait_for", "type_into", "click_element",

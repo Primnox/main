@@ -413,6 +413,14 @@ def system_prompt(*, incognito: bool = False,
             "above — never with run_python or run_shell, which cannot see or "
             "touch other applications. An app the user names (Files, Mail, "
             "Settings…) is a window on screen: find it with list_windows.\n"
+            # Measured through the app: asked to rename a file in a folder
+            # that File Explorer was showing, the model ran four run_python
+            # probes, found nothing — the sandbox has its own directory — and
+            # told the user it could not reach the folder.
+            "run_python and run_shell cannot see the user's own files either: "
+            "a folder or file on this computer (Documents, Desktop, Downloads, "
+            "any C:\\Users\\… path) is worked on in File Explorer, with the "
+            "tools above.\n"
             # Only when launch_app is advertised: naming a tool the catalogue
             # does not contain is the bug the no_desktop branch above fixes.
             + ("If it is not open, start it with launch_app.\n"
