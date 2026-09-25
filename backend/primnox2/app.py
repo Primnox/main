@@ -739,7 +739,16 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
 async def cancel_turn(turn_id: str) -> dict:
     # CRS §9.1 — idempotent; cancelling an already-terminal turn succeeds.
     broker.cancel_for_turn(turn_id)
-    return turns.cancel(turn_id)
+    result = turns.cancel(turn_id)
+    # Stop means stop, on the desktop too. The grant would otherwise run on
+    # for five minutes after the user pressed it, with the screen still
+    # glowing and the cursor still up — "Primnox is in control" after they
+    # asked it to stop. The next request asks for the window again.
+    conversation_id = turns.conversation_of(turn_id)
+    if tools.COMPUTER_USE and conversation_id:
+        from .computer import session as computer_sessions
+        computer_sessions.close_all("the user stopped the reply", conversation_id=conversation_id)
+    return result
 
 
 @app.post("/turns/{turn_id}/retry")

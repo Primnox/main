@@ -58,3 +58,24 @@ def test_a_drawing_stops_at_the_users_own_mouse(monkeypatch):
 
     done, stopped = computer_tools._guarded([1, 2, 3, 4], stroke)
     assert drawn == [1, 2] and stopped is True and done == ["stroke 1", "stroke 2"]
+
+
+def test_stopping_the_reply_lets_go_of_its_windows(explorer, conversation):  # noqa: F811
+    """Measured 2026-09-25 through the app: after Stop, the grant ran on for
+    five minutes and the screen kept glowing — Primnox still "in control"
+    after the user had asked it to stop."""
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    from primnox2.chat import turns
+    from primnox2.computer import glow
+
+    turn = turns.create_turn(conversation, "draw something")
+    ctx = ToolContext(conversation_id=conversation, turn_id=turn["turn_id"])
+    computer_tools._control_window({"window": explorer.handle, "reason": "stop"}, ctx)
+    assert sessions.live(conversation) and glow.current() != glow.OFF
+
+    # No `with`: the app's shutdown would close every grant and prove nothing.
+    TestClient(app).delete(f"/turns/{turn['turn_id']}")
+    assert sessions.live(conversation) == []
+    assert glow.current() == glow.OFF
