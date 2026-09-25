@@ -153,9 +153,16 @@ class Manifest:
         )
 
     def describe(self) -> str:
-        """One line, for the permission prompt. What the user actually decides on."""
+        """One line, for the permission prompt. What the user actually decides on.
+
+        Only folders the sandbox is actually given are named. `ask` is a
+        request no backend grants yet, so listing it said "can reach: desktop,
+        documents, downloads" above a shell that could reach none of them —
+        seen in the app, where the command then failed and its files landed in
+        the sandbox.
+        """
         reach = [s for s, d in sorted(self.filesystem.items())
-                 if d != DENY and s != "workspace"]
+                 if d == ALLOW and s != "workspace"]
         parts = [f"{self.runtime} ({self.tier} tier)"]
         parts.append(f"network: {self.network}")
         parts.append(f"can reach: {', '.join(reach)}" if reach else "workspace only")

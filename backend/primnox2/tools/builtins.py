@@ -87,11 +87,13 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     output = _clip(combined) or "(no output)"
     if result["ok"] and not combined:
         summary = "ran, but printed nothing"
+        show = ("echo" if runtime == "shell"
+                else "console.log()" if runtime == "node" else "print()")
         output = (
             "The code ran and exited cleanly, but produced no output.\n"
-            "This is a script, not a REPL: only what you pass to print() is "
+            f"This is a script, not a REPL: only what you pass to {show} is "
             "captured, and a bare expression on the last line shows nothing.\n"
-            "Run it again with print() around the value you want. Do not state "
+            f"Run it again with {show} around the value you want. Do not state "
             "a result you have not seen."
         )
 

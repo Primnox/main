@@ -13,9 +13,12 @@ from __future__ import annotations
 from primnox2.tools import builtins
 from primnox2.tools.registry import ToolContext
 
+# A relative "Desktop" folder: `~` itself now fails loudly (see
+# test_sandbox_reach_is_honest), but a path that merely looks like the user's
+# Desktop still has to be reported as the sandbox's.
 CODE = (
     "import os\n"
-    "folder = os.path.expanduser('~/Desktop/PrimnoxTest')\n"
+    "folder = os.path.join('Desktop', 'PrimnoxTest')\n"
     "os.makedirs(folder, exist_ok=True)\n"
     "open(os.path.join(folder, 'alpha.txt'), 'w').write('a')\n"
     "print('done')\n"
