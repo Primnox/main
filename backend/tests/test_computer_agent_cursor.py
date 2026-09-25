@@ -27,8 +27,56 @@ def test_with_the_driver_running_primnox_draws_no_arrow_of_its_own(monkeypatch):
     monkeypatch.setattr(cua_driver, "call", lambda tool, **args: moved.append((tool, args)) or {})
     monkeypatch.setattr(pointer, "acquire", lambda: painted.append(True))
     cursor.show(100, 200)
-    assert moved and moved[0][0] == "move_cursor" and moved[0][1]["x"] == 100
+    moves = [args for tool, args in moved if tool == "move_cursor"]
+    assert moves and moves[0]["x"] == 100
     assert painted == []
+
+
+# ── It stays while Primnox works, and it is one cursor ──────────────────────
+
+def test_driver_calls_share_one_named_session(monkeypatch):
+    """The cursor's settings belong to a named session. Primnox's own moves
+    and the drags the driver delivers have to be in the same one, or there
+    are two cursors on screen."""
+    sent = []
+    monkeypatch.setattr(cua_driver, "_run", lambda args, stdin="": sent.append((args[1], stdin)) or "{}")
+    cua_driver.call("drag", from_x=1, from_y=2, to_x=3, to_y=4)
+    cua_driver.call("list_apps")
+    assert f'"session": "{cua_driver.SESSION}"' in sent[0][1]
+    assert "session" not in sent[1][1], "listing apps is global and refuses a session"
+
+
+def test_the_cursor_is_kept_on_screen_between_steps(monkeypatch):
+    """The user wanted it to stay constantly, and the driver hides it after at
+    most 60 seconds idle, so it is nudged back in place until Primnox lets go."""
+    import time
+
+    calls = []
+    monkeypatch.setattr(cua_driver, "available", lambda: True)
+    monkeypatch.setattr(cua_driver, "call", lambda tool, **args: calls.append((tool, args)) or {})
+    monkeypatch.setattr(cursor, "KEEPALIVE_S", 0.05)
+    cursor.hide()
+    cursor.point(300, 400)
+    time.sleep(0.3)
+    kept = [a for t, a in calls if t == "move_cursor"]
+    assert len(kept) >= 3 and all((a["x"], a["y"]) == (300, 400) for a in kept), kept
+    cursor.hide()
+    settled = len(calls)
+    time.sleep(0.2)
+    assert len(calls) == settled, "the cursor was kept after Primnox let go"
+
+
+def test_the_cursor_stays_while_primnox_works_and_goes_when_it_is_done():
+    """With the driver's 20-second default, the cursor vanished during every
+    pause while a local model thought about its next step (20-60 s)."""
+    if not cua_driver.available():
+        pytest.skip("the Cua Driver is not running")
+    assert cursor.point(640, 360) is True
+    state = cua_driver.call("get_agent_cursor_state")
+    assert state["enabled"] is True
+    assert state["motion"]["idle_hide_ms"] == cursor.LINGER_MS
+    cursor.hide()
+    assert cua_driver.call("get_agent_cursor_state")["enabled"] is False
 
 
 def test_without_the_driver_the_arrow_stands_in(monkeypatch):

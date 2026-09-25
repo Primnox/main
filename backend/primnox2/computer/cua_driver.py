@@ -191,6 +191,19 @@ def invalidate() -> None:
         _availability = None
 
 
+# One named driver session for everything Primnox does. The agent cursor and
+# its settings belong to a session, so Primnox's own cursor moves and the drags
+# the driver delivers have to share one, or two cursors appear. Only tools that
+# take a session get it — listing apps and windows is global, and a tool whose
+# schema refuses the field fails outright (checked with `cua-driver describe`).
+SESSION = "primnox"
+SESSIONED = frozenset({
+    "move_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
+    "press_key", "hotkey", "scroll", "get_agent_cursor_state",
+    "set_agent_cursor_motion", "set_agent_cursor_enabled", "set_agent_cursor_theme",
+})
+
+
 def call(tool: str, **args) -> dict:
     """Invoke one driver tool and return its structured result.
 
@@ -199,6 +212,8 @@ def call(tool: str, **args) -> dict:
     because the first means "use the other backend" and the second means "this
     request was wrong".
     """
+    if tool in SESSIONED:
+        args.setdefault("session", SESSION)
     out = _run(["call", tool], stdin=json.dumps(args))
     text = out.strip()
     if not text:

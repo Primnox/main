@@ -628,6 +628,8 @@ class Session:
         # a presence that no longer exists.
         try:
             pointer.release()
+            if not live_elsewhere(self):
+                cursor.hide()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -689,6 +691,14 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
         "bounds": list(target.bounds),
     })
     return session
+
+
+def live_elsewhere(closing: "Session") -> bool:
+    """Whether any other window is still under control, in any conversation.
+    There is one cursor on screen, and it stays while any of them is."""
+    with _lock:
+        others = [s for held in _sessions.values() for s in held.values() if s is not closing]
+    return any(not s.closed and not s.grant.expired() for s in others)
 
 
 def live(conversation_id: str) -> list[Session]:
