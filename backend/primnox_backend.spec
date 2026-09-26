@@ -117,9 +117,11 @@ excludes = [
     "PyQt5", "PyQt6", "PySide2", "PySide6",
     "IPython", "jupyter", "notebook", "ipykernel",
     "pytest", "_pytest",
-    # torch.distributed / TensorBoard are dead weight for single-process CPU
-    # inference, which is all Privacy Mirror does.
-    "tensorboard", "torch.distributed",
+    # TensorBoard is dead weight for single-process CPU inference. NOT
+    # torch.distributed: transformers' modeling_utils touches it at import, and
+    # excluding it made AutoModelForTokenClassification unimportable — the
+    # packaged Privacy Mirror silently fell back to regex on every machine.
+    "tensorboard",
     # transformers imports these lazily behind `is_tf_available()` /
     # `is_flax_available()` guards that are False here.
     "tensorflow", "jax", "flax",

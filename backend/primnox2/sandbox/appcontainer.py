@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 
 from .. import paths
+from .interpreter import python_executable
 
 APPCONTAINER_NAME = "PrimnoxSandboxV2"
 DISPLAY_NAME = "Primnox V2 Sandbox"
@@ -296,12 +297,23 @@ def _interpreter_dirs() -> list[Path]:
     "No pyvenv.cfg file" — a failure that looks like a broken sandbox rather
     than a missing grant.
     """
-    exe = Path(sys.executable)
+    exe = Path(python_executable())
     dirs = [exe.parent]
     if exe.parent.name.lower() in ("scripts", "bin"):
         dirs.append(exe.parent.parent)
-    base = Path(getattr(sys, "base_prefix", sys.prefix))
-    if base.exists() and base not in dirs:
+    if getattr(sys, "frozen", False):
+        # base_prefix is the backend's own unpack dir here, not the
+        # interpreter's; a venv names its base in pyvenv.cfg instead.
+        base = None
+        for cfg in (d / "pyvenv.cfg" for d in list(dirs)):
+            if cfg.is_file():
+                for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
+                    key, _, value = line.partition("=")
+                    if key.strip().lower() == "home" and value.strip():
+                        base = Path(value.strip())
+    else:
+        base = Path(getattr(sys, "base_prefix", sys.prefix))
+    if base is not None and base.exists() and base not in dirs:
         dirs.append(base)
     return dirs
 
@@ -409,7 +421,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
             "    sys.stdout.flush(); sys.stderr.flush()\n",
             encoding="utf-8",
         )
-        return f'"{sys.executable}" "{wrapper}"'
+        return f'"{python_executable()}" "{wrapper}"'
 
     if runtime == "node":
         script = session_dir / "main.js"
@@ -461,7 +473,7 @@ def _environment(session_dir: Path) -> dict:
         "COMSPEC": os.environ.get("COMSPEC", rf"{system_root}\System32\cmd.exe"),
         "PATH": os.pathsep.join([
             rf"{system_root}\System32", system_root, rf"{system_root}\System32\Wbem",
-            str(Path(sys.executable).parent),
+            str(Path(python_executable()).parent),
         ]),
         "PATHEXT": ".COM;.EXE;.BAT;.CMD;.JS",
         "TEMP": str(session_dir / "temp"),

@@ -71,7 +71,12 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
         if created:
             summary += f", created {', '.join(created[:5])}"
     else:
-        summary = result.get("error") or f"exited with code {result.get('exit_code')}"
+        code = result.get("exit_code")
+        # Windows reports exit codes as unsigned DWORDs: -1 arrives as
+        # 4294967295, which reads as a meaningful number rather than "failed".
+        if isinstance(code, int) and code > 0x7FFFFFFF:
+            code -= 1 << 32
+        summary = result.get("error") or f"exited with code {code}"
 
     # A clean exit with nothing on stdout is the most dangerous result this
     # tool can return: it reads as success, so a model fills the silence with a

@@ -1,0 +1,145 @@
+"""Defects found driving the installed 2.0.0-alpha, pinned so they stay fixed."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+from primnox2.kernel import scheduler
+from primnox2.models import gateway
+from primnox2.sandbox import interpreter
+
+GATEWAY_URL = "http://127.0.0.1:20128/v1"
+
+
+def _provider(kind: str):
+    return gateway.OpenAICompatProvider(
+        GATEWAY_URL, "", "auto", gateway.on_device_for(kind, GATEWAY_URL),
+        gateway.requires_key_for(kind, GATEWAY_URL), kind=kind)
+
+
+@pytest.mark.parametrize("kind,local,via_gateway", [
+    ("gateway", False, True),   # OmniRoute: a localhost address, a cloud destination
+    ("ollama", True, False),
+    ("", True, False),          # unclassified localhost endpoint: the URL decides
+])
+def test_an_empty_reply_is_blamed_on_the_right_thing(monkeypatch, kind, local, via_gateway):
+    """An exhausted OmniRoute pool answered with an empty stream, and every
+    turn told the user their model *on this computer* returned nothing."""
+    monkeypatch.setattr(gateway, "active_provider", lambda: (_provider(kind), "auto"))
+    assert scheduler._served_locally() is local
+    assert scheduler._via_gateway() is via_gateway
+
+
+def test_the_gateway_dashboard_is_derived_from_its_address(monkeypatch):
+    monkeypatch.setattr(gateway, "active_provider", lambda: (_provider("gateway"), "auto"))
+    assert scheduler._gateway_dashboard() == "http://127.0.0.1:20128/dashboard"
+
+
+def test_a_frozen_build_never_runs_code_with_the_backend_exe(monkeypatch, tmp_path):
+    """In the installed app sys.executable is primnox_backend.exe; running a
+    script with it started a second backend that popped a PyInstaller error
+    dialog over the app, so every run_python failed."""
+    fake_exe = tmp_path / "primnox_backend.exe"
+    fake_exe.write_bytes(b"")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(fake_exe))
+    monkeypatch.delenv("PRIMNOX_SANDBOX_PYTHON", raising=False)
+    interpreter.python_executable.cache_clear()
+    try:
+        try:
+            chosen = interpreter.python_executable()
+        except interpreter.NoInterpreter:
+            return  # no Python on this machine: refusing is the right answer
+        assert Path(chosen).resolve() != fake_exe.resolve()
+        assert "windowsapps" not in chosen.lower()
+    finally:
+        interpreter.python_executable.cache_clear()
+
+
+def test_a_bundled_interpreter_beside_the_backend_wins(monkeypatch, tmp_path):
+    fake_exe = tmp_path / "primnox_backend.exe"
+    fake_exe.write_bytes(b"")
+    bundled = tmp_path / "python" / "python.exe"
+    bundled.parent.mkdir()
+    bundled.write_bytes(b"")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(fake_exe))
+    monkeypatch.delenv("PRIMNOX_SANDBOX_PYTHON", raising=False)
+    interpreter.python_executable.cache_clear()
+    try:
+        assert Path(interpreter.python_executable()) == bundled
+    finally:
+        interpreter.python_executable.cache_clear()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows creation flags")
+def test_omniroute_starts_without_a_visible_console(monkeypatch, tmp_path):
+    """DETACHED_PROCESS gave OmniRoute's server child a NEW visible console: a
+    Windows Terminal popped over Primnox at launch, swallowed keystrokes meant
+    for the app, and closing it killed the gateway (0xC000013A)."""
+    from primnox2.settings import models
+
+    captured = {}
+
+    class FakePopen:
+        pid = 4242
+
+        def __init__(self, argv, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr(models, "_omniroute_is_local", lambda: True)
+    monkeypatch.setattr(models, "_fetch", lambda url, headers=None: None)
+    monkeypatch.setattr(models, "_boot_in_flight", lambda: False)
+    monkeypatch.setattr(models, "_omniroute_argv", lambda: ["node", "omniroute.mjs"])
+    monkeypatch.setattr(models, "_state_dir", lambda: tmp_path)
+    monkeypatch.setattr(models, "_await_omniroute", lambda timeout: True)
+    monkeypatch.setattr(models.subprocess, "Popen", FakePopen)
+
+    assert models.ensure_omniroute_running(wait=0)["started"] is True
+    flags = captured["creationflags"]
+    assert flags & 0x08000000, "CREATE_NO_WINDOW missing"
+    assert not flags & 0x00000008, "DETACHED_PROCESS gives the server a visible console"
+    assert flags & 0x00000200, "own process group keeps Ctrl-C out"
+
+
+def _fake_probe(monkeypatch, stdout: str) -> list:
+    from primnox2.sandbox import capabilities, manager
+    calls = []
+
+    def execute(**kwargs):
+        calls.append(kwargs)
+        return {"stdout": stdout}
+
+    monkeypatch.setattr(manager, "execute", execute)
+    monkeypatch.setattr(capabilities, "_memo", None)
+    return calls
+
+
+def test_a_probe_that_never_ran_is_not_cached_as_nothing_installed(monkeypatch):
+    """The installed alpha's probe could not start Python, and the resulting
+    all-False answer was cached for a week."""
+    from primnox2.sandbox import capabilities
+    _fake_probe(monkeypatch, "")
+    capabilities._cache_path().unlink(missing_ok=True)
+    assert not any(capabilities.detect(force=True).values())
+    assert not capabilities._cache_path().exists()
+
+
+def test_a_cached_answer_from_another_interpreter_is_reprobed(monkeypatch):
+    import json as _json
+    import time as _time
+    from primnox2.sandbox import capabilities
+    capabilities._cache_path().write_text(_json.dumps({
+        "at": _time.time(), "interpreter": "C:/old/primnox_backend.exe",
+        "capabilities": {m: False for m in capabilities.PROBES}}), encoding="utf-8")
+    calls = _fake_probe(monkeypatch, 'CAPS:{"numpy": true}')
+    try:
+        assert capabilities.detect()["numpy"] is True
+        assert calls, "a stale interpreter's answer was trusted"
+        assert _json.loads(capabilities._cache_path().read_text())["interpreter"] == \
+            interpreter.python_executable()
+    finally:
+        capabilities._cache_path().unlink(missing_ok=True)
+        monkeypatch.setattr(capabilities, "_memo", None)

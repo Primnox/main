@@ -904,3 +904,55 @@ def test_scrub_failure_fails_open_with_a_warning_not_a_crash(gateway_module, mon
     result = "".join(gateway_module.stream_completion(messages))
     assert result == "ok done"
     assert provider.received_messages == messages
+
+
+# ── Arithmetic is not an amount ──────────────────────────────────────────────
+
+def test_an_arithmetic_expression_is_not_scrubbed_as_an_amount(monkeypatch):
+    """Measured live: "compute 2**20" reached the model as "compute
+    §AMOUNT_1§" (AMOUNT 0.948 — more confident than on a real sum of money),
+    so it re-ran the previous turn's code and the turn failed."""
+    text = "Now use run_python to compute 2**20."
+    start = text.index("2**20")
+
+    def fake_pipeline(chunk):
+        return [{"entity_group": "AMOUNT", "start": start, "end": start + 5, "score": 0.948}]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
+    assert mirror.ScrubSession().scrub(text) == text
+
+
+def test_a_spaced_product_is_not_scrubbed_either(monkeypatch):
+    text = "what is 1500 * 12 for the year"
+    start = text.index("1500")
+
+    def fake_pipeline(chunk):
+        return [{"entity_group": "AMOUNT", "start": start, "end": start + 4, "score": 0.95}]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
+    assert mirror.ScrubSession().scrub(text) == text
+
+
+def test_a_pin_is_still_scrubbed_next_to_no_operator(monkeypatch):
+    """The arithmetic check keys on an operator between digits; a bare PIN
+    has none and must still be replaced."""
+    text = "my pin is 4432"
+    start = text.index("4432")
+
+    def fake_pipeline(chunk):
+        return [{"entity_group": "PIN", "start": start, "end": start + 4, "score": 0.99}]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
+    assert "4432" not in mirror.ScrubSession().scrub(text)
+
+
+def test_a_dashed_card_number_is_not_mistaken_for_subtraction(monkeypatch):
+    """'-' is deliberately not an operator: cards, phones and dates use it."""
+    text = "account 1234-5678-9012"
+    start = text.index("1234")
+
+    def fake_pipeline(chunk):
+        return [{"entity_group": "ACCOUNTNUMBER", "start": start, "end": len(text), "score": 0.99}]
+
+    monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
+    assert "1234-5678-9012" not in mirror.ScrubSession().scrub(text)

@@ -1021,7 +1021,37 @@ def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
         return True
     if label == "EYECOLOR" and _is_unanchored_eyecolor(text, start, end):
         return True
+    if label in _NUMERIC_LABELS and _is_arithmetic_expression(text, start, end):
+        return True
     return False
+
+
+# Measured 2026-09-26, live: "Now use run_python to compute 2**20." reached
+# the model as "compute §AMOUNT_1§". It could not know the value, re-ran the
+# previous turn's code, and the turn failed as an "unfinished tool call".
+# The model is MORE sure of the wrong answer than the right one — '2**20'
+# AMOUNT 0.948, '3**10' 0.934, while a real '2,300 rupees' scores 0.694 — so
+# no gate separates them. Shape does: digits joined by an arithmetic operator
+# are a calculation, not an account, PIN or sum of money.
+#
+# '-' and '/' are deliberately NOT operators here: phone numbers, card
+# numbers and dates are written with them, and those must still be scrubbed.
+_NUMERIC_LABELS = {
+    "AMOUNT", "PIN", "CREDITCARDCVV", "AGE", "HEIGHT", "BUILDINGNUMBER",
+    "MASKEDNUMBER", "ACCOUNTNUMBER", "PHONEIMEI", "ZIPCODE",
+}
+_EXPRESSION_CHARS = set("0123456789.,() 	*^+×÷")
+_ARITHMETIC_RE = re.compile(r"\d\s*(?:\*\*|[*^+×÷])\s*\(?\s*\d")
+
+
+def _is_arithmetic_expression(text: str, start: int, end: int) -> bool:
+    """Whether a numeric span is part of a calculation like 2**20 or 17 * 23."""
+    s, en = start, end
+    while s > 0 and text[s - 1] in _EXPRESSION_CHARS:
+        s -= 1
+    while en < len(text) and text[en] in _EXPRESSION_CHARS:
+        en += 1
+    return bool(_ARITHMETIC_RE.search(text[s:en]))
 
 
 def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:

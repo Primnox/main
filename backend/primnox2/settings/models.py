@@ -720,10 +720,16 @@ def ensure_omniroute_running(*, wait: float = OMNIROUTE_BOOT_SECONDS) -> dict:
     kwargs: dict = {"stdout": handle, "stderr": subprocess.STDOUT,
                     "stdin": subprocess.DEVNULL}
     if os.name == "nt":
-        # DETACHED_PROCESS so it does not share our console, and its own
-        # process group so a Ctrl-C in Primnox's terminal is not delivered to
-        # it as well — that was the whole point of not owning its lifetime.
-        kwargs["creationflags"] = (getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+        # CREATE_NO_WINDOW, NOT DETACHED_PROCESS. A detached node has no
+        # console, so when OmniRoute's launcher spawns its server (a console
+        # program) Windows gives that child a NEW, VISIBLE console — a Windows
+        # Terminal popping up over Primnox at launch. Keystrokes meant for the
+        # app landed in it, and closing it sent CTRL_CLOSE: the gateway died
+        # with 0xC000013A and every turn failed "couldn't reach the provider".
+        # A hidden console is inherited by the whole tree, so nothing shows.
+        # Its own process group still keeps a Ctrl-C in Primnox's terminal
+        # from reaching it — the point of not owning its lifetime.
+        kwargs["creationflags"] = (getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
                                    | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
     else:
         kwargs["start_new_session"] = True

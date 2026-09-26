@@ -685,6 +685,17 @@ class Scheduler:
                            "request — try again, start a new chat, or pick a larger "
                            "model. Nothing was lost.")
                 reason = "local model returned zero tokens"
+            elif _via_gateway():
+                # OmniRoute answers an exhausted pool with an EMPTY 200 on a
+                # stream (the 503 and its reason only come back without
+                # streaming). Measured: every connected provider out of quota
+                # or signed out, and each turn just said "no text back".
+                message = ("OmniRoute accepted the request, but none of its "
+                           "connected providers answered — they may be out of quota "
+                           "or signed out. Reconnect one in the OmniRoute dashboard "
+                           f"({_gateway_dashboard()}), or pick another model. "
+                           "Nothing was lost.")
+                reason = "gateway returned zero tokens"
             else:
                 message = ("The provider accepted the request and sent no text back. "
                            "That is usually a rate limit or a model that is "
@@ -943,6 +954,24 @@ def _strip_breadcrumbs(text: str) -> str:
     return _BREADCRUMB.sub("", text)
 
 
+def _via_gateway() -> bool:
+    try:
+        provider, _ = gateway.active_provider()
+    except Exception:
+        return False
+    return getattr(provider, "kind", None) == "gateway"
+
+
+def _gateway_dashboard() -> str:
+    try:
+        provider, _ = gateway.active_provider()
+        base = str(getattr(provider, "base_url", "") or "")
+    except Exception:
+        base = ""
+    root = base.rstrip("/").removesuffix("/v1") or "http://127.0.0.1:20128"
+    return f"{root}/dashboard"
+
+
 def _served_locally() -> bool:
     try:
         provider, _ = gateway.active_provider()
@@ -950,6 +979,13 @@ def _served_locally() -> bool:
         return False
     if getattr(provider, "is_ollama", False):
         return True
+    # The provider's own answer knows its catalogue kind. OmniRoute listens on
+    # 127.0.0.1 and forwards to a cloud model, so the URL alone called every
+    # empty cloud reply "the model on this computer" and sent people off to
+    # shorten chats or load a bigger local model that was never involved.
+    is_local = getattr(provider, "is_local", None)
+    if isinstance(is_local, bool):
+        return is_local
     base = str(getattr(provider, "base_url", "") or "")
     return any(h in base for h in ("127.0.0.1", "localhost", "[::1]"))
 
