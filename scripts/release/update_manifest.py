@@ -45,7 +45,7 @@ def manifest(version: str, signature: str, url: str, notes: str, published: date
         raise ValueError(f"{version!r} is not a semantic version like 2.0.1 or 2.0.1-beta.1")
     signature = signature.strip()
     if not signature:
-        raise ValueError("the installer's .sig is empty — was TAURI_SIGNING_PRIVATE_KEY set for the build?")
+        raise ValueError("the installer's .sig is empty: was TAURI_SIGNING_PRIVATE_KEY set for the build?")
     platform = {"signature": signature, "url": url}
     return {
         "version": version,
@@ -77,7 +77,7 @@ def notes_from_git(tag: str) -> str:
         return ""
     shown = subjects[:NOTES_MAX_LINES]
     if len(subjects) > len(shown):
-        shown.append(f"- … and {len(subjects) - len(shown)} more changes")
+        shown.append(f"- and {len(subjects) - len(shown)} more changes")
     return "\n".join(shown)
 
 
@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         print(exc, file=sys.stderr)
         return 1
     args.out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {args.out} for {args.version} → {data['platforms']['windows-x86_64']['url']}")
+    print(f"wrote {args.out} for {args.version}: {data['platforms']['windows-x86_64']['url']}")
     return 0
 
 

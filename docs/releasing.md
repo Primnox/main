@@ -16,22 +16,23 @@ The updater installs only installers signed with Primnox's key. Whoever holds th
 key can ship code to every installed copy — keep it off shared drives, and out of this
 repository.
 
-1. Generate the pair (it asks for a password; keep it with the key):
+The pair was generated on 2026-09-26, without a password:
+`%USERPROFILE%\.tauri\primnox-updater.key` (private) and `.key.pub` (public, already in
+`frontend/src-tauri/tauri.conf.json` at `plugins.updater.pubkey`). Every build since has
+that public key, so every installed copy trusts only installers signed with that private key.
 
-   ```
-   npx --prefix frontend tauri signer generate -w %USERPROFILE%\.tauri\primnox-updater.key
-   ```
+1. **Back up `primnox-updater.key`** somewhere only you can read — a password manager's
+   file attachment is good. If it is lost, installed copies can never be updated again:
+   they accept only installers signed with the key they were built with.
 
-2. Put the **public** key — the whole of `primnox-updater.key.pub` — into
-   `frontend/src-tauri/tauri.conf.json` at `plugins.updater.pubkey`, and commit it. It is
-   public; that is what it is for.
+2. In **Primnox/main → Settings → Secrets and variables → Actions**, add
+   `TAURI_SIGNING_PRIVATE_KEY` with the contents of `primnox-updater.key`. (No
+   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — the key has none. If you would rather it had one,
+   generate a new pair before any tester installs a build, since installed copies trust the
+   public key they shipped with.)
 
-3. In **Primnox/main → Settings → Secrets and variables → Actions**, add:
-   - `TAURI_SIGNING_PRIVATE_KEY` — the contents of `primnox-updater.key`
-   - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` — its password
-
-If the private key is ever lost, installed copies can't be updated any more: they will
-only accept installers signed with the key they were built with. Back it up.
+To regenerate: `npx --prefix frontend tauri signer generate -w %USERPROFILE%\.tauri\primnox-updater.key`,
+then put the new `.pub` into `tauri.conf.json`.
 
 ## Each release
 

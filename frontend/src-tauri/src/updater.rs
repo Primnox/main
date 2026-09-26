@@ -15,10 +15,21 @@
 //! tauri.conf.json before it is kept) → install on the person's word. Nothing
 //! installs by itself: a reply, or a window under control, stops when the
 //! backend does.
+//!
+//! A verified signature is not enough on its own. `latest.json` is not
+//! signed, so whoever could serve it could pair a new version number with an
+//! OLD release's installer and signature — a genuine, signed, outdated build.
+//! The plugin's `requireSignedVersion` guards this with a `version:` field
+//! in the signature, but the Tauri CLI (2.11.5, measured 2026-09-26) never
+//! writes one, so turning it on refuses every update. The field it does
+//! write, `file:Primnox_2.0.1_x64-setup.exe`, is covered by the same
+//! signature and names the version too — `signed_for` checks that instead.
+//! When the CLI starts writing `version:`, turn `requireSignedVersion` on.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
+use base64::Engine;
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Runtime, State};
@@ -82,6 +93,24 @@ pub fn configured_pubkey(updater: Option<&serde_json::Value>) -> String {
         .to_string()
 }
 
+const SIGNATURE_REFUSED: &str =
+    "The downloaded update didn't pass its signature check, so it was not installed.";
+
+/// The installer a signature was made for, from its trusted comment.
+pub fn signed_file(signature: &str) -> Option<String> {
+    let decoded = base64::engine::general_purpose::STANDARD.decode(signature.trim()).ok()?;
+    let text = String::from_utf8(decoded).ok()?;
+    let comment = text.lines().find_map(|l| l.strip_prefix("trusted comment: "))?;
+    comment.split('\t').find_map(|f| f.strip_prefix("file:")).map(str::to_string)
+}
+
+/// Was this signature made for `version`'s installer? The bundler names it
+/// `<product>_<version>_<arch>…`, so the underscores keep 2.0.1 from matching
+/// 2.0.10. Only meaningful after `download` has verified the signature.
+pub fn signed_for(signature: &str, version: &str) -> bool {
+    signed_file(signature).is_some_and(|file| file.contains(&format!("_{version}_")))
+}
+
 /// A sentence for the person, not the error's debug text.
 pub fn describe(error: &Error) -> String {
     match error {
@@ -96,9 +125,7 @@ pub fn describe(error: &Error) -> String {
         | Error::Base64(_)
         | Error::SignatureUtf8(_)
         | Error::SignedVersionMismatch { .. }
-        | Error::MissingSignedVersion => {
-            "The downloaded update didn't pass its signature check, so it was not installed.".into()
-        }
+        | Error::MissingSignedVersion => SIGNATURE_REFUSED.into(),
         other => format!("The update failed: {other}"),
     }
 }
@@ -189,8 +216,12 @@ pub async fn update_download(
         )
         .await;
     pending.downloading.store(false, Ordering::SeqCst);
-    // `download` verifies the signature before it returns the bytes.
+    // `download` verifies the signature before it returns the bytes — and with
+    // it the trusted comment, which is what makes `signed_for` worth asking.
     let bytes = result.map_err(|e| describe(&e))?;
+    if !signed_for(&update.signature, &update.version) {
+        return Err(SIGNATURE_REFUSED.into());
+    }
     if let Ok(mut slot) = pending.bytes.lock() {
         *slot = Some((update.version.clone(), bytes));
     }
@@ -251,6 +282,35 @@ mod tests {
             announced: "9.9.9".into(),
         });
         assert!(said.contains("signature"), "{said}");
+    }
+
+    fn sig(trusted: &str) -> String {
+        base64::engine::general_purpose::STANDARD.encode(format!(
+            "untrusted comment: signature from tauri secret key
+RUQf
+trusted comment: {trusted}
+Qk9C
+"
+        ))
+    }
+
+    #[test]
+    fn reads_the_installer_a_signature_was_made_for() {
+        let s = sig("timestamp:1790386031\tfile:Primnox_2.0.1_x64-setup.exe");
+        assert_eq!(signed_file(&s).as_deref(), Some("Primnox_2.0.1_x64-setup.exe"));
+        assert_eq!(signed_file("not base64 at all"), None);
+        assert_eq!(signed_file(&sig("timestamp:1")), None);
+    }
+
+    #[test]
+    fn an_old_release_announced_as_a_new_one_is_refused() {
+        let s = sig("timestamp:1\tfile:Primnox_2.0.1_x64-setup.exe");
+        assert!(signed_for(&s, "2.0.1"));
+        assert!(!signed_for(&s, "2.0.2"));
+        assert!(!signed_for(&s, "2.0.10"));
+        assert!(!signed_for(&sig("timestamp:1\tfile:Primnox_2.0.10_x64-setup.exe"), "2.0.1"));
+        assert!(signed_for(&sig("timestamp:1\tfile:Primnox_2.0.0-alpha.1_x64-setup.exe"), "2.0.0-alpha.1"));
+        assert!(!signed_for(&sig("timestamp:1\tfile:Primnox_2.0.0-alpha_x64-setup.exe"), "2.0.0-alpha.1"));
     }
 
     #[test]
