@@ -92,9 +92,13 @@ describe('PermissionPrompt', () => {
     expect(screen.getByText(/You chose/)).toBeInTheDocument();
   });
 
-  it('distinguishes a policy decision from one the user made', () => {
-    wrap(<PermissionPrompt request={{ ...PERMISSION, auto: true, resolved: 'allow' }} onResolve={vi.fn()} />);
-    expect(screen.getByText(/Allowed automatically/)).toBeInTheDocument();
+  /* A policy decision needs nothing from the user, and the execution row
+     already records what ran — a full card per call just repeated it. */
+  it('renders nothing for a policy decision', () => {
+    const { container } = wrap(
+      <PermissionPrompt request={{ ...PERMISSION, auto: true, resolved: 'allow' }} onResolve={vi.fn()} />,
+    );
+    expect(container.textContent).toBe('');
   });
 });
 
@@ -104,13 +108,14 @@ describe('QuestionPrompt', () => {
     expect(screen.getByText('Which quarter should I compare against?')).toBeInTheDocument();
   });
 
-  /* There is no answer endpoint on the backend, so a choice is sent as an
-     ordinary message — which means the label, not the option id. */
-  it('answers with the option label, since it is sent as a message', async () => {
-    const onAnswer = vi.fn();
+  /* The choice answers the parked question itself (question id + option id).
+     Sending the label as a new message queued behind the very turn that was
+     waiting, and the question timed out unanswered. */
+  it('answers the question it was asked, by option id', async () => {
+    const onAnswer = vi.fn().mockResolvedValue(undefined);
     wrap(<QuestionPrompt question={QUESTION} onAnswer={onAnswer} />);
     await userEvent.click(screen.getByRole('button', { name: 'Q4' }));
-    expect(onAnswer).toHaveBeenCalledWith('Q4');
+    expect(onAnswer).toHaveBeenCalledWith('q1', 'q4');
   });
 
   it('stops offering options once answered', () => {

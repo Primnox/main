@@ -102,6 +102,10 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
 
   const chain = (health?.chain ?? []).filter((step) => !step.error);
   const healthy = tele?.healthy ?? true;
+  // "All clear" has to agree with the tiles under it. It read only the circuit
+  // breakers, so it showed green beside 0% completed and three failed turns —
+  // an exhausted gateway fails every turn without ever tripping a breaker.
+  const failing = finishedRate != null && finishedRate < 0.9 && (tele?.turns.failed ?? 0) > 0;
 
   const stat = (value: React.ReactNode, label: string, tone?: 'ok' | 'warn') => (
     <Card className={styles.stat} size="small">
@@ -116,8 +120,12 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
       lead="Measured numbers only: what is configured, what ran today, and where the next message will go."
       actions={
         <>
-          <Badge appearance="tint" color={healthy ? 'success' : 'warning'}>
-            {healthy ? 'All clear' : `${tele?.open_circuits} benched`}
+          <Badge appearance="tint" color={healthy && !failing ? 'success' : 'warning'}>
+            {!healthy
+              ? `${tele?.open_circuits} benched`
+              : failing
+                ? `${tele?.turns.failed} failed today`
+                : 'All clear'}
           </Badge>
           <Tooltip content="Refresh" relationship="label">
             <Button appearance="subtle" size="small" icon={<ArrowClockwiseRegular />} onClick={load} />

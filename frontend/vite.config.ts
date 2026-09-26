@@ -23,6 +23,24 @@ export default defineConfig({
     alias: {
       '@primnox/ui': path.resolve(here, '../packages/ui/src'),
     },
+    // ONE copy of every library both sides import. packages/ui has its own
+    // node_modules (for its tests), and without this a bare import from its
+    // source resolves THERE — so the bundle carried two Fluents. Contexts are
+    // per copy: the app's menus, popovers and tooltips could not see
+    // packages/ui's FluentProvider, portalled into <body> with no theme, and
+    // rendered with no background (--colorNeutralBackground1 was empty).
+    dedupe: [
+      'react',
+      'react-dom',
+      '@fluentui/react-components',
+      '@fluentui/react-icons',
+      '@tauri-apps/api',
+      '@base-ui-components/react',
+      'lucide-react',
+      'motion',
+      'react-markdown',
+      'remark-gfm',
+    ],
   },
   // Serving from source means Vite reads files above its own root, which it
   // refuses by default. The repo root is the narrowest allowance that covers

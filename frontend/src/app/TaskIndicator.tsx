@@ -29,8 +29,10 @@ import { api, type TaskRecord } from '../lib/crs';
 const POLL_MS = 5000;
 
 const useStyles = makeStyles({
-  trigger: { maxWidth: '280px' },
-  goal: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '160px' },
+  trigger: { maxWidth: '280px', minWidth: 0, flexShrink: 1, whiteSpace: 'nowrap' },
+  goal: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '160px', minWidth: 0 },
+  // Beside the goal on one line: squeezed, the counts used to wrap under it.
+  tally: { whiteSpace: 'nowrap', flexShrink: 0 },
   surface: { width: '400px', maxHeight: '480px', overflowY: 'auto', padding: tokens.spacingHorizontalM },
   task: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, padding: `${tokens.spacingVerticalS} 0` },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
@@ -148,9 +150,10 @@ export function TaskIndicator() {
         <Tooltip content={`${open.length} open task${open.length === 1 ? '' : 's'}`} relationship="description">
           <Button appearance="subtle" icon={<TaskListLtrRegular />} className={styles.trigger}>
             <span className={styles.goal}>{lead.goal}</span>
-            <Caption1 className={styles.sub}>
-              &nbsp;{leadCounts.done}/{leadCounts.total}
-              {open.length > 1 ? ` +${open.length - 1}` : ''}
+            <Caption1 className={mergeClasses(styles.sub, styles.tally)}>
+              {/* A task with no steps has no progress to show; "0/0" read as broken. */}
+              {leadCounts.total > 0 ? ` ${leadCounts.done}/${leadCounts.total}` : ''}
+              {open.length > 1 ? ` +${open.length - 1}` : ''}
             </Caption1>
           </Button>
         </Tooltip>
