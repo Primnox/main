@@ -93,8 +93,15 @@ def first_option(question: dict) -> str:
 def run_turn(backend: Backend, conversation_id: str, text: str, *,
              on_permission: PermissionPolicy = deny_all,
              on_question: QuestionPolicy = first_option,
-             timeout_s: float = 240.0, model_profile: str | None = None) -> Turn:
-    """Send one message and see it through, answering whatever it asks."""
+             timeout_s: float | None = None, model_profile: str | None = None) -> Turn:
+    """Send one message and see it through, answering whatever it asks.
+
+    PRIMNOX_HARNESS_TURN_TIMEOUT raises the per-turn limit for slow routes — a
+    local 7B model on CPU spends minutes per step with the tool catalogue in
+    its prompt."""
+    import os
+    if timeout_s is None:
+        timeout_s = float(os.getenv("PRIMNOX_HARNESS_TURN_TIMEOUT") or 240)
     turn = Turn(text=text)
     body: dict = {"text": text}
     if model_profile:
