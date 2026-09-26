@@ -117,7 +117,8 @@ pub fn describe(error: &Error) -> String {
         Error::Reqwest(_) | Error::Network(_) | Error::Io(_) => {
             "Couldn't reach the update server. Check the connection and try again.".into()
         }
-        Error::ReleaseNotFound => "The update server didn't answer with a release.".into(),
+        // Also what every check says until the first release is published.
+        Error::ReleaseNotFound => "No update was found on the update server.".into(),
         Error::TargetNotFound(_) | Error::TargetsNotFound(_) => {
             "The newest release has no installer for this computer.".into()
         }
