@@ -22,6 +22,7 @@ const RAIL_INLINE_MIN = 900;
 const PANEL_INLINE_MIN = 1100;
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
+import { UsageButton } from './UsagePanel';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 
@@ -254,7 +255,14 @@ function Shell() {
 
   return (
     <div className={styles.frame}>
-      <FluentTitleBar trailing={<UpdateButton />} />
+      <FluentTitleBar
+        trailing={
+          <>
+            <UsageButton onOpenConversation={goToConversation} />
+            <UpdateButton />
+          </>
+        }
+      />
       <div className={styles.body}>
         {rail(effectiveCollapsed, toggleSidebar)}
         {railForced && railOverlay && (

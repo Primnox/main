@@ -27,6 +27,8 @@ from . import paths
 from .assets import preview
 from .assets import service as assets
 from .chat import turns
+# At startup, not on first use: "since Primnox started" counts from its import.
+from .chat import usage as usage_stats
 from .cognition import session as session_context
 from .kernel import scheduler
 from .kernel.events import bus
@@ -507,6 +509,15 @@ async def health() -> dict:
 async def list_conversations(archived: bool = False) -> dict:
     return {"conversations": turns.list_conversations(archived=archived),
             "folders": turns.list_folders()}
+
+
+@app.get("/usage")
+async def usage_summary(since: int | None = None, session: bool = False,
+                        conversation_id: str | None = None) -> dict:
+    """Tokens, replies and known cost, by model and by chat (chat/usage.py).
+    `session` counts from when this backend started."""
+    return usage_stats.summary(since=usage_stats.STARTED_AT if session else since,
+                               conversation_id=conversation_id)
 
 
 @app.get("/search")

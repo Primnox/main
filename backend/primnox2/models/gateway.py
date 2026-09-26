@@ -443,6 +443,11 @@ class OpenAICompatProvider:
                     usage["input_tokens"] = u.get("prompt_tokens")
                     usage["output_tokens"] = u.get("completion_tokens")
                     usage["model"] = chunk.get("model")
+                    # What the call cost, when the provider says (OpenRouter
+                    # does). Never estimated: chat/usage.py shows unknown as
+                    # unknown.
+                    if isinstance(u.get("cost"), (int, float)):
+                        usage["cost_usd"] = float(u["cost"])
                 try:
                     delta_obj = chunk["choices"][0]["delta"]
                 except (KeyError, IndexError):
@@ -1047,7 +1052,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             health.record_success(cand.key, elapsed)
             log.info("%s answered empty in %dms", cand.label, round(elapsed))
             note(provider=cand.label, model=cand.model, status="ok", empty=True,
-                 ms=round(elapsed))
+                 ms=round(elapsed), local=cand.is_local)
             _commit_scrub_map(sess, scrub_map)
             return
         except (KeyboardInterrupt, SystemExit, GeneratorExit):
@@ -1077,7 +1082,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         elapsed = (time.time() - started) * 1000
         health.record_success(cand.key, elapsed)
         note(provider=cand.label, model=cand.model, status="ok",
-             ms=round(elapsed), failed_over=bool(attempts))
+             ms=round(elapsed), failed_over=bool(attempts), local=cand.is_local)
         if attempts[:-1]:
             log.warning("FAILED OVER to %s (%s) — first token in %dms, %d earlier "
                         "candidate(s) did not answer",

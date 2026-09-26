@@ -1133,6 +1133,15 @@ export const api = {
   benchmarkReportUrl: (id: string) => `${API}/benchmark/runs/${encodeURIComponent(id)}/report`,
 
   guides: (): Promise<{ guides: GuideMeta[] }> => fetch(`${API}/guides`).then(json),
+  /* Tokens, replies and known cost (backend chat/usage.py). `session` counts
+     from when the backend started; otherwise from `since` (ms), or all time. */
+  usage: (q: { session?: boolean; since?: number; conversationId?: string } = {}): Promise<UsageSummary> => {
+    const params = new URLSearchParams();
+    if (q.session) params.set('session', 'true');
+    else if (q.since) params.set('since', String(Math.floor(q.since)));
+    if (q.conversationId) params.set('conversation_id', q.conversationId);
+    return fetch(`${API}/usage?${params}`).then(json);
+  },
   guide: (slug: string): Promise<Guide> =>
     fetch(`${API}/guides/${encodeURIComponent(slug)}`).then(json),
   /* Returns `{cleared, circuits}` — not the chain — so a caller showing the
@@ -1405,6 +1414,35 @@ export type Capability = {
 };
 
 /** A guide's front matter, without its body — mirrors guides.index(). */
+export type UsageCounts = {
+  input: number;
+  output: number;
+  cache_read: number;
+  cache_write: number;
+  replies: number;
+  model_calls: number;
+  tool_calls: number;
+  /** What is known: local models count as 0, and cloud cost only as reported. */
+  cost_usd: number | null;
+  /** False when some reply's cost is unknown — `cost_usd` is then a floor. */
+  cost_known: boolean;
+};
+
+export type UsageModel = UsageCounts & {
+  model: string;
+  local: boolean | null;
+  share: number;
+};
+
+export type UsageSummary = {
+  since: number;
+  session_started_at: number;
+  totals: UsageCounts;
+  cache_hit: number | null;
+  models: UsageModel[];
+  conversations: { id: string; title: string; tokens: number; share: number }[];
+};
+
 export type GuideMeta = {
   slug: string;
   title: string;

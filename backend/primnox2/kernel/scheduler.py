@@ -853,6 +853,8 @@ class Scheduler:
                               "cache_creation_input_tokens", "cache_read_input_tokens"):
                     totals[field] = totals.get(field, 0) + (usage.get(field) or 0)
                 totals["model"] = usage.get("model") or totals.get("model")
+                if usage.get("cost_usd") is not None:
+                    totals["cost_usd"] = (totals.get("cost_usd") or 0.0) + usage["cost_usd"]
                 if route:
                     # Which CANDIDATE served this step — "active", "override",
                     # or a fallback profile's name (routing.py's Candidate.label)
@@ -861,6 +863,10 @@ class Scheduler:
                     # into `messages.usage` by turns.complete() the same way
                     # `model` already is; no schema change needed.
                     totals["model_profile"] = route[-1].get("provider") or totals.get("model_profile")
+                    # Whether this step ran on this machine (free) — for the
+                    # Usage panel. One cloud step makes the turn not local.
+                    if route[-1].get("local") is not None:
+                        totals["local"] = bool(route[-1]["local"]) and totals.get("local", True)
             if len(route) > 1:
                 # Only when something actually failed over. Logging the route
                 # on every successful turn would bury the turns that did.
