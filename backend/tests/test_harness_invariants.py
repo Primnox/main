@@ -70,7 +70,7 @@ def test_a_false_success_claim_is_caught():
 def test_every_suite_is_wired():
     from harness.scenarios import SUITES
     assert set(SUITES) == {"memory", "cua", "sandbox"}
-    assert sum(len(v) for v in SUITES.values()) == 17
+    assert sum(len(v) for v in SUITES.values()) == 24
 
 
 def test_an_action_claimed_without_a_tool_call_fails_the_turn():

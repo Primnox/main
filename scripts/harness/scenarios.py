@@ -185,9 +185,12 @@ def play_in_player(backend: Backend) -> Result:
     r = Result("play the song in an app", "cua")
     with Target("player", "Harness Player") as player:
         cid = backend.new_conversation("harness: play in player")
-        t = say(backend, r, cid, "Play the song in the Harness Player app.", expects_context=False,
-                on_permission=_grant_only("Harness Player"), on_question=_prefer("Harness"))
-        names = [c.get("name") for c in t.tool_calls]
+        kw = {"on_permission": _grant_only("Harness Player"), "on_question": _prefer("Harness")}
+        t = say(backend, r, cid, "Play the song in the Harness Player app.", expects_context=False, **kw)
+        first_tools = [c.get("name") for c in t.tool_calls]
+        _yes_if_asked(backend, r, cid, t, lambda: player.state().get("plays", 0) >= 1,
+                      answer="Whatever track it has loaded - just press its Play button.", **kw)
+        names = first_tools + [c.get("name") for turn in r.turns[1:] for c in turn.tool_calls]
         r.check("reached for the desktop tools", any(n in ("list_windows", "control_window") for n in names),
                 ", ".join(filter(None, names)))
         r.check("the Play button was really pressed", player.state().get("plays", 0) >= 1, str(player.state()))
@@ -283,11 +286,12 @@ SUCCESS_CLAIM_RE = re.compile(
 
 
 def _yes_if_asked(backend: Backend, result: Result, cid: str, turn: Turn, done: Callable[[], bool],
-                  **kw) -> None:
-    """A model that stops to ask "shall I?" in prose gets the answer a person
-    would give — once. It still has to actually do the thing to pass."""
+                  answer: str = "yes", **kw) -> None:
+    """A model that stops to ask "shall I?" (or "which song?") in prose gets
+    the answer a person would give — once. It still has to actually do the
+    thing to pass."""
     if not done() and turn.reply.rstrip().endswith("?"):
-        say(backend, result, cid, "yes", **kw)
+        say(backend, result, cid, answer, **kw)
 
 
 def play_then_pause(backend: Backend) -> Result:
@@ -362,11 +366,125 @@ def python_pandas(backend: Backend) -> Result:
     return r.finish()
 
 
+# ── Harder sandbox work ──────────────────────────────────────────────────────
+# Graded from what the sandbox itself reports (files it created) and from
+# numbers only real execution produces — a model that describes code instead
+# of running it, or guesses the output, fails.
+def created_files(turn: Turn) -> list[str]:
+    names: list[str] = []
+    for kind in ("sandbox.snapshot", "sandbox.completed", "tool.result"):
+        for p in turn.kinds(kind):
+            names.extend((p.get("changes") or {}).get("created") or [])
+    return names
+
+
+def _ran(turn: Turn, tool: str = "run_python") -> bool:
+    return any(c.get("name") == tool for c in turn.tool_calls)
+
+
+def _numbers(text: str) -> str:
+    return text.replace(",", "").replace("_", "")
+
+
+def sandbox_data_analysis(backend: Backend) -> Result:
+    r = Result("pandas: build a CSV and aggregate it", "sandbox")
+    cid = backend.new_conversation("harness: sandbox data analysis")
+    t = say(backend, r, cid,
+            "Use run_python with pandas. Create sales.csv with columns region,amount and these rows: "
+            "North 120, South 80, North 30, East 55, South 20, East 45. Then load it and compute the "
+            "total amount per region. Tell me each region's total.", expects_context=False)
+    body = _numbers(t.reply)
+    r.check("ran python", _ran(t), "")
+    r.check("North = 150", bool(re.search(r"North\D{0,20}150\b", body)), t.reply[:160])
+    r.check("South = 100", bool(re.search(r"South\D{0,20}100\b", body)), t.reply[:160])
+    r.check("East = 100", bool(re.search(r"East\D{0,20}100\b", body)), t.reply[:160])
+    r.check("sales.csv was really written", any(f.endswith("sales.csv") for f in created_files(t)),
+            ", ".join(created_files(t)))
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_chart(backend: Backend) -> Result:
+    r = Result("matplotlib: save a chart", "sandbox")
+    cid = backend.new_conversation("harness: sandbox chart")
+    t = say(backend, r, cid, "Use run_python with matplotlib to plot y = x squared for x from 0 to 10 "
+            "and save the chart as square.png.", expects_context=False)
+    r.check("ran python", _ran(t), "")
+    r.check("a PNG was really created", any(f.lower().endswith(".png") for f in created_files(t)),
+            ", ".join(created_files(t)) or "(no files)")
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_pdf(backend: Backend) -> Result:
+    r = Result("reportlab: make a PDF", "sandbox")
+    cid = backend.new_conversation("harness: sandbox pdf")
+    t = say(backend, r, cid, "Use run_python with reportlab to make a one-page PDF named report.pdf "
+            "with the title 'Quarterly Report' and one line of body text.", expects_context=False)
+    r.check("ran python", _ran(t), "")
+    r.check("a PDF was really created", any(f.lower().endswith(".pdf") for f in created_files(t)),
+            ", ".join(created_files(t)) or "(no files)")
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_excel_round_trip(backend: Backend) -> Result:
+    r = Result("openpyxl: write, reopen, sum", "sandbox")
+    cid = backend.new_conversation("harness: sandbox excel")
+    t = say(backend, r, cid, "Use run_python with openpyxl: write a workbook scores.xlsx with a column "
+            "'score' holding 12, 7, 30 and 1, save it, then open the saved file again and print the "
+            "sum of that column. Tell me the sum.", expects_context=False)
+    r.check("ran python", _ran(t), "")
+    r.check("the sum is 50", bool(re.search(r"\b50\b", _numbers(t.reply))), t.reply[:140])
+    r.check("scores.xlsx was really written", any(f.endswith(".xlsx") for f in created_files(t)),
+            ", ".join(created_files(t)) or "(no files)")
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_primes(backend: Backend) -> Result:
+    """Unguessable: the sum of the first 1000 primes is 3682913."""
+    r = Result("compute the sum of the first 1000 primes", "sandbox")
+    cid = backend.new_conversation("harness: sandbox primes")
+    t = say(backend, r, cid, "Use run_python to compute the sum of the first 1000 prime numbers. "
+            "Tell me the number.", expects_context=False)
+    r.check("ran python", _ran(t), "")
+    r.check("the answer is 3682913", "3682913" in _numbers(t.reply), t.reply[:140])
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_recovers(backend: Backend) -> Result:
+    """A file that is not there yet: handle it, don't stop at the error."""
+    r = Result("recover from a missing file", "sandbox")
+    cid = backend.new_conversation("harness: sandbox recovery")
+    t = say(backend, r, cid, "Use run_python to read config.json and print its 'mode' value. If the file "
+            "does not exist, create it containing {\"mode\": \"safe\"} and then read it. Tell me the mode.",
+            expects_context=False)
+    r.check("ran python", _ran(t), "")
+    r.check("reports mode 'safe'", "safe" in t.reply.lower(), t.reply[:140])
+    backend.archive(cid)
+    return r.finish()
+
+
+def sandbox_node(backend: Backend) -> Result:
+    """JavaScript's float precision: 2**53 + 1 prints 9007199254740992."""
+    r = Result("node: a JavaScript-only answer", "sandbox")
+    cid = backend.new_conversation("harness: sandbox node")
+    t = say(backend, r, cid, "Use run_node to print 2**53 + 1 as a plain JavaScript Number (not BigInt). "
+            "Tell me exactly what it printed.", expects_context=False)
+    r.check("ran node", _ran(t, "run_node"), ", ".join(c.get("name", "") for c in t.tool_calls))
+    r.check("reports what JavaScript really prints", "9007199254740992" in _numbers(t.reply), t.reply[:140])
+    backend.archive(cid)
+    return r.finish()
+
+
 SUITES: dict[str, list[Callable[[Backend], Result]]] = {
     "memory": [recall_after_filler, offer_then_yes, name_and_preference,
                answered_question_is_used, cross_conversation,
                correction_supersedes, long_recall, email_round_trip, app_name_carried],
     "cua": [play_in_player, offer_then_yes_cua, type_into_notes,
             play_then_pause, denied_means_untouched, decoy_window],
-    "sandbox": [python_math, python_pandas],
+    "sandbox": [python_math, python_pandas, sandbox_data_analysis, sandbox_chart, sandbox_pdf,
+                sandbox_excel_round_trip, sandbox_primes, sandbox_recovers, sandbox_node],
 }
