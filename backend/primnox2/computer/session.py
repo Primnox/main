@@ -185,6 +185,9 @@ class Session:
         # What each read showed, so a read that shows exactly what an earlier
         # one did can say so: {fingerprint: generation}. See `seen_before`.
         self._reads_seen: dict[int, int] = {}
+        # Reads the model has made since its last action here, for the
+        # "reading without acting" note (tools/computer.py READS_BEFORE_NUDGE).
+        self.reads_since_action = 0
         self.log: list[dict] = []
         self.reversals: list[Reversal] = []
         self.recording: "list[dict] | None" = None
@@ -278,6 +281,7 @@ class Session:
         where it was, which is honest: moving it somewhere arbitrary would
         show the user a location that means nothing.
         """
+        self.reads_since_action = 0
         grants.require(self.grant, grants.ACT, self.target)
         # Captured BEFORE the operation runs, because `element()` set it and
         # the operation may resolve another ref before this one finishes.

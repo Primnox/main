@@ -32,6 +32,9 @@ guess would eventually click Send in the wrong application.
 """
 from __future__ import annotations
 
+import difflib
+import time
+
 import win32gui
 
 from ..assets import service as assets
@@ -857,6 +860,51 @@ def _tree_or_delta(active, snapshot, *, only: bool, full: bool,
             f"{previous.generation}. Pass full=true for the whole tree.")
 
 
+# Controls that open onto more controls when clicked (menus, folded ribbon
+# groups, drop-downs), by the state UIA reports for them.
+OPENABLE_STATES = ("collapsed",)
+# Reads in a row without any action before the read says so.
+READS_BEFORE_NUDGE = 4
+# Window chrome that opens, but never onto what anyone is looking for.
+NOT_OPENERS = {"System"}
+
+
+def _openers(active, snapshot, via_cua: bool) -> list[str]:
+    """Names of controls that open onto more controls — where something a
+    find missed may be. The Cua Driver's read drops UIA's collapsed state, so
+    on that route a native read supplies it (measured: in a narrow Paint,
+    'Tools' and 'Shapes' were plain buttons to the driver)."""
+    source = snapshot
+    if via_cua:
+        try:
+            source = tree.read(active.target)
+        except Exception:                                   # noqa: BLE001 — only a hint
+            return []
+    names: list[str] = []
+    for e in source.elements:
+        name = (e.name or "").strip()
+        if (e.state in OPENABLE_STATES and name and name not in NOT_OPENERS
+                and name not in names):
+            names.append(name)
+    return names
+
+
+def _find_miss(active, snapshot, via_cua: bool, needle: str) -> str:
+    """Where to look when a find matched nothing, instead of another guess."""
+    lines = [f"Nothing in this window is called {needle!r} right now."]
+    openers = _openers(active, snapshot, via_cua)
+    if openers:
+        lines.append("It may be folded inside one of these, which open when clicked: "
+                     + ", ".join(openers) + ". Click one with click_element — its result "
+                     "lists what it opened.")
+    names = sorted({(e.name or "").strip() for e in snapshot.elements
+                    if e.actionable() and (e.name or "").strip()})
+    close = difflib.get_close_matches(needle, names, n=5, cutoff=0.5)
+    if close:
+        lines.append("Names here that come closest: " + ", ".join(close) + ".")
+    return "\n".join(lines)
+
+
 def _showing(snapshot) -> tuple:
     """What a read shows, without the per-read ref stamps that make every
     read's text different even when the window has not changed."""
@@ -891,6 +939,8 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         body = [source]
         needle = (args.get("find") or "").strip()
         same_as = None
+        matched = None
+        active.reads_since_action += 1
 
         if snapshot.blind:
             body.append(_blind_advice(active.target))
@@ -923,7 +973,11 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
             room = _tree_room(*body, observed.fence("", source=source))
             if needle:
                 content = _found(snapshot, needle, only=only)
-                _look_at(active, snapshot, needle, only=only)
+                matched = len(_matching(snapshot.elements, needle, only=only))
+                if matched:
+                    _look_at(active, snapshot, needle, only=only)
+                else:
+                    content = _find_miss(active, snapshot, via_cua, needle)
             elif via_cua:
                 content = snapshot.render(only_actionable=only, budget=room)
             else:
@@ -996,9 +1050,14 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                    "change that; work from the screenshot or say it cannot be "
                    "driven"
                    if snapshot.blind else
-                   f"read {len(snapshot.elements)} elements from {snapshot.title}"
+                   (f"found {matched} element(s) matching {needle!r} in {snapshot.title}"
+                    if matched is not None else
+                    f"read {len(snapshot.elements)} elements from {snapshot.title}")
                    + (f" — the same as read {same_as}, nothing has changed"
-                      if same_as is not None else ""))
+                      if same_as is not None else "")
+                   + (f" — that is {active.reads_since_action} reads in a row without acting: "
+                      "answer from what you have, or act on it"
+                      if active.reads_since_action >= READS_BEFORE_NUDGE else ""))
         return _ok(summary,
                    _bounded("\n".join(body),
                             f"{snapshot.title or 'window'} tree.txt", ctx),
@@ -1128,8 +1187,8 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
                 lambda: actions.select(element), at=_centre(element.bounds), route=actions.ROUTE_PATTERN)
             return _ok(result, f"{result}. It is selected, not opened.")
         reversal = _reversal_for(element)
-        step = workflows.step_for(
-            "click", tree.selector_for(active.snapshot_for(element.ref), element), {})
+        before = active.snapshot_for(element.ref)
+        step = workflows.step_for("click", tree.selector_for(before, element), {})
         # Read BEFORE the click, or there is nothing to compare against.
         toggled_from = tree.live_toggle(element)
         result = active.act(
@@ -1137,9 +1196,67 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
             lambda: actions.invoke(element), reversal=reversal, step=step,
             at=_centre(element.bounds), route=actions.ROUTE_PATTERN,
             verify=_verify_toggle(element, toggled_from))
+        if toggled_from is None:
+            pressed = _after_press(active, element, before)
+            if pressed is not None:
+                return _ok(f"{result.split(' — NOT VERIFIED')[0]} — {pressed[0]}", pressed[1])
         return _ok(result, f"{result}. Read the window again to see what "
                            "changed before acting further.")
     return _guard(run, verb='click', ctx=ctx, args=args)
+
+
+# How long a press is given to show its effect: Paint's Tools flyout was in
+# the tree within a second of the press (measured 2026-09-25).
+PRESS_SETTLE_S = (0.4, 0.8)
+# How many new controls a press's summary names; the rest are in its output.
+PRESS_NAMES = 8
+
+
+def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | None":
+    """What a plain button press changed in its window, read on the route its
+    ref came from. A press has no state of its own to read back, and "NOT
+    VERIFIED — read the window again" was all it said: measured on 2026-09-25,
+    a 9B pressed Paint's folded Tools and Toolbar options buttons and then
+    searched the window by guesswork until it ran out of steps, when the
+    press had put the Pencil, the Fill and the rest into the window.
+
+    None when there is nothing to compare against, or the read fails."""
+    if before is None:
+        return None
+    prefer = "cua" if element.ref.startswith("c") else "native"
+    changes: list = []
+    after = None
+    for wait in PRESS_SETTLE_S:
+        time.sleep(wait)
+        try:
+            after, _ = _read_for(active, prefer=prefer)
+        except Exception:                                   # noqa: BLE001 — the press itself worked
+            return None
+        if after.blind:
+            return None
+        changes = [c for c in tree.diff(before, after)
+                   if c.kind != "changed" or (c.element is not None and c.element.actionable())]
+        if changes:
+            break
+    if not changes:
+        return ("the window did not change",
+                "Nothing in this window changed after the press. If it opened something, it "
+                "is a separate window: list_windows shows it.")
+    added = [c.element for c in changes if c.kind == "added" and c.element.actionable()]
+    gone = sum(1 for c in changes if c.kind == "gone")
+    parts = []
+    if added:
+        named = [e.name for e in added if e.name][:PRESS_NAMES]
+        parts.append(f"it opened {len(added)} control(s)"
+                     + (f": {', '.join(named)}" if named else ""))
+    if gone:
+        parts.append(f"{gone} went away")
+    summary = "; ".join(parts) or "the window changed"
+    shown = changes[:40]
+    output = tree.render_diff(shown, generation=after.generation, against=before.generation)
+    if len(changes) > len(shown):
+        output += f"\n… and {len(changes) - len(shown)} more. read_window shows the whole window."
+    return summary, output + "\n\nThe refs above work now."
 
 
 def _pointer_click(active, element: tree.Element, button: str) -> dict:
