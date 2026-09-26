@@ -68,6 +68,9 @@ def pytest_collection_modifyitems(config, items):
 # it. Pinning it here makes that impossible rather than merely discouraged.
 TEST_HOME = Path(tempfile.mkdtemp(prefix="primnox2-verify-"))
 os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
+# No background memory probes against whatever provider a test configures
+# (models/memory_probe.py) — tests that want one call probe() directly.
+os.environ["PRIMNOX2_MEMORY_PROBE"] = "0"
 
 # Same reasoning, for the model servers on this machine. A fresh home seeds
 # two profiles — "Ollama (local)", filled with whatever Ollama reports as

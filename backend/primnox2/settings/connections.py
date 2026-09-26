@@ -131,6 +131,19 @@ def test_profile(name: str) -> dict:
     result = probe(profile.get("base_url", ""), store.get_key(name))
     result["profile"] = name
     _record(profile, result)
+    # Reachable is not the same as usable: a route can answer every request
+    # and still drop all but the last message (models/memory_probe.py). Asked
+    # here, where someone is already waiting on a test, and only of a route
+    # that answered and leaves the machine.
+    model = (profile.get("model") or "").strip()
+    if result.get("ok") and model and profile.get("kind") not in ("ollama", "local"):
+        try:
+            from ..models import memory_probe, routing
+            provider = routing._provider_for(profile["base_url"], profile.get("api_type", "openai"),
+                                             store.get_key(name), model, profile.get("kind", ""))
+            result["memory"] = memory_probe.probe(provider, model)
+        except Exception as exc:                                  # noqa: BLE001
+            result["memory"] = {"error": f"{type(exc).__name__}: {exc}"}
     return result
 
 

@@ -101,7 +101,7 @@ class StreamFilter:
 
     def __init__(self) -> None:
         self._buf = ""
-        self._closing: str | None = None
+        self._closing: "str | tuple[str, ...] | None" = None
 
         # The variant call shapes have to be suppressed here too, or the user
         # watches `run_python({"code": …})` type itself out before the runtime
@@ -113,10 +113,16 @@ class StreamFilter:
         # merely *mentions* `run_python(...)` in prose is not swallowed up to
         # the next `})` that may never arrive — which would eat the rest of
         # the answer.
-        self._CLOSE = {"<tool": "</tool>", "<plan": "</plan>"}
+        self._CLOSE: dict[str, "str | tuple[str, ...]"] = {"<tool": "</tool>", "<plan": "</plan>"}
         for name in tool_names():
             self._CLOSE[f"<{name}>"] = f"</{name}>"
             self._CLOSE[f"{name}({{"] = "})"
+        # DeepSeek's DSML (see _parse_dsml). The opening and closing `calls`
+        # tags differ only by the slash, so the closer is the whole slashed
+        # tag, with and without the space the model sometimes leaves out.
+        for bar in ("｜｜", "｜", "|"):
+            self._CLOSE[f"<{bar}DSML{bar}"] = tuple(
+                f"</{bar}DSML{bar}{gap}{end}>" for end in ("calls", "invoke") for gap in (" ", ""))
         self._OPEN = tuple(self._CLOSE)
         # Every closer, checked for on its own — not just as the thing that
         # ends a block this filter itself opened.
@@ -130,7 +136,8 @@ class StreamFilter:
         # fragment to the user raw is a filter problem: this class's whole
         # job is "the user reads prose, not protocol markup", and an orphan
         # closer is exactly as much protocol markup as a matched pair is.
-        self._BARE_CLOSERS = tuple(dict.fromkeys(self._CLOSE.values()))
+        self._BARE_CLOSERS = tuple(dict.fromkeys(
+            c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)))
         self._MAX_PARTIAL = max(len(o) for o in (*self._OPEN, *self._BARE_CLOSERS)) - 1
 
     def feed(self, chunk: str) -> str:
@@ -138,10 +145,13 @@ class StreamFilter:
         out: list[str] = []
         while self._buf:
             if self._closing:
-                i = self._buf.find(self._closing)
-                if i == -1:
+                closers = (self._closing,) if isinstance(self._closing, str) else self._closing
+                found = [(self._buf.find(c), c) for c in closers]
+                found = [(i, c) for i, c in found if i != -1]
+                if not found:
                     return "".join(out)
-                self._buf = self._buf[i + len(self._closing):]
+                i, closer = min(found)
+                self._buf = self._buf[i + len(closer):]
                 self._closing = None
                 continue
 
@@ -225,10 +235,29 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     except Exception:                                    # pragma: no cover
         return None
     if user_text is not None:
-        from ..cognition.tool_domain import names_open_window, wants_desktop
-        if not wants_desktop(user_text) and not names_open_window(user_text, _open_window_titles()):
+        from ..cognition.tool_domain import continues_desktop, names_open_window, wants_desktop
+        if (not wants_desktop(user_text)
+                and not names_open_window(user_text, _open_window_titles())
+                and not continues_desktop(_last_exchange(conversation_id))):
             return "no_desktop"
     return None
+
+
+def _last_exchange(conversation_id: str) -> "list[str]":
+    """The previous turn's user and assistant text — cheap, and never fatal."""
+    try:
+        from ..storage import db
+        rows = db.connect().execute(
+            # The last FINISHED turn: the current one's user message is already
+            # stored by now, and is the very text that carried no signal.
+            "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
+            " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
+            " ORDER BY t.seq_in_conversation DESC,"
+            "          CASE m.role WHEN 'assistant' THEN 0 ELSE 1 END LIMIT 2",
+            (conversation_id,)).fetchall()
+        return [r[0] or "" for r in rows]
+    except Exception:
+        return []
 
 
 def _open_window_titles() -> "list[tuple[str, str]]":
@@ -702,6 +731,10 @@ def parse_call(text: str) -> dict | None:
     text = text or ""
     matches = [m for m in (_TOOL_BLOCK.search(text),) if m]
     if not matches:
+        dsml = _parse_dsml(text)
+        if dsml is not None:
+            return dsml
+    if not matches:
         matches = [m for m in (p.search(text) for p in _variant_patterns()) if m]
     if not matches:
         # Last resort, and only when the BODY is complete — see `_unterminated`.
@@ -720,6 +753,43 @@ def parse_call(text: str) -> dict | None:
 
     m = min(matches, key=lambda m: m.start())
     return _parse_body(m.group(1), m.group(2))
+
+
+# DeepSeek's own tool-call markup ("DSML"), which it falls back to whenever it
+# does not follow the grammar in the system prompt — measured 2026-09-26 on
+# deepseek-v4-flash through OmniRoute, whose web bridge drops the system
+# prompt entirely. The reply was shown to the user raw:
+#   <｜DSML｜invoke name="ask_user">
+#   <｜DSML｜parameter name="question" string="true">…</｜DSML｜parameter>
+#   <｜DSML｜parameter name="options" string="false">["…"]</｜DSML｜parameter>
+#   </｜DSML｜invoke>
+# The bars are fullwidth (U+FF5C) and have been seen doubled; ASCII is accepted
+# too. `string="true"` means the value is raw text; otherwise it is JSON.
+_BAR = r"[｜|]+"
+_DSML_INVOKE = re.compile(
+    rf"<{_BAR}\s*DSML\s*{_BAR}\s*invoke\s+name=\"([^\"]+)\"\s*>(.*?)</{_BAR}\s*DSML\s*{_BAR}\s*invoke\s*>",
+    re.S)
+_DSML_PARAM = re.compile(
+    rf"<{_BAR}\s*DSML\s*{_BAR}\s*parameter\s+name=\"([^\"]+)\"(?:\s+string=\"(true|false)\")?\s*>"
+    rf"(.*?)</{_BAR}\s*DSML\s*{_BAR}\s*parameter\s*>",
+    re.S)
+_DSML_ANY = re.compile(rf"</?{_BAR}\s*DSML\s*{_BAR}[^>]*>")
+
+
+def _parse_dsml(text: str) -> dict | None:
+    m = _DSML_INVOKE.search(text or "")
+    if not m or m.group(1) not in tool_names():
+        return None
+    arguments: dict = {}
+    for name, is_string, raw in _DSML_PARAM.findall(m.group(2)):
+        if is_string == "true":
+            arguments[name] = raw
+            continue
+        try:
+            arguments[name] = json.loads(raw)
+        except json.JSONDecodeError:
+            arguments[name] = raw
+    return {"name": m.group(1), "arguments": arguments}
 
 
 def _looks_complete(body: str) -> bool:
@@ -847,6 +917,8 @@ def visible_text(text: str) -> str:
     for pattern in _variant_patterns():
         without = pattern.sub("", without)
     without = _PLAN_BLOCK.sub("", without)
+    without = _DSML_INVOKE.sub("", without)
+    without = _DSML_ANY.sub("", without)
     return without.strip()
 
 

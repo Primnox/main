@@ -188,6 +188,11 @@ _NER_MIN_SCORE_BY_LABEL: dict[str, float] = {
     # Separation is as clean as USERAGENT's — 0.90 sits well clear on both
     # sides, so it stays the standard gate rather than reaching for 0.99.
     "STREET": 0.90,
+    # No gate before, so it ran at the 0.40 default: 'vercel' went through as
+    # STATE at 0.50. Real states measured 0.897 (Kerala) to 0.994; 0.85 sits
+    # under all of them. It cannot separate 'spotify' (0.924) — _NEVER_SCRUB
+    # does that — only the long tail below.
+    "STATE": 0.85,
 }
 
 _REDACT_LABELS = {
@@ -216,6 +221,21 @@ _NEVER_SCRUB = {
     "primnox", "nox", "claude", "anthropic", "groq", "openai", "gpt", "chatgpt",
     "gemini", "google", "ollama", "llama", "mixtral", "qwen", "gemma", "deepseek",
     "ai", "assistant", "user", "system", "bot",
+    # Apps and services people ask Primnox to open or drive. None of them is
+    # personal data, and every one is the object of the request. Measured
+    # 2026-09-26: "play counting the stars in spotify" tagged 'spotify' STATE
+    # at 0.924 — real states score 0.897-0.994, so no gate separates them —
+    # and repeat propagation then scrubbed it in every later turn. The model
+    # was asked to control "the §STATE_1§ window" for eleven turns, said the
+    # name "came through as a placeholder token", and never did the task.
+    "spotify", "youtube", "youtube music", "netflix", "prime video", "twitch",
+    "discord", "slack", "whatsapp", "telegram", "signal", "teams",
+    "microsoft teams", "zoom", "skype", "outlook", "gmail", "notion",
+    "obsidian", "chrome", "google chrome", "edge", "microsoft edge", "firefox",
+    "brave", "opera", "safari", "notepad", "excel", "word", "powerpoint",
+    "onenote", "vs code", "vscode", "visual studio", "github", "gitlab",
+    "figma", "canva", "photoshop", "vlc", "steam", "docker", "vercel",
+    "file explorer", "explorer", "calculator", "paint", "terminal",
 }
 
 # Measured 2026-08-30: "what's the capital of australia" scrubbed "australia"
@@ -696,6 +716,7 @@ _DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
 # can legitimately sit inside a longer run of digits, and rejecting those for
 # not aligning to a word boundary would be a leak.
 _NAME_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
+_PLACE_LABELS = {"CITY", "STATE", "COUNTY", "STREET"}
 
 
 def _is_word_fragment(text: str, start: int, end: int) -> bool:
@@ -1013,7 +1034,9 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
 
 def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
     """The checks that depend on what surrounds a span, not on its text."""
-    if label in _NAME_LABELS and _is_word_fragment(text, start, end):
+    # Places occupy whole words exactly as names do: 'deploy in vercel' came
+    # back 'ver§CITY_1§' — the tail of a word labelled CITY on its own.
+    if label in _NAME_LABELS | _PLACE_LABELS and _is_word_fragment(text, start, end):
         return True
     if _is_numeric_sequence_fragment(text, start, end):
         return True

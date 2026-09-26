@@ -1463,6 +1463,8 @@ export type ConnectionTest = {
   status: number | null;
   /** Null when the probe tested an endpoint that is not a saved profile. */
   profile?: string | null;
+  /** Whether the route keeps what it is sent (backend models/memory_probe.py). */
+  memory?: { keeps_history?: boolean; keeps_system?: boolean; served_by?: string | null; error?: string };
 };
 
 export type ModelHealth = {

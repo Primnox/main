@@ -12,7 +12,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, PlugConnectedRegular } from '@fluentui/react-icons';
-import { api, type ModelHealth, type Telemetry } from '../../lib/crs';
+import { api, type ConnectionTest, type ModelHealth, type Telemetry } from '../../lib/crs';
 import { Section, StatusDot, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -55,6 +55,21 @@ const useStyles = makeStyles({
  * Polls only while a turn is live or a breaker is counting down — re-fetching
  * a healthy dashboard every few seconds is a request for nothing.
  */
+/* Reachable is not usable: a route can answer every request and still drop
+   all but the last message — measured on OmniRoute's deepseek-web bridge, where
+   the chat forgot every earlier turn. Said plainly, with what Primnox does
+   about it, because the fix is automatic but the cause is worth knowing. */
+function memoryLine(r: ConnectionTest & { profile: string }): string | null {
+  const m = r.memory;
+  if (!m) return null;
+  if (m.error) return `  memory check could not run: ${m.error.slice(0, 100)}`;
+  const lost = [!m.keeps_history && 'earlier messages', !m.keeps_system && 'its instructions'].filter(Boolean);
+  const via = m.served_by ? ` (served by ${m.served_by})` : '';
+  return lost.length
+    ? `  ⚠ forgets ${lost.join(' and ')}${via} — Primnox now sends it the whole conversation in one message.`
+    : `  keeps the conversation${via}.`;
+}
+
 export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number; onMeasured: () => void }) {
   const styles = useStyles();
   const s = useSettingsStyles();
@@ -85,11 +100,11 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
     setLog(['Testing every configured provider…']);
     try {
       const { results } = await api.testAllProfiles();
-      const lines = results.map((r) =>
+      const lines = results.flatMap((r) =>
         r.ok
-          ? `${r.profile}: reachable in ${Math.round(r.latency_ms)} ms, ${r.models.length} models offered.`
-          : `${r.profile}: ${r.reason.replace(/_/g, ' ')} — ${r.error.slice(0, 120)}`,
-      );
+          ? [`${r.profile}: reachable in ${Math.round(r.latency_ms)} ms, ${r.models.length} models offered.`, memoryLine(r)]
+          : [`${r.profile}: ${r.reason.replace(/_/g, ' ')} — ${r.error.slice(0, 120)}`],
+      ).filter((l): l is string => !!l);
       setLog([...lines, `${results.filter((r) => r.ok).length} of ${results.length} answered.`]);
       load();
       onMeasured();

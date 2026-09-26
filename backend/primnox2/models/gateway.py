@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, routing
+from . import failures, health, memory_probe, routing
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -1037,8 +1037,20 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         log.info("attempt %d/%d -> %s (%s)%s",
                  tried, policy.max_attempts, cand.label, cand.model,
                  " [failover]" if attempts else "")
+        # A route that drops everything but the last message (memory_probe.py)
+        # gets the conversation folded into that message. Unknown routes are
+        # asked in the background, so the turn never waits on the probe.
+        payload = outbound
+        if not cand.is_local:
+            base = str(getattr(cand.provider, "base_url", "") or "")
+            if memory_probe.forgetful(base, cand.model):
+                payload = memory_probe.flatten(outbound)
+                log.info("%s forgets history — sending the conversation as one message",
+                         cand.label)
+            elif memory_probe.verdict(base, cand.model) is None:
+                memory_probe.probe_in_background(cand.provider, cand.model)
         try:
-            stream = _open_stream(cand.provider, outbound, cand.model,
+            stream = _open_stream(cand.provider, payload, cand.model,
                                   usage, thinking, on_thinking)
             # The generator body has not run yet. THIS is where the request is
             # actually made, and therefore where a dead provider announces
