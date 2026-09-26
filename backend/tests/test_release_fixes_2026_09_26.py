@@ -143,3 +143,39 @@ def test_a_cached_answer_from_another_interpreter_is_reprobed(monkeypatch):
     finally:
         capabilities._cache_path().unlink(missing_ok=True)
         monkeypatch.setattr(capabilities, "_memo", None)
+
+
+def test_a_package_install_changes_the_interpreter_fingerprint(monkeypatch, tmp_path):
+    """pip moves files in from %TEMP% with their old DACL, so a package
+    installed after the grant was unreadable in the sandbox (pyarrow, which
+    took pandas down with it). Its install must invalidate the grant."""
+    from primnox2.sandbox import appcontainer
+    sp = tmp_path / "Lib" / "site-packages"
+    sp.mkdir(parents=True)
+    monkeypatch.setattr(appcontainer, "_interpreter_dirs", lambda: [tmp_path])
+    before = appcontainer._interpreter_fingerprint("S-1-15-2-1")
+    import os as _os
+    later = sp.stat().st_mtime + 60
+    _os.utime(sp, (later, later))
+    assert appcontainer._interpreter_fingerprint("S-1-15-2-1") != before
+
+
+def test_stale_interpreter_grants_reprovision_a_configured_profile(monkeypatch):
+    from primnox2.sandbox import appcontainer
+    calls = []
+    monkeypatch.setattr(appcontainer, "configured", lambda: True)
+    monkeypatch.setattr(appcontainer, "provision", lambda: calls.append(1) or {"ok": True})
+
+    monkeypatch.setattr(appcontainer, "interpreter_grants_current", lambda: True)
+    assert appcontainer.ensure_provisioned() and not calls
+
+    monkeypatch.setattr(appcontainer, "interpreter_grants_current", lambda: False)
+    assert appcontainer.ensure_provisioned() and calls == [1]
+
+
+def test_the_sandbox_has_a_home_inside_its_own_directory(tmp_path):
+    """No home at all made Path.home() raise, and matplotlib could not import."""
+    from primnox2.sandbox import appcontainer
+    env = appcontainer._environment(tmp_path)
+    assert env["USERPROFILE"] == str(tmp_path) and env["HOME"] == str(tmp_path)
+    assert env["MPLCONFIGDIR"].startswith(str(tmp_path))

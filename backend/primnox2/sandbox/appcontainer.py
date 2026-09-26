@@ -226,8 +226,38 @@ def _interpreter_marker() -> Path:
     return d / ".appcontainer_interpreter_grants"
 
 
+def _site_packages_stamp() -> str:
+    """When the interpreter's packages last changed.
+
+    pip installs by MOVING files out of %TEMP%, and a moved file keeps its old
+    DACL rather than inheriting the (OI)(CI) ACE — measured: pyarrow, installed
+    after the grant, had no ACE for the container SID, loaded inside it as an
+    empty namespace package, and took pandas down with it. site-packages' own
+    mtime moves whenever an entry is added or removed, so folding it into the
+    fingerprint re-runs the grant after an install instead of never.
+    """
+    stamps = []
+    for d in _interpreter_dirs():
+        sp = d / "Lib" / "site-packages"
+        try:
+            stamps.append(str(int(sp.stat().st_mtime)))
+        except OSError:
+            continue
+    return ",".join(stamps)
+
+
 def _interpreter_fingerprint(sid: str) -> str:
-    return sid + "|" + "|".join(sorted(str(p) for p in _interpreter_dirs()))
+    return (sid + "|" + "|".join(sorted(str(p) for p in _interpreter_dirs()))
+            + "|" + _site_packages_stamp())
+
+
+def interpreter_grants_current() -> bool:
+    try:
+        marker = _interpreter_marker()
+        return (marker.is_file()
+                and marker.read_text(encoding="utf-8").strip() == _interpreter_fingerprint(sid_string()))
+    except (OSError, SandboxUnavailable):
+        return False
 
 
 def configured() -> bool:
@@ -382,7 +412,14 @@ def provision() -> dict:
 
 
 def ensure_provisioned() -> bool:
-    return True if configured() else bool(provision().get("ok"))
+    # The interpreter grants are checked too, not just the profile marker. A
+    # profile provisioned once was never revisited: packages installed later
+    # stayed unreadable, and a machine that ran the 2.0.0-alpha had its grants
+    # fingerprinted against the frozen backend's folder, so the real Python
+    # the sandbox now uses would never have been granted at all.
+    if configured() and interpreter_grants_current():
+        return True
+    return bool(provision().get("ok"))
 
 
 # ── Command construction ─────────────────────────────────────────────────────
@@ -482,6 +519,13 @@ def _environment(session_dir: Path) -> dict:
         "NUMBER_OF_PROCESSORS": os.environ.get("NUMBER_OF_PROCESSORS", "1"),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1",
+        # A home inside the execution's own directory. With none at all,
+        # Path.home() raises, and matplotlib — which looks for its config dir
+        # there on import — could not be imported in the sandbox, so charts
+        # were reported unavailable. Never the user's real profile.
+        "USERPROFILE": str(session_dir),
+        "HOME": str(session_dir),
+        "MPLCONFIGDIR": str(session_dir / "temp"),
     }
     return env
 

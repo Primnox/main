@@ -75,7 +75,9 @@ def available_backend(refresh: bool = False) -> str | None:
 
     value: str | None = None
     try:
-        if appcontainer.configured() or appcontainer.ensure_provisioned():
+        # ensure_provisioned, not configured(): it also re-grants the
+        # interpreter when its packages or its location changed.
+        if appcontainer.ensure_provisioned():
             value = APPCONTAINER
     except Exception:
         # A failure to establish isolation is never a reason to fall back to
