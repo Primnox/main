@@ -200,3 +200,21 @@ def test_deepseek_dsml_tool_calls_run_and_never_show(reply, name, args):
     f = rt.StreamFilter()
     shown = "".join(f.feed(reply[i:i + 3]) for i in range(0, len(reply), 3)) + f.flush()
     assert "DSML" not in shown and "｜" not in shown
+
+
+def test_a_window_showing_only_its_title_bar_is_blind():
+    """A Tk window's UIA tree was its title bar and nothing else. Its
+    Minimise/Maximise/Close are actionable, so it read as sighted and the
+    model got no screenshot fallback — it invented a ref and looped."""
+    from primnox2.computer import tree
+
+    def el(ref, role, name, depth, patterns=("invoke",)):
+        return tree.Element(ref=ref, role=role, name=name, value="", patterns=list(patterns),
+                            bounds=(0, 0, 10, 10), enabled=True, depth=depth, hwnd=1)
+
+    chrome = [el("e1", "Pane", "", 0, ()), el("e3", "TitleBar", "", 0, ("set_value",)),
+              el("e4", "MenuBar", "", 1, ()), el("e5", "MenuItem", "System", 2, ("invoke", "expand")),
+              el("e6", "Button", "Minimise", 1), el("e7", "Button", "Maximise", 1), el("e8", "Button", "Close", 1)]
+    assert tree.Snapshot(handle="h", title="Harness", elements=chrome).blind is True
+    content = chrome + [el("e9", "Button", "Play", 0)]
+    assert tree.Snapshot(handle="h", title="Harness", elements=content).blind is False

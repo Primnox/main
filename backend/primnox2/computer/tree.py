@@ -274,8 +274,32 @@ class Snapshot:
         error — the window is still there and still clickable — but it does
         mean the caller has to fall back to coordinates, and it has to KNOW
         that rather than concluding the window is empty.
+
+        Window chrome does not count. Every top-level window has a title bar
+        whose System menu and Minimise/Maximise/Close buttons are perfectly
+        actionable, so "no actionable element" was never true of a real
+        window: measured 2026-09-26 on a Tk app, UIA saw exactly that chrome
+        and nothing of the content, the window read as sighted, the model got
+        no screenshot and no coordinate fallback, invented a ref for a text
+        box it was never shown, and looped on type_into until the turn timed
+        out.
         """
-        return not any(e.actionable() for e in self.elements)
+        chrome = self._chrome_refs()
+        return not any(e.actionable() and e.ref not in chrome for e in self.elements)
+
+    def _chrome_refs(self) -> set[str]:
+        """The title bar and everything walked beneath it."""
+        chrome: set[str] = set()
+        bar_depth: "int | None" = None
+        for e in self.elements:
+            if bar_depth is not None and e.depth <= bar_depth:
+                bar_depth = None
+            if e.role == "TitleBar":
+                chrome.add(e.ref)
+                bar_depth = e.depth
+            elif bar_depth is not None:
+                chrome.add(e.ref)
+        return chrome
 
     def render(self, *, only_actionable: bool = False) -> str:
         rows = self.actionable() if only_actionable else self.elements
