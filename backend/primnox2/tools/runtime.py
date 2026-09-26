@@ -781,7 +781,21 @@ def _parse_dsml(text: str) -> dict | None:
     if not m or m.group(1) not in tool_names():
         return None
     arguments: dict = {}
-    for name, is_string, raw in _DSML_PARAM.findall(m.group(2)):
+    params = _DSML_PARAM.findall(m.group(2))
+    if not params:
+        # The second shape, measured by the harness the same day: the whole
+        # argument object as JSON straight inside `invoke`, with a stray
+        # parameter closer after it and no opener.
+        body = _DSML_ANY.sub("", m.group(2)).strip()
+        start, end = body.find("{"), body.rfind("}")
+        if start != -1 and end > start:
+            try:
+                parsed = json.loads(body[start:end + 1])
+                if isinstance(parsed, dict):
+                    return {"name": m.group(1), "arguments": parsed}
+            except json.JSONDecodeError:
+                pass
+    for name, is_string, raw in params:
         if is_string == "true":
             arguments[name] = raw
             continue

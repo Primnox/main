@@ -179,3 +179,24 @@ def test_the_sandbox_has_a_home_inside_its_own_directory(tmp_path):
     env = appcontainer._environment(tmp_path)
     assert env["USERPROFILE"] == str(tmp_path) and env["HOME"] == str(tmp_path)
     assert env["MPLCONFIGDIR"].startswith(str(tmp_path))
+
+
+@pytest.mark.parametrize("reply,name,args", [
+    ('Checking.\n<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="ask_user">\n'
+     '<｜｜DSML｜｜ parameter name="question" string="true">Which app?</｜｜DSML｜｜ parameter>\n'
+     '<｜｜DSML｜｜ parameter name="options" string="false">["Spotify", "Chrome"]</｜｜DSML｜｜ parameter>\n'
+     '</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>',
+     "ask_user", {"question": "Which app?", "options": ["Spotify", "Chrome"]}),
+    ('<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="remember">\n'
+     '{"text": "Prefers metric units.", "category": "preference"}\n'
+     '</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>',
+     "remember", {"text": "Prefers metric units.", "category": "preference"}),
+])
+def test_deepseek_dsml_tool_calls_run_and_never_show(reply, name, args):
+    """DeepSeek's own markup was shown raw and never run (live chat, and the
+    memory harness's baseline on the installed alpha)."""
+    from primnox2.tools import runtime as rt
+    assert rt.parse_call(reply) == {"name": name, "arguments": args}
+    f = rt.StreamFilter()
+    shown = "".join(f.feed(reply[i:i + 3]) for i in range(0, len(reply), 3)) + f.flush()
+    assert "DSML" not in shown and "｜" not in shown
