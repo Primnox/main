@@ -11,10 +11,49 @@ part of THIS script's own imports, which is what static analysis can see —
 and passing the object instead of the string to uvicorn.run() is otherwise
 behaviourally identical (it only changes how `--reload` re-imports on a file
 change, and this build never sets reload=True).
-"""
-import uvicorn
 
-from primnox2.app import app
+NO CONSOLE, NO STDOUT. The spec builds this with `console=False`, so Windows
+gives the process no standard streams: `sys.stdout` and `sys.stderr` are
+None. uvicorn's log formatter calls `sys.stdout.isatty()` while configuring
+logging, so the frozen backend died before binding its port — every launch,
+behind a "Waiting for the Primnox service" screen that never ended (measured
+2026-09-26 on the first build with the updater). The streams are pointed at
+a log file in the data folder instead, which also leaves a record of what
+the backend said when a tester reports a problem.
+"""
+import os
+import sys
+from pathlib import Path
+
+# The same folder app.py uses; it creates it too, so creating it here first is safe.
+DATA = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
+# Past this, the log starts again at launch rather than growing for ever.
+LOG_MAX_BYTES = 10 * 1024 * 1024
+
+
+def _give_streams_somewhere_to_go() -> None:
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    try:
+        log = DATA / "logs" / "backend.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        mode = "w" if log.exists() and log.stat().st_size > LOG_MAX_BYTES else "a"
+        stream = open(log, mode, encoding="utf-8", buffering=1, errors="replace")
+    except OSError:
+        stream = open(os.devnull, "w", encoding="utf-8")
+    if sys.stdout is None:
+        sys.stdout = stream
+    if sys.stderr is None:
+        sys.stderr = stream
+
+
+_give_streams_somewhere_to_go()
+
+import uvicorn  # noqa: E402 — after the streams exist; its logging reads them
+
+from primnox2.app import app  # noqa: E402
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=4109, log_level="info")
+    # 4109 is what the shell and the frontend expect; PRIMNOX2_PORT is for
+    # running a second copy beside it (a smoke test of a fresh build).
+    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PRIMNOX2_PORT") or 4109), log_level="info")
