@@ -218,3 +218,23 @@ def test_a_window_showing_only_its_title_bar_is_blind():
     assert tree.Snapshot(handle="h", title="Harness", elements=chrome).blind is True
     content = chrome + [el("e9", "Button", "Play", 0)]
     assert tree.Snapshot(handle="h", title="Harness", elements=content).blind is False
+
+
+def test_a_local_model_gets_time_a_cloud_stream_does_not():
+    """A 7B model on CPU passed 120s before its first token; every such turn
+    failed as 'couldn't reach the provider'."""
+    local = gateway.OpenAICompatProvider("http://127.0.0.1:11434/v1", "", "qwen2.5:7b", True, False, kind="ollama")
+    cloud = gateway.OpenAICompatProvider("https://openrouter.ai/api/v1", "k", "x", False, True, kind="cloud")
+    assert local._timeouts()[0] >= 600 and local._timeouts()[1] >= 900
+    assert cloud._timeouts() == (120.0, gateway._STREAM_DEADLINE_S)
+
+
+@pytest.mark.parametrize("kind,expected", [("ollama", "on this computer took too long"),
+                                           ("cloud", "took too long to answer")])
+def test_a_timeout_is_not_called_unreachable(monkeypatch, kind, expected):
+    url = "http://127.0.0.1:11434/v1" if kind == "ollama" else "https://openrouter.ai/api/v1"
+    p = gateway.OpenAICompatProvider(url, "", "m", gateway.on_device_for(kind, url),
+                                     gateway.requires_key_for(kind, url), kind=kind)
+    monkeypatch.setattr(gateway, "active_provider", lambda: (p, "m"))
+    code, message, retryable = scheduler._classify(TimeoutError("timed out"))
+    assert expected in message and "Couldn't reach" not in message and retryable

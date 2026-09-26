@@ -273,6 +273,13 @@ class EchoProvider:
 # multi-step tool turn on a small model) — this exists to bound a provider
 # that has gone genuinely silent, not to rush one that is merely slow.
 _STREAM_DEADLINE_S = 180.0
+# A model on this machine is bounded by the machine, not by a network: a 7B
+# model on CPU with the tool catalogue in its prompt measured past 120s before
+# its first token (2026-09-26, 7 GB RAM, integrated GPU), and every such turn
+# failed as "couldn't reach the provider". The cloud limits above exist to cut
+# off a stalled connection; nothing stalls on localhost, it is just slow.
+_LOCAL_READ_TIMEOUT_S = 600.0
+_LOCAL_STREAM_DEADLINE_S = 900.0
 
 
 def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
@@ -375,6 +382,12 @@ class OpenAICompatProvider:
             return self._needs_key
         return not self.is_local
 
+    def _timeouts(self) -> tuple[float, float]:
+        """(per-read timeout, whole-reply deadline) — generous on this machine."""
+        if self.is_local:
+            return _LOCAL_READ_TIMEOUT_S, _LOCAL_STREAM_DEADLINE_S
+        return 120.0, _STREAM_DEADLINE_S
+
     @property
     def is_ollama(self) -> bool:
         if self.kind:
@@ -426,8 +439,9 @@ class OpenAICompatProvider:
                 **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
             },
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            for raw in _bounded_stream(resp):
+        read_timeout, deadline = self._timeouts()
+        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+            for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
                     continue
@@ -483,8 +497,9 @@ class OpenAICompatProvider:
             headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
                      **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})},
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            for raw in _bounded_stream(resp):
+        read_timeout, deadline = self._timeouts()
+        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+            for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line:
                     continue

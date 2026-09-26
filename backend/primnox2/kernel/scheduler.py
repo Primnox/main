@@ -1027,7 +1027,16 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return ("provider_unreachable",
                 "The provider returned a response that wasn't valid JSON — usually a "
                 "proxy or gateway error page rather than the model.", True)
-    if "urlopen" in text or "connection" in text or "timed out" in text:
+    # A timeout is not "unreachable": the provider was reached and did not
+    # answer in time. On this machine that means the model is slow for it.
+    if "timed out" in text or "timeout" in text:
+        if _served_locally():
+            return ("provider_unreachable",
+                    "The model on this computer took too long to start answering — it may be "
+                    "too large for this machine, or the conversation too long. Try a smaller "
+                    "model or a new chat. Nothing was lost.", True)
+        return "provider_unreachable", "The provider took too long to answer. Try again.", True
+    if "urlopen" in text or "connection" in text:
         return "provider_unreachable", "Couldn't reach the model provider.", True
     return "internal", "Something went wrong generating the reply.", True
 
