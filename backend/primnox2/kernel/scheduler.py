@@ -414,6 +414,7 @@ class Scheduler:
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
         used_desktop = False
+        changed_document = False
         claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -498,8 +499,11 @@ class Scheduler:
 
             call = tools.parse_call(reply)
             if call is None:
-                claim = (None if acted_on_screen or claim_challenged or step >= max_steps
-                         else _unbacked_screen_claim(reply, used_desktop, conversation_id))
+                claim = (None if claim_challenged or step >= max_steps
+                         else _unbacked_claim(reply, conversation_id,
+                                              acted_on_screen=acted_on_screen,
+                                              used_desktop=used_desktop,
+                                              changed_document=changed_document))
                 if claim:
                     # Measured on qwen2.5:7b: "The Harness Player app has been
                     # paused." — nothing called, the player still playing. The
@@ -510,7 +514,7 @@ class Scheduler:
                     del visible_total[shown_before:]
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
-                                     f'[check] You said "{claim}", but no tool acted on a window '
+                                     f'[check] You said "{claim}", but no tool did that '
                                      "in this turn, so it did not happen. Do it now with a tool "
                                      "call, or tell the user plainly that it was not done."
                                      + "\n\nThe request is still: " + payload["text"]})
@@ -580,6 +584,8 @@ class Scheduler:
                 used_desktop = True
             if call["name"] in _SCREEN_ACTIONS and result.get("status", "success") == "success":
                 acted_on_screen = True
+            if call["name"] in _DOCUMENT_ACTIONS and result.get("status", "success") == "success":
+                changed_document = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
 
@@ -997,21 +1003,46 @@ _SCREEN_CLAIM = re.compile(
     re.IGNORECASE)
 
 
-def _unbacked_screen_claim(reply: str, used_desktop: bool, conversation_id: str) -> "str | None":
-    """The phrase in `reply` claiming a screen action, when this turn is about
-    the desktop — a control session is live or a desktop tool was used — and
-    the caller has already established that no screen action ran."""
-    m = _SCREEN_CLAIM.search(reply or "")
-    if not m:
-        return None
-    if not used_desktop:
-        try:
-            from ..computer import session as sessions
-            if not sessions.live(conversation_id):
-                return None
-        except Exception:
-            return None
-    return m.group(0)
+# Tools that change a note (workspace). A reply claiming a note was
+# updated is only believed when one of these ran — measured on qwen2.5:7b:
+# "The note has been updated to include coffee", nothing called, still v1.
+_DOCUMENT_ACTIONS = frozenset({"create_workspace", "update_workspace"})
+_DOCUMENT_CLAIM = re.compile(
+    r"\b(?:has|have) been (?:updated|edited|changed|saved|appended|added to)\b|"
+    r"\bi(?:'ve| have) (?:updated|edited|changed|saved|appended|added)\b",
+    re.IGNORECASE)
+
+
+def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
+                    used_desktop: bool, changed_document: bool) -> "str | None":
+    """The phrase in `reply` claiming something was done that no tool did this
+    turn — a screen action while the desktop is in play, or a note change
+    while this conversation has a note. Anything else is left alone."""
+    reply = reply or ""
+    m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
+    if m and (used_desktop or _desktop_live(conversation_id)):
+        return m.group(0)
+    m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
+    if m and _has_workspace(conversation_id):
+        return m.group(0)
+    return None
+
+
+def _desktop_live(conversation_id: str) -> bool:
+    try:
+        from ..computer import session as sessions
+        return bool(sessions.live(conversation_id))
+    except Exception:
+        return False
+
+
+def _has_workspace(conversation_id: str) -> bool:
+    try:
+        return db.connect().execute(
+            "SELECT 1 FROM turn_workspaces tw JOIN turns t ON t.id = tw.turn_id"
+            " WHERE t.conversation_id = ? LIMIT 1", (conversation_id,)).fetchone() is not None
+    except Exception:
+        return False
 
 
 def _via_gateway() -> bool:

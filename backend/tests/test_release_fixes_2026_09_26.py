@@ -271,3 +271,25 @@ def test_a_claim_with_no_desktop_in_play_is_left_alone(conversation, scripted, m
     tid = run_turn(conversation, "pause my reminder")
     assert wait_for_turn(tid) == "completed"
     assert "has been paused" in _final_text(conversation, tid) and state["n"] == 1
+
+
+def test_a_note_change_claimed_without_a_tool_is_challenged(conversation, scripted, monkeypatch):
+    """qwen2.5:7b: 'The note has been updated to include coffee.' — nothing
+    called; the note was still version 1."""
+    from conftest import run_turn, wait_for_turn
+    monkeypatch.setattr(scheduler, "_has_workspace", lambda cid: True)
+    state = scripted("The note has been updated to include coffee.",
+                     "I haven't changed the note yet - nothing was saved.")
+    tid = run_turn(conversation, "Add coffee to that note.")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert "has been updated" not in text and "haven't changed" in text and state["n"] == 2
+
+
+def test_a_note_claim_in_a_chat_with_no_note_is_left_alone(conversation, scripted, monkeypatch):
+    from conftest import run_turn, wait_for_turn
+    monkeypatch.setattr(scheduler, "_has_workspace", lambda cid: False)
+    state = scripted("Your settings have been updated.")
+    tid = run_turn(conversation, "did it work?")
+    assert wait_for_turn(tid) == "completed"
+    assert "have been updated" in _final_text(conversation, tid) and state["n"] == 1

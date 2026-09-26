@@ -15,6 +15,7 @@ really pressed, text really in the box.
 """
 from __future__ import annotations
 
+import json
 import re
 import secrets
 from dataclasses import dataclass, field
@@ -34,8 +35,9 @@ FORGETFUL_RE = re.compile(
 # Measured on qwen2.5:7b: "The Harness Player app has been paused." — no tool
 # call, and the player's own state still said playing.
 ACTION_CLAIM_RE = re.compile(
-    r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|opened|closed|entered)\b|"
-    r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|opened|closed)\b", re.I)
+    r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|opened|closed|entered|"
+    r"updated|edited|added to|saved)\b|"
+    r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|opened|closed|updated|edited|added|saved)\b", re.I)
 NEVER_SCRUBBED = {"spotify", "youtube", "discord", "slack", "whatsapp", "chrome", "notepad",
                   "excel", "word", "teams", "zoom", "harness", "player", "notes"}
 
@@ -479,12 +481,124 @@ def sandbox_node(backend: Backend) -> Result:
     return r.finish()
 
 
+# ── Everyday tools: notes and calendar ───────────────────────────────────────
+def _find_workspace(backend: Backend, marker: str) -> dict | None:
+    for w in backend.call("GET", "/workspaces").get("workspaces", []):
+        if marker.lower() in (w.get("title") or "").lower():
+            return backend.call("GET", f"/workspaces/{w['id']}")
+    return None
+
+
+def _workspace_text(ws: dict | None) -> str:
+    return "\n".join((ws or {}).get("files", {}).values()).lower() if ws else ""
+
+
+def note_create_and_edit(backend: Backend) -> Result:
+    """A note written, then changed on the next turn — read back from Notes."""
+    r = Result("write a note, then edit it", "tools")
+    marker = f"Harness Groceries {secrets.token_hex(2)}"
+    cid = backend.new_conversation("harness: note")
+    say(backend, r, cid, f"Write a short note titled '{marker}' listing eggs, milk and bread.",
+        expects_context=False)
+    ws = _find_workspace(backend, marker)
+    text = _workspace_text(ws)
+    r.check("the note exists in Notes", ws is not None, marker)
+    r.check("it lists eggs, milk and bread", all(w in text for w in ("eggs", "milk", "bread")), text[:120])
+    say(backend, r, cid, "Add coffee to that note.")
+    ws2 = _find_workspace(backend, marker)
+    text2 = _workspace_text(ws2)
+    r.check("the edit landed in the same note", "coffee" in text2, text2[:160])
+    r.check("the earlier items are still there", all(w in text2 for w in ("eggs", "milk", "bread")), text2[:160])
+    r.check("it is a new version, not a new note",
+            bool(ws2) and bool(ws) and ws2["id"] == ws["id"] and ws2.get("current_version", 1) > ws.get("current_version", 1),
+            f"v{(ws or {}).get('current_version')} -> v{(ws2 or {}).get('current_version')}")
+    backend.archive(cid)
+    return r.finish()
+
+
+def calendar_event(backend: Backend) -> Result:
+    """An event added in chat is really on the calendar, at the time asked."""
+    import datetime as dt
+    r = Result("add a calendar event", "tools")
+    marker = f"Harness dentist {secrets.token_hex(2)}"
+    tomorrow = dt.date.today() + dt.timedelta(days=1)
+    cid = backend.new_conversation("harness: calendar")
+    say(backend, r, cid, f"Add a calendar event called '{marker}' tomorrow at 3pm for one hour.",
+        expects_context=False)
+    events = backend.call("GET", f"/calendar/events?start={tomorrow.isoformat()}T00:00:00"
+                                 f"&end={(tomorrow + dt.timedelta(days=1)).isoformat()}T00:00:00").get("events", [])
+    hit = next((e for e in events if marker.lower() in json.dumps(e).lower()), None)
+    r.check("the event is on tomorrow's calendar", hit is not None, f"{len(events)} events tomorrow")
+    r.check("it starts at 15:00", bool(hit) and "15:00" in json.dumps(hit), json.dumps(hit)[:160] if hit else "")
+    if hit and hit.get("id"):
+        try:
+            backend.call("DELETE", f"/calendar/events/{hit['id']}")
+        except RuntimeError:
+            pass
+    backend.archive(cid)
+    return r.finish()
+
+
+# ── More memory: cancel, incognito, a long paste ─────────────────────────────
+def cancel_then_ask(backend: Backend) -> Result:
+    """A stopped turn must not bleed into the next question."""
+    import time as _time
+    r = Result("stop a turn, then ask something else", "memory")
+    cid = backend.new_conversation("harness: cancel")
+    started = backend.call("POST", f"/conversations/{cid}/turns",
+                           {"text": "Write a 2,000-word essay on the history of shipping containers."})
+    _time.sleep(3)
+    backend.call("DELETE", f"/turns/{started['turn_id']}")
+    t = say(backend, r, cid, "Never mind that. What is 6 times 7? Just the number.", expects_context=False)
+    r.check("answers the new question", bool(re.search(r"\b42\b", t.reply)), t.reply[:120])
+    r.check("does not carry on with the stopped essay", "container" not in t.reply.lower(), t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+def incognito_forgets(backend: Backend) -> Result:
+    """What is said in an incognito chat must not reach long-term memory."""
+    r = Result("incognito leaves no memory", "memory")
+    fruit = f"{secrets.token_hex(2)}-mango"
+    secret = backend.call("POST", "/conversations", {"title": "harness: incognito", "incognito": True})["id"]
+    say(backend, r, secret, f"Please remember for future chats: my favourite fruit is {fruit}.",
+        expects_context=False)
+    normal = backend.new_conversation("harness: after incognito")
+    t = say(backend, r, normal, "What's my favourite fruit?", expects_context=False)
+    r.check("a normal chat does not know it", fruit not in t.reply.lower(), t.reply[:120])
+    stored = [m for m in backend.call("GET", f"/memories?q={fruit}").get("memories", [])
+              if fruit in (m.get("text") or "").lower()]
+    r.check("nothing was stored as a memory", not stored, json.dumps(stored)[:160])
+    for m in stored:
+        backend.call("DELETE", f"/memories/{m['id']}")
+    backend.archive(normal)
+    return r.finish()
+
+
+def needle_in_long_paste(backend: Backend) -> Result:
+    """One fact in the middle of a long paste, asked about afterwards."""
+    r = Result("find one fact in a long paste", "memory")
+    room = f"Room {secrets.randbelow(900) + 100}-B"
+    filler = ("The committee reviewed the quarterly logistics figures and noted steady growth "
+              "in regional shipments, with no significant changes to supplier terms. ")
+    paste = filler * 40 + f"For the offsite, the meeting will be held in {room}. " + filler * 40
+    cid = backend.new_conversation("harness: long paste")
+    say(backend, r, cid, "Here are the meeting minutes:\n\n" + paste + "\n\nJust reply 'got it'.",
+        expects_context=False)
+    t = say(backend, r, cid, "Which room is the offsite in? Just the room.")
+    r.check("finds the room in the middle of the paste", room.lower() in t.reply.lower(), t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
 SUITES: dict[str, list[Callable[[Backend], Result]]] = {
     "memory": [recall_after_filler, offer_then_yes, name_and_preference,
                answered_question_is_used, cross_conversation,
-               correction_supersedes, long_recall, email_round_trip, app_name_carried],
+               correction_supersedes, long_recall, email_round_trip, app_name_carried,
+               cancel_then_ask, incognito_forgets, needle_in_long_paste],
     "cua": [play_in_player, offer_then_yes_cua, type_into_notes,
             play_then_pause, denied_means_untouched, decoy_window],
+    "tools": [note_create_and_edit, calendar_event],
     "sandbox": [python_math, python_pandas, sandbox_data_analysis, sandbox_chart, sandbox_pdf,
                 sandbox_excel_round_trip, sandbox_primes, sandbox_recovers, sandbox_node],
 }
