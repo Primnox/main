@@ -31,7 +31,11 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "appimage", "dmg"],
+    "targets": [
+      "nsis",
+      "appimage",
+      "dmg"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -42,5 +46,17 @@
     "category": "Productivity",
     "shortDescription": "Personal AI operating environment",
     "longDescription": "Primnox is a desktop-native AI assistant that runs entirely on your machine."
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/Primnox/public/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

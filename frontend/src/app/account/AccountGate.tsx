@@ -5,6 +5,7 @@ import { ApiError, api, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from './BackupSetup';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
 import { SignInScreen } from './SignInScreen';
+import { UpdateButton } from '../updates/UpdateButton';
 
 const useStyles = makeStyles({
   frame: {
@@ -127,7 +128,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
   if (!account) {
     return (
       <div className={styles.frame}>
-        <FluentTitleBar />
+        <FluentTitleBar trailing={<UpdateButton />} />
         <div className={styles.stage}>
           {bootError ? (
             <div className={styles.card}>
@@ -151,7 +152,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     <AccountContext.Provider value={{ account, setAccount: adopt }}>
       {gated ? (
         <div className={styles.frame}>
-          <FluentTitleBar />
+          <FluentTitleBar trailing={<UpdateButton />} />
           <main className={styles.stage}>
             <div className={styles.card}>
               {account.state !== 'signed_in' ? (

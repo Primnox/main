@@ -38,9 +38,11 @@ pub fn backend_path(resource_dir: &Path) -> PathBuf {
 ///
 /// Only reclaim the port from our own backend or a bare Python interpreter
 /// (dev mode), never from an unrelated process that happens to hold 4109.
+/// `primnox2_backend` is the name earlier V2 builds gave it; an orphan of one
+/// holds the port just the same.
 pub fn is_our_backend_process(image_name: &str) -> bool {
     let name = image_name.trim().to_ascii_lowercase();
-    name.contains("primnox_backend") || name.starts_with("python")
+    name.contains("primnox_backend") || name.contains("primnox2_backend") || name.starts_with("python")
 }
 
 /// Extract listening PIDs for `port` from Windows `netstat -ano -p tcp` output.

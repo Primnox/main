@@ -31,6 +31,8 @@ import { AdvancedTab } from '../settings/AdvancedTab';
 import { BenchmarkTab } from '../settings/BenchmarkTab';
 import { CompareSection } from '../settings/CompareSection';
 import { HelpTab } from '../settings/HelpTab';
+import { useUpdates } from '../updates/UpdateContext';
+import { UpdatesSection } from '../updates/UpdatesSection';
 import { IntegrationsTab } from '../settings/IntegrationsTab';
 import { MissionControl } from '../settings/MissionControl';
 import { OmniRouteSection } from '../settings/OmniRouteSection';
@@ -106,11 +108,13 @@ const useStyles = makeStyles({
   toolbar: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'center', margin: `${tokens.spacingVerticalM} 0` },
   about: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'flex-start' },
   credit: { color: tokens.colorNeutralForeground3, marginTop: tokens.spacingVerticalL },
+  updates: { alignSelf: 'stretch', marginTop: tokens.spacingVerticalXL },
 });
 
 export function SettingsView({ initialTab = 'General' }: { initialTab?: SettingsTab }) {
   const styles = useStyles();
   const s = useSettingsStyles();
+  const { currentVersion } = useUpdates();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const { mode, setMode } = useThemeMode();
 
@@ -323,7 +327,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
               <Title1>Primnox</Title1>
               <Text className={s.sub}>Think. Create. Explore.</Text>
               <Caption1 className={s.sub}>
-                Version 2.0.0-alpha{health ? ` · ${health.crs}` : ''}
+                Version {currentVersion ?? '2.0.0-alpha'}{health ? ` · ${health.crs}` : ''}
                 {described ? ` · schema v${described.status.schema_version}` : ''}
               </Caption1>
               {/* Required by Icons8's free tier for the vendored file-type and
@@ -334,6 +338,9 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
                   Icons8
                 </Link>
               </Text>
+              <div className={styles.updates}>
+                <UpdatesSection />
+              </div>
             </div>
           )}
         </div>

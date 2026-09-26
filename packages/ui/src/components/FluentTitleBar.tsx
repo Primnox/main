@@ -54,6 +54,7 @@ const useStyles = makeStyles({
     marginRight: tokens.spacingHorizontalS,
     display: 'flex',
     alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
   },
   control: {
     minWidth: '46px', // Windows' own control width — narrower reads as cramped
@@ -68,7 +69,14 @@ const useStyles = makeStyles({
   },
 });
 
-export function FluentTitleBar({ taskIndicator }: { taskIndicator?: React.ReactNode }) {
+export function FluentTitleBar({
+  taskIndicator,
+  trailing,
+}: {
+  taskIndicator?: React.ReactNode;
+  /** Beside the window controls — e.g. the app's "update ready" button. */
+  trailing?: React.ReactNode;
+}) {
   const styles = useStyles();
   const [maximized, setMaximized] = useState(false);
 
@@ -102,7 +110,12 @@ export function FluentTitleBar({ taskIndicator }: { taskIndicator?: React.ReactN
         Primnox
       </span>
 
-      {taskIndicator && <div className={styles.taskSlot}>{taskIndicator}</div>}
+      {(taskIndicator || trailing) && (
+        <div className={styles.taskSlot}>
+          {taskIndicator}
+          {trailing}
+        </div>
+      )}
 
       {IN_TAURI && (
         <div className={styles.controls}>

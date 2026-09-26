@@ -26,10 +26,15 @@ tauri-build = { version = "2", features = [] }
 # against, so none of it is ported. What is needed is the part every Tauri
 # desktop app needs regardless: a window, and a bundled backend process
 # started on launch and killed on quit.
+#
+# The one exception since: updates (src/updater.rs). The React side invokes
+# four commands of ours — not the plugin's own — because installing must stop
+# the backend first, and only this side can.
 [dependencies]
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri-plugin-updater = "2"
 
 [profile.release]
 codegen-units = 1

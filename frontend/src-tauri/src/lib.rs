@@ -14,14 +14,26 @@
 //! Closing the window quits the app and kills the backend, rather than
 //! folding to a tray — the simplest, most predictable behaviour, and the
 //! right default for a first release with no tray UI of its own yet.
+//!
+//! The one thing the React side does call into is the updater (`updater.rs`):
+//! installing has to stop the backend first, which only this side can do.
 
 pub mod backend;
+pub mod updater;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updater::Pending::default())
+        .invoke_handler(tauri::generate_handler![
+            updater::update_info,
+            updater::update_check,
+            updater::update_download,
+            updater::update_install,
+        ])
         .setup(|app| {
             let handle = app.handle();
             let resource_dir = handle.path().resource_dir().unwrap_or_default();

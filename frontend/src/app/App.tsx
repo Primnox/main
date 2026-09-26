@@ -21,6 +21,8 @@ import { useWindowWidth } from './useWidth';
 const RAIL_INLINE_MIN = 900;
 const PANEL_INLINE_MIN = 1100;
 import { AccountGate } from './account/AccountGate';
+import { UpdateButton } from './updates/UpdateButton';
+import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 
 const useStyles = makeStyles({
@@ -84,12 +86,17 @@ const byRecency = <T extends { updated_at?: number | null }>(list: T[]): T[] =>
 
 /* Nothing below mounts — no socket, no conversation load — until someone has
  * signed in once. The gate answers from a local file, so this costs a signed-in
- * user nothing, online or off. */
+ * user nothing, online or off.
+ *
+ * Updates sit outside the gate: a build whose sign-in is broken must still be
+ * able to receive the one that fixes it. */
 export function App() {
   return (
-    <AccountGate>
-      <Shell />
-    </AccountGate>
+    <UpdateProvider>
+      <AccountGate>
+        <Shell />
+      </AccountGate>
+    </UpdateProvider>
   );
 }
 
@@ -247,7 +254,7 @@ function Shell() {
 
   return (
     <div className={styles.frame}>
-      <FluentTitleBar />
+      <FluentTitleBar trailing={<UpdateButton />} />
       <div className={styles.body}>
         {rail(effectiveCollapsed, toggleSidebar)}
         {railForced && railOverlay && (
