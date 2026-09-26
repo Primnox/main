@@ -1037,11 +1037,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         log.info("attempt %d/%d -> %s (%s)%s",
                  tried, policy.max_attempts, cand.label, cand.model,
                  " [failover]" if attempts else "")
-        # A route that drops everything but the last message (memory_probe.py)
-        # gets the conversation folded into that message. Unknown routes are
-        # asked in the background, so the turn never waits on the probe.
+        # A web-bridge route that drops everything but the last message
+        # (memory_probe.py) gets the conversation folded into that message.
+        # Unknown web routes are asked in the background, so the turn never
+        # waits on the probe. Every other route is sent exactly what it
+        # always was.
         payload = outbound
-        if not cand.is_local:
+        if not cand.is_local and memory_probe.is_web_route(cand.model):
             base = str(getattr(cand.provider, "base_url", "") or "")
             if memory_probe.forgetful(base, cand.model):
                 payload = memory_probe.flatten(outbound)

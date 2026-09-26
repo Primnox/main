@@ -39,6 +39,17 @@ _memo: dict | None = None
 _inflight: set[str] = set()
 
 
+def is_web_route(model: str) -> bool:
+    """A web bridge: an OmniRoute provider that drives a chat website rather
+    than an API — its name contains "web" (deepseek-web, ds-web, copilot-web,
+    gemini-web, gweb, qwen-web, zai-web …). Only these are probed and
+    flattened. API and local models are left exactly as they were: no probe
+    request, no change to what they are sent, so the context pipeline's token
+    savings (prompt caching, compaction) are untouched for them."""
+    model = model or ""
+    return "/" in model and "web" in model.split("/", 1)[0].lower()
+
+
 def _key(base_url: str, model: str) -> str:
     return f"{(base_url or '').rstrip('/')}|{model or ''}"
 

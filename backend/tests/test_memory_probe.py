@@ -80,18 +80,48 @@ def test_a_single_user_message_is_left_alone():
     assert memory_probe.flatten(msgs) == msgs
 
 
-def test_the_gateway_flattens_for_a_route_known_to_forget(monkeypatch):
+HISTORY = [{"role": "system", "content": "sys"}, {"role": "user", "content": "offer?"},
+           {"role": "assistant", "content": "Want me to control Spotify?"}, {"role": "user", "content": "yes"}]
+
+
+def _send_through_gateway(monkeypatch, model: str) -> list:
     provider = LastMessageOnly()
-    memory_probe.record(provider.base_url, "m", keeps_history=False, keeps_system=True)
+    provider.api_key = ""
+    provider.requires_key = False
     sent = []
     monkeypatch.setattr(gateway, "_open_stream",
                         lambda p, messages, *a, **k: (sent.append(messages), iter(["ok"]))[1])
-    provider.api_key = ""
-    provider.requires_key = False
-    cand = gateway.routing.Candidate(label="OmniRoute", provider=provider, model="m")
+    cand = gateway.routing.Candidate(label="OmniRoute", provider=provider, model=model)
     monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: [cand])
     monkeypatch.setattr(gateway, "_scrub_outbound", lambda m: (None, m))
-    history = [{"role": "system", "content": "sys"}, {"role": "user", "content": "offer?"},
-               {"role": "assistant", "content": "Want me to control Spotify?"}, {"role": "user", "content": "yes"}]
-    assert "".join(gateway.stream_completion(history)) == "ok"
+    assert "".join(gateway.stream_completion(list(HISTORY))) == "ok"
+    return sent
+
+
+def test_the_gateway_flattens_for_a_web_route_known_to_forget(monkeypatch):
+    memory_probe.record(LastMessageOnly.base_url, "deepseek-web/deepseek-v4-flash",
+                        keeps_history=False, keeps_system=True)
+    sent = _send_through_gateway(monkeypatch, "deepseek-web/deepseek-v4-flash")
     assert len(sent[0]) == 1 and "Want me to control Spotify?" in sent[0][0]["content"]
+
+
+def test_an_api_route_is_never_probed_or_reshaped(monkeypatch):
+    """Web routes only: an API model keeps its message list exactly — even with a
+    stale 'forgets' verdict on file — and no probe request is ever made for it."""
+    memory_probe.record(LastMessageOnly.base_url, "openrouter/deepseek/deepseek-v4.1-flash",
+                        keeps_history=False, keeps_system=True)
+    probed = []
+    monkeypatch.setattr(memory_probe, "probe_in_background", lambda *a, **k: probed.append(a))
+    sent = _send_through_gateway(monkeypatch, "openrouter/deepseek/deepseek-v4.1-flash")
+    assert sent[0] == HISTORY and not probed
+    sent = _send_through_gateway(monkeypatch, "auto/best-free")
+    assert sent[0] == HISTORY and not probed
+
+
+@pytest.mark.parametrize("model,web", [
+    ("deepseek-web/deepseek-v4-flash", True), ("gweb/gemini-2.5", True), ("qwen-web/qwen3-max", True),
+    ("openrouter/deepseek/deepseek-v4.1-flash", False), ("auto/best-free", False),
+    ("llama3.1:8b", False), ("claude-sonnet-5", False),
+])
+def test_only_web_bridges_count_as_web_routes(model, web):
+    assert memory_probe.is_web_route(model) is web
