@@ -21,50 +21,18 @@ from .client import Backend
 from .scenarios import SUITES
 
 
-def is_web_route(model: str) -> bool:
-    """A web bridge: an OmniRoute provider that drives a chat website instead of
-    an API (deepseek-web, ds-web, copilot-web, gemini-web, gweb, qwen-web,
-    zai-web …). These are the routes that drop history — deepseek-web forwarded
-    only the last message — so they are what this harness is for."""
-    model = model or ""
-    return "/" in model and "web" in model.split("/", 1)[0].lower()
-
-
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scripts.harness")
     ap.add_argument("--base", default="http://127.0.0.1:4109")
     ap.add_argument("--suite", choices=[*SUITES, "all"], default="all")
     ap.add_argument("--only", default="", help="run scenarios whose function name contains this")
     ap.add_argument("--out", default="", help="write a JSON report here")
-    ap.add_argument("--model", default="", help="web model to run against, e.g. deepseek-web/deepseek-v4-flash "
-                    "(the app's model is switched for the run and restored after)")
     args = ap.parse_args(argv)
 
     backend = Backend(args.base)
     if not backend.alive():
         print(f"No Primnox backend answering at {args.base}. Start the app first.")
         return 2
-
-    listing = backend.call("GET", "/models")
-    profile = listing.get("active")
-    original = next((p.get("model") for p in listing.get("profiles", []) if p.get("name") == profile), "")
-    target = args.model or original
-    if not is_web_route(target):
-        print(f"'{target}' is not a web route. This harness runs against web-bridge models only — an "
-              "OmniRoute provider with 'web' in its name, e.g. deepseek-web/deepseek-v4-flash. "
-              "Pass one with --model.")
-        return 2
-    if target != original:
-        backend.call("POST", f"/models/{profile}/model", {"model": target})
-    try:
-        return _run(backend, args)
-    finally:
-        if target != original and original:
-            backend.call("POST", f"/models/{profile}/model", {"model": original})
-            print(f"model restored to {original}")
-
-
-def _run(backend: Backend, args) -> int:
     health = backend.call("GET", "/health")
     model = health.get("model") or {}
     print(f"Primnox at {args.base} · {model.get('provider')} / {model.get('model')}\n")

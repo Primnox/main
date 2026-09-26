@@ -1,22 +1,15 @@
 # Memory and computer-use harness
 
 Drives a **running** Primnox (the installed app, by default) over HTTP exactly
-as the UI does, against a **web-bridge model**, and grades what happened from
-ground truth.
+as the UI does, with whatever model the app is set to, and grades what
+happened from ground truth.
 
 ```
-python -m scripts.harness                      # both suites, if the app's model is a web route
-python -m scripts.harness --model deepseek-web/deepseek-v4-flash
-python -m scripts.harness --suite memory --model qwen-web/qwen3-max
-python -m scripts.harness --suite cua --only play --out report.json
+python -m scripts.harness                      # both suites, app on :4109
+python -m scripts.harness --suite memory
+python -m scripts.harness --suite cua --only play
+python -m scripts.harness --out report.json
 ```
-
-**Web routes only.** A web route is an OmniRoute provider that drives a chat
-website instead of an API — its name contains `web` (`deepseek-web`, `ds-web`,
-`copilot-web`, `gemini-web`, `gweb`, `qwen-web`, `zai-web`, …). Those are the
-routes that lost the conversation, and the harness refuses anything else.
-`--model` switches the app to a web model for the run and restores your
-setting afterwards.
 
 ## Why it exists
 
