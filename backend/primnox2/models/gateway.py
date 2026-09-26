@@ -1032,7 +1032,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # skipped is not an attempt, and must not consume the turn's budget.
         if health.is_open(cand.key):
             note(provider=cand.label, model=cand.model, status="skipped",
-                 reason="circuit_open", opens_in_s=round(health.opens_in_s(cand.key), 1))
+                 reason="circuit_open", opens_in_s=round(health.opens_in_s(cand.key), 1),
+                 error=(health.circuit(cand.key).last_error or "")[:300])
             continue
 
         # Scrubbed once for the whole chain, not once per attempt: every cloud
@@ -1133,6 +1134,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                         f"{'(' + a['reason'] + ')' if a.get('reason') else ''}"
                         for a in attempts) or "no candidates at all")
     if first_exception is None:
+        # Nothing was TRIED is not the same as nothing configured. A route
+        # whose breaker is open is skipped, not attempted — measured
+        # 2026-09-26: OmniRoute's deepseek-web login expired (401), the breaker
+        # opened for 300s, and every turn in that window told the user no
+        # provider was configured, which surfaced as "Something went wrong".
+        benched = [a for a in attempts if a.get("reason") == "circuit_open"]
+        if benched:
+            first = benched[0]
+            why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
+            raise ProviderBenched(
+                f"{first['provider']} ({first['model']}) is paused for about "
+                f"{max(1, round(first.get('opens_in_s') or 0))}s after repeated failures"
+                + (f" — last error: {why}" if why else "")
+                + ". Primnox will try it again automatically; fix the cause or pick "
+                  "another model to continue now.")
         raise RuntimeError(
             "No provider is configured. Add one in Settings — Primnox has "
             "nothing to send this turn to.")
@@ -1143,6 +1159,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
     ) from first_exception
+
+
+class ProviderBenched(RuntimeError):
+    """Every candidate was skipped because its breaker is open."""
 
 
 def _commit_scrub_map(sess, scrub_map: list | None) -> None:

@@ -1087,6 +1087,10 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     `retryable` has to be truthful: a missing key and a rate limit are both
     failures, but only one of them is worth showing a retry button for.
     """
+    # First: a benched route's message names the route, the last error and
+    # the retry, and it may quote a 401 that is not Primnox's key to fix.
+    if isinstance(exc, gateway.ProviderBenched):
+        return "provider_unreachable", str(exc), True
     text = str(exc).lower()
     if "no api key is configured" in text:
         return "provider_auth", str(exc), False

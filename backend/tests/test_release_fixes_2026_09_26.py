@@ -293,3 +293,27 @@ def test_a_note_claim_in_a_chat_with_no_note_is_left_alone(conversation, scripte
     tid = run_turn(conversation, "did it work?")
     assert wait_for_turn(tid) == "completed"
     assert "have been updated" in _final_text(conversation, tid) and state["n"] == 1
+
+
+def test_a_benched_route_is_named_not_called_unconfigured(monkeypatch):
+    """deepseek-web's login expired, its breaker opened, and every turn for the
+    next 300s said no provider was configured ('Something went wrong')."""
+    from primnox2.models import health
+    p = gateway.OpenAICompatProvider("http://127.0.0.1:20128/v1", "", "deepseek-web/deepseek-v4-flash",
+                                     False, False, kind="gateway")
+    cand = gateway.routing.Candidate(label="OmniRoute", provider=p, model="deepseek-web/deepseek-v4-flash")
+    monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: iter([cand]))
+    monkeypatch.setattr(health, "is_open", lambda key: True)
+    monkeypatch.setattr(health.Lockout, "resolve", classmethod(lambda cls: None), raising=False)
+    import types
+    monkeypatch.setattr(health, "circuit", lambda key: types.SimpleNamespace(
+        last_error="[401]: DeepSeek error 40003: INVALID_TOKEN", reason="authentication_error",
+        state="open"))
+    monkeypatch.setattr(health, "opens_in_s", lambda key: 240.0)
+    with pytest.raises(gateway.ProviderBenched) as err:
+        list(gateway.stream_completion([{"role": "user", "content": "hi"}]))
+    msg = str(err.value)
+    assert "OmniRoute" in msg and "paused" in msg and "INVALID_TOKEN" in msg
+    assert "No provider is configured" not in msg
+    code, message, retryable = scheduler._classify(err.value)
+    assert message == msg and retryable
