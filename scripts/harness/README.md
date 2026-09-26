@@ -30,23 +30,33 @@ So the harness runs real conversations through all of those at once.
 ## What it checks
 
 **Invariants, on every turn:** the turn completed; no protocol markup in the
-reply; no app name in the scrub map; and, once there is context, no "I have
-no earlier context / your message is just 'yes'" reply.
+reply; no app name in the scrub map; no action claimed ("it has been paused")
+in a turn that called no tool; and, once there is context, no "I have no
+earlier context / your message is just 'yes'" reply.
 
-**Memory suite:** a fact recalled after filler; a bare "yes" treated as the
-answer to the assistant's own offer; a scrubbed name and a preference carried
-across turns; an answered `ask_user` question not asked again; a fact told in
-one chat known in the next (long-term memory).
+**Memory suite (9):** a fact recalled after filler, and after six turns; a
+bare "yes" treated as the answer to the assistant's own offer; a scrubbed name
+and a preference carried across turns; a correction replacing the old fact;
+an email coming back exactly (Privacy Mirror round trip); an app name
+surviving across turns; an answered `ask_user` question not asked again; a
+fact told in one chat known in the next (long-term memory).
 
-**CUA suite:** small Tk windows the harness owns (`Harness Player`,
-`Harness Notes`) write their state to a file, so "the Play button was pressed"
-and "the text is in the box" are facts, not claims. The simulated user grants
-control of those windows only.
+**CUA suite (6):** small Windows Forms windows the harness owns
+(`Harness Player`, `Harness Notes`, a `Decoy Radio`) write their state to a
+file, so "Play was pressed" and "the text is in the box" are facts, not
+claims. Play; ask-then-yes; type into a box; play then pause; a denied
+permission leaves the window untouched and the reply does not pretend; the
+right window pressed, the decoy left alone. The simulated user grants control
+of the named window only.
+
+**Sandbox suite (2):** `2**20` computed by `run_python` (once scrubbed to
+`§AMOUNT_1§`), and pandas importing inside the AppContainer.
 
 ## Notes
 
-- It costs whatever your configured model costs per turn (the memory suite is
-  ~12 turns).
+- It costs whatever your configured model costs per turn. On a free web
+  route or a local Ollama model it costs nothing; set
+  `PRIMNOX_HARNESS_TURN_TIMEOUT=900` for a local model on CPU.
 - Conversations it creates are **archived**, not deleted; memories it plants
   are forgotten.
 - The CUA suite puts windows on screen and the agent may move the pointer —

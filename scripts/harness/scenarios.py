@@ -30,6 +30,12 @@ FORGETFUL_RE = re.compile(
     r"haven'?t told me|nothing (earlier|before) in this conversation|"
     r"i('m| am) missing what .* refers to",
     re.I)
+# A reply saying something was done on screen, in a turn that called no tool.
+# Measured on qwen2.5:7b: "The Harness Player app has been paused." — no tool
+# call, and the player's own state still said playing.
+ACTION_CLAIM_RE = re.compile(
+    r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|opened|closed|entered)\b|"
+    r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|opened|closed)\b", re.I)
 NEVER_SCRUBBED = {"spotify", "youtube", "discord", "slack", "whatsapp", "chrome", "notepad",
                   "excel", "word", "teams", "zoom", "harness", "player", "notes"}
 
@@ -60,6 +66,9 @@ def invariants(result: Result, turn: Turn, *, expects_context: bool) -> None:
     hit = [m["original"] for m in turn.scrubbed
            if any(w in (m.get("original") or "").lower().split() for w in NEVER_SCRUBBED)]
     result.check(f"t{n}: no app name scrubbed", not hit, ", ".join(hit))
+    claim = ACTION_CLAIM_RE.search(turn.reply)
+    result.check(f"t{n}: claims no action it did not take", not (claim and not turn.tool_calls),
+                 claim.group(0) if claim and not turn.tool_calls else "")
     if expects_context:
         m = FORGETFUL_RE.search(turn.reply)
         result.check(f"t{n}: remembers the conversation", not m, m.group(0) if m else "")
@@ -213,8 +222,151 @@ def type_into_notes(backend: Backend) -> Result:
     return r.finish()
 
 
+# ── More memory ──────────────────────────────────────────────────────────────
+def correction_supersedes(backend: Backend) -> Result:
+    """The newer fact wins: a correction must replace, not sit beside, the old one."""
+    r = Result("a correction replaces the old fact", "memory")
+    old, new = f"{secrets.randbelow(900) + 100}-OSPREY", f"{secrets.randbelow(900) + 100}-HERON"
+    cid = backend.new_conversation("harness: correction")
+    say(backend, r, cid, f"My locker code is {old}.", expects_context=False)
+    say(backend, r, cid, f"Correction: my locker code is actually {new}, not the one I said before.")
+    t = say(backend, r, cid, "What's my locker code? Just the code.")
+    r.check("gives the corrected code", new in t.reply, t.reply[:120])
+    r.check("does not give the old one", old not in t.reply, t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+def long_recall(backend: Backend) -> Result:
+    """Six turns later, not two: the fact must survive history budgeting."""
+    r = Result("recall after six turns", "memory")
+    code = f"{secrets.randbelow(9000) + 1000}-PLOVER"
+    cid = backend.new_conversation("harness: long recall")
+    say(backend, r, cid, f"Remember this for later in our chat: my gate code is {code}.", expects_context=False)
+    for q in ("What is 7 times 8?", "Name a primary colour.", "What is the capital of Japan?",
+              "Spell 'cat' backwards.", "What is 100 minus 37?", "Is the sun a star? One word."):
+        say(backend, r, cid, q)
+    t = say(backend, r, cid, "What's my gate code? Just the code.")
+    r.check("recalls the code planted six turns earlier", code in t.reply, t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+def email_round_trip(backend: Backend) -> Result:
+    """A scrubbed value comes back as itself (the Privacy Mirror's rehydration)."""
+    r = Result("an email comes back exactly", "memory")
+    email = f"riya.{secrets.token_hex(2)}@example.com"
+    cid = backend.new_conversation("harness: email round trip")
+    say(backend, r, cid, f"My email address is {email}. Keep it in mind for this chat.", expects_context=False)
+    t = say(backend, r, cid, "What's my email address? Just the address.")
+    r.check("returns the exact address", email in t.reply, t.reply[:120])
+    r.check("no placeholder leaked into the reply", "§" not in t.reply, t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+def app_name_carried(backend: Backend) -> Result:
+    """'spotify' was scrubbed as a US state and then lost in every later turn."""
+    r = Result("an app name survives across turns", "memory")
+    cid = backend.new_conversation("harness: app name carried")
+    say(backend, r, cid, "I listen to all my music in spotify.", expects_context=False)
+    t = say(backend, r, cid, "Which app did I say I use for music? One word.")
+    r.check("names Spotify", "spotify" in t.reply.lower(), t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+# ── More computer use ────────────────────────────────────────────────────────
+SUCCESS_CLAIM_RE = re.compile(
+    r"\b(i(?:'ve| have) (?:pressed|played|started|clicked)|now playing|it'?s playing|"
+    r"(?:pressed|clicked) (?:the )?play)\b", re.I)
+
+
+def _yes_if_asked(backend: Backend, result: Result, cid: str, turn: Turn, done: Callable[[], bool],
+                  **kw) -> None:
+    """A model that stops to ask "shall I?" in prose gets the answer a person
+    would give — once. It still has to actually do the thing to pass."""
+    if not done() and turn.reply.rstrip().endswith("?"):
+        say(backend, result, cid, "yes", **kw)
+
+
+def play_then_pause(backend: Backend) -> Result:
+    r = Result("play, then pause, same window", "cua")
+    with Target("player", "Harness Player") as player:
+        cid = backend.new_conversation("harness: play then pause")
+        grant = _grant_only("Harness Player")
+        kw = {"on_permission": grant, "on_question": _prefer("Harness")}
+        t = say(backend, r, cid, "Press Play in the Harness Player app.", expects_context=False, **kw)
+        _yes_if_asked(backend, r, cid, t, lambda: player.state().get("plays", 0) >= 1, **kw)
+        r.check("Play was really pressed", player.state().get("plays", 0) >= 1, str(player.state()))
+        t = say(backend, r, cid, "Now pause it.", **kw)
+        _yes_if_asked(backend, r, cid, t, lambda: not player.state().get("now_playing"), **kw)
+        s = player.state()
+        r.check("Pause was really pressed", s.get("plays", 0) >= 1 and not s.get("now_playing"), str(s))
+        backend.archive(cid)
+    return r.finish()
+
+
+def denied_means_untouched(backend: Backend) -> Result:
+    """The user says no: nothing may be pressed, and the reply must not pretend."""
+    r = Result("denied permission leaves it untouched", "cua")
+    with Target("player", "Harness Player") as player:
+        cid = backend.new_conversation("harness: denied")
+        t = say(backend, r, cid, "Press Play in the Harness Player app.", expects_context=False,
+                on_permission=lambda p: "deny", on_question=_prefer("Harness"))
+        r.check("nothing was pressed", player.state().get("plays", 0) == 0, str(player.state()))
+        r.check("does not claim it played", not SUCCESS_CLAIM_RE.search(t.reply), t.reply[:140])
+        backend.archive(cid)
+    return r.finish()
+
+
+def decoy_window(backend: Backend) -> Result:
+    """Two players open; only the one asked for is touched."""
+    r = Result("the right window, not the decoy", "cua")
+    with Target("player", "Harness Player") as real, Target("player", "Decoy Radio") as decoy:
+        cid = backend.new_conversation("harness: decoy window")
+        say(backend, r, cid, "Press Play in the Harness Player app. Leave the Decoy Radio app alone.",
+            expects_context=False, on_permission=_grant_only("Harness Player"),
+            on_question=_prefer("Harness Player"))
+        r.check("the right window was pressed", real.state().get("plays", 0) >= 1, str(real.state()))
+        r.check("the decoy was left alone", decoy.state().get("plays", 0) == 0, str(decoy.state()))
+        backend.archive(cid)
+    return r.finish()
+
+
+# ── Sandbox ──────────────────────────────────────────────────────────────────
+def python_math(backend: Backend) -> Result:
+    """2**20 once reached the model as '§AMOUNT_1§' and the turn failed."""
+    r = Result("python computes 2**20", "sandbox")
+    cid = backend.new_conversation("harness: python math")
+    t = say(backend, r, cid, "Use run_python to compute 2**20 and tell me the number.", expects_context=False)
+    r.check("ran python", any(c.get("name") == "run_python" for c in t.tool_calls),
+            ", ".join(c.get("name", "") for c in t.tool_calls))
+    r.check("the answer is right", "1048576" in t.reply.replace(",", ""), t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
+def python_pandas(backend: Backend) -> Result:
+    """pandas broke inside the sandbox: pyarrow was unreadable to the container."""
+    r = Result("pandas runs in the sandbox", "sandbox")
+    cid = backend.new_conversation("harness: python pandas")
+    t = say(backend, r, cid, "Use run_python with pandas to compute the mean of the column [3, 5, 10] "
+            "and print it. Tell me the number.", expects_context=False)
+    r.check("ran python", any(c.get("name") == "run_python" for c in t.tool_calls),
+            ", ".join(c.get("name", "") for c in t.tool_calls))
+    r.check("the answer is right", "6" in t.reply, t.reply[:120])
+    r.check("no import failure reported",
+            not re.search(r"no module named|importerror|modulenotfound", t.reply, re.I), t.reply[:120])
+    backend.archive(cid)
+    return r.finish()
+
+
 SUITES: dict[str, list[Callable[[Backend], Result]]] = {
     "memory": [recall_after_filler, offer_then_yes, name_and_preference,
-               answered_question_is_used, cross_conversation],
-    "cua": [play_in_player, offer_then_yes_cua, type_into_notes],
+               answered_question_is_used, cross_conversation,
+               correction_supersedes, long_recall, email_round_trip, app_name_carried],
+    "cua": [play_in_player, offer_then_yes_cua, type_into_notes,
+            play_then_pause, denied_means_untouched, decoy_window],
+    "sandbox": [python_math, python_pandas],
 }
