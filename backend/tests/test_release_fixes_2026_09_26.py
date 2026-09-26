@@ -238,3 +238,36 @@ def test_a_timeout_is_not_called_unreachable(monkeypatch, kind, expected):
     monkeypatch.setattr(gateway, "active_provider", lambda: (p, "m"))
     code, message, retryable = scheduler._classify(TimeoutError("timed out"))
     assert expected in message and "Couldn't reach" not in message and retryable
+
+
+def _final_text(conversation_id: str, turn_id: str) -> str:
+    from primnox2.chat import turns
+    row = next(t for t in turns.get_history(conversation_id) if t["turn_id"] == turn_id)
+    return (row.get("assistant_message") or {}).get("text") or ""
+
+
+def test_a_screen_action_claimed_without_a_tool_is_challenged(conversation, scripted, monkeypatch):
+    """qwen2.5:7b said 'The Harness Player app has been paused.' and called
+    nothing; the player was still playing. The claim is taken out and the
+    model is told, once, to do it or say it was not done."""
+    from conftest import run_turn, wait_for_turn
+    from primnox2.computer import session as sessions
+    monkeypatch.setattr(sessions, "live", lambda cid: True)
+    state = scripted("The Harness Player app has been paused.",
+                     "I didn't actually pause it - nothing was done on screen.")
+    tid = run_turn(conversation, "yes")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert "has been paused" not in text
+    assert "didn't actually pause" in text
+    assert state["n"] == 2
+
+
+def test_a_claim_with_no_desktop_in_play_is_left_alone(conversation, scripted, monkeypatch):
+    from conftest import run_turn, wait_for_turn
+    from primnox2.computer import session as sessions
+    monkeypatch.setattr(sessions, "live", lambda cid: False)
+    state = scripted("Your reminder has been paused until Monday.")
+    tid = run_turn(conversation, "pause my reminder")
+    assert wait_for_turn(tid) == "completed"
+    assert "has been paused" in _final_text(conversation, tid) and state["n"] == 1

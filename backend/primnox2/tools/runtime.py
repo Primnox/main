@@ -397,6 +397,16 @@ def system_prompt(*, incognito: bool = False,
             "Never invent a window handle or a ref; both only ever come from a "
             "result you were given. Leave optional arguments out unless you "
             "need them.\n"
+            # Measured 2026-09-26 on qwen2.5:7b, asked "Press Play": it took
+            # control, then asked "Do you want to press the Play button now?"
+            # in prose; asked to pause, it replied "the app has been paused"
+            # having called nothing — the player was still playing. The
+            # permission card is where consent lives, and a claim needs a
+            # result behind it.
+            "The user asking for something on screen is the go-ahead: once "
+            "control_window is approved, do it — do not stop to ask \"shall I?\" "
+            "in words. Say an action happened only when a tool result in this "
+            "turn shows it; if you did not call a tool, it did not happen.\n"
             # Two extra lines, and they are worth their tokens because each
             # replaces a LOOP. Without run_steps a known plan costs one model
             # call per step; without wait_for, waiting costs one call and one

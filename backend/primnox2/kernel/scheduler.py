@@ -410,6 +410,11 @@ class Scheduler:
         # limit ended a turn that had done its work on the first call.
         seen_calls: dict[str, dict] = {}
         blocked_repeats = 0
+        # Whether a tool actually acted on a window this turn, and whether an
+        # unbacked "it has been done" has already been challenged once.
+        acted_on_screen = False
+        used_desktop = False
+        claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
         # about it — apart from the reply, not appended to it.
@@ -457,6 +462,7 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             step_scrub_map: list = []
+            shown_before = len(visible_total)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
                                                scrub_map_out=step_scrub_map,
@@ -492,6 +498,25 @@ class Scheduler:
 
             call = tools.parse_call(reply)
             if call is None:
+                claim = (None if acted_on_screen or claim_challenged or step >= max_steps
+                         else _unbacked_screen_claim(reply, used_desktop, conversation_id))
+                if claim:
+                    # Measured on qwen2.5:7b: "The Harness Player app has been
+                    # paused." — nothing called, the player still playing. The
+                    # claim is taken back out of the reply (the app shows the
+                    # final text, not the stream) and the model is told, once,
+                    # to do it or to say plainly that it was not done.
+                    claim_challenged = True
+                    del visible_total[shown_before:]
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f'[check] You said "{claim}", but no tool acted on a window '
+                                     "in this turn, so it did not happen. Do it now with a tool "
+                                     "call, or tell the user plainly that it was not done."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s claimed %r with no screen action; challenged",
+                                      turn_id, claim)
+                    continue
                 break
 
             if step == max_steps:
@@ -551,6 +576,10 @@ class Scheduler:
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
             result = tools.execute(call["name"], call["arguments"], ctx)
+            if call["name"] in _DESKTOP_TOOLS:
+                used_desktop = True
+            if call["name"] in _SCREEN_ACTIONS and result.get("status", "success") == "success":
+                acted_on_screen = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
 
@@ -952,6 +981,37 @@ _BREADCRUMB = re.compile(r"\n*\[workspace ws_[0-9a-f]+[^\]\n]*\]")
 
 def _strip_breadcrumbs(text: str) -> str:
     return _BREADCRUMB.sub("", text)
+
+
+# Tools that change something in a window, and every desktop tool. A reply
+# claiming a screen action is only believed when one of the first ran.
+_SCREEN_ACTIONS = frozenset({
+    "click_element", "type_into", "press_keys", "run_steps", "replay_workflow",
+    "drag_element", "scroll_window", "click_at", "undo_last",
+})
+_DESKTOP_TOOLS = _SCREEN_ACTIONS | {"list_windows", "control_window", "read_window",
+                                    "end_control", "wait_for", "read_page"}
+_SCREEN_CLAIM = re.compile(
+    r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|entered|toggled|turned (?:on|off))\b|"
+    r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|entered|toggled|turned (?:on|off))\b",
+    re.IGNORECASE)
+
+
+def _unbacked_screen_claim(reply: str, used_desktop: bool, conversation_id: str) -> "str | None":
+    """The phrase in `reply` claiming a screen action, when this turn is about
+    the desktop — a control session is live or a desktop tool was used — and
+    the caller has already established that no screen action ran."""
+    m = _SCREEN_CLAIM.search(reply or "")
+    if not m:
+        return None
+    if not used_desktop:
+        try:
+            from ..computer import session as sessions
+            if not sessions.live(conversation_id):
+                return None
+        except Exception:
+            return None
+    return m.group(0)
 
 
 def _via_gateway() -> bool:
