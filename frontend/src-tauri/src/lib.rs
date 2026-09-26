@@ -26,6 +26,17 @@ use tauri::{Manager, RunEvent, WindowEvent};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
+        // First, so a second launch exits before its setup() runs: that setup
+        // would reclaim port 4109 by killing the running app's backend, and
+        // every turn in flight in the first window died with it. Instead the
+        // existing window is brought forward.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(updater::Pending::default())
         .invoke_handler(tauri::generate_handler![
