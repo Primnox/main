@@ -106,11 +106,21 @@ describe('QuestionPrompt', () => {
 
   /* There is no answer endpoint on the backend, so a choice is sent as an
      ordinary message — which means the label, not the option id. */
-  it('answers with the option label, since it is sent as a message', async () => {
-    const onAnswer = vi.fn();
+  it('answers the question itself, by option id — not with the label as a new message', async () => {
+    // A label sent as a message queued behind the turn that was waiting for it,
+    // and the question timed out unanswered (the 2026-09-23 chat bug hunt).
+    const onAnswer = vi.fn().mockResolvedValue(undefined);
     wrap(<QuestionPrompt question={QUESTION} onAnswer={onAnswer} />);
     await userEvent.click(screen.getByRole('button', { name: 'Q4' }));
-    expect(onAnswer).toHaveBeenCalledWith('Q4');
+    expect(onAnswer).toHaveBeenCalledWith('q1', 'q4');
+  });
+
+  it('says so when an answer could not be sent, and offers the options again', async () => {
+    const onAnswer = vi.fn().mockRejectedValue(new Error('The question has expired.'));
+    wrap(<QuestionPrompt question={QUESTION} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Q4' }));
+    expect(await screen.findByText('The question has expired.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Q3' })).toBeEnabled();
   });
 
   it('stops offering options once answered', () => {
