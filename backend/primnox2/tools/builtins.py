@@ -69,7 +69,12 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     if result["ok"]:
         summary = "ran successfully"
         if created:
-            summary += f", created {', '.join(created[:5])}"
+            # Said where, because the paths alone mislead: `~` does not expand
+            # in the sandbox, so "~/Desktop/PrimnoxTest/alpha.txt" is a folder
+            # named `~` in the sandbox's own directory. Measured through the
+            # app: the reply told the user the folder was on their Desktop.
+            summary += (", created in the sandbox's own folder, not on the user's "
+                        f"computer: {', '.join(created[:5])}")
     else:
         summary = result.get("error") or f"exited with code {result.get('exit_code')}"
 
@@ -82,11 +87,13 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
     output = _clip(combined) or "(no output)"
     if result["ok"] and not combined:
         summary = "ran, but printed nothing"
+        show = ("echo" if runtime == "shell"
+                else "console.log()" if runtime == "node" else "print()")
         output = (
             "The code ran and exited cleanly, but produced no output.\n"
-            "This is a script, not a REPL: only what you pass to print() is "
+            f"This is a script, not a REPL: only what you pass to {show} is "
             "captured, and a bare expression on the last line shows nothing.\n"
-            "Run it again with print() around the value you want. Do not state "
+            f"Run it again with {show} around the value you want. Do not state "
             "a result you have not seen."
         )
 

@@ -129,6 +129,12 @@ def _run(args: list[str], stdin: str = "") -> str:
     try:
         done = subprocess.run(
             [exe, *args], input=stdin, capture_output=True, text=True,
+            # The driver writes UTF-8. Left to the default, Windows decodes it
+            # with the ANSI code page (cp1252 here), and a byte that page does
+            # not define kills subprocess's reader thread: measured, the emoji
+            # in a Discord window title made every call on that desktop come
+            # back empty.
+            encoding="utf-8", errors="replace",
             timeout=_timeout(),
             # A console window would flash on every call otherwise, which on a
             # subsystem whose whole premise is "the user keeps working
@@ -185,6 +191,26 @@ def invalidate() -> None:
         _availability = None
 
 
+# One named driver session for everything Primnox does. The agent cursor and
+# its settings belong to a session, so Primnox's own cursor moves and the drags
+# the driver delivers have to share one, or two cursors appear. Only tools that
+# take a session get it — listing apps and windows is global, and a tool whose
+# schema refuses the field fails outright (checked with `cua-driver describe`).
+SESSION = "primnox"
+SESSIONED = frozenset({
+    "move_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
+    "press_key", "hotkey", "scroll", "get_agent_cursor_state",
+    "set_agent_cursor_motion", "set_agent_cursor_enabled", "set_agent_cursor_theme",
+})
+
+
+# The cursor theme a revived session starts with: the one the user chose.
+THEME = "cua.default"
+# How many times the named session has been revived, so state that lives in it
+# (the cursor's settings) can tell it has to be set again.
+revivals = 0
+
+
 def call(tool: str, **args) -> dict:
     """Invoke one driver tool and return its structured result.
 
@@ -192,7 +218,26 @@ def call(tool: str, **args) -> dict:
     `DriverError` when the driver answered with a refusal — the split matters,
     because the first means "use the other backend" and the second means "this
     request was wrong".
+
+    A named session can end on the driver's side, and from then on every call
+    in it is refused — measured, between two runs, which would stop a task in
+    the middle. The driver says ordinary actions never revive a name, so an
+    ended session is started again here and the call retried once.
     """
+    global revivals
+    if tool in SESSIONED:
+        args.setdefault("session", SESSION)
+    try:
+        return _call(tool, args)
+    except DriverError as exc:
+        if args.get("session") != SESSION or "has ended" not in str(exc):
+            raise
+    _call("start_session", {"session": SESSION, "cursor_theme": {"theme_id": THEME}})
+    revivals += 1
+    return _call(tool, args)
+
+
+def _call(tool: str, args: dict) -> dict:
     out = _run(["call", tool], stdin=json.dumps(args))
     text = out.strip()
     if not text:

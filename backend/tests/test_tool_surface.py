@@ -434,6 +434,8 @@ def test_a_normal_read_still_reports_its_count(monkeypatch):
         def capture(self):
             from primnox2.computer import vision
             raise vision.CaptureError("not needed")
+        def seen_before(self, fingerprint, generation):
+            return None                        # the first read of this window
 
     monkeypatch.setattr(computer_tools, "_session", lambda ctx, args: FakeSession())
     monkeypatch.setattr(computer_tools, "_read_for", lambda active, prefer=None: (snapshot, False))

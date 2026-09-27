@@ -159,27 +159,38 @@ class Link:
         Anything else is refused rather than approximated, because "I cannot
         find what you meant" and "here is something else" are not close
         together.
+
+        A label several rows share is not an identity either. Explorer labels
+        every file's name cell 'Name'. Measured on a real window: after
+        draft.txt was renamed, its old index held alpha.txt's 'Name' cell, the
+        index+role+label match took it, and a rename that had landed on disk
+        was reported as "did not take". A model told that retries, on whatever
+        the wrong match points at. So a shared label only counts together with
+        the ordinal, and position alone is trusted only when the label is gone
+        from the window — the rewrite in step 4 — not when it names several.
         """
         rows = self.elements(refresh=refresh)
+        same = [r for r in rows if r.get("role") == role]
+        carrying = sum(1 for r in same if (r.get("label") or "") == label)
 
         def nth(row: dict) -> int:
-            same = [r for r in rows if r.get("role") == role]
             return same.index(row) if row in same else -1
 
-        for row in rows:
-            if (row.get("element_index") == index and row.get("role") == role
-                    and (row.get("label") or "") == label):
+        for row in same:
+            if (row.get("element_index") == index and (row.get("label") or "") == label
+                    and (carrying == 1 or nth(row) == ordinal)):
                 return row
-        for row in rows:
-            if (row.get("element_index") == index and row.get("role") == role
-                    and nth(row) == ordinal):
+        for row in same:
+            if row.get("element_index") == index and nth(row) == ordinal:
                 return row
-        for row in rows:
-            if row.get("role") == role and (row.get("label") or "") == label:
-                return row
-        for row in rows:
-            if row.get("role") == role and nth(row) == ordinal:
-                return row
+        if carrying == 1:
+            for row in same:
+                if (row.get("label") or "") == label:
+                    return row
+        if carrying == 0:
+            for row in same:
+                if nth(row) == ordinal:
+                    return row
         if not refresh:
             return self.locate(index, role, label, ordinal, refresh=True)
         raise targets.Stale(

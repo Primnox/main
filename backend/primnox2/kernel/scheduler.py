@@ -22,7 +22,7 @@ from ..ids import JOB, new_id
 from ..models import gateway
 from ..skills import loader as skills
 from ..tools import observations
-from ..tools.registry import READING_TOOLS
+from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
 from .events import bus
 
@@ -444,6 +444,7 @@ class Scheduler:
             threshold=0 if turn_strategy["compact"] else observations.COMPACT_AFTER_TOKENS,
             session=conversation_id)
         _routing_log.debug("turn %s compaction: %s", turn_id, turn_strategy["why"])
+        sandbox_made: list[str] = []
 
         for step in range(max_steps + 1):
             # Each model call in a turn writes its own prose, and joining them
@@ -553,6 +554,8 @@ class Scheduler:
             result = tools.execute(call["name"], call["arguments"], ctx)
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
+            if call["name"] in _CODE_TOOLS:
+                sandbox_made += (result.get("changes") or {}).get("created") or []
 
             if cancelled():
                 turns.finish_cancelled(turn_id, "".join(visible_total))
@@ -610,7 +613,7 @@ class Scheduler:
                 "content": ledger.record(
                     tools.format_result(result, reading=call["name"] in READING_TOOLS,
                                         request=payload["text"]),
-                    result, whole=call["name"] in READING_TOOLS),
+                    result, whole=_sent_whole(call["name"])),
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -712,6 +715,9 @@ class Scheduler:
                 "unreadable_call": "A tool call in this reply couldn't be read, so "
                                    "it was not run.",
             }[ended_early])
+        sandboxed = _sandbox_notice(sandbox_made, final)
+        if sandboxed:
+            turns.add_notice(turn_id, "sandbox_files", sandboxed)
         turns.complete(turn_id, final, usage=totals)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
                  conversation_id=conversation_id, turn_id=turn_id)
@@ -896,6 +902,36 @@ _WRAP_UP = (
     "Answer the request now from what the tool results above show, and say "
     "plainly what you could not finish.\n\nThe request is still: {request}"
 )
+
+_CODE_TOOLS = frozenset({"run_python", "run_shell", "run_node"})
+_USERS_FOLDERS = re.compile(
+    r"\b(desktop|documents|downloads|pictures|music|videos)\b|\b[a-z]:\\users\\", re.IGNORECASE)
+
+
+def _sandbox_notice(made: list[str], answer: str) -> "str | None":
+    """The app's own word on where sandboxed code put its files, when the
+    answer talks about the user's folders.
+
+    Measured through the app, three times on one task: the code ran in the
+    sandbox, the tool result said "created in the sandbox's own folder, not
+    on the user's computer", and the reply still told the user the folder
+    had been moved to their Desktop. The model cannot be relied on to relay
+    that, so the app says it. Worded to stay true when a desktop tool changed
+    something real in the same reply: it speaks only of the code's files.
+    """
+    if not made or not _USERS_FOLDERS.search(answer or ""):
+        return None
+    return ("The code in this reply ran in Primnox's sandbox. The files it made "
+            f"({', '.join(made[:4])}{', …' if len(made) > 4 else ''}) are attached "
+            "here, not in your Desktop, Documents or Downloads.")
+
+
+def _sent_whole(name: str) -> bool:
+    """Whether a result must reach the model intact rather than as a stub: a
+    reading tool's output is the answer, and a desktop read's is the refs the
+    next action needs (registry.SIGHT_TOOLS)."""
+    return name in READING_TOOLS or name in SIGHT_TOOLS
+
 
 # Tools that watch something change. Calling one twice with the same arguments
 # is how a turn waits for a window or re-reads a document after editing it.
