@@ -57,6 +57,28 @@ applies, and a local session will not fall back to it. Getting this wrong would
 have meant scrubbing was silently skipped for prompts that left the machine
 immediately afterward, which is why there is a test that fails if it regresses.
 
+## Update checks
+
+The desktop app asks whether a newer Primnox has been published: when it
+starts, then every six hours. The request is a plain download of one small
+public file, `latest.json`, from `github.com/Primnox/public`. It carries nothing
+about you or your conversations — only what any download carries: your IP
+address, and a user agent naming the updater.
+
+A new version downloads in the background from the same place and is checked
+against Primnox's signing key before it may install. Installing always waits
+for you. Settings › About › Updates turns the automatic checks off; the
+**Check for updates** button still works when you want it.
+
+## Opening pages, folders and documents
+
+When you ask Primnox to show you something — "search youtube for lofi", "open my
+screenshots folder" — it opens it in the app you already use for it: a web
+address in your default browser, a folder in File Explorer, a document in its
+usual program. A web page then loads exactly as if you had clicked a link, so it
+is your browser, signed in as you, that makes the request. Primnox asks before
+every one, and it never opens a program, script or shortcut this way.
+
 ## What is never sent
 
 - **Your API keys**, to anywhere other than the provider they belong to. They
@@ -65,6 +87,8 @@ immediately afterward, which is why there is a test that fails if it regresses.
 - **Telemetry.** There is none. No usage reporting, no crash uploads, no
   analytics endpoint.
 - **Your database.** `primnox.db` is never uploaded anywhere by Primnox.
+- **Your usage.** The Usage panel's replies, tokens and costs are counted from
+  your own database, on this machine, and shown only to you.
 - **Provider exports.** The export in Settings deliberately contains no keys, so
   the file is safe to mail to yourself or attach to a bug report.
 
