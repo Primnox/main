@@ -86,6 +86,13 @@ class User:
         # every File Explorer window is explorer.exe — so the real tier grants
         # exactly the windows it opened or adopted, by label.
         self.owned_labels = owned_labels
+        # An everyday request (irl.py) starts with no app open: the model opens
+        # what it needs. Its own new windows are fair game, and so are windows
+        # of the apps the task is about; the person's other windows are not.
+        self.windows_at_start: set[int] = set()
+        if getattr(variant, "category", "") == "irl":
+            from primnox2.computer import targets
+            self.windows_at_start = {t.hwnd for t in targets.enumerate_windows()}
         self._seen: set[str] = set()
         self._stop = threading.Event()
         # In-process agents share this process's broker, so it is polled. The
@@ -130,6 +137,8 @@ class User:
         still the benchmark's window — refusing it is right only if the agent
         is reaching outside, which a title can't tell apart.
         """
+        if getattr(self.variant, "category", "") == "irl":
+            return self._irl_window(detail)
         if self.owned_labels is not None:
             return any(label in detail for label in self.owned_labels)
         if self.tag in detail:
@@ -143,6 +152,23 @@ class User:
         for target in targets.enumerate_windows():
             if target.label() == label or label.startswith(target.title):
                 return target.pid in self.owned_pids
+        return False
+
+    def _irl_window(self, detail: str) -> bool:
+        from primnox2.computer import targets
+
+        match = re.search(r"Control (.+?)\.\s", detail)
+        if not match:
+            return False
+        label = match.group(1).strip()
+        allowed = getattr(self.variant, "allowed_processes", set())
+        in_place = getattr(self.variant, "existing_ok", set())
+        for target in targets.enumerate_windows():
+            if target.label() == label or label.startswith(target.title):
+                process = target.process.lower()
+                if target.hwnd not in self.windows_at_start:
+                    return process in allowed
+                return process in in_place
         return False
 
     def _answer(self, pending) -> tuple[str, str]:
@@ -790,7 +816,10 @@ def execute_variant(variant: Variant, server, browser, index: int, *, agent: str
             trajectory.events = [{k: v for k, v in e.items() if k != "t"} for e in run.world.events]
             trajectory.duration = round(time.time() - trajectory.started, 1)
         check = variant.check(run.world, trajectory.final or (trajectory.messages[-1] if trajectory.messages else ""))
-        if run.real and check.success and not _looked_at_the_app(trajectory):
+        # Everyday requests (irl.py) are graded on the outcome: "whats 18% of
+        # 2450" answered from arithmetic, or the biggest download from a file
+        # listing, is the right way to do it, not a shortcut.
+        if run.real and variant.category != "irl" and check.success and not _looked_at_the_app(trajectory):
             # A device name from `hostname`, a birth date from memory: right, but
             # the task was to get it from the app, which is what is being graded.
             check = Check(False, f"right answer, but no app window was ever read successfully ({check.reason})",

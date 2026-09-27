@@ -27,6 +27,7 @@ from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
 from . import files  # noqa: F401  — the user's own folders
+from . import opening  # noqa: F401  — a page, folder or document, opened for the user
 try:
     from . import drawing  # noqa: F401  — shapes on a Paint canvas
 except ImportError:                                      # pragma: no cover — not Windows
@@ -430,6 +431,11 @@ def system_prompt(*, incognito: bool = False,
             # does not contain is the bug the no_desktop branch above fixes.
             + ("If it is not open, start it with launch_app.\n"
                if _advertised("launch_app") else "")
+            # Measured with Ornith-1.5 9B: "search youtube for lofi hip hop"
+            # went to fetch_url, which cannot see a page the browser builds.
+            + ("To show the user a web page, a search, a folder or a document, open it with "
+               "open_item; fetch_url only reads a page's text for you.\n"
+               if _advertised("open_item") else "")
             # Measured through the app: asked for a sun, the model worked out
             # its own pixels and drew nothing usable. draw takes shapes in
             # canvas terms and does the geometry itself.

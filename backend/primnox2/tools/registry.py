@@ -204,7 +204,7 @@ DESKTOP_TOOLS = frozenset({
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
     "wait_for", "run_steps", "undo_last", "record_workflow",
     "replay_workflow", "end_control", "drag_element", "list_apps", "launch_app",
-    "list_folder", "change_files", "drag_at", "draw",
+    "list_folder", "change_files", "drag_at", "draw", "open_item",
 })
 
 # The desktop tools that change something in the user's real applications.
@@ -235,7 +235,7 @@ def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
 # tools.inline_output_chars, so whole is bounded.
 SIGHT_TOOLS = frozenset({
     "list_windows", "control_window", "read_window", "read_page", "wait_for",
-    "list_apps", "launch_app", "list_folder",
+    "list_apps", "launch_app", "list_folder", "open_item",
 })
 
 # Tools whose output is the thing the model asked to read — a page, a file, a
@@ -277,6 +277,9 @@ ALWAYS_ADVERTISED = frozenset({
     "forget_memory",        # its counterpart — "forget what I said about X"
     "recall_memory",        # what the user already told us
     "recall_conversation",  # what this turn already did — the loop-breaker
+    # "search youtube for X" does not read as desktop work, and the answer to
+    # it — show the page — must not be narrowed away with the desktop tools.
+    "open_item",
 })
 
 

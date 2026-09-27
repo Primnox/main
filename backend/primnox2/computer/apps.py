@@ -103,12 +103,56 @@ def resolve(name: str) -> App:
                    "the exact name.")
 
 
+def _registered_aumids() -> "dict[str, list[str]]":
+    """Package family -> the app ids Windows registered for it, from the
+    Start menu's own list (shell:AppsFolder, what Get-StartApps reads)."""
+    import pythoncom
+    import win32com.client
+
+    started = False
+    try:
+        pythoncom.CoInitialize()
+        started = True
+    except pythoncom.com_error:
+        pass                      # this thread already has COM, in another model
+    try:
+        folder = win32com.client.Dispatch("Shell.Application").NameSpace("shell:AppsFolder")
+        found: "dict[str, list[str]]" = {}
+        for item in folder.Items():
+            path = item.Path or ""
+            if "!" in path:
+                found.setdefault(path.split("!", 1)[0], []).append(path)
+        return found
+    finally:
+        if started:
+            pythoncom.CoUninitialize()
+
+
+def packaged_aumid(guessed: str) -> str:
+    """The AUMID to start a packaged app by.
+
+    The Cua Driver lists every packaged app as `{family}!App`, and "App" is
+    only a common application id, not the id: measured on 2026-09-26, all 88
+    packaged apps on this machine came back ending "!App", and Spotify's is
+    "!Spotify" (Arc's "!Arc", Claude's "!Claude"). Launching Spotify failed
+    with 0x80270254 and the model gave up on playing music. Windows' own list
+    has the real one."""
+    family = guessed.split("!", 1)[0]
+    try:
+        registered = _registered_aumids().get(family) or []
+    except Exception:                                   # noqa: BLE001 — keep the driver's guess
+        return guessed
+    if not registered or guessed in registered:
+        return guessed
+    return registered[0]
+
+
 def launch(app: App) -> list[targets.Target]:
     """Start `app` and return its windows, once they are up."""
     if app.kind == "uwp" and "\\" in app.launch_path:
         # shell:appsFolder\{PackageFamilyName}!{AppId}: the part after the
         # backslash is the AUMID, which gets the packaged process's real pid.
-        answer = cua_driver.call("launch_app", aumid=app.launch_path.rsplit("\\", 1)[1])
+        answer = cua_driver.call("launch_app", aumid=packaged_aumid(app.launch_path.rsplit("\\", 1)[1]))
     else:
         answer = cua_driver.call("launch_app", launch_path=app.launch_path)
 
