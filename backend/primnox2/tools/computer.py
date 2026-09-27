@@ -1210,6 +1210,8 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
 PRESS_SETTLE_S = (0.4, 0.8)
 # How many new controls a press's summary names; the rest are in its output.
 PRESS_NAMES = 8
+# Controls that take typed text.
+TEXT_FIELDS = ("Edit", "ComboBox")
 
 
 def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | None":
@@ -1243,6 +1245,9 @@ def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | No
                 "Nothing in this window changed after the press. If it opened something, it "
                 "is a separate window: list_windows shows it.")
     added = [c.element for c in changes if c.kind == "added" and c.element.actionable()]
+    # Fields first: a press that opens a search page opens its box among
+    # dozens of results, and the box is the next thing to use.
+    added.sort(key=lambda e: e.role not in TEXT_FIELDS)
     gone = sum(1 for c in changes if c.kind == "gone")
     parts = []
     if added:

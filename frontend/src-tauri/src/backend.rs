@@ -7,9 +7,12 @@
 //! already running (started separately via `python backend/run.py`) and
 //! must not be spawned twice.
 
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::sync::Mutex;
+use std::time::Duration;
 
 /// Port the Python backend binds. Kept in sync with `src/lib/crs.ts`'s `API`
 /// and `WS` constants.
@@ -140,12 +143,45 @@ pub fn start(resource_dir: &Path, is_dev: bool, version: &str) {
     }
 }
 
+/// The request that asks the backend to let go of every window it controls.
+pub fn release_request() -> &'static str {
+    concat!(
+        "POST /computer/release HTTP/1.1\r\n",
+        "Host: 127.0.0.1\r\n",
+        "Content-Length: 0\r\n",
+        "Connection: close\r\n",
+        "\r\n",
+    )
+}
+
+/// Ask the backend to let go of any window it controls, before it is killed.
+///
+/// The kill below is by force, so none of the backend's own clean-up runs —
+/// and the Cua Driver's cursor lives in the driver's process, not the
+/// backend's: it stayed on screen for up to a minute over a Primnox that was
+/// gone. Asking first takes it (and the glow, and any held input) away.
+/// Bounded, because quitting must not hang on a backend that is stuck.
+pub fn release_computer_control(port: u16) -> bool {
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(500)) else {
+        return false;
+    };
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    if stream.write_all(release_request().as_bytes()).is_err() {
+        return false;
+    }
+    let mut reply = [0u8; 64];
+    matches!(stream.read(&mut reply), Ok(n) if n > 0 && reply[..n].starts_with(b"HTTP/1.1 200"))
+}
+
 /// Kill the backend on app quit.
 pub fn stop() {
     let Ok(mut slot) = BACKEND_CHILD.lock() else {
         return;
     };
     if let Some(mut child) = slot.take() {
+        release_computer_control(BACKEND_PORT);
         #[cfg(target_os = "windows")]
         {
             // kill() only signals the direct child; PyInstaller leaves
@@ -202,6 +238,34 @@ mod tests {
   TCP    0.0.0.0:4109    0.0.0.0:0    LISTENING       777
 ";
         assert_eq!(parse_netstat_pids(out, 4109), vec![777]);
+    }
+
+    #[test]
+    fn asks_the_backend_to_let_go_before_it_is_killed() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut conn, _) = listener.accept().unwrap();
+            let mut request = [0u8; 256];
+            let n = conn.read(&mut request).unwrap();
+            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
+            String::from_utf8_lossy(&request[..n]).to_string()
+        });
+        assert!(release_computer_control(port));
+        // Byte for byte: a stray "\r\r\n" is a request uvicorn rejects.
+        assert_eq!(
+            server.join().unwrap(),
+            "POST /computer/release HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        );
+    }
+
+    #[test]
+    fn a_backend_that_is_not_there_does_not_hold_up_quitting() {
+        // Bind then drop: a port nothing is listening on.
+        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let started = std::time::Instant::now();
+        assert!(!release_computer_control(port));
+        assert!(started.elapsed() < Duration::from_secs(2));
     }
 
     #[test]

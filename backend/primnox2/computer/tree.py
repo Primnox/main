@@ -215,7 +215,16 @@ class Element:
     state: str = ""
 
     def actionable(self) -> bool:
-        return self.enabled and bool(self.patterns)
+        return self.enabled and bool(self.patterns) and self.has_area()
+
+    def has_area(self) -> bool:
+        """Something on screen a person could point at. A Chromium-based app
+        (Spotify, Discord, VS Code) keeps its browser's "Address and search
+        bar" in the tree at 0x0 pixels: invisible, and typing into it changes
+        a URL nobody sees. Measured 2026-09-26: a 9B asked to play songs in
+        Spotify chose it as the search box, and spent its steps there."""
+        left, top, right, bottom = self.bounds
+        return right > left and bottom > top
 
     def qualified(self, generation: "int | None") -> str:
         """The ref as the model should see it: `e12@481`.

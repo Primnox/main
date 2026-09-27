@@ -86,6 +86,20 @@ def hide() -> None:
         pass
 
 
+def clear_leftover() -> bool:
+    """Hide a driver cursor a previous Primnox left on screen. The cursor
+    belongs to the driver's own process, so a backend that was killed
+    outright (a crash, Task Manager) left it up to LINGER_MS with nobody
+    working. True when the driver was there to ask; never raises."""
+    try:
+        if not cua_driver.available():
+            return False
+        cua_driver.call("set_agent_cursor_enabled", enabled=False)
+        return True
+    except (cua_driver.Unavailable, cua_driver.DriverError):
+        return False
+
+
 def show(x: int, y: int) -> None:
     """Show where the next action lands. Never raises: losing the picture must
     not cost the action it was showing."""

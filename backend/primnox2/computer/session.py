@@ -39,6 +39,7 @@ which is precisely the failure the log exists to prevent.
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass, replace
@@ -71,6 +72,17 @@ _lock = threading.RLock()
 
 class Ambiguous(LookupError):
     """Several windows are under control and the call did not say which."""
+
+
+# What a ref looks like: e12, c6, p3 — with or without its @read stamp,
+# which parse_ref has already split off.
+REF_SHAPE = re.compile(r"^[ecp]\d+$")
+# Controls named in a "which one did you mean" answer.
+NAMED_CHOICES = 12
+
+
+def _named(elements, generation: int) -> str:
+    return ", ".join(f"{e.qualified(generation)} {(e.name or e.role)!r}" for e in elements[:NAMED_CHOICES])
 
 
 def _backend_of(ref: str) -> str:
@@ -514,6 +526,38 @@ class Session:
         with self._lock:
             return self._read_named(_backend_of(parsed))
 
+    def _by_name(self, name: str) -> tree.Element:
+        """A control named where its ref should be: `click_element(ref="Music")`.
+
+        Small models do this (measured: a 9B in Spotify, 2026-09-26) and were
+        told only "there is no element 'Music'" with a list of bare refs —
+        nothing to connect the name to, so the next step was another read.
+        One actionable control with exactly that name is what was meant; more
+        than one is a question, answered with names beside the refs.
+        """
+        wanted = name.strip().casefold()
+        with self._lock:
+            reads = [self._read_named(b) for b in ("cua", "window", "page")]
+            generation = self.generation
+        for snapshot in reads:
+            if snapshot is None:
+                continue
+            found = [e for e in snapshot.actionable() if (e.name or "").strip().casefold() == wanted]
+            if len(found) == 1:
+                self.last_resolution = {"ref": found[0].ref, "resolved": "by name",
+                                        "generation": generation}
+                return found[0]
+            if found:
+                raise LookupError(
+                    f"{len(found)} controls here are called {name!r}: {_named(found, generation)}. "
+                    "Use the ref of the one you mean.")
+        known = next((s for s in reads if s is not None), None)
+        choices = _named(known.actionable(), generation) if known is not None else ""
+        raise LookupError(
+            f"{name!r} is not a ref, and nothing in this window's last read is called that. "
+            "Refs look like e12@4. "
+            + (f"Controls here include: {choices}." if choices else "Read the window first."))
+
     def element(self, ref: str) -> tree.Element:
         """Resolve a ref against the CURRENT read, rebinding it if it is stale.
 
@@ -538,6 +582,8 @@ class Session:
         something else" are not close together.
         """
         parsed, stamp = tree.parse_ref(ref)
+        if not REF_SHAPE.match(parsed):
+            return self._by_name(parsed)
         backend = _backend_of(parsed)
         with self._lock:
             snapshot = self._read_named(backend)
@@ -572,11 +618,10 @@ class Session:
                 self.last_resolution = {"ref": parsed, "resolved": "direct",
                                         "generation": generation}
                 return element
-            available = ", ".join(e.qualified(generation)
-                                  for e in snapshot.actionable()[:12])
+            available = _named(snapshot.actionable(), generation)
             raise LookupError(
                 f"There is no element {parsed!r} in the last read of this "
-                f"window. Actionable refs were: {available or 'none'}. Read "
+                f"window. Actionable ones were: {available or 'none'}. Read "
                 "the window again if it has changed.")
 
         # Stale, and recent enough to still know what it meant.

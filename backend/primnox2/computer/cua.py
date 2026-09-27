@@ -50,6 +50,7 @@ resolves, to something else, succeeding and verifying and being wrong.
 from __future__ import annotations
 
 import threading
+import time
 
 from . import cua_driver, targets, tree
 from .cua_driver import DriverError, Unavailable      # noqa: F401  — re-exported
@@ -381,7 +382,23 @@ def read(target: targets.Target) -> tree.Snapshot:
 
     link = Link(target.pid, target.hwnd)
     limit = BROWSER_MAX_ELEMENTS if target.is_browser else MAX_ELEMENTS
-    payload = link.snapshot(limit=limit)
+    snapshot = _snapshot(target, link, limit)
+    # A Chromium-based window builds its accessibility tree only once
+    # something asks, so the first answer is a stub (tree.read does the same
+    # wait on the native route). Measured on Spotify through the driver: 5
+    # elements on the first read, then 271.
+    if (target.is_chromium and (not any(e.actionable() for e in snapshot.elements)
+                                or tree._stub_document(snapshot.elements))
+            and tree._claim_activation(target.hwnd)):
+        time.sleep(tree.BROWSER_ACTIVATION_S)
+        # A fresh read: the link keeps its last answer, which is the stub.
+        snapshot = _snapshot(target, link, limit, refresh=True)
+    return snapshot
+
+
+def _snapshot(target: targets.Target, link: "Link", limit: int, *,
+              refresh: bool = False) -> tree.Snapshot:
+    payload = link.snapshot(limit=limit, refresh=refresh)
     rows = payload.get("elements") or []
 
     elements: list[tree.Element] = []
