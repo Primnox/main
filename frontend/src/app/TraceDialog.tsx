@@ -62,6 +62,19 @@ export function TraceDialog({ turnId, onClose }: { turnId: string | null; onClos
     };
   }, [turnId]);
 
+  // A trace opened mid-turn is a snapshot; keep it current until it stops recording.
+  const recording = !!trace?.live;
+  useEffect(() => {
+    if (!turnId || !recording) return;
+    const timer = window.setInterval(() => {
+      api
+        .trace(turnId)
+        .then((t: Trace) => setTrace(t))
+        .catch(() => undefined);
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [turnId, recording]);
+
   if (!turnId) return null;
   const text = trace ? (view === 'timeline' ? trace.timeline.join('\n') : JSON.stringify(trace.entries, null, 2)) : '';
 

@@ -410,6 +410,12 @@ class Scheduler:
         # limit ended a turn that had done its work on the first call.
         seen_calls: dict[str, dict] = {}
         blocked_repeats = 0
+        # Whether a tool actually acted on a window this turn, and whether an
+        # unbacked "it has been done" has already been challenged once.
+        acted_on_screen = False
+        used_desktop = False
+        changed_document = False
+        claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
         # about it — apart from the reply, not appended to it.
@@ -458,6 +464,7 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             step_scrub_map: list = []
+            shown_before = len(visible_total)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
                                                scrub_map_out=step_scrub_map,
@@ -493,6 +500,28 @@ class Scheduler:
 
             call = tools.parse_call(reply)
             if call is None:
+                claim = (None if claim_challenged or step >= max_steps
+                         else _unbacked_claim(reply, conversation_id,
+                                              acted_on_screen=acted_on_screen,
+                                              used_desktop=used_desktop,
+                                              changed_document=changed_document))
+                if claim:
+                    # Measured on qwen2.5:7b: "The Harness Player app has been
+                    # paused." — nothing called, the player still playing. The
+                    # claim is taken back out of the reply (the app shows the
+                    # final text, not the stream) and the model is told, once,
+                    # to do it or to say plainly that it was not done.
+                    claim_challenged = True
+                    del visible_total[shown_before:]
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f'[check] You said "{claim}", but no tool did that '
+                                     "in this turn, so it did not happen. Do it now with a tool "
+                                     "call, or tell the user plainly that it was not done."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s claimed %r with no screen action; challenged",
+                                      turn_id, claim)
+                    continue
                 break
 
             if step == max_steps:
@@ -552,6 +581,12 @@ class Scheduler:
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
             result = tools.execute(call["name"], call["arguments"], ctx)
+            if call["name"] in _DESKTOP_TOOLS:
+                used_desktop = True
+            if call["name"] in _SCREEN_ACTIONS and result.get("status", "success") == "success":
+                acted_on_screen = True
+            if call["name"] in _DOCUMENT_ACTIONS and result.get("status", "success") == "success":
+                changed_document = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
             if call["name"] in _CODE_TOOLS:
@@ -688,6 +723,17 @@ class Scheduler:
                            "request — try again, start a new chat, or pick a larger "
                            "model. Nothing was lost.")
                 reason = "local model returned zero tokens"
+            elif _via_gateway():
+                # OmniRoute answers an exhausted pool with an EMPTY 200 on a
+                # stream (the 503 and its reason only come back without
+                # streaming). Measured: every connected provider out of quota
+                # or signed out, and each turn just said "no text back".
+                message = ("OmniRoute accepted the request, but none of its "
+                           "connected providers answered — they may be out of quota "
+                           "or signed out. Reconnect one in the OmniRoute dashboard "
+                           f"({_gateway_dashboard()}), or pick another model. "
+                           "Nothing was lost.")
+                reason = "gateway returned zero tokens"
             else:
                 message = ("The provider accepted the request and sent no text back. "
                            "That is usually a rate limit or a model that is "
@@ -979,6 +1025,80 @@ def _strip_breadcrumbs(text: str) -> str:
     return _BREADCRUMB.sub("", text)
 
 
+# Tools that change something in a window, and every desktop tool. A reply
+# claiming a screen action is only believed when one of the first ran.
+_SCREEN_ACTIONS = frozenset({
+    "click_element", "type_into", "press_keys", "run_steps", "replay_workflow",
+    "drag_element", "scroll_window", "click_at", "undo_last",
+})
+_DESKTOP_TOOLS = _SCREEN_ACTIONS | {"list_windows", "control_window", "read_window",
+                                    "end_control", "wait_for", "read_page"}
+_SCREEN_CLAIM = re.compile(
+    r"\b(?:has|have) been (?:pressed|paused|played|clicked|typed|entered|toggled|turned (?:on|off))\b|"
+    r"\bi(?:'ve| have) (?:pressed|paused|clicked|typed|entered|toggled|turned (?:on|off))\b",
+    re.IGNORECASE)
+
+
+# Tools that change a note (workspace). A reply claiming a note was
+# updated is only believed when one of these ran — measured on qwen2.5:7b:
+# "The note has been updated to include coffee", nothing called, still v1.
+_DOCUMENT_ACTIONS = frozenset({"create_workspace", "update_workspace"})
+_DOCUMENT_CLAIM = re.compile(
+    r"\b(?:has|have) been (?:updated|edited|changed|saved|appended|added to)\b|"
+    r"\bi(?:'ve| have) (?:updated|edited|changed|saved|appended|added)\b",
+    re.IGNORECASE)
+
+
+def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
+                    used_desktop: bool, changed_document: bool) -> "str | None":
+    """The phrase in `reply` claiming something was done that no tool did this
+    turn — a screen action while the desktop is in play, or a note change
+    while this conversation has a note. Anything else is left alone."""
+    reply = reply or ""
+    m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
+    if m and (used_desktop or _desktop_live(conversation_id)):
+        return m.group(0)
+    m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
+    if m and _has_workspace(conversation_id):
+        return m.group(0)
+    return None
+
+
+def _desktop_live(conversation_id: str) -> bool:
+    try:
+        from ..computer import session as sessions
+        return bool(sessions.live(conversation_id))
+    except Exception:
+        return False
+
+
+def _has_workspace(conversation_id: str) -> bool:
+    try:
+        return db.connect().execute(
+            "SELECT 1 FROM turn_workspaces tw JOIN turns t ON t.id = tw.turn_id"
+            " WHERE t.conversation_id = ? LIMIT 1", (conversation_id,)).fetchone() is not None
+    except Exception:
+        return False
+
+
+def _via_gateway() -> bool:
+    try:
+        provider, _ = gateway.active_provider()
+    except Exception:
+        return False
+    return getattr(provider, "kind", None) == "gateway"
+
+
+def _gateway_dashboard() -> str:
+    try:
+        provider, _ = gateway.active_provider()
+        base = str(getattr(provider, "base_url", "") or "")
+    except Exception:
+        base = ""
+    root = base.rstrip("/").removesuffix("/v1") or "http://127.0.0.1:20128"
+    return f"{root}/dashboard"
+
+
 def _served_locally() -> bool:
     try:
         provider, _ = gateway.active_provider()
@@ -986,6 +1106,13 @@ def _served_locally() -> bool:
         return False
     if getattr(provider, "is_ollama", False):
         return True
+    # The provider's own answer knows its catalogue kind. OmniRoute listens on
+    # 127.0.0.1 and forwards to a cloud model, so the URL alone called every
+    # empty cloud reply "the model on this computer" and sent people off to
+    # shorten chats or load a bigger local model that was never involved.
+    is_local = getattr(provider, "is_local", None)
+    if isinstance(is_local, bool):
+        return is_local
     base = str(getattr(provider, "base_url", "") or "")
     return any(h in base for h in ("127.0.0.1", "localhost", "[::1]"))
 
@@ -996,6 +1123,10 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     `retryable` has to be truthful: a missing key and a rate limit are both
     failures, but only one of them is worth showing a retry button for.
     """
+    # First: a benched route's message names the route, the last error and
+    # the retry, and it may quote a 401 that is not Primnox's key to fix.
+    if isinstance(exc, gateway.ProviderBenched):
+        return "provider_unreachable", str(exc), True
     text = str(exc).lower()
     if "no api key is configured" in text:
         return "provider_auth", str(exc), False
@@ -1027,7 +1158,16 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return ("provider_unreachable",
                 "The provider returned a response that wasn't valid JSON — usually a "
                 "proxy or gateway error page rather than the model.", True)
-    if "urlopen" in text or "connection" in text or "timed out" in text:
+    # A timeout is not "unreachable": the provider was reached and did not
+    # answer in time. On this machine that means the model is slow for it.
+    if "timed out" in text or "timeout" in text:
+        if _served_locally():
+            return ("provider_unreachable",
+                    "The model on this computer took too long to start answering — it may be "
+                    "too large for this machine, or the conversation too long. Try a smaller "
+                    "model or a new chat. Nothing was lost.", True)
+        return "provider_unreachable", "The provider took too long to answer. Try again.", True
+    if "urlopen" in text or "connection" in text:
         return "provider_unreachable", "Couldn't reach the model provider.", True
     return "internal", "Something went wrong generating the reply.", True
 

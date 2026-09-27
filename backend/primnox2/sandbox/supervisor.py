@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import appcontainer
+from .interpreter import python_executable
 from .permissions import Manifest
 from .workspace import SCRIPT_NAMES
 
@@ -74,7 +75,9 @@ def available_backend(refresh: bool = False) -> str | None:
 
     value: str | None = None
     try:
-        if appcontainer.configured() or appcontainer.ensure_provisioned():
+        # ensure_provisioned, not configured(): it also re-grants the
+        # interpreter when its packages or its location changed.
+        if appcontainer.ensure_provisioned():
             value = APPCONTAINER
     except Exception:
         # A failure to establish isolation is never a reason to fall back to
@@ -210,7 +213,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 def _command(runtime: str, directory: Path) -> list[str]:
     script = directory / SCRIPT_NAMES[runtime]
     if runtime == "python":
-        return [sys.executable, "-I", "-u", str(script)]
+        return [python_executable(), "-I", "-u", str(script)]
     if runtime == "node":
         return ["node", "--preserve-symlinks", "--preserve-symlinks-main", str(script)]
     return ["cmd.exe", "/c", str(script)]

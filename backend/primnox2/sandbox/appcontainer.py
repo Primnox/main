@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 
 from .. import paths
+from .interpreter import python_executable
 
 APPCONTAINER_NAME = "PrimnoxSandboxV2"
 DISPLAY_NAME = "Primnox V2 Sandbox"
@@ -225,8 +226,38 @@ def _interpreter_marker() -> Path:
     return d / ".appcontainer_interpreter_grants"
 
 
+def _site_packages_stamp() -> str:
+    """When the interpreter's packages last changed.
+
+    pip installs by MOVING files out of %TEMP%, and a moved file keeps its old
+    DACL rather than inheriting the (OI)(CI) ACE — measured: pyarrow, installed
+    after the grant, had no ACE for the container SID, loaded inside it as an
+    empty namespace package, and took pandas down with it. site-packages' own
+    mtime moves whenever an entry is added or removed, so folding it into the
+    fingerprint re-runs the grant after an install instead of never.
+    """
+    stamps = []
+    for d in _interpreter_dirs():
+        sp = d / "Lib" / "site-packages"
+        try:
+            stamps.append(str(int(sp.stat().st_mtime)))
+        except OSError:
+            continue
+    return ",".join(stamps)
+
+
 def _interpreter_fingerprint(sid: str) -> str:
-    return sid + "|" + "|".join(sorted(str(p) for p in _interpreter_dirs()))
+    return (sid + "|" + "|".join(sorted(str(p) for p in _interpreter_dirs()))
+            + "|" + _site_packages_stamp())
+
+
+def interpreter_grants_current() -> bool:
+    try:
+        marker = _interpreter_marker()
+        return (marker.is_file()
+                and marker.read_text(encoding="utf-8").strip() == _interpreter_fingerprint(sid_string()))
+    except (OSError, SandboxUnavailable):
+        return False
 
 
 def configured() -> bool:
@@ -296,12 +327,23 @@ def _interpreter_dirs() -> list[Path]:
     "No pyvenv.cfg file" — a failure that looks like a broken sandbox rather
     than a missing grant.
     """
-    exe = Path(sys.executable)
+    exe = Path(python_executable())
     dirs = [exe.parent]
     if exe.parent.name.lower() in ("scripts", "bin"):
         dirs.append(exe.parent.parent)
-    base = Path(getattr(sys, "base_prefix", sys.prefix))
-    if base.exists() and base not in dirs:
+    if getattr(sys, "frozen", False):
+        # base_prefix is the backend's own unpack dir here, not the
+        # interpreter's; a venv names its base in pyvenv.cfg instead.
+        base = None
+        for cfg in (d / "pyvenv.cfg" for d in list(dirs)):
+            if cfg.is_file():
+                for line in cfg.read_text(encoding="utf-8", errors="replace").splitlines():
+                    key, _, value = line.partition("=")
+                    if key.strip().lower() == "home" and value.strip():
+                        base = Path(value.strip())
+    else:
+        base = Path(getattr(sys, "base_prefix", sys.prefix))
+    if base is not None and base.exists() and base not in dirs:
         dirs.append(base)
     return dirs
 
@@ -370,7 +412,14 @@ def provision() -> dict:
 
 
 def ensure_provisioned() -> bool:
-    return True if configured() else bool(provision().get("ok"))
+    # The interpreter grants are checked too, not just the profile marker. A
+    # profile provisioned once was never revisited: packages installed later
+    # stayed unreadable, and a machine that ran the 2.0.0-alpha had its grants
+    # fingerprinted against the frozen backend's folder, so the real Python
+    # the sandbox now uses would never have been granted at all.
+    if configured() and interpreter_grants_current():
+        return True
+    return bool(provision().get("ok"))
 
 
 # ── Command construction ─────────────────────────────────────────────────────
@@ -409,7 +458,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
             "    sys.stdout.flush(); sys.stderr.flush()\n",
             encoding="utf-8",
         )
-        return f'"{sys.executable}" "{wrapper}"'
+        return f'"{python_executable()}" "{wrapper}"'
 
     if runtime == "node":
         script = session_dir / "main.js"
@@ -469,7 +518,7 @@ def _environment(session_dir: Path) -> dict:
         "COMSPEC": os.environ.get("COMSPEC", rf"{system_root}\System32\cmd.exe"),
         "PATH": os.pathsep.join([
             rf"{system_root}\System32", system_root, rf"{system_root}\System32\Wbem",
-            str(Path(sys.executable).parent),
+            str(Path(python_executable()).parent),
         ]),
         "PATHEXT": ".COM;.EXE;.BAT;.CMD;.JS",
         "TEMP": str(session_dir / "temp"),
@@ -478,6 +527,12 @@ def _environment(session_dir: Path) -> dict:
         "NUMBER_OF_PROCESSORS": os.environ.get("NUMBER_OF_PROCESSORS", "1"),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1",
+        # With no home at all, Path.home() raised and matplotlib could not be
+        # imported, so charts were reported unavailable. The home below is set
+        # but unreachable, so matplotlib's config goes in the execution's own
+        # directory. Measured 2026-09-27 in the AppContainer: pandas, matplotlib
+        # and a saved chart run, and `~/Desktop` is still refused.
+        "MPLCONFIGDIR": str(session_dir / "temp"),
     }
     # A home the sandbox cannot create. With none set, `~` stayed literal and
     # "~/Desktop/PrimnoxTest" became a folder named `~` inside the sandbox:

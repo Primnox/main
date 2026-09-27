@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, routing
+from . import failures, health, memory_probe, routing
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -273,6 +273,13 @@ class EchoProvider:
 # multi-step tool turn on a small model) — this exists to bound a provider
 # that has gone genuinely silent, not to rush one that is merely slow.
 _STREAM_DEADLINE_S = 180.0
+# A model on this machine is bounded by the machine, not by a network: a 7B
+# model on CPU with the tool catalogue in its prompt measured past 120s before
+# its first token (2026-09-26, 7 GB RAM, integrated GPU), and every such turn
+# failed as "couldn't reach the provider". The cloud limits above exist to cut
+# off a stalled connection; nothing stalls on localhost, it is just slow.
+_LOCAL_READ_TIMEOUT_S = 600.0
+_LOCAL_STREAM_DEADLINE_S = 900.0
 
 
 def _bounded_stream(resp, deadline_s: float = _STREAM_DEADLINE_S):
@@ -375,6 +382,12 @@ class OpenAICompatProvider:
             return self._needs_key
         return not self.is_local
 
+    def _timeouts(self) -> tuple[float, float]:
+        """(per-read timeout, whole-reply deadline) — generous on this machine."""
+        if self.is_local:
+            return _LOCAL_READ_TIMEOUT_S, _LOCAL_STREAM_DEADLINE_S
+        return 120.0, _STREAM_DEADLINE_S
+
     @property
     def is_ollama(self) -> bool:
         if self.kind:
@@ -426,8 +439,9 @@ class OpenAICompatProvider:
                 **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
             },
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            for raw in _bounded_stream(resp):
+        read_timeout, deadline = self._timeouts()
+        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+            for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line.startswith("data:"):
                     continue
@@ -483,8 +497,9 @@ class OpenAICompatProvider:
             headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
                      **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})},
         )
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            for raw in _bounded_stream(resp):
+        read_timeout, deadline = self._timeouts()
+        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+            for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line:
                     continue
@@ -1017,7 +1032,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # skipped is not an attempt, and must not consume the turn's budget.
         if health.is_open(cand.key):
             note(provider=cand.label, model=cand.model, status="skipped",
-                 reason="circuit_open", opens_in_s=round(health.opens_in_s(cand.key), 1))
+                 reason="circuit_open", opens_in_s=round(health.opens_in_s(cand.key), 1),
+                 error=(health.circuit(cand.key).last_error or "")[:300])
             continue
 
         # Scrubbed once for the whole chain, not once per attempt: every cloud
@@ -1037,8 +1053,22 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         log.info("attempt %d/%d -> %s (%s)%s",
                  tried, policy.max_attempts, cand.label, cand.model,
                  " [failover]" if attempts else "")
+        # A web-bridge route that drops everything but the last message
+        # (memory_probe.py) gets the conversation folded into that message.
+        # Unknown web routes are asked in the background, so the turn never
+        # waits on the probe. Every other route is sent exactly what it
+        # always was.
+        payload = outbound
+        if not cand.is_local and memory_probe.is_web_route(cand.model):
+            base = str(getattr(cand.provider, "base_url", "") or "")
+            if memory_probe.forgetful(base, cand.model):
+                payload = memory_probe.flatten(outbound)
+                log.info("%s forgets history — sending the conversation as one message",
+                         cand.label)
+            elif memory_probe.verdict(base, cand.model) is None:
+                memory_probe.probe_in_background(cand.provider, cand.model)
         try:
-            stream = _open_stream(cand.provider, outbound, cand.model,
+            stream = _open_stream(cand.provider, payload, cand.model,
                                   usage, thinking, on_thinking)
             # The generator body has not run yet. THIS is where the request is
             # actually made, and therefore where a dead provider announces
@@ -1104,6 +1134,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                         f"{'(' + a['reason'] + ')' if a.get('reason') else ''}"
                         for a in attempts) or "no candidates at all")
     if first_exception is None:
+        # Nothing was TRIED is not the same as nothing configured. A route
+        # whose breaker is open is skipped, not attempted — measured
+        # 2026-09-26: OmniRoute's deepseek-web login expired (401), the breaker
+        # opened for 300s, and every turn in that window told the user no
+        # provider was configured, which surfaced as "Something went wrong".
+        benched = [a for a in attempts if a.get("reason") == "circuit_open"]
+        if benched:
+            first = benched[0]
+            why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
+            raise ProviderBenched(
+                f"{first['provider']} ({first['model']}) is paused for about "
+                f"{max(1, round(first.get('opens_in_s') or 0))}s after repeated failures"
+                + (f" — last error: {why}" if why else "")
+                + ". Primnox will try it again automatically; fix the cause or pick "
+                  "another model to continue now.")
         raise RuntimeError(
             "No provider is configured. Add one in Settings — Primnox has "
             "nothing to send this turn to.")
@@ -1114,6 +1159,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
     ) from first_exception
+
+
+class ProviderBenched(RuntimeError):
+    """Every candidate was skipped because its breaker is open."""
 
 
 def _commit_scrub_map(sess, scrub_map: list | None) -> None:

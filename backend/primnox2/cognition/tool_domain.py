@@ -44,7 +44,13 @@ _DESKTOP_SHAPE_RE = re.compile(
     # which cannot reach the user's files ("Access is denied").
     r'folders?|rename|downloads|file explorer|explorer|save as|'
     r'paint|calculator|vs ?code|visual studio code|'
-    r'[a-z]:\\)\b',
+    r'[a-z]:\\|'
+    # Operating a media app, and naming the capability itself. Measured
+    # 2026-09-26, every one of these hid the desktop tools: "can you play
+    # shape of you in spotify", "skip this song on spotify", "pause the
+    # music", "use CUA", "use computer use to do it", "yeah so control now".
+    r'play|pause|resume|skip|song|music|track|playlist|volume|mute|unmute|'
+    r'cua|computer[- ]use|control|launch|open)\b',
     re.IGNORECASE,
 )
 
@@ -67,6 +73,19 @@ def wants_desktop(user_text: "str | None") -> bool:
     stronger signal is `tools/runtime.py::_focus()`'s job, not this one's).
     """
     return bool(user_text) and bool(_DESKTOP_SHAPE_RE.search(user_text))
+
+
+def continues_desktop(recent_texts: "list[str]") -> bool:
+    """Whether the conversation was just about the desktop.
+
+    A reply to an offer carries none of the offer's words: the assistant says
+    "want me to list your windows and control Spotify?", the user says "yes",
+    and "yes" matches nothing — so the tools the offer was about vanished on
+    exactly the turn that accepted it. Measured in a live chat: the model
+    offered window control, heard "yes", and answered "I don't have a request
+    yet". The previous exchange is the signal a short follow-up doesn't have.
+    """
+    return any(t and _DESKTOP_SHAPE_RE.search(t) for t in recent_texts)
 
 
 def names_open_window(user_text: "str | None", titles: "list[tuple[str, str]]") -> bool:

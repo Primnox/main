@@ -19,3 +19,10 @@ html, body, #root {
   margin: 0;
   height: 100%;
 }
+
+/* Thin, theme-following scrollbars. `color-scheme` (set from the theme mode)
+ * picks light or dark native chrome; these keep them out of the way. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 28%, transparent) transparent;
+}

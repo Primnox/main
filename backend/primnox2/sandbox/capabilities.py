@@ -73,11 +73,22 @@ def detect(force: bool = False) -> dict[str, bool]:
     if _memo is not None and not force:
         return _memo
 
+    # Keyed on the interpreter as well as the age. The answer is a property of
+    # one Python install, and the 2.0.0-alpha build probed with the frozen
+    # backend exe (see interpreter.py): its all-False result would otherwise
+    # outlive the fix by a week and keep telling the model nothing is there.
+    try:
+        from .interpreter import python_executable
+        interpreter = python_executable()
+    except Exception:
+        interpreter = ""
+
     cache = _cache_path()
     if not force and cache.is_file():
         try:
             blob = json.loads(cache.read_text(encoding="utf-8"))
-            if time.time() - blob.get("at", 0) < CACHE_TTL_S:
+            if (time.time() - blob.get("at", 0) < CACHE_TTL_S
+                    and blob.get("interpreter") == interpreter):
                 _memo = blob["capabilities"]
                 return _memo
         except (OSError, json.JSONDecodeError, KeyError):
@@ -90,20 +101,27 @@ def detect(force: bool = False) -> dict[str, bool]:
         manifest=permissions.manifest_for("python", permissions.SAFE, timeout_s=120),
     )
     caps = {m: False for m in PROBES}
+    probed = False
     for line in (result.get("stdout") or "").splitlines():
         if line.startswith("CAPS:"):
             try:
                 caps.update(json.loads(line[5:]))
+                probed = True
             except json.JSONDecodeError:
                 pass
             break
 
     _memo = caps
-    try:
-        cache.write_text(json.dumps({"at": time.time(), "capabilities": caps}),
-                         encoding="utf-8")
-    except OSError:
-        pass
+    # Only a probe that RAN is an answer. One that never printed its line (the
+    # sandbox could not start an interpreter) says nothing about the libraries,
+    # and caching it as "none installed" for a week is what kept the model
+    # declining to make PDFs and charts long after the sandbox came back.
+    if probed:
+        try:
+            cache.write_text(json.dumps({"at": time.time(), "interpreter": interpreter,
+                                         "capabilities": caps}), encoding="utf-8")
+        except OSError:
+            pass
     return caps
 
 

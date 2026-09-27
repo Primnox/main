@@ -52,6 +52,12 @@ class ReplayRecorder:
         """Record this specific turn even when tracing is otherwise off."""
         with self._lock:
             self._watched.add(turn_id)
+            # Seed the trace so it exists from the click on. Otherwise a turn
+            # quietly waiting on its provider has no entries yet, dump() finds
+            # nothing, and the dialog says no trace was recorded — right after
+            # the user pressed "Record trace".
+            self._traces.setdefault(turn_id, []).append(
+                {"at": now_ms(), "category": "trace", "action": "recording started"})
         self.start()
 
     def _recording(self, turn_id: str | None) -> bool:

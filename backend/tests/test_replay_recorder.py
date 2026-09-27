@@ -197,3 +197,17 @@ def test_trace_persists_to_disk(conversation, scripted):
     # finished turn.
     from primnox2 import paths
     assert (paths.traces_dir() / f"{tid}.json").is_file()
+
+
+def test_a_turn_watched_mid_flight_reads_back_before_its_next_event():
+    """"Record trace" on a turn still waiting on its provider used to 404 —
+    no entries yet — and the dialog said no trace was recorded, right after
+    the user asked for one."""
+    tid = "turn_watch_seed_probe"
+    recorder.watch(tid)
+    try:
+        trace = recorder.dump(tid)
+        assert trace is not None and trace["live"] is True
+        assert recorder.timeline(tid)
+    finally:
+        recorder.flush(tid)

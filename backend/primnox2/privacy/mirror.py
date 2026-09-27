@@ -188,6 +188,11 @@ _NER_MIN_SCORE_BY_LABEL: dict[str, float] = {
     # Separation is as clean as USERAGENT's — 0.90 sits well clear on both
     # sides, so it stays the standard gate rather than reaching for 0.99.
     "STREET": 0.90,
+    # No gate before, so it ran at the 0.40 default: 'vercel' went through as
+    # STATE at 0.50. Real states measured 0.897 (Kerala) to 0.994; 0.85 sits
+    # under all of them. It cannot separate 'spotify' (0.924) — _NEVER_SCRUB
+    # does that — only the long tail below.
+    "STATE": 0.85,
 }
 
 _REDACT_LABELS = {
@@ -216,6 +221,21 @@ _NEVER_SCRUB = {
     "primnox", "nox", "claude", "anthropic", "groq", "openai", "gpt", "chatgpt",
     "gemini", "google", "ollama", "llama", "mixtral", "qwen", "gemma", "deepseek",
     "ai", "assistant", "user", "system", "bot",
+    # Apps and services people ask Primnox to open or drive. None of them is
+    # personal data, and every one is the object of the request. Measured
+    # 2026-09-26: "play counting the stars in spotify" tagged 'spotify' STATE
+    # at 0.924 — real states score 0.897-0.994, so no gate separates them —
+    # and repeat propagation then scrubbed it in every later turn. The model
+    # was asked to control "the §STATE_1§ window" for eleven turns, said the
+    # name "came through as a placeholder token", and never did the task.
+    "spotify", "youtube", "youtube music", "netflix", "prime video", "twitch",
+    "discord", "slack", "whatsapp", "telegram", "signal", "teams",
+    "microsoft teams", "zoom", "skype", "outlook", "gmail", "notion",
+    "obsidian", "chrome", "google chrome", "edge", "microsoft edge", "firefox",
+    "brave", "opera", "safari", "notepad", "excel", "word", "powerpoint",
+    "onenote", "vs code", "vscode", "visual studio", "github", "gitlab",
+    "figma", "canva", "photoshop", "vlc", "steam", "docker", "vercel",
+    "file explorer", "explorer", "calculator", "paint", "terminal",
 }
 
 # Measured 2026-08-30: "what's the capital of australia" scrubbed "australia"
@@ -696,6 +716,7 @@ _DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
 # can legitimately sit inside a longer run of digits, and rejecting those for
 # not aligning to a word boundary would be a leak.
 _NAME_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
+_PLACE_LABELS = {"CITY", "STATE", "COUNTY", "STREET"}
 
 
 def _is_word_fragment(text: str, start: int, end: int) -> bool:
@@ -1013,7 +1034,9 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
 
 def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
     """The checks that depend on what surrounds a span, not on its text."""
-    if label in _NAME_LABELS and _is_word_fragment(text, start, end):
+    # Places occupy whole words exactly as names do: 'deploy in vercel' came
+    # back 'ver§CITY_1§' — the tail of a word labelled CITY on its own.
+    if label in _NAME_LABELS | _PLACE_LABELS and _is_word_fragment(text, start, end):
         return True
     if _is_numeric_sequence_fragment(text, start, end):
         return True
@@ -1021,7 +1044,37 @@ def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
         return True
     if label == "EYECOLOR" and _is_unanchored_eyecolor(text, start, end):
         return True
+    if label in _NUMERIC_LABELS and _is_arithmetic_expression(text, start, end):
+        return True
     return False
+
+
+# Measured 2026-09-26, live: "Now use run_python to compute 2**20." reached
+# the model as "compute §AMOUNT_1§". It could not know the value, re-ran the
+# previous turn's code, and the turn failed as an "unfinished tool call".
+# The model is MORE sure of the wrong answer than the right one — '2**20'
+# AMOUNT 0.948, '3**10' 0.934, while a real '2,300 rupees' scores 0.694 — so
+# no gate separates them. Shape does: digits joined by an arithmetic operator
+# are a calculation, not an account, PIN or sum of money.
+#
+# '-' and '/' are deliberately NOT operators here: phone numbers, card
+# numbers and dates are written with them, and those must still be scrubbed.
+_NUMERIC_LABELS = {
+    "AMOUNT", "PIN", "CREDITCARDCVV", "AGE", "HEIGHT", "BUILDINGNUMBER",
+    "MASKEDNUMBER", "ACCOUNTNUMBER", "PHONEIMEI", "ZIPCODE",
+}
+_EXPRESSION_CHARS = set("0123456789.,() 	*^+×÷")
+_ARITHMETIC_RE = re.compile(r"\d\s*(?:\*\*|[*^+×÷])\s*\(?\s*\d")
+
+
+def _is_arithmetic_expression(text: str, start: int, end: int) -> bool:
+    """Whether a numeric span is part of a calculation like 2**20 or 17 * 23."""
+    s, en = start, end
+    while s > 0 and text[s - 1] in _EXPRESSION_CHARS:
+        s -= 1
+    while en < len(text) and text[en] in _EXPRESSION_CHARS:
+        en += 1
+    return bool(_ARITHMETIC_RE.search(text[s:en]))
 
 
 def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:

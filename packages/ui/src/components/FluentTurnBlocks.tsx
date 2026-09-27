@@ -134,6 +134,11 @@ export function PermissionPrompt({
     }
   };
 
+  // Policy already decided an automatic grant, and the execution row below
+  // records what ran. A full card per call repeated the code and the sandbox
+  // line for nothing a person had to do.
+  if (request.auto || request.resolved === 'allow_auto') return null;
+
   return (
     <div className={styles.card}>
       <div className={styles.cardHead}>
@@ -145,11 +150,7 @@ export function PermissionPrompt({
 
       {request.resolved ? (
         <Caption1 className={styles.resolved}>
-          {/* An automatic grant has no option the user picked, so there is no
-              label to show — it used to print the internal id `allow_auto`. */}
-          {request.auto || request.resolved === 'allow_auto'
-            ? 'Allowed automatically'
-            : `You chose · ${request.options.find((o) => o.id === request.resolved)?.label ?? RESOLVED_LABEL[request.resolved] ?? request.resolved}`}
+          {`You chose · ${request.options.find((o) => o.id === request.resolved)?.label ?? RESOLVED_LABEL[request.resolved] ?? request.resolved}`}
         </Caption1>
       ) : (
         <>

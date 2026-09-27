@@ -93,15 +93,20 @@ def test_since_leaves_out_older_replies(chat):
 
 
 def test_the_chats_using_the_most_come_first():
+    # Token counts no stray turn can outrank. The summary keeps only the top
+    # conversations since `start`, and in the full suite a turn still
+    # finishing in the background from an earlier test could land in that
+    # window with more tokens than a 100-token chat and push "Small" off the
+    # list — the test then failed only when run with everything else.
     small = turns.create_conversation("Small")["id"]
     big = turns.create_conversation("Big")["id"]
     start = int(time.time() * 1000) - 1
-    _reply(small, CLOUD_UNPRICED)
-    _reply(big, LOCAL)
+    _reply(small, {**CLOUD_UNPRICED, "input_tokens": 8_000_000, "output_tokens": 0})
+    _reply(big, {**LOCAL, "input_tokens": 9_000_000, "output_tokens": 0})
     s = usage.summary(since=start)
     mine = [c for c in s["conversations"] if c["id"] in (small, big)]
     assert [c["title"] for c in mine] == ["Big", "Small"]
-    assert mine[0]["tokens"] == 1200
+    assert mine[0]["tokens"] == 9_000_000
 
 
 def test_an_older_reply_without_where_it_ran_is_judged_by_saved_profiles(chat, monkeypatch):
