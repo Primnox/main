@@ -376,6 +376,14 @@ def system_prompt(*, incognito: bool = False,
     # the same way.
     if COMPUTER_USE and focus == "no_desktop":
         prompt += "\n\n" + observed_rule()
+        # Measured with Ornith-1.5 9B: "how many screenshots did i take this
+        # month?" read as no desktop work, so the model tried the sandbox four
+        # times and told the user their files were out of reach.
+        if _advertised("list_folder"):
+            prompt += ("\nrun_python and run_shell cannot see the user's own files. For anything in "
+                       "Documents, Desktop, Downloads, Pictures, Music or Videos, use list_folder"
+                       + (", and change_files to change them" if _advertised("change_files") else "")
+                       + ".\n")
     elif COMPUTER_USE:
         prompt += (
             "\n\nUsing the desktop takes three calls, always in this order:\n"

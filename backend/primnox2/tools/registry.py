@@ -280,6 +280,11 @@ ALWAYS_ADVERTISED = frozenset({
     # "search youtube for X" does not read as desktop work, and the answer to
     # it — show the page — must not be narrowed away with the desktop tools.
     "open_item",
+    # "how many screenshots did i take this month?" is about the user's files
+    # without sounding like it: with these narrowed away, a 9B tried the
+    # sandbox and told the user their files were out of reach.
+    "list_folder",
+    "change_files",
 })
 
 
@@ -329,7 +334,9 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
         # any other focus value, because isolating IT was measured to make
         # recall worse, not better — see the module docstring in
         # cognition/tool_domain.py.
-        specs = [s for s in specs if s.name not in DESKTOP_TOOLS]
+        # ALWAYS_ADVERTISED survives this too: the file tools and open_item
+        # answer requests that do not sound like desktop work.
+        specs = [s for s in specs if s.name not in DESKTOP_TOOLS or s.name in ALWAYS_ADVERTISED]
     if only:
         # A shortlist from `retrieval.candidates`, which ranks tools against
         # the request. Registry ORDER is preserved rather than ranking order:

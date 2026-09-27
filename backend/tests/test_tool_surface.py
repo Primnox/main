@@ -160,8 +160,12 @@ def test_no_desktop_focus_drops_exactly_the_desktop_family():
         pytest.skip("Computer Use is not in this build, so there is no desktop "
                     "family to narrow away")
     focused = registry.describe_for_prompt(focus="no_desktop")
-    for tool in registry.DESKTOP_TOOLS:
-        assert tool not in focused, f"{tool} should be narrowed away by focus=no_desktop"
+    for tool in registry.DESKTOP_TOOLS - registry.ALWAYS_ADVERTISED:
+        assert f'<tool name="{tool}"' not in focused, f"{tool} should be narrowed away by focus=no_desktop"
+    # Except what answers requests that do not sound like desktop work — the
+    # user's files, and opening something for them (2026-09-26, Ornith 9B).
+    for tool in ("list_folder", "change_files", "open_item"):
+        assert f'<tool name="{tool}"' in focused, f"{tool} must survive focus=no_desktop"
 
 
 def test_no_desktop_focus_keeps_everything_else():
@@ -387,6 +391,7 @@ def test_a_blind_read_is_not_summarised_as_a_count(monkeypatch):
 
     class FakeSession:
         target = window
+        reads_since_action = 0
         def capture(self):
             # The real code catches CaptureError specifically; a blind window
             # that also cannot be photographed is a real combination.
@@ -431,6 +436,7 @@ def test_a_normal_read_still_reports_its_count(monkeypatch):
         snapshot = None
         previous = None
         generation = 1
+        reads_since_action = 0
         def capture(self):
             from primnox2.computer import vision
             raise vision.CaptureError("not needed")
