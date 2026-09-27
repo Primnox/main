@@ -634,6 +634,49 @@ def correction_for(name: str, reason: str) -> str:
             f'is what went wrong.')
 
 
+_CLOSER = {"{": "}", "[": "]"}
+
+
+def _balance_brackets(body: str) -> str:
+    """The JSON with its brackets put right: a closer the structure did not
+    expect gets the missing ones inserted before it, one with nothing to close
+    is dropped, and whatever is still open at the end is closed.
+
+    Measured with Ornith-1.5 9B (2026-09-27): a change_files plan whose last
+    step closed with `}}` instead of `}]}` — one missing `]` in 990
+    characters, twice in a row, so the turn ended with nothing done. The
+    arguments this returns are still checked against the tool's schema, and a
+    change_files plan is still shown whole before it runs."""
+    out: list[str] = []
+    stack: list[str] = []
+    in_string = escaped = False
+    for ch in body:
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in _CLOSER:
+            stack.append(ch)
+        elif ch in ("}", "]"):
+            if ch not in (_CLOSER[s] for s in stack):
+                continue                      # closes nothing that is open
+            while _CLOSER[stack[-1]] != ch:
+                out.append(_CLOSER[stack.pop()])
+            stack.pop()
+        out.append(ch)
+    if in_string:
+        out.append('"')
+    out.extend(_CLOSER[s] for s in reversed(stack))
+    return "".join(out)
+
+
 def _parse_body(name: str, body: str) -> dict:
     """Turn a tool block's contents into arguments.
 
@@ -664,9 +707,20 @@ def _parse_body(name: str, body: str) -> dict:
         return {"name": name, "arguments": {}}
     if body.startswith("{"):
         try:
-            return {"name": name, "arguments": json.loads(body)}
+            # strict=False: a line break typed for real inside a string rather
+            # than as \n, which multi-line text invites.
+            return {"name": name, "arguments": json.loads(body, strict=False)}
         except json.JSONDecodeError as exc:
             malformed = f"{exc}"
+        repaired = _balance_brackets(body)
+        if repaired != body:
+            try:
+                arguments = json.loads(repaired, strict=False)
+            except json.JSONDecodeError:
+                pass
+            else:
+                if isinstance(arguments, dict):
+                    return {"name": name, "arguments": arguments}
         else:  # pragma: no cover - unreachable, json either raises or returns
             malformed = ""
     else:
@@ -798,7 +852,7 @@ def _looks_complete(body: str) -> bool:
         return False
     if body.startswith("{"):
         try:
-            json.loads(body)
+            json.loads(body, strict=False)
         except json.JSONDecodeError:
             return False
         return True
