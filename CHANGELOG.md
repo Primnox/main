@@ -1,5 +1,73 @@
 # Changelog
 
+## 2.0.0-alpha refresh (2026-09-27)
+
+Found by driving the installed 2.0.0-alpha and, once it existed, by the new
+end-to-end harness (`python -m scripts.harness`, see `scripts/harness/README.md`).
+
+### 🪟 Desktop shell
+- **Window buttons work.** Minimise, maximise, close and double-click-to-maximise
+  were refused: `core:default` grants only read-only window permissions.
+- **One instance.** A second launch started another app whose backend killed the
+  first one's (both want port 4109). `tauri-plugin-single-instance` now focuses
+  the running window instead.
+- **Menus have a surface.** Every menu, dropdown and popover rendered transparent:
+  `packages/ui` resolved its own copy of Fluent, so portals could not see the
+  theme. `resolve.dedupe` in `vite.config.ts` pins one copy of each shared library.
+- Scrollbars follow the theme; the task chip no longer wraps or shows `0/0`;
+  auto-granted permissions no longer render a card per call; Mission control
+  no longer says "All clear" beside failed turns; "Record trace" works mid-turn.
+
+### 🧪 Sandbox
+- **Python runs in the packaged build.** `sys.executable` is the frozen backend,
+  so every `run_python` popped a PyInstaller error dialog. `sandbox/interpreter.py`
+  finds a real Python (override, bundled, then system).
+- **pandas and matplotlib work.** Packages installed after the one-time ACL grant
+  were unreadable in the AppContainer (pip moves files with their old DACL), and
+  the container had no home directory. Grants now follow `site-packages` changes;
+  the container gets a home inside its own directory.
+- The library probe no longer caches a probe that never ran, and is keyed on the
+  interpreter.
+
+### 🧠 Memory and models
+- **Web-bridge routes that forget are caught.** OmniRoute's `deepseek-web`
+  forwards only the last message, so the chat lost everything before it.
+  `models/memory_probe.py` probes web routes (and only web routes) once and folds
+  the conversation into one message for a route that forgets. API and local
+  models are sent exactly what they were before.
+- **Honest errors.** An empty reply through OmniRoute names OmniRoute and its
+  dashboard; a local model is no longer called "a model on this computer" when
+  it is a gateway; a benched route says which one, why, and that it will be
+  retried (it used to say "no provider configured"); a timeout is called a timeout.
+- **Local models get time.** 600s per read and 900s per reply on this machine
+  (was 120s/180s), so a 7B model on CPU is not cut off before its first token.
+- **DeepSeek's DSML tool markup** (both shapes) is parsed and run, never shown.
+- **OmniRoute starts without a console window** (`CREATE_NO_WINDOW`); a visible
+  terminal used to pop over the app and kill the gateway when closed.
+
+### 🔒 Privacy Mirror
+- **The PII model loads in the packaged build** (`torch.distributed` was excluded,
+  so it silently fell back to regex).
+- App names (Spotify, Discord, Chrome…) are never scrubbed; `STATE` is gated at
+  0.85; arithmetic (`2**20`) is no longer taken for an amount; a place label on
+  half a word is rejected.
+
+### 🤖 Computer use
+- The desktop tools are offered for media and app-control requests ("play … in
+  spotify", "use CUA", "pause the music") and for a "yes" that follows an offer.
+- A window whose only accessible elements are its title bar is **blind**, so the
+  model gets the screenshot fallback instead of an element list it cannot use.
+- **A claimed action needs a tool behind it.** A reply saying a screen action or
+  a note change happened when no tool did it is withdrawn, and the model is told
+  once to do it or say it was not done.
+
+### 🧰 Harness
+`scripts/harness`: 29 scenarios across memory (12), computer use (6), notes and
+calendar (2) and the sandbox (9), graded from ground truth — window state files,
+notes read back, calendar entries, files the sandbox created, exact numbers.
+Against the source build with qwen2.5:7b: everything passes except one sandbox
+scenario the model gets wrong itself (it summed the primes below 10,000).
+
 ## Unreleased (2026-09-06)
 
 ### 🖥️ Computer Use — restored, and the five faults that were hiding under it
