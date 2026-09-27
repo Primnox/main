@@ -1,7 +1,7 @@
 {
   "name": "primnox-v2-ui",
   "private": true,
-  "version": "2.0.0-alpha",
+  "version": "2.0.0-alpha.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
