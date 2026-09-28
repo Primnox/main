@@ -28,6 +28,9 @@
     "dev": "remotion studio",
     "generate": "python tools/generate.py",
     "make": "node tools/make.mjs",
+    "showreel:score": "node tools/showreel-score.mjs",
+    "showreel": "node tools/showreel-score.mjs && remotion render src/showreel/index.ts PrimnoxShowreel out/primnox-showreel.mp4 --codec=h264 --crf=16 --jpeg-quality=95 --audio-bitrate=320k",
+    "showreel:dev": "node tools/showreel-score.mjs && remotion studio src/showreel/index.ts",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
