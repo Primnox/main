@@ -1578,9 +1578,23 @@ async def vault_disable() -> dict:
 # ── Memory ───────────────────────────────────────────────────────────────────
 @app.get("/memories")
 async def list_memories(category: str | None = None, q: str | None = None) -> dict:
-    rows = memory.search(q) if q else memory.live(category)
+    # The tab is a view of history, so its search keeps retired memories that
+    # `recall_memory` (a question about now) leaves out.
+    rows = memory.search(q, include_superseded=True) if q else memory.live(category)
     return {"memories": rows, "stats": memory.stats(),
             "categories": list(memory.CATEGORIES)}
+
+
+@app.get("/memories/recheck")
+async def recheck_memories() -> dict:
+    """Which standing memories today's conflict rules would retire. Changes
+    nothing: the list is for the user to see before anything leaves the prompt."""
+    return {"proposals": memory.recheck_conflicts()}
+
+
+@app.post("/memories/recheck")
+async def apply_memory_recheck() -> dict:
+    return {"applied": memory.recheck_conflicts(apply=True)}
 
 
 @app.post("/memories")

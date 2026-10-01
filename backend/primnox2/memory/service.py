@@ -25,6 +25,7 @@ import re
 import time
 
 from ..cognition import conflict as memory_conflict
+from ..cognition import topics as memory_topics
 from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
@@ -223,6 +224,8 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     if category not in CATEGORIES:
         category = DEFAULT_CATEGORY
 
+    backfill_topics()
+    topic, kind = memory_topics.classify(text)
     existing_memories = live()
     # Only the LIVE head of each fact's chain is eligible to be duplicated or
     # superseded again — never a row `superseded_by` has already pointed
@@ -261,17 +264,19 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     # facts: this call is always an explicit user statement, not a weak
     # guess to hedge against.
     conflict = memory_conflict.resolve(
-        text, active_memories, similarity=_similarity, duplicate_threshold=threshold)
+        text, active_memories, similarity=_similarity, duplicate_threshold=threshold,
+        new_topic=topic, new_kind=kind)
 
     mem_id, ts = new_id(MEM), now_ms()
     pending = []
     with db.tx() as c:
         c.execute(
             "INSERT INTO memories (id,text,category,provenance,conversation_id,"
-            "                      turn_id,supersedes,created_at,updated_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?)",
+            "                      turn_id,supersedes,topic,kind,created_at,updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (mem_id, text, category, provenance, conversation_id, turn_id,
-             json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None, ts, ts),
+             json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None,
+             topic or "", kind, ts, ts),
         )
         if conflict.superseded_ids:
             c.executemany(
@@ -323,14 +328,23 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
     # against its exact old wording reports "already known" against
     # something nothing points to anymore, hiding what should be treated as
     # new information (see remember()'s comment for the reproduced case).
-    known: list[set[str]] = [
-        _tokens(r["text"]) for r in live(limit=1_000_000) if not r.get("superseded_by")
-    ]
+    backfill_topics()
+    # id -> tokens, for every memory still standing. A dict rather than a list
+    # because a memory this import retires must stop counting as "already
+    # known": otherwise a fact that returns after being replaced (A, then B
+    # replacing A, then A again) would be dropped as a duplicate of a row that
+    # is no longer current.
+    active: dict[str, dict] = {
+        r["id"]: {"id": r["id"], "text": r["text"], "topic": r.get("topic") or None,
+                  "kind": r.get("kind") or "fact"}
+        for r in live(limit=1_000_000) if not r.get("superseded_by")
+    }
+    known: dict[str, set[str]] = {i: _tokens(a["text"]) for i, a in active.items()}
 
-    def duplicate(tokens: set[str]) -> bool:
+    def duplicate(tokens: set[str], text: str) -> bool:
         if not tokens:
             return False
-        for other in known:
+        for other_id, other in known.items():
             if not other:
                 continue
             # Jaccard is bounded above by min/max of the two sizes, because the
@@ -342,28 +356,46 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
             if small / large < threshold:
                 continue
             if len(tokens & other) / len(tokens | other) >= threshold:
+                # Same exception as remember(): "Postgres 16" after "Postgres"
+                # scores as a restatement, but the version is the point of it.
+                if memory_conflict.is_refinement(text, active[other_id]["text"]):
+                    continue
                 return True
         return False
 
-    pending, duplicates = [], 0
+    pending, duplicates, retire = [], 0, []
     fallback = now_ms()
-    for row in rows:
+    # Chronological, because "which one replaced which" is a question about
+    # order. A corpus handed over newest-first would otherwise let an old fact
+    # retire the new one.
+    for row in sorted(rows, key=lambda r: int(r.get("created_at") or fallback)):
         text = _sanitize(row.get("text") or "")
         if not text:
             continue
         tokens = _tokens(text)
-        if duplicate(tokens):
+        if duplicate(tokens, text):
             duplicates += 1
             continue
-        known.append(tokens)
+        stamp = int(row.get("created_at") or fallback)
+        topic, kind = memory_topics.classify(text)
+        conflict = memory_conflict.resolve(
+            text, list(active.values()), similarity=_similarity,
+            duplicate_threshold=threshold, new_topic=topic, new_kind=kind)
+        mem_id = new_id(MEM)
+        for old_id in conflict.superseded_ids:
+            retire.append((mem_id, stamp, old_id))
+            active.pop(old_id, None)
+            known.pop(old_id, None)
+        active[mem_id] = {"id": mem_id, "text": text, "topic": topic, "kind": kind}
+        known[mem_id] = tokens
         category = row.get("category")
         pending.append((
-            new_id(MEM), text,
+            mem_id, text,
             category if category in CATEGORIES else DEFAULT_CATEGORY,
             row.get("provenance") or provenance,
             conversation_id, None,
-            int(row.get("created_at") or fallback),
-            int(row.get("created_at") or fallback),
+            json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None,
+            topic or "", kind, stamp, stamp,
         ))
 
     if pending:
@@ -378,11 +410,75 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
         with db.tx() as c:
             c.executemany(
                 "INSERT INTO memories (id,text,category,provenance,conversation_id,"
-                "                      turn_id,created_at,updated_at)"
-                " VALUES (?,?,?,?,?,?,?,?)", pending)
+                "                      turn_id,supersedes,topic,kind,created_at,updated_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)", pending)
+            # After the inserts, in the same transaction: an old row may itself
+            # have been added by this import, and its replacement points at it.
+            # `updated_at` is the replacement's own timestamp, not the wall
+            # clock — the moment a fact stopped being current is when its
+            # successor was learned.
+            c.executemany(
+                "UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?", retire)
 
     return {"stored": len(pending), "duplicates": duplicates,
-            "ids": [p[0] for p in pending]}
+            "superseded": len(retire), "ids": [p[0] for p in pending]}
+
+
+def backfill_topics() -> int:
+    """Classify memories written before topics existed. Idempotent and cheap.
+
+    NULL means "never classified"; '' means "classified, no nameable slot", so a
+    memory with no topic is not re-examined on every write. Only `topic` and
+    `kind` are written. Nothing is superseded or un-superseded here: a store
+    that has been through the old overlap rules keeps its history exactly as it
+    was, and `recheck_conflicts()` is the explicit way to look again.
+    """
+    conn = db.connect()
+    rows = conn.execute("SELECT id, text FROM memories WHERE topic IS NULL").fetchall()
+    if not rows:
+        return 0
+    updates = []
+    for r in rows:
+        topic, kind = memory_topics.classify(r["text"])
+        updates.append((topic or "", kind, r["id"]))
+    with db.tx() as c:
+        c.executemany("UPDATE memories SET topic=?, kind=? WHERE id=?", updates)
+    return len(updates)
+
+
+def recheck_conflicts(*, apply: bool = False) -> list[dict]:
+    """Which live memories would the current conflict rules retire?
+
+    Looks only at memories still standing, oldest first, exactly as a fresh
+    `import_many` would. Returns `{"old_id", "old_text", "new_id", "new_text"}`
+    for each proposed retirement and changes nothing unless `apply=True`.
+    A dry run is the default because retiring a memory removes it from every
+    future prompt, and the user should see that list before it happens.
+    """
+    backfill_topics()
+    threshold = _threshold()
+    rows = sorted((r for r in live(limit=1_000_000) if not r.get("superseded_by")),
+                  key=lambda r: (r["created_at"], r["id"]))
+    active: dict[str, dict] = {}
+    proposals: list[dict] = []
+    for r in rows:
+        candidate = {"id": r["id"], "text": r["text"], "topic": r.get("topic") or None,
+                     "kind": r.get("kind") or "fact"}
+        result = memory_conflict.resolve(
+            r["text"], list(active.values()), similarity=_similarity,
+            duplicate_threshold=threshold, new_topic=candidate["topic"],
+            new_kind=candidate["kind"])
+        for old_id in result.superseded_ids:
+            old = active.pop(old_id)
+            proposals.append({"old_id": old_id, "old_text": old["text"],
+                              "new_id": r["id"], "new_text": r["text"]})
+        active[r["id"]] = candidate
+    if apply and proposals:
+        ts = now_ms()
+        with db.tx() as c:
+            c.executemany("UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?",
+                          [(p["new_id"], ts, p["old_id"]) for p in proposals])
+    return proposals
 
 
 def forget(memory_id: str) -> bool:
@@ -439,18 +535,106 @@ def get(memory_id: str) -> dict | None:
     return dict(row) if row else None
 
 
-def search(query: str, limit: int = 20) -> list[dict]:
-    """Rank by word overlap, then recency.
+# Words a question is made of rather than words it is about. Without this,
+# "what is the user's current preference regarding coffee" matched every
+# memory containing "the" or "user" as strongly as the coffee one.
+_QUERY_STOP = frozenset(
+    "what which who whom where when how why do does did is are was were be been "
+    "the a an of to in on at for and or with from by about regarding as it its "
+    "i me my mine you your user users current currently preference preferences "
+    "prefer tell know have has had any some this that these those month now then "
+    "s".split())
 
-    Substring matching alone ranked a memory containing the query as a fragment
-    of a longer word above an exact one; overlap puts the closest fact first.
+
+def _stem(word: str) -> str:
+    """Just enough to meet "drinks"/"drinking"/"drink" and "moved"/"move"."""
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(word) > len(suffix) + 2 and word.endswith(suffix):
+            word = word[: -len(suffix)]
+            break
+    return word[:-1] if len(word) > 3 and word.endswith("e") else word
+
+
+def _stems(text: str, *, drop_stop: bool = False) -> set[str]:
+    words = _WORD.findall(text.lower())
+    if drop_stop:
+        words = [w for w in words if w not in _QUERY_STOP]
+    return {_stem(w) for w in words}
+
+
+def parse_as_of(value) -> int | None:
+    """Epoch ms from epoch ms, "YYYY-MM" (end of that month) or "YYYY-MM-DD"
+    (end of that day), all UTC. None when it cannot be read."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    from datetime import datetime, timedelta, timezone
+    text = str(value).strip()
+    try:
+        if re.fullmatch(r"\d{4}-\d{2}", text):
+            start = datetime.strptime(text, "%Y-%m").replace(tzinfo=timezone.utc)
+            nxt = (start.replace(day=28) + timedelta(days=4)).replace(day=1)
+            return int(nxt.timestamp() * 1000) - 1
+        day = datetime.fromisoformat(text[:10]).replace(tzinfo=timezone.utc)
+        return int((day + timedelta(days=1)).timestamp() * 1000) - 1
+    except ValueError:
+        return None
+
+
+def search(query: str, limit: int = 20, *, as_of=None,
+           include_superseded: bool = False) -> list[dict]:
+    """Memories that answer `query`, best first.
+
+    Ranked by three things in order: whether the memory fills the slot the
+    question asks about (cognition/topics.py), how much of the question's
+    content it covers, and how recent it is. Coverage is measured on stems
+    with question words removed, so "what language do I code in" is about
+    "language" and "code", not "what" and "do".
+
+    Retired memories are left out by default: they were left out of the prompt
+    already (render_for_prompt), and returning them here put "I drink black
+    coffee" back in front of the model as the answer to a question about now.
+    `include_superseded=True` is for views of history, such as the Memory tab.
+
+    `as_of` (epoch ms, "YYYY-MM" or "YYYY-MM-DD") answers as things stood
+    then: a memory counts if it had been learned by that moment and had not
+    yet been replaced, judged by its successor's own `created_at`.
     """
     query = (query or "").strip()
+    moment = parse_as_of(as_of)
+    if not query and moment is None:
+        rows = live(limit=limit if include_superseded else 1_000_000)
+        return (rows if include_superseded
+                else [r for r in rows if not r.get("superseded_by")])[:limit]
+
+    backfill_topics()   # a store written before topics existed ranks by them too
+    rows = live(limit=1_000_000)
+    if moment is not None:
+        learned = {r["id"]: r["created_at"] for r in rows}
+        rows = [r for r in rows if r["created_at"] <= moment and (
+            not r.get("superseded_by")
+            or learned.get(r["superseded_by"], moment + 1) > moment)]
+    elif not include_superseded:
+        rows = [r for r in rows if not r.get("superseded_by")]
     if not query:
-        return live(limit=limit)
-    rows = live()
-    scored = [(_similarity(query, r["text"]), r) for r in rows]
-    hits = [r for score, r in sorted(scored, key=lambda p: -p[0]) if score > 0]
+        return rows[:limit]
+
+    wanted = memory_topics.topic_of_query(query)
+    q_stems = _stems(query, drop_stop=True) or _stems(query)
+    scored = []
+    for r in rows:
+        r_stems = _stems(r["text"])
+        shared = len(q_stems & r_stems)
+        coverage = shared / len(q_stems) if q_stems else 0.0
+        on_topic = bool(wanted) and (r.get("topic") or None) == wanted
+        if not on_topic and not shared:
+            continue
+        # Ties go to the newer memory, then the more specific one. Ranking
+        # ties by overlap RATIO instead put "I use Postgres" above the later
+        # "I use Postgres 16" — the vaguer sentence wins a ratio by being short.
+        scored.append(((on_topic, round(coverage, 6), r["created_at"], len(r_stems)), r))
+    hits = [r for _, r in sorted(scored, key=lambda p: p[0], reverse=True)]
     if not hits:
         lowered = query.lower()
         hits = [r for r in rows if lowered in r["text"].lower()]

@@ -36,7 +36,11 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # constraint change like v2's, so it needs the same rebuild-and-copy dance.
 #
 # v11 adds `integrations` and `calendar_events` — pure table additions.
-SCHEMA_VERSION = 11
+#
+# v12 adds `memories.topic` and `memories.kind` (cognition/topics.py) — plain
+# ADD COLUMNs. Existing rows keep topic NULL / kind 'fact' until the memory
+# service backfills them; nothing is re-judged by the migration itself.
+SCHEMA_VERSION = 12
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -488,6 +492,23 @@ def _m010_widen_asset_kind_check(conn: sqlite3.Connection) -> None:
         conn.execute("PRAGMA foreign_keys = ON")
 
 
+def _m012_memory_topic_and_kind(conn: sqlite3.Connection) -> None:
+    """v11 -> v12: room for what a memory is about and what sort it is.
+
+    Plain ADD COLUMNs, no CHECK constraint, so no rebuild. Rows are NOT
+    classified here: that is deterministic Python in cognition/topics.py, run
+    by the memory service on first use, and a migration should not import
+    application code.
+    """
+    if not _has_table(conn, "memories"):
+        return  # fresh database: schema.sql will build it with these columns
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(memories)")}
+    if "topic" not in existing:
+        conn.execute("ALTER TABLE memories ADD COLUMN topic TEXT")
+    if "kind" not in existing:
+        conn.execute("ALTER TABLE memories ADD COLUMN kind TEXT NOT NULL DEFAULT 'fact'")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -495,6 +516,7 @@ _MIGRATIONS = [
     (7, "persist_conversation_graphs", _m007_persist_conversation_graphs),
     (8, "memory_conflict_lifecycle", _m008_memory_conflict_lifecycle),
     (10, "widen_asset_kind_check", _m010_widen_asset_kind_check),
+    (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
 ]
 
 

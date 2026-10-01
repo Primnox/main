@@ -33,6 +33,8 @@ from dataclasses import dataclass, field
 import re
 from typing import Callable
 
+from . import topics as _topics
+
 # A reversal reuses almost none of the original's words — "prefers Python"
 # then "switched to Rust" — so Jaccard puts it far below CONFLICT_FLOOR and
 # the band check alone never sees it. These markers name the shape of an
@@ -49,6 +51,9 @@ _REVERSAL = re.compile(
     re.I,
 )
 
+# "I also use Vim" adds to what is already true; it does not replace it.
+_ADDITIVE = re.compile(r"\b(?:also|too|as well|in addition|on top of that|besides)\b", re.I)
+
 _WORD_RE = re.compile(r"[a-z0-9][a-z0-9+#.\-]*", re.I)
 _FILLER = frozenset(
     "the a an and or but not no of to in on at for with from by as is are was "
@@ -60,6 +65,68 @@ _FILLER = frozenset(
 
 def _content(text: str) -> set:
     return {w.lower() for w in _WORD_RE.findall(text)} - _FILLER
+
+
+# A statement that opens with a person or thing by name ("Nadia Okonkwo is a
+# CTO", "Omar Okonkwo is an Engineering Manager") is about THAT subject. Two
+# such statements with different subjects are two facts, however much of the
+# sentence shape they share: measured on a 100-memory synthetic life, the
+# word-overlap band alone superseded 63 memories that were never stale, every
+# one a "<Name> is a <role> at <Org>" sibling of another person's line.
+_SUBJECT_RE = re.compile(r"^((?:[A-Z][\w'\-]+)(?:\s+[A-Z][\w'\-]+)*)\s+\S")
+_NOT_SUBJECT = frozenset({"I", "My", "The", "A", "An", "User", "Users", "They",
+                          "He", "She", "We", "It", "This", "That"})
+
+
+def _subject(text: str):
+    m = _SUBJECT_RE.match(text.strip())
+    if not m:
+        return None
+    words = m.group(1).split()
+    if words[0] in _NOT_SUBJECT:
+        return None
+    return {w.lower() for w in words}
+
+
+def different_subjects(a: str, b: str) -> bool:
+    """Both open with a name, and neither name contains the other. A shared
+    surname or a shared leading verb ("Met …") is not a shared subject."""
+    sa, sb = _subject(a), _subject(b)
+    return bool(sa and sb and not (sa <= sb or sb <= sa))
+
+
+# What a statement is scoped TO: the named thing after "for", "about" or "of".
+# "Decided the alert routing for Fathom is a queue" and "… for Ridge is one
+# reviewer" share a whole sentence and are decisions about two projects —
+# measured on a 400-memory pack, 61 such records retired each other.
+# Locative "in"/"at" are left out on purpose: "I live in Lisbon" then "I live
+# in Berlin" is a real update, and a place is the VALUE there, not the scope.
+_SCOPE_RE = re.compile(r"\b(?:for|about|of)\s+((?:[A-Z][\w\-]*)(?:\s+(?:[A-Z][\w\-]*|\d+\b))*)")
+
+
+def _scopes(text: str) -> set:
+    return {m.group(1).lower() for m in _SCOPE_RE.finditer(text)}
+
+
+# "the deadline for Atlas is Friday", "the owner of Atlas is Sam": an attribute
+# of a named thing. The (attribute, thing) pair is the slot — a new value for
+# the same pair is an update, a different attribute of the same thing is not.
+_ATTRIBUTE_RE = re.compile(
+    r"\bthe (?P<key>[a-z][a-z \-]{1,40}?) (?:for|of) "
+    r"(?P<scope>[A-Z][\w\-]*(?:\s+(?:[A-Z][\w\-]*|\d+\b))*) (?:is|are|=|:) (?P<val>.+)")
+
+
+def attribute_slot(text: str):
+    m = _ATTRIBUTE_RE.search(text)
+    if not m:
+        return None
+    return m.group("key").strip().lower(), m.group("scope").strip().lower()
+
+
+def different_scopes(a: str, b: str) -> bool:
+    """Both are scoped to named things, and to none in common."""
+    sa, sb = _scopes(a), _scopes(b)
+    return bool(sa and sb and not (sa & sb))
 
 
 def is_refinement(a: str, b: str) -> bool:
@@ -130,8 +197,18 @@ def resolve(
     similarity: Callable[[str, str], float],
     duplicate_threshold: float,
     conflict_floor: float = CONFLICT_FLOOR,
+    new_topic: str | None = None,
+    new_kind: str = "fact",
 ) -> ConflictResult:
     """Compare a new memory's text against existing ones and decide.
+
+    `new_topic` / `new_kind` come from `cognition/topics.py`, and so do the
+    optional `topic` / `kind` keys on each candidate. When both sides name a
+    slot the decision is made on the slot, not the sentence shape: the same
+    single-valued slot with a different statement is an update, a different or
+    multi-valued slot never is, and an event never retires anything. When
+    either side has no nameable slot, the original overlap rules below still
+    apply, so a caller that passes neither behaves exactly as before.
 
     `candidates` are dicts with at least `id` and `text` — the caller's own
     `live()` rows, unmodified, so this module never touches storage itself
@@ -145,6 +222,7 @@ def resolve(
     new_slot = _slot(new_text)
     new_reversal = bool(_REVERSAL.search(new_text))
     new_words = _content(new_text)
+    additive = bool(_ADDITIVE.search(new_text))
 
     superseded: list[str] = []
     for c in candidates:
@@ -155,7 +233,33 @@ def resolve(
         if is_refinement(new_text, old):
             continue
 
+        # Different named subjects, or different named scopes, are different
+        # facts (see `_subject`, `_scopes`).
+        if different_subjects(new_text, old) or different_scopes(new_text, old):
+            continue
+
+        # An event was true when it happened and stays true: it neither
+        # retires nor is retired by anything.
+        if new_kind == "event" or c.get("kind") == "event":
+            continue
+
         score = similarity(new_text, old)
+
+        # An attribute of a named thing on both sides: the pair is the slot.
+        new_attr, old_attr = attribute_slot(new_text), attribute_slot(old)
+        if new_attr and old_attr:
+            if new_attr == old_attr and score < duplicate_threshold and not additive:
+                superseded.append(c["id"])
+            continue
+
+        # Both sides name a slot: decide on the slot.
+        old_topic = c.get("topic")
+        if new_topic and old_topic:
+            if new_topic != old_topic or _topics.is_multi_valued(new_topic) or additive:
+                continue
+            if score < duplicate_threshold:
+                superseded.append(c["id"])
+            continue
 
         # The original band: lexically close without being a restatement.
         if conflict_floor <= score < duplicate_threshold:
@@ -176,7 +280,15 @@ def resolve(
         # that still names something the old memory named. The shared word is
         # what keeps "I quit my job" from sweeping away "I drink coffee" — a
         # reversal with no subject in common with the candidate is left alone.
-        if new_reversal and score > 0 and (new_words & _content(old)):
+        #
+        # The person the memories are ABOUT is not a shared subject: every
+        # memory of "Devan …" names Devan. Counting the name let one
+        # "Devan switched to cortados." retire eight unrelated memories —
+        # dark mode, VS Code, Python, the afternoon cola — measured on a
+        # synthetic life, and invisible to any check that only asked whether
+        # stale memories got retired rather than by what.
+        names = (_subject(new_text) or set()) | (_subject(old) or set())
+        if new_reversal and score > 0 and ((new_words & _content(old)) - names):
             superseded.append(c["id"])
 
     if superseded:

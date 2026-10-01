@@ -542,6 +542,12 @@ CREATE TABLE IF NOT EXISTS memories (
     superseded_by   TEXT    REFERENCES memories(id) ON DELETE SET NULL,
     supersedes      TEXT,                      -- JSON array of memory ids this one replaced
     disputed        INTEGER NOT NULL DEFAULT 0,
+    -- What the statement is ABOUT and whether it is a standing fact or a dated
+    -- event (cognition/topics.py). topic NULL = never classified (the memory
+    -- service backfills it), '' = classified, no nameable slot — conflict.py
+    -- then falls back to its original overlap rules for that memory.
+    topic           TEXT,
+    kind            TEXT    NOT NULL DEFAULT 'fact',
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
     deleted_at      INTEGER

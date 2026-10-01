@@ -422,10 +422,16 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
     the injection is capped — this reaches past the cap for an older fact."""
     from ..memory import service as memory
 
-    hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10))
+    as_of = args.get("as_of") or None
+    if as_of is not None and memory.parse_as_of(as_of) is None:
+        return {"status": "error", "summary": "unreadable date",
+                "output": f"as_of {as_of!r} is not a date. Use YYYY-MM or YYYY-MM-DD."}
+    hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10),
+                         as_of=as_of)
     if not hits:
         return {"status": "success", "summary": "nothing known",
-                "output": "Nothing remembered about that."}
+                "output": ("Nothing remembered about that as of " + str(as_of) + "."
+                           if as_of else "Nothing remembered about that.")}
     return {"status": "success", "summary": f"{len(hits)} remembered",
             "output": "\n".join(f"- {h['text']}" for h in hits)}
 
@@ -450,11 +456,15 @@ register(ToolSpec(
                  "the question says 'I', 'my' or 'me'. It does not search code; "
                  "graph_query does, and cannot answer for the user. If the fact "
                  "is already stated in a message visible above, just answer from "
-                 "it — do not call this to look up something you can already see."),
+                 "it — do not call this to look up something you can already see. "
+                 "For how things were at an earlier time ('what did I use back in "
+                 "March'), pass as_of; without it you get what is true now."),
     parameters={
         "query": {"type": "string", "required": False,
                   "description": "What to look for. Omit for everything."},
         "limit": {"type": "integer", "required": False, "description": "Max results."},
+        "as_of": {"type": "string", "required": False,
+                  "description": "YYYY-MM or YYYY-MM-DD: answer as things stood then."},
     },
     danger=LOW,
     handler=_recall_memory,
@@ -478,7 +488,9 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": "Say what to forget — a word or phrase from the "
                           "fact. To clear everything, the user does that from "
                           "the Memory tab."}
-    hits = memory.search(query, limit=int(args.get("limit") or 5))
+    # Retired versions too: "forget what I said about coffee" means every
+    # version of it, not just the current one.
+    hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
     if not hits:
         return {"status": "success", "summary": "nothing matched",
                 "output": f"No stored fact matches {query!r}."}
