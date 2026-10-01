@@ -18,7 +18,7 @@ Query modes (how the question becomes a search):
   question  the user's question verbatim, no date. The floor.
   oracle    the question verbatim plus the dataset's own `as_of`. Retrieval
             alone, with time handed over — an upper bound for time questions.
-  model     a local model (Ollama, qwen2.5:7b-instruct by default) is given the
+  model     a local model (Ollama; by default the 9B the app runs) is given the
             question, today's date and the recall_memory tool's own description,
             and writes {query, as_of} itself. The realistic one.
 
@@ -28,17 +28,27 @@ Load paths:
             statement's date — the path a conversation takes.
   import    `import_many()` with each statement's date.
 
+Arms:
+
+  --backend DIR   import primnox2 from DIR instead (a worktree of older code),
+                  for a before/after on the same questions. Code without
+                  `as_of` searches without it.
+  --no-topics     the hand-written topic lexicon off, everything else on — how
+                  much of a result is the overfit-prone part.
+  --mcnemar A B   paired exact McNemar test between two `--json` outputs.
+
 Usage:
     python scripts/bench_memory_blind.py --split dev --misses
-    python scripts/bench_memory_blind.py --split test --query oracle
+    python scripts/bench_memory_blind.py --split test --query oracle --json out.json
     python scripts/bench_memory_blind.py --split test --query model --load chat
+    python scripts/bench_memory_blind.py --mcnemar before.json after.json
 """
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
-import re
 import sys
 import tempfile
 import time
@@ -49,8 +59,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-DEFAULT_DATA = Path(tempfile.gettempdir()) / "claude" / "C--Users-aniketh-Projects-Primnox" / \
-    "af93c951-661c-46e7-a4d6-66d8a37d28d3" / "scratchpad" / "blind"
+DEFAULT_DATA = ROOT / "scripts" / "blind_memory"
+DEFAULT_MODEL = "huihui_ai/qwen3.5-abliterated:9b"
 
 
 def wilson(k: int, n: int) -> tuple[float, float, float] | None:
@@ -83,8 +93,10 @@ def model_query(question: str, today: str, model: str, tool_description: str) ->
         "YYYY-MM-DD — only when the user asks how things were at an earlier time).\n\n"
         f"User: {question}\n\n"
         'Reply with JSON only: {"query": "...", "as_of": null or "YYYY-MM-DD"}')
+    # think=False: the app runs this model with thinking off, and qwen3.5 thinks
+    # by default — minutes per question for a one-line JSON reply.
     body = json.dumps({"model": model, "prompt": prompt, "stream": False, "format": "json",
-                       "options": {"temperature": 0}}).encode()
+                       "think": False, "options": {"temperature": 0}}).encode()
     req = urllib.request.Request("http://localhost:11434/api/generate", data=body,
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=120) as r:
@@ -100,6 +112,15 @@ def model_query(question: str, today: str, model: str, tool_description: str) ->
 
 
 # ── one scenario ─────────────────────────────────────────────────────────────
+def disable_topics() -> None:
+    """The --no-topics arm. Patched on the module, which every caller reads
+    through, so it holds for the rest of the process."""
+    from primnox2.cognition import topics
+    topics.classify = lambda text: (None, topics.kind_of(text))
+    topics.topic_of = lambda text: None
+    topics.topic_of_query = lambda query: None
+
+
 def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
     from primnox2.storage import db
     path = Path(tempfile.mkdtemp(prefix="blind-")) / "primnox.db"
@@ -108,10 +129,21 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
     from primnox2.memory import service as mem
     from primnox2.tools import builtins  # noqa: F401
     from primnox2.tools.registry import get as get_tool
+    timed = "as_of" in inspect.signature(mem.search).parameters
+    parse_as_of = getattr(mem, "parse_as_of", None)
 
     statements = sorted(sc["statements"], key=lambda s: (s["date"], s["id"]))
+    loaded = {"statements": len(statements), "refused": 0, "duplicates": 0}
+    # memory row id -> statement id. Matched by the returned id (chat) or by the
+    # SANITISED text (import): remember() stores sanitised text, so matching on
+    # the raw sentence silently lost any statement the sanitiser touched.
+    sid: dict[str, str | None] = {}
     if load == "import":
-        mem.import_many([{"text": s["text"], "created_at": ms(s["date"])} for s in statements])
+        out = mem.import_many([{"text": s["text"], "created_at": ms(s["date"])} for s in statements])
+        loaded["duplicates"] = out.get("duplicates", 0)
+        by_text = {mem._sanitize(s["text"]): s["id"] for s in statements}
+        for r in db.connect().execute("SELECT id, text FROM memories"):
+            sid[r["id"]] = by_text.get(r["text"])
     else:
         real_now = mem.now_ms
         try:
@@ -119,20 +151,23 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
                 stamp = ms(s["date"])
                 mem.now_ms = lambda stamp=stamp: stamp
                 try:
-                    mem.remember(s["text"])
+                    out = mem.remember(s["text"])
                 except (mem.MemoryRejected, mem.MemoryTooLong, ValueError):
-                    pass   # a refusal is the system's answer; scored as a miss downstream
+                    loaded["refused"] += 1   # the system's answer; scored as a miss downstream
+                    continue
+                if out.get("duplicate_of") is None:
+                    sid[out["id"]] = s["id"]
+                else:
+                    loaded["duplicates"] += 1
         finally:
             mem.now_ms = real_now
 
     rows = [dict(r) for r in db.connect().execute("SELECT * FROM memories")]
-    sid_of_text = {s["text"].strip(): s["id"] for s in statements}
-    sid = {r["id"]: sid_of_text.get(r["text"].strip()) for r in rows}
 
     # supersession, by (old, successor) pair
     truth = {(old, s["id"]) for s in statements for old in s.get("replaces", [])}
     replaced_ever = {old for old, _ in truth}
-    got = {(sid[r["id"]], sid.get(r["superseded_by"])) for r in rows if r.get("superseded_by")}
+    got = {(sid.get(r["id"]), sid.get(r["superseded_by"])) for r in rows if r.get("superseded_by")}
     sup = {"true": len(truth), "predicted": len(got), "correct": len(got & truth),
            "false_retire": sum(1 for old, _ in got if old not in replaced_ever)}
 
@@ -148,10 +183,10 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
         else:
             mq = model_query(q["text"], sc["today"], model, tool_desc)
             query, as_of, malformed = mq["query"], mq["as_of"], mq.get("malformed", False)
-        if as_of and mem.parse_as_of(as_of) is None:
+        if as_of and parse_as_of is not None and parse_as_of(as_of) is None:
             as_of = None
-        hits = mem.search(query, limit=10, as_of=as_of)
-        if as_of is None:
+        hits = mem.search(query, limit=10, as_of=as_of) if timed else mem.search(query, limit=10)
+        if as_of is None or not timed:
             # "now" for the scenario is its own `today`, not the wall clock
             hits = [h for h in hits if h["created_at"] <= today_ms]
         ids = [sid.get(h["id"]) for h in hits]
@@ -170,7 +205,7 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
             "id": q["id"], "text": q["text"], "query": query, "want": sorted(answers),
             "got": ids[:3],
         })
-    return {"scenario": sc["scenario"], "sup": sup, "qs": qs}
+    return {"scenario": sc["scenario"], "sup": sup, "loaded": loaded, "qs": qs}
 
 
 # ── reporting ────────────────────────────────────────────────────────────────
@@ -205,6 +240,10 @@ def report(results: list[dict], show_misses: bool) -> None:
     if mal:
         print(f"malformed model replies: {mal}")
 
+    ld = {k: sum(r["loaded"][k] for r in results) for k in ("statements", "refused", "duplicates")}
+    print(f"\nload: {ld['statements']} statements, {ld['refused']} refused, "
+          f"{ld['duplicates']} dropped as duplicates")
+
     tot = {k: sum(r["sup"][k] for r in results) for k in ("true", "predicted", "correct", "false_retire")}
     print("\nsupersession (by old→successor pair)")
     print(f"  recall     {fmt(tot['correct'], tot['true'])}")
@@ -221,34 +260,84 @@ def report(results: list[dict], show_misses: bool) -> None:
             print(f"  {r['scenario']} supersession {r['sup']}")
 
 
+def mcnemar(a_path: str, b_path: str) -> int:
+    """Exact two-sided McNemar on top-1, paired by (scenario, question id).
+
+    Two systems answering the SAME questions are not independent samples;
+    comparing their two intervals throws the pairing away and needs far more
+    data to see a real difference. Only the discordant pairs carry signal.
+    """
+    def load(p: str) -> tuple[dict, dict]:
+        d = json.loads(Path(p).read_text(encoding="utf-8"))
+        return d["config"], {(q["scenario"], q["id"]): q for q in d["qs"]}
+    (ca, a), (cb, b) = load(a_path), load(b_path)
+    print(f"A = {ca}\nB = {cb}")
+    keys = sorted(set(a) & set(b))
+    if len(keys) != len(a) or len(keys) != len(b):
+        print(f"warning: {len(a)} vs {len(b)} questions, {len(keys)} paired")
+    for label, types in (("answerable", ("current", "past", "multi")),
+                         ("current", ("current",)), ("past", ("past",)), ("multi", ("multi",))):
+        ks = [k for k in keys if a[k]["type"] in types]
+        if not ks:
+            continue
+        only_a = sum(1 for k in ks if a[k]["top1"] and not b[k]["top1"])
+        only_b = sum(1 for k in ks if b[k]["top1"] and not a[k]["top1"])
+        n = only_a + only_b
+        tail = sum(math.comb(n, i) for i in range(min(only_a, only_b) + 1)) / 2 ** n if n else 1.0
+        p = min(1.0, 2 * tail)
+        print(f"{label:<11} n={len(ks):<4} A {sum(a[k]['top1'] for k in ks):>3}  "
+              f"B {sum(b[k]['top1'] for k in ks):>3}   only-A {only_a:>3}  only-B {only_b:>3}   p={p:.4f}")
+    return 0
+
+
 def main() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except AttributeError:
         pass
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--split", choices=("dev", "test"), required=True)
+    ap.add_argument("--split", help="dataset file stem under --data: dev, test, or a "
+                    "variant such as test_para1. Anything starting 'test' is a test split.")
     ap.add_argument("--data", default=str(DEFAULT_DATA))
     ap.add_argument("--load", choices=("chat", "import"), default="chat")
     ap.add_argument("--query", choices=("question", "oracle", "model"), default="oracle")
-    ap.add_argument("--model", default="qwen2.5:7b-instruct")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--backend", help="primnox2's parent directory to import instead")
+    ap.add_argument("--no-topics", action="store_true")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
+    ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
     args = ap.parse_args()
-    if args.misses and args.split == "test":
-        print("refused: --misses on the test split. Reading test misses spends the set.")
+    if args.mcnemar:
+        return mcnemar(*args.mcnemar)
+    if not args.split:
+        ap.error("--split is required")
+    if args.misses and args.split.startswith("test"):
+        print("refused: --misses on a test split. Reading test misses spends the set.")
         return 2
+    if args.backend:
+        sys.path.insert(0, str(Path(args.backend).resolve()))
+    if args.no_topics:
+        disable_topics()
 
     data = json.loads((Path(args.data) / f"{args.split}.json").read_text(encoding="utf-8"))
+    config = (f"split={args.split} load={args.load} query={args.query}"
+              f"{' model=' + args.model if args.query == 'model' else ''}"
+              f"{' backend=' + args.backend if args.backend else ''}"
+              f"{' no-topics' if args.no_topics else ''}")
     t = time.perf_counter()
     results = [run_scenario(sc, args.load, args.query, args.model) for sc in data]
-    print(f"split={args.split} load={args.load} query={args.query}"
-          f"{' model=' + args.model if args.query == 'model' else ''}  ({time.perf_counter() - t:.1f}s)")
+    import primnox2
+    print(f"{config}  ({time.perf_counter() - t:.1f}s)  code={Path(primnox2.__file__).parent}")
     report(results, args.misses)
     if args.json:
-        slim = [{"scenario": r["scenario"], "sup": r["sup"],
-                 "qs": [{k: q[k] for k in ("type", "top1", "top3", "all_k2", "empty", "stale_top")}
-                        for q in r["qs"]]} for r in results]
+        slim = {"config": config,
+                "sup": {r["scenario"]: r["sup"] for r in results},
+                "loaded": {r["scenario"]: r["loaded"] for r in results},
+                "qs": [{"scenario": r["scenario"],
+                        **{k: q[k] for k in ("id", "type", "top1", "top3", "all_k2", "empty",
+                                             "stale_top", "model_as_of")}}
+                       for r in results for q in r["qs"]]}
         Path(args.json).write_text(json.dumps(slim, indent=1), encoding="utf-8")
     return 0
 
