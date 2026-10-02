@@ -123,10 +123,17 @@ def test_an_event_neither_retires_nor_is_retired():
 
 def test_without_topics_the_original_rules_still_apply():
     # A caller that passes no topic or kind behaves exactly as before.
-    r = resolve("I switched to Rust for this project",
-                [{"id": "o", "text": "I prefer Python for this project"}],
+    # The shared word has to identify the thing. This pair used to share only
+    # "this project", which is on half the store and retired a risk rating in
+    # the wild; with topics supplied the language slot decides it instead.
+    r = resolve("I switched to tabs for indentation",
+                [{"id": "o", "text": "I prefer spaces for indentation"}],
                 similarity=_sim, duplicate_threshold=0.85)
     assert r.action == "supersede"
+    unrelated = resolve("I switched to Rust for this project",
+                        [{"id": "o", "text": "The risk rating is amber for this project"}],
+                        similarity=_sim, duplicate_threshold=0.85)
+    assert unrelated.action == "new"
 
 
 # ── through the store ────────────────────────────────────────────────────────

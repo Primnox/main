@@ -80,6 +80,20 @@ def _content(text: str) -> frozenset:
     return frozenset({w.lower().rstrip(".-") for w in _WORD_RE.findall(text)} - _FILLER)
 
 
+# Words that two unrelated statements share by accident. A reversal ("switched
+# to", "no longer") plus one of these is not evidence the two are about the same
+# thing: "ZPROBE switched to Rust for this project" retired a risk rating
+# because both said "project". The drug and the allergen are what identify a
+# medical fact, not that it was "taken" in the "morning".
+_GENERIC = frozenset(
+    "project projects work thing things stuff time times day days week weeks "
+    "month months year years today lately recently app apps code system "
+    "systems team company everything anything something way lot new old good "
+    "great main mostly daily often usually every everyday morning evening "
+    "night take takes taking taken dose doses allergic allergy allergies "
+    "medication medicine med meds".split())
+
+
 # A statement that opens with a person or thing by name ("Nadia Okonkwo is a
 # CTO", "Omar Okonkwo is an Engineering Manager") is about THAT subject. Two
 # such statements with different subjects are two facts, however much of the
@@ -88,7 +102,26 @@ def _content(text: str) -> frozenset:
 # one a "<Name> is a <role> at <Org>" sibling of another person's line.
 _SUBJECT_RE = re.compile(r"^((?:[A-Z][\w'\-]+)(?:\s+[A-Z][\w'\-]+)*)\s+\S")
 _NOT_SUBJECT = frozenset({"I", "My", "The", "A", "An", "User", "Users", "They",
-                          "He", "She", "We", "It", "This", "That"})
+                          "He", "She", "We", "It", "This", "That", "Our", "Doctor",
+                          "I'm", "I've", "I'll", "I'd", "We're", "We've", "They're",
+                          "He's", "She's", "It's", "That's", "Today", "Now",
+                          "Always", "Never", "Also", "Allergic", "Diabetic",
+                          "No", "Not"})
+
+# "My sister lives in Pune" and "My brother lives in Pune" share a sentence and
+# nothing else. The relation (and a name after it: "my cat Miso") is the
+# subject, exactly as a leading name is.
+_RELATIONS = (
+    "sister|brother|wife|husband|partner|mother|mom|mum|father|dad|son|daughter|"
+    "kid|kids|child|children|parents|parent|friend|roommate|neighbou?r|"
+    "grandmother|grandfather|grandma|grandpa|uncle|aunt|cousin|girlfriend|"
+    "boyfriend|fianc[eé]e?|teacher|doctor|therapist|landlord|landlady|colleague|"
+    "coworker|cat|dog|pet|bird|fish|rabbit|hamster")
+_RELATION_RE = re.compile(
+    rf"^(?i:my|our)\s+(?i:(?P<rel>{_RELATIONS}))\b"
+    r"(?:\s+(?P<name>[A-Z][\w'\-]*(?:\s+[A-Z][\w'\-]*)*))?")
+_COPULA = frozenset({"is", "are", "was", "were", "=", ":"})
+_USER_RE = re.compile(r"^(?:i|i'm|i've|i'll|i'd|my|our|the user|user|users?'s?)\b", re.I)
 
 
 @lru_cache(maxsize=_MEMO)
@@ -102,11 +135,48 @@ def _subject(text: str):
     return frozenset(w.lower() for w in words)
 
 
+def _about(text: str):
+    """Who a statement is about, when it says: ("relation", rel, name),
+    ("name", words, followed_by_is) or ("user",)."""
+    t = text.strip()
+    rel = _RELATION_RE.match(t)
+    if rel:
+        return "relation", rel.group("rel").lower(), (rel.group("name") or "").lower()
+    named = _subject(t)
+    if named:
+        after = t[_SUBJECT_RE.match(t).end(1):].split()[0].lower()
+        return "name", named, after in _COPULA
+    if _USER_RE.match(t):
+        return ("user",)
+    return None
+
+
 def different_subjects(a: str, b: str) -> bool:
-    """Both open with a name, and neither name contains the other. A shared
+    """The two are about different people or things. Two leading names where
+    neither contains the other; a relative against another relative, against a
+    named person or against the user; a named person against the user. A shared
     surname or a shared leading verb ("Met …") is not a shared subject."""
-    sa, sb = _subject(a), _subject(b)
-    return bool(sa and sb and not (sa <= sb or sb <= sa))
+    ka, kb = _about(a), _about(b)
+    if not ka or not kb:
+        return False
+    if ka[0] == "name" and kb[0] == "name":
+        return not (ka[1] <= kb[1] or kb[1] <= ka[1])
+    if ka[0] == "user" and kb[0] == "user":
+        return False
+    if ka[0] == "relation" and kb[0] == "relation":
+        return ka[1] != kb[1] or bool(ka[2] and kb[2] and ka[2] != kb[2])
+    if {ka[0], kb[0]} == {"name", "user"}:
+        # "Budget is 200 USD per day" opens with a capital but names no one;
+        # "Devan writes Rust daily" does. Only a verb after the word says so.
+        named = ka if ka[0] == "name" else kb
+        return not named[2]
+    pair = {ka[0]: ka, kb[0]: kb}
+    if len({ka[0], kb[0]}) == 2 and set(pair) == {"relation", "name"}:
+        # "My sister Priya lives in Pune" and "Priya lives in Pune" are one person.
+        named = pair["name"][1]
+        given = pair["relation"][2].split()
+        return not (given and set(given) <= named)
+    return True
 
 
 # What a statement is scoped TO: the named thing after "for", "about" or "of".
@@ -153,6 +223,58 @@ def is_refinement(a: str, b: str) -> bool:
     quantity, a year)."""
     diff = _content(a) ^ _content(b)
     return bool(diff) and all(any(ch.isdigit() for ch in w) for w in diff)
+
+
+_NEGATION = re.compile(r"\b(?:not|no|never|none|without|cannot|neither|nor)\b|n't\b", re.I)
+
+
+def _stem(word: str) -> str:
+    return re.sub(r"(?:ing|ed|es|s)$", "", word) if len(word) > 4 else word
+
+
+def is_distinct(a: str, b: str) -> bool:
+    """Two sentences that score as near-identical and are still different facts:
+    a content word swapped for another ("allergic to peanuts" / "allergic to
+    penicillin", "my cat Miso" / "my cat Mochi"), or a negation on one side
+    only. Word overlap cannot see either — on a 13-word sentence one swapped
+    word scores 0.86 — and treating them as a restatement drops the second
+    fact, which for an allergy is the assistant never learning it.
+
+    A word only ONE side has (an extra qualifier, a filler) is not a swap: that
+    is the restatement the duplicate check exists to merge."""
+    if bool(_NEGATION.search(a)) != bool(_NEGATION.search(b)):
+        return True
+    sa = {_stem(w) for w in _content(a)}
+    sb = {_stem(w) for w in _content(b)}
+    return bool(sa - sb) and bool(sb - sa)
+
+
+def restates(a: str, b: str) -> bool:
+    """`a` says what `b` already says: the same sentence, not a refinement of it
+    and not a different fact that happens to share most of its words."""
+    return not is_refinement(a, b) and not is_distinct(a, b)
+
+
+# "the user's favorite number is 17", "my main database is Postgres": a
+# possessor, the attribute, and a value. Two of these about DIFFERENT
+# attributes are different facts however much of the template they share —
+# "favorite language is Rust" and "favorite number is 17" score exactly
+# CONFLICT_FLOOR on the words "the user's favorite … is", and the old order of
+# checks retired one with the other.
+_ATTRIBUTE_KEY_RE = re.compile(
+    r"^(?:my|our|the user'?s?|users?'?s?|the)\s+"
+    r"(?P<key>[a-z][a-z \-]{1,40}?)\s+(?:is|are|=|:)\s+\S", re.I)
+_KEY_ALIASES = {"db": "database", "ide": "editor", "zone": "timezone", "system": "os",
+                "title": "role", "job": "role", "company": "employer", "city": "location"}
+
+
+def _attribute_key(text: str):
+    m = _ATTRIBUTE_KEY_RE.match(text.strip())
+    if not m:
+        return None
+    noun_phrase = re.split(r"\s+(?:for|of|in|on|at)\s+", m.group("key").lower())[0]
+    head = noun_phrase.split()[-1]
+    return _KEY_ALIASES.get(head, head)
 
 
 # "my favourite X is Y", "my main database is Y", "my name is Y" — a small,
@@ -241,10 +363,60 @@ def resolve(
     itself.
     """
     new_slot = _slot(new_text)
+    new_key = _attribute_key(new_text)
     new_reversal = bool(_REVERSAL.search(new_text))
     new_words = _content(new_text)
     additive = bool(_ADDITIVE.search(new_text))
     new_attr = attribute_slot(new_text)
+
+    def replaces(c: dict, old: str, score: float) -> bool:
+        """Would `new_text` retire this candidate on its own evidence?"""
+        # The person the memories are ABOUT is not a shared subject: every
+        # memory of "Devan …" names Devan. Counting the name let one
+        # "Devan switched to cortados." retire eight unrelated memories —
+        # dark mode, VS Code, Python, the afternoon cola — measured on a
+        # synthetic life, and invisible to any check that only asked whether
+        # stale memories got retired rather than by what.
+        names = (_subject(new_text) or set()) | (_subject(old) or set())
+        shared_item = (new_words & _content(old)) - names - _GENERIC
+
+        # Both sides name a slot: decide on the slot.
+        old_topic = c.get("topic")
+        if new_topic and old_topic:
+            if new_topic != old_topic or additive:
+                return False
+            if _topics.is_multi_valued(new_topic):
+                # A second medication is added, not swapped in. Only a
+                # statement that stops or replaces THAT drug retires it.
+                return (new_topic in _topics.RETIRABLE_BY_REVERSAL
+                        and new_reversal and bool(shared_item))
+            return not (score >= duplicate_threshold and not is_distinct(new_text, old))
+
+        # The original band: lexically close without being a restatement.
+        if conflict_floor <= score < duplicate_threshold:
+            return True
+
+        # Same slot, different value — "favourite editor is vim" then
+        # "favourite editor is helix". High precision: both sides have to
+        # match one of a short list of "key is value" shapes with the same
+        # key, so an unrelated sentence cannot land here.
+        old_slot = _slot(old)
+        if new_slot and old_slot and new_slot[0] == old_slot[0] \
+                and new_slot[1] != old_slot[1]:
+            return True
+
+        # The new statement fills a named slot and the old one fills none, so
+        # the old one is not that slot's previous value; what they share is
+        # incidental.
+        if new_topic and not old_topic:
+            return False
+
+        # A reversal in plain language ("switched to", "no longer", "quit")
+        # that still names something specific the old memory named. The shared
+        # word is what keeps "I quit my job" from sweeping away "I drink
+        # coffee" — and it has to be a word that identifies the thing: "this
+        # project" is on half the store.
+        return new_reversal and score > 0 and bool(shared_item)
 
     superseded: list[str] = []
     for c in candidates:
@@ -271,7 +443,7 @@ def resolve(
             continue
 
         # Different named subjects, or different named scopes, are different
-        # facts (see `_subject`, `_scopes`).
+        # facts (see `_about`, `_scopes`).
         if different_subjects(new_text, old) or different_scopes(new_text, old):
             continue
 
@@ -289,44 +461,28 @@ def resolve(
                 superseded.append(c["id"])
             continue
 
-        # Both sides name a slot: decide on the slot.
-        old_topic = c.get("topic")
-        if new_topic and old_topic:
-            if new_topic != old_topic or _topics.is_multi_valued(new_topic) or additive:
-                continue
-            if score < duplicate_threshold:
-                superseded.append(c["id"])
+        # "favorite language is Rust" and "favorite number is 17" are two
+        # attributes of the same person. Decided before any overlap rule,
+        # because the overlap is the template, not the fact.
+        # Skipped when the topics already agree: "my manager is …" and "my
+        # boss is …" are one slot under two words, and the topic knows that.
+        old_key = _attribute_key(old)
+        same_topic = bool(new_topic) and new_topic == c.get("topic")
+        if new_key and old_key and new_key != old_key and not same_topic:
             continue
 
-        # The original band: lexically close without being a restatement.
-        if conflict_floor <= score < duplicate_threshold:
-            superseded.append(c["id"])
+        if not replaces(c, old, score):
             continue
 
-        # Same slot, different value — "favourite editor is vim" then
-        # "favourite editor is helix". High precision: both sides have to
-        # match one of a short list of "key is value" shapes with the same
-        # key, so an unrelated sentence cannot land here.
-        old_slot = _slot(old)
-        if new_slot and old_slot and new_slot[0] == old_slot[0] \
-                and new_slot[1] != old_slot[1]:
-            superseded.append(c["id"])
+        # A fact that can hurt if forgotten is retired only by a statement that
+        # stops or replaces the very thing it names — never on word overlap, a
+        # shared slot or a lookalike sentence. Staying on a stale allergy costs
+        # a caveat; losing a live one costs the user.
+        if _topics.is_safety(old) and not (
+                new_reversal and ((new_words & _content(old)) - _GENERIC)):
             continue
 
-        # A reversal in plain language ("switched to", "no longer", "quit")
-        # that still names something the old memory named. The shared word is
-        # what keeps "I quit my job" from sweeping away "I drink coffee" — a
-        # reversal with no subject in common with the candidate is left alone.
-        #
-        # The person the memories are ABOUT is not a shared subject: every
-        # memory of "Devan …" names Devan. Counting the name let one
-        # "Devan switched to cortados." retire eight unrelated memories —
-        # dark mode, VS Code, Python, the afternoon cola — measured on a
-        # synthetic life, and invisible to any check that only asked whether
-        # stale memories got retired rather than by what.
-        names = (_subject(new_text) or set()) | (_subject(old) or set())
-        if new_reversal and score > 0 and ((new_words & _content(old)) - names):
-            superseded.append(c["id"])
+        superseded.append(c["id"])
 
     if superseded:
         return ConflictResult(
