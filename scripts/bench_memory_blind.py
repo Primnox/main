@@ -52,6 +52,7 @@ import math
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -99,8 +100,15 @@ def model_query(question: str, today: str, model: str, tool_description: str) ->
                        "think": False, "options": {"temperature": 0}}).encode()
     req = urllib.request.Request("http://localhost:11434/api/generate", data=body,
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        raw = json.loads(r.read())["response"]
+    # Retried: one slow reply on a shared GPU used to kill a whole run.
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                raw = json.loads(r.read())["response"]
+            break
+        except (TimeoutError, urllib.error.URLError):
+            if attempt == 2:
+                raise
     try:
         out = json.loads(raw)
     except json.JSONDecodeError:
