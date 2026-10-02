@@ -1,11 +1,7 @@
 # Memory experiment: topics, slot-based supersession, time-aware recall
 
-Started 2026-10-01 on branch `exp/memory-v3`. Every number here comes from
-`scripts/bench_memory.py`. It does retrieval only, with no language model in the
-loop, against a scratch database. Re-run it with:
-
-    python scripts/bench_memory.py            # memory-100, import mode, + held-out
-    python scripts/bench_memory.py --check    # exit 1 on regression vs the baseline
+Started 2026-10-01 on branch `exp/memory-v3`; finished 2026-10-02 on
+`fix/memory-change-detection`, which merges every fix that passed (see below).
 
 ## Why
 
@@ -13,10 +9,56 @@ Primnox's permanent memory (`backend/primnox2/memory/service.py`) was fast, at
 about 1 ms per search, but it was weak at the two jobs memory exists for:
 recalling the right fact and knowing when a fact has changed.
 
-## Results
+## Results — blind tests (the numbers to quote)
 
-SDL `memory-100` (seed 20260815). The held-out set is the hand-written
-statements in the script, which were never used for tuning.
+Two evaluation sets, each written from a spec by agents that never saw this
+code, labels independently re-derived from a label-free copy before any
+scored run (agreement 93/93 + 166/168 on the first, 111/112 + 195/195 on the
+second), frozen by SHA-256:
+
+- `scripts/blind_memory/test.json` — 10 people, 267 statements, 168 questions.
+  Used to choose between branches (~10 times), so it is no longer fully blind.
+- `scripts/blind_memory/v2/test.json` — 12 people, 309 statements, 195
+  questions, written after all tuning, scored once per version. **The
+  headline.**
+
+Top-1 = the first search result is a right answer. Retrieval only, with the
+true date passed for "back then" questions (`--query oracle`).
+
+| Version | v2 answerable top-1 (95% CI) | "now" questions | updates caught | wrong retirements |
+|---|---|---|---|---|
+| Before (`89ae45f`) | 19% [14–25] | 14/93 | 16/112 | 55 of 71 |
+| `exp/memory-v3` (topics/slots/time) | 34% [27–41] | 22/93 | 12/112 | 27 of 39 |
+| `exp/memory-v4` (+ scale, lifecycle, safety, embeddings) | 57% [50–64] | 47/93 | 54/112 | 28 of 82 |
+| **`fix/memory-change-detection`** | **59% [52–66]** | **50/93** | **62/112** | **19 of 81** |
+
+Paired exact McNemar on v2: final vs before p<0.0001, final vs v3 p<0.0001,
+final vs v4 p=0.55 (change detection's gain is in supersession quality, not
+yet in answers). The first set gives the same picture (12% → 34% → 54% → 56%).
+
+With the app's own local model (`huihui_ai/qwen3.5-abliterated:9b`) writing the
+search query and date itself, on the first set: before 21%, v3 29%, final 45%.
+Rewording every statement and question (two paraphrase variants) flips ~15% of
+individual outcomes with no systematic direction, so per-question results are
+wording-sensitive while totals are stable.
+
+What each fix did on the blind set, measured once each against v3: lifecycle
++1, safety ±0 (fewer wrong retirements), scale ±0 (identical answers, ~10x
+faster), embeddings +30 of 148 (p<0.0001), robustness −7 (not merged: its
+"now/new" update markers retire true facts).
+
+Re-run: `python scripts/bench_memory_blind.py --split test --data
+scripts/blind_memory/v2` (`--backend`, `--embeddings`, `--query model`,
+`--mcnemar A.json B.json`). `--misses` is refused on test splits.
+
+## Development scores (contaminated — kept for history)
+
+The table below is what this document originally reported. It is a dev score:
+the rules were tuned by reading the same benchmark's misses, and the
+"held-out" set was written in the same session. Every "100%" here fell to
+34% on the first blind test.
+
+SDL `memory-100` (seed 20260815).
 
 | | Before | After |
 |---|---|---|

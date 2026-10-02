@@ -1,4 +1,7 @@
-# HANDOFF — Primnox memory experiment (read this first)
+# HANDOFF — Primnox memory experiment (HISTORICAL)
+
+> Superseded 2026-10-02. The work below was finished, measured on two blind sets and merged on
+> `fix/memory-change-detection`; see docs/MEMORY_EXPERIMENT.md for the results. Kept for history.
 
 Written 2026-10-01 by Claude (Opus 5.5) for another Claude session continuing this
 work on a different machine. There is no shared memory: everything needed is here.
