@@ -109,6 +109,7 @@ _RELATIONS = (
 _RELATION_RE = re.compile(
     rf"^(?i:my|our)\s+(?i:(?P<rel>{_RELATIONS}))\b"
     r"(?:\s+(?P<name>[A-Z][\w'\-]*(?:\s+[A-Z][\w'\-]*)*))?")
+_COPULA = frozenset({"is", "are", "was", "were", "=", ":"})
 _USER_RE = re.compile(r"^(?:i|i'm|i've|i'll|i'd|my|our|the user|user|users?'s?)\b", re.I)
 
 
@@ -124,14 +125,15 @@ def _subject(text: str):
 
 def _about(text: str):
     """Who a statement is about, when it says: ("relation", rel, name),
-    ("name", words) or ("user",)."""
+    ("name", words, followed_by_is) or ("user",)."""
     t = text.strip()
     rel = _RELATION_RE.match(t)
     if rel:
         return "relation", rel.group("rel").lower(), (rel.group("name") or "").lower()
     named = _subject(t)
     if named:
-        return "name", named
+        after = t[_SUBJECT_RE.match(t).end(1):].split()[0].lower()
+        return "name", named, after in _COPULA
     if _USER_RE.match(t):
         return ("user",)
     return None
@@ -151,6 +153,11 @@ def different_subjects(a: str, b: str) -> bool:
         return False
     if ka[0] == "relation" and kb[0] == "relation":
         return ka[1] != kb[1] or bool(ka[2] and kb[2] and ka[2] != kb[2])
+    if {ka[0], kb[0]} == {"name", "user"}:
+        # "Budget is 200 USD per day" opens with a capital but names no one;
+        # "Devan writes Rust daily" does. Only a verb after the word says so.
+        named = ka if ka[0] == "name" else kb
+        return not named[2]
     pair = {ka[0]: ka, kb[0]: kb}
     if len({ka[0], kb[0]}) == 2 and set(pair) == {"relation", "name"}:
         # "My sister Priya lives in Pune" and "Priya lives in Pune" are one person.

@@ -281,3 +281,12 @@ def test_restatement_needs_no_swapped_word_and_no_negation():
                                  "allergic to penicillin and tree nuts here")
     assert not conflict.restates("I am allergic to nuts", "I am not allergic to nuts")
     assert not conflict.restates("uses Postgres", "uses Postgres 16")
+
+
+def test_a_capitalised_attribute_word_is_not_a_person(write):
+    """"Budget is 200 USD per day" opens with a capital and names no one. Read
+    as a name it made every first-person statement a different subject, so the
+    changed budget never superseded it."""
+    _, retired = write("Budget is 200 USD per day",
+                       "The user's budget is 120 USD per day")
+    assert retired == ["Budget is 200 USD per day"]
