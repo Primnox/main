@@ -123,6 +123,46 @@ def attribute_slot(text: str):
     return m.group("key").strip().lower(), m.group("scope").strip().lower()
 
 
+# Whose statement it is. "My brother works at Google" has the shape of "I work
+# at Meta" and says nothing about the user. Only consulted when meaning, not
+# words, is proposing that two statements fill one slot: word overlap already
+# stops a sibling's job retiring yours, and a similarity score does not.
+_KIN = re.compile(
+    r"\b(?:brother|sister|sibling|mum|mom|mother|dad|father|parent|wife|husband|spouse|"
+    r"partner|girlfriend|boyfriend|son|daughter|child|kid|cousin|aunt|uncle|nephew|niece|"
+    r"grandma|grandpa|grandmother|grandfather|friend|colleague|coworker|neighbou?r|"
+    r"flatmate|roommate)s?\b", re.I)
+
+
+def actor(text: str) -> tuple:
+    """Who a statement is about: the relatives in its first words ("my wife's
+    sister" and "my wife" are two people), a bare pronoun, or () for the user.
+    A capitalised name is NOT read as another person: memories distilled from a
+    chat are often "Priya prefers …", with the user's own name, and treating
+    that as someone else blocked the very updates it describes. Two different
+    names are `different_subjects`' job."""
+    t = text.strip()
+    kin = tuple(m.group(0).lower() for m in _KIN.finditer(" ".join(t.split()[:4])))
+    if kin:
+        return kin
+    if re.match(r"(?:he|she|they)\b", t, re.I):
+        return ("other",)
+    return ()
+
+
+# "Another cat" adds to what is true; it does not replace it.
+_ADDITION = re.compile(r"\b(?:another|a second|one more|additional|extra|both)\b", re.I)
+
+# Wording that says something CHANGED, beyond the `_REVERSAL` shapes. Generic
+# English for a transition, not slot words. "adopted" is left out on purpose:
+# a second pet is an addition.
+_CHANGE = re.compile(
+    r"\b(?:new|now|nowadays|these days|lately|recently|any ?more|instead|again|"
+    r"switch(?:ed|ing)|chang(?:ed|ing)|moved|replac(?:ed|ing)|swapped|upgraded|"
+    r"got|bought|picked up|started|began|took up|taken up|gone over|went over|"
+    r"ditched|opened|signed up|dropped|quit|stopped)\b", re.I)
+
+
 def different_scopes(a: str, b: str) -> bool:
     """Both are scoped to named things, and to none in common."""
     sa, sb = _scopes(a), _scopes(b)
@@ -183,6 +223,37 @@ def _slot(text: str):
 CONFLICT_FLOOR = 0.5
 
 
+def _by_meaning(new_text, candidates, new_topic, semantic, threshold) -> str | None:
+    """The one candidate `new_text` most plausibly replaces by meaning, or None.
+
+    Stands apart from the rules in `resolve()` because their guards misfire on
+    exactly the statements this is for: "Got a Pixel 9 last week" is filed as an
+    event (it says "last week"), and "I'm vegetarian" / "Eating meat again" are
+    "different named subjects" (both open with a capital). So it has its own,
+    stricter versions: an event is a dated log line (`topics.is_log_line`), a
+    subject is a relative or a named person followed by a verb (`actor`).
+    """
+    if (_ADDITIVE.search(new_text) or _ADDITION.search(new_text)
+            or not (_REVERSAL.search(new_text) or _CHANGE.search(new_text))
+            or _topics.is_log_line(new_text) or _topics.is_multi_valued(new_topic)):
+        return None
+    new_actor = actor(new_text)
+    best: tuple[float, str] | None = None
+    for c in candidates:
+        old, old_topic = c["text"], c.get("topic")
+        if (is_refinement(new_text, old) or different_scopes(new_text, old)
+                or _topics.is_log_line(old) or _topics.is_multi_valued(old_topic)
+                or actor(old) != new_actor):
+            continue
+        # The slot lexicon, where it knows both sides, has already decided.
+        if new_topic and old_topic:
+            continue
+        sim = semantic(c["id"])
+        if sim >= threshold and (best is None or sim > best[0]):
+            best = (sim, c["id"])
+    return best[1] if best else None
+
+
 @dataclass
 class ConflictResult:
     action: str  # "new" | "supersede"
@@ -199,6 +270,9 @@ def resolve(
     conflict_floor: float = CONFLICT_FLOOR,
     new_topic: str | None = None,
     new_kind: str = "fact",
+    semantic: Callable[[str], float] | None = None,
+    semantic_threshold: float = 0.30,
+    guard_actors: bool = False,
 ) -> ConflictResult:
     """Compare a new memory's text against existing ones and decide.
 
@@ -209,6 +283,22 @@ def resolve(
     multi-valued slot never is, and an event never retires anything. When
     either side has no nameable slot, the original overlap rules below still
     apply, so a caller that passes neither behaves exactly as before.
+
+    `semantic` maps a candidate's id to its embedding similarity with
+    `new_text` (memory/embeddings.py). It is one more way to find "same slot,
+    different value" — for updates that share no words with what they replace.
+    It is consulted only when no rule retired anything, and it needs the new
+    text to be WORDED as a change ("got", "now", "these days", "switched"):
+    similarity alone cannot tell a replacement from an addition — "a cat named
+    Miso" after "my dog is called Biscuit" scores like "Got a Pixel 9" after
+    "My phone is an iPhone 13", 0.31 each — so similarity says which memory,
+    the wording says that something changed. At most one memory is retired this
+    way, the most similar, behind its own guards (see `_by_meaning`). None (the
+    default) leaves every decision as it was.
+
+    `guard_actors` applies `actor()` to every rule, not only the semantic one:
+    without it "My brother works at Google" retires "I work at Acme" through the
+    topic rule, because both fill the `employer` slot.
 
     `candidates` are dicts with at least `id` and `text` — the caller's own
     `live()` rows, unmodified, so this module never touches storage itself
@@ -223,6 +313,7 @@ def resolve(
     new_reversal = bool(_REVERSAL.search(new_text))
     new_words = _content(new_text)
     additive = bool(_ADDITIVE.search(new_text))
+    new_actor = actor(new_text)
 
     superseded: list[str] = []
     for c in candidates:
@@ -236,6 +327,8 @@ def resolve(
         # Different named subjects, or different named scopes, are different
         # facts (see `_subject`, `_scopes`).
         if different_subjects(new_text, old) or different_scopes(new_text, old):
+            continue
+        if guard_actors and new_actor != actor(old):
             continue
 
         # An event was true when it happened and stays true: it neither
@@ -290,6 +383,12 @@ def resolve(
         names = (_subject(new_text) or set()) | (_subject(old) or set())
         if new_reversal and score > 0 and ((new_words & _content(old)) - names):
             superseded.append(c["id"])
+            continue
+
+    if semantic is not None and not superseded:
+        found = _by_meaning(new_text, candidates, new_topic, semantic, semantic_threshold)
+        if found is not None:
+            superseded.append(found)
 
     if superseded:
         return ConflictResult(

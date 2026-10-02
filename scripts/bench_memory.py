@@ -344,11 +344,28 @@ def main() -> int:
                     help="ask time questions without a time (the pre-Phase-3 behaviour)")
     ap.add_argument("--no-sdl", action="store_true")
     ap.add_argument("--no-held-out", action="store_true")
+    ap.add_argument("--embeddings", choices=("search", "supersede", "both"),
+                    help="turn on the sentence-encoder arms (memory.embeddings, "
+                         "memory.embeddings_supersede); the baseline is recorded with them off")
+    ap.add_argument("--actor-guard", action="store_true", help="memory.actor_guard")
     ap.add_argument("--misses", action="store_true", help="list every non-top-1 query")
     ap.add_argument("--json", help="write the full report here")
     ap.add_argument("--check", action="store_true", help="exit 1 on regression")
     ap.add_argument("--write-baseline", action="store_true")
     args = ap.parse_args()
+    if args.write_baseline and (args.embeddings or args.actor_guard):
+        ap.error("the baseline is recorded with the embeddings arms off")
+    if args.embeddings or args.actor_guard:
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")   # the cached encoder, no network probe
+        if args.embeddings:
+            os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "1" if args.embeddings in ("search", "both") else "0"
+            os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = (
+                "1" if args.embeddings in ("supersede", "both") else "0")
+            from primnox2.memory import embeddings
+            if not embeddings.prepare(300):
+                ap.error("the sentence encoder could not be loaded; refusing to score the fallback")
+        if args.actor_guard:
+            os.environ["PRIMNOX2_MEMORY_ACTOR_GUARD"] = "1"
 
     runs = {}
     if not args.no_sdl:

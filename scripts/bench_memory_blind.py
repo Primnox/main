@@ -35,12 +35,22 @@ Arms:
                   `as_of` searches without it.
   --no-topics     the hand-written topic lexicon off, everything else on — how
                   much of a result is the overfit-prone part.
+  --embeddings search|supersede|both
+                  the sentence-encoder arms (default off, as in the app). `search`
+                  fuses meaning with the lexical order; `supersede` lets meaning
+                  propose that a new memory updates an old one; `both`. The
+                  encoder is loaded and waited for first, and the run aborts
+                  rather than score the fallback if it cannot be. Compare arms
+                  on identical questions with --json and --mcnemar.
+  --actor-guard   memory.actor_guard alone: "My brother works at Google" cannot
+                  retire "I work at Acme". Not an embeddings setting.
   --mcnemar A B   paired exact McNemar test between two `--json` outputs.
 
 Usage:
     python scripts/bench_memory_blind.py --split dev --misses
     python scripts/bench_memory_blind.py --split test --query oracle --json out.json
     python scripts/bench_memory_blind.py --split test --query model --load chat
+    python scripts/bench_memory_blind.py --split test --query oracle --embeddings both --json hybrid.json
     python scripts/bench_memory_blind.py --mcnemar before.json after.json
 """
 from __future__ import annotations
@@ -119,6 +129,24 @@ def disable_topics() -> None:
     topics.classify = lambda text: (None, topics.kind_of(text))
     topics.topic_of = lambda text: None
     topics.topic_of_query = lambda query: None
+
+
+def enable_arms(embeddings: str | None, actor_guard: bool) -> None:
+    """The --embeddings / --actor-guard arms, set through the tunables' own
+    environment variables so the code under test reads them exactly as the app
+    would. The encoder is loaded here, once, so no scenario is scored against
+    the lexical fallback while it warms up."""
+    import os
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")   # the cached encoder, no network probe
+    if embeddings:
+        os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "1" if embeddings in ("search", "both") else "0"
+        os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "1" if embeddings in ("supersede", "both") else "0"
+        from primnox2.memory import embeddings as enc
+        if not enc.prepare(300):
+            raise SystemExit("the sentence encoder could not be loaded; refusing to score the "
+                             "embeddings arm against the lexical fallback")
+    if actor_guard:
+        os.environ["PRIMNOX2_MEMORY_ACTOR_GUARD"] = "1"
 
 
 def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
@@ -304,6 +332,13 @@ def main() -> int:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--backend", help="primnox2's parent directory to import instead")
     ap.add_argument("--no-topics", action="store_true")
+    ap.add_argument("--embeddings", choices=("search", "supersede", "both"),
+                    help="search: hybrid ranking (memory.embeddings); supersede: meaning proposes "
+                         "updates at write time (memory.embeddings_supersede); both. Needs the "
+                         "cached encoder, which is waited for before anything is scored.")
+    ap.add_argument("--actor-guard", action="store_true",
+                    help="memory.actor_guard: a statement about someone else never retires one "
+                         "about the user. Not an embeddings arm; separate so it can be measured alone.")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
@@ -319,12 +354,18 @@ def main() -> int:
         sys.path.insert(0, str(Path(args.backend).resolve()))
     if args.no_topics:
         disable_topics()
+    if args.embeddings or args.actor_guard:
+        if args.backend:
+            ap.error("--embeddings / --actor-guard need this tree's primnox2, not --backend")
+        enable_arms(args.embeddings, args.actor_guard)
 
     data = json.loads((Path(args.data) / f"{args.split}.json").read_text(encoding="utf-8"))
     config = (f"split={args.split} load={args.load} query={args.query}"
               f"{' model=' + args.model if args.query == 'model' else ''}"
               f"{' backend=' + args.backend if args.backend else ''}"
-              f"{' no-topics' if args.no_topics else ''}")
+              f"{' no-topics' if args.no_topics else ''}"
+              f"{' embeddings=' + args.embeddings if args.embeddings else ''}"
+              f"{' actor-guard' if args.actor_guard else ''}")
     t = time.perf_counter()
     results = [run_scenario(sc, args.load, args.query, args.model) for sc in data]
     import primnox2

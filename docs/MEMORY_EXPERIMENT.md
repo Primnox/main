@@ -72,10 +72,16 @@ honest signal, and it's small (12 queries).
 
 ## Decisions
 
-- **Embeddings (plan phase 2b): not built.** The gate was to enable them only
-  if they beat lexical search on held-out data, but lexical search is at 100%
-  on every corpus here. Revisit when a harder held-out set shows misses.
-  `tools/retrieval.py` has the encoder ready if that happens.
+- **Embeddings (plan phase 2b): built as two OFF-by-default arms on
+  `exp/memory-embeddings`, not yet measured on blind data.** The dev corpora
+  above have no headroom, so the numbers that exist are dev numbers on
+  paraphrase questions written for the purpose. Search: `memory.embeddings`
+  fuses cosine similarity with the topic matches by reciprocal rank.
+  Supersession: `memory.embeddings_supersede` lets similarity pick which memory
+  a change-worded statement replaces. Run the blind runner with
+  `--embeddings search|supersede|both`. `memory.actor_guard` is separate and
+  not an embeddings setting. The write path never needs the model: every arm
+  falls back to the word rules when the encoder is not up.
 - **Same-revision disagreements.** These are two claims about one attribute,
   such as "deployment target for Atlas Core is Postgres" and "…is a feature
   flag". The newer claim is treated as an update. The SDL calls them disputes.

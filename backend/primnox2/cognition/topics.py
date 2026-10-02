@@ -74,6 +74,19 @@ _EVENT_VERB = re.compile(
     r"Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired)\b")
 
 
+_LOG_DATE = re.compile(r"\((?:week|month|day)\s*\d+\)|\b\d{4}-\d{2}-\d{2}\b")
+
+
+def is_log_line(text: str) -> bool:
+    """A dated log entry — "Met Nadia (week 3)", "Reviewed the PR 2025-03-01" —
+    as opposed to `kind_of`'s wider net, which also catches "last week" and
+    "yesterday". Those are how a person dates a CHANGE ("Got a Pixel 9 last
+    week"), so only the meaning-based supersession, which cannot afford to
+    drop them, uses this narrower test."""
+    t = text.strip()
+    return bool(_LOG_DATE.search(t) or _EVENT_VERB.match(t))
+
+
 def kind_of(text: str) -> str:
     """`event` when the text carries a positive marker of one, else `fact`."""
     t = text.strip()
