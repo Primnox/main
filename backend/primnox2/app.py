@@ -1623,7 +1623,11 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
         if not memory.restore(memory_id):
             raise HTTPException(status_code=404, detail=memory_id)
         return {"id": memory_id, "restored": True}
-    if not memory.update(memory_id, body.get("text") or ""):
+    try:
+        updated = memory.update(memory_id, body.get("text") or "")
+    except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not updated:
         raise HTTPException(status_code=404, detail=memory_id)
     return {"id": memory_id, "updated": True}
 

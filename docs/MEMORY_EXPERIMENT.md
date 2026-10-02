@@ -85,6 +85,34 @@ honest signal, and it's small (12 queries).
   retired gets un-retired automatically. The re-check endpoint shows what the
   new rules would change before anything does.
 
+## Lifecycle
+
+Walking one fact through its life (`tests/test_memory_lifecycle.py`):
+
+- **Forgetting a replacement undoes it.** `superseded_by` pointing at a
+  forgotten row now counts as unset, or as whatever replaced the forgotten row.
+  Before, "Porto" stayed retired for a "Lisbon" the user had forgotten and
+  nothing answered "where do I live". Restoring Lisbon retires Porto again with
+  no write: `live()` reports the effective successor, the column is untouched.
+  Restoring a fact that something else replaced while it was forgotten
+  retires it on the spot.
+  *Decision for the user:* this reads "forget" as "undo", also when it was said
+  to mean "I don't want to say where I live" (forget both, and nothing is left).
+- **Editing re-files.** `update()` re-classifies topic/kind, applies the same
+  gates as `remember()` (length, directives) and decides again what the edit
+  replaces and what replaces it. A typo fix changes nothing.
+- **Negations.** "I quit coffee" and "I don't have a car anymore" retire the old
+  fact. The second did not: a sentence-final "." stayed on the token, so "car."
+  never met "car". A negation that shares no word with what it ends ("I quit
+  caffeine" vs "I drink coffee") still retires nothing. A search that finds only
+  a retired fact is answered with what replaced it.
+- **`as_of` is read in the device's time zone**, as the calendar is, then stored
+  as UTC. An unreadable `as_of` raises instead of answering about now.
+- **Writes are serialised.** Two facts stored at once could both retire the
+  same old row and both stay live.
+- The store was read 500 rows deep on `remember()` and 200 deep for the prompt,
+  counting retired rows; both now see every live row.
+
 ## Known limits
 
 - In `remember` mode every memory is stamped "now", so time questions are only
