@@ -18,3 +18,8 @@ answer; a "new place has a yard" statement that does not say where).
 Rules: never read test misses (`bench_memory_blind.py` refuses `--misses` on
 any split starting "test"). A rule change made after seeing test results spends
 the set — write a new one.
+
+Wording variants: `test_para1.json`, `test_para2.json` — every statement and
+question of the test split reworded by a Sonnet 5 agent (meaning, names,
+numbers and explicitness of change preserved; not machine-verified), labels
+copied by id from `test.json`. Use them to measure sensitivity to wording.
