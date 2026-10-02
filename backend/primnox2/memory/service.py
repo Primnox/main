@@ -188,8 +188,10 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
             # second statement. A difference that is only digit-bearing
             # tokens is a refinement, not a restatement — fall through and
             # let it be stored (cognition/conflict.py then supersedes the
-            # vaguer row).
-            if memory_conflict.is_refinement(text, existing["text"]):
+            # vaguer row). Likewise a swapped word on a long sentence ("my cat
+            # Miso …" / "my cat Mochi …" scores 0.86) or a negation is a
+            # different fact, not a restatement: dropping it loses the second.
+            if not memory_conflict.restates(text, existing["text"]):
                 continue
             return {"id": existing["id"], "duplicate_of": existing["id"],
                     "stored": False, "superseded": []}
@@ -299,8 +301,9 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
                 continue
             if len(tokens & other) / len(tokens | other) >= threshold:
                 # Same exception as remember(): "Postgres 16" after "Postgres"
-                # scores as a restatement, but the version is the point of it.
-                if memory_conflict.is_refinement(text, active[other_id]["text"]):
+                # scores as a restatement, but the version is the point of it;
+                # a swapped word or a negation is a different fact too.
+                if not memory_conflict.restates(text, active[other_id]["text"]):
                     continue
                 return True
         return False

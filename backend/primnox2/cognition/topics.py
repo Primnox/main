@@ -34,6 +34,15 @@ _TOPICS: list[tuple[str, re.Pattern]] = [(name, re.compile(pat, re.I)) for name,
     ("role",      r"\bis an? [\w \-]+ at\b|\bworks as an? \b|\bmy (?:job|role|title) is\b"),
     ("manager",   r"\bmanager\b|\b(?:my|their) (?:boss|lead)\b"),
     ("allergy",   r"\ballerg(?:y|ic|ies)\b|\bintoleran"),
+    ("medication", r"\bmedications?\b|\bmedicines?\b|\bmeds?\b|\bprescri\w+|"
+                   r"\b\d+\s?(?:mg|mcg|ml|iu)\b|"
+                   r"\b(?:tablets?|pills?|capsules?|inhalers?|insulin|injections?|doses?|dosage|"
+                   r"vitamins?|supplements?|antibiotics?|antidepressants?|statins?|metformin|"
+                   r"aspirin|ibuprofen|paracetamol|acetaminophen|lisinopril|amlodipine|warfarin)\b|"
+                   r"\btak(?:e|es|ing)\s+(?!(?:the|a|an|my)\s+(?:train|tram|bus|metro|subway|ferry|"
+                   r"taxi|cab|bike|lift|stairs|flight)\b)\w+(?:\s+\w+){0,2}\s+"
+                   r"(?:daily|twice(?:\s+a\s+day)?|once\s+a\s+day|every\s+(?:morning|day|night|evening)|"
+                   r"before\s+(?:meals|bed)|after\s+(?:meals|food)|at\s+(?:night|bedtime)|with\s+food)\b"),
     ("queue",     r"\b(?:job |task |message )?queue\b"),
     ("database",  r"\bdatabase\b|\bpostgres(?:ql)?\b|\bmysql\b|\bsqlite\b|\bmongo(?:db)?\b|\bmariadb\b"),
     ("editor",    r"\beditors?\b|\bide\b|\bvs ?code\b|\bvscode\b|\bneovim\b|\bvim\b|\bhelix\b|"
@@ -56,7 +65,13 @@ _TOPICS: list[tuple[str, re.Pattern]] = [(name, re.compile(pat, re.I)) for name,
 # Topics that legitimately hold several values at once. A new one is added,
 # never swapped in: working on project Granite does not end working on
 # project Cinder, and being allergic to peanuts does not retire the shellfish.
-MULTI_VALUED = frozenset({"project", "allergy", "queue"})
+MULTI_VALUED = frozenset({"project", "allergy", "queue", "medication"})
+
+# Of those, the ones a statement may still retire — but only one that stops or
+# replaces the named thing ("I'm no longer on metformin"), never one that merely
+# overlaps ("I take aspirin every morning"). An allergy is not here: no
+# sentence the engine can read is good enough evidence to forget one.
+RETIRABLE_BY_REVERSAL = frozenset({"medication"})
 
 _PROJECT = re.compile(r"\bworks? on (?:the )?project\b|\bworking on (?:the )?project\b|"
                       r"\b(?:part of|member of|on) (?:the )?project\b", re.I)
@@ -71,7 +86,9 @@ _EVENT_DATE = re.compile(
     r"|\b(?:yesterday|last (?:week|month|night)|this morning)\b", re.I)
 _EVENT_VERB = re.compile(
     r"^(?:Met|Reviewed|Had (?:lunch|coffee|a call|a meeting)|Was unblocked|Attended|"
-    r"Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired)\b")
+    r"Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired|"
+    r"Finished|Completed|Read|Visited|Watched|Booked|Bought|Launched|Published|"
+    r"Deployed|Fixed|Submitted|Won|Hosted|Gave|Wrote)\b")
 
 
 def kind_of(text: str) -> str:
@@ -111,6 +128,8 @@ _QUERY_ALIASES: dict[str, str] = {
     "home": "residence", "address": "residence", "location": "residence",
     "manager": "manager", "boss": "manager",
     "allergy": "allergy", "allergies": "allergy", "allergic": "allergy",
+    "medication": "medication", "medications": "medication", "meds": "medication",
+    "medicine": "medication", "pills": "medication",
     "database": "database", "db": "database",
     "queue": "queue", "standup": "standup", "standups": "standup",
     "name": "name", "role": "role", "job": "role", "title": "role",
@@ -167,4 +186,5 @@ def names_condition(text: str) -> bool:
 
 
 def is_safety(text: str) -> bool:
-    return bool(_CONDITION_RE.search(text) or _PROHIBITION_RE.search(text))
+    return bool(_CONDITION_RE.search(text) or _PROHIBITION_RE.search(text)
+                or topic_of(text) == "medication")
