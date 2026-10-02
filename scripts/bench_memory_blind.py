@@ -94,24 +94,35 @@ def model_query(question: str, today: str, model: str, tool_description: str) ->
         "YYYY-MM-DD — only when the user asks how things were at an earlier time).\n\n"
         f"User: {question}\n\n"
         'Reply with JSON only: {"query": "...", "as_of": null or "YYYY-MM-DD"}')
-    # think=False: the app runs this model with thinking off, and qwen3.5 thinks
-    # by default — minutes per question for a one-line JSON reply.
-    body = json.dumps({"model": model, "prompt": prompt, "stream": False, "format": "json",
-                       "think": False, "options": {"temperature": 0}}).encode()
-    req = urllib.request.Request("http://localhost:11434/api/generate", data=body,
-                                 headers={"Content-Type": "application/json"})
-    # Retried: one slow reply on a shared GPU used to kill a whole run.
-    for attempt in range(3):
+    if model.startswith("omniroute:"):
+        # OmniRoute's OpenAI-compatible gateway (free OpenRouter combos such as
+        # auto/best-free). Its router can land on an unhealthy model and hand
+        # back an empty body, so a bad reply is retried like a timeout.
+        body = json.dumps({"model": model.split(":", 1)[1], "temperature": 0, "stream": False,
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        url = "http://127.0.0.1:20128/v1/chat/completions"
+        pick = lambda d: d["choices"][0]["message"]["content"]
+    else:
+        # think=False: the app runs this model with thinking off, and qwen3.5
+        # thinks by default — minutes per question for a one-line JSON reply.
+        body = json.dumps({"model": model, "prompt": prompt, "stream": False, "format": "json",
+                           "think": False, "options": {"temperature": 0}}).encode()
+        url = "http://localhost:11434/api/generate"
+        pick = lambda d: d["response"]
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    out = None
+    for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
-                raw = json.loads(r.read())["response"]
+                raw = pick(json.loads(r.read())) or ""
+            start, end = raw.find("{"), raw.rfind("}")
+            out = json.loads(raw[start:end + 1])
             break
-        except (TimeoutError, urllib.error.URLError):
-            if attempt == 2:
-                raise
-    try:
-        out = json.loads(raw)
-    except json.JSONDecodeError:
+        except (TimeoutError, urllib.error.URLError, json.JSONDecodeError, KeyError, IndexError, TypeError):
+            if attempt == 3:
+                return {"query": question, "as_of": None, "malformed": True}
+            time.sleep(2 * (attempt + 1))
+    if not isinstance(out, dict):
         return {"query": question, "as_of": None, "malformed": True}
     as_of = out.get("as_of")
     if as_of in ("", "null", "None"):
