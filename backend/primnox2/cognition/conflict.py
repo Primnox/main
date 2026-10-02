@@ -30,6 +30,7 @@ against for facts the SYSTEM inferred on its own.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 import re
 from typing import Callable
 
@@ -63,8 +64,17 @@ _FILLER = frozenset(
     "prefer prefers preferred like likes use uses using used".split())
 
 
-def _content(text: str) -> set:
-    return {w.lower() for w in _WORD_RE.findall(text)} - _FILLER
+# The helpers below are pure functions of one text, called once per candidate
+# per write. Measured at 10,000 memories, re-running their regexes on every
+# stored sentence for every new one was most of what `resolve()` cost, so each is
+# memoised on the text itself. Keyed by text rather than by memory id, a cached
+# value can never be stale: an edited memory is simply a different key.
+_MEMO = 65_536
+
+
+@lru_cache(maxsize=_MEMO)
+def _content(text: str) -> frozenset:
+    return frozenset({w.lower() for w in _WORD_RE.findall(text)} - _FILLER)
 
 
 # A statement that opens with a person or thing by name ("Nadia Okonkwo is a
@@ -78,6 +88,7 @@ _NOT_SUBJECT = frozenset({"I", "My", "The", "A", "An", "User", "Users", "They",
                           "He", "She", "We", "It", "This", "That"})
 
 
+@lru_cache(maxsize=_MEMO)
 def _subject(text: str):
     m = _SUBJECT_RE.match(text.strip())
     if not m:
@@ -85,7 +96,7 @@ def _subject(text: str):
     words = m.group(1).split()
     if words[0] in _NOT_SUBJECT:
         return None
-    return {w.lower() for w in words}
+    return frozenset(w.lower() for w in words)
 
 
 def different_subjects(a: str, b: str) -> bool:
@@ -104,8 +115,9 @@ def different_subjects(a: str, b: str) -> bool:
 _SCOPE_RE = re.compile(r"\b(?:for|about|of)\s+((?:[A-Z][\w\-]*)(?:\s+(?:[A-Z][\w\-]*|\d+\b))*)")
 
 
-def _scopes(text: str) -> set:
-    return {m.group(1).lower() for m in _SCOPE_RE.finditer(text)}
+@lru_cache(maxsize=_MEMO)
+def _scopes(text: str) -> frozenset:
+    return frozenset(m.group(1).lower() for m in _SCOPE_RE.finditer(text))
 
 
 # "the deadline for Atlas is Friday", "the owner of Atlas is Sam": an attribute
@@ -116,6 +128,7 @@ _ATTRIBUTE_RE = re.compile(
     r"(?P<scope>[A-Z][\w\-]*(?:\s+(?:[A-Z][\w\-]*|\d+\b))*) (?:is|are|=|:) (?P<val>.+)")
 
 
+@lru_cache(maxsize=_MEMO)
 def attribute_slot(text: str):
     m = _ATTRIBUTE_RE.search(text)
     if not m:
@@ -157,6 +170,7 @@ _SLOT_RE = re.compile(
 )
 
 
+@lru_cache(maxsize=_MEMO)
 def _slot(text: str):
     m = _SLOT_RE.match(text.strip())
     if not m:
@@ -181,6 +195,10 @@ def _slot(text: str):
 # have superseded a real, independent fact off of shared stopwords alone;
 # 0.5 sits cleanly between the two.
 CONFLICT_FLOOR = 0.5
+
+
+# Off only in tests, to prove the fast reject in resolve() changes no outcome.
+_PRESCREEN = True
 
 
 @dataclass
@@ -223,10 +241,26 @@ def resolve(
     new_reversal = bool(_REVERSAL.search(new_text))
     new_words = _content(new_text)
     additive = bool(_ADDITIVE.search(new_text))
+    new_attr = attribute_slot(new_text)
 
     superseded: list[str] = []
     for c in candidates:
         old = c["text"]
+
+        # Fast reject. Each way a candidate can be superseded below needs one
+        # of: the same attribute slot, the same topic, a similarity at or above
+        # the floor, a reversal sharing any word, or the same "key is value"
+        # key. Every check after this one only ever SKIPS a candidate, so
+        # dropping one that meets none of them here changes no outcome — it
+        # just avoids running the whole sequence against every stored memory
+        # (most of them unrelated) on every write.
+        if _PRESCREEN and not ((new_attr and new_attr == attribute_slot(old))
+                               or (new_topic and new_topic == c.get("topic"))):
+            score = similarity(new_text, old)
+            if score < conflict_floor and not (new_reversal and score > 0):
+                old_slot = _slot(old)
+                if not (new_slot and old_slot and new_slot[0] == old_slot[0]):
+                    continue
 
         # A refinement ("Postgres" -> "Postgres 16") is new information: it is
         # neither the same fact nor a competing one, so it must not supersede.

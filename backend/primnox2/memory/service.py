@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import re
 import time
+from functools import lru_cache
 
 from ..cognition import conflict as memory_conflict
 from ..cognition import topics as memory_topics
@@ -139,6 +140,13 @@ _SAFETY_RE = re.compile(
 )
 
 
+# Memoised on the text: the prompt block must test EVERY current memory (an
+# allergy from last year is the one that matters), and re-running this regex
+# over a 10,000-row store on every chat turn is not free.
+_MEMO = 65_536
+
+
+@lru_cache(maxsize=_MEMO)
 def _is_safety_fact(text: str) -> bool:
     return bool(_SAFETY_RE.search(text))
 
@@ -153,8 +161,9 @@ def _max_chars() -> int:
     return int(tunables.get('memory.max_chars'))
 
 
-def _tokens(text: str) -> set[str]:
-    return set(_WORD.findall(text.lower()))
+@lru_cache(maxsize=_MEMO)
+def _tokens(text: str) -> frozenset[str]:
+    return frozenset(_WORD.findall(text.lower()))
 
 
 def _similarity(a: str, b: str) -> float:
@@ -168,7 +177,8 @@ def _similarity(a: str, b: str) -> float:
     ta, tb = _tokens(a), _tokens(b)
     if not ta or not tb:
         return 0.0
-    return len(ta & tb) / len(ta | tb)
+    shared = len(ta & tb)
+    return shared / (len(ta) + len(tb) - shared)
 
 
 # ── Writes ───────────────────────────────────────────────────────────────────
@@ -226,7 +236,6 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
 
     backfill_topics()
     topic, kind = memory_topics.classify(text)
-    existing_memories = live()
     # Only the LIVE head of each fact's chain is eligible to be duplicated or
     # superseded again — never a row `superseded_by` has already pointed
     # somewhere else. Without this filter, a third statement similar to a
@@ -238,9 +247,22 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     # silently erasing MySQL from the chain and leaving the record looking
     # like SQLite replaced Postgres directly. Reproduced and confirmed
     # before this filter existed.
-    active_memories = [m for m in existing_memories if not m.get("superseded_by")]
+    #
+    # Every standing row, not the newest 500. This used to be `live()` with its
+    # default limit, so past 500 rows (retired ones counted) a restatement of an
+    # older fact was stored a second time and an update to one never retired
+    # what it replaced — both then reached the prompt.
+    active_memories = _active_rows()
     threshold = _threshold()
+    own = _tokens(text)
     for existing in active_memories:
+        # Jaccard cannot exceed the smaller set's size over the larger's, so a
+        # sentence of very different length is never a restatement. Skipping it
+        # here is what keeps this loop cheap at thousands of memories (the same
+        # bound import_many already uses).
+        other = _tokens(existing["text"])
+        if own and other and min(len(own), len(other)) / max(len(own), len(other)) < threshold:
+            continue
         if _similarity(text, existing["text"]) >= threshold:
             # "uses Postgres" then "uses Postgres 16" scores as a duplicate
             # on word overlap, but the version is the whole point of the
@@ -535,6 +557,55 @@ def get(memory_id: str) -> dict | None:
     return dict(row) if row else None
 
 
+# Scans pull only the columns a decision needs. `SELECT *` over a whole store
+# materialises every column of every row as a dict on each call, which at
+# 10,000 rows cost more than the ranking it fed. `rowid` breaks `created_at`
+# ties exactly as the index scan always did, but says so.
+def _tuples(sql: str, params: tuple = ()) -> list[tuple]:
+    cur = db.connect().cursor()
+    cur.row_factory = None   # plain tuples: a sqlite3.Row per row is real money at 10k
+    return cur.execute(sql, params).fetchall()
+
+
+def _active_tuples() -> list[tuple]:
+    """(id, text, topic, kind) for every memory still standing (not forgotten,
+    not retired), newest first."""
+    return _tuples(
+        "SELECT id, text, topic, kind FROM memories"
+        " WHERE deleted_at IS NULL AND superseded_by IS NULL"
+        " ORDER BY created_at DESC, rowid")
+
+
+def _as_rows(tuples: list[tuple]) -> list[dict]:
+    return [{"id": i, "text": t, "topic": tp, "kind": k} for i, t, tp, k in tuples]
+
+
+def _active_rows() -> list[dict]:
+    return _as_rows(_active_tuples())
+
+
+def _scan(*, retired: bool) -> list[tuple]:
+    """(id, text, topic, created_at, superseded_by) for every non-forgotten
+    row, newest first; retired rows only when asked for."""
+    return _tuples(
+        "SELECT id, text, topic, created_at, superseded_by FROM memories"
+        " WHERE deleted_at IS NULL" + ("" if retired else " AND superseded_by IS NULL")
+        + " ORDER BY created_at DESC, rowid")
+
+
+def _hydrate(ids: list[str]) -> list[dict]:
+    """Full rows for `ids`, in that order. A row forgotten since the scan is
+    skipped rather than raised on."""
+    found: dict[str, dict] = {}
+    conn = db.connect()
+    for start in range(0, len(ids), 500):
+        part = ids[start:start + 500]
+        for r in conn.execute(
+                f"SELECT * FROM memories WHERE id IN ({','.join('?' * len(part))})", part):
+            found[r["id"]] = dict(r)
+    return [found[i] for i in ids if i in found]
+
+
 # Words a question is made of rather than words it is about. Without this,
 # "what is the user's current preference regarding coffee" matched every
 # memory containing "the" or "user" as strongly as the coffee one.
@@ -555,11 +626,15 @@ def _stem(word: str) -> str:
     return word[:-1] if len(word) > 3 and word.endswith("e") else word
 
 
-def _stems(text: str, *, drop_stop: bool = False) -> set[str]:
-    words = _WORD.findall(text.lower())
-    if drop_stop:
-        words = [w for w in words if w not in _QUERY_STOP]
-    return {_stem(w) for w in words}
+@lru_cache(maxsize=_MEMO)
+def _row_stems(text: str) -> frozenset[str]:
+    return frozenset(_stem(w) for w in _WORD.findall(text.lower()))
+
+
+def _stems(text: str, *, drop_stop: bool = False) -> frozenset[str]:
+    if not drop_stop:
+        return _row_stems(text)
+    return frozenset(_stem(w) for w in _WORD.findall(text.lower()) if w not in _QUERY_STOP)
 
 
 def parse_as_of(value) -> int | None:
@@ -604,41 +679,43 @@ def search(query: str, limit: int = 20, *, as_of=None,
     query = (query or "").strip()
     moment = parse_as_of(as_of)
     if not query and moment is None:
-        rows = live(limit=limit if include_superseded else 1_000_000)
-        return (rows if include_superseded
-                else [r for r in rows if not r.get("superseded_by")])[:limit]
+        ids = [r[0] for r in _tuples(
+            "SELECT id FROM memories WHERE deleted_at IS NULL"
+            + ("" if include_superseded else " AND superseded_by IS NULL")
+            + " ORDER BY created_at DESC, rowid" + (" LIMIT ?" if limit > 0 else ""),
+            (limit,) if limit > 0 else ())]
+        return _hydrate(ids if limit > 0 else ids[:limit])
 
     backfill_topics()   # a store written before topics existed ranks by them too
-    rows = live(limit=1_000_000)
+    # Rows are (id, text, topic, created_at, superseded_by). Only the `limit`
+    # winners are turned into full rows at the end.
+    rows = _scan(retired=include_superseded or moment is not None)
     if moment is not None:
-        learned = {r["id"]: r["created_at"] for r in rows}
-        rows = [r for r in rows if r["created_at"] <= moment and (
-            not r.get("superseded_by")
-            or learned.get(r["superseded_by"], moment + 1) > moment)]
-    elif not include_superseded:
-        rows = [r for r in rows if not r.get("superseded_by")]
+        learned = {r[0]: r[3] for r in rows}
+        rows = [r for r in rows if r[3] <= moment and (
+            not r[4] or learned.get(r[4], moment + 1) > moment)]
     if not query:
-        return rows[:limit]
+        return _hydrate([r[0] for r in rows[:limit]])
 
     wanted = memory_topics.topic_of_query(query)
     q_stems = _stems(query, drop_stop=True) or _stems(query)
     scored = []
     for r in rows:
-        r_stems = _stems(r["text"])
+        r_stems = _row_stems(r[1])
         shared = len(q_stems & r_stems)
         coverage = shared / len(q_stems) if q_stems else 0.0
-        on_topic = bool(wanted) and (r.get("topic") or None) == wanted
+        on_topic = bool(wanted) and (r[2] or None) == wanted
         if not on_topic and not shared:
             continue
         # Ties go to the newer memory, then the more specific one. Ranking
         # ties by overlap RATIO instead put "I use Postgres" above the later
         # "I use Postgres 16" — the vaguer sentence wins a ratio by being short.
-        scored.append(((on_topic, round(coverage, 6), r["created_at"], len(r_stems)), r))
+        scored.append(((on_topic, round(coverage, 6), r[3], len(r_stems)), r))
     hits = [r for _, r in sorted(scored, key=lambda p: p[0], reverse=True)]
     if not hits:
         lowered = query.lower()
-        hits = [r for r in rows if lowered in r["text"].lower()]
-    return hits[:limit]
+        hits = [r for r in rows if lowered in r[1].lower()]
+    return _hydrate([r[0] for r in hits[:limit]])
 
 
 def stats() -> dict:
@@ -651,6 +728,31 @@ def stats() -> dict:
     forgotten = conn.execute(
         "SELECT COUNT(*) n FROM memories WHERE deleted_at IS NOT NULL").fetchone()["n"]
     return {"total": total, "forgotten": forgotten, "by_category": by_cat}
+
+
+def _prompt_rows(limit: int) -> list[dict]:
+    """Which memories go in the prompt: every current safety fact, then the
+    newest of the rest until `limit` is reached.
+
+    The selection used to be "the newest `limit` rows, then drop the retired
+    ones". Two failures followed. Retired rows spent slots, so a store with a
+    lot of history showed fewer than `limit` current facts. And an allergy
+    older than the newest `limit` rows was never selected at all: the safety
+    ordering only reordered rows that had already survived the cut, so it
+    protected nothing once a store outgrew the limit.
+
+    Safety facts are not capped by `limit`: a prompt that silently omits one is
+    worse than one a few lines longer. They come first, newest first within the
+    group, so the token clip downstream (context/service.py::_clip keeps the
+    head of the block) takes ordinary facts before safety ones.
+    """
+    if limit <= 0:
+        return []
+    safety: list[tuple] = []
+    other: list[tuple] = []
+    for r in _active_tuples():
+        (safety if _is_safety_fact(r[1]) else other).append(r)
+    return _as_rows(safety + other[:max(0, limit - len(safety))])
 
 
 def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = None,
@@ -694,7 +796,7 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     `recorder.note()` is a no-op unless the turn is being traced, so this
     costs nothing when it isn't.
     """
-    rows = [r for r in live(limit=limit) if not r.get("superseded_by")]
+    rows = _prompt_rows(limit)
     if session_facts and rows:
         # Arbitration is an enhancement on top of a render that already works
         # without it — a bug here must cost only the arbitration, never fall
@@ -724,10 +826,6 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
             pass
     if not rows:
         return ""
-    # Safety-bearing facts to the front. `list.sort` is stable, so recency
-    # order (DESC out of `live()`) is preserved within each group — this only
-    # lifts an allergy above the fold, it does not otherwise reshuffle.
-    rows.sort(key=lambda r: not _is_safety_fact(r["text"]))
     lines = "\n".join(f"- {r['text']}" for r in rows)
     # Framed as reference, not instruction. A small model reading a bare
     # "What you know about this user:\n- <line>" block will act on an
