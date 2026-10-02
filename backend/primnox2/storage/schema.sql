@@ -556,6 +556,12 @@ CREATE TABLE IF NOT EXISTS memories (
 CREATE INDEX IF NOT EXISTS idx_memories_live
     ON memories(created_at DESC) WHERE deleted_at IS NULL;
 
+-- backfill_topics() asks "is anything unclassified?" before every search and
+-- write. Empty in a steady state, so the answer costs nothing; without it the
+-- answer was a scan of the whole table each time.
+CREATE INDEX IF NOT EXISTS idx_memories_unclassified
+    ON memories(id) WHERE topic IS NULL;
+
 
 -- ── Session Context ─────────────────────────────────────────────────────────
 -- cognition/session.py. One conversation's temporary cognitive workspace —
