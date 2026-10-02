@@ -74,7 +74,10 @@ _MEMO = 65_536
 
 @lru_cache(maxsize=_MEMO)
 def _content(text: str) -> frozenset:
-    return frozenset({w.lower() for w in _WORD_RE.findall(text)} - _FILLER)
+    # The class lets "." through for "node.js" and "3.5", which also leaves a
+    # sentence-final period on the last word: "I own a car." gave "car." and
+    # never met "I don't have a car anymore", so that negation retired nothing.
+    return frozenset({w.lower().rstrip(".-") for w in _WORD_RE.findall(text)} - _FILLER)
 
 
 # A statement that opens with a person or thing by name ("Nadia Okonkwo is a

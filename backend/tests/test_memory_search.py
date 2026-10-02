@@ -8,6 +8,8 @@ answer about now, and could not answer "what was it in March" at all.
 """
 from __future__ import annotations
 
+from datetime import timezone
+
 import pytest
 
 from primnox2.memory import service as memory
@@ -83,7 +85,7 @@ def test_as_of_before_anything_was_known_finds_nothing(clean_memory):
     ("", None), (None, None), ("next tuesday", None),
 ])
 def test_parse_as_of(value, expected):
-    assert memory.parse_as_of(value) == expected
+    assert memory.parse_as_of(value, tz=timezone.utc) == expected
 
 
 def test_recall_memory_tool_accepts_as_of(clean_memory):

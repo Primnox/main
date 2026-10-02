@@ -562,6 +562,12 @@ CREATE INDEX IF NOT EXISTS idx_memories_live
 CREATE INDEX IF NOT EXISTS idx_memories_unclassified
     ON memories(id) WHERE topic IS NULL;
 
+-- The memory service reads every forgotten row's successor link to decide what
+-- stands in for a retired fact (memory/service.py::_successor), on each scan.
+-- Few rows, so as a covering partial index that read never touches the table.
+CREATE INDEX IF NOT EXISTS idx_memories_forgotten
+    ON memories(id, superseded_by) WHERE deleted_at IS NOT NULL;
+
 
 -- ── Session Context ─────────────────────────────────────────────────────────
 -- cognition/session.py. One conversation's temporary cognitive workspace —
