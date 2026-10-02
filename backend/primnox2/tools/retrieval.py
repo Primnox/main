@@ -104,7 +104,8 @@ _lock = threading.Lock()
 _encoder = None                 # callable(list[str]) -> tensor, once ready
 _loading = False
 _failed = False
-_vectors = None                 # cached tool matrix
+_done = threading.Event()       # a load attempt has ended, successfully or not
+_vectors = None                # cached tool matrix
 _owner: list[int] = []          # row -> index into the spec list it came from
 _vector_names: list[str] = []   # the registry the cache was built against
 
@@ -141,12 +142,14 @@ def _load() -> None:
 
             with _lock:
                 _encoder, _loading = embed, False
+            _done.set()
         except Exception:
             # No encoder means no narrowing, which is the behaviour that
             # existed before this module. Marked failed so a machine without
             # the model pays one attempt rather than one per turn.
             with _lock:
                 _loading, _failed = False, True
+            _done.set()
 
     threading.Thread(target=work, name="tool-retrieval", daemon=True).start()
 
@@ -181,6 +184,17 @@ def _tool_matrix(specs):
 
 def ready() -> bool:
     return _encoder is not None
+
+
+def encoder(wait_s: float = 0.0):
+    """The embed callable, or None while it is unavailable. Starts the load on
+    first use; `wait_s` blocks that long for it, for callers that would rather
+    pay the cold start than fall back (benchmarks, tests)."""
+    if _encoder is None and not _failed:
+        _load()
+        if wait_s > 0:
+            _done.wait(wait_s)
+    return _encoder
 
 
 def candidates(request: str, k: int = 5) -> "list[str] | None":

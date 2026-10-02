@@ -33,6 +33,7 @@ from ..ids import new_id
 from ..kernel.events import bus
 from ..storage import db
 from . import directives
+from . import embeddings
 
 now_ms = lambda: int(time.time() * 1000)
 
@@ -254,20 +255,22 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
     # than the softer "auto" mode `v2/world_model.py` uses for inferred
     # facts: this call is always an explicit user statement, not a weak
     # guess to hedge against.
+    vector, semantic = _semantic_supersession(text, active_memories)
     conflict = memory_conflict.resolve(
         text, active_memories, similarity=_similarity, duplicate_threshold=threshold,
-        new_topic=topic, new_kind=kind)
+        new_topic=topic, new_kind=kind, guard_actors=_guard_actors(), **semantic)
 
     mem_id, ts = new_id(MEM), now_ms()
     pending = []
     with db.tx() as c:
         c.execute(
             "INSERT INTO memories (id,text,category,provenance,conversation_id,"
-            "                      turn_id,supersedes,topic,kind,created_at,updated_at)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            "                      turn_id,supersedes,topic,kind,embedding,created_at,updated_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (mem_id, text, category, provenance, conversation_id, turn_id,
              json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None,
-             topic or "", kind, ts, ts),
+             topic or "", kind,
+             embeddings.pack(text, vector) if vector is not None else None, ts, ts),
         )
         if conflict.superseded_ids:
             c.executemany(
@@ -292,6 +295,26 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
             ))
     return {"id": mem_id, "duplicate_of": None, "stored": True,
             "superseded": conflict.superseded_ids}, pending
+
+
+def _guard_actors() -> bool:
+    from ..settings import tunables
+    return bool(tunables.get('memory.actor_guard'))
+
+
+def _semantic_supersession(text: str, candidates: list[dict]) -> tuple:
+    """The new text's vector and the `resolve()` arguments that let meaning
+    propose updates; `(None, {})` when the flag is off or the encoder is not up,
+    which leaves the write exactly as the word rules decide it."""
+    from ..settings import tunables
+    if not candidates or not tunables.get('memory.embeddings_supersede'):
+        return None, {}
+    compared = embeddings.compare(text, candidates)
+    if compared is None:
+        return None, {}
+    vector, sims = compared
+    return vector, {"semantic": sims.__getitem__,
+                    "semantic_threshold": tunables.get('memory.embeddings_supersede_similarity')}
 
 
 def import_many(rows: list[dict], *, provenance: str = IMPORTED,
@@ -319,6 +342,9 @@ def import_many(rows: list[dict], *, provenance: str = IMPORTED,
 
 def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> dict:
     threshold = _threshold()
+    from ..settings import tunables
+    supersede_similarity = tunables.get('memory.embeddings_supersede_similarity')
+    guard_actors = _guard_actors()
     # Same rule as remember()'s own active_memories filter, and for the same
     # reason: a row already superseded is dead, and matching a new fact
     # against its exact old wording reports "already known" against
@@ -365,7 +391,9 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
     # Chronological, because "which one replaced which" is a question about
     # order. A corpus handed over newest-first would otherwise let an old fact
     # retire the new one.
-    for row in sorted(rows, key=lambda r: int(r.get("created_at") or fallback)):
+    ordered = sorted(rows, key=lambda r: int(r.get("created_at") or fallback))
+    vec_of_text, vec_of_id = _import_vectors(ordered, list(active.values()))
+    for row in ordered:
         text = _sanitize(row.get("text") or "")
         if not text:
             continue
@@ -381,9 +409,15 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
             continue
         stamp = int(row.get("created_at") or fallback)
         topic, kind = memory_topics.classify(text)
+        semantic = {}
+        if vec_of_id is not None:
+            vec = vec_of_text[text]
+            semantic = {"semantic": lambda other, vec=vec: embeddings.cosine(vec, vec_of_id[other]),
+                        "semantic_threshold": supersede_similarity}
         conflict = memory_conflict.resolve(
             text, list(active.values()), similarity=_similarity,
-            duplicate_threshold=threshold, new_topic=topic, new_kind=kind)
+            duplicate_threshold=threshold, new_topic=topic, new_kind=kind,
+            guard_actors=guard_actors, **semantic)
         mem_id = new_id(MEM)
         for old_id in conflict.superseded_ids:
             retire.append((mem_id, stamp, old_id))
@@ -391,6 +425,8 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
             known.pop(old_id, None)
         active[mem_id] = {"id": mem_id, "text": text, "topic": topic, "kind": kind}
         known[mem_id] = tokens
+        if vec_of_id is not None:
+            vec_of_id[mem_id] = vec_of_text[text]
         category = row.get("category")
         pending.append((
             mem_id, text,
@@ -398,7 +434,9 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
             row.get("provenance") or provenance,
             conversation_id, None,
             json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None,
-            topic or "", kind, stamp, stamp,
+            topic or "", kind,
+            embeddings.pack(text, vec_of_text[text]) if vec_of_id is not None else None,
+            stamp, stamp,
         ))
 
     if pending:
@@ -413,8 +451,8 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
         with db.tx() as c:
             c.executemany(
                 "INSERT INTO memories (id,text,category,provenance,conversation_id,"
-                "                      turn_id,supersedes,topic,kind,created_at,updated_at)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?)", pending)
+                "                      turn_id,supersedes,topic,kind,embedding,created_at,updated_at)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", pending)
             # After the inserts, in the same transaction: an old row may itself
             # have been added by this import, and its replacement points at it.
             # `updated_at` is the replacement's own timestamp, not the wall
@@ -425,6 +463,21 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
 
     return {"stored": len(pending), "duplicates": duplicates, "rejected": rejected,
             "superseded": len(retire), "ids": [p[0] for p in pending]}
+
+
+def _import_vectors(ordered: list[dict], standing: list[dict]) -> tuple:
+    """Vectors for an import: new texts by text, standing memories by id — or
+    `(None, None)` to import by the word rules alone (flag off, encoder down).
+    One batch up front, not one call per row."""
+    from ..settings import tunables
+    if not tunables.get('memory.embeddings_supersede'):
+        return None, None
+    texts = sorted({t for t in (_sanitize(r.get("text") or "") for r in ordered) if t})
+    fresh = embeddings.encode(texts)
+    old = embeddings.vectors(standing) if fresh is not None else None
+    if fresh is None or old is None:
+        return None, None
+    return dict(zip(texts, fresh)), dict(old)
 
 
 def backfill_topics() -> int:
@@ -471,7 +524,7 @@ def recheck_conflicts(*, apply: bool = False) -> list[dict]:
             result = memory_conflict.resolve(
                 r["text"], list(active.values()), similarity=_similarity,
                 duplicate_threshold=threshold, new_topic=candidate["topic"],
-                new_kind=candidate["kind"])
+                new_kind=candidate["kind"], guard_actors=_guard_actors())
             for old_id in result.superseded_ids:
                 old = active.pop(old_id)
                 proposals.append({"old_id": old_id, "old_text": old["text"],
@@ -496,17 +549,20 @@ def forget(memory_id: str) -> bool:
 
 
 def restore(memory_id: str) -> bool:
-    with db.write_lock, db.tx() as c:
-        ts = now_ms()
-        cur = c.execute(
-            "UPDATE memories SET deleted_at=NULL, updated_at=? WHERE id=?", (ts, memory_id))
-        if cur.rowcount == 0:
-            return False
-        # What was said while it was forgotten may replace it: a restored
-        # "I live in Porto" beside a later "I moved to Lisbon" was two answers.
-        _rejudge(c, dict(c.execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()),
-                 ts, successors_only=True)
-        return True
+    with db.write_lock:
+        row = get(memory_id)
+        meaning = _meaning_of(row["text"], memory_id) if row else None
+        with db.tx() as c:
+            ts = now_ms()
+            cur = c.execute(
+                "UPDATE memories SET deleted_at=NULL, updated_at=? WHERE id=?", (ts, memory_id))
+            if cur.rowcount == 0:
+                return False
+            # What was said while it was forgotten may replace it: a restored
+            # "I live in Porto" beside a later "I moved to Lisbon" was two answers.
+            _rejudge(c, dict(c.execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()),
+                     ts, successors_only=True, meaning=meaning)
+            return True
 
 
 def update(memory_id: str, text: str) -> bool:
@@ -521,36 +577,62 @@ def update(memory_id: str, text: str) -> bool:
         return False
     text = _vet(text)
     topic, kind = memory_topics.classify(text)
-    with db.write_lock, db.tx() as c:
-        me = c.execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()
-        if me is None:
-            return False
-        ts = now_ms()
-        c.execute("UPDATE memories SET text=?, topic=?, kind=?, updated_at=? WHERE id=?",
-                  (text, topic or "", kind, ts, memory_id))
-        if text != me["text"] and me["deleted_at"] is None:
-            _rejudge(c, {**dict(me), "text": text, "topic": topic or "", "kind": kind}, ts)
-        return True
+    with db.write_lock:
+        meaning = _meaning_of(text, memory_id)
+        with db.tx() as c:
+            me = c.execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()
+            if me is None:
+                return False
+            ts = now_ms()
+            c.execute("UPDATE memories SET text=?, topic=?, kind=?, embedding=NULL, updated_at=?"
+                      " WHERE id=?", (text, topic or "", kind, ts, memory_id))
+            if text != me["text"] and me["deleted_at"] is None:
+                _rejudge(c, {**dict(me), "text": text, "topic": topic or "", "kind": kind}, ts,
+                         meaning=meaning)
+            return True
 
 
-def _rejudge(c, me: dict, ts: int, *, successors_only: bool = False) -> None:
+def _meaning_of(text: str, own_id: str) -> dict[str, float] | None:
+    """`text`'s embedding similarity to every other memory that is not
+    forgotten, or None when meaning is not in play (flag off, encoder down).
+    Computed outside the transaction that uses it: caching vectors opens one."""
+    from ..settings import tunables
+    if not tunables.get('memory.embeddings_supersede'):
+        return None
+    others = [{"id": r[0], "text": r[1]} for r in _scan(retired=True) if r[0] != own_id]
+    compared = embeddings.compare(text, others) if others else None
+    return compared[1] if compared else None
+
+
+def _rejudge(c, me: dict, ts: int, *, successors_only: bool = False,
+             meaning: dict[str, float] | None = None) -> None:
     """After `me` was reworded, decide again what it replaces and what replaces
     it. A typo fix changes nothing here: the same rules give the same answers.
     `successors_only` leaves what `me` replaced alone, for a memory that comes
-    back unchanged: nothing it had retired is re-judged."""
+    back unchanged: nothing it had retired is re-judged. `meaning` is `me`'s
+    similarity to each other row (`_meaning_of`) when meaning-assisted
+    supersession is on, so an edit does not undo what it retired."""
     threshold = _threshold()
+    guard_actors = _guard_actors()
+    from ..settings import tunables
+    meaning_floor = tunables.get('memory.embeddings_supersede_similarity')
     forgotten = _forgotten_links(c)
     rows = [dict(r) for r in c.execute(
         "SELECT id,text,topic,kind,created_at,superseded_by FROM memories"
         " WHERE deleted_at IS NULL AND id<>? ORDER BY created_at, id", (me["id"],))]
 
     def replaces(newer: dict, older: dict) -> bool:
+        by_meaning = {}
+        if meaning is not None:
+            sim = meaning[older["id"] if newer["id"] == me["id"] else newer["id"]]
+            by_meaning = {"semantic": lambda _id: sim, "semantic_threshold": meaning_floor}
         return bool(memory_conflict.resolve(
             newer["text"],
             [{"id": older["id"], "text": older["text"], "topic": older["topic"] or None,
               "kind": older["kind"] or "fact"}],
             similarity=_similarity, duplicate_threshold=threshold,
             new_topic=newer["topic"] or None, new_kind=newer["kind"] or "fact",
+            guard_actors=guard_actors, **by_meaning,
         ).superseded_ids)
 
     def point(row_id: str, successor: str | None) -> None:
@@ -623,7 +705,7 @@ def live(category: str | None = None, limit: int = 500) -> list[dict]:
     sql += " ORDER BY created_at DESC LIMIT ?"
     params.append(limit)
     conn = db.connect()
-    rows = [dict(r) for r in conn.execute(sql, params)]
+    rows = [_row(r) for r in conn.execute(sql, params)]
     forgotten = _forgotten_links(conn)
     if forgotten:
         for r in rows:
@@ -633,7 +715,15 @@ def live(category: str | None = None, limit: int = 500) -> list[dict]:
 
 def get(memory_id: str) -> dict | None:
     row = db.connect().execute("SELECT * FROM memories WHERE id=?", (memory_id,)).fetchone()
-    return dict(row) if row else None
+    return _row(row) if row else None
+
+
+def _row(row) -> dict:
+    # The vector cache (memory/embeddings.py) is bytes: not JSON, and of no use
+    # to anyone outside that module.
+    out = dict(row)
+    out.pop("embedding", None)
+    return out
 
 
 # Scans pull only the columns a decision needs. `SELECT *` over a whole store
@@ -707,7 +797,7 @@ def _hydrate(ids: list[str], forgotten: dict[str, str | None] | None = None) -> 
         part = ids[start:start + 500]
         for r in conn.execute(
                 f"SELECT * FROM memories WHERE id IN ({','.join('?' * len(part))})", part):
-            row = dict(r)
+            row = _row(r)
             if forgotten:
                 row["superseded_by"] = _successor(row["superseded_by"], forgotten)
             found[row["id"]] = row
@@ -777,6 +867,18 @@ def parse_as_of(value, tz: tzinfo | None = None) -> int | None:
         return _wall_ms(datetime.fromisoformat(text) + timedelta(days=1), tz) - 1
     except (ValueError, OverflowError, OSError):
         return None
+
+
+def _semantic_ranking(query: str, rows: list[tuple]) -> list[str] | None:
+    """Ids by meaning, or None to rank by words alone: the flag is off, or the
+    encoder is not up. Called after as_of and supersession have filtered `rows`,
+    so it can only reorder and add what is already allowed to be returned."""
+    from ..settings import tunables
+    if not tunables.get('memory.embeddings'):
+        return None
+    return embeddings.rank(
+        query, [{"id": r[0], "text": r[1]} for r in rows],
+        min_similarity=tunables.get('memory.embeddings_min_similarity'))
 
 
 def search(query: str, limit: int = 20, *, as_of=None,
@@ -852,6 +954,12 @@ def search(query: str, limit: int = 20, *, as_of=None,
                 seen.add(head[0])
             heads.setdefault(head[0], head)
         hits = [h for h in heads.values() if not h[4]]
+    semantic = _semantic_ranking(query, rows)
+    if semantic is not None:
+        by_id = {r[0]: r for r in rows}
+        topical = {r[0] for r in rows if wanted and (r[2] or None) == wanted}
+        hits = [by_id[i] for i in embeddings.fuse([r[0] for r in hits], semantic, trusted=topical)
+                if i in by_id]
     if not hits:
         lowered = query.lower()
         hits = [r for r in rows if lowered in r[1].lower()]
