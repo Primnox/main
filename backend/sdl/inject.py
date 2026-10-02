@@ -331,7 +331,8 @@ def main(argv=None) -> int:
         if args.clear:
             print(f"  forgot {forgotten} existing")
         print(f"  stored {result['stored']}, suppressed "
-              f"{result['duplicates']} duplicates")
+              f"{result['duplicates']} duplicates, refused "
+              f"{result['rejected']} as instructions")
 
         stats = memory.stats()
         by_cat = ", ".join(f"{k} {v}" for k, v in sorted(stats["by_category"].items()))

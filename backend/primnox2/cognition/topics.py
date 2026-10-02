@@ -140,3 +140,31 @@ def classify(text: str) -> tuple[str | None, str]:
     """`(topic, kind)`. An event has no slot of its own to compete for."""
     kind = kind_of(text)
     return (None if kind == "event" else topic_of(text)), kind
+
+
+# Facts that carry a safety consequence if the model does not have them: a
+# named condition, an allergy, a medication, or a prohibition on one. Kept here
+# because three callers need the same answer -- render_for_prompt puts these
+# first, the conflict engine refuses to retire one on overlap alone, and the
+# directive check lets one through an unfamiliar verb.
+_CONDITION_RE = re.compile(
+    r"\b(?:al?lerg\w*|anaphyla\w*|epi-?pen|intoleran\w*|coeliac|celiac|"
+    r"gluten[- ]free|diabet\w*|insulin|asthma\w*|seizure|epilep\w*|"
+    r"medication|medicine|prescri\w+|contraindicat\w*|life-threatening|"
+    r"dietary\s+restriction)\b",
+    re.I,
+)
+_PROHIBITION_RE = re.compile(
+    r"\b(?:can ?not|cannot|must not|can't|do not|don't|never)\s+"
+    r"(?:take|use|eat|drink|have|touch|be\s+given|be\s+prescribed)\b",
+    re.I,
+)
+
+
+def names_condition(text: str) -> bool:
+    """A health condition, allergy or medication is named outright."""
+    return bool(_CONDITION_RE.search(text))
+
+
+def is_safety(text: str) -> bool:
+    return bool(_CONDITION_RE.search(text) or _PROHIBITION_RE.search(text))
