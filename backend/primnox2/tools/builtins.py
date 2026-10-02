@@ -451,20 +451,36 @@ register(ToolSpec(
     # So each description now names its own subject AND points at the other
     # tool by name, because "this is for X" is weaker guidance than "this is
     # for X, that is for Y" when the choice is what's being got wrong.
-    description=("THE tool for questions about the user — preferences, habits, "
-                 "their setup, anything they told you before. Use it whenever "
-                 "the question says 'I', 'my' or 'me'. It does not search code; "
-                 "graph_query does, and cannot answer for the user. If the fact "
-                 "is already stated in a message visible above, just answer from "
-                 "it — do not call this to look up something you can already see. "
-                 "For how things were at an earlier time ('what did I use back in "
-                 "March'), pass as_of; without it you get what is true now."),
+    # `as_of` is the one argument a small model gets wrong in a way that costs an
+    # answer: told today's date, the local 9B put it (or the month) in as_of on 79%
+    # of questions about NOW, and every such call asks memory how things stood on a
+    # day the user did not mean. Saying "only for the past" once, after the
+    # description, did not move it; putting the rule FIRST and naming the present-
+    # tense wording ("these days", "currently") and the two things it must not hold
+    # (today, this month) took it to 3% (1 of 36 now-questions) while all 15
+    # questions about the past still carried a date. Measured on the dev split with
+    # `bench_memory_blind.py --query model`.
+    description=("RULE: set as_of only when the user asks about a time in the "
+                 "PAST. A question about now — 'currently', 'these days', "
+                 "'nowadays', 'still', 'at the moment', 'right now', or one with "
+                 "no time in it — never gets as_of, not today's date and not this "
+                 "month, even though you know them. THE tool for questions about "
+                 "the user — preferences, habits, their setup, anything they told "
+                 "you before. Use it whenever the question says 'I', 'my' or 'me'. "
+                 "It does not search code; graph_query does, and cannot answer for "
+                 "the user. If the fact is already stated in a message visible "
+                 "above, just answer from it — do not call this to look up "
+                 "something you can already see. Without as_of it returns what is "
+                 "true now; with as_of ('what did I use back in March') it returns "
+                 "how things stood then."),
     parameters={
         "query": {"type": "string", "required": False,
                   "description": "What to look for. Omit for everything."},
         "limit": {"type": "integer", "required": False, "description": "Max results."},
         "as_of": {"type": "string", "required": False,
-                  "description": "YYYY-MM or YYYY-MM-DD: answer as things stood then."},
+                  "description": ("Leave empty unless the question is about a PAST "
+                                  "time; then that time as YYYY-MM or YYYY-MM-DD. "
+                                  "Never today, never this month.")},
     },
     danger=LOW,
     handler=_recall_memory,

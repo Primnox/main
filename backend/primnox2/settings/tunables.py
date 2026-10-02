@@ -133,31 +133,38 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Memory is injected into every prompt whole, on the assumption that it "
        "is small. One pasted paragraph spends the entire budget and silently "
        "clips every other fact out of the prompt."),
-    _t("memory.embeddings", 0, int, 0, 1,
+    _t("memory.embeddings", 1, int, 0, 1,
        "Blend meaning-based matching into memory search. 1 is on.",
        "On, 'what pets do I have' finds 'My dog is called Biscuit'. The first "
        "search after startup answers by words alone while the encoder loads "
-       "in the background (seconds of CPU, about 90 MB), and every search "
-       "after it pays one query encoding, under 10 ms. Off, nothing changes."),
+       "in the background (seconds of CPU, about 90 MB), and so does any search "
+       "that would first have to embed a store of more than a few dozen "
+       "memories: that is done on a thread. Every search after it pays one "
+       "query encoding and a comparison with each memory, under 10 ms at a "
+       "few hundred. Off, nothing changes."),
     _t("memory.embeddings_min_similarity", 0.30, float, 0.0, 1.0,
        "Cosine similarity a memory needs to count as a meaning-based match.",
        "Too low and every question returns something, including questions "
        "about things never said; too high and the synonym gap this exists to "
        "close reopens."),
-    _t("memory.embeddings_supersede", 0, int, 0, 1,
+    _t("memory.embeddings_supersede", 1, int, 0, 1,
        "Let meaning-based similarity flag a new memory as updating an old one. "
        "1 is on.",
        "Catches updates that share no words with what they replace ('Got a "
        "Pixel 9' after 'My phone is an iPhone 13'), when the new memory is "
-       "also worded as a change. Costs one encoding on every write while the "
-       "encoder is up. Similarity cannot tell a replacement from an addition, "
-       "so it can retire a memory that is still true."),
+       "also worded as a change, not a second one of something, and clearly "
+       "closer to one memory than to any other. Costs one encoding on every "
+       "write while the encoder is up; with the encoder down, writes are judged "
+       "by words alone. Similarity cannot tell a replacement from an addition, "
+       "so it can still retire a memory that is true."),
     _t("memory.embeddings_supersede_similarity", 0.30, float, 0.0, 1.0,
        "Cosine similarity at which a new memory, worded as a change, is taken "
-       "to fill the same slot as an old one.",
+       "to fill the same slot as an old one that shares no word with it.",
        "Lower finds more updates and retires more memories that were never "
-       "replaced; higher is safer and misses updates phrased differently."),
-    _t("memory.actor_guard", 0, int, 0, 1,
+       "replaced; higher is safer and misses updates phrased differently. A "
+       "memory that does share a specific word with the new one needs only "
+       "0.25 (cognition/conflict.py::ANCHORED_FLOOR)."),
+    _t("memory.actor_guard", 1, int, 0, 1,
        "A statement about someone else never updates one about you. 1 is on. "
        "Not an embeddings setting.",
        "Off, 'My brother works at Google' retires 'I work at Acme' and 'My "

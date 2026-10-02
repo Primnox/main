@@ -346,7 +346,8 @@ def main() -> int:
     ap.add_argument("--no-held-out", action="store_true")
     ap.add_argument("--embeddings", choices=("search", "supersede", "both"),
                     help="turn on the sentence-encoder arms (memory.embeddings, "
-                         "memory.embeddings_supersede); the baseline is recorded with them off")
+                         "memory.embeddings_supersede); without it they are off here, as the "
+                         "baseline was recorded")
     ap.add_argument("--actor-guard", action="store_true", help="memory.actor_guard")
     ap.add_argument("--misses", action="store_true", help="list every non-top-1 query")
     ap.add_argument("--json", help="write the full report here")
@@ -355,6 +356,10 @@ def main() -> int:
     args = ap.parse_args()
     if args.write_baseline and (args.embeddings or args.actor_guard):
         ap.error("the baseline is recorded with the embeddings arms off")
+    if not args.embeddings:
+        # The arms ship on; this corpus' baseline was recorded with them off.
+        os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "0"
+        os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "0"
     if args.embeddings or args.actor_guard:
         os.environ.setdefault("HF_HUB_OFFLINE", "1")   # the cached encoder, no network probe
         if args.embeddings:

@@ -94,16 +94,19 @@ def _stored_vector(memory_id: str):
 
 
 # ── defaults ─────────────────────────────────────────────────────────────────
-def test_every_arm_is_off_by_default():
-    assert tunables.get("memory.embeddings") == 0
-    assert tunables.get("memory.embeddings_supersede") == 0
-    assert tunables.get("memory.actor_guard") == 0
+def test_every_arm_is_on_by_default(monkeypatch):
+    # The suite pins the encoder arms off (conftest); the default is what ships.
+    for key in ("EMBEDDINGS", "EMBEDDINGS_SUPERSEDE", "ACTOR_GUARD"):
+        monkeypatch.delenv(f"PRIMNOX2_MEMORY_{key}", raising=False)
+    assert tunables.get("memory.embeddings") == 1
+    assert tunables.get("memory.embeddings_supersede") == 1
+    assert tunables.get("memory.actor_guard") == 1
 
 
 def test_flag_off_never_touches_the_encoder(encoder, clean_memory):
-    memory.remember("My dog is called Biscuit.")
-    memory.remember("We adopted a cat named Miso.")
-    assert memory.search("what pets do I have") == []
+    memory.remember("My phone is a Pixel 9.")
+    memory.remember("I drive a 2015 Honda Civic.")
+    assert memory.search("which handset do I carry") == []
     assert encoder.seen == []
 
 
@@ -243,11 +246,11 @@ def test_editing_a_memory_drops_its_vector_and_search_follows_the_new_text(encod
 
 
 def test_a_text_changed_behind_the_services_back_is_not_matched_on_its_old_vector(encoder, hybrid, clean_memory):
-    made = memory.remember("My dog is called Biscuit.")
-    memory.search("what pets do I have")
+    made = memory.remember("I drive a 2015 Honda Civic.")
+    memory.search("which vehicle do I own")
     with db.tx() as c:
         c.execute("UPDATE memories SET text=? WHERE id=?", ("My phone is a Pixel 9.", made["id"]))
-    assert memory.search("what pets do I have") == []
+    assert memory.search("which vehicle do I own") == []
     assert _texts(memory.search("which handset do I carry")) == ["My phone is a Pixel 9."]
 
 
@@ -389,7 +392,8 @@ def test_editing_without_the_arm_judges_by_words_alone(encoder, clean_memory):
 
 
 # ── the actor guard (not an embeddings setting) ──────────────────────────────
-def test_without_the_guard_a_relatives_job_retires_yours(clean_memory):
+def test_without_the_guard_a_relatives_job_retires_yours(monkeypatch, clean_memory):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_ACTOR_GUARD", "0")
     # "brother" is a relation conflict.different_subjects already lists; "nephew" is not.
     first, second = _remembered("I work at Acme.", "My nephew works at Google.")
     assert second["superseded"] == [first["id"]]

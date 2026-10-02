@@ -11,7 +11,10 @@ KIND   `fact` (a standing truth: "I use Helix") or `event` (something that
        happened: "Met Nadia about Atlas at the annex (week 1)"). An event
        cannot retire another event or a fact — it was true when it happened
        and stays true. Measured on a 100-memory synthetic life, the overlap
-       rule alone retired dozens of meeting lines against each other.
+       rule alone retired dozens of meeting lines against each other. A
+       statement of what is true NOW is a fact however it is dated: "Got a
+       Pixel 9 last week" and "Started at Deloitte on Monday" are changes, not
+       one-offs, and have to be able to retire what they replace.
 
 CARDINALITY  Some slots hold one value (where you live) and some hold many
        (the projects you work on). A new project does not replace an old one,
@@ -25,6 +28,7 @@ overlap behaviour for that pair rather than inventing a slot.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 # Ordered: the first topic whose pattern matches wins, so a narrower noun
 # ("job queue") must come before a product that could mean either ("redis").
@@ -36,6 +40,7 @@ _TOPICS: list[tuple[str, re.Pattern]] = [(name, re.compile(pat, re.I)) for name,
     ("allergy",   r"\ballerg(?:y|ic|ies)\b|\bintoleran"),
     ("medication", r"\bmedications?\b|\bmedicines?\b|\bmeds?\b|\bprescri\w+|"
                    r"\b\d+\s?(?:mg|mcg|ml|iu)\b|"
+                   r"\b\w*(?:statin|sartan|olol|dipine|cillin|mycin|prazole)s?\b|\b(?!april)\w+pril\b|"
                    r"\b(?:tablets?|pills?|capsules?|inhalers?|insulin|injections?|doses?|dosage|"
                    r"vitamins?|supplements?|antibiotics?|antidepressants?|statins?|metformin|"
                    r"aspirin|ibuprofen|paracetamol|acetaminophen|lisinopril|amlodipine|warfarin)\b|"
@@ -55,17 +60,26 @@ _TOPICS: list[tuple[str, re.Pattern]] = [(name, re.compile(pat, re.I)) for name,
                   r"\bamericanos?\b|\bmochas?\b|\bmacchiatos?\b|\bcold brew\b|\btea\b"),
     ("language",  r"\b(?:python|rust|golang|typescript|javascript|kotlin|swift|ruby|php|java|scala|"
                   r"haskell|elixir|clojure|c\+\+|c#)\b|\bprogramming language\b|\bcode in\b|\bwrites? \w+ daily\b"),
+    ("residence", r"\b(?:i|we) (?:live|moved|relocated)\b.{0,12}\b(?:in|to)\b|^(?:moved|relocated) (?:back )?(?:to|into)\b|"
+                  r"\b(?:he|she|they|(?:my|our) (?:sister|brother|mother|mum|mom|father|dad|son|daughter|"
+                  r"wife|husband|partner|parents|friend|cousin|aunt|uncle)(?: \w+)?) (?:just )?(?:moved|relocated) (?:back )?to"
+                  r"\b|"
+                  r"\blives in\b|\bbased in\b|\bmy (?:city|home ?town)\b|"
+                  r"\b(?:our|my) (?:house|home|flat|apartment)\b(?! office)|"
+                  r"\b(?:rent|rented|renting|own|owns|bought|buy|sold)(?: [\w-]+){0,3} (?:house|flat(?! white)|apartment|condo)\b"),
     ("commute",   r"\bcommut(?:e|es|ing)\b|\b(?:metro|tram|subway|train|bus|bike|cycles?|cycling|drives?|walks?)\b"
-                  r"(?:.{0,20})\b(?:to|into) (?:the |my )?(?:office|work)\b|\bto the office\b|"
+                  r"(?:.{0,20})\b(?:to|into) (?:the |my )?(?:office|work|school|campus|uni|university|college)\b|"
+                  r"\bto the office\b|\bget(?:s|ting)? to (?:the |my )?(?:office|work|school|campus|uni|university|college)\b|"
                   r"\b(?:takes?|taking|rides?|riding) (?:the |a )?(?:metro|tram|subway|train|bus|bike)\b"),
-    ("residence", r"\bi (?:live|moved|relocated)\b.{0,12}\b(?:in|to)\b|\blives in\b|\bbased in\b|\bmy (?:city|home ?town)\b"),
     ("employer",  r"\bworks? (?:at|for)\b|\bmy (?:company|employer) is\b"),
+    ("pet",       r"\b(?:dogs?|cats?|puppy|puppies|kitten|pets?|hamster|rabbit|parrot)\b"),
+    ("interest",  r"\b(?:loves?|enjoys?)\b|\b(?:i|we|they|he|she) likes?\b|\bhobb(?:y|ies)\b|\binterested in\b"),
 )]
 
 # Topics that legitimately hold several values at once. A new one is added,
 # never swapped in: working on project Granite does not end working on
 # project Cinder, and being allergic to peanuts does not retire the shellfish.
-MULTI_VALUED = frozenset({"project", "allergy", "queue", "medication"})
+MULTI_VALUED = frozenset({"project", "allergy", "queue", "medication", "pet", "interest"})
 
 # Of those, the ones a statement may still retire — but only one that stops or
 # replaces the named thing ("I'm no longer on metformin"), never one that merely
@@ -76,47 +90,64 @@ RETIRABLE_BY_REVERSAL = frozenset({"medication"})
 _PROJECT = re.compile(r"\bworks? on (?:the )?project\b|\bworking on (?:the )?project\b|"
                       r"\b(?:part of|member of|on) (?:the )?project\b", re.I)
 
-# Dated or past-tense log lines. Conservative: a line is an event only on a
-# positive marker, because a fact wrongly filed as an event escapes conflict
-# handling entirely, while an event wrongly filed as a fact merely behaves as
-# it always did.
-_EVENT_DATE = re.compile(
-    r"\((?:week|month|day)\s*\d+\)"                    # SDL-style "(week 3)"
-    r"|\b\d{4}-\d{2}-\d{2}\b"                          # an ISO date
-    r"|\b(?:yesterday|last (?:week|month|night)|this morning)\b", re.I)
-_EVENT_VERB = re.compile(
-    r"^(?:Met|Reviewed|Had (?:lunch|coffee|a call|a meeting)|Was unblocked|Attended|"
-    r"Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired|"
-    r"Finished|Completed|Read|Visited|Watched|Booked|Bought|Launched|Published|"
-    r"Deployed|Fixed|Submitted|Won|Hosted|Gave|Wrote)\b")
+# An event is only ever a POSITIVE call, because a fact filed as an event
+# escapes conflict handling entirely, while an event filed as a fact merely
+# behaves as it always did. Three kinds of evidence, strongest first:
+#   an explicit log marker ("(week 3)", an ISO date);
+#   an opener that is an episode, never a change of state ("Met Nadia", "Went
+#   to a gig");
+#   a time phrase ("yesterday", "last week", "on Friday") on a statement that
+#   does NOT say something changed. "Got a Pixel 9 last week" carries the same
+#   time phrase and is the opposite of an event: it says what is true now.
+_LOG_MARK = re.compile(r"\((?:week|month|day)\s*\d+\)|\b\d{4}-\d{2}-\d{2}\b", re.I)
+_EPISODE = re.compile(
+    r"^(?:Met|Reviewed|Had (?:lunch|coffee|dinner|breakfast|a call|a meeting)|Was unblocked|"
+    r"Attended|Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired|"
+    r"Finished|Completed|Read|Visited|Watched|Booked|Launched|Published|Deployed|Fixed|"
+    r"Submitted|Won|Hosted|Gave(?! up)|Wrote|Went (?:to|on|for)|Saw|Ate|Hiked|Climbed|Cooked|Back from)\b"
+    r"|^(?:I|We|He|She|They|[A-Z][a-z]+) (?:met|won(?!['’]t)|went (?:to|on|for)|saw|ate|visited|watched|attended|"
+    r"presented|spoke|finished|completed|hosted|hiked|climbed|cooked|reviewed|submitted|launched|"
+    r"published|shipped|merged|deployed)\b")
+_WHEN = re.compile(
+    r"\b(?:yesterday|last (?:week|weekend|month|night)|this morning|the other day|earlier today)\b"
+    r"|\b(?:on|last|this) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b"
+    r"(?!\s+(?:morning|afternoon|evening|night))", re.I)
+
+# Wording that says something CHANGED: generic English for a transition, not
+# slot words. "adopted" is left out on purpose: a second pet is an addition.
+TRANSITION = re.compile(
+    r"\b(?:new|now|nowadays|these days|lately|recently|any ?more|no longer|no more|instead|again|"
+    r"switch(?:ed|ing)|chang(?:ed|ing)|moved(?! (?:the|my|our|a|an|his|her|their) (?:[\w'-]+ ){0,2}?"
+    r"(?:into|onto|across|around|inside))|migrat(?:ed|ing)|replac(?:ed|es|ing)|swapped|"
+    r"upgraded|got|bought|picked up|started|began|took up|taken up|took over|taken over|"
+    r"takes over|gone over|went over|went back to|ditched|opened|signed up|dropped|quit|"
+    r"stopped|gave up|abandoned|used to|sold|deleted|cancell?ed|joined|relocated|promoted|"
+    r"resigned|transferred|done with|(?:i'm|i am|came|come|coming|gone|went|getting) off "
+    r"(?!(?:to|work|today|tomorrow|duty|sick|shift)\b))\b", re.I)
 
 
-_LOG_DATE = re.compile(r"\((?:week|month|day)\s*\d+\)|\b\d{4}-\d{2}-\d{2}\b")
-
-# Work-log openers only. `_EVENT_VERB` also holds "Bought", "Finished", "Won": past
-# tense the rule path files as events so they never retire each other, but also
-# how an update is worded ("Bought a Pixel 9"), which meaning must still see.
-_LOG_VERB = re.compile(
-    r"^(?:Met|Reviewed|Had (?:lunch|coffee|a call|a meeting)|Was unblocked|Attended|"
-    r"Presented|Spoke|Discussed|Called|Emailed|Shipped|Merged|Demoed|Paired)\b")
+# "Bought a film camera for the home office", then "Bought a road bike for the
+# home office": parallel purchases that the word rules must not take for one slot
+# with two values. It is also how an upgrade is worded ("Bought a Pixel 9"), which
+# is why `is_episode`, the test meaning-based supersession uses, leaves it out.
+_PURCHASE = re.compile(r"^Bought\b")
 
 
-def is_log_line(text: str) -> bool:
-    """A dated log entry — "Met Nadia (week 3)", "Reviewed the PR 2025-03-01" —
-    as opposed to `kind_of`'s wider net, which also catches "last week" and
-    "yesterday". Those are how a person dates a CHANGE ("Got a Pixel 9 last
-    week"), so only the meaning-based supersession, which cannot afford to
-    drop them, uses this narrower test."""
-    t = text.strip()
-    return bool(_LOG_DATE.search(t) or _LOG_VERB.match(t))
-
-
+@lru_cache(maxsize=65_536)
 def kind_of(text: str) -> str:
     """`event` when the text carries a positive marker of one, else `fact`."""
     t = text.strip()
-    if _EVENT_DATE.search(t) or _EVENT_VERB.match(t):
+    if _LOG_MARK.search(t) or _EPISODE.match(t) or _PURCHASE.match(t):
+        return "event"
+    if _WHEN.search(t) and not TRANSITION.search(t):
         return "event"
     return "fact"
+
+
+def is_episode(text: str) -> bool:
+    """A one-off that says nothing about what is true now — kind_of's events, less
+    a bare purchase."""
+    return kind_of(text) == "event" and not _PURCHASE.match(text.strip())
 
 
 def topic_of(text: str) -> str | None:

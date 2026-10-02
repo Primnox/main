@@ -23,3 +23,10 @@ Wording variants: `test_para1.json`, `test_para2.json` — every statement and
 question of the test split reworded by a Sonnet 5 agent (meaning, names,
 numbers and explicitness of change preserved; not machine-verified), labels
 copied by id from `test.json`. Use them to measure sensitivity to wording.
+
+`change.json` is not blind: 7 scenarios (181 statements, 43 updates) written by
+the author of the change-detection work, with the system in front of them and
+tuned against. Three are plain life updates, one is phrased differently, two are
+traps (additions, accessories, other people's facts, one-off events) where almost
+nothing may be retired. Run it for supersession numbers (`--split change
+--query oracle`); its few questions are not a retrieval benchmark.

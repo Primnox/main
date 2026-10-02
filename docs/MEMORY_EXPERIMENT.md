@@ -72,8 +72,8 @@ honest signal, and it's small (12 queries).
 
 ## Decisions
 
-- **Embeddings (plan phase 2b): built as two OFF-by-default arms on
-  `exp/memory-embeddings`, not yet measured on blind data.** The dev corpora
+- **Embeddings (plan phase 2b): built as two arms on `exp/memory-embeddings`,
+  ON by default since `fix/memory-change-detection` (see Change detection).** The dev corpora
   above have no headroom, so the numbers that exist are dev numbers on
   paraphrase questions written for the purpose. Search: `memory.embeddings`
   fuses cosine similarity with the topic matches by reciprocal rank.
@@ -90,6 +90,61 @@ honest signal, and it's small (12 queries).
 - **Existing user stores.** Topics are backfilled, but nothing that is already
   retired gets un-retired automatically. The re-check endpoint shows what the
   new rules would change before anything does.
+
+## Change detection (`fix/memory-change-detection`)
+
+Most missed updates were implicit ("Got a Pixel 9 last week") and two rules
+hid them from the engine. All numbers below are DEV numbers (tuned on).
+
+- **A change is not an event.** `kind_of` filed "Got a Pixel 9 last week" and
+  "Started at Deloitte on Monday" as one-offs because of the time phrase, and
+  events never retire anything. A time phrase now makes an event only when the
+  statement does not say something changed (`topics.TRANSITION`); "Had sushi
+  with Mei on Friday", "Went to a gig" and "Isla won a medal" stay events. A bare
+  "Bought …" stays an event for the word rules (two purchases are not one slot)
+  and not for meaning (`is_episode`).
+- **A capital is not a name.** `different_subjects` read every sentence-initial
+  word ("Got", "Moved", "Coffee's", "Bloodwork") as someone's name, so the user's
+  own update looked like a stranger's. A leading word is a name only when a verb,
+  a copula or "'s" follows it, it has no lowercase twin in either text, and the
+  sentence does not speak of the user; a function word or gerund next makes it the
+  start of the user's own clause. A name the other memory also says is the same
+  person ("Tolu moved back" after "My sister Tolu lives in Toronto"); "<Name> is my
+  <role>" names a value of the user's own slot.
+- **What two statements share must be specific.** Filler ("so", "ve" from "I've"),
+  the word that says something changed, a relative's name and generic time words
+  no longer count as a shared word, which had retired a coffee memory over a
+  swimming one. A statement inside "when/if/without …" asserts nothing.
+- **Meaning is gated.** Without a shared word it needs 0.30 (the tunable) and a
+  clear lead (0.08) over the runner-up; with one, 0.25, and the same floor now
+  vetoes the weak "reversal + one shared word" word rule. It never retires: a
+  second acquisition ("Bought a bike" after "Bought a desk"), a purchase FOR the
+  old thing ("a keyboard for my laptop"), a pet, interest, medicine or project,
+  another person's statement, or an event. A swapped number ("iPhone 12" to
+  "iPhone 15") is a cue in itself.
+- **Lexicon.** Residence also reads "we moved", "Moved to" and "my brother moved
+  to"; commute reads "get to school"; drug stems (-statin, -olol …) are
+  medication and "off statins" is a stop; pets and interests are multi-valued.
+- **Defaults.** `memory.embeddings`, `memory.embeddings_supersede` and
+  `memory.actor_guard` are on. With the encoder down, or still loading, every
+  call answers by words alone and none waits for it; a store with more than
+  `SYNC_LIMIT` memories never embedded is filled on a thread, not inline. The
+  test suite pins the arms off. `bench_memory.py` and `bench_memory_scale.py` pin
+  them off unless asked; `bench_memory_blind.py` waits for the encoder when they
+  are on and takes `--embeddings off`.
+- **`recall_memory`.** The 9B put today's date or month in `as_of` on 79% of
+  questions about now. Rule first, present-tense wording named, today and this
+  month forbidden: 8% (2 of 24), with all 15 questions about the past still dated.
+
+Dev split, `--embeddings both`, chat load, before (`ad1f2f8`) and after:
+supersession recall 52% (14/27) to 78% (21/27), precision 45% (14/31) to 91%
+(21/23), 12 of 31 retirements wrong to 1 of 23; answerable top-1 with oracle
+queries 67% (30/45) to 76% (34/45), and with the 9B writing the query 58% (26/45)
+to 64% (29/45). On `change.json` (own cases): recall 61% to 95%, precision 59% to
+93%. Left alone: a chain of changes whose statements share no word ("streetcar",
+"subway", "bike"), and different attributes of one person or thing that the
+encoder scores alike ("my husband got a laptop" then "my husband has a company
+car"). Those need a slot lexicon of phones, jobs and cars, or a better encoder.
 
 ## Lifecycle
 

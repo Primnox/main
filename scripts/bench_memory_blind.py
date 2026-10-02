@@ -35,15 +35,16 @@ Arms:
                   `as_of` searches without it.
   --no-topics     the hand-written topic lexicon off, everything else on — how
                   much of a result is the overfit-prone part.
-  --embeddings search|supersede|both
-                  the sentence-encoder arms (default off, as in the app). `search`
+  --embeddings search|supersede|both|off
+                  the sentence-encoder arms. Without the flag they are as the app
+                  ships them (both on); `off` scores the word rules alone. `search`
                   fuses meaning with the lexical order; `supersede` lets meaning
-                  propose that a new memory updates an old one; `both`. The
-                  encoder is loaded and waited for first, and the run aborts
-                  rather than score the fallback if it cannot be. Compare arms
-                  on identical questions with --json and --mcnemar.
-  --actor-guard   memory.actor_guard alone: "My brother works at Google" cannot
-                  retire "I work at Acme". Not an embeddings setting.
+                  propose that a new memory updates an old one. Whatever is on, the
+                  encoder is loaded and waited for first, and the run aborts rather
+                  than score the fallback if it cannot be. Compare arms on identical
+                  questions with --json and --mcnemar.
+  --actor-guard   memory.actor_guard (on by default now): "My brother works at
+                  Google" cannot retire "I work at Acme". Not an embeddings setting.
   --mcnemar A B   paired exact McNemar test between two `--json` outputs.
 
 Usage:
@@ -96,12 +97,20 @@ def ms(date: str, end_of_day: bool = False) -> int:
 
 
 # ── the model as query writer ────────────────────────────────────────────────
-def model_query(question: str, today: str, model: str, tool_description: str) -> dict:
+def model_query(question: str, today: str, model: str, tool_description: str,
+                params: dict | None = None) -> dict:
+    # The arguments are the tool's own, as the app hands them to the model: their
+    # descriptions are part of what is measured.
+    args = "; ".join(
+        f"{name} ({spec.get('type', 'string')}{'' if spec.get('required') else ', optional'}"
+        f"{' — ' + spec['description'] if spec.get('description') else ''})"
+        for name, spec in (params or {}).items() if name != "limit") or (
+        "query (string, what to look for); as_of (optional, YYYY-MM or YYYY-MM-DD — only "
+        "when the user asks how things were at an earlier time)")
     prompt = (
         f"Today is {today}. You are deciding how to call a memory tool.\n\n"
         f"Tool recall_memory: {tool_description}\n"
-        "Arguments: query (string, what to look for), as_of (optional, YYYY-MM or "
-        "YYYY-MM-DD — only when the user asks how things were at an earlier time).\n\n"
+        f"Arguments: {args}.\n\n"
         f"User: {question}\n\n"
         'Reply with JSON only: {"query": "...", "as_of": null or "YYYY-MM-DD"}')
     if model.startswith("omniroute:"):
@@ -160,12 +169,17 @@ def enable_arms(embeddings: str | None, actor_guard: bool) -> None:
     if embeddings:
         os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "1" if embeddings in ("search", "both") else "0"
         os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "1" if embeddings in ("supersede", "both") else "0"
+    if actor_guard:
+        os.environ["PRIMNOX2_MEMORY_ACTOR_GUARD"] = "1"
+    # Whatever is on, as the app ships it (the arms are on by default), is waited for:
+    # nothing is scored against the word-rules fallback while the encoder warms up.
+    from primnox2.settings import tunables
+    if tunables.get("memory.embeddings") or tunables.get("memory.embeddings_supersede"):
         from primnox2.memory import embeddings as enc
         if not enc.prepare(300):
             raise SystemExit("the sentence encoder could not be loaded; refusing to score the "
-                             "embeddings arm against the lexical fallback")
-    if actor_guard:
-        os.environ["PRIMNOX2_MEMORY_ACTOR_GUARD"] = "1"
+                             "embeddings arm against the lexical fallback (--embeddings off "
+                             "scores the word rules alone)")
 
 
 def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
@@ -218,7 +232,8 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
     sup = {"true": len(truth), "predicted": len(got), "correct": len(got & truth),
            "false_retire": sum(1 for old, _ in got if old not in replaced_ever)}
 
-    tool_desc = get_tool("recall_memory").description
+    tool = get_tool("recall_memory")
+    tool_desc, tool_params = tool.description, tool.parameters
     today_ms = ms(sc["today"], end_of_day=True)
     current_stale = {old for old, new in truth}  # replaced by something dated <= today (all are)
     qs = []
@@ -228,7 +243,7 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
         elif query_mode == "oracle":
             query, as_of, malformed = q["text"], (q.get("as_of") or None), False
         else:
-            mq = model_query(q["text"], sc["today"], model, tool_desc)
+            mq = model_query(q["text"], sc["today"], model, tool_desc, tool_params)
             query, as_of, malformed = mq["query"], mq["as_of"], mq.get("malformed", False)
         if as_of and parse_as_of is not None and parse_as_of(as_of) is None:
             as_of = None
@@ -351,7 +366,7 @@ def main() -> int:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--backend", help="primnox2's parent directory to import instead")
     ap.add_argument("--no-topics", action="store_true")
-    ap.add_argument("--embeddings", choices=("search", "supersede", "both"),
+    ap.add_argument("--embeddings", choices=("search", "supersede", "both", "off"),
                     help="search: hybrid ranking (memory.embeddings); supersede: meaning proposes "
                          "updates at write time (memory.embeddings_supersede); both. Needs the "
                          "cached encoder, which is waited for before anything is scored.")
@@ -373,9 +388,10 @@ def main() -> int:
         sys.path.insert(0, str(Path(args.backend).resolve()))
     if args.no_topics:
         disable_topics()
-    if args.embeddings or args.actor_guard:
-        if args.backend:
+    if args.backend:
+        if args.embeddings or args.actor_guard:
             ap.error("--embeddings / --actor-guard need this tree's primnox2, not --backend")
+    else:
         enable_arms(args.embeddings, args.actor_guard)
 
     data = json.loads((Path(args.data) / f"{args.split}.json").read_text(encoding="utf-8"))

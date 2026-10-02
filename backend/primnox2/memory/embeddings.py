@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
+import threading
 from array import array
 from operator import mul
 
@@ -45,6 +46,13 @@ RRF_K = 60
 BATCH = 64
 
 _TAG = 8
+
+# The most texts a caller will encode itself. A store that was never embedded has
+# every row uncached, and encoding hundreds inline stalls the first write or search
+# after the encoder comes up for seconds. A bigger gap is filled on a thread and the
+# caller answers with words alone until it is.
+SYNC_LIMIT = 64
+_filling = threading.Lock()
 
 
 def prepare(wait_s: float = 0.0) -> bool:
@@ -106,11 +114,7 @@ def _unpack(blob: bytes | None, tag: bytes) -> array | None:
     return vec
 
 
-def vectors(rows: list[dict]) -> dict[str, array] | None:
-    """A unit vector per row id: cached where current, embedded (and cached)
-    where not. None when something needs embedding and there is no encoder."""
-    if not rows:
-        return {}
+def _cached(rows: list[dict]) -> tuple[dict[str, array], list[dict]]:
     blobs = {r["id"]: r["embedding"] for r in db.connect().execute(
         "SELECT id, embedding FROM memories"
         " WHERE embedding IS NOT NULL AND deleted_at IS NULL")}
@@ -122,7 +126,20 @@ def vectors(rows: list[dict]) -> dict[str, array] | None:
             missing.append(r)
         else:
             found[r["id"]] = vec
+    return found, missing
+
+
+def vectors(rows: list[dict]) -> dict[str, array] | None:
+    """A unit vector per row id: cached where current, embedded (and cached)
+    where not. None when something needs embedding and there is no encoder, or
+    when too much does to wait for (see SYNC_LIMIT)."""
+    if not rows:
+        return {}
+    found, missing = _cached(rows)
     if missing:
+        if len(missing) > SYNC_LIMIT:
+            _fill_later()
+            return None
         fresh = encode([r["text"] for r in missing])
         if fresh is None:
             return None
@@ -130,6 +147,39 @@ def vectors(rows: list[dict]) -> dict[str, array] | None:
             found[r["id"]] = vec
         _store([(pack(r["text"], v), r["id"], r["text"]) for r, v in zip(missing, fresh)])
     return found
+
+
+def fill() -> int:
+    """Embed and cache every standing memory that has no current vector, a batch
+    at a time. Returns how many were done; stops at the first batch the encoder
+    cannot do."""
+    rows = [{"id": r["id"], "text": r["text"]} for r in db.connect().execute(
+        "SELECT id, text FROM memories WHERE deleted_at IS NULL")]
+    todo = _cached(rows)[1]
+    done = 0
+    for i in range(0, len(todo), BATCH):
+        chunk = todo[i:i + BATCH]
+        fresh = encode([r["text"] for r in chunk])
+        if fresh is None:
+            break
+        _store([(pack(r["text"], v), r["id"], r["text"]) for r, v in zip(chunk, fresh)])
+        done += len(chunk)
+    return done
+
+
+def _fill_later() -> None:
+    if not _filling.acquire(blocking=False):
+        return
+
+    def work() -> None:
+        try:
+            fill()
+        except Exception:
+            log.warning("memory embeddings: background fill failed", exc_info=True)
+        finally:
+            _filling.release()
+
+    threading.Thread(target=work, name="memory-embeddings", daemon=True).start()
 
 
 def _store(items: list[tuple]) -> None:
@@ -197,7 +247,20 @@ def fuse(lexical: list[str], semantic: list[str], *, trusted: set[str]) -> list[
     return fused + [i for i in lexical if i not in placed]
 
 
-def compare(text: str, candidates: list[dict]) -> tuple[array, dict[str, float]] | None:
+class _Sims:
+    """Similarity by id, worked out when asked: a write's wording lets only a few
+    memories through to the comparison, and the rest never need a cosine."""
+
+    def __init__(self, vec: array, vecs: dict[str, array]):
+        self._vec, self._vecs, self._done = vec, vecs, {}
+
+    def __getitem__(self, key: str) -> float:
+        if key not in self._done:
+            self._done[key] = cosine(self._vec, self._vecs[key])
+        return self._done[key]
+
+
+def compare(text: str, candidates: list[dict]) -> tuple[array, _Sims] | None:
     """`text`'s vector, and its similarity to each candidate. None when the
     encoder is not available."""
     q = encode([text])
@@ -206,4 +269,4 @@ def compare(text: str, candidates: list[dict]) -> tuple[array, dict[str, float]]
     vecs = vectors(candidates)
     if vecs is None:
         return None
-    return q[0], {c["id"]: cosine(q[0], vecs[c["id"]]) for c in candidates}
+    return q[0], _Sims(q[0], vecs)
