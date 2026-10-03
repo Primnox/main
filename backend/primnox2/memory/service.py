@@ -34,6 +34,7 @@ from ..kernel.events import bus
 from ..storage import db
 from . import directives
 from . import embeddings
+from . import verifier
 
 now_ms = lambda: int(time.time() * 1000)
 
@@ -195,13 +196,15 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     # at once each judged themselves against the same old head, both retired
     # it, and both stayed live — two answers to "where do I live".
     with db.write_lock:
-        result, pending = _file(text, category, provenance, conversation_id, turn_id)
+        result, pending, job = _file(text, category, provenance, conversation_id, turn_id)
     bus.deferred_fanout(pending)
+    # After the lock and the return value are settled: the answer comes later.
+    verifier.submit([job])
     return result
 
 
 def _file(text: str, category: str, provenance: str, conversation_id: str | None,
-          turn_id: str | None) -> tuple[dict, list]:
+          turn_id: str | None) -> tuple[dict, list, verifier.Job | None]:
     backfill_topics()
     topic, kind = memory_topics.classify(text)
     # Only the LIVE head of each fact's chain is eligible to be duplicated or
@@ -243,7 +246,7 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
             if not memory_conflict.restates(text, existing["text"]):
                 continue
             return {"id": existing["id"], "duplicate_of": existing["id"],
-                    "stored": False, "superseded": []}, []
+                    "stored": False, "superseded": []}, [], None
 
     # A duplicate (handled above) is the same fact restated; this is a
     # DIFFERENT fact about the same thing — "prefers Python" then "switched
@@ -255,12 +258,20 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
     # than the softer "auto" mode `v2/world_model.py` uses for inferred
     # facts: this call is always an explicit user statement, not a weak
     # guess to hedge against.
-    vector, semantic = _semantic_supersession(text, active_memories)
+    vector, semantic, sims = _semantic_supersession(text, active_memories)
     conflict = memory_conflict.resolve(
         text, active_memories, similarity=_similarity, duplicate_threshold=threshold,
         new_topic=topic, new_kind=kind, guard_actors=_guard_actors(), **semantic)
 
     mem_id, ts = new_id(MEM), now_ms()
+    # What the rules did not decide, for the local model to look at afterwards.
+    # Even choosing what to ask about waits for the background thread: it compares
+    # the new text with every standing memory.
+    job = None
+    if sims is not None and not conflict.superseded_ids:
+        guard_actors = _guard_actors()
+        job = verifier.Job(mem_id, text, build=lambda: verifier.plan(
+            mem_id, text, topic, active_memories, sims.__getitem__, guard_actors=guard_actors))
     pending = []
     with db.tx() as c:
         c.execute(
@@ -294,7 +305,7 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
                 conversation_id=conversation_id, turn_id=turn_id, conn=c,
             ))
     return {"id": mem_id, "duplicate_of": None, "stored": True,
-            "superseded": conflict.superseded_ids}, pending
+            "superseded": conflict.superseded_ids}, pending, job
 
 
 def _guard_actors() -> bool:
@@ -303,18 +314,22 @@ def _guard_actors() -> bool:
 
 
 def _semantic_supersession(text: str, candidates: list[dict]) -> tuple:
-    """The new text's vector and the `resolve()` arguments that let meaning
-    propose updates; `(None, {})` when the flag is off or the encoder is not up,
+    """The new text's vector, the `resolve()` arguments that let meaning propose
+    updates, and its similarity to each candidate (for the verifier); all `None`
+    or empty when no arm that needs the encoder is on or the encoder is not up,
     which leaves the write exactly as the word rules decide it."""
     from ..settings import tunables
-    if not candidates or not tunables.get('memory.embeddings_supersede'):
-        return None, {}
+    by_meaning = bool(tunables.get('memory.embeddings_supersede'))
+    if not candidates or not (by_meaning or verifier.enabled()):
+        return None, {}, None
     compared = embeddings.compare(text, candidates)
     if compared is None:
-        return None, {}
+        return None, {}, None
     vector, sims = compared
-    return vector, {"semantic": sims.__getitem__,
-                    "semantic_threshold": tunables.get('memory.embeddings_supersede_similarity')}
+    arguments = {"semantic": sims.__getitem__,
+                 "semantic_threshold": tunables.get('memory.embeddings_supersede_similarity')
+                 } if by_meaning else {}
+    return vector, arguments, sims
 
 
 def import_many(rows: list[dict], *, provenance: str = IMPORTED,
@@ -344,6 +359,7 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
     threshold = _threshold()
     from ..settings import tunables
     supersede_similarity = tunables.get('memory.embeddings_supersede_similarity')
+    by_meaning = bool(tunables.get('memory.embeddings_supersede'))
     guard_actors = _guard_actors()
     # Same rule as remember()'s own active_memories filter, and for the same
     # reason: a row already superseded is dead, and matching a new fact
@@ -386,7 +402,7 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
                 return True
         return False
 
-    pending, duplicates, retire, rejected = [], 0, [], 0
+    pending, duplicates, retire, rejected, jobs = [], 0, [], 0, []
     fallback = now_ms()
     # Chronological, because "which one replaced which" is a question about
     # order. A corpus handed over newest-first would otherwise let an old fact
@@ -409,16 +425,20 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
             continue
         stamp = int(row.get("created_at") or fallback)
         topic, kind = memory_topics.classify(text)
-        semantic = {}
+        semantic, vec = {}, None
         if vec_of_id is not None:
             vec = vec_of_text[text]
-            semantic = {"semantic": lambda other, vec=vec: embeddings.cosine(vec, vec_of_id[other]),
-                        "semantic_threshold": supersede_similarity}
+            sim = lambda other, vec=vec: embeddings.cosine(vec, vec_of_id[other])
+            if by_meaning:
+                semantic = {"semantic": sim, "semantic_threshold": supersede_similarity}
         conflict = memory_conflict.resolve(
             text, list(active.values()), similarity=_similarity,
             duplicate_threshold=threshold, new_topic=topic, new_kind=kind,
             guard_actors=guard_actors, **semantic)
         mem_id = new_id(MEM)
+        if vec is not None and verifier.enabled() and not conflict.superseded_ids:
+            jobs.append(verifier.plan(mem_id, text, topic, list(active.values()), sim,
+                                      guard_actors=guard_actors))
         for old_id in conflict.superseded_ids:
             retire.append((mem_id, stamp, old_id))
             active.pop(old_id, None)
@@ -461,6 +481,7 @@ def _import(rows: list[dict], provenance: str, conversation_id: str | None) -> d
             c.executemany(
                 "UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?", retire)
 
+    verifier.submit(jobs)
     return {"stored": len(pending), "duplicates": duplicates, "rejected": rejected,
             "superseded": len(retire), "ids": [p[0] for p in pending]}
 
@@ -470,7 +491,7 @@ def _import_vectors(ordered: list[dict], standing: list[dict]) -> tuple:
     `(None, None)` to import by the word rules alone (flag off, encoder down).
     One batch up front, not one call per row."""
     from ..settings import tunables
-    if not tunables.get('memory.embeddings_supersede'):
+    if not (tunables.get('memory.embeddings_supersede') or verifier.enabled()):
         return None, None
     texts = sorted({t for t in (_sanitize(r.get("text") or "") for r in ordered) if t})
     fresh = embeddings.encode(texts)
@@ -478,6 +499,37 @@ def _import_vectors(ordered: list[dict], standing: list[dict]) -> tuple:
     if fresh is None or old is None:
         return None, None
     return dict(zip(texts, fresh)), dict(old)
+
+
+def apply_verified(new_id: str, new_text: str, old_id: str, old_text: str) -> bool:
+    """Retire `old_id` because the local model said `new_id` replaces it. The
+    memories are looked at again first: this runs seconds after the save, and
+    either may have been forgotten, edited or retired since. The retirement is
+    dated by the newer memory's own `created_at`, as an import's is."""
+    with db.write_lock:
+        conn = db.connect()
+        new = conn.execute("SELECT text, created_at, deleted_at, supersedes FROM memories WHERE id=?",
+                           (new_id,)).fetchone()
+        old = conn.execute("SELECT text, created_at, deleted_at, superseded_by FROM memories WHERE id=?",
+                           (old_id,)).fetchone()
+        if (new is None or old is None or new["deleted_at"] or old["deleted_at"]
+                or new["text"] != new_text or old["text"] != old_text
+                or old["created_at"] > new["created_at"]
+                or _successor(old["superseded_by"], _forgotten_links(conn))):
+            return False
+        replaced = json.loads(new["supersedes"] or "[]")
+        with db.tx() as c:
+            c.execute("UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?",
+                      (new_id, new["created_at"], old_id))
+            c.execute("UPDATE memories SET supersedes=? WHERE id=?",
+                      (json.dumps([*replaced, old_id]), new_id))
+        return True
+
+
+def drain_verifications() -> None:
+    """Wait for the background verifier to finish what is queued. For tests and
+    benchmarks; the app never waits."""
+    verifier.drain()
 
 
 def backfill_topics() -> int:

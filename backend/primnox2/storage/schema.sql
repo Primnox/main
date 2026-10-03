@@ -568,6 +568,26 @@ CREATE INDEX IF NOT EXISTS idx_memories_unclassified
 CREATE INDEX IF NOT EXISTS idx_memories_forgotten
     ON memories(id, superseded_by) WHERE deleted_at IS NOT NULL;
 
+-- Every question the local model was asked about whether one memory replaces
+-- another (memory/verifier.py), with its answer. Kept to train a small local
+-- decision model; never sent anywhere. In primnox.db rather than a file beside it
+-- so the vault encrypts it with everything else it holds about the user. The texts
+-- are copied, as a forgotten memory's row is: no FK, nothing here follows a delete.
+CREATE TABLE IF NOT EXISTS memory_verifications (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          INTEGER NOT NULL,
+    model       TEXT    NOT NULL,
+    new_id      TEXT    NOT NULL,
+    old_id      TEXT    NOT NULL,
+    new_text    TEXT    NOT NULL,
+    old_text    TEXT    NOT NULL,
+    similarity  REAL,
+    relation    TEXT    NOT NULL,
+    confidence  REAL    NOT NULL,
+    applied     INTEGER NOT NULL DEFAULT 0,
+    ms          INTEGER
+);
+
 
 -- ── Session Context ─────────────────────────────────────────────────────────
 -- cognition/session.py. One conversation's temporary cognitive workspace —

@@ -633,6 +633,30 @@ def _by_meaning(new_text, new_topic, candidates, semantic, floor) -> str | None:
     return scored[0][2]
 
 
+def may_replace(new_text: str, c: dict, *, new_topic: str | None = None, guard_actors: bool = False) -> bool:
+    """Whether any judge, a person or a model, may still say `new_text` replaces
+    candidate `c`. These are the guards that hold however the judge reads the two
+    sentences: other people, other named things, an addition, a one-off event,
+    a slot the lexicon already told apart, and a fact that can hurt if forgotten
+    (unless the new statement names that very item and stops it)."""
+    old, old_topic = c["text"], c.get("topic")
+    if (_ADDITIVE.search(new_text) or _ADDITION.search(new_text)
+            or _topics.is_episode(new_text) or _topics.is_episode(old)
+            or _topics.is_multi_valued(new_topic) or _topics.is_multi_valued(old_topic)
+            or (new_topic and old_topic)
+            or is_refinement(new_text, old) or different_scopes(new_text, old)
+            or different_subjects(new_text, old) or _parallel(new_text, old)
+            or _outside_scope(new_text, old) or _outside_scope(old, new_text)
+            or _accessory(new_text, old, old_topic)
+            or (guard_actors and actor(old) != actor(new_text) and not same_person(new_text, old))):
+        return False
+    new_key, old_key = _attribute_key(new_text), _attribute_key(old)
+    if new_key and old_key and new_key != old_key:
+        return False
+    return not _topics.is_safety(old) or bool(
+        _REVERSAL.search(_asserted(new_text)) and _shared_anchors(new_text, old))
+
+
 @dataclass
 class ConflictResult:
     action: str  # "new" | "supersede"

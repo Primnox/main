@@ -172,6 +172,33 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "the same slot. On, whose statement it is must match. Judged from the "
        "relatives named in the first words, so it can miss a third party "
        "introduced later in the sentence."),
+    _t("memory.llm_verify", 0, int, 0, 1,
+       "Have the local model, in the background, check updates the rules were "
+       "unsure of. 1 is on.",
+       "A save never waits for it and never needs it: the rule-based result is "
+       "stored at once, and a retirement the model confirms is applied a few "
+       "seconds later. It catches implicit updates and paraphrases the word and "
+       "meaning rules cannot tie to one slot. On, every save with a plausible "
+       "candidate costs the local model one or more short calls (each is also "
+       "recorded in memory_verifications), which competes with chat for the GPU; "
+       "with Ollama unreachable it does nothing. A wrong 'replaces' removes a true "
+       "fact from the prompt, so the confidence bar below is what keeps it safe."),
+    _t("memory.llm_verify_confidence", 0.95, float, 0.0, 1.0,
+       "Probability the model must give 'replaces' (read from the tokens it chose "
+       "between, not the number it states) before a memory is retired.",
+       "Lower retires more of the real updates and more true facts with them; "
+       "higher is safer and leaves more stale memories standing. On the dev "
+       "sets every real update scored 0.98 or more, and 0.9 let a second wrong "
+       "pair through."),
+    _t("memory.llm_verify_similarity", 0.15, float, 0.0, 1.0,
+       "Cosine similarity a standing memory needs to be put to the model at all.",
+       "Lower asks about more pairs (more model calls per save, more updates "
+       "found); higher skips pairs whose wording is too far apart for the encoder "
+       "to see they share a slot."),
+    _t("memory.llm_verify_candidates", 4, int, 1, 10,
+       "Most memories one save is checked against.",
+       "Each is a model call, most similar first, stopping at the first the model "
+       "says is replaced. More finds updates the encoder ranked lower."),
 
     # ── Assets ───────────────────────────────────────────────────────────
     _t("assets.chunk_chars", 1200, int, 200, 20_000,

@@ -47,6 +47,11 @@ Arms:
                   questions with --json and --mcnemar.
   --actor-guard   memory.actor_guard (on by default now): "My brother works at
                   Google" cannot retire "I work at Acme". Not an embeddings setting.
+  --llm-verify    memory.llm_verify: the local model checks updates the rules were
+                  unsure of, in the background; the queue is drained after each
+                  scenario's load. Prints calls per save and latency per question.
+                  --verify-log FILE appends every question and answer, labelled
+                  with the dataset's truth, as JSONL.
   --mcnemar A B   paired exact McNemar test between two `--json` outputs.
 
 Usage:
@@ -162,7 +167,7 @@ def disable_topics() -> None:
     topics.topic_of_query = lambda query: None
 
 
-def enable_arms(embeddings: str | None, actor_guard: bool) -> None:
+def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = False) -> None:
     """The --embeddings / --actor-guard arms, set through the tunables' own
     environment variables so the code under test reads them exactly as the app
     would. The encoder is loaded here, once, so no scenario is scored against
@@ -174,10 +179,13 @@ def enable_arms(embeddings: str | None, actor_guard: bool) -> None:
         os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "1" if embeddings in ("supersede", "both") else "0"
     if actor_guard:
         os.environ["PRIMNOX2_MEMORY_ACTOR_GUARD"] = "1"
+    if llm_verify:
+        os.environ["PRIMNOX2_MEMORY_LLM_VERIFY"] = "1"
     # Whatever is on, as the app ships it (the arms are on by default), is waited for:
     # nothing is scored against the word-rules fallback while the encoder warms up.
     from primnox2.settings import tunables
-    if tunables.get("memory.embeddings") or tunables.get("memory.embeddings_supersede"):
+    if (tunables.get("memory.embeddings") or tunables.get("memory.embeddings_supersede")
+            or tunables.get("memory.llm_verify")):
         from primnox2.memory import embeddings as enc
         if not enc.prepare(300):
             raise SystemExit("the sentence encoder could not be loaded; refusing to score the "
@@ -185,7 +193,7 @@ def enable_arms(embeddings: str | None, actor_guard: bool) -> None:
                              "scores the word rules alone)")
 
 
-def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
+def run_scenario(sc: dict, load: str, query_mode: str, model: str, verify_log: str | None = None) -> dict:
     from primnox2.storage import db
     path = Path(tempfile.mkdtemp(prefix="blind-")) / "primnox.db"
     db.configure(path)
@@ -230,6 +238,13 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
         finally:
             mem.now_ms = real_now
 
+    verified = None
+    if getattr(mem, "verifier", None) is not None and mem.verifier.enabled():
+        waited = time.perf_counter()
+        mem.drain_verifications()
+        verified = {**mem.verifier.stats, "drain_s": round(time.perf_counter() - waited, 1)}
+        mem.verifier.reset_stats()
+
     rows = [dict(r) for r in db.connect().execute("SELECT * FROM memories")]
 
     # supersession, by (old, successor) pair
@@ -238,6 +253,16 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
     got = {(sid.get(r["id"]), sid.get(r["superseded_by"])) for r in rows if r.get("superseded_by")}
     sup = {"true": len(truth), "predicted": len(got), "correct": len(got & truth),
            "false_retire": sum(1 for old, _ in got if old not in replaced_ever)}
+
+    if verified is not None and verify_log:
+        with open(verify_log, "a", encoding="utf-8") as f:
+            for d in mem.verifier.decisions():
+                pair = (sid.get(d["old_id"]), sid.get(d["new_id"]))
+                f.write(json.dumps({"scenario": sc["scenario"], "old_statement": pair[0], "new_statement": pair[1],
+                                    "truth_replaces": pair in truth, "old_ever_replaced": pair[0] in replaced_ever,
+                                    **{k: d[k] for k in ("old_text", "new_text", "similarity", "relation",
+                                                         "confidence", "applied", "ms", "model")}},
+                                   ensure_ascii=False) + "\n")
 
     tool = get_tool("recall_memory")
     tool_desc, tool_params = tool.description, tool.parameters
@@ -279,7 +304,7 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
             "id": q["id"], "text": q["text"], "query": query, "want": sorted(answers),
             "got": ids[:3],
         })
-    return {"scenario": sc["scenario"], "sup": sup, "loaded": loaded, "qs": qs}
+    return {"scenario": sc["scenario"], "sup": sup, "loaded": loaded, "qs": qs, "verified": verified}
 
 
 # ── reporting ────────────────────────────────────────────────────────────────
@@ -323,6 +348,16 @@ def report(results: list[dict], show_misses: bool) -> None:
     print(f"  recall     {fmt(tot['correct'], tot['true'])}")
     print(f"  precision  {fmt(tot['correct'], tot['predicted'])}")
     print(f"  retired something never replaced: {tot['false_retire']} of {tot['predicted']} retirements")
+
+    ver = [r["verified"] for r in results if r.get("verified")]
+    if ver:
+        tv = {k: sum(v[k] for v in ver) for k in ("jobs", "asked", "answered", "failed", "skipped", "retired", "ms")}
+        saves = sum(r["loaded"]["statements"] for r in results)
+        print(f"\nverifier: {tv['jobs']} saves with candidates of {saves}, {tv['asked']} questions "
+              f"({tv['asked'] / max(1, saves):.2f} per save), {tv['answered']} answered, {tv['failed']} failed, "
+              f"{tv['skipped']} skipped, {tv['retired']} retired")
+        print(f"  latency per question {tv['ms'] / max(1, tv['answered']):.0f} ms; "
+              f"queue drained after load in {sum(v['drain_s'] for v in ver):.0f} s over {len(ver)} scenarios")
 
     if show_misses:
         print("\nmisses (DEV ONLY)")
@@ -385,6 +420,10 @@ def main() -> int:
     ap.add_argument("--actor-guard", action="store_true",
                     help="memory.actor_guard: a statement about someone else never retires one "
                          "about the user. Not an embeddings arm; separate so it can be measured alone.")
+    ap.add_argument("--llm-verify", action="store_true",
+                    help="memory.llm_verify: the local model checks uncertain updates in the background "
+                         "(needs Ollama; the queue is drained before each scenario is scored).")
+    ap.add_argument("--verify-log", help="append each verifier question and answer to this JSONL file")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
@@ -401,10 +440,10 @@ def main() -> int:
     if args.no_topics:
         disable_topics()
     if args.backend:
-        if args.embeddings or args.actor_guard:
-            ap.error("--embeddings / --actor-guard need this tree's primnox2, not --backend")
+        if args.embeddings or args.actor_guard or args.llm_verify:
+            ap.error("--embeddings / --actor-guard / --llm-verify need this tree's primnox2, not --backend")
     else:
-        enable_arms(args.embeddings, args.actor_guard)
+        enable_arms(args.embeddings, args.actor_guard, args.llm_verify)
 
     data = json.loads((Path(args.data) / f"{args.split}.json").read_text(encoding="utf-8"))
     config = (f"split={args.split} load={args.load} query={args.query}"
@@ -412,9 +451,10 @@ def main() -> int:
               f"{' backend=' + args.backend if args.backend else ''}"
               f"{' no-topics' if args.no_topics else ''}"
               f"{' embeddings=' + args.embeddings if args.embeddings else ''}"
-              f"{' actor-guard' if args.actor_guard else ''}")
+              f"{' actor-guard' if args.actor_guard else ''}"
+              f"{' llm-verify' if args.llm_verify else ''}")
     t = time.perf_counter()
-    results = [run_scenario(sc, args.load, args.query, args.model) for sc in data]
+    results = [run_scenario(sc, args.load, args.query, args.model, args.verify_log) for sc in data]
     import primnox2
     print(f"{config}  ({time.perf_counter() - t:.1f}s)  code={Path(primnox2.__file__).parent}")
     report(results, args.misses)
