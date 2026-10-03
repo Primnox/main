@@ -19,8 +19,10 @@ Query modes (how the question becomes a search):
   oracle    the question verbatim plus the dataset's own `as_of`. Retrieval
             alone, with time handed over — an upper bound for time questions.
   model     a local model (Ollama; by default the 9B the app runs) is given the
-            question, today's date and the recall_memory tool's own description,
-            and writes {query, as_of} itself. The realistic one.
+            question, today's date and the recall_memory tool's own description
+            and arguments, and writes them itself ({query, when, as_of}). The
+            date then goes through the tool's own resolver (memory/when.py),
+            with the scenario's `today`. The realistic one.
 
 Load paths:
 
@@ -65,7 +67,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,12 +109,15 @@ def model_query(question: str, today: str, model: str, tool_description: str,
         for name, spec in (params or {}).items() if name != "limit") or (
         "query (string, what to look for); as_of (optional, YYYY-MM or YYYY-MM-DD — only "
         "when the user asks how things were at an earlier time)")
+    shapes = {"query": '"..."', "as_of": 'null or "YYYY-MM-DD"', "when": "null or \"the user's words\""}
+    names = [n for n in (params or {}) if n != "limit"] or ["query", "as_of"]
+    reply = ", ".join(f'"{n}": ' + shapes.get(n, 'null or "..."') for n in names)
     prompt = (
         f"Today is {today}. You are deciding how to call a memory tool.\n\n"
         f"Tool recall_memory: {tool_description}\n"
         f"Arguments: {args}.\n\n"
         f"User: {question}\n\n"
-        'Reply with JSON only: {"query": "...", "as_of": null or "YYYY-MM-DD"}')
+        f"Reply with JSON only: {{{reply}}}")
     if model.startswith("omniroute:"):
         # OmniRoute's OpenAI-compatible gateway (free OpenRouter combos such as
         # auto/best-free). Its router can land on an unhealthy model and hand
@@ -139,14 +144,12 @@ def model_query(question: str, today: str, model: str, tool_description: str,
             break
         except (TimeoutError, urllib.error.URLError, json.JSONDecodeError, KeyError, IndexError, TypeError):
             if attempt == 3:
-                return {"query": question, "as_of": None, "malformed": True}
+                return {"query": question, "as_of": None, "when": None, "malformed": True}
             time.sleep(2 * (attempt + 1))
     if not isinstance(out, dict):
-        return {"query": question, "as_of": None, "malformed": True}
-    as_of = out.get("as_of")
-    if as_of in ("", "null", "None"):
-        as_of = None
-    return {"query": str(out.get("query") or question), "as_of": as_of}
+        return {"query": question, "as_of": None, "when": None, "malformed": True}
+    given = {k: (None if out.get(k) in ("", "null", "None") else out.get(k)) for k in ("as_of", "when")}
+    return {"query": str(out.get("query") or question), **given}
 
 
 # ── one scenario ─────────────────────────────────────────────────────────────
@@ -192,6 +195,10 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
     from primnox2.tools.registry import get as get_tool
     timed = "as_of" in inspect.signature(mem.search).parameters
     parse_as_of = getattr(mem, "parse_as_of", None)
+    try:
+        from primnox2.memory import when as time_words
+    except ImportError:   # an older --backend tree has no resolver
+        time_words = None
 
     statements = sorted(sc["statements"], key=lambda s: (s["date"], s["id"]))
     loaded = {"statements": len(statements), "refused": 0, "duplicates": 0}
@@ -245,6 +252,10 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
         else:
             mq = model_query(q["text"], sc["today"], model, tool_desc, tool_params)
             query, as_of, malformed = mq["query"], mq["as_of"], mq.get("malformed", False)
+            if time_words is not None:
+                # the tool's own resolution, on the scenario's day rather than the wall clock
+                as_of = time_words.as_of_for(when=mq.get("when"), as_of=as_of, query=query,
+                                             today=date.fromisoformat(sc["today"]))
         if as_of and parse_as_of is not None and parse_as_of(as_of) is None:
             as_of = None
         hits = mem.search(query, limit=10, as_of=as_of) if timed else mem.search(query, limit=10)
@@ -263,6 +274,7 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str) -> dict:
             "empty": not ids,
             "stale_top": q["type"] == "current" and bool(ids) and ids[0] in current_stale,
             "model_as_of": as_of if query_mode == "model" else None,
+            "model_when": mq.get("when") if query_mode == "model" else None,
             "true_as_of": q.get("as_of"),
             "id": q["id"], "text": q["text"], "query": query, "want": sorted(answers),
             "got": ids[:3],
@@ -316,7 +328,7 @@ def report(results: list[dict], show_misses: bool) -> None:
         print("\nmisses (DEV ONLY)")
         for q in qs:
             if q["type"] != "absent" and not q["top1"]:
-                print(f"  [{q['type']}] {q['text']}\n     query={q['query']!r} as_of={q['model_as_of'] or q['true_as_of']}"
+                print(f"  [{q['type']}] {q['text']}\n     query={q['query']!r} when={q['model_when']!r} as_of={q['model_as_of'] or q['true_as_of']}"
                       f"\n     want={q['want']} got={q['got']}")
         for r in results:
             print(f"  {r['scenario']} supersession {r['sup']}")
