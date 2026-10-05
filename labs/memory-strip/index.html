@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primnox Memory Strip</title>
+<style>
+/* Layout: one wide dark stage holding the hologram; under it the current behaviour and its controls;
+   under that the deck of every behaviour, grouped. Single dark theme by choice: a hologram is light,
+   and light needs a dark room. */
+:root {
+  --bg: #08080A; --panel: #111115; --raised: #1B1B21; --stroke: #24242B;
+  --fg: #F2F2F5; --fg2: #C3C3CC; --fg3: #85858F;
+  --peri: #8B93E0; --peri-hi: #C0C0FC; --peach: #FCB494; --gold: #F2C77B; --on-peri: #0B0B0D;
+  --mint: #7FD6B8; --rose: #E89AC0; --amber: #E9C46A;
+  --font-text: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-text); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-inline: clamp(16px, 3vw, 32px); padding-block: 28px 64px; }
+
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 18px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg3); margin: 0 0 6px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.lede { color: var(--fg2); margin: 0; max-width: 56ch; }
+
+.stage { position: relative; height: clamp(400px, 68vh, 720px); max-width: 100%; border-radius: 10px; overflow: hidden; background: #050507; border: 1px solid var(--stroke); touch-action: pan-y; user-select: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(75% 75% at 50% 50%, rgba(5, 5, 7, 0) 55%, rgba(5, 5, 7, .7) 100%); }
+.pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+.status { position: absolute; left: 18px; bottom: 16px; right: 18px; pointer-events: none; max-width: 62ch; }
+.status .t { font-weight: 600; font-size: 15px; }
+.status .s { font-family: var(--font-mono); font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(17, 17, 21, .88); border: 1px solid rgba(252, 180, 148, .4); border-radius: 6px; padding: 7px 14px; font-size: 13px; color: var(--fg); pointer-events: none; transition: opacity .3s; opacity: 0; max-width: calc(100% - 28px); }
+.toast.on { opacity: 1; }
+.fail { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg3); text-align: center; padding: 24px; }
+
+.tag { position: absolute; left: 0; top: 0; font-size: 12px; line-height: 1.35; padding: 4px 9px; border-radius: 4px; background: rgba(14, 14, 18, .72); border: 1px solid rgba(139, 147, 224, .3);
+  color: var(--fg2); white-space: nowrap; opacity: 0; transition: opacity .35s ease; backdrop-filter: blur(4px); will-change: transform; }
+.tag.on { opacity: 1; }
+.tag b { color: var(--fg); font-weight: 600; }
+.tag small { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--fg3); margin-top: 2px; }
+.tag.card { padding: 8px 12px; font-size: 12.5px; }
+.tag.card b { display: block; font-size: 14px; }
+.tag.peach { border-color: rgba(252, 180, 148, .45); }
+.tag.peach b { color: var(--peach); }
+.tag.gold { border-color: rgba(242, 199, 123, .5); }
+.tag.gold b { color: var(--gold); }
+.tag.mono { font-family: var(--font-mono); font-size: 11px; color: var(--fg3); padding: 2px 6px; background: rgba(5, 5, 7, .4); border-color: transparent; }
+.tag.quiet { color: var(--fg3); border-color: rgba(139, 147, 224, .16); background: rgba(5, 5, 7, .45); }
+.tag.future { color: var(--fg3); border-style: dashed; }
+.tag.t0 { color: var(--peri-hi); } .tag.t1 { color: var(--mint); } .tag.t2 { color: var(--rose); } .tag.t3 { color: var(--amber); }
+.tag.click { pointer-events: auto; cursor: pointer; }
+.tag.click:hover { border-color: var(--peri); color: var(--fg); }
+
+.now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 14px; min-height: 44px; }
+.now .what { min-width: 0; flex: 1 1 320px; }
+.now h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0; }
+.now p { margin: 0; color: var(--fg2); font-size: 13.5px; }
+.ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ctx input[type="text"] { font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); border: 1px solid var(--stroke); border-bottom: 2px solid var(--stroke); border-radius: 4px; padding: 7px 11px; width: clamp(180px, 26vw, 300px); min-width: 0; }
+.ctx input[type="text"]:focus { outline: none; border-bottom-color: var(--peri); }
+.ctx input[type="range"] { width: clamp(160px, 22vw, 260px); accent-color: var(--peri); }
+.ctx .hint { color: var(--fg3); font-size: 13px; }
+.btn { font: inherit; font-weight: 600; font-size: 13.5px; border-radius: 4px; padding: 7px 14px; border: 1px solid transparent; cursor: pointer; background: var(--peri); color: var(--on-peri); }
+.btn.ghost { background: var(--raised); color: var(--fg); border-color: var(--stroke); }
+.btn.ghost[aria-pressed="true"] { border-color: var(--peri); color: var(--peri-hi); }
+.btn:focus-visible, .chip:focus-visible, input:focus-visible { outline: 2px solid var(--peri); outline-offset: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--stroke); border-radius: 4px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; background: var(--panel); color: var(--fg2); border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--peri-hi); }
+
+.deckhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--stroke); }
+.deckhead h2 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin: 0; }
+.deckhead .count { color: var(--fg3); font-weight: 400; font-size: 13px; margin-left: 8px; font-family: var(--font-mono); }
+.deckhead .acts { display: flex; gap: 8px; }
+.deck { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 32px; }
+.grp { min-width: 0; }
+.grp h3 { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--fg3); margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 13px; color: var(--fg2); background: var(--panel); border: 1px solid var(--stroke); border-radius: 4px; padding: 5px 11px; cursor: pointer; }
+.chip:hover { color: var(--fg); border-color: #34343D; }
+.chip[aria-pressed="true"] { color: var(--fg); background: var(--raised); border-color: var(--peri); }
+.eggs { margin: 22px 0 0; color: var(--fg3); font-size: 13px; }
+.eggs b { color: var(--fg2); font-weight: 600; }
+
+@media (max-width: 900px) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .deck { grid-template-columns: minmax(0, 1fr); } .ctx input[type="text"] { width: 100%; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div>
+      <p class="eyebrow">Primnox identity · sketch 3</p>
+      <h1>Primnox Memory Strip</h1>
+    </div>
+    <p class="lede">Every idea from the brainstorm, on one living strip. It tours through all of them by itself and never stops moving. Pick any behaviour to stay on it.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="A transparent hologram Möbius strip made of glowing threads"></canvas>
+    <div class="vignette"></div>
+    <div class="pins" id="pins"></div>
+    <div class="status" aria-live="polite"><div class="t" id="st-t">Resting</div><div class="s" id="st-s"></div></div>
+    <div class="toast" id="toast"></div>
+    <div class="fail" id="fail" hidden>WebGL didn't start in this browser, so the hologram can't render here.</div>
+  </div>
+
+  <div class="now">
+    <div class="what"><h2 id="m-name">Recall</h2><p id="m-desc"></p></div>
+    <div class="ctx" id="ctx"></div>
+  </div>
+
+  <div class="deckhead">
+    <h2>Every behaviour<span class="count" id="count"></span></h2>
+    <div class="acts">
+      <button class="btn ghost" id="tour" type="button" aria-pressed="true">Touring all</button>
+      <button class="btn ghost" id="sound" type="button" aria-pressed="false">Sound off</button>
+    </div>
+  </div>
+  <div class="deck" id="deck"></div>
+  <p class="eggs"><b>Hidden:</b> poke the strip four times fast. In Recognition, type "remember when" or "invert".</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), canvas = $('gl');
+  const fail = (msg) => { $('fail').hidden = false; if (msg) $('fail').textContent = msg; };
+  if (!window.THREE || !THREE.EffectComposer || !THREE.UnrealBloomPass) { fail('The 3D library didn’t load, so the hologram can’t render here.'); return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { fail(); return; }
+  renderer.setClearColor(0x050507, 1);
+
+  const TAU = Math.PI * 2, FOUR_PI = TAU * 2;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+  const strip = new THREE.Group();
+  scene.add(strip);
+  const BASE_TILT = 0.3;
+  /* "Now" sits at u = 1.2; going back in time means going backwards round the loop. */
+  const NOW = 1.2, LANES = [0, 0.24, 0.48, 0.72, 0.94];
+  const TODAY = new Date(2026, 9, 5);
+  const C = { peri: [0.545, 0.576, 0.878], hi: [0.753, 0.753, 0.988], peach: [0.988, 0.706, 0.58], gold: [0.95, 0.78, 0.48], white: [1, 0.95, 0.92] };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  const U = {
+    uTime: { value: 0 }, uW: { value: 0.012 }, uPhi: { value: 0.6 }, uScale: { value: 0.42 }, uReveal: { value: 0 }, uNow: { value: NOW },
+    uExpand: { value: 0 }, uTarget: { value: new THREE.Vector2(NOW - 0.42 * TAU, LANES[2]) }, uLock: { value: 0 }, uSearch: { value: 0 }, uBreath: { value: 1 }, uPR: { value: 1 },
+    uK: { value: 1 }, uKnot: { value: 0 }, uGlitch: { value: 0 }, uGhost: { value: 0 }, uTopic: { value: 0 }, uFray: { value: 0 }, uBraid: { value: 0 }, uRipple: { value: 0 },
+    uHeat: { value: 0 }, uGold: { value: 0 }, uDim: { value: 0 }, uGrow: { value: 0.35 }, uDraw: { value: 1 }, uAlpha: { value: 1 }, uCutU: { value: 0 }, uCut: { value: 0 },
+    uFlipU: { value: 0 }, uFlip: { value: 0 }, uFlipShow: { value: 0 }, uPulse: { value: 0 }, uFlow: { value: 0 }, uFuture: { value: 0 },
+    uDeep: { value: new THREE.Color(0x2d2e48) }, uPeri: { value: new THREE.Color(0x8b93e0) }, uPeriHi: { value: new THREE.Color(0xc0c0fc) },
+    uPeach: { value: new THREE.Color(0xfcb494) }, uGoldC: { value: new THREE.Color(0xf2c77b) },
+  };
+
+  const COMMON = `
+    uniform float uTime, uW, uPhi, uScale, uReveal, uNow, uExpand, uLock, uSearch, uBreath, uPR;
+    uniform float uK, uKnot, uGlitch, uGhost, uTopic, uFray, uBraid, uRipple, uHeat, uGold, uDim, uGrow, uDraw, uAlpha;
+    uniform float uCutU, uCut, uFlipU, uFlip, uFlipShow, uPulse, uFlow, uFuture;
+    uniform vec2 uTarget;
+    uniform vec3 uDeep, uPeri, uPeriHi, uPeach, uGoldC;
+    const float TAU = 6.28318530718;
+    float hash(float n) { return fract(sin(n) * 43758.5453); }
+    float wrapPi(float x) { return x - TAU * floor((x + 3.14159265) / TAU); }
+    vec3 mobius(float u, float v) {
+      float fm = uFlip > 0.001 ? exp(-pow(wrapPi(u - uFlipU), 2.0) * 28.0) : 0.0;
+      v *= mix(1.0, cos(uFlip * 3.14159265), fm);
+      float a = 0.5 * uK * u + uPhi;
+      float w = uW * (1.0 + uRipple * 0.2 * sin(3.0 * u - uTime * 7.0));
+      float r = 1.0 + w * v * cos(a) + uKnot * 0.22 * cos(3.0 * u);
+      vec3 p = uScale * vec3(r * cos(u), w * v * sin(a) + uKnot * 0.32 * sin(3.0 * u), r * sin(u));
+      float band = floor(u * 5.0) + floor(uTime * 13.0) * 7.0;
+      p += uGlitch * 0.07 * uScale * vec3(hash(band) - 0.5, hash(band + 1.3) - 0.5, hash(band + 2.7) - 0.5) * step(0.55, hash(band + 5.1));
+      return p;
+    }
+    vec3 acrossDir(float u) { float a = 0.5 * uK * u + uPhi; return vec3(cos(a) * cos(u), sin(a), cos(a) * sin(u)); }
+    vec3 normalAt(float u) { return normalize(cross(vec3(-sin(u), 0.0, cos(u)), acrossDir(u))); }
+    float backDist(float u) { return fract((uNow - u) / TAU); }
+    float revealAt(float u) { return 1.0 - smoothstep(uReveal - 0.14, uReveal, backDist(u)); }
+    float depthFade(vec4 mv) { return mix(0.2, 1.0, smoothstep(5.4, 3.0, -mv.z)); }
+    float targetGlow(float u, float v, float sharp) {
+      float raw = u - uTarget.x; float k = floor(raw / TAU + 0.5); float d1 = raw - k * TAU;
+      float ve = mod(k, 2.0) > 0.5 ? -v : v; vec2 d = vec2(d1, (ve - uTarget.y) * 0.6);
+      return exp(-dot(d, d) * sharp);
+    }
+    float dens(float d) { return 0.3 + 0.7 * (0.5 + 0.5 * sin(d * 41.0)) * (0.5 + 0.5 * sin(d * 13.0 + 1.3)); }
+    float cutMask(float u) { return 1.0 - uCut * exp(-pow(wrapPi(u - uCutU), 2.0) * 140.0); }
+    float drawMask(float u) { if (uDraw > 0.999) return 1.0; float uu = mod(u, 12.5663706); return 1.0 - smoothstep(uDraw * 12.566 - 0.25, uDraw * 12.566 + 0.001, uu); }
+    float futureMask(float u) { return mix(1.0, 0.16, uFuture * step(0.5, backDist(u))); }
+    float flipMask(float u) { return uFlipShow * exp(-pow(wrapPi(u - uFlipU), 2.0) * 28.0); }
+    vec3 flipCol() { return uFlip < 0.5 ? vec3(0.5, 0.5, 0.56) : uPeach; }
+    float gainAt(float u) { return cutMask(u) * drawMask(u) * uAlpha * (1.0 - 0.55 * uDim); }
+    float flick(float seed) { return 1.0 - uGlitch * 0.7 * step(0.6, hash(seed + floor(uTime * 20.0))); }
+    vec3 warm(vec3 c) { return mix(c, uGoldC, uGold); }
+  `;
+  const mat = (vs, fs, uniforms = U) => new THREE.ShaderMaterial({
+    uniforms, vertexShader: COMMON + vs, fragmentShader: COMMON + fs,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  });
+  const geo = (attrs, count, index) => {
+    const g = new THREE.BufferGeometry();
+    for (const [name, arr, size] of attrs) g.setAttribute(name, new THREE.Float32BufferAttribute(arr, size));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(count * 3), 3));
+    if (index) g.setIndex(index);
+    return g;
+  };
+  const add = (obj, parent = strip) => { obj.frustumCulled = false; parent.add(obj); return obj; };
+
+  /* Glass body: almost invisible face-on, brighter where the surface turns edge-on to you. */
+  {
+    const NU = 360, NV = 10, pos = [], idx = [];
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) pos.push((i / NU) * TAU, -1 + (2 * j) / NV);
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    add(new THREE.Mesh(geo([['aP', pos, 2]], pos.length / 2, idx), mat(`
+      attribute vec2 aP; varying float vA; varying float vF; varying float vG; varying float vFm;
+      void main() {
+        vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        vec3 n = normalize(normalMatrix * normalAt(aP.x));
+        vF = 1.0 - abs(dot(n, normalize(-mv.xyz)));
+        vA = revealAt(aP.x) * depthFade(mv) * uExpand * gainAt(aP.x) * (1.0 - uGhost) * futureMask(aP.x);
+        vG = targetGlow(aP.x, aP.y, 60.0) * clamp(uLock, 0.0, 1.0);
+        vFm = flipMask(aP.x);
+        gl_Position = projectionMatrix * mv;
+      }`, `
+      varying float vA; varying float vF; varying float vG; varying float vFm;
+      void main() {
+        vec3 c = mix(warm(mix(mix(uDeep, uPeri, vF), uPeach, vG)), flipCol(), vFm);
+        gl_FragColor = vec4(c, vA * (0.04 + 0.3 * pow(vF, 3.0)) + (vG * 0.3 + vFm * 0.25) * vA);
+      }`)));
+  }
+
+  /* The weave: diagonal threads across the band. On a Möbius strip one family of diagonals, run twice
+     around, comes back as the crossing family, so this is a single thread woven into the whole surface. */
+  {
+    const N = 190, S = 10, span = (TAU / 90) * 3, pos = [], seeds = [];
+    for (let k = 0; k < N; k++) {
+      const u0 = (k / N) * FOUR_PI, seed = Math.random() * 100;
+      for (let s = 0; s < S; s++) { const a = s / S, b = (s + 1) / S; pos.push(u0 + span * a, -1 + 2 * a, u0 + span * b, -1 + 2 * b); seeds.push(seed, seed); }
+    }
+    add(new THREE.LineSegments(geo([['aP', pos, 2], ['aSeed', seeds, 1]], pos.length / 2), mat(`
+      attribute vec2 aP; attribute float aSeed; varying float vA; varying float vG; varying float vFl; varying float vFront; varying float vFm;
+      void main() {
+        vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float heat = mix(1.0, dens(backDist(aP.x)) * 1.7, uHeat);
+        vA = revealAt(aP.x) * depthFade(mv) * uExpand * gainAt(aP.x) * heat * (1.0 - uGhost) * futureMask(aP.x) * flick(aSeed);
+        vFl = uSearch * step(0.86, hash(aSeed * 17.0 + floor(uTime * 10.0)));
+        float d = backDist(aP.x) - (uReveal - 0.06);
+        vFront = exp(-d * d * 900.0) * (1.0 - smoothstep(1.0, 1.1, uReveal)) * uExpand * gainAt(aP.x);
+        vG = targetGlow(aP.x, aP.y, 28.0) * clamp(uLock, 0.0, 1.0);
+        vFm = flipMask(aP.x);
+        gl_Position = projectionMatrix * mv;
+      }`, `
+      varying float vA; varying float vG; varying float vFl; varying float vFront; varying float vFm;
+      void main() {
+        vec3 c = warm(mix(mix(uPeri, uPeriHi, 0.3 + 0.6 * vFl), uPeach, clamp(vG * 1.4, 0.0, 1.0)));
+        c = mix(c, flipCol(), vFm);
+        gl_FragColor = vec4(c, vA * (0.14 + vFl * 0.7 + vG * 1.6 + vFm * 1.2) + vFront * 0.9);
+      }`)));
+  }
+
+  /* The single edge (a Möbius strip has only one), drawn twice around. */
+  const edgePos = [];
+  for (let i = 0; i <= 1000; i++) edgePos.push((i / 1000) * FOUR_PI, 1);
+  const edgeGeo = geo([['aP', edgePos, 2]], edgePos.length / 2);
+  const EDGE_VS = `
+    attribute vec2 aP; varying float vA;
+    void main() {
+      vec3 p = mobius(aP.x, aP.y); vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      float dash = mix(1.0, step(0.5, fract(aP.x * 22.0 - uTime * 0.8)), uGhost);
+      vA = depthFade(mv) * (0.06 + 0.6 * uExpand * revealAt(aP.x) * futureMask(aP.x)) * gainAt(aP.x) * dash;
+      gl_Position = projectionMatrix * mv;
+    }`, EDGE_FS = `varying float vA; void main() { gl_FragColor = vec4(warm(uPeriHi), vA); }`;
+  add(new THREE.Line(edgeGeo, mat(EDGE_VS, EDGE_FS)));
+
+  /* Strands: lanes along the band with pulses of light running down them. At rest they all sit on the
+     centre line, which is what makes the rest state read as one thread. */
+  const lanePos = [], laneT = [], laneIdx = [];
+  LANES.forEach((v, li) => {
+    const len = li === 0 ? TAU : FOUR_PI, n = li === 0 ? 500 : 1000;
+    for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; lanePos.push(a * len, v, b * len, v); laneT.push(a, b); laneIdx.push(li, li); }
+  });
+  const laneGeo = geo([['aP', lanePos, 2], ['aT', laneT, 1], ['aLane', laneIdx, 1]], lanePos.length / 2);
+  const LANE_VS = `
+    attribute vec2 aP; attribute float aT; attribute float aLane;
+    varying float vA; varying float vPulse; varying float vPeach; varying float vLock; varying float vLane; varying float vDash;
+    void main() {
+      float v = aP.y + uBraid * 0.42 * sin(aP.x * 5.0 + uTime * 2.4 + aLane * 2.1);
+      float fr = uFray * step(2.5, aLane);
+      v += fr * 0.2 * sin(aP.x * 47.0 + uTime * 9.0 + aLane * 3.0) * sin(aP.x * 13.0 - uTime * 4.0);
+      v = clamp(v, -1.1, 1.1);
+      vec3 p = mobius(aP.x, v) + normalAt(aP.x) * 0.014 * uScale * sin(aLane * 2.3) * uExpand;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      float isPeach = step(1.5, aLane) * step(aLane, 2.5);
+      float ph = fract(aT * (2.0 + aLane) - uPulse * (1.0 + 0.18 * aLane) + aLane * 0.37);
+      vPulse = (pow(ph, 22.0) * 1.7 + pow(ph, 4.0) * 0.32) * (1.0 - fr * 0.6 * step(0.5, hash(aP.x * 31.0 + floor(uTime * 14.0))));
+      float gv = max(step(aLane, uGrow * 4.0 + 0.5), smoothstep(0.2, 0.8, uExpand));
+      float vis = aLane < 0.5 ? 1.0 : mix(0.2, 1.0, uExpand);
+      vA = depthFade(mv) * vis * gv * uBreath * gainAt(aP.x) * flick(aLane * 7.0 + floor(aP.x * 3.0));
+      vPeach = isPeach; vLane = aLane;
+      vLock = isPeach * targetGlow(aP.x, v, 26.0) * clamp(uLock, 0.0, 1.0);
+      vDash = mix(1.0, step(0.5, fract(aP.x * 22.0 - uTime * 0.8)), uGhost);
+      gl_Position = projectionMatrix * mv;
+    }`, LANE_FS = `
+    varying float vA; varying float vPulse; varying float vPeach; varying float vLock; varying float vLane; varying float vDash;
+    vec3 topicCol(float l) {
+      if (l < 0.5) return uPeriHi; if (l < 1.5) return vec3(0.5, 0.84, 0.72); if (l < 2.5) return vec3(0.91, 0.6, 0.75); if (l < 3.5) return vec3(0.91, 0.77, 0.42); return uPeri;
+    }
+    void main() {
+      vec3 base = mix(mix(uPeri, uPeach, vPeach * 0.85), topicCol(vLane), uTopic);
+      vec3 hi = mix(mix(uPeriHi, uPeach, vPeach), min(topicCol(vLane) * 1.25, vec3(1.0)), uTopic);
+      vec3 c = warm(mix(mix(base, hi, clamp(vPulse, 0.0, 1.0)), uPeach, clamp(vLock, 0.0, 1.0)));
+      gl_FragColor = vec4(c, (vA * (0.15 + vPulse) + vLock * 2.2) * vDash);
+    }`;
+  add(new THREE.LineSegments(laneGeo, mat(LANE_VS, LANE_FS)));
+
+  /* Dust: points of light drifting along the surface, faster while searching. */
+  {
+    const n = 2200, d = [], sz = [];
+    for (let i = 0; i < n; i++) {
+      d.push(Math.random() * TAU, Math.random() * 2 - 1, (0.04 + Math.random() * 0.12) * (Math.random() < 0.5 ? 1 : -1), Math.random());
+      sz.push(0.12 + Math.random() * Math.random() * 0.4);
+    }
+    add(new THREE.Points(geo([['aD', d, 4], ['aSize', sz, 1]], n), mat(`
+      attribute vec4 aD; attribute float aSize; varying float vA; varying float vPeach;
+      void main() {
+        float u = aD.x + uFlow * aD.z;
+        float v = clamp(aD.y + 0.05 * sin(uTime * 0.7 + aD.w * 40.0), -1.0, 1.0);
+        vec3 p = mobius(u, v) + normalAt(u) * uScale * 0.06 * (hash(aD.w * 7.0) - 0.5) * uExpand;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float tw = 0.55 + 0.45 * sin(uTime * 2.2 + aD.w * 60.0);
+        vA = depthFade(mv) * tw * mix(0.08, revealAt(u), uExpand) * gainAt(u) * (1.0 - 0.8 * uGhost) * futureMask(u);
+        vPeach = step(0.95, hash(aD.w * 13.0));
+        gl_PointSize = aSize * uPR * mix(0.6, 1.0, uExpand) * (60.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`, `
+      varying float vA; varying float vPeach;
+      void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(warm(mix(mix(uPeri, uPeriHi, 0.55), uPeach, vPeach)), a * a * vA * 0.9); }`)));
+  }
+
+  /* A second, scrambled copy of the thread for the backup behaviour. It shares the geometry. */
+  const U2 = Object.assign({}, U, {
+    uScale: { value: 0.4 }, uGlitch: { value: 0 }, uAlpha: { value: 0 }, uExpand: { value: 0 }, uW: { value: 0.03 }, uGhost: { value: 0 },
+    uCut: { value: 0 }, uLock: { value: 0 }, uTopic: { value: 0 }, uBraid: { value: 0 }, uFray: { value: 0 }, uKnot: { value: 0 }, uK: { value: 1 }, uFlipShow: { value: 0 }, uFlip: { value: 0 }, uDraw: { value: 1 },
+  });
+  const copyGroup = new THREE.Group();
+  copyGroup.visible = false;
+  scene.add(copyGroup);
+  add(new THREE.LineSegments(laneGeo, mat(LANE_VS, LANE_FS, U2)), copyGroup);
+  add(new THREE.Line(edgeGeo, mat(EDGE_VS, EDGE_FS, U2)), copyGroup);
+
+  /* Soft dot texture for every sprite. */
+  const DOT = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+
+  /* Immediate-mode overlays: every frame each active behaviour draws its lines and dots into these pools. */
+  function pool(kind, cap, size) {
+    const g = new THREE.BufferGeometry();
+    const pos = new THREE.BufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    const col = new THREE.BufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('position', pos); g.setAttribute('color', col);
+    const common = { vertexColors: true, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending };
+    const obj = kind === 'line' ? new THREE.LineSegments(g, new THREE.LineBasicMaterial(common)) : new THREE.Points(g, new THREE.PointsMaterial(Object.assign({ size, map: DOT }, common)));
+    obj.frustumCulled = false; obj.renderOrder = 5; scene.add(obj);
+    let n = 0;
+    const put = (x, y, z, c, a) => { if (n >= cap) return; const i = n * 3; pos.array[i] = x; pos.array[i + 1] = y; pos.array[i + 2] = z; col.array[i] = c[0] * a; col.array[i + 1] = c[1] * a; col.array[i + 2] = c[2] * a; n++; };
+    return {
+      reset() { n = 0; },
+      dot(p, c, a) { if (a > 0.003) put(p.x, p.y, p.z, c, a); },
+      seg(p, q, c, a, c2 = c, a2 = a) { if (a < 0.003 && a2 < 0.003) return; if (n + 2 > cap) return; put(p.x, p.y, p.z, c, a); put(q.x, q.y, q.z, c2, a2); },
+      commit() { g.setDrawRange(0, n); pos.updateRange.count = col.updateRange.count = n * 3; pos.needsUpdate = col.needsUpdate = true; },
+    };
+  }
+  const LN = pool('line', 30000), DS = pool('dot', 900, 0.05), DM = pool('dot', 240, 0.13), DL = pool('dot', 40, 0.4);
+
+  /* Lock-on ring, billboarded at the found memory. */
+  const ring = new THREE.Group(), arcs = new THREE.Group();
+  const ringMat = new THREE.LineBasicMaterial({ color: 0xfcb494, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+  const beadMat = new THREE.PointsMaterial({ size: 0.26, map: DOT, color: 0xfcb494, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+  {
+    const circle = (r, a0, a1, n) => { const pts = []; for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0)); } return new THREE.BufferGeometry().setFromPoints(pts); };
+    for (let q = 0; q < 4; q++) arcs.add(new THREE.Line(circle(1, q * (TAU / 4) + 0.22, (q + 1) * (TAU / 4) - 0.22, 24), ringMat));
+    ring.add(arcs, new THREE.Line(circle(0.52, 0, TAU, 48), ringMat), new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), beadMat));
+    for (let q = 0; q < 4; q++) {
+      const a = q * (TAU / 4);
+      ring.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * 1.18, Math.sin(a) * 1.18, 0), new THREE.Vector3(Math.cos(a) * 1.42, Math.sin(a) * 1.42, 0)]), ringMat));
+    }
+    ring.renderOrder = 10; scene.add(ring);
+  }
+
+  const composer = new THREE.EffectComposer(renderer);
+  composer.addPass(new THREE.RenderPass(scene, camera));
+  composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 1.1, 0.6, 0.06));
+
+  let SR = stage.getBoundingClientRect(), camZ = 3.9;
+  function resize() {
+    SR = stage.getBoundingClientRect();
+    const pr = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(pr); composer.setPixelRatio(pr);
+    renderer.setSize(SR.width, SR.height, false); composer.setSize(SR.width, SR.height);
+    U.uPR.value = pr;
+    camera.aspect = SR.width / Math.max(1, SR.height);
+    camZ = 3.9 * Math.max(1, 1.25 / camera.aspect);
+    camera.updateProjectionMatrix();
+  }
+
+  /* ── parameters, tweens and a clock-based event queue ── */
+  const DEF = { e: 0, r: 0, search: 0, lock: 0, k: 1, knot: 0, glitch: 0, ghost: 0, topic: 0, fray: 0, braid: 0, ripple: 0, heat: 0, gold: 0, dim: 0, grow: 0.35,
+    draw: 1, alpha: 1, cut: 0, flipShow: 0, speed: 1, future: 0, face: 0, lean: 0, boundary: 0, local: 0, cube: 0, months: 0, yaw: 0.12, size: 1, invert: 0, spark: 0 };
+  const P = Object.assign({ flip: 0 }, DEF);
+  const tweens = {};
+  let events = [], clock = 0;
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeBack = (t) => { const c = 1.9; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const go = (k, to, dur = 0.8, ease = easeInOut) => { tweens[k] = { from: P[k], to, t0: clock, dur, ease }; };
+  const put = (k, v) => { delete tweens[k]; P[k] = v; };
+  const later = (dt, fn) => { events.push({ t: clock + dt, fn }); };
+  function stepTimeline() {
+    events.sort((a, b) => a.t - b.t);
+    while (events.length && events[0].t <= clock) events.shift().fn();
+    for (const k in tweens) {
+      const tw = tweens[k], p = Math.min(1, (clock - tw.t0) / tw.dur);
+      P[k] = tw.from + (tw.to - tw.from) * tw.ease(p);
+      if (p >= 1) delete tweens[k];
+    }
+  }
+  const pose = (over = {}) => { for (const k in DEF) go(k, k in over ? over[k] : DEF[k], 0.9); };
+
+  const S = {
+    mode: null, age: 0, tour: true, yaw: 0.4, phi: 0.6, phiRate: 0.05, phiLock: null, pulse: 0, flow: 0, poke: 0,
+    target: U.uTarget.value, cutU: 0, flipU: 0, ov: {}, ovT: {}, glints: [], flashes: [], debris: [], beads: [], knots: [], ends: [], cal: [], bg: [],
+    look: { x: 0, y: 0, tx: 0, ty: 0 }, pointer: null, pokes: [], searching: false, searched: 0,
+  };
+
+  /* ── geometry helpers ── */
+  const V = () => new THREE.Vector3();
+  const tA = V(), tB = V(), tC = V(), tD = V(), tE = V(), RIGHT = V(), UPV = V();
+  function mobiusCPU(u, v, out, uni = U) {
+    const a = 0.5 * uni.uK.value * u + uni.uPhi.value, w = uni.uW.value, kn = uni.uKnot.value, s = uni.uScale.value;
+    const r = 1 + w * v * Math.cos(a) + kn * 0.22 * Math.cos(3 * u);
+    return out.set(s * r * Math.cos(u), s * (w * v * Math.sin(a) + kn * 0.32 * Math.sin(3 * u)), s * r * Math.sin(u));
+  }
+  const stripPoint = (u, v, out = V()) => mobiusCPU(u, v, out).applyMatrix4(strip.matrixWorld);
+  const uBack = (d) => NOW - d * TAU;
+  function anchor(kind, out) {
+    let best = -1e9, bu = 0;
+    for (let i = 0; i < 36; i++) {
+      const u = (i / 36) * TAU; stripPoint(u, 0, tA);
+      const s = kind === 'right' ? tA.x : kind === 'front' ? -tA.distanceTo(camera.position) : tA.y;
+      if (s > best) { best = s; bu = u; }
+    }
+    out.u = bu;
+    return stripPoint(bu, 0, out);
+  }
+  function nearestTo(p, out) {
+    let best = 1e9, bu = 0;
+    for (let i = 0; i < 48; i++) { const u = (i / 48) * TAU; const d = stripPoint(u, 0, tA).distanceToSquared(p); if (d < best) { best = d; bu = u; } }
+    return stripPoint(bu, 0, out);
+  }
+  function billCircle(c, r, col, a, n = 40, a0 = 0, a1 = TAU) {
+    for (let i = 0; i < n; i++) {
+      const p = a0 + ((a1 - a0) * i) / n, q = a0 + ((a1 - a0) * (i + 1)) / n;
+      tA.copy(c).addScaledVector(RIGHT, Math.cos(p) * r).addScaledVector(UPV, Math.sin(p) * r);
+      tB.copy(c).addScaledVector(RIGHT, Math.cos(q) * r).addScaledVector(UPV, Math.sin(q) * r);
+      LN.seg(tA, tB, col, a);
+    }
+  }
+  const bez = (p0, c, p1, t, out) => { const u = 1 - t; return out.set(u * u * p0.x + 2 * u * t * c.x + t * t * p1.x, u * u * p0.y + 2 * u * t * c.y + t * t * p1.y, u * u * p0.z + 2 * u * t * c.z + t * t * p1.z); };
+  const TC = V(), TP = V(), TQ = V(), G1 = V(), G2 = V(), G3 = V(), G4 = V();
+  function tether(p0, p1, o) {
+    const a = o.a; if (a < 0.01) return;
+    if (o.ctrl) TC.copy(o.ctrl); else { TC.copy(p0).add(p1).multiplyScalar(0.5); TC.y += (o.bend ?? 0.25) * p0.distanceTo(p1); }
+    const colAt = (t) => (o.gate != null && t > o.gate ? o.colB : o.colA);
+    for (let i = 0; i < 40; i++) { bez(p0, TC, p1, i / 40, TP); bez(p0, TC, p1, (i + 1) / 40, TQ); LN.seg(TP, TQ, colAt(i / 40), 0.32 * a); }
+    const n = o.count ?? 12;
+    for (let j = 0; j < n; j++) {
+      let t = (((j / n + o.phase) % 1) + 1) % 1; if (o.back) t = 1 - t;
+      bez(p0, TC, p1, t, TP); DM.dot(TP, colAt(t), a * Math.sin(t * Math.PI) * 0.9);
+    }
+    if (o.gate != null && o.gateOut) {
+      const g = bez(p0, TC, p1, o.gate, o.gateOut), s = 0.075;
+      const pts = [G1.copy(g).addScaledVector(UPV, s), G2.copy(g).addScaledVector(RIGHT, s), G3.copy(g).addScaledVector(UPV, -s), G4.copy(g).addScaledVector(RIGHT, -s)];
+      for (let i = 0; i < 4; i++) LN.seg(pts[i], pts[(i + 1) % 4], C.peach, 0.9 * a);
+    }
+  }
+
+  /* ── pins: DOM labels stuck to 3D points ── */
+  const pinsEl = $('pins'), PINS = new Map();
+  function pin(id, html, where, opt = {}) {
+    let p = PINS.get(id);
+    if (!p) { const el = document.createElement('div'); pinsEl.appendChild(el); p = { el, html: null }; PINS.set(id, p); }
+    const cls = 'tag ' + (opt.cls || '') + (opt.onClick ? ' click' : '') + (p.el.classList.contains('on') ? ' on' : '');
+    if (p.el.className !== cls) p.el.className = cls;
+    if (p.html !== html) { p.el.innerHTML = html; p.html = html; }
+    p.el.onclick = opt.onClick || null;
+    Object.assign(p, { where, on: true, dx: opt.dx ?? 12, dy: opt.dy ?? -10, center: !!opt.center });
+  }
+  const unpin = (id) => { const p = PINS.get(id); if (p) p.on = false; };
+  const unpinAll = () => PINS.forEach((p) => { p.on = false; });
+  const PV = V();
+  function layoutPins() {
+    PINS.forEach((p) => {
+      let vis = p.on, x = 0, y = 0;
+      if (vis) {
+        const w = p.where(PV);
+        if (!w) vis = false;
+        else { PV.copy(w).project(camera); if (PV.z > 1) vis = false; x = (PV.x * 0.5 + 0.5) * SR.width; y = (-PV.y * 0.5 + 0.5) * SR.height; }
+      }
+      p.el.classList.toggle('on', vis);
+      if (!vis) return;
+      const pw = p.el.offsetWidth, ph = p.el.offsetHeight;
+      let px = p.center ? x - pw / 2 : x + p.dx, py = p.center ? y - ph / 2 : y + p.dy - ph;
+      px = clamp(px, 8, SR.width - pw - 8); py = clamp(py, 8, SR.height - ph - 8);
+      p.el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+    });
+  }
+
+  let stT = '', stS = '';
+  function status(t, s = '') { if (t !== stT) { $('st-t').textContent = stT = t; } if (s !== stS) { $('st-s').textContent = stS = s; } }
+  let toastTimer = 0;
+  function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200); }
+
+  /* ── sound (off until you turn it on) ── */
+  let AC = null, NOISE = null, soundOn = false;
+  function ac() {
+    if (!AC) {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      const b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      NOISE = b;
+    }
+    return AC;
+  }
+  const env = (g, t, att, peak, dec) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + att + dec); };
+  function tone(f, f2, dur, peak, type = 'sine') { const a = ac(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, 0.005, peak, dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05); }
+  function hiss(f1, f2, dur, peak, q = 4, type = 'bandpass') { const a = ac(), t = a.currentTime, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = NOISE; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur); env(g, t, dur * 0.3, peak, dur * 0.7); s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t + dur + 0.05); }
+  const SFX = {
+    unfold: () => hiss(400, 3200, 0.9, 0.05), collapse: () => hiss(3200, 400, 0.8, 0.04), flip: () => hiss(900, 2600, 0.4, 0.035),
+    lock: () => { tone(150, 60, 0.45, 0.16); tone(1800, 1200, 0.05, 0.03, 'triangle'); }, tick: () => tone(2200 + Math.random() * 900, null, 0.03, 0.01, 'triangle'),
+    glint: () => tone(2600, 3400, 0.12, 0.01), pop: () => tone(700, 1300, 0.09, 0.04), cut: () => hiss(5000, 1500, 0.3, 0.05, 1, 'highpass'),
+    glitch: () => { tone(90, 70, 0.25, 0.04, 'square'); hiss(2000, 800, 0.2, 0.03, 2); },
+  };
+  const sfx = (k) => { if (!soundOn || !SFX[k]) return; try { SFX[k](); } catch (e) {} };
+
+  /* ── shared effects ── */
+  const flashPlane = (col = C.hi) => S.flashes.push({ plane: true, t: 0, dur: 0.95, col });
+  const flashAt = (pos, col = C.peach) => S.flashes.push({ plane: false, pos: pos.clone(), t: 0, dur: 0.7, col });
+  function debrisAt(u) {
+    for (let i = 0; i < 130; i++) {
+      const p = stripPoint(u + (Math.random() - 0.5) * 0.14, Math.random() * 2 - 1);
+      const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.3, Math.random() - 0.5).normalize().multiplyScalar(0.15 + Math.random() * 0.5);
+      S.debris.push({ p, v, life: 1 });
+    }
+  }
+  const dens = (d) => 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(d * 41)) * (0.5 + 0.5 * Math.sin(d * 13 + 1.3));
+  const daysBack = (n) => new Date(TODAY.getTime() - n * 86400000);
+  const fmtDate = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const monthName = (m) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - m, 1); return d.toLocaleDateString('en-GB', { month: 'short' }) + (d.getFullYear() !== TODAY.getFullYear() ? ` '${String(d.getFullYear()).slice(2)}` : ''); };
+  function monthPins(gated) {
+    for (let m = 1; m <= 11; m++) {
+      const d = m / 12;
+      if (P.months > 0.5 && (!gated || P.r > d + 0.02)) pin('mo' + m, monthName(m), (o) => stripPoint(uBack(d), 1.4, o), { cls: 'mono', center: true });
+      else unpin('mo' + m);
+    }
+  }
+
+  /* ── the recall sequence, reused by Recall and Deep recall ── */
+  function recallOnce(deep) {
+    const d = deep ? 0.86 : 0.42;
+    S.target.set(uBack(d), LANES[2]);
+    S.searching = true; S.searched = 0;
+    status('Pulling the thread…', 'chats · notes · calendar');
+    go('e', 1, 1.0, easeOut); sfx('unfold');
+    if (deep) { go('months', 1, 0.6); go('speed', -1.6, 0.8); }
+    later(0.3, () => go('r', 1.12, deep ? 2.8 : 1.5));
+    later(0.7, () => go('search', 1, 0.5));
+    const lockAt = deep ? 3.4 : 2.5;
+    later(lockAt, () => {
+      S.searching = false; go('search', 0, 0.6); go('lock', 1, 0.6, easeBack); go('speed', 1, 0.6); sfx('lock');
+      status('Found the thread', deep ? '11 months back · a thing you said in Nov 2025' : '3 memories · nothing left this device');
+      pin('found', deep ? '<b>Found it · 18 Nov 2025</b>“the deposit is two months’ rent”<small>example</small>' : '<b>Found the thread</b>3 memories · 12–14 Sep<br>nothing left this device<small>example</small>',
+        (o) => stripPoint(S.target.x, S.target.y, o), { cls: 'card peach', dx: 30, dy: -18 });
+    });
+    later(lockAt + 3.2, () => { go('lock', 0, 0.35); unpin('found'); go('r', 0, 1.0); go('months', 0, 0.6); sfx('collapse'); status('Folding back', ''); });
+    later(lockAt + 3.8, () => go('e', 0, 1.1));
+    later(lockAt + 5.2, () => status('Resting', 'one thread · pulses running'));
+    later(lockAt + 6.4, () => recallOnce(deep));
+  }
+
+  /* ── brainstorm, calendar, loose ends, time of day, growth, recognition ── */
+  const IDEAS = ['thread at rest', 'time machine', 'memory heatmap', 'loose ends', 'cloud gate', 'call it Ariadne'];
+  const beadPos = (b, o) => { stripPoint(uBack(b.d), b.v, o); o.y += b.pulled * 0.7; return o; };
+  function pullBead(i) {
+    const b = S.beads[i]; if (!b || b.pulled) return;
+    b.pulled = 0.001; sfx('pop'); toast(`Pulled into Notes: “${b.t}”`);
+  }
+  function addIdea(text) {
+    const t = text.trim(); if (!t) return;
+    const used = S.beads.map((b) => b.d);
+    let d = 0.06;
+    for (let k = 0; k < 40; k++) { const c = (0.03 + k * 0.137) % 0.95; if (used.every((u) => Math.abs(u - c) > 0.07)) { d = c; break; } }
+    const b = { t, d, v: S.beads.length % 2 ? 0.55 : -0.55, a: 0, col: C.hi, pulled: 0 };
+    S.beads.push(b); sfx('pop'); flashAt(beadPos(b, V()), C.hi);
+    status('Brainstorming', `${S.beads.filter((x) => !x.pulled).length} ideas on the loop`);
+  }
+  function findCommon() {
+    if (S.knots.length || S.beads.length < 3) return;
+    S.knots = [[1, 2], [1, 0], [2, 0]];
+    [0, 1, 2].forEach((i) => { S.beads[i].col = C.peach; });
+    const b = S.beads[1]; S.target.set(uBack(b.d), b.v);
+    go('lock', 1, 0.6, easeBack); sfx('lock');
+    pin('common', '<b>Common thread</b>memory you can travel through', (o) => beadPos(S.beads[1], o), { cls: 'card peach', dx: 26, dy: -26 });
+    status('Found the common thread', 'three ideas tied together');
+  }
+  const LOOSE = ['Email the landlord', 'Book the train tickets', 'Return the library book'];
+  function spawnEnds() { S.ends = LOOSE.map((t, i) => ({ t, u: uBack(0.12 + i * 0.27), len: 0, tlen: 0.5 + i * 0.12, ph: i * 1.7, tied: false })); statusEnds(); }
+  function statusEnds(last) {
+    const n = S.ends.filter((e) => !e.tied).length;
+    status(n ? `${n} loose end${n === 1 ? '' : 's'}` : 'All tied off', last ? `tied off: ${last}` : 'they hang there quietly · no reminders, no guilt');
+  }
+  function tieOne() {
+    const e = S.ends.find((x) => !x.tied); if (!e) return;
+    e.tied = true; e.tlen = 0;
+    later(0.5, () => { flashAt(stripPoint(e.u, 1), C.gold); sfx('lock'); });
+    statusEnds(e.t);
+    if (S.ends.every((x) => x.tied)) later(3, () => { if (S.mode === 'looseends') spawnEnds(); });
+  }
+  const TOD = { morning: { dim: 0, alpha: 1.2, yaw: 0.18, speed: 1.4 }, afternoon: { dim: 0, alpha: 1, yaw: 0.12, speed: 1 }, night: { dim: 1, alpha: 0.85, yaw: 0.04, speed: 0.45 } };
+  const TOD_TEXT = { morning: ['Morning', 'brighter, quicker'], afternoon: ['Afternoon', 'steady'], night: ['Night', 'dim and slow, still breathing'] };
+  function setTod(t) {
+    S.tod = t; for (const k in TOD[t]) go(k, TOD[t][k], 1.2);
+    status(...TOD_TEXT[t]);
+    document.querySelectorAll('#ctx .seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  }
+  function setGrow(m) {
+    put('grow', m / 12);
+    const lanes = Math.floor((m / 12) * 4 + 0.5) + 1, strands = 1 + (lanes - 1) * 2;
+    status(m < 0.5 ? 'Day one' : `Month ${Math.round(m)}`, `${strands} strand${strands === 1 ? '' : 's'} in the resting thread`);
+    const sl = $('grow'); if (sl && document.activeElement !== sl) sl.value = String(Math.round(m));
+  }
+  const KNOWN = { landlord: 4, deposit: 3, thesis: 9, dentist: 2, mom: 12, gym: 6, rent: 5, exam: 7 };
+  let recSeen = new Set();
+  function onRecognize(text) {
+    const low = text.toLowerCase();
+    if (low.includes('remember when')) { enter('deep'); return; }
+    if (/\binvert\b/.test(low)) { go('invert', 1, 1.4); status('The inverted strip', 'you found it'); later(4.5, () => go('invert', 0, 1.4)); }
+    for (const w of low.match(/[a-z]+/g) || []) {
+      if (KNOWN[w] && !recSeen.has(w)) {
+        recSeen.add(w); S.poke = 1; put('glitch', 0.12); go('glitch', 0, 0.5); go('e', 0.32, 0.25, easeOut); later(0.4, () => go('e', 0.12, 0.8)); sfx('pop');
+        const u = anchor('front', V()).u;
+        pin('rec', `<b>I know “${w}”</b>${KNOWN[w]} memories`, (o) => stripPoint(u, 0, o), { cls: 'card peach' });
+        status('Recognised', `“${w}” · ${KNOWN[w]} memories`);
+      }
+    }
+    if (!low.trim()) recSeen = new Set();
+  }
+
+  /* ── every behaviour ── */
+  const M = {};
+  const def = (key, o) => { M[key] = o; };
+  const GROUPS = ['Memory', 'Work', 'Privacy', 'Brainstorm & life', 'Personality', 'Lifecycle'];
+
+  def('rest', { g: 'Memory', name: 'Rest', desc: 'One thread of light. Pulses run along it, so it never sits still.', st: ['Resting', 'one thread · pulses running'] });
+  def('recall', { g: 'Memory', name: 'Recall', dur: 9.5, desc: 'Unfolds, weaves the stretch of time it’s searching, locks onto what it found, then folds back.', enter() { recallOnce(false); } });
+  def('deep', { g: 'Memory', name: 'Deep recall', dur: 11, desc: 'Rewinds months back. Pulses run backwards and month marks light up as the weave passes them.', enter() { recallOnce(true); }, tick() { monthPins(true); } });
+  def('timemachine', { g: 'Memory', name: 'Time machine', dur: 9, ctx: 'drag', desc: 'Drag across the stage to travel back through your own memory. A brighter weave means more was saved that week.',
+    pose: { e: 1, r: 1.12, heat: 1, months: 1, lock: 1, yaw: 0.03 },
+    enter() { S.tm = { d: 0.3, dir: 1, drag: false }; },
+    tick(dt) {
+      const t = S.tm;
+      if (!t.drag) { t.d += dt * 0.05 * t.dir; if (t.d > 0.92) t.dir = -1; if (t.d < 0.06) t.dir = 1; }
+      S.target.set(uBack(t.d), LANES[2]);
+      const date = daysBack(t.d * 365), n = 1 + Math.round(dens(t.d) * 8);
+      pin('tm', `<b>${fmtDate(date)}</b>${n} memories saved that week<small>${t.drag ? 'travelling' : 'drag to travel'}</small>`, (o) => stripPoint(S.target.x, S.target.y, o), { cls: 'card peach', dx: 30, dy: -18 });
+      monthPins(false);
+      status('Time machine', `${Math.round(t.d * 52)} weeks back`);
+    } });
+  def('save', { g: 'Memory', name: 'Silent save', desc: 'Saving a memory is a glint you barely notice. No announcement, no popup.', st: ['Resting', 'remembering quietly'],
+    enter() { const g = () => { S.glints.push({ u: Math.random() * TAU, t: 0 }); sfx('glint'); later(1.4 + Math.random() * 1.8, g); }; later(0.7, g); } });
+  def('forget', { g: 'Memory', name: 'Forget', desc: 'Deleting a memory cuts its strand. It breaks into light and leaves an honest gap.', pose: { e: 1, r: 1.12, yaw: 0.05 },
+    enter() {
+      const cyc = () => {
+        S.cutU = uBack(0.15 + Math.random() * 0.6); put('cut', 0);
+        later(1.0, () => { go('cut', 1, 0.25); debrisAt(S.cutU); sfx('cut'); status('Forgot one memory', 'gone from this device'); pin('forgot', '<b>Forgot “old address”</b>gone from this device', (o) => stripPoint(S.cutU, 0, o), { cls: 'card' }); });
+        later(3.8, () => { unpin('forgot'); go('cut', 0, 1.0); status('Forget', ''); });
+        later(5.2, cyc);
+      };
+      cyc();
+    } });
+  def('update', { g: 'Memory', name: 'Update', desc: 'When a newer fact replaces an old one, its cell flips over and comes back peach.', pose: { e: 1, r: 1.12, yaw: 0.05 },
+    enter() {
+      const cyc = () => {
+        put('flip', 0); S.flipU = uBack(0.15 + Math.random() * 0.6); go('flipShow', 1, 0.3);
+        later(0.4, () => { go('flip', 1, 1.2); sfx('flip'); });
+        pin('upd', '<b>Rent is due on the 5th</b>was: the 1st<small>updated, not stacked</small>', (o) => stripPoint(S.flipU, 0, o), { cls: 'card peach' });
+        status('Updated a memory', 'the old version is replaced');
+        later(3.6, () => { go('flipShow', 0, 0.6); unpin('upd'); });
+        later(4.6, cyc);
+      };
+      cyc();
+    } });
+  def('topics', { g: 'Memory', name: 'Topics', desc: 'Each strand takes its topic’s colour, so a recall shows what it touched.', pose: { e: 1, r: 1.12, topic: 1, yaw: 0.06 }, st: ['Recall by topic', 'work · health · people · money'],
+    enter() { ['work', 'health', 'people', 'money'].forEach((n, i) => pin('tp' + i, n, (o) => stripPoint(uBack(0.06 + i * 0.07), LANES[i], o), { cls: 'mono t' + i })); } });
+  def('confidence', { g: 'Memory', name: 'Confidence', desc: 'Sure memories run taut and bright. Shaky ones fray and flicker.', pose: { e: 1, r: 1.12, fray: 1, yaw: 0.05 }, st: ['Confidence', 'taut means sure · frayed means it might be wrong'],
+    enter() {
+      pin('sure', '<b>sure</b>you said it twice last week', (o) => stripPoint(uBack(0.1), LANES[1], o), { cls: 'card' });
+      pin('unsure', '<b>not sure</b>mentioned once, months ago', (o) => stripPoint(uBack(0.32), LANES[3], o), { cls: 'card' });
+    } });
+  def('recognize', { g: 'Memory', name: 'Recognition', ctx: 'recognize', desc: 'Type something it knows and the thread twitches before you even send.', pose: { e: 0.12 }, st: ['Type something it knows', 'try: landlord, thesis, dentist, mom'],
+    enter() { recSeen = new Set(); } });
+
+  def('thinking', { g: 'Work', name: 'Thinking', desc: 'Half open, pulses running fast, the twist drifting round.', pose: { e: 0.35, speed: 2.4, yaw: 0.18 }, st: ['Thinking', 'reasoning · no tools yet'], enter() { S.phiRate = 0.35; } });
+  def('answering', { g: 'Work', name: 'Answering', desc: 'Ripples in bursts that follow the real token rate.', pose: { e: 0.45, ripple: 0.6, yaw: 0.16 },
+    enter() { S.burst = 0.5; S.burstGoal = 0.6; S.burstT = 0; },
+    tick(dt, age) {
+      if (age < 0.9) return;
+      S.burstT -= dt;
+      if (S.burstT <= 0) { S.burstT = 0.08 + Math.random() * 0.3; S.burstGoal = Math.random() < 0.12 ? 0.05 : 0.3 + Math.random() * 0.7; }
+      S.burst += (S.burstGoal - S.burst) * Math.min(1, dt * 14);
+      put('speed', 0.5 + 3 * S.burst); put('ripple', 0.25 + 0.9 * S.burst);
+      status('Answering', `streaming · ${Math.round(18 + S.burst * 44)} tokens/s`);
+    } });
+  def('tools', { g: 'Work', name: 'Using tools', desc: 'Strands braid around each other, one per tool.', pose: { e: 0.5, braid: 1, speed: 1.6, yaw: 0.1 }, st: ['Using 3 tools', 'search · calendar · files'],
+    enter() { ['search', 'calendar', 'files'].forEach((n, i) => pin('tool' + i, n, (o) => stripPoint(uBack(0.05 + i * 0.32), LANES[i + 1], o), { cls: 'mono' })); } });
+  def('sandbox', { g: 'Work', name: 'Sandbox', desc: 'A strand runs into a glass cube. That’s the measured boundary code runs inside.', pose: { e: 0.4, cube: 1, yaw: 0.08 }, st: ['Running code', 'inside the sandbox'],
+    enter() { S.ovT.sandbox = 1; pin('cube', '<b>Sandbox</b>no network · no files outside it<small>measured boundary</small>', (o) => o.set(CUBE.x, CUBE.y + 0.34, CUBE.z), { cls: 'card', center: true }); } });
+  def('web', { g: 'Work', name: 'Web search', desc: 'A strand reaches out of frame and comes back carrying something.', pose: { e: 0.4, yaw: 0.08 }, st: ['Searching the web', 'out and back'], enter() { S.ovT.web = 1; S.webT = 0; } });
+  def('background', { g: 'Work', name: 'Background tasks', desc: 'Small loops peel off and orbit, then merge back into the thread when they finish.', pose: { e: 0.15, yaw: 0.08 }, st: ['2 tasks in the background', 'they merge back when done'],
+    enter() { S.ovT.bg = 1; S.bg = [{ name: 'Indexing PDFs', th: 0.3, prog: 0.2, rate: 0.17, merge: -1, pos: V() }, { name: 'Backing up notes', th: 3.4, prog: 0.55, rate: 0.12, merge: -1, pos: V() }]; } });
+  def('needs', { g: 'Work', name: 'Needs you', desc: 'Turns to face you, taps twice, then waits.', pose: { e: 0.22, face: 1, speed: 0.35, yaw: 0.02 }, st: ['Needs you', 'waiting, not nagging'],
+    enter() {
+      const u = anchor('front', V()).u;
+      pin('ask', '<b>Send the email to the landlord?</b>it mentions the deposit and your 12 Sep message<small>waiting for you</small>', (o) => stripPoint(u, 0, o), { cls: 'card peach', dx: 24, dy: -24 });
+      const tap = () => { S.poke = 1; sfx('pop'); later(0.22, () => { S.poke = 1; }); later(2.8, tap); };
+      later(0.8, tap);
+    } });
+  def('done', { g: 'Work', name: 'Done', desc: 'Strands snap back into one thread with a single ring of light.', pose: { e: 0.6, yaw: 0.1 },
+    enter() {
+      const cyc = () => {
+        go('e', 0.6, 0.9); status('Finishing', '');
+        later(1.6, () => { go('e', 0, 0.5, easeBack); later(0.35, () => { flashPlane(); sfx('lock'); status('Done', 'strands back into one thread'); }); });
+        later(4.2, cyc);
+      };
+      cyc();
+    } });
+  def('error', { g: 'Work', name: 'Lost the thread', desc: 'Glitches like a hologram losing signal, then steadies and says what broke.', pose: { e: 0.5, yaw: 0.1 },
+    enter() {
+      const cyc = () => {
+        put('glitch', 1); go('glitch', 0, 1.6, easeOut); sfx('glitch');
+        status('Lost the thread', 'the model timed out after 30 s · nothing from this turn was saved');
+        later(2.2, () => status('Steady again', 'retry when you want'));
+        later(4.4, cyc);
+      };
+      later(0.6, cyc);
+    } });
+  def('cancelled', { g: 'Work', name: 'Stopped', desc: 'Strands go slack, then settle back. Nothing was sent.', pose: { e: 0.5, yaw: 0.1 },
+    enter() {
+      const cyc = () => {
+        go('e', 0.5, 0.6); go('fray', 0, 0.4); go('alpha', 1, 0.4); go('speed', 1, 0.4); status('Working…', '');
+        later(1.2, () => { go('fray', 1, 0.4); go('alpha', 0.55, 0.6); go('speed', 0, 0.5); status('Stopped', 'nothing was sent'); });
+        later(2.6, () => { go('e', 0, 1.0); go('fray', 0, 1.0); go('alpha', 1, 1.0); go('speed', 1, 1.0); });
+        later(4.8, cyc);
+      };
+      cyc();
+    } });
+
+  def('cloud', { g: 'Privacy', name: 'Cloud crossing', desc: 'A strand leaves your device through a gate. Names stop at the gate.', pose: { e: 0.35, boundary: 1, yaw: 0.06 }, st: ['Asking a cloud model', 'only scrubbed context crosses the boundary'],
+    enter() { S.ovT.cloud = 1; } });
+  def('incognito', { g: 'Privacy', name: 'Incognito', desc: 'A dotted ghost of itself. Visibly not remembering.', pose: { e: 0.3, ghost: 1, alpha: 0.75, yaw: 0.08 }, st: ['Incognito', 'nothing in this chat is being remembered'] });
+  def('local', { g: 'Privacy', name: 'Local only', desc: 'The boundary closes and glows. Nothing leaves.', pose: { e: 0.3, boundary: 1, local: 1, yaw: 0.06 }, st: ['Local only', 'nothing leaves this device'] });
+  def('backup', { g: 'Privacy', name: 'Backup', desc: 'A copy drifts away scrambled: encrypted before it leaves.', pose: { e: 0.3, boundary: 0.5, yaw: 0.06 }, st: ['Backing up', 'an encrypted copy goes to GitHub'],
+    enter() { S.ovT.copy = 1; S.copyT = 0; } });
+
+  def('brainstorm', { g: 'Brainstorm & life', name: 'Brainstorm', dur: 10, ctx: 'brainstorm', desc: 'Ideas become beads on the loop. Add your own, click one to pull it into Notes, then find the common thread.', pose: { e: 1, r: 1.12, yaw: 0.035 },
+    enter() {
+      S.beads = IDEAS.map((t, i) => ({ t, d: 0.06 + i * 0.15, v: i % 2 ? 0.55 : -0.55, a: 0, col: C.hi, pulled: 0 })); S.knots = []; S.ovT.beads = 1;
+      status('Brainstorming', `${S.beads.length} ideas on the loop`);
+      later(5, findCommon);
+    } });
+  def('calendar', { g: 'Brainstorm & life', name: 'Your week', desc: 'The twist is now. Memories sit behind it; plans sit ahead as unwoven cells.', pose: { e: 1, r: 1.12, future: 1, yaw: 0.025 }, st: ['Your week', 'behind the twist: memories · ahead: plans'],
+    enter() {
+      S.phiLock = Math.PI / 2 - 0.5 * NOW; S.ovT.cal = 1;
+      S.cal = [
+        { t: 'Started the thesis outline', s: '28 Sep', d: 0.07, v: 0.5 }, { t: 'Told the landlord about the deposit', s: '12 Sep', d: 0.2, v: -0.5 },
+        { t: 'Dentist', s: 'Thu 8 Oct', d: 0.96, v: 0.5, f: true }, { t: 'Mom’s birthday', s: 'Sat 10 Oct', d: 0.91, v: -0.5, f: true }, { t: 'Thesis draft due', s: 'Wed 14 Oct', d: 0.84, v: 0.5, f: true },
+      ];
+      S.cal.forEach((c, i) => pin('cal' + i, `<b>${c.t}</b> · ${c.s}`, (o) => stripPoint(uBack(c.d), c.v, o), { cls: c.f ? 'future' : '' }));
+      pin('now', '<b>Now</b>Mon 5 Oct', (o) => stripPoint(NOW, 0, o), { cls: 'card peach', dx: 18, dy: -20 });
+    } });
+  def('looseends', { g: 'Brainstorm & life', name: 'Loose ends', ctx: 'loose', desc: 'Open tasks hang quietly off the edge. Tie one off when it’s done.', pose: { e: 0.25, yaw: 0.06 },
+    enter() { S.looseManual = false; spawnEnds(); S.ovT.loose = 1; const auto = () => { if (!S.looseManual) tieOne(); later(2.4, auto); }; later(2.6, auto); } });
+
+  def('roast', { g: 'Personality', name: 'Roast', desc: 'Snaps into a knot, says something rude, then apologises.', pose: { e: 0.3, yaw: 0.1 },
+    enter() {
+      const cyc = () => {
+        go('k', 3, 0.3, easeBack); go('knot', 0.7, 0.3, easeBack); put('glitch', 0.35); go('glitch', 0, 0.8); S.poke = 1; sfx('glitch');
+        status('Roasting', '“final_v2_REAL.docx. Again. Bold.”');
+        later(2.8, () => { go('k', 1, 1.4); go('knot', 0, 1.4); go('alpha', 0.8, 1.0); status('…', '“ok, that was harsh. The naming is fine. Mostly.”'); });
+        later(5.6, () => { go('alpha', 1, 0.6); cyc(); });
+      };
+      cyc();
+    } });
+  def('pushback', { g: 'Personality', name: 'Pushback', desc: 'Goes still and straight when something actually matters.', pose: { e: 0.3, yaw: 0, speed: 0.12, size: 1.08, face: 0.25 },
+    st: ['Pushing back', '“Three all-nighters before the exam will cost you the exam. Sleep tonight, I’ll quiz you at 8.”'] });
+  def('joke', { g: 'Personality', name: 'Joke landed', desc: 'A quick double pulse, like a laugh.', pose: { e: 0.25, yaw: 0.12 }, st: ['ha', '“ok, that one was actually good.”'],
+    enter() { const cyc = () => { S.poke = 1; put('speed', 3); go('speed', 1, 0.8); later(0.2, () => { S.poke = 1; }); sfx('pop'); later(2.4, cyc); }; later(0.5, cyc); } });
+  def('curious', { g: 'Personality', name: 'Curious', desc: 'One strand reaches for your cursor.', pose: { e: 0.3, lean: 1, yaw: 0.04 }, st: ['Curious', 'move your pointer over the stage'], enter() { S.ovT.curious = 1; } });
+  def('proud', { g: 'Personality', name: 'Proud', desc: 'Turns warm and bright when you finish something big.', pose: { e: 0.5, gold: 0.75, speed: 1.8, yaw: 0.12 },
+    st: ['Proud of you', '“You shipped it. That was the thing you were stuck on all week.”'], enter() { const cyc = () => { flashPlane(C.gold); sfx('lock'); later(3.2, cyc); }; later(0.6, cyc); } });
+  def('confused', { g: 'Personality', name: 'Confused', desc: 'Loops back on itself, then asks instead of guessing.', pose: { e: 0.2, yaw: 0.08 }, st: ['Confused', '“Wait: this Tuesday, or last Tuesday?”'],
+    enter() { const cyc = () => { go('knot', 0.55, 1.6); go('k', 3, 1.6); later(1.9, () => { go('knot', 0, 1.6); go('k', 1, 1.6); }); later(4.2, cyc); }; cyc(); } });
+  def('bored', { g: 'Personality', name: 'Bored', desc: 'Left alone, it idly ties and unties a knot.', pose: { e: 0, yaw: 0.04, speed: 0.45 }, st: ['Bored', 'tying knots while you’re away'],
+    enter() { const cyc = () => { go('knot', 0.6, 2.2); later(2.6, () => go('knot', 0, 2.2)); later(6, cyc); }; later(0.8, cyc); } });
+
+  def('birth', { g: 'Lifecycle', name: 'First launch', dur: 7, desc: 'Spins itself out of a single point of light.', pose: { e: 0, yaw: 0.1 },
+    enter() {
+      const cyc = () => {
+        put('alpha', 1); put('draw', 0); put('spark', 0); go('spark', 1, 0.6); status('First launch', '');
+        later(0.6, () => go('draw', 1, 2.4));
+        later(3.0, () => { go('spark', 0, 0.5); flashPlane(); sfx('lock'); status('Hello', 'nice to meet you'); });
+        later(5.6, () => go('alpha', 0, 0.5));
+        later(6.2, cyc);
+      };
+      cyc();
+    } });
+  def('growth', { g: 'Lifecycle', name: 'Growing up', ctx: 'growth', desc: 'Gains strands as your memory grows, from day one to a year.', pose: { e: 0, yaw: 0.1 },
+    enter() { S.growM = 0; S.growAuto = true; setGrow(0); }, tick(dt) { if (S.growAuto) { S.growM = (S.growM + dt * 1.7) % 14; setGrow(Math.min(12, S.growM)); } } });
+  def('daytime', { g: 'Lifecycle', name: 'Time of day', ctx: 'tod', desc: 'Brighter and quicker in the morning, slower and dimmer at night.', pose: { e: 0.1 },
+    enter() { S.todAuto = true; S.todT = 0; setTod('morning'); },
+    tick(dt) { if (!S.todAuto) return; S.todT += dt; if (S.todT > 3.3) { S.todT = 0; const ks = Object.keys(TOD); setTod(ks[(ks.indexOf(S.tod) + 1) % ks.length]); } } });
+  def('anniversary', { g: 'Lifecycle', name: 'Anniversary', desc: 'One year in, it ties a small gold knot.', pose: { e: 0.3, gold: 0.45, yaw: 0.08 }, st: ['Anniversary', 'one small gold knot'],
+    enter() {
+      S.ovT.knot = 1;
+      pin('ann', '<b>One year together</b>5 Oct 2025 → today', (o) => stripPoint(NOW, 0, o), { cls: 'card gold', dx: 22, dy: -22 });
+      const cyc = () => { flashAt(stripPoint(NOW, 0), C.gold); sfx('lock'); later(3.4, cyc); };
+      later(0.6, cyc);
+    } });
+
+  const ORDER = Object.keys(M);
+  $('count').textContent = `${ORDER.length} behaviours`;
+
+  /* ── per-behaviour controls ── */
+  const ctxEl = $('ctx');
+  function buildCtx(kind) {
+    ctxEl.innerHTML = '';
+    const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+    if (kind === 'recognize') {
+      const i = el('input', { type: 'text', id: 'rec', placeholder: 'Type a message…', autocomplete: 'off' }); i.setAttribute('aria-label', 'Message');
+      i.addEventListener('input', () => onRecognize(i.value)); ctxEl.appendChild(i);
+    } else if (kind === 'brainstorm') {
+      const i = el('input', { type: 'text', id: 'idea', placeholder: 'Add an idea', autocomplete: 'off' }); i.setAttribute('aria-label', 'New idea');
+      const addB = el('button', { type: 'button', className: 'btn ghost', textContent: 'Add' });
+      const doAdd = () => { addIdea(i.value); i.value = ''; };
+      addB.addEventListener('click', doAdd); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+      const find = el('button', { type: 'button', className: 'btn', textContent: 'Find the common thread' });
+      find.addEventListener('click', () => {
+        if (S.knots.length) { S.knots = []; S.beads.forEach((b) => { b.col = C.hi; }); go('lock', 0, 0.3); unpin('common'); later(0.4, findCommon); } else findCommon();
+      });
+      ctxEl.append(i, addB, find);
+    } else if (kind === 'loose') {
+      const b = el('button', { type: 'button', className: 'btn', textContent: 'Tie one off' });
+      b.addEventListener('click', () => { S.looseManual = true; tieOne(); });
+      ctxEl.appendChild(b);
+    } else if (kind === 'growth') {
+      const lab = el('label', { className: 'hint', htmlFor: 'grow', textContent: 'Time together' });
+      const s = el('input', { type: 'range', id: 'grow', min: '0', max: '12', value: '0' });
+      s.addEventListener('input', () => { S.growAuto = false; setGrow(+s.value); });
+      ctxEl.append(lab, s);
+    } else if (kind === 'tod') {
+      const seg = el('div', { className: 'seg' });
+      for (const t of Object.keys(TOD)) {
+        const b = el('button', { type: 'button', textContent: TOD_TEXT[t][0] }); b.dataset.t = t; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => { S.todAuto = false; setTod(t); }); seg.appendChild(b);
+      }
+      ctxEl.appendChild(seg);
+    } else if (kind === 'drag') {
+      ctxEl.appendChild(el('span', { className: 'hint', textContent: 'Drag left or right on the stage' }));
+    }
+  }
+
+  /* ── deck ── */
+  const deck = $('deck'), chips = {};
+  for (const g of GROUPS) {
+    const box = document.createElement('div'); box.className = 'grp';
+    const h = document.createElement('h3'); h.textContent = g; box.appendChild(h);
+    const row = document.createElement('div'); row.className = 'chips';
+    for (const k of ORDER.filter((x) => M[x].g === g)) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.id = 'm-' + k; b.textContent = M[k].name; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => enter(k)); chips[k] = b; row.appendChild(b);
+    }
+    box.appendChild(row); deck.appendChild(box);
+  }
+  const tourBtn = $('tour');
+  function setTour(on) { S.tour = on; tourBtn.setAttribute('aria-pressed', String(on)); tourBtn.textContent = on ? 'Touring all' : 'Tour all'; }
+  tourBtn.addEventListener('click', () => { if (S.tour) setTour(false); else { setTour(true); enter(ORDER[(ORDER.indexOf(S.mode) + 1) % ORDER.length], true); } });
+  const soundBtn = $('sound');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', String(soundOn)); soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (soundOn) { try { ac().resume(); } catch (e) {} sfx('pop'); }
+  });
+
+  function enter(key, fromTour) {
+    if (!fromTour) setTour(false);
+    const m = M[key];
+    S.mode = key; S.age = 0; events = [];
+    S.ovT = {}; S.phiRate = 0.05; S.phiLock = null; S.searching = false;
+    S.target.set(uBack(0.42), LANES[2]);
+    S.glints = []; S.beads = []; S.knots = []; S.ends = []; S.cal = []; S.bg = [];
+    unpinAll(); $('toast').classList.remove('on');
+    pose(m.pose);
+    if (m.st) status(m.st[0], m.st[1]); else status(m.name, '');
+    $('m-name').textContent = m.name; $('m-desc').textContent = m.desc;
+    buildCtx(m.ctx);
+    for (const k in chips) chips[k].setAttribute('aria-pressed', String(k === key));
+    if (m.enter) m.enter();
+  }
+
+  /* ── pointer ── */
+  stage.addEventListener('pointermove', (e) => {
+    const x = (e.clientX - SR.left) / SR.width, y = (e.clientY - SR.top) / SR.height;
+    S.look.tx = x - 0.5; S.look.ty = y - 0.5; S.pointer = [x * 2 - 1, -(y * 2 - 1)];
+    if (S.mode === 'timemachine' && S.tm && S.tm.drag) S.tm.d = clamp(S.tm.d0 + ((e.clientX - S.tm.x0) / SR.width) * 1.1, 0.02, 0.98);
+  });
+  stage.addEventListener('pointerleave', () => { S.look.tx = 0; S.look.ty = 0; S.pointer = null; });
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.tag.click')) return;
+    if (S.mode === 'timemachine' && S.tm) { S.tm.drag = true; S.tm.x0 = e.clientX; S.tm.d0 = S.tm.d; stage.setPointerCapture(e.pointerId); return; }
+    S.poke = 1; sfx('pop');
+    const now = performance.now(); S.pokes = S.pokes.filter((t) => now - t < 1600); S.pokes.push(now);
+    if (S.pokes.length >= 4) { S.pokes = []; enter('roast'); }
+  });
+  const endDrag = () => { if (S.tm) S.tm.drag = false; };
+  stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+  new ResizeObserver(resize).observe(stage);
+  window.addEventListener('scroll', () => { SR = stage.getBoundingClientRect(); }, { passive: true });
+
+  /* ── overlays drawn every frame ── */
+  const CUBE = new THREE.Vector3(1.95, 0.1, 0.2), WEB_FAR = new THREE.Vector3(3.6, 1.5, -0.7), CLOUD_FAR = new THREE.Vector3(4.2, 0.55, -0.4);
+  const AR = V(), GATE = V(), WEB_END = V(), CUR = V(), CUR_A = V(), CLOUD_LBL = V();
+  function drawOverlays(dt) {
+    const ov = S.ov, t = clock;
+    for (const k of ['sandbox', 'web', 'cloud', 'bg', 'copy', 'beads', 'cal', 'loose', 'curious', 'knot']) ov[k] = (ov[k] || 0) + ((S.ovT[k] || 0) - (ov[k] || 0)) * Math.min(1, dt * 4);
+
+    if (P.boundary > 0.01) {
+      const solid = P.local, n = 128, R = 1.75;
+      for (let i = 0; i < n; i++) {
+        if (solid < 0.5 && i % 4 > 1) continue;
+        tA.set(Math.cos((i / n) * TAU) * R, 0, Math.sin((i / n) * TAU) * R).applyMatrix4(strip.matrixWorld);
+        tB.set(Math.cos(((i + 1) / n) * TAU) * R, 0, Math.sin(((i + 1) / n) * TAU) * R).applyMatrix4(strip.matrixWorld);
+        LN.seg(tA, tB, C.peri, P.boundary * (0.3 + 0.45 * solid));
+        if (solid > 0.01) { tA.multiplyScalar(0.985); tB.multiplyScalar(0.985); LN.seg(tA, tB, C.hi, solid * 0.25 * (0.75 + 0.25 * Math.sin(t * 2 + i * 0.2))); }
+      }
+    }
+    if (P.cube > 0.01) {
+      const a = P.cube, h = 0.22, ry = t * 0.35, rx = 0.45;
+      const corner = (i, out) => {
+        const x = i & 1 ? h : -h, y = i & 2 ? h : -h, z = i & 4 ? h : -h;
+        const x1 = x * Math.cos(ry) + z * Math.sin(ry), z1 = -x * Math.sin(ry) + z * Math.cos(ry);
+        const y2 = y * Math.cos(rx) - z1 * Math.sin(rx), z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+        return out.set(CUBE.x + x1, CUBE.y + y2, CUBE.z + z2);
+      };
+      for (const [i, j] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) LN.seg(corner(i, tA), corner(j, tB), C.hi, 0.75 * a);
+      for (let i = 0; i < 22; i++) { const g = t * 1.6 + i * 0.9; tC.set(CUBE.x + Math.cos(g) * 0.12, CUBE.y + Math.sin(t * 2 + i) * 0.1, CUBE.z + Math.sin(g) * 0.12); DS.dot(tC, i % 5 ? C.hi : C.peach, a * 0.9); }
+      tether(anchor('right', AR), CUBE, { a: a * ov.sandbox, colA: C.hi, bend: 0.12, phase: t * 0.5, count: 9 });
+    }
+    if (ov.web > 0.01) {
+      S.webT = (S.webT || 0) + dt;
+      const p = (S.webT % 3.4) / 3.4;
+      const ext = p < 0.35 ? easeInOut(p / 0.35) : p < 0.5 ? 1 : p < 0.85 ? 1 - easeInOut((p - 0.5) / 0.35) : 0;
+      const back = p >= 0.5 && p < 0.85;
+      anchor('right', AR); WEB_END.copy(AR).lerp(WEB_FAR, ext);
+      tether(AR, WEB_END, { a: ov.web * Math.min(1, ext * 4), colA: back ? C.peach : C.hi, bend: 0.12, phase: (t * 0.9) % 1, back, count: 10 });
+      if (ext > 0.8) pin('webend', back ? '<b>4 sources</b>coming back' : 'web', () => WEB_END, { cls: back ? 'card peach' : 'mono', center: !back }); else unpin('webend');
+    }
+    if (ov.cloud > 0.01) {
+      anchor('right', AR);
+      tether(AR, CLOUD_FAR, { a: ov.cloud, colA: C.peach, colB: C.hi, gate: 0.36, gateOut: GATE, bend: 0.08, phase: t * 0.32, count: 18 });
+      CLOUD_LBL.copy(AR).lerp(CLOUD_FAR, 0.62);
+      pin('gate', '<b>Names stop here</b>“14 Park St” → [address]', () => GATE, { cls: 'card peach', dx: -60, dy: -18 });
+      pin('cloudend', 'to the cloud model →', () => CLOUD_LBL, { cls: 'mono', dx: -40, dy: 40 });
+    }
+    if (ov.bg > 0.01) {
+      for (let i = 0; i < S.bg.length; i++) {
+        const b = S.bg[i];
+        b.th += dt * 0.35;
+        tC.set(Math.cos(b.th) * 1.95, 0.5 * Math.sin(b.th * 0.8 + i), Math.sin(b.th) * 0.9 - 0.2);
+        if (b.merge < 0) { b.prog += dt * b.rate; if (b.prog >= 1) { b.prog = 1; b.merge = 0; } }
+        else {
+          b.merge += dt / 0.8;
+          tC.lerp(stripPoint(b.th, 0, tD), easeInOut(Math.min(1, b.merge)));
+          if (b.merge >= 1) { flashAt(tC, C.hi); sfx('pop'); b.merge = -1; b.prog = 0; b.th += Math.PI * 0.7; }
+        }
+        b.pos.copy(tC);
+        const sc = b.merge > 0 ? 1 - 0.7 * b.merge : 1;
+        billCircle(b.pos, 0.11 * sc, C.hi, 0.55 * ov.bg, 36);
+        billCircle(b.pos, 0.145 * sc, C.peach, 0.95 * ov.bg, 32, Math.PI / 2, Math.PI / 2 - b.prog * TAU);
+        tC.copy(b.pos).addScaledVector(RIGHT, Math.cos(t * 4 + i) * 0.11 * sc).addScaledVector(UPV, Math.sin(t * 4 + i) * 0.11 * sc); DS.dot(tC, C.white, ov.bg);
+        if (b.merge < 0) pin('bg' + i, `${b.name} · ${Math.round(b.prog * 100)}%`, () => b.pos, { cls: 'mono', dx: 16, dy: 8 }); else unpin('bg' + i);
+      }
+    }
+    if (ov.copy > 0.01) {
+      S.copyT = (S.copyT || 0) + dt;
+      const p = (S.copyT % 4.2) / 4.2, e = easeInOut(p);
+      copyGroup.visible = true;
+      copyGroup.position.set(2.3 * e, 1.25 * e, -1.2 * e);
+      copyGroup.rotation.copy(strip.rotation);
+      U2.uScale.value = U.uScale.value * (1 - 0.7 * e); U2.uW.value = U.uW.value;
+      U2.uGlitch.value = 0.1 + 0.9 * e;
+      U2.uAlpha.value = ov.copy * 0.9 * (p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4);
+      pin('copy', 'encrypted copy → GitHub', (o) => o.set(copyGroup.position.x, copyGroup.position.y + 0.25, copyGroup.position.z), { cls: 'mono', center: true });
+    } else { copyGroup.visible = false; unpin('copy'); }
+    if (ov.beads > 0.01) {
+      S.beads.forEach((b, i) => {
+        if (b.pulled) b.pulled = Math.min(1, b.pulled + dt * 1.2);
+        b.a += (1 - b.a) * Math.min(1, dt * 3);
+        const p = beadPos(b, tC), a = ov.beads * b.a * (1 - b.pulled);
+        DM.dot(p, b.col, a); DL.dot(p, b.col, a * 0.2);
+        if (b.pulled < 0.6) pin('bd' + i, b.t, (o) => beadPos(b, o), { cls: b.col === C.peach ? 'peach' : '', onClick: () => pullBead(i) }); else unpin('bd' + i);
+      });
+      for (const [i, j] of S.knots) {
+        const bi = S.beads[i], bj = S.beads[j]; if (!bi || !bj || bi.pulled || bj.pulled) continue;
+        beadPos(bi, tD); beadPos(bj, tE);
+        tether(tD, tE, { a: ov.beads, colA: C.peach, ctrl: tC.copy(tD).add(tE).multiplyScalar(0.2), phase: t * 0.25 + i * 0.3, count: 8 });
+      }
+    }
+    if (ov.cal > 0.01) {
+      S.cal.forEach((c) => {
+        stripPoint(uBack(c.d), c.v, tC);
+        if (c.f) { billCircle(tC, 0.045, C.hi, 0.6 * ov.cal, 20); DS.dot(tC, C.hi, 0.4 * ov.cal); }
+        else { DM.dot(tC, C.hi, ov.cal); DL.dot(tC, C.hi, ov.cal * 0.15); }
+      });
+      stripPoint(NOW, 0, tC); DM.dot(tC, C.peach, ov.cal); DL.dot(tC, C.peach, ov.cal * 0.35);
+    }
+    if (ov.loose > 0.01) {
+      S.ends.forEach((e, i) => {
+        e.len += (e.tlen - e.len) * Math.min(1, dt * 3);
+        stripPoint(e.u, 1.0, tC);
+        const n = 18, sway = (s) => Math.sin(t * 1.2 + e.ph + s * 2) * 0.06 * s;
+        for (let k = 0; k < n; k++) {
+          const s0 = k / n, s1 = (k + 1) / n;
+          tA.set(tC.x + sway(s0), tC.y - e.len * s0, tC.z + sway(s0) * 0.5);
+          tB.set(tC.x + sway(s1), tC.y - e.len * s1, tC.z + sway(s1) * 0.5);
+          LN.seg(tA, tB, C.hi, 0.5 * ov.loose * (1 - s0 * 0.4));
+        }
+        if (e.len > 0.05) DM.dot(tB, C.hi, 0.7 * ov.loose);
+        if (e.tied) DS.dot(tC, C.gold, ov.loose);
+        e.tip = e.tip || V(); e.tip.copy(tB);
+        if (!e.tied && e.len > 0.2) pin('le' + i, e.t, () => e.tip, { cls: 'quiet', dx: 10, dy: 22 }); else unpin('le' + i);
+      });
+    }
+    if (ov.curious > 0.01) {
+      if (S.pointer) { tA.set(S.pointer[0], S.pointer[1], 0.5).unproject(camera).sub(camera.position).normalize(); CUR.copy(camera.position).addScaledVector(tA, camZ * 0.85); }
+      else CUR.set(Math.cos(t * 0.5) * 1.6, 0.6 + 0.3 * Math.sin(t * 0.7), 0.4);
+      nearestTo(CUR, CUR_A);
+      tB.copy(CUR_A).lerp(CUR, 0.82);
+      tE.copy(tB);
+      tether(CUR_A, tE, { a: ov.curious, colA: C.hi, bend: 0.06, phase: t * 0.6, count: 8 });
+      DM.dot(tE, C.peach, ov.curious);
+    }
+    if (ov.knot > 0.01) { stripPoint(NOW, 0, tC); DM.dot(tC, C.gold, ov.knot); billCircle(tC, 0.06, C.gold, 0.8 * ov.knot, 24); }
+
+    S.glints = S.glints.filter((g) => (g.t += dt) < 1.3);
+    for (const g of S.glints) { const a = Math.sin((g.t / 1.3) * Math.PI); stripPoint(g.u, 0, tC); DS.dot(tC, C.white, a * 0.9); DM.dot(tC, C.peach, a * 0.3); }
+    S.debris = S.debris.filter((d) => (d.life -= dt / 1.4) > 0);
+    for (const d of S.debris) { d.p.addScaledVector(d.v, dt); d.v.multiplyScalar(1 - dt * 1.5); DS.dot(d.p, d.life > 0.5 ? C.hi : C.peach, d.life * 0.9); }
+    S.flashes = S.flashes.filter((f) => (f.t += dt) < f.dur);
+    for (const f of S.flashes) {
+      const p = f.t / f.dur, a = (1 - p) * 0.85;
+      if (f.plane) {
+        const R = U.uScale.value * (1.02 + 0.65 * easeOut(p));
+        for (let i = 0; i < 96; i++) {
+          tA.set(Math.cos((i / 96) * TAU) * R, 0, Math.sin((i / 96) * TAU) * R).applyMatrix4(strip.matrixWorld);
+          tB.set(Math.cos(((i + 1) / 96) * TAU) * R, 0, Math.sin(((i + 1) / 96) * TAU) * R).applyMatrix4(strip.matrixWorld);
+          LN.seg(tA, tB, f.col, a);
+        }
+      } else billCircle(f.pos, 0.04 + 0.26 * easeOut(p), f.col, a, 32);
+    }
+    if (P.spark > 0.01) { stripPoint(P.draw * FOUR_PI, 0, tC); DL.dot(tC, C.peach, P.spark); DM.dot(tC, C.white, P.spark); }
+  }
+
+  /* ── frame ── */
+  let last = 0, raf = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now; clock += dt; S.age += dt;
+    stepTimeline();
+    const m = M[S.mode];
+    if (m.tick) m.tick(dt, S.age);
+    if (S.tour && S.age > (m.dur || 7)) enter(ORDER[(ORDER.indexOf(S.mode) + 1) % ORDER.length], true);
+
+    S.poke *= Math.exp(-dt * 6);
+    S.yaw += dt * (P.lock > 0.5 ? Math.min(P.yaw, 0.035) : P.yaw);
+    if (S.phiLock != null) { const d = S.phiLock - S.phi, k = Math.round(d / Math.PI); S.phi += (d - k * Math.PI) * Math.min(1, dt * 2); }
+    else S.phi += dt * S.phiRate;
+    S.pulse += dt * (0.06 + 0.28 * P.search) * P.speed + dt * S.poke * 0.8;
+    S.flow += dt * (1 + 2.5 * P.search) * Math.max(0.2, Math.abs(P.speed));
+    S.look.x += (S.look.tx - S.look.x) * Math.min(1, dt * 3);
+    S.look.y += (S.look.ty - S.look.y) * Math.min(1, dt * 3);
+    if (S.searching) {
+      S.searched = Math.min(1204, S.searched + dt * 620);
+      status('Pulling the thread…', `chats · notes · calendar · ${Math.round(S.searched).toLocaleString()} searched`);
+      if (Math.random() < dt * 9) sfx('tick');
+    }
+
+    const restW = 0.012 + 0.09 * Math.max(0, P.grow - 0.35) / 0.65;
+    U.uExpand.value = clamp(P.e, 0, 1);
+    U.uW.value = restW + (0.39 - restW) * P.e;
+    U.uScale.value = (0.42 + 0.58 * P.e) * P.size;
+    U.uReveal.value = P.r; U.uSearch.value = P.search; U.uLock.value = P.lock; U.uTime.value = clock;
+    U.uBreath.value = 0.9 + 0.1 * Math.sin(clock * (P.dim > 0.5 ? 0.6 : 1.3));
+    U.uK.value = P.k; U.uKnot.value = P.knot; U.uGlitch.value = P.glitch; U.uGhost.value = P.ghost; U.uTopic.value = P.topic; U.uFray.value = P.fray;
+    U.uBraid.value = P.braid; U.uRipple.value = P.ripple; U.uHeat.value = P.heat; U.uGold.value = P.gold; U.uDim.value = P.dim; U.uGrow.value = P.grow;
+    U.uDraw.value = P.draw; U.uAlpha.value = P.alpha * (1 + 0.7 * S.poke); U.uCut.value = P.cut; U.uCutU.value = S.cutU; U.uFlip.value = P.flip;
+    U.uFlipU.value = S.flipU; U.uFlipShow.value = P.flipShow; U.uFuture.value = P.future; U.uPhi.value = S.phi; U.uPulse.value = S.pulse; U.uFlow.value = S.flow;
+
+    strip.rotation.set(BASE_TILT + P.invert * Math.PI, S.yaw, -0.12);
+    const lean = 1 + 2 * P.lean;
+    camera.position.set(S.look.x * 0.5 * lean, 1.15 + (3.3 - 1.15) * P.face + S.look.y * 0.35 * lean, camZ * (1 - 0.35 * P.face));
+    camera.lookAt(0, -0.04, 0);
+    strip.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+    const me = camera.matrixWorld.elements; RIGHT.set(me[0], me[1], me[2]); UPV.set(me[4], me[5], me[6]);
+
+    LN.reset(); DS.reset(); DM.reset(); DL.reset();
+    drawOverlays(dt);
+    LN.commit(); DS.commit(); DM.commit(); DL.commit();
+
+    stripPoint(S.target.x, S.target.y, tE);
+    ring.position.copy(tE); ring.quaternion.copy(camera.quaternion);
+    const lk = Math.max(0, P.lock);
+    ring.scale.setScalar((2.6 - 1.6 * lk) * 0.15);
+    ringMat.opacity = Math.min(1, lk) * 0.95;
+    beadMat.opacity = Math.min(1, lk) * (0.85 + 0.15 * Math.sin(clock * 3));
+    arcs.rotation.z = clock * 0.9;
+
+    layoutPins();
+    composer.render();
+    /* Always in motion: the loop never stops while the page is visible. */
+    if (!document.hidden) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(frame); });
+
+  resize();
+  enter('recall', true);
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
