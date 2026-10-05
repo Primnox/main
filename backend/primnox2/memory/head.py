@@ -106,8 +106,18 @@ def model_path() -> Path:
 
 # ── The model ────────────────────────────────────────────────────────────────
 _scorer: Scorer | None = None
-_state = {"warned": False, "failed": False}
+_state = {"warned": False, "failed": False, "device": None}
 _load_lock = threading.Lock()
+
+# Any DirectX 12 GPU on Windows (AMD, Intel, NVIDIA), then NVIDIA's own runtime.
+# On an RX 9060 XT this is 50 ms a comparison against 0.6 s on the CPU, with the
+# same probabilities to four decimals.
+_GPU_PROVIDERS = ("DmlExecutionProvider", "CUDAExecutionProvider")
+
+
+def device() -> str | None:
+    """Where the loaded model runs: an ONNX Runtime provider name, "cpu", or None."""
+    return _state["device"]
 
 
 def available() -> bool:
@@ -126,18 +136,59 @@ def _warn(why: str) -> None:
         log.warning("memory head: %s; updates are judged by the rules alone", why)
 
 
+def _gpu_agent():
+    """The model's ONNX export (an `*.onnx` file beside the checkpoint) on a GPU
+    provider, with the provider's name; None when there is no export or no GPU
+    provider in this ONNX Runtime. Raises when a GPU is there but will not start."""
+    exports = sorted(model_path().glob("*.dml.onnx")) or sorted(model_path().glob("*.onnx"))
+    if not exports or importlib.util.find_spec("onnxruntime") is None:
+        return None
+    import onnxruntime as ort
+    provider = next((p for p in _GPU_PROVIDERS if p in ort.get_available_providers()), None)
+    if provider is None:
+        return None
+    from laya.onnx_agent import ONNXAgent
+    agent = ONNXAgent(str(model_path()), onnx_path=str(exports[0]))
+    options = ort.SessionOptions()
+    options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    if provider == "DmlExecutionProvider":
+        # DirectML runs with both of these off. Its Reshape also refuses
+        # allowzero=1, which the torch exporter writes; the `.dml.onnx` export is
+        # patched (Memory-system system_one/onnx_dml.py).
+        options.enable_mem_pattern = False
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    agent.session = ort.InferenceSession(str(exports[0]), sess_options=options,
+                                         providers=[provider, "CPUExecutionProvider"])
+    if agent.session.get_providers()[0] != provider:
+        raise RuntimeError(f"{provider} did not start")
+    return agent, provider
+
+
+def _cpu_agent():
+    from laya.agent import Agent
+    return Agent(str(model_path()), device="cpu")
+
+
 def _load() -> Scorer | None:
     global _scorer
     with _load_lock:
         if _scorer is not None or _state["failed"]:
             return _scorer
+        agent = None
         try:
-            from laya.agent import Agent
-            agent = Agent(str(model_path()))
+            found = _gpu_agent()
+            if found is not None:
+                agent, _state["device"] = found
         except Exception as e:
-            _state["failed"] = True
-            _warn(f"the model at {model_path()} could not be loaded ({e})")
-            return None
+            log.warning("memory head: the GPU export could not be started (%s); using the CPU", e)
+        if agent is None:
+            try:
+                agent, _state["device"] = _cpu_agent(), "cpu"
+            except Exception as e:
+                _state["failed"] = True
+                _warn(f"the model at {model_path()} could not be loaded ({e})")
+                return None
+        log.info("memory head: running on %s", _state["device"])
 
         def score(states: list[str]) -> list[float]:
             results = agent.predict_batch(states, QUESTIONS)

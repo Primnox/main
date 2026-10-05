@@ -57,7 +57,7 @@ def judging(monkeypatch):
     monkeypatch.setattr(retrieval, "_failed", False)
     monkeypatch.setenv("PRIMNOX2_MEMORY_HEAD", "1")
     monkeypatch.delenv("PRIMNOX2_MEMORY_LLM_VERIFY", raising=False)
-    monkeypatch.setattr(head, "_state", {"warned": False, "failed": False})
+    monkeypatch.setattr(head, "_state", {"warned": False, "failed": False, "device": None})
     head.reset_stats()
     with db.tx() as c:
         c.execute("DELETE FROM memories")
@@ -122,6 +122,44 @@ def test_with_no_model_installed_the_verifier_gets_the_save(monkeypatch, tmp_pat
     assert not head.available()
     assert asked == [(NEW_APP, OLD_APP)]
     assert retired_by(first["id"]) == second["id"]
+
+
+class _FakeAgent:
+    def __init__(self, p):
+        self.p = p
+
+    def predict_batch(self, states, questions):
+        return [{"answers": {"relation": {"probabilities": {"replaces": self.p}}}} for _ in states]
+
+
+def test_the_gpu_export_is_preferred_when_it_loads(monkeypatch):
+    monkeypatch.setattr(head, "_scorer", None)
+    monkeypatch.setattr(head, "_gpu_agent", lambda: (_FakeAgent(0.9), "DmlExecutionProvider"))
+    monkeypatch.setattr(head, "_cpu_agent", lambda: pytest.fail("the CPU model was loaded"))
+    scorer = head._load()
+    assert scorer(["a", "b"]) == [0.9, 0.9]
+    assert head.device() == "DmlExecutionProvider"
+
+
+def test_the_cpu_model_is_used_when_there_is_no_gpu_export(monkeypatch):
+    monkeypatch.setattr(head, "_scorer", None)
+    monkeypatch.setattr(head, "_gpu_agent", lambda: None)
+    monkeypatch.setattr(head, "_cpu_agent", lambda: _FakeAgent(0.2))
+    assert head._load()(["a"]) == [0.2]
+    assert head.device() == "cpu"
+
+
+def test_a_gpu_that_fails_to_start_falls_back_to_the_cpu(monkeypatch, caplog):
+    def broken():
+        raise RuntimeError("DmlExecutionProvider did not initialise")
+
+    monkeypatch.setattr(head, "_scorer", None)
+    monkeypatch.setattr(head, "_gpu_agent", broken)
+    monkeypatch.setattr(head, "_cpu_agent", lambda: _FakeAgent(0.3))
+    with caplog.at_level("WARNING", logger=head.log.name):
+        assert head._load()(["a"]) == [0.3]
+    assert head.device() == "cpu"
+    assert any("GPU" in r.getMessage() for r in caplog.records)
 
 
 # ── what it decides ──────────────────────────────────────────────────────────

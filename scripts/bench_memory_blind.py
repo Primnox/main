@@ -263,7 +263,7 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str, verify_log: s
 
     judged = None
     if load == "chat" and judged_each:
-        judged = {**mem.head.stats, "seconds": round(head_s, 1)}
+        judged = {**mem.head.stats, "seconds": round(head_s, 1), "device": mem.head.device()}
         mem.head.reset_stats()
 
     verified = None
@@ -397,7 +397,8 @@ def report(results: list[dict], show_misses: bool) -> None:
               f"({th['scored'] / max(1, th['jobs']):.1f} per save), {th['retired']} retired, "
               f"{th['restored']} rule retirements undone, {th['escalated']} sent to the supervisor, "
               f"{th['failed']} failed")
-        print(f"  {th['seconds']:.0f} s judging, {1000 * th['seconds'] / max(1, th['scored']):.0f} ms per comparison")
+        print(f"  {th['seconds']:.0f} s judging, {1000 * th['seconds'] / max(1, th['scored']):.0f} ms per comparison "
+              f"on {hd[0].get('device')}")
 
     if show_misses:
         print("\nmisses (DEV ONLY)")
