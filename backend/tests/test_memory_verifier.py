@@ -316,6 +316,72 @@ def test_a_reply_that_is_not_a_relation_is_not_a_decision(monkeypatch):
     assert verifier.ask("new", "old") is None
 
 
+# ── a cloud model through OmniRoute ──────────────────────────────────────────
+class _Reply:
+    def __init__(self, payload):
+        self._body = json.dumps(payload).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        return self._body
+
+
+def _openai_reply(content, logprobs=None):
+    choice = {"message": {"role": "assistant", "content": content},
+              "logprobs": {"content": logprobs} if logprobs is not None else None}
+    return _Reply({"choices": [choice]})
+
+
+def test_an_omniroute_model_is_asked_through_the_openai_route(monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_VERIFY_MODEL", "omniroute:openrouter/qwen/qwen3.8-flash")
+    monkeypatch.setenv("OMNIROUTE_HOST", "http://127.0.0.1:20128")
+    sent = []
+
+    def urlopen(req, timeout):
+        sent.append((req.full_url, json.loads(req.data), dict(req.header_items())))
+        return _openai_reply('{"relation": "replaces", "confidence": 0.9}', _tokens(
+            ('{"', []), ("relation", []), ('":', []), (' "', []),
+            ("re", [{"token": "re", "logprob": -0.01}, {"token": "adds", "logprob": -5.0}]),
+            ("places", []), ('",', [])))
+
+    monkeypatch.setattr(verifier.urllib.request, "urlopen", urlopen)
+    verdict = verifier.ask("Subway all the way now.", "I take the streetcar.")
+    (url, body, headers), = sent
+    assert url == "http://127.0.0.1:20128/v1/chat/completions"
+    assert body["model"] == "openrouter/qwen/qwen3.8-flash"
+    assert body["logprobs"] is True and body["temperature"] == 0 and body["stream"] is False
+    assert body["messages"][1]["content"] == "OLD: I take the streetcar.\nNEW: Subway all the way now."
+    # OmniRoute's cache answers by prompt and ignores max_tokens: a judgement must be fresh
+    assert {k.lower(): v for k, v in headers.items()}["x-omniroute-no-cache"] == "true"
+    assert verdict.relation == "replaces" and verdict.confidence > 0.99
+
+
+def test_a_cloud_model_without_token_probabilities_is_asked_again_without_them(monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_VERIFY_MODEL", "omniroute:openrouter/openai/gpt-5.6-luna")
+    monkeypatch.setattr(verifier, "_plain", set())
+    sent = []
+
+    def urlopen(req, timeout):
+        body = json.loads(req.data)
+        sent.append(body)
+        if body.get("logprobs"):
+            raise urllib.error.HTTPError(req.full_url, 400, "Provider returned error", {}, None)
+        return _openai_reply('{"relation": "adds_detail", "confidence": 0.8}')
+
+    monkeypatch.setattr(verifier.urllib.request, "urlopen", urlopen)
+    first = verifier.ask("new", "old")
+    second = verifier.ask("new", "old")
+    assert (first.relation, first.confidence) == ("adds_detail", 0.8)
+    assert second is not None
+    # asked once with token probabilities, then never again for this model
+    assert [b.get("logprobs", False) for b in sent] == [True, False, False]
+
+
 # ── reading the model's reply ────────────────────────────────────────────────
 def _tokens(*pieces):
     return [{"token": t, "logprob": 0.0, "top_logprobs": alts} for t, alts in pieces]

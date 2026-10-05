@@ -34,6 +34,7 @@ from ..kernel.events import bus
 from ..storage import db
 from . import directives
 from . import embeddings
+from . import head
 from . import verifier
 
 now_ms = lambda: int(time.time() * 1000)
@@ -199,7 +200,12 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         result, pending, job = _file(text, category, provenance, conversation_id, turn_id)
     bus.deferred_fanout(pending)
     # After the lock and the return value are settled: the answer comes later.
-    verifier.submit([job])
+    # With the memory head installed it has the last word, and asks the
+    # verifier's model itself where it is unsure (memory/head.py).
+    if result["stored"] and head.available():
+        head.submit(head.Job(result["id"], text))
+    else:
+        verifier.submit([job])
     return result
 
 
@@ -526,9 +532,80 @@ def apply_verified(new_id: str, new_text: str, old_id: str, old_text: str) -> bo
         return True
 
 
+def head_view(new_id: str, new_text: str) -> dict | None:
+    """What the memory head needs to judge a save: the new memory; the memories
+    standing when it was made (stored before it, not forgotten, not retired); the
+    ones the rules retired for this very save; and everything said up to it, for
+    the names that link statements. None when the new memory has been forgotten
+    or edited since."""
+    conn = db.connect()
+    new = conn.execute("SELECT rowid, text, created_at, deleted_at FROM memories WHERE id=?",
+                       (new_id,)).fetchone()
+    if new is None or new["deleted_at"] or new["text"] != new_text:
+        return None
+    forgotten = _forgotten_links(conn)
+    rows = conn.execute(
+        "SELECT id, text, created_at, superseded_by FROM memories"
+        " WHERE deleted_at IS NULL AND id != ? AND (created_at < ? OR (created_at = ? AND rowid < ?))"
+        " ORDER BY created_at, rowid",
+        (new_id, new["created_at"], new["created_at"], new["rowid"])).fetchall()
+    standing, retired_here = [], []
+    for r in rows:
+        row = {"id": r["id"], "text": r["text"], "created_at": r["created_at"]}
+        successor = _successor(r["superseded_by"], forgotten)
+        if successor is None:
+            standing.append(row)
+        elif successor == new_id:
+            retired_here.append({**row, "retired_here": True})
+    return {"new": {"id": new_id, "text": new["text"], "created_at": new["created_at"]},
+            "standing": standing, "retired_here": retired_here,
+            "earlier_texts": [r["text"] for r in rows]}
+
+
+def apply_head(new_id: str, new_text: str, retire: list[dict], restore: list[dict]) -> dict:
+    """Carry out the memory head's decisions for one save: retire what it said the
+    save replaced, and undo the rules' retirements for this save that it did not
+    back. Everything is looked at again first, as in apply_verified(): this runs
+    after the save, and any of these memories may have changed since."""
+    done = {"retired": 0, "restored": 0}
+    with db.write_lock:
+        conn = db.connect()
+        new = conn.execute("SELECT text, created_at, deleted_at, supersedes FROM memories WHERE id=?",
+                           (new_id,)).fetchone()
+        if new is None or new["deleted_at"] or new["text"] != new_text:
+            return done
+        forgotten = _forgotten_links(conn)
+        replaced = json.loads(new["supersedes"] or "[]")
+        retiring, restoring = [], []
+        for cand in retire:
+            old = conn.execute("SELECT text, created_at, deleted_at, superseded_by FROM memories WHERE id=?",
+                               (cand["id"],)).fetchone()
+            if (old is None or old["deleted_at"] or old["text"] != cand["text"]
+                    or old["created_at"] > new["created_at"]
+                    or _successor(old["superseded_by"], forgotten)):
+                continue
+            retiring.append((new_id, new["created_at"], cand["id"]))
+            replaced.append(cand["id"])
+        for cand in restore:
+            old = conn.execute("SELECT superseded_by FROM memories WHERE id=?", (cand["id"],)).fetchone()
+            if old is None or old["superseded_by"] != new_id:
+                continue
+            restoring.append((new["created_at"], cand["id"]))
+            replaced = [i for i in replaced if i != cand["id"]]
+        if not retiring and not restoring:
+            return done
+        with db.tx() as c:
+            c.executemany("UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?", retiring)
+            c.executemany("UPDATE memories SET superseded_by=NULL, updated_at=? WHERE id=?", restoring)
+            c.execute("UPDATE memories SET supersedes=? WHERE id=?",
+                      (json.dumps(replaced) if replaced else None, new_id))
+    return {"retired": len(retiring), "restored": len(restoring)}
+
+
 def drain_verifications() -> None:
-    """Wait for the background verifier to finish what is queued. For tests and
-    benchmarks; the app never waits."""
+    """Wait for the background verifier and memory head to finish what is
+    queued. For tests and benchmarks; the app never waits."""
+    head.drain()
     verifier.drain()
 
 

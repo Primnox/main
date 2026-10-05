@@ -167,7 +167,51 @@ def model_name() -> str:
     return os.getenv("PRIMNOX2_MEMORY_VERIFY_MODEL") or DEFAULT_MODEL
 
 
+# "omniroute:<model id>" asks a model through the OmniRoute gateway instead of
+# local Ollama. The local 9B was right on only 80% of the pairs the memory head
+# was unsure of; a stronger cloud model may do better, but then the two memories
+# leave the machine, so it is only ever chosen deliberately.
+_OMNIROUTE = "omniroute:"
+
+# Cloud models that refused a request for token probabilities. They are asked
+# without, and their stated confidence stands in.
+_plain: set[str] = set()
+
+
 def _post(old: str, new: str) -> tuple[str, list]:
+    model = model_name()
+    if model.startswith(_OMNIROUTE):
+        return _post_openai(model[len(_OMNIROUTE):], old, new)
+    return _post_ollama(old, new)
+
+
+def _post_openai(model: str, old: str, new: str) -> tuple[str, list]:
+    host = os.getenv("OMNIROUTE_HOST", "http://127.0.0.1:20128").rstrip("/").removesuffix("/v1")
+    want_logprobs = model not in _plain
+    body = {"model": model, "stream": False, "temperature": 0, "max_tokens": 400,
+            "messages": [{"role": "system", "content": _SYSTEM},
+                         {"role": "user", "content": f"OLD: {old}\nNEW: {new}"}]}
+    if want_logprobs:
+        body |= {"logprobs": True, "top_logprobs": 5}
+    # OmniRoute caches replies by prompt and ignores max_tokens when it does, so
+    # a cached answer can be one cut short under other settings.
+    req = urllib.request.Request(f"{host}/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json",
+                                          "x-omniroute-no-cache": "true"})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+            reply = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and want_logprobs:
+            _plain.add(model)
+            return _post_openai(model, old, new)
+        raise
+    choice = (reply.get("choices") or [{}])[0]
+    content = (choice.get("message") or {}).get("content") or ""
+    return content, (choice.get("logprobs") or {}).get("content") or []
+
+
+def _post_ollama(old: str, new: str) -> tuple[str, list]:
     host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
     if "://" not in host:
         host = f"http://{host}"
