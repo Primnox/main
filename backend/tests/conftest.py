@@ -76,6 +76,8 @@ os.environ["PRIMNOX2_MEMORY_PROBE"] = "0"
 # one; the tests that exercise an arm turn it on with a fake encoder.
 os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "0"
 os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "0"
+# The search encoder is a second download; tests that want it switch it on with a fake.
+os.environ["PRIMNOX2_MEMORY_SEARCH_ENCODER"] = "0"
 
 # Same reasoning, for the model servers on this machine. A fresh home seeds
 # two profiles — "Ollama (local)", filled with whatever Ollama reports as

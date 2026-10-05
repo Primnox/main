@@ -142,6 +142,20 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "memories: that is done on a thread. Every search after it pays one "
        "query encoding and a comparison with each memory, under 10 ms at a "
        "few hundred. Off, nothing changes."),
+    _t("memory.search_encoder", 1, int, 0, 1,
+       "Rank memory search with its own encoder (gte-small, about 130 MB) rather "
+       "than the shared one. 1 is on. Needs memory.embeddings.",
+       "The shared encoder scores a question about a category low against its "
+       "members ('what creative hobbies do I do' / 'I knit'), so such questions came "
+       "back empty; on the dev questions this took search from 35/45 to 42/45. Loads "
+       "in the background on the first search; until then, and if it fails, search "
+       "ranks as before. Each memory is encoded once per run of the app."),
+    _t("memory.search_min_similarity", 0.80, float, 0.0, 1.0,
+       "Similarity to a question that a memory needs to count as a meaning-based "
+       "match, on the search encoder's own scale (it runs 0.7-0.9, not 0.2-0.6).",
+       "Lower returns something for more questions about things never said; higher "
+       "drops real answers. 0.80 kept 92% of dev answers and left a third of the "
+       "never-said questions empty, as the shared encoder's 0.30 floor did."),
     _t("memory.embeddings_min_similarity", 0.30, float, 0.0, 1.0,
        "Cosine similarity a memory needs to count as a meaning-based match.",
        "Too low and every question returns something, including questions "

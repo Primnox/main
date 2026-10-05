@@ -102,6 +102,123 @@ def _tag(text: str) -> bytes:
     return hashlib.sha1(f"{retrieval.ENCODER}\0{text}".encode("utf-8")).digest()[:_TAG]
 
 
+# ── The search encoder ───────────────────────────────────────────────────────
+# Search ranks with a second, stronger encoder. MiniLM ranks paraphrases well but
+# scores a question about a category low against its members: "what creative
+# hobbies do I do" gave "in the evenings I knit" 0.18, below the floor, so search
+# came back empty. gte-small (33M, MIT) took dev search from 35/45 to 42/45
+# (scripts/bench_memory_encoders.py). Only search uses it. The write-time rules,
+# the verifier and the memory head keep MiniLM: their thresholds, and the head's
+# training shortlists, are set on its similarity scale; gte's runs 0.7-0.9.
+SEARCH_ENCODER = "thenlper/gte-small"
+# Texts encoded inline by one search; a store with more uncached is filled on a
+# thread and that search ranks with MiniLM meanwhile.
+SEARCH_SYNC_LIMIT = 512
+_SEARCH_CACHE_MAX = 50_000
+_search_fn = None
+_search_state = {"loading": False, "failed": False}
+_search_lock = threading.Lock()
+_search_done = threading.Event()
+# text -> unit vector, in this process only: keyed by text, so an edit is a miss
+_search_vectors: dict[str, array] = {}
+
+
+def _load_search_encoder() -> None:
+    global _search_fn
+    with _search_lock:
+        if _search_fn is not None or _search_state["loading"] or _search_state["failed"]:
+            return
+        _search_state["loading"] = True
+
+    def work() -> None:
+        global _search_fn
+        try:
+            import torch
+            from transformers import AutoModel, AutoTokenizer
+            tokenizer = AutoTokenizer.from_pretrained(SEARCH_ENCODER)
+            model = AutoModel.from_pretrained(SEARCH_ENCODER).eval()
+
+            def embed(texts: list[str]):
+                batch = tokenizer(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")
+                with torch.no_grad():
+                    hidden = model(**batch).last_hidden_state
+                mask = batch["attention_mask"].unsqueeze(-1).float()
+                pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
+                return torch.nn.functional.normalize(pooled, dim=1)
+
+            with _search_lock:
+                _search_fn, _search_state["loading"] = embed, False
+        except Exception:
+            log.warning("memory search encoder %s could not be loaded; search ranks with %s",
+                        SEARCH_ENCODER, "the shared encoder", exc_info=True)
+            with _search_lock:
+                _search_state["loading"], _search_state["failed"] = False, True
+        finally:
+            _search_done.set()
+
+    threading.Thread(target=work, name="memory-search-encoder", daemon=True).start()
+
+
+def search_encoder(wait_s: float = 0.0):
+    """The search encoder, starting its load if needed; None until it is up."""
+    if _search_fn is None and not _search_state["failed"]:
+        _load_search_encoder()
+        if wait_s:
+            _search_done.wait(wait_s)
+    return _search_fn
+
+
+def prepare_search(wait_s: float = 0.0) -> bool:
+    return search_encoder(wait_s) is not None
+
+
+def _search_encode(texts: list[str]) -> bool:
+    fn = _search_fn
+    for i in range(0, len(texts), BATCH):
+        raw = fn(texts[i:i + BATCH])
+        rows = raw.tolist() if hasattr(raw, "tolist") else raw
+        for text, row in zip(texts[i:i + BATCH], rows):
+            _search_vectors[text] = _unit(array("f", row))
+    return True
+
+
+def _fill_search_later(texts: list[str]) -> None:
+    if not _filling.acquire(blocking=False):
+        return
+
+    def work() -> None:
+        try:
+            _search_encode(texts)
+        except Exception:
+            log.warning("memory search encoder: filling the cache failed", exc_info=True)
+        finally:
+            _filling.release()
+
+    threading.Thread(target=work, name="memory-search-fill", daemon=True).start()
+
+
+def rank_for_search(query: str, rows: list[dict], *, min_similarity: float) -> list[str] | None:
+    """Ids of `rows` by the search encoder's similarity to `query`, best first, at or
+    above `min_similarity` (on its own scale). None when it is not up, or when it
+    would have to encode too much of the store to answer now."""
+    if search_encoder() is None:
+        return None
+    if len(_search_vectors) > _SEARCH_CACHE_MAX:
+        _search_vectors.clear()
+    missing = [t for t in dict.fromkeys(r["text"] for r in rows) if t not in _search_vectors]
+    if len(missing) > SEARCH_SYNC_LIMIT:
+        _fill_search_later(missing)
+        return None
+    try:
+        _search_encode(missing + ([query] if query not in _search_vectors else []))
+    except Exception:
+        log.warning("memory search encoder failed; ranking with the shared encoder", exc_info=True)
+        return None
+    q = _search_vectors[query]
+    scored = sorted(((cosine(q, _search_vectors[r["text"]]), r["id"]) for r in rows), reverse=True)
+    return [i for s, i in scored if s >= min_similarity]
+
+
 def pack(text: str, vec: array) -> bytes:
     return _tag(text) + vec.tobytes()
 

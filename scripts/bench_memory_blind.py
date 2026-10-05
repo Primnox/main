@@ -201,6 +201,12 @@ def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = Fa
             raise SystemExit("the sentence encoder could not be loaded; refusing to score the "
                              "embeddings arm against the lexical fallback (--embeddings off "
                              "scores the word rules alone)")
+    if tunables.get("memory.embeddings") and tunables.get("memory.search_encoder"):
+        from primnox2.memory import embeddings as enc
+        if hasattr(enc, "prepare_search") and not enc.prepare_search(300):
+            raise SystemExit("the search encoder could not be loaded; refusing to score search "
+                             "with the shared encoder under its name (PRIMNOX2_MEMORY_SEARCH_ENCODER=0 "
+                             "scores the shared one)")
     if tunables.get("memory.head"):
         from primnox2.memory import head
         if not head.prepare():

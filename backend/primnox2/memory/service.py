@@ -1005,9 +1005,14 @@ def _semantic_ranking(query: str, rows: list[tuple]) -> list[str] | None:
     from ..settings import tunables
     if not tunables.get('memory.embeddings'):
         return None
+    candidates = [{"id": r[0], "text": r[1]} for r in rows]
+    if tunables.get('memory.search_encoder'):
+        ranked = embeddings.rank_for_search(
+            query, candidates, min_similarity=tunables.get('memory.search_min_similarity'))
+        if ranked is not None:
+            return ranked
     return embeddings.rank(
-        query, [{"id": r[0], "text": r[1]} for r in rows],
-        min_similarity=tunables.get('memory.embeddings_min_similarity'))
+        query, candidates, min_similarity=tunables.get('memory.embeddings_min_similarity'))
 
 
 def search(query: str, limit: int = 20, *, as_of=None,
