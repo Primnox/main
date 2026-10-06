@@ -1,0 +1,1857 @@
+[
+ {
+  "scenario": "alejandro-buenos-aires-student",
+  "today": "2026-03-10",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-15",
+    "text": "First year at UBA studying architecture.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-25",
+    "text": "Living in a shared apartment in Palermo with Matias.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-10",
+    "text": "I take the D line subway to campus every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-20",
+    "text": "Drinking so much mate to stay awake for studio projects.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-05",
+    "text": "Went to Lollapalooza Argentina this weekend, it was insane!",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-18",
+    "text": "Started dating Camila.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-02",
+    "text": "My laptop is a clunky old ThinkPad from 2019.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-15",
+    "text": "Started going to a climbing gym in Belgrano.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-01",
+    "text": "Switched my major to Industrial Design.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-20",
+    "text": "Moved out of the Palermo flat. Rented a tiny studio in Almagro just for myself.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-05",
+    "text": "The Almagro studio has a great view of the street.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-15",
+    "text": "Taking the bus, colectivo 132, to class now instead of the subway.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-02",
+    "text": "Got a part-time job as a barista at a specialty coffee shop.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-20",
+    "text": "Camila and I broke up. It just wasn't working out.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-10",
+    "text": "My sister Valentina just got accepted into medical school!",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-25",
+    "text": "Finally upgraded my laptop. Bought an M2 MacBook Air for design work.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-11-12",
+    "text": "I'm trying a vegan diet this month to see how it makes me feel.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-11-28",
+    "text": "Quit the barista job. It was taking up too much time from my studies.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-15",
+    "text": "Thinking about doing a semester abroad in Spain next year.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-01-05",
+    "text": "Adopted a street dog! Named him Tango.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-01-20",
+    "text": "Actually, I gave up on being vegan. Missed asado way too much.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-02-02",
+    "text": "Started a new internship at a local design agency called Forma.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-12",
+    "text": "Still loving my industrial design classes.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-25",
+    "text": "Tango destroyed my favorite pair of sneakers today.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-28",
+    "text": "Forma agency promoted me from intern to junior designer!",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-03-02",
+    "text": "Joined a casual weekend football league with some friends.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What am I studying at university?",
+    "type": "current",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where am I living right now?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How do I get to campus?",
+    "type": "current",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What computer do I use?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where do I work?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What's the name of my pet?",
+    "type": "current",
+    "answer_ids": [
+     "s20",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Am I a vegan?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where did I live back in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-15"
+   },
+   {
+    "id": "q9",
+    "text": "Who was my girlfriend in August?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q10",
+    "text": "Where was I working in October?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q11",
+    "text": "What was my major when I started the year?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q12",
+    "text": "What sports or physical activities do I do?",
+    "type": "multi",
+    "answer_ids": [
+     "s8",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What's my mother's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "How much is my rent in Almagro?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What do I drink to stay awake?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   }
+  ]
+ },
+ {
+  "scenario": "fatima-accra-retired-teacher",
+  "today": "2026-04-20",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-01",
+    "text": "Enjoying my retirement, living in Osu near the busy markets.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-15",
+    "text": "Still driving my old Toyota Yaris everywhere.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-30",
+    "text": "Taking medication for my high blood pressure every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-10",
+    "text": "My daughter Aisha had a baby boy! I'm a grandmother again.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-25",
+    "text": "I spend my Tuesdays volunteering at the local library.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-10",
+    "text": "Using a basic Nokia phone just for calls and texts.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-28",
+    "text": "My knees have been hurting, so the doctor told me to stop taking long walks.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-14",
+    "text": "Went to Cape Coast for a beautiful weekend trip with my sisters.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-30",
+    "text": "Sold the Yaris. My eyesight isn't great at night so I've stopped driving.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-15",
+    "text": "My son bought me an iPhone so I can finally video call the grandkids!",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-02",
+    "text": "I love using WhatsApp on the new iPhone to send morning prayers.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-10-20",
+    "text": "Moved out of Osu. I bought a quieter bungalow in East Legon.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-05",
+    "text": "My sister Khadija moved into the spare room in East Legon with me.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-20",
+    "text": "Aisha went back to work at the bank this week.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-12-08",
+    "text": "Stopped volunteering at the library. It was getting too tiring to commute.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-12-24",
+    "text": "Instead, I've started a small garden in my backyard for exercise.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-01-10",
+    "text": "I really hope I can visit Mecca next year if my health allows.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-01-25",
+    "text": "Blood pressure has been excellent, so the doctor took me off the medication entirely!",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-02-10",
+    "text": "Khadija went back to her own village, so I'm living alone again.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-02-28",
+    "text": "I hired a young lady named Grace who comes twice a week to help with cleaning.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-03-15",
+    "text": "The garden is blooming beautifully, it brings me so much joy.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-03-25",
+    "text": "I've taken up knitting to keep my hands busy in the evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-04-02",
+    "text": "Grace found a full-time job, so she doesn't clean for me anymore.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-04-10",
+    "text": "Now a boy named Kwame comes on Saturdays to help with the heavy garden work.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-04-15",
+    "text": "My knees are feeling much better, doctor cleared me for short morning walks!",
+    "replaces": [
+     "s7"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where is my house located?",
+    "type": "current",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What phone am I using?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Am I on blood pressure medication?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who lives in my house with me?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who helps me around the house right now?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Do I drive my own car?",
+    "type": "current",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Am I allowed to go for walks?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "In August 2025, what kind of phone did I have?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q9",
+    "text": "In July 2025, where did I volunteer?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-07-15"
+   },
+   {
+    "id": "q10",
+    "text": "Where was I living in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-09-01"
+   },
+   {
+    "id": "q11",
+    "text": "In early January 2026, who was living with me?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2026-01-05"
+   },
+   {
+    "id": "q12",
+    "text": "Was I taking medication for my heart in December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q13",
+    "text": "What are my current hobbies at home?",
+    "type": "multi",
+    "answer_ids": [
+     "s16",
+     "s21",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What is the name of my new grandson?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "How old is my sister Khadija?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ },
+ {
+  "scenario": "budi-jakarta-software-engineer",
+  "today": "2026-05-15",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-01",
+    "text": "Working as a backend dev at Tokopedia, mostly writing Go.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-10",
+    "text": "I report to Rina on the payments team.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-25",
+    "text": "Renting a tiny kost in South Jakarta to be close to the office.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-05",
+    "text": "My daily commute on the MRT is honestly the best part of my morning.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-20",
+    "text": "The kost doesn't have a kitchen, but there are so many warungs nearby.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-08",
+    "text": "Eating mostly vegetarian these days to try and lose some weight.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-25",
+    "text": "Got myself a mechanical keyboard, a Keychron K2, for my home setup.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-09-10",
+    "text": "Flew to Bali for the weekend to attend a friend's wedding!",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-09-22",
+    "text": "Rina got promoted, so now I report to a guy named Arif.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-10-15",
+    "text": "Also bought an ultrawide monitor for coding.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-11-05",
+    "text": "Left Tokopedia entirely. Joined a crypto startup called NusaCoin as a senior engineer.",
+    "replaces": [
+     "s1",
+     "s9"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-11-20",
+    "text": "My brother Andi just bought a new car.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-12-10",
+    "text": "NusaCoin is fully remote, so I don't have a commute anymore.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-12-28",
+    "text": "Since I work remotely, I moved out of the kost and rented a bigger apartment in Depok.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-01-15",
+    "text": "The crypto market crashed and NusaCoin laid off half the staff, including me.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-02-05",
+    "text": "Gave up on the vegetarian thing, I was craving chicken satay way too much.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-02-20",
+    "text": "Thinking about just freelancing for a while until the job market recovers.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-03-05",
+    "text": "Started a new job as a full-stack developer at Gojek.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-03-20",
+    "text": "My manager at Gojek is a woman named Sari.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-04-02",
+    "text": "Really enjoying being back at a large, stable company.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-04-15",
+    "text": "Gojek wants us in the office 3 days a week, so I'm riding a GoRide motorcycle taxi to work now.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-04-28",
+    "text": "Spilled coffee all over my Keychron K2, completely ruined it.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-05-05",
+    "text": "Replaced the broken keyboard with a Logitech MX Keys.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-05-10",
+    "text": "Finally got around to buying a decent ergonomic office chair for my apartment.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which company do I work for?",
+    "type": "current",
+    "answer_ids": [
+     "s18",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is my manager?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What kind of keyboard do I use?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How do I commute to the office?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where am I living?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What is my dietary preference right now?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What kind of monitor do I have?",
+    "type": "current",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where did I live in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3",
+     "s5"
+    ],
+    "as_of": "2025-10-25"
+   },
+   {
+    "id": "q9",
+    "text": "In December 2025, which company was I working for?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q10",
+    "text": "Back in August 2025, who did I report to at work?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q11",
+    "text": "How was I getting to work during my first few months at Tokopedia?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-07-15"
+   },
+   {
+    "id": "q12",
+    "text": "What equipment is part of my current home office setup?",
+    "type": "multi",
+    "answer_ids": [
+     "s10",
+     "s23",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What neighborhood in Depok is my apartment in?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "How much was my salary at NusaCoin?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What keyboard was I using in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-09-15"
+   }
+  ]
+ },
+ {
+  "scenario": "daria-warsaw-graphic-designer",
+  "today": "2026-06-30",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-07-10",
+    "text": "Just moved into a cozy flat in Mokotów with my boyfriend Tomasz.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-07-22",
+    "text": "Currently freelancing full-time, taking on mainly branding projects.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-05",
+    "text": "Driving a leased Skoda Octavia, which is great for weekend trips.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-18",
+    "text": "We adopted a rescue cat named Luna!",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-09-02",
+    "text": "I've been doing yoga every morning to deal with back pain.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-09-15",
+    "text": "Attended a massive design conference in Berlin last week.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-10-01",
+    "text": "Switched my main design tool from Illustrator to Figma for everything.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-10-20",
+    "text": "Tomasz and I broke up, so I am staying on a friend's couch temporarily.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-11-05",
+    "text": "Finally got my own apartment in the Praga district.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-11-20",
+    "text": "The new place in Praga has amazing high ceilings.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-12-10",
+    "text": "I got tired of freelancing and accepted a senior designer role at an agency called PixelArt.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-12-28",
+    "text": "Returned the Skoda lease. I'm just using trams and buses now to save money.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2026-01-15",
+    "text": "My friend Kasia is getting married next summer!",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2026-02-02",
+    "text": "Started taking pottery classes on Thursday evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2026-02-20",
+    "text": "PixelArt lost a major client, so they let go of a bunch of people, including me.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-03-10",
+    "text": "Thinking about moving to Spain for a few months to clear my head.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-03-25",
+    "text": "Back to freelancing for now. Mostly doing UI work.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-04-10",
+    "text": "My yoga studio closed down, so I've started swimming instead for my back.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-04-28",
+    "text": "Got a new MacBook Pro 14-inch to handle heavy rendering.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-05-15",
+    "text": "Also bought an iPad Pro for sketching out ideas.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-05-25",
+    "text": "Decided I hate swimming. I bought a stationary bike for the apartment.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-06-05",
+    "text": "Luna the cat is still my best little coworker.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-06-15",
+    "text": "I started seeing someone new, a guy named Piotr.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-06-25",
+    "text": "He's a chef, so we've been eating incredibly well.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where am I living?",
+    "type": "current",
+    "answer_ids": [
+     "s9",
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my current job situation?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Am I dating anyone?",
+    "type": "current",
+    "answer_ids": [
+     "s23",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Do I own a car?",
+    "type": "current",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What do I do for exercise?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who is my pet?",
+    "type": "current",
+    "answer_ids": [
+     "s4",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What design tool do I use primarily?",
+    "type": "current",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "In September 2025, who was I living with?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-09-10"
+   },
+   {
+    "id": "q9",
+    "text": "Back in August 2025, how was I getting around the city?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q10",
+    "text": "In January 2026, where was I working?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2026-01-20"
+   },
+   {
+    "id": "q11",
+    "text": "What was my main form of exercise at the end of last year?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-12-30"
+   },
+   {
+    "id": "q12",
+    "text": "What Apple devices do I use for my design work?",
+    "type": "multi",
+    "answer_ids": [
+     "s19",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Which yoga studio was I going to?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "How old is Piotr?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "In early October 2025, who was my boyfriend?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-10-05"
+   }
+  ]
+ },
+ {
+  "scenario": "hassan-cairo-pharmacist",
+  "today": "2026-08-12",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-09-05",
+    "text": "Working the night shift at El-Ezaby Pharmacy in Nasr City.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-09-20",
+    "text": "Living with my parents in Heliopolis while I save up money.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-08",
+    "text": "Driving my dad's old Hyundai Elantra to work every day.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-10-25",
+    "text": "I play squash at the local club every Tuesday evening.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-11-10",
+    "text": "I drink like four cups of Turkish coffee a day just to survive the night shifts.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-11-28",
+    "text": "Got engaged to my fiancée, Layla! We are so happy.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-12-15",
+    "text": "We had a huge engagement party at a hotel by the Nile.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-01-05",
+    "text": "Transferred to the day shift at El-Ezaby, finally sleeping normally.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2026-01-22",
+    "text": "Since I'm on days now, I cut back to just one cup of coffee in the morning.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2026-02-10",
+    "text": "We are hoping to get married next summer and find a place in New Cairo.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2026-02-28",
+    "text": "Layla broke off the engagement. It's a long story, but we are done.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2026-03-15",
+    "text": "My cousin Omar just moved to Dubai for an engineering job.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2026-04-02",
+    "text": "I couldn't stand being at the old job after the breakup, so I quit El-Ezaby.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2026-04-20",
+    "text": "Found a new job as a clinical pharmacist at Dar El Fouad Hospital.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-05-05",
+    "text": "The hospital is too far to drive, so I take the company shuttle bus now.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-05-22",
+    "text": "The hospital shuttle is surprisingly comfortable and has AC.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-06-10",
+    "text": "Finally moved out of my parents' house! Rented a small flat in 6th of October City.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-06-25",
+    "text": "Adopted a parrot to keep me company in the new apartment. Named him Zazu.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-07-08",
+    "text": "Also started collecting vintage Egyptian stamps as a quiet hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-07-20",
+    "text": "Zazu was too noisy for an apartment, so I gave him to a friend who has an aviary.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-07-28",
+    "text": "Loving the new job at the hospital, the clinical work is so rewarding.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-08-01",
+    "text": "Picked up a quiet Siamese cat named Cleo instead. Much better for apartment life.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-08-05",
+    "text": "Changed my mind about the coffee, I'm back to drinking three cups a day because the hospital is so busy.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-08-08",
+    "text": "My favorite food is definitely koshary from Abou Tarek.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-08-10",
+    "text": "Cleo loves to sleep right on my keyboard when I'm reading.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where am I working?",
+    "type": "current",
+    "answer_ids": [
+     "s14",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How do I get to work?",
+    "type": "current",
+    "answer_ids": [
+     "s15",
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where do I live?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Am I engaged to be married?",
+    "type": "current",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Do I have any pets?",
+    "type": "current",
+    "answer_ids": [
+     "s22",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "How much coffee do I drink?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is my favorite food?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Do I live with my parents?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "In October 2025, what shift was I working at the pharmacy?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q10",
+    "text": "Back in November 2025, how was I getting to work?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-11-20"
+   },
+   {
+    "id": "q11",
+    "text": "In January 2026, who was my fiancée?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q12",
+    "text": "Where was I living on New Year's Day 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2026-01-01"
+   },
+   {
+    "id": "q13",
+    "text": "What hobbies or sports do I do in my free time?",
+    "type": "multi",
+    "answer_ids": [
+     "s4",
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What breed of dog do I have?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What is my dad's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ },
+ {
+  "scenario": "chloe-auckland-marine-biologist",
+  "today": "2026-10-01",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-11-10",
+    "text": "I work as a researcher at the university doing marine biology surveys.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-11-25",
+    "text": "Living in a flatshare in Ponsonby with two flatmates.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-12-05",
+    "text": "I'm severely allergic to peanuts, have to carry an EpiPen everywhere.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-12-20",
+    "text": "Discovered I'm also slightly allergic to kiwi fruit, it makes my mouth itch.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2026-01-12",
+    "text": "Currently using a Samsung Galaxy S23.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2026-01-28",
+    "text": "Taking the ferry every day across the harbor for my fieldwork.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2026-02-15",
+    "text": "My flatmate Liam is moving to Australia next month.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-03-02",
+    "text": "Decided I wanted my own space. Moved out of the Ponsonby flatshare into a 1-bedroom in Devonport.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2026-03-20",
+    "text": "Dropped my Samsung in the ocean during a survey.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2026-03-22",
+    "text": "Bought an iPhone 15 Pro to replace the phone I drowned.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2026-04-10",
+    "text": "The camera on this iPhone is amazing for taking photos of tidal pools.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2026-04-28",
+    "text": "My fieldwork phase ended, so now I just take the bus to the main campus for lab work.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2026-05-15",
+    "text": "Started training for a half marathon!",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2026-06-05",
+    "text": "Went to a massive rugby match at Eden Park this weekend.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2026-06-22",
+    "text": "My funding ran out, so I left the university.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-07-10",
+    "text": "Got hired by a private environmental consultancy called EcoOcean.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-07-28",
+    "text": "EcoOcean gave me a company car, a Toyota Hilux, so I drive everywhere now.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-08-15",
+    "text": "Hurt my knee running, so the doctor said absolutely no more marathon training.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-08-25",
+    "text": "Took up paddleboarding instead, since it's lower impact on my joints.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-09-02",
+    "text": "I'd love to do a research trip to Antarctica someday.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-09-12",
+    "text": "The iPhone screen shattered completely, completely unusable.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-09-15",
+    "text": "Reverted to a cheap Motorola Moto G I bought second-hand.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-09-20",
+    "text": "We adopted a rescue greyhound named Dash!",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-09-22",
+    "text": "Paddleboarding has been incredibly peaceful on the weekends.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-09-28",
+    "text": "I'm keeping Dash on a strict grain-free diet since he has a sensitive stomach.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who do I work for?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What phone am I using right now?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How do I get around?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where am I living?",
+    "type": "current",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Do I have a pet?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What water sport do I do?",
+    "type": "current",
+    "answer_ids": [
+     "s19",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What kind of diet is my dog on?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "In January 2026, what phone did I have?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q9",
+    "text": "Back in February 2026, how was I commuting?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2026-02-20"
+   },
+   {
+    "id": "q10",
+    "text": "In May 2026, where was I working?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2026-05-20"
+   },
+   {
+    "id": "q11",
+    "text": "Where was I living in December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q12",
+    "text": "What food allergies do I have?",
+    "type": "multi",
+    "answer_ids": [
+     "s3",
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Do I eat seafood?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What is the name of my boss at EcoOcean?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "Why did I stop running?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   }
+  ]
+ }
+]
