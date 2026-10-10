@@ -1,0 +1,382 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Raj",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Didi",
+   "type": "person",
+   "aliases": [
+    "didi",
+    "my didi",
+    "Raj's didi"
+   ],
+   "link": "Raj's older sister, shares the flat"
+  },
+  "F3": {
+   "name": "Dzerzhinsky district",
+   "type": "place",
+   "aliases": [],
+   "link": "where Raj rents a flat"
+  },
+  "F4": {
+   "name": "Akademgorodok",
+   "type": "place",
+   "aliases": [],
+   "link": "where Raj's old flat is"
+  },
+  "F5": {
+   "name": "Raj's landlord",
+   "type": "person",
+   "aliases": [
+    "landlord",
+    "the landlord"
+   ],
+   "link": "Raj's landlord"
+  },
+  "F6": {
+   "name": "Raj's therapist",
+   "type": "person",
+   "aliases": [
+    "therapist",
+    "the therapist"
+   ],
+   "link": "Raj's therapist"
+  },
+  "F7": {
+   "name": "Mithu",
+   "type": "pet",
+   "aliases": [
+    "parrot",
+    "my parrot"
+   ],
+   "link": "Raj's parrot"
+  },
+  "F8": {
+   "name": "deaf center",
+   "type": "organisation",
+   "aliases": [
+    "the center",
+    "the deaf center",
+    "center"
+   ],
+   "link": "where Raj worked evening shifts"
+  },
+  "F9": {
+   "name": "Misha",
+   "type": "person",
+   "aliases": [
+    "my manager",
+    "Raj's manager"
+   ],
+   "link": "Raj's manager at the deaf center"
+  },
+  "F10": {
+   "name": "Lada Niva",
+   "type": "thing",
+   "aliases": [
+    "Lada",
+    "the Lada"
+   ],
+   "link": "Raj's car"
+  },
+  "F11": {
+   "name": "Buran snowmobile",
+   "type": "thing",
+   "aliases": [
+    "Buran",
+    "the snowmobile"
+   ],
+   "link": "Raj's snowmobile"
+  },
+  "F12": {
+   "name": "Raj's granddaughter",
+   "type": "person",
+   "aliases": [
+    "poti",
+    "my poti"
+   ],
+   "link": "Raj's granddaughter"
+  },
+  "F13": {
+   "name": "Billa",
+   "type": "pet",
+   "aliases": [
+    "the stray cat",
+    "my cat"
+   ],
+   "link": "Raj's adopted stray cat"
+  },
+  "F14": {
+   "name": "Raj's neighbor",
+   "type": "person",
+   "aliases": [
+    "padosi",
+    "neighbor",
+    "the neighbor"
+   ],
+   "link": "Raj's noisy neighbor"
+  },
+  "F15": {
+   "name": "housing committee",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Raj files neighbor disputes"
+  },
+  "F16": {
+   "name": "Rostelecom",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Raj's internet provider"
+  },
+  "F17": {
+   "name": "Sberbank",
+   "type": "organisation",
+   "aliases": [
+    "Sberbank card"
+   ],
+   "link": "Raj's bank"
+  },
+  "F18": {
+   "name": "Elena",
+   "type": "person",
+   "aliases": [
+    "my supervisor",
+    "Raj's supervisor"
+   ],
+   "link": "Raj's supervisor for the captioning gig"
+  },
+  "F19": {
+   "name": "electric trike",
+   "type": "thing",
+   "aliases": [
+    "the trike",
+    "simple electric trike"
+   ],
+   "link": "Raj's electric trike"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.health": "many",
+  "F1.pet": "many",
+  "F1.work_hours": "one",
+  "F1.manager": "one",
+  "F1.transport": "one",
+  "F12.events": "many",
+  "F1.phone": "one",
+  "F1.plans": "many",
+  "F1.employer": "one",
+  "F1.events": "many",
+  "F1.finances": "one",
+  "F1.skype": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.health"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.work_hours"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F9",
+    "F8"
+   ],
+   "slot": "F1.manager"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F9",
+    "F8"
+   ],
+   "slot": "F1.manager"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.transport"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.transport"
+  },
+  "s9": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.events"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.employer"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.employer"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.work_hours"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.finances"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.skype"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F13",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F2",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.skype"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F10",
+    "F11"
+   ],
+   "slot": "F1.transport"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.work_hours"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.manager"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F11",
+    "F19"
+   ],
+   "slot": "F1.transport"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

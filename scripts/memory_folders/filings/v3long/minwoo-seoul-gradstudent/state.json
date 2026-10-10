@@ -1,0 +1,782 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Minwoo",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sinchon studio officetel",
+   "type": "place",
+   "aliases": [
+    "new studio officetel in Sinchon",
+    "Sinchon studio",
+    "the Sinchon officetel"
+   ],
+   "link": "where Minwoo lived"
+  },
+  "F3": {
+   "name": "Yuna",
+   "type": "person",
+   "aliases": [
+    "Yuna"
+   ],
+   "link": "Minwoo's partner"
+  },
+  "F4": {
+   "name": "Busan Cultural Foundation",
+   "type": "organisation",
+   "aliases": [
+    "the Busan Cultural Foundation",
+    "cultural foundation"
+   ],
+   "link": "Yuna's former employer"
+  },
+  "F5": {
+   "name": "Professor Park",
+   "type": "person",
+   "aliases": [
+    "Professor Park"
+   ],
+   "link": "Minwoo's professor"
+  },
+  "F6": {
+   "name": "Professor Park's computer vision lab",
+   "type": "organisation",
+   "aliases": [
+    "computer vision lab",
+    "the lab",
+    "our lab"
+   ],
+   "link": "Minwoo's lab"
+  },
+  "F7": {
+   "name": "Minji",
+   "type": "person",
+   "aliases": [
+    "my younger sister",
+    "younger sister Minji"
+   ],
+   "link": "Minwoo's younger sister"
+  },
+  "F8": {
+   "name": "Dr. Cho",
+   "type": "person",
+   "aliases": [
+    "Psychiatrist",
+    "Dr. Cho"
+   ],
+   "link": "Minwoo's psychiatrist"
+  },
+  "F9": {
+   "name": "SK Telecom",
+   "type": "organisation",
+   "aliases": [
+    "SK Telecom"
+   ],
+   "link": "telecom provider"
+  },
+  "F10": {
+   "name": "Sungho",
+   "type": "person",
+   "aliases": [
+    "Sungho's floor in Wangsimni",
+    "my friend Sungho"
+   ],
+   "link": "Minwoo's friend and flatmate"
+  },
+  "F11": {
+   "name": "Shared villa in Hoegi",
+   "type": "place",
+   "aliases": [
+    "shared villa in Hoegi"
+   ],
+   "link": "where Minwoo lived"
+  },
+  "F12": {
+   "name": "KakaoBank",
+   "type": "organisation",
+   "aliases": [
+    "KakaoBank"
+   ],
+   "link": "Minwoo's bank"
+  },
+  "F13": {
+   "name": "Peakers",
+   "type": "place",
+   "aliases": [
+    "Peakers bouldering gym in Jongno",
+    "Peakers bouldering gym",
+    "climbing gym"
+   ],
+   "link": "Minwoo's climbing gym"
+  },
+  "F14": {
+   "name": "Breville Bambino espresso machine",
+   "type": "thing",
+   "aliases": [
+    "Breville Bambino espresso machine",
+    "compact Breville Bambino espresso machine"
+   ],
+   "link": "Minwoo's espresso machine"
+  },
+  "F15": {
+   "name": "Coupang",
+   "type": "organisation",
+   "aliases": [
+    "Coupang",
+    "Coupang Rocket Wow"
+   ],
+   "link": "online shopping service"
+  },
+  "F16": {
+   "name": "iPhone 15 Pro",
+   "type": "thing",
+   "aliases": [
+    "iPhone 15 Pro in natural titanium",
+    "iPhone 15 Pro"
+   ],
+   "link": "Minwoo's phone"
+  },
+  "F17": {
+   "name": "Fritz Coffee Company",
+   "type": "organisation",
+   "aliases": [
+    "Fritz Coffee Company"
+   ],
+   "link": "coffee roaster"
+  },
+  "F18": {
+   "name": "Kenji",
+   "type": "person",
+   "aliases": [
+    "a tutor named Kenji",
+    "Kenji"
+   ],
+   "link": "Minwoo's Japanese tutor"
+  },
+  "F19": {
+   "name": "Shinhan Bank",
+   "type": "organisation",
+   "aliases": [
+    "Shinhan Bank"
+   ],
+   "link": "Minwoo's bank"
+  },
+  "F20": {
+   "name": "Bori",
+   "type": "pet",
+   "aliases": [
+    "cream Jindo dog named Bori",
+    "Bori"
+   ],
+   "link": "Minwoo's childhood dog"
+  },
+  "F21": {
+   "name": "Studio officetel in Anam",
+   "type": "place",
+   "aliases": [
+    "solo studio officetel in Anam",
+    "the Anam studio",
+    "Anam officetel",
+    "solo studio officetel in Anam near the back gate of campus"
+   ],
+   "link": "where Minwoo lived"
+  },
+  "F22": {
+   "name": "M2 MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "M2 MacBook Air",
+    "my primary laptop"
+   ],
+   "link": "Minwoo's laptop"
+  },
+  "F23": {
+   "name": "Brompton folding bike",
+   "type": "thing",
+   "aliases": [
+    "matte black Brompton folding bike",
+    "Brompton folding bike"
+   ],
+   "link": "Yuna's bike"
+  },
+  "F24": {
+   "name": "The Climb",
+   "type": "place",
+   "aliases": [
+    "The Climb in Hongdae",
+    "The Climb"
+   ],
+   "link": "Minwoo's climbing gym"
+  },
+  "F25": {
+   "name": "Busan Port Authority",
+   "type": "organisation",
+   "aliases": [
+    "the Busan Port Authority",
+    "Busan Port Authority"
+   ],
+   "link": "Yuna's employer"
+  },
+  "F26": {
+   "name": "University graduate residence hall",
+   "type": "place",
+   "aliases": [
+    "the university graduate residence hall",
+    "campus graduate housing",
+    "graduate residence hall"
+   ],
+   "link": "where Minwoo lives"
+  },
+  "F27": {
+   "name": "Kkami",
+   "type": "pet",
+   "aliases": [
+    "1-year-old rescued black shorthair cat",
+    "Kkami"
+   ],
+   "link": "Minwoo's cat"
+  },
+  "F28": {
+   "name": "Nari",
+   "type": "pet",
+   "aliases": [
+    "Kkami's sister",
+    "sweet calico named Nari",
+    "Nari"
+   ],
+   "link": "Minwoo's cat"
+  },
+  "F29": {
+   "name": "Minwoo's father",
+   "type": "person",
+   "aliases": [
+    "My dad",
+    "his old sedan",
+    "my dad"
+   ],
+   "link": "Minwoo's father"
+  },
+  "F30": {
+   "name": "Hyundai Ioniq 5",
+   "type": "thing",
+   "aliases": [
+    "new Hyundai Ioniq 5 electric car",
+    "Hyundai Ioniq 5"
+   ],
+   "link": "Minwoo's father's car"
+  },
+  "F31": {
+   "name": "Songdo apartment",
+   "type": "place",
+   "aliases": [
+    "an apartment in Songdo, Incheon",
+    "Songdo apartment"
+   ],
+   "link": "where Minji lives"
+  },
+  "F32": {
+   "name": "16-inch M3 Max MacBook Pro",
+   "type": "thing",
+   "aliases": [
+    "16-inch M3 Max MacBook Pro with 64GB RAM",
+    "16-inch M3 Max MacBook Pro"
+   ],
+   "link": "Minwoo's laptop"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.medication": "many",
+  "F3.job": "one",
+  "F1.routine": "many",
+  "F1.studies": "one",
+  "F7.lives_in": "one",
+  "F7.job": "one",
+  "F1.events": "many",
+  "F6.routine": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F1.finances": "many",
+  "F1.sport": "many",
+  "F1.hobby": "many",
+  "F6.finances": "many",
+  "F1.trip": "many",
+  "F1.pet": "many",
+  "F1.computer": "one",
+  "F3.transport": "many",
+  "F1.diet": "many",
+  "F1.plans": "many",
+  "F1.relationship": "many",
+  "F29.car": "one",
+  "F27.routine": "many",
+  "F7.computer": "one",
+  "F6.events": "many",
+  "F27.diet": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s3": {
+   "folders": [
+    "F3",
+    "F4"
+   ],
+   "slot": "F3.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.studies"
+  },
+  "s6": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s8": {
+   "folders": [
+    "F6",
+    "F5"
+   ],
+   "slot": "F6.routine"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s10": {
+   "folders": [
+    "F6",
+    "F5"
+   ],
+   "slot": "F6.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F11",
+    "F10",
+    "F2",
+    "F9"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.sport"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F14",
+    "F6"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.finances"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.phone"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F3",
+    "F4"
+   ],
+   "slot": "F3.job"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.routine"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F19",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "s26": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.finances"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.sport"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.pet"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F10",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.routine"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.computer"
+  },
+  "s35": {
+   "folders": [
+    "F3",
+    "F23"
+   ],
+   "slot": "F3.transport"
+  },
+  "s36": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.job"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F24",
+    "F13"
+   ],
+   "slot": "F1.sport"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F14",
+    "F17",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.finances"
+  },
+  "s42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s44": {
+   "folders": [
+    "F3",
+    "F25"
+   ],
+   "slot": "F3.job"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F26",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.pet"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F10",
+    "F26"
+   ],
+   "slot": "F1.events"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F28",
+    "F27"
+   ],
+   "slot": "F1.pet"
+  },
+  "s53": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F13",
+    "F24"
+   ],
+   "slot": "F1.sport"
+  },
+  "s56": {
+   "folders": [
+    "F29",
+    "F30"
+   ],
+   "slot": "F29.car"
+  },
+  "s57": {
+   "folders": [
+    "F7",
+    "F31"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "s59": {
+   "folders": [
+    "F27",
+    "F28",
+    "F22"
+   ],
+   "slot": "F27.routine"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F32",
+    "F7",
+    "F22"
+   ],
+   "slot": "F1.computer"
+  },
+  "s61": {
+   "folders": [
+    "F3",
+    "F25"
+   ],
+   "slot": "F3.job"
+  },
+  "s62": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s63": {
+   "folders": [
+    "F27",
+    "F28"
+   ],
+   "slot": "F27.diet"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

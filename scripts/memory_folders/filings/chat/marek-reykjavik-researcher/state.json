@@ -1,0 +1,492 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Marek",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Reykjavik",
+   "type": "place",
+   "aliases": [],
+   "link": "where Marek lives"
+  },
+  "F3": {
+   "name": "Jón",
+   "type": "person",
+   "aliases": [
+    "my friend",
+    "Marek's friend",
+    "my flatmate",
+    "Marek's flatmate"
+   ],
+   "link": "Marek's friend and flatmate"
+  },
+  "F4": {
+   "name": "Ewa",
+   "type": "person",
+   "aliases": [
+    "my flatmate",
+    "Marek's flatmate",
+    "my friend",
+    "Marek's friend"
+   ],
+   "link": "Marek's flatmate"
+  },
+  "F5": {
+   "name": "Philippines",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ewa is from"
+  },
+  "F6": {
+   "name": "Poland",
+   "type": "place",
+   "aliases": [],
+   "link": "where Kasia lives"
+  },
+  "F7": {
+   "name": "local bakery",
+   "type": "organisation",
+   "aliases": [
+    "the bakery",
+    "bakery",
+    "Ewa's bakery"
+   ],
+   "link": "where Ewa works"
+  },
+  "F8": {
+   "name": "Kasia",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Marek's daughter"
+   ],
+   "link": "Marek's daughter"
+  },
+  "F9": {
+   "name": "Toyota Yaris",
+   "type": "thing",
+   "aliases": [
+    "2010 Toyota Yaris",
+    "my Toyota Yaris",
+    "Marek's Toyota Yaris",
+    "my car",
+    "Marek's car"
+   ],
+   "link": "Marek's car"
+  },
+  "F10": {
+   "name": "Filip",
+   "type": "person",
+   "aliases": [
+    "my grandson",
+    "Marek's grandson"
+   ],
+   "link": "Marek's grandson"
+  },
+  "F11": {
+   "name": "Iceland",
+   "type": "place",
+   "aliases": [],
+   "link": "where Filip lives"
+  },
+  "F12": {
+   "name": "Hlíðaskóli",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Filip's school"
+  },
+  "F13": {
+   "name": "Reykjavik Chess Club",
+   "type": "organisation",
+   "aliases": [
+    "chess club"
+   ],
+   "link": "chess club Marek belongs to"
+  },
+  "F14": {
+   "name": "Warsaw",
+   "type": "place",
+   "aliases": [],
+   "link": "where Marek's grandmother lived"
+  },
+  "F15": {
+   "name": "Marek's grandmother",
+   "type": "person",
+   "aliases": [
+    "my grandmother"
+   ],
+   "link": "Marek's grandmother"
+  },
+  "F16": {
+   "name": "Skoda Fabia",
+   "type": "thing",
+   "aliases": [
+    "used Skoda Fabia",
+    "my Skoda Fabia",
+    "Marek's Skoda Fabia",
+    "my car",
+    "Marek's car"
+   ],
+   "link": "Marek's car"
+  },
+  "F17": {
+   "name": "Hagaskóli",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Filip's school"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.birth_year": "one",
+  "F1.studies": "many",
+  "F1.lives_in": "one",
+  "F1.flatmates": "many",
+  "F1.phone": "one",
+  "F4.origin": "one",
+  "F4.trip": "many",
+  "F4.job": "one",
+  "F1.finances": "many",
+  "F8.job": "one",
+  "F1.health": "many",
+  "F1.car": "one",
+  "F10.lives_in": "one",
+  "F10.school": "one",
+  "F1.hobby": "many",
+  "F1.commute": "one",
+  "F3.hobby": "many",
+  "F3.routine": "many",
+  "F4.studies": "many",
+  "F1.religion": "one",
+  "F1.events": "many",
+  "F1.diet": "many",
+  "F1.medication": "many",
+  "F1.surname": "one",
+  "F1.routine": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.birth_year"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.flatmates"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f8": {
+   "folders": [
+    "F4",
+    "F5"
+   ],
+   "slot": "F4.origin"
+  },
+  "f9": {
+   "folders": [
+    "F4",
+    "F1",
+    "F6"
+   ],
+   "slot": "F4.trip"
+  },
+  "f10": {
+   "folders": [
+    "F4",
+    "F7"
+   ],
+   "slot": "F4.job"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F8",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f12": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.job"
+  },
+  "f13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "f16": {
+   "folders": [
+    "F10",
+    "F11"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f18": {
+   "folders": [
+    "F10",
+    "F12"
+   ],
+   "slot": "F10.school"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "f22": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.hobby"
+  },
+  "f23": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.routine"
+  },
+  "f24": {
+   "folders": [
+    "F4",
+    "F7"
+   ],
+   "slot": "F4.job"
+  },
+  "f25": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.studies"
+  },
+  "f26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.religion"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.car"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f31": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.job"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.religion"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.religion"
+  },
+  "f35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f38": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.hobby"
+  },
+  "f39": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.job"
+  },
+  "f40": {
+   "folders": [
+    "F10",
+    "F17"
+   ],
+   "slot": "F10.school"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.surname"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.surname"
+  },
+  "f44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}

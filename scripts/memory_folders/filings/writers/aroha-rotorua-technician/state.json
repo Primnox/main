@@ -1,0 +1,313 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Aroha",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "geothermal power plant",
+   "type": "organisation",
+   "aliases": [
+    "the power plant"
+   ],
+   "link": "where Aroha worked as a technician"
+  },
+  "F3": {
+   "name": "Rotorua",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aroha used to live"
+  },
+  "F4": {
+   "name": "Kumara",
+   "type": "pet",
+   "aliases": [],
+   "link": "Aroha's late cat"
+  },
+  "F5": {
+   "name": "Pāua",
+   "type": "pet",
+   "aliases": [
+    "paua"
+   ],
+   "link": "Aroha's cat"
+  },
+  "F6": {
+   "name": "Toyota Corolla",
+   "type": "thing",
+   "aliases": [
+    "the corolla",
+    "my old toyota corolla",
+    "the Corolla"
+   ],
+   "link": "Aroha's former car"
+  },
+  "F7": {
+   "name": "Aroha's sister",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Aroha's sister"
+  },
+  "F8": {
+   "name": "Auckland",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aroha's sister used to live"
+  },
+  "F9": {
+   "name": "Wellington",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aroha's sister lives now"
+  },
+  "F10": {
+   "name": "Aroha's best friend",
+   "type": "person",
+   "aliases": [
+    "my best friend"
+   ],
+   "link": "Aroha's best friend"
+  },
+  "F11": {
+   "name": "Department of Conservation",
+   "type": "organisation",
+   "aliases": [
+    "DOC"
+   ],
+   "link": "where Aroha works as a ranger"
+  },
+  "F12": {
+   "name": "Taupō",
+   "type": "place",
+   "aliases": [
+    "taupo"
+   ],
+   "link": "where Aroha lives now"
+  },
+  "F13": {
+   "name": "Hawaii",
+   "type": "place",
+   "aliases": [],
+   "link": "Aroha's June holiday destination"
+  },
+  "F14": {
+   "name": "Tama",
+   "type": "pet",
+   "aliases": [
+    "my puppy"
+   ],
+   "link": "Aroha's puppy"
+  },
+  "F15": {
+   "name": "ute",
+   "type": "thing",
+   "aliases": [
+    "the ute",
+    "work ute"
+   ],
+   "link": "Aroha's work vehicle"
+  },
+  "F16": {
+   "name": "Aroha's cousin",
+   "type": "person",
+   "aliases": [
+    "my cousin"
+   ],
+   "link": "Aroha's cousin"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.pet": "many",
+  "F1.netball": "one",
+  "F1.car": "one",
+  "F1.favorite_food": "one",
+  "F7.lives_in": "one",
+  "F1.instrument": "one",
+  "F1.diet": "one",
+  "F10.car": "one",
+  "F1.trip": "many",
+  "F16.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.netball"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.car"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.favorite_food"
+  },
+  "s7": {
+   "folders": [
+    "F7",
+    "F8",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.instrument"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.netball"
+  },
+  "s11": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.car"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.job"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F12",
+    "F11",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F7",
+    "F9",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.trip"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F6",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.instrument"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.favorite_food"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.job"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.netball"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.diet"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

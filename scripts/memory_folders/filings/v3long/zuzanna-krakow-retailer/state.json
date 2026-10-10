@@ -1,0 +1,672 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Zuzanna",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Vistula Vipers",
+   "type": "organisation",
+   "aliases": [
+    "the Vipers"
+   ],
+   "link": "Zuzanna's former esports team"
+  },
+  "F3": {
+   "name": "Mateusz",
+   "type": "person",
+   "aliases": [
+    "flatmate"
+   ],
+   "link": "Zuzanna's flatmate"
+  },
+  "F4": {
+   "name": "Podgórze flat",
+   "type": "place",
+   "aliases": [
+    "shared two-bed flat in Podgórze",
+    "our Podgórze apartment",
+    "the flat"
+   ],
+   "link": "Zuzanna's apartment"
+  },
+  "F5": {
+   "name": "McFit",
+   "type": "place",
+   "aliases": [
+    "McFit gym near Mogilskie roundabout"
+   ],
+   "link": "gym Zuzanna went to"
+  },
+  "F6": {
+   "name": "Dr. Wójcik",
+   "type": "person",
+   "aliases": [],
+   "link": "Zuzanna's doctor"
+  },
+  "F7": {
+   "name": "Filip",
+   "type": "person",
+   "aliases": [],
+   "link": "Zuzanna's boyfriend"
+  },
+  "F8": {
+   "name": "Kuba",
+   "type": "person",
+   "aliases": [],
+   "link": "Zuzanna's friend"
+  },
+  "F9": {
+   "name": "Tymon",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "younger brother"
+   ],
+   "link": "Zuzanna's brother"
+  },
+  "F10": {
+   "name": "Mood",
+   "type": "place",
+   "aliases": [
+    "Mood bouldering gym in Zabłocie"
+   ],
+   "link": "bouldering gym Zuzanna attends"
+  },
+  "F11": {
+   "name": "Alchemia",
+   "type": "place",
+   "aliases": [
+    "Alchemia in Kazimierz"
+   ],
+   "link": "where Mateusz works"
+  },
+  "F12": {
+   "name": "Kluska",
+   "type": "pet",
+   "aliases": [],
+   "link": "Zuzanna's cat"
+  },
+  "F13": {
+   "name": "Zuzanna's landlord",
+   "type": "person",
+   "aliases": [
+    "landlord"
+   ],
+   "link": "Zuzanna's landlord"
+  },
+  "F14": {
+   "name": "Borys",
+   "type": "pet",
+   "aliases": [],
+   "link": "Zuzanna's childhood dog"
+  },
+  "F15": {
+   "name": "Empik",
+   "type": "organisation",
+   "aliases": [
+    "Empik in Galeria Krakowska"
+   ],
+   "link": "where Zuzanna works"
+  },
+  "F16": {
+   "name": "CD Projekt Red",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Kuba works"
+  },
+  "F17": {
+   "name": "Zuzanna's mother",
+   "type": "person",
+   "aliases": [
+    "mum",
+    "Mum",
+    "mother"
+   ],
+   "link": "Zuzanna's mother"
+  },
+  "F18": {
+   "name": "Zuzanna's sister",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sister"
+   ],
+   "link": "Zuzanna's sister"
+  },
+  "F19": {
+   "name": "Bigos",
+   "type": "pet",
+   "aliases": [],
+   "link": "Zuzanna's cat"
+  },
+  "F20": {
+   "name": "Karma",
+   "type": "place",
+   "aliases": [
+    "Karma coffee roasters on Krupnicza",
+    "Karma coffee roasters"
+   ],
+   "link": "where Mateusz works"
+  },
+  "F21": {
+   "name": "Pani Beata",
+   "type": "person",
+   "aliases": [
+    "my manager",
+    "manager"
+   ],
+   "link": "Zuzanna's manager"
+  },
+  "F22": {
+   "name": "Miodowa studio",
+   "type": "place",
+   "aliases": [
+    "studio on Miodowa street in Kazimierz",
+    "studio on Miodowa street"
+   ],
+   "link": "Zuzanna's apartment"
+  },
+  "F23": {
+   "name": "Nadwiślańska ceramics studio",
+   "type": "place",
+   "aliases": [
+    "ceramics studio on Nadwiślańska",
+    "studio on Nadwiślańska"
+   ],
+   "link": "where Zuzanna takes ceramics classes"
+  },
+  "F24": {
+   "name": "Tarnów primary school",
+   "type": "organisation",
+   "aliases": [
+    "the primary school back in Tarnów",
+    "primary school in Tarnów"
+   ],
+   "link": "where Zuzanna's mother works"
+  },
+  "F25": {
+   "name": "Good Lood",
+   "type": "place",
+   "aliases": [
+    "Good Lood on Plac Wolnica"
+   ],
+   "link": "ice cream shop Zuzanna visited"
+  },
+  "F26": {
+   "name": "Ania",
+   "type": "person",
+   "aliases": [],
+   "link": "Zuzanna's coworker"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.rent": "one",
+  "F1.routine": "many",
+  "F1.fitness": "many",
+  "F1.monitor": "one",
+  "F1.vehicle": "one",
+  "F1.phone": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.computer": "one",
+  "F4.notes": "many",
+  "F1.partner": "one",
+  "F1.bank_account": "one",
+  "F1.subscriptions": "many",
+  "F1.savings_goal": "many",
+  "F1.events": "many",
+  "F9.studies": "one",
+  "F1.plans": "many",
+  "F3.job": "one",
+  "F1.pet": "many",
+  "F8.job": "one",
+  "F15.notes": "many",
+  "F17.phone": "one",
+  "F22.balcony": "one",
+  "F1.diet": "one",
+  "F1.work_schedule": "one",
+  "F1.birthday": "one",
+  "F1.hobby": "many",
+  "F17.job": "one",
+  "F1.notes": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.fitness"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.monitor"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.computer"
+  },
+  "s10": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.notes"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.partner"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bank_account"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.savings_goal"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.events"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.studies"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F10",
+    "F5",
+    "F8"
+   ],
+   "slot": "F1.fitness"
+  },
+  "s24": {
+   "folders": [
+    "F3",
+    "F11",
+    "F4"
+   ],
+   "slot": "F3.job"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.pet"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F4",
+    "F13"
+   ],
+   "slot": "F1.rent"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.partner"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.computer"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.job"
+  },
+  "s35": {
+   "folders": [
+    "F8",
+    "F16"
+   ],
+   "slot": "F8.job"
+  },
+  "s36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s38": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.notes"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bank_account"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.events"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F4",
+    "F18"
+   ],
+   "slot": "F1.events"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F10",
+    "F5"
+   ],
+   "slot": "F1.fitness"
+  },
+  "s44": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.studies"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s46": {
+   "folders": [
+    "F17"
+   ],
+   "slot": "F17.phone"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F19",
+    "F12"
+   ],
+   "slot": "F1.pet"
+  },
+  "s48": {
+   "folders": [
+    "F3",
+    "F20",
+    "F11"
+   ],
+   "slot": "F3.job"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F15",
+    "F21"
+   ],
+   "slot": "F1.job"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F22",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.routine"
+  },
+  "s52": {
+   "folders": [
+    "F22"
+   ],
+   "slot": "F22.balcony"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.notes"
+  },
+  "s54": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.birthday"
+  },
+  "s58": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.notes"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s61": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s62": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s63": {
+   "folders": [
+    "F17",
+    "F24"
+   ],
+   "slot": "F17.job"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F25",
+    "F26"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

@@ -1,0 +1,663 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Jeremiah",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Perth",
+   "type": "place",
+   "aliases": [
+    "Perth"
+   ],
+   "link": "where Jeremiah grew up"
+  },
+  "F3": {
+   "name": "Hobart",
+   "type": "place",
+   "aliases": [
+    "Hobart"
+   ],
+   "link": "where Jeremiah lives"
+  },
+  "F4": {
+   "name": "2015 Honda Accord",
+   "type": "thing",
+   "aliases": [
+    "Honda Accord",
+    "Accord",
+    "my car",
+    "Jeremiah's car"
+   ],
+   "link": "Jeremiah's car"
+  },
+  "F5": {
+   "name": "CBA",
+   "type": "organisation",
+   "aliases": [
+    "CBA",
+    "Jeremiah's bank"
+   ],
+   "link": "Jeremiah's bank"
+  },
+  "F6": {
+   "name": "Leo",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Leo",
+    "Jeremiah's son"
+   ],
+   "link": "Jeremiah's son"
+  },
+  "F7": {
+   "name": "Mia",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Mia",
+    "Jeremiah's daughter"
+   ],
+   "link": "Jeremiah's daughter"
+  },
+  "F8": {
+   "name": "Barnaby",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "Barnaby",
+    "my cat Barnaby",
+    "Jeremiah's cat"
+   ],
+   "link": "Jeremiah's cat"
+  },
+  "F9": {
+   "name": "squash",
+   "type": "activity",
+   "aliases": [
+    "competitive squash",
+    "squash"
+   ],
+   "link": "sport Jeremiah plays"
+  },
+  "F10": {
+   "name": "the airline",
+   "type": "organisation",
+   "aliases": [
+    "my airline",
+    "the airline",
+    "Jeremiah's airline"
+   ],
+   "link": "where Jeremiah works"
+  },
+  "F11": {
+   "name": "St. Peter's Church",
+   "type": "organisation",
+   "aliases": [
+    "St. Peter's Church",
+    "St. Peter's",
+    "my church"
+   ],
+   "link": "church Jeremiah attends"
+  },
+  "F12": {
+   "name": "the local library",
+   "type": "place",
+   "aliases": [
+    "local library",
+    "the local library",
+    "the library"
+   ],
+   "link": "where Jeremiah volunteers"
+  },
+  "F13": {
+   "name": "Sarah",
+   "type": "person",
+   "aliases": [
+    "my neighbor",
+    "Sarah",
+    "Jeremiah's neighbor"
+   ],
+   "link": "Jeremiah's neighbor"
+  },
+  "F14": {
+   "name": "St. Peter's Church choir",
+   "type": "organisation",
+   "aliases": [
+    "church choir",
+    "my church choir",
+    "the choir",
+    "St. Peter's Church choir"
+   ],
+   "link": "choir Jeremiah sings in"
+  },
+  "F15": {
+   "name": "Hobart Roasters",
+   "type": "organisation",
+   "aliases": [
+    "Hobart Roasters"
+   ],
+   "link": "coffee roaster Jeremiah won coffee from"
+  },
+  "F16": {
+   "name": "Greyhound Rescue",
+   "type": "organisation",
+   "aliases": [
+    "Greyhound Rescue"
+   ],
+   "link": "organisation Jeremiah fostered for"
+  },
+  "F17": {
+   "name": "Buster",
+   "type": "pet",
+   "aliases": [
+    "retired greyhound",
+    "my foster greyhound",
+    "foster greyhound",
+    "Buster"
+   ],
+   "link": "Jeremiah's foster dog"
+  },
+  "F18": {
+   "name": "Bendigo Bank",
+   "type": "organisation",
+   "aliases": [
+    "Bendigo Bank"
+   ],
+   "link": "Jeremiah's bank"
+  },
+  "F19": {
+   "name": "the handbell ensemble",
+   "type": "organisation",
+   "aliases": [
+    "the handbell ensemble",
+    "handbell ensemble"
+   ],
+   "link": "ensemble Jeremiah joined"
+  },
+  "F20": {
+   "name": "the hospital",
+   "type": "place",
+   "aliases": [
+    "the hospital",
+    "hospital"
+   ],
+   "link": "where Jeremiah volunteers"
+  },
+  "F21": {
+   "name": "Jasper",
+   "type": "pet",
+   "aliases": [
+    "Jasper",
+    "my cat Jasper",
+    "second cat"
+   ],
+   "link": "Jeremiah's cat"
+  },
+  "F22": {
+   "name": "third cat",
+   "type": "pet",
+   "aliases": [
+    "a third cat",
+    "third cat",
+    "my third cat"
+   ],
+   "link": "Jeremiah's cat"
+  },
+  "F23": {
+   "name": "New Zealand",
+   "type": "place",
+   "aliases": [
+    "New Zealand"
+   ],
+   "link": "where Jeremiah plans to visit"
+  },
+  "F24": {
+   "name": "foster police dog",
+   "type": "pet",
+   "aliases": [
+    "my foster police dog",
+    "foster police dog"
+   ],
+   "link": "Jeremiah's foster dog"
+  },
+  "F25": {
+   "name": "Toyota Camry",
+   "type": "thing",
+   "aliases": [
+    "Toyota Camry",
+    "Camry",
+    "used Toyota Camry",
+    "my car",
+    "Jeremiah's car"
+   ],
+   "link": "Jeremiah's car"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.grew_up_in": "one",
+  "F1.job": "one",
+  "F1.health": "many",
+  "F1.lives_in": "one",
+  "F1.relationship": "one",
+  "F1.car": "one",
+  "F1.finances": "many",
+  "F1.bank": "one",
+  "F1.routine": "many",
+  "F6.age": "one",
+  "F7.age": "one",
+  "F1.pet": "many",
+  "F8.breed": "one",
+  "F1.sport": "many",
+  "F1.retirement": "one",
+  "F1.church": "one",
+  "F1.volunteering": "many",
+  "F7.allergies": "many",
+  "F1.neighbor": "many",
+  "F1.choir": "one",
+  "F14.schedule": "one",
+  "F1.allergies": "many",
+  "F1.events": "many",
+  "F17.name": "one",
+  "F6.lives_in": "one",
+  "F15.events": "many",
+  "F16.events": "many",
+  "F1.handbell_ensemble": "one",
+  "F21.breed": "one",
+  "F6.job": "one",
+  "F1.travel_plans": "many",
+  "F22.events": "many",
+  "F24.events": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.grew_up_in"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.bank"
+  },
+  "f10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f11": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.age"
+  },
+  "f12": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.age"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.pet"
+  },
+  "f14": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.breed"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.retirement"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.retirement"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.church"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f21": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.allergies"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.neighbor"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F14",
+    "F11"
+   ],
+   "slot": "F1.choir"
+  },
+  "f24": {
+   "folders": [
+    "F14"
+   ],
+   "slot": "F14.schedule"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F16",
+    "F17"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f29": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.name"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.bank"
+  },
+  "f31": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "f32": {
+   "folders": [
+    "F15"
+   ],
+   "slot": "F15.events"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f34": {
+   "folders": [
+    "F16"
+   ],
+   "slot": "F16.events"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F16",
+    "F17"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f36": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.age"
+  },
+  "f37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.choir"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.handbell_ensemble"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f43": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.pet"
+  },
+  "f46": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.breed"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f48": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.job"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.pet"
+  },
+  "f51": {
+   "folders": [
+    "F22",
+    "F1",
+    "F21"
+   ],
+   "slot": "F22.events"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "f53": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.travel_plans"
+  },
+  "f54": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f55": {
+   "folders": [
+    "F24",
+    "F1"
+   ],
+   "slot": "F24.events"
+  },
+  "f56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f57": {
+   "folders": [
+    "F1",
+    "F25",
+    "F4"
+   ],
+   "slot": "F1.car"
+  }
+ }
+}

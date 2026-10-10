@@ -1,0 +1,692 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Kenji",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Hassamu house",
+   "type": "place",
+   "aliases": [
+    "the old two-story wooden house in Hassamu",
+    "the Hassamu house",
+    "my house in Hassamu"
+   ],
+   "link": "Kenji's former house"
+  },
+  "F3": {
+   "name": "Subaru Pleo",
+   "type": "thing",
+   "aliases": [
+    "my silver 2012 Subaru Pleo kei car",
+    "the Subaru Pleo",
+    "silver 2012 Subaru Pleo"
+   ],
+   "link": "Kenji's former car"
+  },
+  "F4": {
+   "name": "Dr. Ishii",
+   "type": "person",
+   "aliases": [
+    "Dr. Ishii at the Kotoni clinic"
+   ],
+   "link": "Kenji's doctor"
+  },
+  "F5": {
+   "name": "Kotoni clinic",
+   "type": "organisation",
+   "aliases": [
+    "the Kotoni clinic"
+   ],
+   "link": "Kenji's clinic"
+  },
+  "F6": {
+   "name": "Yumi",
+   "type": "person",
+   "aliases": [
+    "my daughter Yumi",
+    "my daughter"
+   ],
+   "link": "Kenji's daughter"
+  },
+  "F7": {
+   "name": "Otaru",
+   "type": "place",
+   "aliases": [],
+   "link": "where Yumi lives and works"
+  },
+  "F8": {
+   "name": "Kii-chan",
+   "type": "pet",
+   "aliases": [
+    "my yellow canary Kii-chan",
+    "my canary"
+   ],
+   "link": "Kenji's canary"
+  },
+  "F9": {
+   "name": "Etsuko",
+   "type": "person",
+   "aliases": [],
+   "link": "Kenji's late wife"
+  },
+  "F10": {
+   "name": "North Pacific Bank",
+   "type": "organisation",
+   "aliases": [
+    "Hokuyo Bank",
+    "North Pacific Bank Kotoni branch"
+   ],
+   "link": "Kenji's former bank"
+  },
+  "F11": {
+   "name": "Hokkaido Shimbun",
+   "type": "organisation",
+   "aliases": [
+    "the daily Hokkaido Shimbun print paper"
+   ],
+   "link": "newspaper Kenji subscribes to"
+  },
+  "F12": {
+   "name": "Kenji's father",
+   "type": "person",
+   "aliases": [
+    "my late father"
+   ],
+   "link": "Kenji's late father"
+  },
+  "F13": {
+   "name": "Daiki",
+   "type": "person",
+   "aliases": [
+    "my son Daiki",
+    "my son"
+   ],
+   "link": "Kenji's son"
+  },
+  "F14": {
+   "name": "Asahikawa",
+   "type": "place",
+   "aliases": [],
+   "link": "where Daiki lives and works"
+  },
+  "F15": {
+   "name": "Docomo flip phone",
+   "type": "thing",
+   "aliases": [
+    "my old Docomo flip phone",
+    "the flip phone"
+   ],
+   "link": "Kenji's former phone"
+  },
+  "F16": {
+   "name": "Kotoni rental flat",
+   "type": "place",
+   "aliases": [
+    "temporary third-floor rental flat near Kotoni Station",
+    "The Kotoni rental building"
+   ],
+   "link": "Kenji's temporary rental flat"
+  },
+  "F17": {
+   "name": "Shiro",
+   "type": "pet",
+   "aliases": [
+    "a big white Akita dog named Shiro"
+   ],
+   "link": "Kenji's childhood dog"
+  },
+  "F18": {
+   "name": "Masao",
+   "type": "person",
+   "aliases": [
+    "my younger brother Masao",
+    "my brother"
+   ],
+   "link": "Kenji's brother"
+  },
+  "F19": {
+   "name": "Docomo Raku-Raku smartphone",
+   "type": "thing",
+   "aliases": [
+    "a Docomo Raku-Raku smartphone"
+   ],
+   "link": "Kenji's phone"
+  },
+  "F20": {
+   "name": "Japan Post Bank",
+   "type": "organisation",
+   "aliases": [
+    "post office counter right across from Kotoni station"
+   ],
+   "link": "Kenji's bank"
+  },
+  "F21": {
+   "name": "Sato-san",
+   "type": "person",
+   "aliases": [
+    "my old railway inspection buddy Sato-san"
+   ],
+   "link": "Kenji's friend"
+  },
+  "F22": {
+   "name": "Ebetsu",
+   "type": "place",
+   "aliases": [],
+   "link": "where Yumi lives and works"
+  },
+  "F23": {
+   "name": "Mai",
+   "type": "person",
+   "aliases": [
+    "my granddaughter Mai",
+    "my granddaughter"
+   ],
+   "link": "Kenji's granddaughter"
+  },
+  "F24": {
+   "name": "Komorebi Senior Residence",
+   "type": "place",
+   "aliases": [
+    "Komorebi",
+    "assisted living",
+    "residence"
+   ],
+   "link": "assisted living facility Kenji moves into"
+  },
+  "F25": {
+   "name": "Subaru Forester",
+   "type": "thing",
+   "aliases": [
+    "a white 2021 Subaru Forester",
+    "white 2021 Subaru Forester"
+   ],
+   "link": "Daiki's car"
+  },
+  "F26": {
+   "name": "Sapporo City Hospital",
+   "type": "organisation",
+   "aliases": [
+    "the doctor at Sapporo City Hospital"
+   ],
+   "link": "hospital Kenji visits"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F1.medication": "many",
+  "F6.job": "one",
+  "F1.pet": "many",
+  "F1.finances": "many",
+  "F1.routine": "many",
+  "F1.health": "many",
+  "F13.car": "one",
+  "F1.phone": "one",
+  "F1.events": "many",
+  "F8.lives_in": "one",
+  "F18.health": "many",
+  "F13.phone": "one",
+  "F1.hobby": "many",
+  "F6.lives_in": "one",
+  "F23.events": "many",
+  "F24.features": "many",
+  "F1.subscriptions": "many",
+  "F24.finances": "many",
+  "F1.aid": "one",
+  "F13.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.medication"
+  },
+  "s4": {
+   "folders": [
+    "F6",
+    "F7",
+    "F1"
+   ],
+   "slot": "F6.job"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.finances"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F13",
+    "F14",
+    "F1",
+    "F2"
+   ],
+   "slot": "F13.car"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.medication"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F15",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F8",
+    "F1",
+    "F6",
+    "F7",
+    "F16"
+   ],
+   "slot": "F8.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s19": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.health"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F19",
+    "F15"
+   ],
+   "slot": "F1.phone"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F20",
+    "F10"
+   ],
+   "slot": "F1.finances"
+  },
+  "s23": {
+   "folders": [
+    "F13",
+    "F14"
+   ],
+   "slot": "F13.phone"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F5",
+    "F12"
+   ],
+   "slot": "F1.aid"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.medication"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s36": {
+   "folders": [
+    "F6",
+    "F7",
+    "F22"
+   ],
+   "slot": "F6.job"
+  },
+  "s37": {
+   "folders": [
+    "F23",
+    "F1",
+    "F22"
+   ],
+   "slot": "F23.events"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s39": {
+   "folders": [
+    "F24"
+   ],
+   "slot": "F24.features"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.health"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.routine"
+  },
+  "s43": {
+   "folders": [
+    "F24",
+    "F1"
+   ],
+   "slot": "F24.finances"
+  },
+  "s44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.aid"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F6",
+    "F22",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s47": {
+   "folders": [
+    "F13",
+    "F25"
+   ],
+   "slot": "F13.car"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F10",
+    "F20"
+   ],
+   "slot": "F1.finances"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.medication"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.medication"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.medication"
+  },
+  "s55": {
+   "folders": [
+    "F24"
+   ],
+   "slot": "F24.finances"
+  },
+  "s56": {
+   "folders": [
+    "F13",
+    "F14"
+   ],
+   "slot": "F13.job"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s58": {
+   "folders": [
+    "F24"
+   ],
+   "slot": "F24.features"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.aid"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F6",
+    "F13",
+    "F23",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s61": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.aid"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.routine"
+  },
+  "s63": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

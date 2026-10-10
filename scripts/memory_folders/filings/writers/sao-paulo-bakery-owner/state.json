@@ -1,0 +1,473 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sao",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sao's bakery",
+   "type": "organisation",
+   "aliases": [
+    "my padaria",
+    "padaria",
+    "the shop",
+    "the bakery"
+   ],
+   "link": "Sao's bakery"
+  },
+  "F3": {
+   "name": "Vila Mariana",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sao lives and works"
+  },
+  "F4": {
+   "name": "Marcos",
+   "type": "person",
+   "aliases": [
+    "marcos at the oven"
+   ],
+   "link": "baker at Sao's bakery"
+  },
+  "F5": {
+   "name": "Dani",
+   "type": "person",
+   "aliases": [
+    "dani at the counter"
+   ],
+   "link": "former counter worker at Sao's bakery"
+  },
+  "F6": {
+   "name": "Sao's flat",
+   "type": "place",
+   "aliases": [
+    "a flat in vila mariana",
+    "home"
+   ],
+   "link": "Sao's flat"
+  },
+  "F7": {
+   "name": "Rafa",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "husband rafa"
+   ],
+   "link": "Sao's husband"
+  },
+  "F8": {
+   "name": "Paulista accounting firm",
+   "type": "organisation",
+   "aliases": [
+    "a big firm on paulista",
+    "the firm"
+   ],
+   "link": "Rafa's former employer"
+  },
+  "F9": {
+   "name": "Bia",
+   "type": "person",
+   "aliases": [
+    "daughter bia",
+    "my daughter"
+   ],
+   "link": "Sao's daughter"
+  },
+  "F10": {
+   "name": "Thor",
+   "type": "pet",
+   "aliases": [
+    "our pug"
+   ],
+   "link": "Sao's pug"
+  },
+  "F11": {
+   "name": "Fiat Uno",
+   "type": "thing",
+   "aliases": [
+    "a fiat uno 2010",
+    "the car",
+    "uno"
+   ],
+   "link": "Sao's old car"
+  },
+  "F12": {
+   "name": "Sao's yoga studio",
+   "type": "place",
+   "aliases": [
+    "a studio near home"
+   ],
+   "link": "where Sao did yoga"
+  },
+  "F13": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [
+    "my sister camila",
+    "my sister"
+   ],
+   "link": "Sao's sister"
+  },
+  "F14": {
+   "name": "Camila's bakery",
+   "type": "organisation",
+   "aliases": [
+    "a bakery in campinas"
+   ],
+   "link": "Camila's bakery"
+  },
+  "F15": {
+   "name": "Campinas",
+   "type": "place",
+   "aliases": [],
+   "link": "where Camila's bakery is"
+  },
+  "F16": {
+   "name": "iFood",
+   "type": "organisation",
+   "aliases": [],
+   "link": "delivery platform used by Sao's bakery"
+  },
+  "F17": {
+   "name": "Julia",
+   "type": "person",
+   "aliases": [
+    "julia at the counter"
+   ],
+   "link": "counter worker at Sao's bakery"
+  },
+  "F18": {
+   "name": "Honda Fit",
+   "type": "thing",
+   "aliases": [
+    "new car",
+    "a honda fit"
+   ],
+   "link": "Sao's car"
+  },
+  "F19": {
+   "name": "Sao's mother",
+   "type": "person",
+   "aliases": [
+    "my mom",
+    "mom"
+   ],
+   "link": "Sao's mother"
+  },
+  "F20": {
+   "name": "Santos",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sao's mother lives"
+  },
+  "F21": {
+   "name": "Pinheiros",
+   "type": "place",
+   "aliases": [],
+   "link": "potential location for second shop"
+  },
+  "F22": {
+   "name": "Mel",
+   "type": "pet",
+   "aliases": [
+    "a puppy",
+    "a labrador named mel"
+   ],
+   "link": "Sao's dog"
+  },
+  "F23": {
+   "name": "Pedro",
+   "type": "person",
+   "aliases": [
+    "pedro for the oven"
+   ],
+   "link": "baker at Sao's bakery"
+  },
+  "F24": {
+   "name": "Sao's new flat",
+   "type": "place",
+   "aliases": [
+    "the new flat in pinheiros",
+    "new flat",
+    "the new place"
+   ],
+   "link": "Sao's flat"
+  },
+  "F25": {
+   "name": "Fintech",
+   "type": "organisation",
+   "aliases": [
+    "a fintech"
+   ],
+   "link": "Rafa's employer"
+  },
+  "F26": {
+   "name": "Sao's new yoga studio",
+   "type": "place",
+   "aliases": [
+    "a studio near the new place",
+    "studio near the new place"
+   ],
+   "link": "where Sao does yoga"
+  }
+ },
+ "slots": {
+  "F1.business": "many",
+  "F2.rent": "one",
+  "F2.location": "one",
+  "F2.staff": "many",
+  "F1.routine": "many",
+  "F1.health": "many",
+  "F1.lives_in": "one",
+  "F6.location": "one",
+  "F7.job": "one",
+  "F7.employer": "one",
+  "F9.age": "one",
+  "F9.education": "one",
+  "F9.routine": "many",
+  "F1.pet": "many",
+  "F10.breed": "one",
+  "F10.age": "one",
+  "F10.habits": "many",
+  "F1.car": "one",
+  "F11.model": "one",
+  "F1.allergies": "many",
+  "F1.events": "many",
+  "F1.hobby": "many",
+  "F13.business": "many",
+  "F14.location": "one",
+  "F2.services": "many",
+  "F11.status": "one",
+  "F18.details": "one",
+  "F19.lives_in": "one",
+  "F2.plans": "many",
+  "F10.health": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.business"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F4",
+    "F5"
+   ],
+   "slot": "F2.staff"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F2",
+    "F11"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F7",
+    "F1",
+    "F8"
+   ],
+   "slot": "F7.job"
+  },
+  "s7": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.education"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F13",
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F13.business"
+  },
+  "s13": {
+   "folders": [
+    "F2",
+    "F16"
+   ],
+   "slot": "F2.services"
+  },
+  "s14": {
+   "folders": [
+    "F2",
+    "F5",
+    "F17",
+    "F4"
+   ],
+   "slot": "F2.staff"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F18",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "s16": {
+   "folders": [
+    "F18"
+   ],
+   "slot": "F18.details"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F7",
+    "F8"
+   ],
+   "slot": "F7.job"
+  },
+  "s19": {
+   "folders": [
+    "F7",
+    "F2"
+   ],
+   "slot": "F7.job"
+  },
+  "s20": {
+   "folders": [
+    "F2",
+    "F1",
+    "F21",
+    "F7"
+   ],
+   "slot": "F2.plans"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.education"
+  },
+  "s23": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s24": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.health"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F22",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s26": {
+   "folders": [
+    "F2",
+    "F4",
+    "F23",
+    "F17"
+   ],
+   "slot": "F2.staff"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F24",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s28": {
+   "folders": [
+    "F7",
+    "F25"
+   ],
+   "slot": "F7.employer"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F26",
+    "F24"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}

@@ -1,0 +1,669 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Hoang",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Hoang's grocery shop",
+   "type": "organisation",
+   "aliases": [
+    "small grocery shop",
+    "the shop",
+    "my shop"
+   ],
+   "link": "Hoang's shop"
+  },
+  "F3": {
+   "name": "Mai",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Hoang's wife"
+   ],
+   "link": "Hoang's wife"
+  },
+  "F4": {
+   "name": "Honda Dream",
+   "type": "thing",
+   "aliases": [
+    "my trusty old Honda Dream",
+    "the old Honda Dream"
+   ],
+   "link": "Hoang's motorbike"
+  },
+  "F5": {
+   "name": "Tuan",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Hoang's son"
+   ],
+   "link": "Hoang's son"
+  },
+  "F6": {
+   "name": "Mimi",
+   "type": "pet",
+   "aliases": [
+    "stray tabby cat"
+   ],
+   "link": "Hoang's cat"
+  },
+  "F7": {
+   "name": "Linh",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Hoang's daughter"
+   ],
+   "link": "Hoang's daughter"
+  },
+  "F8": {
+   "name": "Cuong",
+   "type": "person",
+   "aliases": [],
+   "link": "employee at Hoang's shop"
+  },
+  "F9": {
+   "name": "VinFast Feliz",
+   "type": "thing",
+   "aliases": [
+    "electric scooter",
+    "The VinFast"
+   ],
+   "link": "Hoang's scooter"
+  },
+  "F10": {
+   "name": "Hoang's brother",
+   "type": "person",
+   "aliases": [
+    "my brother"
+   ],
+   "link": "Hoang's brother"
+  },
+  "F11": {
+   "name": "Vang",
+   "type": "pet",
+   "aliases": [
+    "the canary",
+    "little singing canary",
+    "singing canary",
+    "Vang the canary"
+   ],
+   "link": "Hoang's canary"
+  },
+  "F12": {
+   "name": "Honda Air Blade",
+   "type": "thing",
+   "aliases": [
+    "Air Blade"
+   ],
+   "link": "Tuan's motorbike"
+  },
+  "F13": {
+   "name": "Binh",
+   "type": "person",
+   "aliases": [
+    "my buddy Binh",
+    "my old friend",
+    "my old friend Binh",
+    "old friend Binh"
+   ],
+   "link": "Hoang's friend"
+  },
+  "F14": {
+   "name": "Trek bicycle",
+   "type": "thing",
+   "aliases": [
+    "Trek"
+   ],
+   "link": "Hoang's bicycle"
+  },
+  "F15": {
+   "name": "Den",
+   "type": "pet",
+   "aliases": [
+    "huge water buffalo",
+    "water buffalo"
+   ],
+   "link": "Hoang's childhood water buffalo"
+  },
+  "F16": {
+   "name": "the old cinema",
+   "type": "place",
+   "aliases": [
+    "old cinema"
+   ],
+   "link": "cinema on Hoang's street"
+  },
+  "F17": {
+   "name": "Da Lat",
+   "type": "place",
+   "aliases": [],
+   "link": "trip destination for Hoang and Mai"
+  },
+  "F18": {
+   "name": "Huy",
+   "type": "person",
+   "aliases": [
+    "Linh's new boyfriend",
+    "her new boyfriend Huy",
+    "Linh's boyfriend",
+    "Linh's ex-boyfriend"
+   ],
+   "link": "Linh's ex-boyfriend"
+  },
+  "F19": {
+   "name": "Toyota dealership",
+   "type": "organisation",
+   "aliases": [
+    "the big Toyota dealership on the edge of town",
+    "big Toyota dealership"
+   ],
+   "link": "where Huy works"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F2.location": "one",
+  "F1.routine": "many",
+  "F1.age": "one",
+  "F3.job": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.vehicle": "many",
+  "F1.diet": "many",
+  "F5.job": "one",
+  "F5.lives_in": "one",
+  "F2.pet": "many",
+  "F1.phone": "one",
+  "F7.routine": "many",
+  "F3.phone": "one",
+  "F2.staff": "many",
+  "F8.routine": "many",
+  "F9.description": "one",
+  "F2.inventory": "many",
+  "F2.plans": "many",
+  "F1.hobby": "many",
+  "F6.events": "many",
+  "F1.travel": "many",
+  "F1.finances": "many",
+  "F1.plans": "many",
+  "F7.job": "one",
+  "F3.routine": "many",
+  "F5.vehicle": "many",
+  "F13.lives_in": "one",
+  "F11.description": "one",
+  "F2.hours": "one",
+  "F1.pet": "many",
+  "F16.events": "many",
+  "F1.likes": "many",
+  "F18.job": "one",
+  "F18.employer": "one",
+  "F7.relationship": "one",
+  "F1.events": "many",
+  "F3.events": "many",
+  "F13.hobby": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.location"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s3": {
+   "folders": [
+    "F3",
+    "F1",
+    "F2"
+   ],
+   "slot": "F3.job"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s7": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s8": {
+   "folders": [
+    "F6",
+    "F1",
+    "F2"
+   ],
+   "slot": "F2.pet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s10": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2"
+   ],
+   "slot": "F7.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s12": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.phone"
+  },
+  "s13": {
+   "folders": [
+    "F2",
+    "F8",
+    "F1"
+   ],
+   "slot": "F2.staff"
+  },
+  "s14": {
+   "folders": [
+    "F8",
+    "F2"
+   ],
+   "slot": "F8.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F9",
+    "F4"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s16": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.description"
+  },
+  "s17": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.inventory"
+  },
+  "s18": {
+   "folders": [
+    "F8",
+    "F2"
+   ],
+   "slot": "F8.routine"
+  },
+  "s19": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.plans"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s24": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.travel"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F4",
+    "F9"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s27": {
+   "folders": [
+    "F2",
+    "F8"
+   ],
+   "slot": "F2.staff"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.diet"
+  },
+  "s29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s31": {
+   "folders": [
+    "F5",
+    "F1",
+    "F3"
+   ],
+   "slot": "F5.job"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.plans"
+  },
+  "s35": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2"
+   ],
+   "slot": "F7.job"
+  },
+  "s36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s38": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.routine"
+  },
+  "s39": {
+   "folders": [
+    "F2",
+    "F1",
+    "F7",
+    "F11"
+   ],
+   "slot": "F2.pet"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.phone"
+  },
+  "s41": {
+   "folders": [
+    "F5",
+    "F12"
+   ],
+   "slot": "F5.vehicle"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s43": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.job"
+  },
+  "s44": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.lives_in"
+  },
+  "s45": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.description"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F4",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s48": {
+   "folders": [
+    "F2",
+    "F1",
+    "F7"
+   ],
+   "slot": "F2.hours"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.pet"
+  },
+  "s50": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.events"
+  },
+  "s51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s52": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F3",
+    "F17"
+   ],
+   "slot": "F1.plans"
+  },
+  "s54": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s55": {
+   "folders": [
+    "F18",
+    "F7"
+   ],
+   "slot": "F18.job"
+  },
+  "s56": {
+   "folders": [
+    "F18",
+    "F19"
+   ],
+   "slot": "F18.employer"
+  },
+  "s57": {
+   "folders": [
+    "F7",
+    "F18"
+   ],
+   "slot": "F7.relationship"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s60": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s61": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.events"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F3",
+    "F17"
+   ],
+   "slot": "F1.travel"
+  },
+  "s63": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.finances"
+  },
+  "s64": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.hobby"
+  },
+  "s65": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s66": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

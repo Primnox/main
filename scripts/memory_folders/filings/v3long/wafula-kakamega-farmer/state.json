@@ -1,0 +1,527 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Wafula",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Wanjala",
+   "type": "person",
+   "aliases": [
+    "my eldest",
+    "eldest son",
+    "Wafula's eldest son",
+    "Wafula's son"
+   ],
+   "link": "Wafula's son"
+  },
+  "F3": {
+   "name": "Nekesa",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Wafula's daughter"
+   ],
+   "link": "Wafula's daughter"
+  },
+  "F4": {
+   "name": "Moi University",
+   "type": "organisation",
+   "aliases": [
+    "the university"
+   ],
+   "link": "where Nekesa studies"
+  },
+  "F5": {
+   "name": "Simiyu",
+   "type": "person",
+   "aliases": [
+    "my youngest boy",
+    "youngest son",
+    "Wafula's youngest son",
+    "Wafula's son"
+   ],
+   "link": "Wafula's son"
+  },
+  "F6": {
+   "name": "Simba",
+   "type": "pet",
+   "aliases": [
+    "guard dog"
+   ],
+   "link": "Wafula's dog"
+  },
+  "F7": {
+   "name": "Brookside",
+   "type": "organisation",
+   "aliases": [
+    "Brookside Dairy",
+    "the cooperative"
+   ],
+   "link": "dairy cooperative Wafula sells to"
+  },
+  "F8": {
+   "name": "Wekesa",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Wafula's brother"
+   ],
+   "link": "Wafula's brother"
+  },
+  "F9": {
+   "name": "Chui",
+   "type": "pet",
+   "aliases": [
+    "second dog",
+    "terrier mix"
+   ],
+   "link": "Wafula's dog"
+  },
+  "F10": {
+   "name": "Boxer 150",
+   "type": "thing",
+   "aliases": [
+    "the boxer motorcycle",
+    "Boxer motorcycle",
+    "motorcycle",
+    "used motorcycle"
+   ],
+   "link": "Wafula's motorcycle"
+  },
+  "F11": {
+   "name": "Wafula's sister",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Wafula's sister",
+    "sister"
+   ],
+   "link": "Wafula's sister"
+  },
+  "F12": {
+   "name": "Methodist Church",
+   "type": "organisation",
+   "aliases": [
+    "Methodist church",
+    "the Methodist church"
+   ],
+   "link": "church Wafula attends"
+  }
+ },
+ "slots": {
+  "F1.livestock": "many",
+  "F2.job": "one",
+  "F3.studies": "one",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F1.events": "many",
+  "F2.lives_in": "one",
+  "F5.job": "one",
+  "F1.routine": "many",
+  "F1.pet": "many",
+  "F6.traits": "many",
+  "F1.plans": "many",
+  "F7.partner": "many",
+  "F8.phone": "one",
+  "F1.vehicle": "one",
+  "F3.lives_in": "one",
+  "F3.job": "one",
+  "F5.relationship": "one",
+  "F7.events": "many",
+  "F11.events": "many",
+  "F9.events": "many",
+  "F5.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.job"
+  },
+  "s3": {
+   "folders": [
+    "F3",
+    "F4",
+    "F1"
+   ],
+   "slot": "F3.studies"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s9": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.traits"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s18": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s19": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.partner"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s23": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s25": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.phone"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s27": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s33": {
+   "folders": [
+    "F3",
+    "F4"
+   ],
+   "slot": "F3.studies"
+  },
+  "s34": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.job"
+  },
+  "s35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s38": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.partner"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s41": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s47": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s49": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.relationship"
+  },
+  "s50": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.job"
+  },
+  "s51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s52": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "s53": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.events"
+  },
+  "s54": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.events"
+  },
+  "s55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s57": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.events"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.routine"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s60": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

@@ -1,0 +1,548 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Fausto",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Maître Diop",
+   "type": "person",
+   "aliases": [
+    "el notario",
+    "le notaire"
+   ],
+   "link": "Fausto's former notary"
+  },
+  "F3": {
+   "name": "Fausto's uncle",
+   "type": "person",
+   "aliases": [
+    "uncle",
+    "my uncle"
+   ],
+   "link": "Fausto's uncle"
+  },
+  "F4": {
+   "name": "Bargny land",
+   "type": "place",
+   "aliases": [
+    "the land in Rufisque",
+    "the land in Bargny",
+    "the land",
+    "the estate"
+   ],
+   "link": "Fausto's inherited land"
+  },
+  "F5": {
+   "name": "Samsung Galaxy A32",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "o meu phone",
+    "this trusty Samsung",
+    "old Samsung Galaxy A32",
+    "my old Samsung"
+   ],
+   "link": "Fausto's phone"
+  },
+  "F6": {
+   "name": "Piscine Olympique",
+   "type": "place",
+   "aliases": [
+    "the pool",
+    "la piscine"
+   ],
+   "link": "where Fausto used to swim"
+  },
+  "F7": {
+   "name": "Corniche Ouest",
+   "type": "place",
+   "aliases": [
+    "Corniche",
+    "the Corniche"
+   ],
+   "link": "where Fausto used to walk"
+  },
+  "F8": {
+   "name": "ministry (education)",
+   "type": "organisation",
+   "aliases": [
+    "the ministry",
+    "el ministerio"
+   ],
+   "link": "Fausto's employer"
+  },
+  "F9": {
+   "name": "Sofia",
+   "type": "person",
+   "aliases": [
+    "my Sofia",
+    "her"
+   ],
+   "link": "Fausto's family member (student)"
+  },
+  "F10": {
+   "name": "Collège Saint-Michel",
+   "type": "organisation",
+   "aliases": [
+    "Saint-Michel"
+   ],
+   "link": "Sofia's former school"
+  },
+  "F11": {
+   "name": "Club Olympique de Dakar",
+   "type": "organisation",
+   "aliases": [
+    "COD",
+    "the tennis club"
+   ],
+   "link": "Fausto's former sports club"
+  },
+  "F12": {
+   "name": "Ngor community library",
+   "type": "organisation",
+   "aliases": [
+    "the Ngor library",
+    "the community library"
+   ],
+   "link": "where Fausto used to volunteer"
+  },
+  "F13": {
+   "name": "Radio Oxyjeunes",
+   "type": "organisation",
+   "aliases": [
+    "Oxyjeunes",
+    "the radio",
+    "the station"
+   ],
+   "link": "where Fausto used to broadcast"
+  },
+  "F14": {
+   "name": "Valencia cousin",
+   "type": "person",
+   "aliases": [
+    "my cousin in Valencia",
+    "my cousin"
+   ],
+   "link": "Fausto's cousin in Spain"
+  },
+  "F15": {
+   "name": "Spanish Schengen visa",
+   "type": "thing",
+   "aliases": [
+    "the Schengen visa",
+    "the Spain visa"
+   ],
+   "link": "Fausto's visa application"
+  },
+  "F16": {
+   "name": "Fausto's patio garden",
+   "type": "place",
+   "aliases": [
+    "the patio",
+    "the garden",
+    "el patio"
+   ],
+   "link": "Fausto's home garden"
+  },
+  "F17": {
+   "name": "Fausto's home",
+   "type": "place",
+   "aliases": [
+    "my home",
+    "my house",
+    "casa"
+   ],
+   "link": "Fausto's residence"
+  },
+  "F18": {
+   "name": "Dr. Cissé",
+   "type": "person",
+   "aliases": [
+    "el médico",
+    "my doctor"
+   ],
+   "link": "Fausto's former doctor, retired"
+  },
+  "F19": {
+   "name": "Clinique de la Madeleine",
+   "type": "organisation",
+   "aliases": [
+    "la clinique",
+    "the clinic"
+   ],
+   "link": "where Fausto has checkups"
+  },
+  "F20": {
+   "name": "Xiaomi Redmi Note 13",
+   "type": "thing",
+   "aliases": [
+    "the Xiaomi",
+    "un Xiaomi",
+    "that Xiaomi",
+    "new phone"
+   ],
+   "link": "phone Fausto briefly owned"
+  },
+  "F21": {
+   "name": "Maître Sow",
+   "type": "person",
+   "aliases": [
+    "our legal notário",
+    "the new notary"
+   ],
+   "link": "Fausto's current notary"
+  },
+  "F22": {
+   "name": "Praia trip",
+   "type": "thing",
+   "aliases": [
+    "the Cabo Verde trip",
+    "trip to Praia"
+   ],
+   "link": "Fausto's planned trip"
+  },
+  "F23": {
+   "name": "Cours Sainte-Marie de Hann",
+   "type": "organisation",
+   "aliases": [
+    "Sainte-Marie",
+    "Cours Sainte-Marie",
+    "the new school"
+   ],
+   "link": "Sofia's current school"
+  },
+  "F24": {
+   "name": "Ibrahima",
+   "type": "person",
+   "aliases": [
+    "o meu filho",
+    "my son",
+    "my filho"
+   ],
+   "link": "Fausto's son"
+  },
+  "F25": {
+   "name": "Ibrahima's Peugeot 206",
+   "type": "thing",
+   "aliases": [
+    "his Peugeot 206",
+    "the Peugeot",
+    "the car"
+   ],
+   "link": "Ibrahima's car"
+  },
+  "F26": {
+   "name": "Fausto's godson",
+   "type": "person",
+   "aliases": [
+    "my godson",
+    "mi ahijado"
+   ],
+   "link": "Fausto's godson"
+  },
+  "F27": {
+   "name": "godson's wedding",
+   "type": "thing",
+   "aliases": [
+    "the wedding",
+    "la boda"
+   ],
+   "link": "Fausto's godson's wedding in Saint-Louis"
+  },
+  "F28": {
+   "name": "Club des Baobabs",
+   "type": "organisation",
+   "aliases": [
+    "the petanque club",
+    "Baobabs"
+   ],
+   "link": "Fausto's current sports club"
+  },
+  "F29": {
+   "name": "Centre Nelson Mandela",
+   "type": "organisation",
+   "aliases": [
+    "the centre",
+    "Nelson Mandela Centre"
+   ],
+   "link": "where Fausto mentors"
+  },
+  "F30": {
+   "name": "Fausto's nephew",
+   "type": "person",
+   "aliases": [
+    "my nephew",
+    "mi sobrino"
+   ],
+   "link": "Fausto's nephew"
+  },
+  "F31": {
+   "name": "Radio Dunyaa",
+   "type": "organisation",
+   "aliases": [
+    "Dunyaa"
+   ],
+   "link": "where Fausto hosts an evening cultural story show"
+  },
+  "F32": {
+   "name": "Dr. Ndiaye",
+   "type": "person",
+   "aliases": [
+    "my new doctor"
+   ],
+   "link": "Fausto's current doctor"
+  },
+  "F33": {
+   "name": "Clinique du Parc",
+   "type": "organisation",
+   "aliases": [
+    "Clinique du Cap"
+   ],
+   "link": "where Fausto now has routine checkups"
+  }
+ },
+ "slots": {
+  "F4.legal_representative": "one",
+  "F1.inheritance": "one",
+  "F1.phone": "one",
+  "F1.sport": "many",
+  "F1.routine": "many",
+  "F1.job": "one",
+  "F9.school": "one",
+  "F9.events": "many",
+  "F11.membership": "one",
+  "F1.volunteering": "one",
+  "F1.broadcast": "one",
+  "F1.plans": "many",
+  "F16.plans": "many",
+  "F17.events": "many",
+  "F1.health": "one",
+  "F25.events": "many",
+  "F1.events": "many",
+  "F27.events": "many",
+  "F1.hobby": "many",
+  "F4.notary": "one",
+  "F15.status": "one",
+  "F13.broadcast": "one",
+  "F23.campus": "one",
+  "F1.doctor": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F4",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F4.legal_representative"
+  },
+  "s2": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.sport"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s6": {
+   "folders": [
+    "F9",
+    "F10"
+   ],
+   "slot": "F9.school"
+  },
+  "s7": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.membership"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.broadcast"
+  },
+  "s10": {
+   "folders": [
+    "F15",
+    "F1",
+    "F14"
+   ],
+   "slot": "F15.status"
+  },
+  "s11": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.plans"
+  },
+  "s12": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F18",
+    "F19"
+   ],
+   "slot": "F1.health"
+  },
+  "s14": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F4",
+    "F2",
+    "F21",
+    "F1"
+   ],
+   "slot": "F4.notary"
+  },
+  "s17": {
+   "folders": [
+    "F22",
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.status"
+  },
+  "s18": {
+   "folders": [
+    "F9",
+    "F10",
+    "F23"
+   ],
+   "slot": "F9.school"
+  },
+  "s19": {
+   "folders": [
+    "F23",
+    "F9"
+   ],
+   "slot": "F23.campus"
+  },
+  "s20": {
+   "folders": [
+    "F25",
+    "F24",
+    "F1"
+   ],
+   "slot": "F25.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F20",
+    "F5",
+    "F30"
+   ],
+   "slot": "F1.phone"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F26",
+    "F27"
+   ],
+   "slot": "F1.events"
+  },
+  "s23": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.membership"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F28",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.sport"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F12",
+    "F29"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s26": {
+   "folders": [
+    "F13",
+    "F1",
+    "F31"
+   ],
+   "slot": "F13.broadcast"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F32",
+    "F18",
+    "F33"
+   ],
+   "slot": "F1.doctor"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

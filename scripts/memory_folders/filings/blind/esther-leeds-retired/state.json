@@ -1,0 +1,307 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Esther",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Leeds Central Library",
+   "type": "organisation",
+   "aliases": [
+    "the library"
+   ],
+   "link": "where Esther used to work"
+  },
+  "F3": {
+   "name": "Headingley",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther lived"
+  },
+  "F4": {
+   "name": "Marmalade",
+   "type": "pet",
+   "aliases": [
+    "my cat"
+   ],
+   "link": "Esther's cat"
+  },
+  "F5": {
+   "name": "Philippa",
+   "type": "person",
+   "aliases": [
+    "my daughter"
+   ],
+   "link": "Esther's daughter"
+  },
+  "F6": {
+   "name": "Headingley Community Choir",
+   "type": "organisation",
+   "aliases": [
+    "the choir"
+   ],
+   "link": "choir Esther sang in"
+  },
+  "F7": {
+   "name": "Oxfam bookshop",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Esther volunteers"
+  },
+  "F8": {
+   "name": "Meanwood allotment",
+   "type": "place",
+   "aliases": [
+    "allotment in Meanwood",
+    "Meanwood plot",
+    "plot 14"
+   ],
+   "link": "Esther's allotment"
+  },
+  "F9": {
+   "name": "Poppy",
+   "type": "person",
+   "aliases": [],
+   "link": "Esther's family or friend"
+  },
+  "F10": {
+   "name": "Alfie",
+   "type": "person",
+   "aliases": [],
+   "link": "Esther's family or friend"
+  },
+  "F11": {
+   "name": "Graham",
+   "type": "person",
+   "aliases": [
+    "my brother"
+   ],
+   "link": "Esther's brother"
+  },
+  "F12": {
+   "name": "Margaret",
+   "type": "person",
+   "aliases": [],
+   "link": "Esther's friend"
+  },
+  "F13": {
+   "name": "Whitby",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther visited"
+  },
+  "F14": {
+   "name": "Pickle",
+   "type": "pet",
+   "aliases": [
+    "second cat",
+    "tabby kitten"
+   ],
+   "link": "Esther's cat"
+  },
+  "F15": {
+   "name": "Harrogate",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther lives"
+  },
+  "F16": {
+   "name": "Harrogate Singers",
+   "type": "organisation",
+   "aliases": [],
+   "link": "choir Esther joined"
+  }
+ },
+ "slots": {
+  "F1.career": "many",
+  "F1.lives_in": "one",
+  "F4.bio": "many",
+  "F1.diet": "many",
+  "F1.reading": "many",
+  "F5.job": "one",
+  "F1.medication": "many",
+  "F1.hobby": "many",
+  "F1.car": "one",
+  "F1.volunteering": "many",
+  "F1.events": "many",
+  "F11.lives_in": "one",
+  "F1.health": "many",
+  "F14.bio": "many",
+  "F1.transport": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.career"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.bio"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.reading"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.bio"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.reading"
+  },
+  "s16": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.car"
+  },
+  "s21": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.bio"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.transport"
+  }
+ }
+}

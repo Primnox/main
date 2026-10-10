@@ -1,0 +1,737 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Stina",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "Stina Bergström",
+    "Stina Lindholm",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Leo",
+   "type": "person",
+   "aliases": [
+    "my stepson",
+    "my stepson Leo",
+    "stepson Leo",
+    "Stina's stepson"
+   ],
+   "link": "Stina's stepson"
+  },
+  "F3": {
+   "name": "Umeå",
+   "type": "place",
+   "aliases": [],
+   "link": "where Leo moved"
+  },
+  "F4": {
+   "name": "Mikael",
+   "type": "person",
+   "aliases": [
+    "Stina's partner",
+    "husband Mikael",
+    "my husband",
+    "my husband Mikael",
+    "my partner",
+    "my partner Mikael"
+   ],
+   "link": "Stina's partner"
+  },
+  "F5": {
+   "name": "Stationsgatan apartment",
+   "type": "place",
+   "aliases": [
+    "apartment on Stationsgatan in Skellefteå",
+    "apartment on Stationsgatan",
+    "my apartment"
+   ],
+   "link": "where Stina lives"
+  },
+  "F6": {
+   "name": "Café Victoria",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Stina works"
+  },
+  "F7": {
+   "name": "Kronofogden",
+   "type": "organisation",
+   "aliases": [],
+   "link": "enforcement authority Stina had debt restructuring with"
+  },
+  "F8": {
+   "name": "Agnes",
+   "type": "person",
+   "aliases": [
+    "my close friend Agnes",
+    "close friend Agnes",
+    "Stina's close friend"
+   ],
+   "link": "Stina's friend"
+  },
+  "F9": {
+   "name": "Snickeriet AB",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Mikael works"
+  },
+  "F10": {
+   "name": "Sune",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "rescue cat Sune"
+   ],
+   "link": "Stina's cat"
+  },
+  "F11": {
+   "name": "Volvo V70",
+   "type": "thing",
+   "aliases": [
+    "2008 Volvo V70",
+    "my car"
+   ],
+   "link": "Stina's car"
+  },
+  "F12": {
+   "name": "Elin",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "my sister Elin",
+    "Stina's sister"
+   ],
+   "link": "Stina's sister"
+  },
+  "F13": {
+   "name": "Piteå",
+   "type": "place",
+   "aliases": [],
+   "link": "where Elin lives and works"
+  },
+  "F14": {
+   "name": "Centrumkliniken",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Stina's health clinic"
+  },
+  "F15": {
+   "name": "Dr. Lind",
+   "type": "person",
+   "aliases": [
+    "my physician at Centrumkliniken"
+   ],
+   "link": "Stina's former physician"
+  },
+  "F16": {
+   "name": "Norrbacka community hall",
+   "type": "place",
+   "aliases": [],
+   "link": "where Stina attends NA meetings"
+  },
+  "F17": {
+   "name": "Church of Sweden",
+   "type": "organisation",
+   "aliases": [],
+   "link": "church Stina left"
+  },
+  "F18": {
+   "name": "Dr. Dahlqvist",
+   "type": "person",
+   "aliases": [
+    "my primary and addiction physician"
+   ],
+   "link": "Stina's physician"
+  },
+  "F19": {
+   "name": "Renault Zoe",
+   "type": "thing",
+   "aliases": [
+    "second-hand electric Renault Zoe",
+    "my Renault Zoe"
+   ],
+   "link": "Stina's former car"
+  },
+  "F20": {
+   "name": "Stina's grandmother",
+   "type": "person",
+   "aliases": [
+    "my grandmother"
+   ],
+   "link": "Stina's grandmother"
+  },
+  "F21": {
+   "name": "Luleå",
+   "type": "place",
+   "aliases": [],
+   "link": "where Agnes moved"
+  },
+  "F22": {
+   "name": "Sunderby Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Agnes works"
+  },
+  "F23": {
+   "name": "Lilla Bageriet",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bakery supply shop Stina used"
+  },
+  "F24": {
+   "name": "Ronja",
+   "type": "pet",
+   "aliases": [
+    "four-month-old golden retriever mix puppy named Ronja",
+    "Ronja"
+   ],
+   "link": "Stina and Mikael's dog"
+  },
+  "F25": {
+   "name": "Morö Backe townhouse",
+   "type": "place",
+   "aliases": [
+    "rental townhouse on Morö Backe in Skellefteå",
+    "rental townhouse on Morö Backe"
+   ],
+   "link": "where Stina lives"
+  },
+  "F26": {
+   "name": "Kafe Källan",
+   "type": "organisation",
+   "aliases": [],
+   "link": "specialty baking supply shop Stina used"
+  },
+  "F27": {
+   "name": "Norrlands Universitetssjukhus",
+   "type": "organisation",
+   "aliases": [],
+   "link": "hospital where Stina donated stem cells"
+  },
+  "F28": {
+   "name": "Bergs Trä",
+   "type": "organisation",
+   "aliases": [
+    "custom carpentry workshop called Bergs Trä"
+   ],
+   "link": "Mikael's carpentry workshop"
+  },
+  "F29": {
+   "name": "Sparbanken Nord",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bank where Stina and Mikael keep house savings"
+  },
+  "F30": {
+   "name": "Babboe electric cargo bike",
+   "type": "thing",
+   "aliases": [
+    "Babboe cargo bike"
+   ],
+   "link": "Stina's cargo bike"
+  },
+  "F31": {
+   "name": "Café Kanel",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Stina's regular café and bakery supply shop"
+  },
+  "F32": {
+   "name": "Frost Konditori",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Stina works as head baker"
+  },
+  "F33": {
+   "name": "Freja",
+   "type": "person",
+   "aliases": [
+    "my daughter Freja",
+    "daughter Freja",
+    "Stina's daughter"
+   ],
+   "link": "Stina's daughter"
+  },
+  "F34": {
+   "name": "Sankt Olovsgården",
+   "type": "place",
+   "aliases": [],
+   "link": "where Stina attends NA meetings"
+  },
+  "F35": {
+   "name": "Anna",
+   "type": "person",
+   "aliases": [
+    "our mortgage advisor at Sparbanken Nord",
+    "our mortgage advisor"
+   ],
+   "link": "Stina and Mikael's mortgage advisor"
+  },
+  "F36": {
+   "name": "iPhone 15 Pro",
+   "type": "thing",
+   "aliases": [
+    "Mikael's iPhone 15 Pro",
+    "Mikael's phone"
+   ],
+   "link": "Mikael's phone"
+  },
+  "F37": {
+   "name": "Samsung Galaxy A52",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy A52 smartphone",
+    "my phone",
+    "my smartphone"
+   ],
+   "link": "Stina's phone"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.diet": "one",
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.finances": "many",
+  "F1.partner": "one",
+  "F1.lives_in": "one",
+  "F1.pet": "many",
+  "F1.car": "one",
+  "F1.routine": "many",
+  "F1.physician": "one",
+  "F1.medication": "many",
+  "F1.health": "many",
+  "F1.friends": "many",
+  "F1.religion": "one",
+  "F2.age": "one",
+  "F2.education": "one",
+  "F2.plans": "many",
+  "F2.health": "many",
+  "F2.lives_in": "one",
+  "F4.employer": "one",
+  "F5.rent": "one",
+  "F8.lives_in": "one",
+  "F12.lives_in": "one",
+  "F1.name_history": "many",
+  "F1.child": "many",
+  "F4.job": "one",
+  "F8.employer": "one",
+  "F8.plans": "many",
+  "F10.health": "many",
+  "F16.events": "many",
+  "F20.lives_in": "one",
+  "F25.rent": "one",
+  "F33.birthdate": "one",
+  "F35.job": "one",
+  "F4.phone": "one",
+  "F1.phone": "one",
+  "F8.events": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.education"
+  },
+  "f2": {
+   "folders": [
+    "F2",
+    "F3"
+   ],
+   "slot": "F2.plans"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f4": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.rent"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.finances"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f9": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.health"
+  },
+  "f10": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.lives_in"
+  },
+  "f11": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.rent"
+  },
+  "f12": {
+   "folders": [
+    "F4",
+    "F9"
+   ],
+   "slot": "F4.employer"
+  },
+  "f13": {
+   "folders": [
+    "F2",
+    "F3"
+   ],
+   "slot": "F2.lives_in"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "f17": {
+   "folders": [
+    "F12",
+    "F13",
+    "F1"
+   ],
+   "slot": "F12.lives_in"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F15",
+    "F14"
+   ],
+   "slot": "F1.physician"
+  },
+  "f19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.routine"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.health"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.religion"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F18",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.physician"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.routine"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F19",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "f28": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F20.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.medication"
+  },
+  "f30": {
+   "folders": [
+    "F8",
+    "F21",
+    "F22"
+   ],
+   "slot": "F8.plans"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.routine"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "f33": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.health"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.name_history"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.partner"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F24",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "f37": {
+   "folders": [
+    "F2",
+    "F3"
+   ],
+   "slot": "F2.education"
+  },
+  "f38": {
+   "folders": [
+    "F25",
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F25.rent"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F26",
+    "F23"
+   ],
+   "slot": "F1.routine"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F27",
+    "F3"
+   ],
+   "slot": "F1.health"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f44": {
+   "folders": [
+    "F4",
+    "F28",
+    "F9"
+   ],
+   "slot": "F4.employer"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F29",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F30",
+    "F19"
+   ],
+   "slot": "F1.car"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.routine"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F32",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "f49": {
+   "folders": [
+    "F33",
+    "F1"
+   ],
+   "slot": "F33.birthdate"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F34",
+    "F16"
+   ],
+   "slot": "F1.routine"
+  },
+  "f51": {
+   "folders": [
+    "F35",
+    "F29",
+    "F1",
+    "F4"
+   ],
+   "slot": "F35.job"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F4",
+    "F29"
+   ],
+   "slot": "F1.finances"
+  },
+  "f53": {
+   "folders": [
+    "F4",
+    "F36",
+    "F28"
+   ],
+   "slot": "F4.phone"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F37"
+   ],
+   "slot": "F1.phone"
+  },
+  "f55": {
+   "folders": [
+    "F8",
+    "F1",
+    "F33",
+    "F21"
+   ],
+   "slot": "F8.events"
+  }
+ }
+}

@@ -1,0 +1,352 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Mateo",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "studio on Toorak Road",
+   "type": "place",
+   "aliases": [
+    "my little studio on toorak road in suva",
+    "my flat",
+    "my little studio",
+    "studio on toorak road"
+   ],
+   "link": "Mateo's flat"
+  },
+  "F3": {
+   "name": "tailor shop on Cumming Street",
+   "type": "organisation",
+   "aliases": [
+    "the tailor shop on cumming street",
+    "the shop",
+    "the tailor shop"
+   ],
+   "link": "where Mateo works"
+  },
+  "F4": {
+   "name": "blue Giant bicycle",
+   "type": "thing",
+   "aliases": [
+    "my blue giant bicycle",
+    "blue giant bicycle"
+   ],
+   "link": "Mateo's bicycle"
+  },
+  "F5": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [
+    "my ex",
+    "my girlfriend"
+   ],
+   "link": "Mateo's girlfriend"
+  },
+  "F6": {
+   "name": "Diego",
+   "type": "person",
+   "aliases": [
+    "mi hermano diego",
+    "my brother",
+    "mi hermano"
+   ],
+   "link": "Mateo's brother"
+  },
+  "F7": {
+   "name": "SPCA animal shelter",
+   "type": "organisation",
+   "aliases": [
+    "spca animal shelter",
+    "the spca animal shelter",
+    "the spca",
+    "spca"
+   ],
+   "link": "where Mateo volunteered"
+  },
+  "F8": {
+   "name": "Priya",
+   "type": "person",
+   "aliases": [
+    "priya"
+   ],
+   "link": "Mateo's date"
+  },
+  "F9": {
+   "name": "fabric warehouse on Marks Street",
+   "type": "organisation",
+   "aliases": [
+    "the fabric warehouse on marks street",
+    "fabric warehouse on marks street"
+   ],
+   "link": "where Priya works"
+  },
+  "F10": {
+   "name": "Carlos",
+   "type": "person",
+   "aliases": [
+    "mi primo carlos",
+    "my cousin",
+    "mi primo"
+   ],
+   "link": "Mateo's cousin"
+  },
+  "F11": {
+   "name": "furniture workshop in Nadi",
+   "type": "organisation",
+   "aliases": [
+    "furniture workshop in nandi",
+    "a furniture workshop in nandi"
+   ],
+   "link": "where Carlos apprentices"
+  },
+  "F12": {
+   "name": "CWM Hospital blood bank",
+   "type": "place",
+   "aliases": [
+    "cwm hospital blood bank",
+    "cwm hospital"
+   ],
+   "link": "where Mateo donates blood"
+  },
+  "F13": {
+   "name": "Raiwaqa Buses",
+   "type": "organisation",
+   "aliases": [
+    "raiwaqa buses"
+   ],
+   "link": "bus company Mateo uses"
+  },
+  "F14": {
+   "name": "Marist Club",
+   "type": "organisation",
+   "aliases": [
+    "marist club"
+   ],
+   "link": "Mateo's rugby club"
+  },
+  "F15": {
+   "name": "Fiji Cancer Society",
+   "type": "organisation",
+   "aliases": [
+    "fiji cancer society"
+   ],
+   "link": "where Mateo donated hair"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.savings_goal": "one",
+  "F1.work_schedule": "one",
+  "F1.commute": "one",
+  "F1.relationship": "one",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F6.lives_in": "one",
+  "F1.routine": "many",
+  "F1.volunteer_work": "one",
+  "F2.features": "many",
+  "F1.dating": "one",
+  "F10.job": "one",
+  "F1.blood_type": "one",
+  "F1.appearance": "many",
+  "F4.status": "one",
+  "F13.events": "many",
+  "F6.events": "many",
+  "F1.research": "many",
+  "F1.finances": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s9": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.features"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.dating"
+  },
+  "s12": {
+   "folders": [
+    "F10",
+    "F11"
+   ],
+   "slot": "F10.job"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.blood_type"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appearance"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s16": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.status"
+  },
+  "s17": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.sport"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F5",
+    "F8"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s20": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.research"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.health"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.appearance"
+  }
+ }
+}

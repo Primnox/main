@@ -1,0 +1,329 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Daria",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Tomasz",
+   "type": "person",
+   "aliases": [
+    "my boyfriend Tomasz"
+   ],
+   "link": "Daria's ex-boyfriend"
+  },
+  "F3": {
+   "name": "Mokotów flat",
+   "type": "place",
+   "aliases": [
+    "cozy flat in Mokotów"
+   ],
+   "link": "Daria's former flat with Tomasz"
+  },
+  "F4": {
+   "name": "Skoda Octavia",
+   "type": "thing",
+   "aliases": [
+    "the Skoda",
+    "leased Skoda Octavia"
+   ],
+   "link": "Daria's former leased car"
+  },
+  "F5": {
+   "name": "Luna",
+   "type": "pet",
+   "aliases": [
+    "the cat",
+    "my best little coworker"
+   ],
+   "link": "Daria's rescue cat"
+  },
+  "F6": {
+   "name": "Berlin",
+   "type": "place",
+   "aliases": [],
+   "link": "where Daria attended a design conference"
+  },
+  "F7": {
+   "name": "Figma",
+   "type": "thing",
+   "aliases": [],
+   "link": "Daria's main design tool"
+  },
+  "F8": {
+   "name": "Illustrator",
+   "type": "thing",
+   "aliases": [],
+   "link": "Daria's former main design tool"
+  },
+  "F9": {
+   "name": "Praga apartment",
+   "type": "place",
+   "aliases": [
+    "my own apartment in the Praga district",
+    "the new place in Praga"
+   ],
+   "link": "where Daria lives"
+  },
+  "F10": {
+   "name": "PixelArt",
+   "type": "organisation",
+   "aliases": [
+    "the agency"
+   ],
+   "link": "Daria's former employer"
+  },
+  "F11": {
+   "name": "Kasia",
+   "type": "person",
+   "aliases": [
+    "my friend Kasia"
+   ],
+   "link": "Daria's friend"
+  },
+  "F12": {
+   "name": "pottery classes",
+   "type": "activity",
+   "aliases": [],
+   "link": "Daria's Thursday evening classes"
+  },
+  "F13": {
+   "name": "Spain",
+   "type": "place",
+   "aliases": [],
+   "link": "possible move destination"
+  },
+  "F14": {
+   "name": "yoga studio",
+   "type": "organisation",
+   "aliases": [
+    "my yoga studio"
+   ],
+   "link": "Daria's former yoga studio, closed"
+  },
+  "F15": {
+   "name": "stationary bike",
+   "type": "thing",
+   "aliases": [],
+   "link": "Daria's exercise bike"
+  },
+  "F16": {
+   "name": "MacBook Pro 14-inch",
+   "type": "thing",
+   "aliases": [
+    "new MacBook Pro"
+   ],
+   "link": "Daria's laptop"
+  },
+  "F17": {
+   "name": "iPad Pro",
+   "type": "thing",
+   "aliases": [],
+   "link": "Daria's sketching tablet"
+  },
+  "F18": {
+   "name": "Piotr",
+   "type": "person",
+   "aliases": [
+    "he"
+   ],
+   "link": "Daria's new partner"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.transport": "one",
+  "F1.pet": "many",
+  "F1.exercise": "one",
+  "F1.events": "many",
+  "F1.design_tool": "one",
+  "F1.relationship": "one",
+  "F9.features": "many",
+  "F11.events": "many",
+  "F1.hobby": "many",
+  "F1.plans": "many",
+  "F1.laptop": "one",
+  "F1.tablet": "one",
+  "F5.events": "many",
+  "F18.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.transport"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.design_tool"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.features"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.transport"
+  },
+  "s13": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.plans"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.tablet"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F15",
+    "F9"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s22": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s24": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.job"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

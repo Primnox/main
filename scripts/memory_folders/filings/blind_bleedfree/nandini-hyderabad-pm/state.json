@@ -1,0 +1,454 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Nandini",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Paynest",
+   "type": "organisation",
+   "aliases": [
+    "Nandini's employer"
+   ],
+   "link": "where Nandini works"
+  },
+  "F3": {
+   "name": "Hyderabad",
+   "type": "place",
+   "aliases": [],
+   "link": "where Nandini lives"
+  },
+  "F4": {
+   "name": "Gachibowli",
+   "type": "place",
+   "aliases": [],
+   "link": "where Nandini lives"
+  },
+  "F5": {
+   "name": "OnePlus 9",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "Nandini's phone"
+   ],
+   "link": "Nandini's phone"
+  },
+  "F6": {
+   "name": "Rasa",
+   "type": "place",
+   "aliases": [
+    "Rasa studio",
+    "the Rasa studio"
+   ],
+   "link": "where Nandini does yoga"
+  },
+  "F7": {
+   "name": "Yoga",
+   "type": "activity",
+   "aliases": [],
+   "link": "Nandini's routine"
+  },
+  "F8": {
+   "name": "Karthik",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "Nandini's husband"
+   ],
+   "link": "Nandini's husband"
+  },
+  "F9": {
+   "name": "Jubilee Hills",
+   "type": "place",
+   "aliases": [],
+   "link": "where Karthik works"
+  },
+  "F10": {
+   "name": "Biscuit",
+   "type": "pet",
+   "aliases": [
+    "our beagle",
+    "Nandini's dog",
+    "Nandini's beagle"
+   ],
+   "link": "Nandini's dog"
+  },
+  "F11": {
+   "name": "Arjun",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Nandini's brother"
+   ],
+   "link": "Nandini's brother"
+  },
+  "F12": {
+   "name": "Google",
+   "type": "organisation",
+   "aliases": [
+    "Arjun's employer"
+   ],
+   "link": "where Arjun works"
+  },
+  "F13": {
+   "name": "Dublin",
+   "type": "place",
+   "aliases": [],
+   "link": "where Arjun works"
+  },
+  "F14": {
+   "name": "Spotify",
+   "type": "thing",
+   "aliases": [],
+   "link": "Nandini's music app"
+  },
+  "F15": {
+   "name": "Pixel 9",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "Nandini's phone"
+   ],
+   "link": "Nandini's phone"
+  },
+  "F16": {
+   "name": "Razorpay",
+   "type": "organisation",
+   "aliases": [
+    "Nandini's employer"
+   ],
+   "link": "where Nandini works"
+  },
+  "F17": {
+   "name": "Karthik's parents",
+   "type": "person",
+   "aliases": [
+    "my in-laws",
+    "Karthik's folks",
+    "in-laws"
+   ],
+   "link": "Karthik's parents"
+  },
+  "F18": {
+   "name": "Running club",
+   "type": "organisation",
+   "aliases": [
+    "running club",
+    "a running club",
+    "Nandini's running club"
+   ],
+   "link": "Nandini's running club"
+  },
+  "F19": {
+   "name": "Gachibowli stadium",
+   "type": "place",
+   "aliases": [
+    "the Gachibowli stadium",
+    "Gachibowli Stadium"
+   ],
+   "link": "where Nandini runs"
+  },
+  "F20": {
+   "name": "Maruti Swift",
+   "type": "thing",
+   "aliases": [
+    "our car",
+    "the Swift"
+   ],
+   "link": "Nandini's car"
+  },
+  "F21": {
+   "name": "Kokapet",
+   "type": "place",
+   "aliases": [],
+   "link": "neighbourhood where Nandini lives"
+  },
+  "F22": {
+   "name": "Flat in Kokapet",
+   "type": "place",
+   "aliases": [
+    "our flat",
+    "our flat in Kokapet",
+    "Nandini's flat"
+   ],
+   "link": "Nandini's home"
+  },
+  "F23": {
+   "name": "Nandini's doctor",
+   "type": "person",
+   "aliases": [
+    "Doctor",
+    "my doctor"
+   ],
+   "link": "Nandini's doctor"
+  },
+  "F24": {
+   "name": "Dosa",
+   "type": "pet",
+   "aliases": [
+    "a tabby kitten",
+    "tabby kitten",
+    "Biscuit's new housemate"
+   ],
+   "link": "Nandini's kitten"
+  },
+  "F25": {
+   "name": "Goa",
+   "type": "place",
+   "aliases": [],
+   "link": "where Nandini travelled"
+  },
+  "F26": {
+   "name": "Refunds dashboard",
+   "type": "thing",
+   "aliases": [
+    "the refunds dashboard"
+   ],
+   "link": "project Nandini is PM for at Razorpay"
+  },
+  "F27": {
+   "name": "Hyundai Creta",
+   "type": "thing",
+   "aliases": [
+    "the Creta"
+   ],
+   "link": "Nandini's car"
+  },
+  "F28": {
+   "name": "YouTube Music",
+   "type": "thing",
+   "aliases": [],
+   "link": "Nandini's music app"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.phone": "one",
+  "F1.diet": "one",
+  "F1.routine": "many",
+  "F8.job": "one",
+  "F1.pet": "many",
+  "F1.health": "many",
+  "F11.job": "one",
+  "F1.events": "many",
+  "F1.car": "one",
+  "F8.lives_in": "one",
+  "F1.projects": "many",
+  "F20.specs": "many",
+  "F1.music_app": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F8",
+    "F1",
+    "F9"
+   ],
+   "slot": "F8.job"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s10": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F11.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.routine"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.phone"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F8",
+    "F17"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F6",
+    "F18",
+    "F19"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F20",
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.car"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8",
+    "F22",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F24",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F26",
+    "F16"
+   ],
+   "slot": "F1.projects"
+  },
+  "s23": {
+   "folders": [
+    "F20"
+   ],
+   "slot": "F20.specs"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.diet"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F27",
+    "F20",
+    "F8"
+   ],
+   "slot": "F1.car"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F28",
+    "F14"
+   ],
+   "slot": "F1.music_app"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

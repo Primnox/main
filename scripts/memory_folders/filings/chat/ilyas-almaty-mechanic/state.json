@@ -1,0 +1,478 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ilyas",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Almaty",
+   "type": "place",
+   "aliases": [
+    "the city of Almaty"
+   ],
+   "link": "where Ilyas lives"
+  },
+  "F3": {
+   "name": "Aizhan",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "my daughter Aizhan",
+    "Ilyas's daughter"
+   ],
+   "link": "Ilyas's daughter"
+  },
+  "F4": {
+   "name": "Blue Wave Marine",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ilyas works"
+  },
+  "F5": {
+   "name": "Timur",
+   "type": "person",
+   "aliases": [
+    "my absolute best friend",
+    "my best friend",
+    "my best friend Timur",
+    "Ilyas's best friend"
+   ],
+   "link": "Ilyas's best friend"
+  },
+  "F6": {
+   "name": "Gulnaz",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "my girlfriend Gulnaz",
+    "Ilyas's girlfriend"
+   ],
+   "link": "Ilyas's girlfriend"
+  },
+  "F7": {
+   "name": "Medeu Beans",
+   "type": "place",
+   "aliases": [
+    "my favorite coffee shop",
+    "favorite coffee shop",
+    "Ilyas's favorite coffee shop"
+   ],
+   "link": "Ilyas's favorite coffee shop"
+  },
+  "F8": {
+   "name": "Astana",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aizhan got accepted to university"
+  },
+  "F9": {
+   "name": "KazMarine Supply",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ilyas buys work parts"
+  },
+  "F10": {
+   "name": "Zarina",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "Ilyas's mother"
+   ],
+   "link": "Ilyas's mother"
+  },
+  "F11": {
+   "name": "Alatau Roast",
+   "type": "place",
+   "aliases": [
+    "new favorite coffee shop",
+    "my new favorite coffee shop",
+    "Ilyas's new favorite coffee shop"
+   ],
+   "link": "Ilyas's favorite coffee shop"
+  },
+  "F12": {
+   "name": "Almaty Boat Works",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ilyas works"
+  },
+  "F13": {
+   "name": "Global Marine",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ilyas buys work parts"
+  },
+  "F14": {
+   "name": "Tashkent",
+   "type": "place",
+   "aliases": [],
+   "link": "where Timur lives"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.relationship": "one",
+  "F1.children": "many",
+  "F3.age": "one",
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.finances": "many",
+  "F1.friends": "many",
+  "F5.lives_in": "one",
+  "F1.diet": "one",
+  "F1.health": "many",
+  "F1.handle": "one",
+  "F1.routine": "many",
+  "F1.likes": "many",
+  "F3.events": "many",
+  "F3.studies": "one",
+  "F1.parts": "many",
+  "F1.mother": "one",
+  "F10.lives_in": "one",
+  "F3.lives_in": "one",
+  "F7.status": "one",
+  "F1.dislikes": "many",
+  "F1.plans": "many",
+  "F5.events": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.children"
+  },
+  "f4": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.age"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.employer"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.friends"
+  },
+  "f9": {
+   "folders": [
+    "F5",
+    "F2"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f13": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.age"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.handle"
+  },
+  "f15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.likes"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "f19": {
+   "folders": [
+    "F3",
+    "F8"
+   ],
+   "slot": "F3.events"
+  },
+  "f20": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.parts"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.mother"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f24": {
+   "folders": [
+    "F5",
+    "F8"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f26": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f28": {
+   "folders": [
+    "F3",
+    "F8"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f31": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.handle"
+  },
+  "f33": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.status"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.likes"
+  },
+  "f35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.plans"
+  },
+  "f38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.employer"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.parts"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.handle"
+  },
+  "f44": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.plans"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f49": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "f50": {
+   "folders": [
+    "F5",
+    "F14"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "f51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  }
+ }
+}

@@ -1,0 +1,352 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Hiroshi",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Panasonic",
+   "type": "organisation",
+   "aliases": [
+    "my old Panasonic colleagues"
+   ],
+   "link": "Hiroshi's former employer"
+  },
+  "F3": {
+   "name": "Suita, Osaka",
+   "type": "place",
+   "aliases": [
+    "Suita"
+   ],
+   "link": "where Hiroshi used to live"
+  },
+  "F4": {
+   "name": "Keiko",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Hiroshi's wife"
+   ],
+   "link": "Hiroshi's late wife"
+  },
+  "F5": {
+   "name": "Shiro",
+   "type": "pet",
+   "aliases": [
+    "my Shiba",
+    "Red Shiba"
+   ],
+   "link": "Hiroshi's dog"
+  },
+  "F6": {
+   "name": "Yamada river",
+   "type": "place",
+   "aliases": [
+    "the Yamada river"
+   ],
+   "link": "where Hiroshi walks Shiro"
+  },
+  "F7": {
+   "name": "2012 Prius",
+   "type": "thing",
+   "aliases": [
+    "the Prius",
+    "Hiroshi's car"
+   ],
+   "link": "Hiroshi's car"
+  },
+  "F8": {
+   "name": "Emi",
+   "type": "person",
+   "aliases": [
+    "Daughter Emi",
+    "my daughter",
+    "Hiroshi's daughter"
+   ],
+   "link": "Hiroshi's daughter"
+  },
+  "F9": {
+   "name": "Tokyo",
+   "type": "place",
+   "aliases": [],
+   "link": "where Emi lives and works"
+  },
+  "F10": {
+   "name": "Dr. Tanaka's clinic",
+   "type": "organisation",
+   "aliases": [
+    "the clinic"
+   ],
+   "link": "vet clinic for Shiro"
+  },
+  "F11": {
+   "name": "Daichi",
+   "type": "person",
+   "aliases": [
+    "My son Daichi",
+    "my son",
+    "Hiroshi's son"
+   ],
+   "link": "Hiroshi's son"
+  },
+  "F12": {
+   "name": "Nagoya",
+   "type": "place",
+   "aliases": [],
+   "link": "where Daichi lives and works"
+  },
+  "F13": {
+   "name": "Hokkaido",
+   "type": "place",
+   "aliases": [],
+   "link": "trip destination"
+  },
+  "F14": {
+   "name": "Lisbon",
+   "type": "place",
+   "aliases": [],
+   "link": "travel goal destination"
+  },
+  "F15": {
+   "name": "Nishinomiya",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi lives"
+  },
+  "F16": {
+   "name": "Yumiko",
+   "type": "person",
+   "aliases": [],
+   "link": "Hiroshi's partner"
+  },
+  "F17": {
+   "name": "Okinawa",
+   "type": "place",
+   "aliases": [],
+   "link": "trip destination"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F4.relationship": "one",
+  "F1.routine": "many",
+  "F1.medication": "many",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F8.job": "one",
+  "F1.phone": "one",
+  "F5.health": "many",
+  "F11.job": "one",
+  "F1.languages": "many",
+  "F1.trip": "many",
+  "F1.goal": "many",
+  "F1.events": "many",
+  "F16.relationship": "one",
+  "F16.lives_in": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.relationship"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F8",
+    "F9"
+   ],
+   "slot": "F8.job"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s11": {
+   "folders": [
+    "F5",
+    "F10"
+   ],
+   "slot": "F5.health"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s13": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.health"
+  },
+  "s14": {
+   "folders": [
+    "F11",
+    "F12"
+   ],
+   "slot": "F11.job"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F13",
+    "F2"
+   ],
+   "slot": "F1.trip"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.goal"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.health"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s27": {
+   "folders": [
+    "F16",
+    "F1",
+    "F8"
+   ],
+   "slot": "F16.relationship"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F14",
+    "F17"
+   ],
+   "slot": "F1.trip"
+  },
+  "s29": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.lives_in"
+  }
+ }
+}

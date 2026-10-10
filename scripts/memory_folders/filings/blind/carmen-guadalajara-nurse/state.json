@@ -1,0 +1,368 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Carmen",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Guadalajara",
+   "type": "place",
+   "aliases": [
+    "here in Guadalajara"
+   ],
+   "link": "where Carmen lives"
+  },
+  "F3": {
+   "name": "Hospital Civil",
+   "type": "organisation",
+   "aliases": [
+    "the hospital"
+   ],
+   "link": "Carmen's former workplace"
+  },
+  "F4": {
+   "name": "Canela",
+   "type": "pet",
+   "aliases": [
+    "our dog"
+   ],
+   "link": "Carmen's dog"
+  },
+  "F5": {
+   "name": "2016 Nissan March",
+   "type": "thing",
+   "aliases": [
+    "the March",
+    "Nissan March"
+   ],
+   "link": "Carmen's former car"
+  },
+  "F6": {
+   "name": "Luis",
+   "type": "person",
+   "aliases": [
+    "my husband"
+   ],
+   "link": "Carmen's husband"
+  },
+  "F7": {
+   "name": "Tlaquepaque",
+   "type": "place",
+   "aliases": [],
+   "link": "where Luis teaches"
+  },
+  "F8": {
+   "name": "Colonia Providencia house",
+   "type": "place",
+   "aliases": [
+    "two-bedroom house in Colonia Providencia"
+   ],
+   "link": "Carmen's rented house"
+  },
+  "F9": {
+   "name": "Samsung Galaxy A32",
+   "type": "thing",
+   "aliases": [
+    "my phone"
+   ],
+   "link": "Carmen's old phone"
+  },
+  "F10": {
+   "name": "English classes",
+   "type": "activity",
+   "aliases": [
+    "English class",
+    "classes"
+   ],
+   "link": "Carmen's class"
+  },
+  "F11": {
+   "name": "Mateo",
+   "type": "person",
+   "aliases": [
+    "my son"
+   ],
+   "link": "Carmen's son"
+  },
+  "F12": {
+   "name": "Ms Harper",
+   "type": "person",
+   "aliases": [
+    "my tutor"
+   ],
+   "link": "Carmen's English tutor"
+  },
+  "F13": {
+   "name": "Lake Chapala",
+   "type": "place",
+   "aliases": [],
+   "link": "lake visited by Carmen and kids"
+  },
+  "F14": {
+   "name": "Tortilla and Taco",
+   "type": "pet",
+   "aliases": [
+    "goldfish",
+    "pair of goldfish"
+   ],
+   "link": "Carmen's kids' goldfish"
+  },
+  "F15": {
+   "name": "iPhone 13 mini",
+   "type": "thing",
+   "aliases": [
+    "my new iPhone 13 mini",
+    "iPhone"
+   ],
+   "link": "Carmen's phone"
+  },
+  "F16": {
+   "name": "Ana",
+   "type": "person",
+   "aliases": [
+    "my friend Ana"
+   ],
+   "link": "Carmen's friend"
+  },
+  "F17": {
+   "name": "Pilates class",
+   "type": "activity",
+   "aliases": [
+    "Friday Pilates class"
+   ],
+   "link": "Carmen's Pilates class"
+  },
+  "F18": {
+   "name": "Hospital Angeles",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Carmen's workplace"
+  },
+  "F19": {
+   "name": "Beto",
+   "type": "person",
+   "aliases": [
+    "my cousin Beto"
+   ],
+   "link": "Carmen's cousin"
+  },
+  "F20": {
+   "name": "Mazda 3",
+   "type": "thing",
+   "aliases": [
+    "the Mazda 3",
+    "his Mazda 3"
+   ],
+   "link": "Carmen's car"
+  },
+  "F21": {
+   "name": "Zapopan house",
+   "type": "place",
+   "aliases": [
+    "our own house in Zapopan"
+   ],
+   "link": "Carmen's house"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.work_schedule": "one",
+  "F1.pet": "many",
+  "F1.car": "one",
+  "F1.diet": "one",
+  "F6.job": "one",
+  "F1.home": "one",
+  "F1.phone": "one",
+  "F1.studies": "many",
+  "F1.commute": "one",
+  "F11.hobby": "many",
+  "F10.tutor": "one",
+  "F1.events": "many",
+  "F1.hobby": "many",
+  "F10.schedule": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1",
+    "F7"
+   ],
+   "slot": "F6.job"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.home"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.studies"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.commute"
+  },
+  "s11": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F10",
+    "F12"
+   ],
+   "slot": "F10.tutor"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F11",
+    "F13"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F14",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F17",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.schedule"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F18",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.commute"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F20",
+    "F19",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.home"
+  }
+ }
+}

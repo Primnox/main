@@ -1,0 +1,276 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Montreal",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Félix",
+   "type": "person",
+   "aliases": [
+    "my chum",
+    "chum",
+    "Montreal's chum",
+    "Montreal's partner"
+   ],
+   "link": "Montreal's partner"
+  },
+  "F3": {
+   "name": "Mochi",
+   "type": "pet",
+   "aliases": [
+    "cat",
+    "my cat",
+    "Montreal's cat"
+   ],
+   "link": "Montreal's cat"
+  },
+  "F4": {
+   "name": "Léa",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sis",
+    "Montreal's sister"
+   ],
+   "link": "Montreal's sister"
+  },
+  "F5": {
+   "name": "Ubisoft",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Léa works"
+  },
+  "F6": {
+   "name": "Simon",
+   "type": "person",
+   "aliases": [
+    "my coworker",
+    "coworker",
+    "Montreal's coworker"
+   ],
+   "link": "Montreal's coworker"
+  },
+  "F7": {
+   "name": "Pâté",
+   "type": "pet",
+   "aliases": [
+    "corgi",
+    "Montreal and Félix's dog",
+    "Montreal's dog",
+    "Félix's dog"
+   ],
+   "link": "Montreal and Félix's dog"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.pet": "many",
+  "F1.routine": "many",
+  "F1.diet": "one",
+  "F1.hobby": "many",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F4.job": "one",
+  "F1.trip": "many",
+  "F3.appearance": "one",
+  "F6.routine": "many",
+  "F1.events": "many",
+  "F1.relationship": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s10": {
+   "folders": [
+    "F4",
+    "F5"
+   ],
+   "slot": "F4.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.trip"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s13": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.appearance"
+  },
+  "s14": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F7"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s28": {
+   "folders": [
+    "F4",
+    "F5"
+   ],
+   "slot": "F4.job"
+  }
+ }
+}

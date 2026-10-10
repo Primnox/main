@@ -1,0 +1,237 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Kavya",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Rohit",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Kavya's brother"
+   ],
+   "link": "Kavya's brother"
+  },
+  "F3": {
+   "name": "Arjun",
+   "type": "person",
+   "aliases": [
+    "my bf",
+    "bf",
+    "Kavya's boyfriend"
+   ],
+   "link": "Kavya's boyfriend"
+  },
+  "F4": {
+   "name": "Sneha",
+   "type": "person",
+   "aliases": [
+    "flatmate",
+    "my flatmate",
+    "Kavya's flatmate"
+   ],
+   "link": "Kavya's flatmate"
+  },
+  "F5": {
+   "name": "Germany",
+   "type": "place",
+   "aliases": [],
+   "link": "possible masters destination"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.commute": "one",
+  "F1.phone": "one",
+  "F1.diet": "one",
+  "F1.gym": "one",
+  "F2.job": "one",
+  "F1.partner": "one",
+  "F1.routine": "many",
+  "F1.sport": "many",
+  "F1.rent": "one",
+  "F1.home": "one",
+  "F1.trip": "many",
+  "F4.phone": "one",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gym"
+  },
+  "s7": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.partner"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rent"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.home"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.phone"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.partner"
+  },
+  "s21": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gym"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rent"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.plans"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

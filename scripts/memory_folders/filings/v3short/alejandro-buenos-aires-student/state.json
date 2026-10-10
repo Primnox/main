@@ -1,0 +1,333 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Alejandro",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "UBA",
+   "type": "organisation",
+   "aliases": [
+    "campus",
+    "class"
+   ],
+   "link": "Alejandro's university"
+  },
+  "F3": {
+   "name": "Matias",
+   "type": "person",
+   "aliases": [],
+   "link": "Alejandro's former flatmate in Palermo"
+  },
+  "F4": {
+   "name": "Almagro studio",
+   "type": "place",
+   "aliases": [
+    "tiny studio in Almagro",
+    "the studio"
+   ],
+   "link": "Alejandro's rented studio"
+  },
+  "F5": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [],
+   "link": "Alejandro's ex-girlfriend"
+  },
+  "F6": {
+   "name": "Lollapalooza Argentina",
+   "type": "activity",
+   "aliases": [
+    "Lollapalooza"
+   ],
+   "link": "festival Alejandro went to"
+  },
+  "F7": {
+   "name": "ThinkPad",
+   "type": "thing",
+   "aliases": [
+    "old ThinkPad",
+    "clunky old ThinkPad"
+   ],
+   "link": "Alejandro's old laptop from 2019"
+  },
+  "F8": {
+   "name": "M2 MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "MacBook Air",
+    "MacBook"
+   ],
+   "link": "Alejandro's current laptop"
+  },
+  "F9": {
+   "name": "Climbing gym in Belgrano",
+   "type": "organisation",
+   "aliases": [
+    "climbing gym"
+   ],
+   "link": "where Alejandro climbs"
+  },
+  "F10": {
+   "name": "Colectivo 132",
+   "type": "thing",
+   "aliases": [
+    "the bus",
+    "bus 132"
+   ],
+   "link": "bus Alejandro takes to class"
+  },
+  "F11": {
+   "name": "D line subway",
+   "type": "thing",
+   "aliases": [
+    "the subway",
+    "D line"
+   ],
+   "link": "subway Alejandro used to take to campus"
+  },
+  "F12": {
+   "name": "Specialty coffee shop",
+   "type": "organisation",
+   "aliases": [
+    "the coffee shop",
+    "barista job"
+   ],
+   "link": "where Alejandro worked as a barista"
+  },
+  "F13": {
+   "name": "Valentina",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Alejandro's sister"
+  },
+  "F14": {
+   "name": "Tango",
+   "type": "pet",
+   "aliases": [
+    "street dog"
+   ],
+   "link": "Alejandro's adopted dog"
+  },
+  "F15": {
+   "name": "Forma",
+   "type": "organisation",
+   "aliases": [
+    "Forma agency",
+    "local design agency"
+   ],
+   "link": "design agency where Alejandro works"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.routine": "many",
+  "F1.events": "many",
+  "F1.partner": "one",
+  "F1.laptop": "one",
+  "F1.sport": "many",
+  "F4.features": "many",
+  "F1.job": "one",
+  "F13.studies": "one",
+  "F1.diet": "one",
+  "F1.plans": "many",
+  "F1.pet": "many",
+  "F14.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F11",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.partner"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.features"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F10",
+    "F11",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.partner"
+  },
+  "s15": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.studies"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F8",
+    "F7"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s24": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.job"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

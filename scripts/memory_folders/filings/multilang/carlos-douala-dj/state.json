@@ -1,0 +1,382 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Carlos",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Carlos's wife",
+   "type": "person",
+   "aliases": [
+    "my wife"
+   ],
+   "link": "Carlos's wife"
+  },
+  "F3": {
+   "name": "Douala",
+   "type": "place",
+   "aliases": [
+    "here"
+   ],
+   "link": "where Carlos lives"
+  },
+  "F4": {
+   "name": "Kribi",
+   "type": "place",
+   "aliases": [],
+   "link": "anniversary trip destination"
+  },
+  "F5": {
+   "name": "the cathedral",
+   "type": "organisation",
+   "aliases": [
+    "cathedral",
+    "Douala cathedral"
+   ],
+   "link": "where Carlos attends novenas"
+  },
+  "F6": {
+   "name": "community radio station",
+   "type": "organisation",
+   "aliases": [
+    "the radio station"
+   ],
+   "link": "where Carlos volunteers"
+  },
+  "F7": {
+   "name": "Sir Thomas",
+   "type": "person",
+   "aliases": [],
+   "link": "former manager at the radio station"
+  },
+  "F8": {
+   "name": "Madame Celine",
+   "type": "person",
+   "aliases": [],
+   "link": "former manager at the radio station"
+  },
+  "F9": {
+   "name": "Mr. Patrice",
+   "type": "person",
+   "aliases": [],
+   "link": "manager at the radio station"
+  },
+  "F10": {
+   "name": "Kuya Rey",
+   "type": "person",
+   "aliases": [
+    "Rey"
+   ],
+   "link": "Carlos's older brother"
+  },
+  "F11": {
+   "name": "Manila",
+   "type": "place",
+   "aliases": [],
+   "link": "where Kuya Rey used to live"
+  },
+  "F12": {
+   "name": "Canada",
+   "type": "place",
+   "aliases": [],
+   "link": "where Kuya Rey lives now"
+  },
+  "F13": {
+   "name": "Douala Expat Seniors club",
+   "type": "organisation",
+   "aliases": [],
+   "link": "expat club Carlos joined"
+  },
+  "F14": {
+   "name": "Akwa borehole",
+   "type": "thing",
+   "aliases": [
+    "the Akwa neighborhood borehole"
+   ],
+   "link": "water project Carlos sponsored"
+  },
+  "F15": {
+   "name": "Bonaberi community well",
+   "type": "thing",
+   "aliases": [],
+   "link": "water project Carlos sponsors now"
+  },
+  "F16": {
+   "name": "Bong",
+   "type": "person",
+   "aliases": [
+    "my good friend Bong"
+   ],
+   "link": "Carlos's good friend"
+  },
+  "F17": {
+   "name": "Yaoundé",
+   "type": "place",
+   "aliases": [],
+   "link": "where Bong moved"
+  },
+  "F18": {
+   "name": "Muning",
+   "type": "pet",
+   "aliases": [
+    "the stray cat"
+   ],
+   "link": "Carlos's adopted cat"
+  },
+  "F19": {
+   "name": "Carlos's distant auntie",
+   "type": "person",
+   "aliases": [
+    "my distant auntie"
+   ],
+   "link": "relative who left an inheritance"
+  },
+  "F20": {
+   "name": "Carlos's car",
+   "type": "thing",
+   "aliases": [
+    "the car"
+   ],
+   "link": "Carlos's car"
+  },
+  "F21": {
+   "name": "the municipality",
+   "type": "organisation",
+   "aliases": [],
+   "link": "sent Carlos a letter"
+  }
+ },
+ "slots": {
+  "F1.finances": "one",
+  "F20.repairs": "many",
+  "F1.novena": "one",
+  "F1.trip": "many",
+  "F6.manager": "one",
+  "F1.mental_health": "many",
+  "F10.lives_in": "one",
+  "F1.memberships": "many",
+  "F1.events": "many",
+  "F1.charity": "one",
+  "F16.lives_in": "one",
+  "F1.health": "many",
+  "F1.plans": "many",
+  "F1.sleep_setup": "one",
+  "F1.pet": "many",
+  "F18.diet": "one",
+  "F2.hobby": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "s2": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F20.repairs"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.novena"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.trip"
+  },
+  "s5": {
+   "folders": [
+    "F6",
+    "F7",
+    "F1"
+   ],
+   "slot": "F6.manager"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.mental_health"
+  },
+  "s7": {
+   "folders": [
+    "F10",
+    "F1",
+    "F11"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.memberships"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.events"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.charity"
+  },
+  "s11": {
+   "folders": [
+    "F16",
+    "F1",
+    "F3"
+   ],
+   "slot": "F16.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F6",
+    "F8",
+    "F7",
+    "F1"
+   ],
+   "slot": "F6.manager"
+  },
+  "s13": {
+   "folders": [
+    "F10",
+    "F1",
+    "F12"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F16",
+    "F1",
+    "F17"
+   ],
+   "slot": "F16.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F12",
+    "F10"
+   ],
+   "slot": "F1.plans"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.finances"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.memberships"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s20": {
+   "folders": [
+    "F6",
+    "F9",
+    "F8",
+    "F1"
+   ],
+   "slot": "F6.manager"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.novena"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.charity"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.pet"
+  },
+  "s24": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.diet"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.sleep_setup"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sleep_setup"
+  },
+  "s27": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.hobby"
+  },
+  "s28": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.diet"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

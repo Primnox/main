@@ -1,0 +1,441 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Lahore",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Hall Road",
+   "type": "place",
+   "aliases": [
+    "hall road",
+    "Hall Road"
+   ],
+   "link": "where Lahore's shop is"
+  },
+  "F3": {
+   "name": "Johar Town",
+   "type": "place",
+   "aliases": [
+    "Johar Town",
+    "johar town",
+    "purana ghar"
+   ],
+   "link": "where Lahore's parents live"
+  },
+  "F4": {
+   "name": "Ammi",
+   "type": "person",
+   "aliases": [
+    "ammi",
+    "my mother",
+    "Lahore's mother"
+   ],
+   "link": "Lahore's mother"
+  },
+  "F5": {
+   "name": "Abbu",
+   "type": "person",
+   "aliases": [
+    "abbu",
+    "my father",
+    "Lahore's father"
+   ],
+   "link": "Lahore's father"
+  },
+  "F6": {
+   "name": "Ali",
+   "type": "person",
+   "aliases": [
+    "ali",
+    "Ali",
+    "my son",
+    "Lahore's son"
+   ],
+   "link": "Lahore's son"
+  },
+  "F7": {
+   "name": "Zara",
+   "type": "person",
+   "aliases": [
+    "zara",
+    "Zara",
+    "my daughter",
+    "Lahore's daughter"
+   ],
+   "link": "Lahore's daughter"
+  },
+  "F8": {
+   "name": "Sana",
+   "type": "person",
+   "aliases": [
+    "sana",
+    "Sana",
+    "biwi",
+    "my wife",
+    "Lahore's wife"
+   ],
+   "link": "Lahore's wife"
+  },
+  "F9": {
+   "name": "Suzuki Cultus",
+   "type": "thing",
+   "aliases": [
+    "suzuki cultus",
+    "suzuki cultus 2012",
+    "cultus",
+    "gaari",
+    "Lahore's car"
+   ],
+   "link": "Lahore's car"
+  },
+  "F10": {
+   "name": "Cricket",
+   "type": "activity",
+   "aliases": [
+    "cricket",
+    "Cricket"
+   ],
+   "link": "sport Lahore plays"
+  },
+  "F11": {
+   "name": "Lahore Qalandars",
+   "type": "organisation",
+   "aliases": [
+    "lahore qalandars",
+    "Lahore Qalandars"
+   ],
+   "link": "cricket team Lahore supports"
+  },
+  "F12": {
+   "name": "Shaheen Afridi",
+   "type": "person",
+   "aliases": [
+    "shaheen afridi",
+    "Shaheen Afridi"
+   ],
+   "link": "Lahore's favorite cricketer"
+  },
+  "F13": {
+   "name": "Vivo Y20",
+   "type": "thing",
+   "aliases": [
+    "vivo y20",
+    "Vivo Y20",
+    "vivo",
+    "purana vivo",
+    "Lahore's phone"
+   ],
+   "link": "Lahore's phone"
+  },
+  "F14": {
+   "name": "Usman",
+   "type": "person",
+   "aliases": [
+    "usman",
+    "Usman",
+    "mera bhai",
+    "my brother",
+    "Lahore's brother"
+   ],
+   "link": "Lahore's brother"
+  },
+  "F15": {
+   "name": "Anarkali",
+   "type": "place",
+   "aliases": [
+    "anarkali",
+    "Anarkali"
+   ],
+   "link": "where Usman's shop is"
+  },
+  "F16": {
+   "name": "Murree",
+   "type": "place",
+   "aliases": [
+    "murree",
+    "Murree"
+   ],
+   "link": "where Lahore took family trip"
+  },
+  "F17": {
+   "name": "Redmi 13",
+   "type": "thing",
+   "aliases": [
+    "redmi 13",
+    "Redmi 13",
+    "naya phone",
+    "Lahore's phone"
+   ],
+   "link": "Lahore's new phone"
+  },
+  "F18": {
+   "name": "Sana's sister",
+   "type": "person",
+   "aliases": [
+    "sana ki behen",
+    "Sana's sister",
+    "my sister-in-law"
+   ],
+   "link": "Lahore's sister-in-law"
+  },
+  "F19": {
+   "name": "Daraz",
+   "type": "organisation",
+   "aliases": [
+    "daraz",
+    "Daraz"
+   ],
+   "link": "online marketplace Lahore sells on"
+  },
+  "F20": {
+   "name": "DHA",
+   "type": "place",
+   "aliases": [
+    "DHA",
+    "dha",
+    "DHA wala ghar"
+   ],
+   "link": "where Lahore lives"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.routine": "one",
+  "F1.lives_in": "one",
+  "F1.children": "many",
+  "F6.studies": "one",
+  "F8.job": "one",
+  "F1.car": "one",
+  "F9.ac": "one",
+  "F1.health": "many",
+  "F1.sport": "many",
+  "F1.likes": "many",
+  "F1.phone": "one",
+  "F14.job": "one",
+  "F1.trip": "many",
+  "F1.medication": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.children"
+  },
+  "s5": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.studies"
+  },
+  "s6": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "s8": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.ac"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.sport"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.likes"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.likes"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F14",
+    "F15",
+    "F1"
+   ],
+   "slot": "F14.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F16",
+    "F6",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.trip"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F17",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "s17": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.ac"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s20": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F8",
+    "F18"
+   ],
+   "slot": "F1.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.job"
+  },
+  "s24": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.ac"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F20",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F2",
+    "F19"
+   ],
+   "slot": "F1.job"
+  }
+ }
+}

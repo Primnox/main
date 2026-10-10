@@ -1,0 +1,548 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sarita",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Kiran",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "my 18-year-old son",
+    "Sarita's son"
+   ],
+   "link": "Sarita's son"
+  },
+  "F3": {
+   "name": "Tribhuvan University",
+   "type": "organisation",
+   "aliases": [
+    "Tribhuvan University"
+   ],
+   "link": "where Kiran plans to study"
+  },
+  "F4": {
+   "name": "Champa",
+   "type": "pet",
+   "aliases": [
+    "three-legged rescue dog",
+    "my rescue dog"
+   ],
+   "link": "Sarita's foster dog"
+  },
+  "F5": {
+   "name": "Pradeep Adhikari",
+   "type": "person",
+   "aliases": [
+    "my estranged husband",
+    "estranged husband",
+    "Sarita's estranged husband"
+   ],
+   "link": "Sarita's estranged husband"
+  },
+  "F6": {
+   "name": "Sanepa flat",
+   "type": "place",
+   "aliases": [
+    "my flat in the Sanepa neighborhood of Lalitpur",
+    "my flat in Sanepa",
+    "my apartment"
+   ],
+   "link": "Sarita's home"
+  },
+  "F7": {
+   "name": "Mr. Bajracharya",
+   "type": "person",
+   "aliases": [
+    "my landlord in Sanepa",
+    "my landlord",
+    "Sarita's landlord"
+   ],
+   "link": "Sarita's landlord"
+  },
+  "F8": {
+   "name": "Gita",
+   "type": "person",
+   "aliases": [
+    "my part-time domestic helper",
+    "my helper",
+    "Sarita's domestic helper"
+   ],
+   "link": "Sarita's domestic helper"
+  },
+  "F9": {
+   "name": "Tenzing",
+   "type": "person",
+   "aliases": [
+    "my partner",
+    "Sarita's partner"
+   ],
+   "link": "Sarita's partner"
+  },
+  "F10": {
+   "name": "Mountain Wildlife Rescue",
+   "type": "organisation",
+   "aliases": [
+    "Mountain Wildlife Rescue"
+   ],
+   "link": "Tenzing's employer"
+  },
+  "F11": {
+   "name": "Sarita's mother",
+   "type": "person",
+   "aliases": [
+    "my mother"
+   ],
+   "link": "Sarita's mother"
+  },
+  "F12": {
+   "name": "Babu",
+   "type": "pet",
+   "aliases": [
+    "indoor rescue cat",
+    "my cat"
+   ],
+   "link": "Sarita's cat"
+  },
+  "F13": {
+   "name": "Sunil",
+   "type": "person",
+   "aliases": [
+    "my former brother-in-law",
+    "former brother-in-law"
+   ],
+   "link": "Sarita's former brother-in-law"
+  },
+  "F14": {
+   "name": "Ancestral land in Kavre",
+   "type": "place",
+   "aliases": [
+    "my ancestral land in Kavre",
+    "ancestral land in Kavre"
+   ],
+   "link": "Sarita's land"
+  },
+  "F15": {
+   "name": "Family dairy farm in Chitwan",
+   "type": "place",
+   "aliases": [
+    "family dairy farm in Chitwan",
+    "dairy farm in Chitwan"
+   ],
+   "link": "Sarita's childhood home"
+  },
+  "F16": {
+   "name": "International Centre for Integrated Mountain Development",
+   "type": "organisation",
+   "aliases": [
+    "International Centre for Integrated Mountain Development"
+   ],
+   "link": "Tenzing's employer"
+  },
+  "F17": {
+   "name": "Maharajgunj flat",
+   "type": "place",
+   "aliases": [
+    "top-floor flat in Maharajgunj, Kathmandu",
+    "top-floor flat in Maharajgunj",
+    "Maharajgunj flat"
+   ],
+   "link": "Sarita's home"
+  },
+  "F18": {
+   "name": "Mrs. Tuladhar",
+   "type": "person",
+   "aliases": [
+    "landlord Mrs. Tuladhar",
+    "Mrs. Tuladhar",
+    "Sarita's landlord"
+   ],
+   "link": "Sarita's landlord"
+  },
+  "F19": {
+   "name": "Nepal Red Cross Society",
+   "type": "organisation",
+   "aliases": [
+    "Nepal Red Cross Society"
+   ],
+   "link": "where Sarita is a registered blood donor"
+  },
+  "F20": {
+   "name": "Sarita's brother",
+   "type": "person",
+   "aliases": [
+    "my brother in Biratnagar",
+    "my brother",
+    "Sarita's brother"
+   ],
+   "link": "Sarita's brother"
+  },
+  "F21": {
+   "name": "Patan Veterinary Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Patan Veterinary Hospital"
+   ],
+   "link": "where Sarita works"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.medication": "many",
+  "F2.plans": "many",
+  "F1.fostering": "many",
+  "F1.diet": "many",
+  "F1.relationship": "many",
+  "F1.legal_name": "one",
+  "F1.lives_in": "one",
+  "F6.rent": "one",
+  "F6.landlord": "one",
+  "F1.household_staff": "many",
+  "F9.job": "one",
+  "F1.trip": "many",
+  "F8.routine": "one",
+  "F2.events": "many",
+  "F1.appliances": "many",
+  "F11.lives_in": "one",
+  "F11.health": "many",
+  "F1.pet": "many",
+  "F1.health": "many",
+  "F1.events": "many",
+  "F14.power_of_attorney": "one",
+  "F1.background": "many",
+  "F1.plans": "many",
+  "F1.blood_donation": "many",
+  "F20.appliances": "many",
+  "F1.laptop": "one",
+  "F9.health": "many",
+  "F1.job": "one",
+  "F1.finances": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f3": {
+   "folders": [
+    "F2",
+    "F1",
+    "F3"
+   ],
+   "slot": "F2.plans"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.fostering"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal_name"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f9": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.rent"
+  },
+  "f10": {
+   "folders": [
+    "F6",
+    "F7",
+    "F1"
+   ],
+   "slot": "F6.landlord"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.household_staff"
+  },
+  "f12": {
+   "folders": [
+    "F9",
+    "F1",
+    "F10"
+   ],
+   "slot": "F9.job"
+  },
+  "f13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "f14": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.routine"
+  },
+  "f15": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "f16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appliances"
+  },
+  "f17": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "f18": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.health"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.pet"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f23": {
+   "folders": [
+    "F14",
+    "F13",
+    "F1"
+   ],
+   "slot": "F14.power_of_attorney"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.background"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.fostering"
+  },
+  "f29": {
+   "folders": [
+    "F9",
+    "F16"
+   ],
+   "slot": "F9.job"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F17",
+    "F18"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appliances"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.household_staff"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.blood_donation"
+  },
+  "f35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.blood_donation"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.trip"
+  },
+  "f37": {
+   "folders": [
+    "F20"
+   ],
+   "slot": "F20.appliances"
+  },
+  "f38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal_name"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f42": {
+   "folders": [
+    "F2",
+    "F3"
+   ],
+   "slot": "F2.plans"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appliances"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f46": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.health"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.job"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  }
+ }
+}

@@ -1,0 +1,508 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tariq",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Ammi",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "Tariq's mother"
+   ],
+   "link": "Tariq's mother"
+  },
+  "F3": {
+   "name": "Buda",
+   "type": "person",
+   "aliases": [
+    "Abba",
+    "my father",
+    "Tariq's father"
+   ],
+   "link": "Tariq's father"
+  },
+  "F4": {
+   "name": "Model Town House",
+   "type": "place",
+   "aliases": [
+    "this ancient family house",
+    "Model Town Block C",
+    "this crumbling Model Town house",
+    "our Model Town house"
+   ],
+   "link": "Tariq's family home"
+  },
+  "F5": {
+   "name": "Seth Tariq",
+   "type": "person",
+   "aliases": [
+    "the developer",
+    "the thief"
+   ],
+   "link": "failed house buyer"
+  },
+  "F6": {
+   "name": "Mr. Latif",
+   "type": "person",
+   "aliases": [
+    "my respite client",
+    "Tariq's respite client"
+   ],
+   "link": "Tariq's care client"
+  },
+  "F7": {
+   "name": "Gulberg Clinic",
+   "type": "organisation",
+   "aliases": [
+    "the Gulberg clinic"
+   ],
+   "link": "potential employer"
+  },
+  "F8": {
+   "name": "Mansoor",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "Tariq's younger brother"
+   ],
+   "link": "Tariq's younger brother"
+  },
+  "F9": {
+   "name": "Suzuki Mehran",
+   "type": "thing",
+   "aliases": [
+    "a beat-up Suzuki Mehran car",
+    "Mansoor's car"
+   ],
+   "link": "Mansoor's car"
+  },
+  "F10": {
+   "name": "Neighbourhood Kameti",
+   "type": "activity",
+   "aliases": [
+    "the twelve-person neighbourhood monthly rotating cash kameti",
+    "the rotating cash kameti"
+   ],
+   "link": "Tariq's neighbourhood cash circle"
+  },
+  "F11": {
+   "name": "Mrs. Farzana",
+   "type": "person",
+   "aliases": [
+    "Farzana"
+   ],
+   "link": "kameti successor"
+  },
+  "F12": {
+   "name": "DHA Phase 5 Flat",
+   "type": "place",
+   "aliases": [
+    "a rented ground-floor flat in DHA Phase 5",
+    "the DHA flat"
+   ],
+   "link": "Tariq's rental flat"
+  },
+  "F13": {
+   "name": "Model Town Railway Officers Carrom Club",
+   "type": "organisation",
+   "aliases": [
+    "the Railway Officers Carrom Club",
+    "the Carrom Club"
+   ],
+   "link": "Tariq's carrom club"
+  },
+  "F14": {
+   "name": "Farooq",
+   "type": "person",
+   "aliases": [
+    "my old Nairobi pal Farooq",
+    "Tariq's old Nairobi friend"
+   ],
+   "link": "Tariq's old friend"
+  },
+  "F15": {
+   "name": "Nadia",
+   "type": "person",
+   "aliases": [
+    "niece Nadia",
+    "my niece",
+    "Tariq's niece"
+   ],
+   "link": "Tariq's niece"
+  },
+  "F16": {
+   "name": "Amani",
+   "type": "person",
+   "aliases": [
+    "baby girl Amani",
+    "Nadia's baby",
+    "Nadia's daughter"
+   ],
+   "link": "Tariq's great-niece"
+  },
+  "F17": {
+   "name": "Fundi Akram",
+   "type": "person",
+   "aliases": [
+    "Akram",
+    "the plumber"
+   ],
+   "link": "Tariq's plumber"
+  },
+  "F18": {
+   "name": "Diesel Generator",
+   "type": "thing",
+   "aliases": [
+    "that smoky old diesel generator",
+    "the old diesel generator"
+   ],
+   "link": "Tariq's backup generator"
+  },
+  "F19": {
+   "name": "Lead-Acid Batteries",
+   "type": "thing",
+   "aliases": [
+    "two heavy lead-acid 12V batteries",
+    "the hallway batteries",
+    "those rotten lead-acid hallway batteries"
+   ],
+   "link": "Tariq's backup inverter batteries"
+  },
+  "F20": {
+   "name": "Hybrid Solar Inverter",
+   "type": "thing",
+   "aliases": [
+    "a clean 5kW hybrid solar inverter",
+    "the hybrid inverter",
+    "the solar inverter"
+   ],
+   "link": "Tariq's solar power system"
+  },
+  "F21": {
+   "name": "Hearing Aid",
+   "type": "thing",
+   "aliases": [
+    "my digital hearing aid",
+    "Tariq's hearing aid"
+   ],
+   "link": "Tariq's hearing device"
+  },
+  "F22": {
+   "name": "Bone-Conduction Amplifier",
+   "type": "thing",
+   "aliases": [
+    "a pocket analog sound amplifier with bone-conduction clip",
+    "the sound amplifier"
+   ],
+   "link": "Tariq's supplemental hearing device"
+  },
+  "F23": {
+   "name": "Speedo Feeder Bus",
+   "type": "thing",
+   "aliases": [
+    "the Speedo feeder bus",
+    "feeder bus from Model Town to General Hospital"
+   ],
+   "link": "Tariq's local bus route"
+  },
+  "F24": {
+   "name": "General Hospital",
+   "type": "place",
+   "aliases": [
+    "General Hospital Lahore"
+   ],
+   "link": "nearby hospital"
+  },
+  "F25": {
+   "name": "Kameti Iron Lockbox",
+   "type": "thing",
+   "aliases": [
+    "the iron lockbox",
+    "the iron lockbox with sixty thousand rupees"
+   ],
+   "link": "Tariq's kameti cash box"
+  },
+  "F26": {
+   "name": "LDA",
+   "type": "organisation",
+   "aliases": [
+    "LDA road-widening bulldozers",
+    "Lahore Development Authority"
+   ],
+   "link": "municipal authority widening the road by Tariq's house"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.age": "one",
+  "F1.role": "one",
+  "F4.condition": "one",
+  "F4.residents": "many",
+  "F1.events": "many",
+  "F4.events": "many",
+  "F4.sale": "one",
+  "F18.status": "one",
+  "F18.use": "one",
+  "F19.location": "one",
+  "F19.status": "one",
+  "F5.events": "many",
+  "F1.routine": "one",
+  "F6.location": "one",
+  "F6.diet": "one",
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F21.status": "one",
+  "F22.status": "one",
+  "F23.route": "one",
+  "F8.car": "one",
+  "F8.location": "one",
+  "F8.health": "many",
+  "F9.condition": "one",
+  "F9.owner": "one",
+  "F20.status": "one",
+  "F20.features": "many",
+  "F10.role": "one",
+  "F10.finances": "one",
+  "F10.events": "many",
+  "F25.location": "one",
+  "F7.events": "many",
+  "F1.plans": "many",
+  "F12.events": "many",
+  "F1.finances": "many",
+  "F13.membership": "one",
+  "F13.events": "many",
+  "F14.routine": "one",
+  "F14.health": "many",
+  "F15.events": "many",
+  "F16.events": "many",
+  "F2.health": "many",
+  "F3.health": "many",
+  "F1.likes": "many",
+  "F2.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.events"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F5"
+   ],
+   "slot": "F4.sale"
+  },
+  "s4": {
+   "folders": [
+    "F18",
+    "F1",
+    "F2"
+   ],
+   "slot": "F18.use"
+  },
+  "s5": {
+   "folders": [
+    "F19",
+    "F4"
+   ],
+   "slot": "F19.location"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F4"
+   ],
+   "slot": "F5.events"
+  },
+  "s7": {
+   "folders": [
+    "F4",
+    "F17"
+   ],
+   "slot": "F4.events"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.likes"
+  },
+  "s11": {
+   "folders": [
+    "F21",
+    "F22",
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F23",
+    "F24",
+    "F4"
+   ],
+   "slot": "F23.route"
+  },
+  "s13": {
+   "folders": [
+    "F8",
+    "F9"
+   ],
+   "slot": "F8.car"
+  },
+  "s14": {
+   "folders": [
+    "F18",
+    "F19",
+    "F20",
+    "F1"
+   ],
+   "slot": "F18.status"
+  },
+  "s15": {
+   "folders": [
+    "F10",
+    "F1",
+    "F25"
+   ],
+   "slot": "F10.role"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.plans"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F12.events"
+  },
+  "s19": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F20.features"
+  },
+  "s20": {
+   "folders": [
+    "F10",
+    "F11",
+    "F1",
+    "F25"
+   ],
+   "slot": "F10.events"
+  },
+  "s21": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.membership"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F14.routine"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F15",
+    "F16",
+    "F1",
+    "F4"
+   ],
+   "slot": "F15.events"
+  },
+  "s25": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.events"
+  },
+  "s26": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "s27": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.routine"
+  },
+  "s28": {
+   "folders": [
+    "F4",
+    "F26",
+    "F1"
+   ],
+   "slot": "F4.condition"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

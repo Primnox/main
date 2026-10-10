@@ -1,0 +1,383 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tessa",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Scarborough Primary",
+   "type": "organisation",
+   "aliases": [
+    "Scarborough",
+    "Scarborough Primary School"
+   ],
+   "link": "where Tessa worked"
+  },
+  "F3": {
+   "name": "Tessa's landlord",
+   "type": "person",
+   "aliases": [
+    "the landlord",
+    "my landlord"
+   ],
+   "link": "Tessa's landlord"
+  },
+  "F4": {
+   "name": "the Mazda 3",
+   "type": "thing",
+   "aliases": [
+    "Mazda 3",
+    "the Mazda",
+    "my Mazda",
+    "the Mazda 3 hatch"
+   ],
+   "link": "Tessa's car"
+  },
+  "F5": {
+   "name": "Chloe",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Tessa's daughter"
+   ],
+   "link": "Tessa's daughter"
+  },
+  "F6": {
+   "name": "Murdoch",
+   "type": "organisation",
+   "aliases": [
+    "Murdoch University"
+   ],
+   "link": "where Chloe studies"
+  },
+  "F7": {
+   "name": "Gizmo",
+   "type": "pet",
+   "aliases": [
+    "my ginger cat",
+    "my cat",
+    "Tessa's cat",
+    "my ginger cat Gizmo"
+   ],
+   "link": "Tessa's cat"
+  },
+  "F8": {
+   "name": "Scarborough pool",
+   "type": "place",
+   "aliases": [
+    "the Scarborough pool",
+    "the pool"
+   ],
+   "link": "where Tessa swims"
+  },
+  "F9": {
+   "name": "the book club",
+   "type": "activity",
+   "aliases": [
+    "book club",
+    "my book club"
+   ],
+   "link": "Tessa's book club"
+  },
+  "F10": {
+   "name": "Narelle",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Tessa's sister",
+    "my sister Narelle"
+   ],
+   "link": "Tessa's sister"
+  },
+  "F11": {
+   "name": "Royal Perth Hospital",
+   "type": "organisation",
+   "aliases": [
+    "the hospital",
+    "RPH"
+   ],
+   "link": "where Narelle works"
+  },
+  "F12": {
+   "name": "pottery",
+   "type": "activity",
+   "aliases": [
+    "pottery class",
+    "pottery classes"
+   ],
+   "link": "Tessa's pottery class"
+  },
+  "F13": {
+   "name": "Pavlova",
+   "type": "pet",
+   "aliases": [
+    "a grey boy",
+    "a grey boy from the RSPCA called Pavlova",
+    "Tessa's cat"
+   ],
+   "link": "Tessa's cat"
+  },
+  "F14": {
+   "name": "RSPCA",
+   "type": "organisation",
+   "aliases": [
+    "the RSPCA"
+   ],
+   "link": "where Tessa adopted Pavlova"
+  },
+  "F15": {
+   "name": "Karrinyup Primary",
+   "type": "organisation",
+   "aliases": [
+    "Karrinyup Primary School"
+   ],
+   "link": "where Tessa works"
+  },
+  "F16": {
+   "name": "the Toyota Corolla",
+   "type": "thing",
+   "aliases": [
+    "the Corolla",
+    "Toyota Corolla",
+    "a used Toyota Corolla hatch",
+    "Tessa's Corolla"
+   ],
+   "link": "Tessa's car"
+  },
+  "F17": {
+   "name": "Jack",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Tessa's son",
+    "my son Jack"
+   ],
+   "link": "Tessa's son"
+  },
+  "F18": {
+   "name": "Bibbulmun Track",
+   "type": "place",
+   "aliases": [
+    "the Bibbulmun Track",
+    "the whole Bibbulmun Track"
+   ],
+   "link": "where Tessa plans to walk"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.class": "one",
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F5.studies": "one",
+  "F1.pet": "many",
+  "F1.sport": "one",
+  "F1.phone": "one",
+  "F1.diet": "one",
+  "F1.hobby": "many",
+  "F10.job": "one",
+  "F1.health": "many",
+  "F4.details": "one",
+  "F5.events": "many",
+  "F17.job": "one",
+  "F1.events": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.class"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s5": {
+   "folders": [
+    "F5",
+    "F1",
+    "F6"
+   ],
+   "slot": "F5.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.sport"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s11": {
+   "folders": [
+    "F10",
+    "F1",
+    "F11"
+   ],
+   "slot": "F10.job"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.details"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.sport"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.class"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F13",
+    "F7",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F15",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F16",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "s25": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.job"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.plans"
+  }
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Jake",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Waffles",
+   "type": "pet",
+   "aliases": [
+    "my beagle mix",
+    "the dog"
+   ],
+   "link": "Jake's dog"
+  },
+  "F3": {
+   "name": "2011 Honda Civic",
+   "type": "thing",
+   "aliases": [
+    "the Civic",
+    "my 2011 Honda Civic",
+    "my Civic",
+    "the car"
+   ],
+   "link": "Jake's car"
+  },
+  "F4": {
+   "name": "Marcus",
+   "type": "person",
+   "aliases": [
+    "my roommate Marcus"
+   ],
+   "link": "Jake's former roommate"
+  },
+  "F5": {
+   "name": "Tyler",
+   "type": "person",
+   "aliases": [
+    "my roommate Tyler"
+   ],
+   "link": "Jake's former roommate"
+  },
+  "F6": {
+   "name": "Dani",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "my ex-girlfriend"
+   ],
+   "link": "Jake's ex-girlfriend"
+  },
+  "F7": {
+   "name": "Jake's band",
+   "type": "organisation",
+   "aliases": [
+    "a covers band",
+    "the band"
+   ],
+   "link": "covers band Jake played bass in"
+  },
+  "F8": {
+   "name": "2016 Toyota Tacoma",
+   "type": "thing",
+   "aliases": [
+    "the Tacoma",
+    "my Tacoma",
+    "my truck",
+    "the truck"
+   ],
+   "link": "Jake's truck"
+  },
+  "F9": {
+   "name": "Miso",
+   "type": "pet",
+   "aliases": [
+    "a grey cat",
+    "the cat"
+   ],
+   "link": "Jake's cat"
+  },
+  "F10": {
+   "name": "Cole",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "my brother Cole"
+   ],
+   "link": "Jake's brother"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F2.health": "many",
+  "F3.maintenance": "many",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.partner": "one",
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F3.events": "many",
+  "F1.trip": "many",
+  "F1.car": "one",
+  "F1.pet": "many",
+  "F7.events": "many",
+  "F10.car": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.health"
+  },
+  "s3": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.maintenance"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s11": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.maintenance"
+  },
+  "s12": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.trip"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.car"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F9",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F6",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F6",
+    "F2",
+    "F9"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F10",
+    "F8"
+   ],
+   "slot": "F10.car"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.car"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}

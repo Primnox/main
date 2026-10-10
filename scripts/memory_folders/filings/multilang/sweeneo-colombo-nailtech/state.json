@@ -1,0 +1,429 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sweeneo",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sweeneo's nail salon",
+   "type": "organisation",
+   "aliases": [
+    "the salon",
+    "my salon",
+    "my nail salon",
+    "salon"
+   ],
+   "link": "where Sweeneo works"
+  },
+  "F3": {
+   "name": "Kopi",
+   "type": "pet",
+   "aliases": [
+    "Kopi the cat",
+    "calico cat"
+   ],
+   "link": "Sweeneo's calico cat"
+  },
+  "F4": {
+   "name": "Rohan",
+   "type": "person",
+   "aliases": [],
+   "link": "Sweeneo's partner"
+  },
+  "F5": {
+   "name": "Kavindi",
+   "type": "person",
+   "aliases": [
+    "foster girl",
+    "my foster girl"
+   ],
+   "link": "Sweeneo's foster daughter"
+  },
+  "F6": {
+   "name": "Pettah Women's Vocational Centre",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Sweeneo applied for an evening nail art instructor job"
+  },
+  "F7": {
+   "name": "Canva Pro",
+   "type": "thing",
+   "aliases": [
+    "Canva"
+   ],
+   "link": "Sweeneo's design subscription"
+  },
+  "F8": {
+   "name": "Ah Hock",
+   "type": "person",
+   "aliases": [
+    "my elder brother",
+    "elder brother"
+   ],
+   "link": "Sweeneo's elder brother"
+  },
+  "F9": {
+   "name": "Dragon-Phoenix bangle",
+   "type": "thing",
+   "aliases": [
+    "22k gold bangle",
+    "gold bangle",
+    "my bangle"
+   ],
+   "link": "Sweeneo's late mother's gold bangle"
+  },
+  "F10": {
+   "name": "Priyanthi",
+   "type": "person",
+   "aliases": [
+    "my good friend Priyanthi",
+    "best buddy"
+   ],
+   "link": "Sweeneo's good friend"
+  },
+  "F11": {
+   "name": "Beauty Depot",
+   "type": "organisation",
+   "aliases": [
+    "Beauty Depot at Majestic City"
+   ],
+   "link": "Sweeneo's former wholesale nail supplier"
+  },
+  "F12": {
+   "name": "Uncle Saman",
+   "type": "person",
+   "aliases": [],
+   "link": "gives Sweeneo a discount at Beauty Depot"
+  },
+  "F13": {
+   "name": "Sea Street wholesale shop",
+   "type": "organisation",
+   "aliases": [
+    "new wholesale shop on Sea Street in Pettah"
+   ],
+   "link": "Sweeneo's current wholesale acrylics supplier"
+  },
+  "F14": {
+   "name": "Sapphire Guest Inn",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sweeneo and Kavindi stayed temporarily"
+  },
+  "F15": {
+   "name": "Bajaj scooter",
+   "type": "thing",
+   "aliases": [
+    "second-hand Bajaj scooter",
+    "my scooter"
+   ],
+   "link": "Sweeneo's scooter"
+  },
+  "F16": {
+   "name": "YMCA Colombo pool",
+   "type": "place",
+   "aliases": [
+    "YMCA Colombo",
+    "YMCA pool"
+   ],
+   "link": "where Sweeneo did water aerobics"
+  },
+  "F17": {
+   "name": "Marine Drive community hall",
+   "type": "place",
+   "aliases": [
+    "community hall on Marine Drive"
+   ],
+   "link": "where Sweeneo does chair yoga"
+  },
+  "F18": {
+   "name": "Pettah pawn shop",
+   "type": "organisation",
+   "aliases": [
+    "pawn shop"
+   ],
+   "link": "where Sweeneo pawned the bangle"
+  },
+  "F19": {
+   "name": "Galle Fort",
+   "type": "place",
+   "aliases": [
+    "Galle"
+   ],
+   "link": "Sweeneo's planned trip destination"
+  },
+  "F20": {
+   "name": "Route 100 bus",
+   "type": "thing",
+   "aliases": [
+    "route 100 bus timetable",
+    "that bus"
+   ],
+   "link": "Sweeneo's former commute bus"
+  },
+  "F21": {
+   "name": "Viharamahadevi Park",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sweeneo used to walk mornings"
+  },
+  "F22": {
+   "name": "National Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Sweeneo was diagnosed with carpal tunnel"
+  },
+  "F23": {
+   "name": "Colombo family court",
+   "type": "organisation",
+   "aliases": [],
+   "link": "holds Kavindi's foster care file"
+  },
+  "F24": {
+   "name": "National Cancer Institute",
+   "type": "organisation",
+   "aliases": [
+    "National Cancer Institute wig programme",
+    "Maharagama wig programme"
+   ],
+   "link": "where Sweeneo donated hair"
+  }
+ },
+ "slots": {
+  "F1.commute": "one",
+  "F1.smoking": "one",
+  "F1.workout": "one",
+  "F3.diet": "one",
+  "F1.partner": "one",
+  "F1.medication": "many",
+  "F1.emergency_contact": "one",
+  "F1.job_application": "many",
+  "F7.subscription": "one",
+  "F8.lives_in": "one",
+  "F9.whereabouts": "one",
+  "F10.lives_in": "one",
+  "F1.supplier": "one",
+  "F1.health": "many",
+  "F1.events": "many",
+  "F1.trip": "many",
+  "F1.hair": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F20",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.workout"
+  },
+  "s4": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.partner"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6",
+    "F5"
+   ],
+   "slot": "F1.job_application"
+  },
+  "s9": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2"
+   ],
+   "slot": "F7.subscription"
+  },
+  "s10": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s12": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.whereabouts"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5",
+    "F23"
+   ],
+   "slot": "F1.emergency_contact"
+  },
+  "s14": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.supplier"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.health"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5",
+    "F14"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.subscription"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F15",
+    "F20",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.workout"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F11",
+    "F13"
+   ],
+   "slot": "F1.supplier"
+  },
+  "s22": {
+   "folders": [
+    "F9",
+    "F1",
+    "F18",
+    "F5"
+   ],
+   "slot": "F9.whereabouts"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F17",
+    "F16"
+   ],
+   "slot": "F1.workout"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F5",
+    "F19"
+   ],
+   "slot": "F1.trip"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.hair"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F15",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5",
+    "F23"
+   ],
+   "slot": "F1.partner"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

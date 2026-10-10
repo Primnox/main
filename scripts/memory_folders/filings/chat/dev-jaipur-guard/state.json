@@ -1,0 +1,629 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Dev",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Heritage Trust of India",
+   "type": "organisation",
+   "aliases": [
+    "Dev's workplace",
+    "Heritage Trust of India",
+    "Royal Rajputana Museum",
+    "my workplace"
+   ],
+   "link": "where Dev works"
+  },
+  "F3": {
+   "name": "Aarav",
+   "type": "person",
+   "aliases": [
+    "Aarav",
+    "my son",
+    "Dev's son",
+    "my child",
+    "Dev's child"
+   ],
+   "link": "Dev's son"
+  },
+  "F4": {
+   "name": "Diya",
+   "type": "person",
+   "aliases": [
+    "Diya",
+    "my daughter",
+    "Dev's daughter",
+    "my child",
+    "Dev's child"
+   ],
+   "link": "Dev's daughter"
+  },
+  "F5": {
+   "name": "Yash",
+   "type": "person",
+   "aliases": [
+    "Yash",
+    "my son",
+    "Dev's son",
+    "my child",
+    "Dev's child"
+   ],
+   "link": "Dev's son"
+  },
+  "F6": {
+   "name": "Moti",
+   "type": "pet",
+   "aliases": [
+    "Moti",
+    "my dog",
+    "Dev's dog"
+   ],
+   "link": "Dev's dog"
+  },
+  "F7": {
+   "name": "Sharma ji",
+   "type": "person",
+   "aliases": [
+    "Sharma ji",
+    "my neighbour",
+    "Dev's neighbour",
+    "my neighbour Sharma ji",
+    "Dev's neighbour Sharma ji"
+   ],
+   "link": "Dev's neighbour"
+  },
+  "F8": {
+   "name": "Sunflower Public School",
+   "type": "organisation",
+   "aliases": [
+    "Sunflower Public School"
+   ],
+   "link": "where Dev's children go to school"
+  },
+  "F9": {
+   "name": "Vikram",
+   "type": "person",
+   "aliases": [
+    "Vikram",
+    "my friend",
+    "Dev's friend",
+    "my lawyer friend",
+    "Dev's lawyer friend"
+   ],
+   "link": "Dev's friend"
+  },
+  "F10": {
+   "name": "Rahul",
+   "type": "person",
+   "aliases": [
+    "Dev's best friend",
+    "Dev's friend",
+    "Dev's friend Rahul",
+    "Rahul",
+    "my best friend",
+    "my friend",
+    "my friend Rahul"
+   ],
+   "link": "Dev's best friend"
+  },
+  "F11": {
+   "name": "village estate",
+   "type": "place",
+   "aliases": [
+    "village estate",
+    "my village estate",
+    "Dev's village estate",
+    "village house",
+    "my village house",
+    "Dev's village house",
+    "my estate",
+    "Dev's estate",
+    "my house",
+    "Dev's house"
+   ],
+   "link": "Dev's village estate"
+  },
+  "F12": {
+   "name": "Jaipur International School",
+   "type": "organisation",
+   "aliases": [
+    "Jaipur International School"
+   ],
+   "link": "school Dev considered for his children"
+  },
+  "F13": {
+   "name": "Mayo College Ajmer",
+   "type": "organisation",
+   "aliases": [
+    "Mayo College Ajmer"
+   ],
+   "link": "where Dev's children go to school"
+  },
+  "F14": {
+   "name": "the stepwell",
+   "type": "place",
+   "aliases": [
+    "the stepwell",
+    "ancient stepwell",
+    "hidden ancient stepwell",
+    "stepwell",
+    "the stepwell at my house",
+    "the stepwell at Dev's house"
+   ],
+   "link": "stepwell at Dev's house"
+  },
+  "F15": {
+   "name": "Sita",
+   "type": "person",
+   "aliases": [
+    "Sita",
+    "Tara",
+    "Rahul's daughter",
+    "Rahul's baby girl",
+    "my goddaughter",
+    "Dev's goddaughter"
+   ],
+   "link": "Rahul's daughter"
+  },
+  "F16": {
+   "name": "Alcoholics Anonymous",
+   "type": "organisation",
+   "aliases": [
+    "Alcoholics Anonymous",
+    "AA"
+   ],
+   "link": "support group Dev attends"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.finances": "many",
+  "F1.plans": "many",
+  "F1.children": "many",
+  "F1.relationship": "one",
+  "F1.pet": "many",
+  "F1.health": "many",
+  "F1.neighbour": "many",
+  "F7.events": "many",
+  "F1.license": "many",
+  "F1.routine": "many",
+  "F1.phone": "one",
+  "F2.events": "many",
+  "F1.laptop": "one",
+  "F1.subscriptions": "many",
+  "F1.friends": "many",
+  "F1.legal": "many",
+  "F10.events": "many",
+  "F5.health": "many",
+  "F11.events": "many",
+  "F14.events": "many",
+  "F1.travel": "many",
+  "F10.family": "many",
+  "F1.events": "many",
+  "F1.support_group": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.plans"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.children"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.children"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.children"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "f9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.neighbour"
+  },
+  "f11": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.license"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F8",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.children"
+  },
+  "f15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f17": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "f19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.friends"
+  },
+  "f23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.friends"
+  },
+  "f25": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.events"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.friends"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "f28": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.health"
+  },
+  "f29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.finances"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5",
+    "F12"
+   ],
+   "slot": "F1.plans"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5",
+    "F13",
+    "F12"
+   ],
+   "slot": "F1.children"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.plans"
+  },
+  "f36": {
+   "folders": [
+    "F11",
+    "F1",
+    "F14"
+   ],
+   "slot": "F11.events"
+  },
+  "f37": {
+   "folders": [
+    "F14",
+    "F1",
+    "F11"
+   ],
+   "slot": "F14.events"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.legal"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.friends"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F11",
+    "F14"
+   ],
+   "slot": "F1.job"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f43": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f44": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.events"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.plans"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.travel"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.plans"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.children"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.phone"
+  },
+  "f51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f52": {
+   "folders": [
+    "F10",
+    "F15"
+   ],
+   "slot": "F10.family"
+  },
+  "f53": {
+   "folders": [
+    "F15",
+    "F1",
+    "F10"
+   ],
+   "slot": "F10.family"
+  },
+  "f54": {
+   "folders": [
+    "F15",
+    "F10"
+   ],
+   "slot": "F10.family"
+  },
+  "f55": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "f56": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.support_group"
+  },
+  "f57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  }
+ }
+}

@@ -1,0 +1,508 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Todd",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Dave",
+   "type": "person",
+   "aliases": [
+    "my friend Dave"
+   ],
+   "link": "Todd's friend"
+  },
+  "F3": {
+   "name": "Barnaby",
+   "type": "pet",
+   "aliases": [
+    "my beagle Barnaby",
+    "my old beagle",
+    "my dog Barnaby"
+   ],
+   "link": "Todd's dog"
+  },
+  "F4": {
+   "name": "Mr. Henderson",
+   "type": "person",
+   "aliases": [
+    "my landlord",
+    "my landlord Mr. Henderson"
+   ],
+   "link": "Todd's landlord"
+  },
+  "F5": {
+   "name": "Garage Unit 4A",
+   "type": "place",
+   "aliases": [
+    "garage unit 4A"
+   ],
+   "link": "garage rented by Todd"
+  },
+  "F6": {
+   "name": "Garage Unit 4B",
+   "type": "place",
+   "aliases": [
+    "garage unit 4B"
+   ],
+   "link": "garage rented by Todd"
+  },
+  "F7": {
+   "name": "Steve",
+   "type": "person",
+   "aliases": [
+    "my friend Steve"
+   ],
+   "link": "Todd's friend"
+  },
+  "F8": {
+   "name": "Socks",
+   "type": "pet",
+   "aliases": [
+    "my new cat Socks",
+    "stray cat named Socks"
+   ],
+   "link": "Todd's cat"
+  },
+  "F9": {
+   "name": "Ford F-250",
+   "type": "thing",
+   "aliases": [
+    "my F-250",
+    "an old diesel F-250",
+    "my diesel F-250",
+    "diesel F-250",
+    "F-250"
+   ],
+   "link": "Todd's truck"
+  },
+  "F10": {
+   "name": "Florida",
+   "type": "place",
+   "aliases": [
+    "Florida"
+   ],
+   "link": ""
+  },
+  "F11": {
+   "name": "Todd's youngest child",
+   "type": "person",
+   "aliases": [
+    "my youngest child"
+   ],
+   "link": "Todd's child"
+  },
+  "F12": {
+   "name": "Maritime Museum",
+   "type": "organisation",
+   "aliases": [
+    "the local maritime museum",
+    "the maritime museum",
+    "maritime museum"
+   ],
+   "link": "where Todd volunteers"
+  },
+  "F13": {
+   "name": "Ford F-150 Lightning",
+   "type": "thing",
+   "aliases": [
+    "a used electric Ford Lightning",
+    "my truck",
+    "Ford Lightning"
+   ],
+   "link": "Todd's truck"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.job": "one",
+  "F1.health": "many",
+  "F1.family": "many",
+  "F1.finances": "many",
+  "F1.medication": "many",
+  "F1.account": "many",
+  "F1.habits": "many",
+  "F2.hobby": "many",
+  "F1.citizenship": "many",
+  "F3.species": "one",
+  "F1.routine": "many",
+  "F4.tenant": "many",
+  "F5.renter": "one",
+  "F6.renter": "one",
+  "F5.events": "many",
+  "F1.events": "many",
+  "F8.species": "one",
+  "F3.relationship": "many",
+  "F1.car": "many",
+  "F9.fuel_system": "one",
+  "F3.status": "one",
+  "F2.lives_in": "one",
+  "F7.routine": "many",
+  "F6.lease": "one",
+  "F11.plans": "many",
+  "F1.volunteer": "many",
+  "F12.board": "many",
+  "F1.trip": "many",
+  "F8.likes": "many",
+  "F12.role": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.family"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.family"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.family"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.account"
+  },
+  "f10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.habits"
+  },
+  "f11": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.hobby"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.citizenship"
+  },
+  "f13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.citizenship"
+  },
+  "f14": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.species"
+  },
+  "f15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.habits"
+  },
+  "f17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f18": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.tenant"
+  },
+  "f19": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.renter"
+  },
+  "f20": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.renter"
+  },
+  "f21": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F2",
+    "F7",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "f23": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.species"
+  },
+  "f24": {
+   "folders": [
+    "F3",
+    "F8"
+   ],
+   "slot": "F3.relationship"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.account"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "f27": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.fuel_system"
+  },
+  "f28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.habits"
+  },
+  "f30": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.status"
+  },
+  "f31": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.fuel_system"
+  },
+  "f32": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.fuel_system"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f34": {
+   "folders": [
+    "F2",
+    "F10"
+   ],
+   "slot": "F2.lives_in"
+  },
+  "f35": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.routine"
+  },
+  "f36": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lease"
+  },
+  "f37": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "f38": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.plans"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.volunteer"
+  },
+  "f40": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.board"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F2",
+    "F10"
+   ],
+   "slot": "F1.trip"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.citizenship"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.car"
+  },
+  "f46": {
+   "folders": [
+    "F8",
+    "F13"
+   ],
+   "slot": "F8.likes"
+  },
+  "f47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.volunteer"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F12.role"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F7",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "f51": {
+   "folders": [
+    "F5",
+    "F6"
+   ],
+   "slot": "F5.events"
+  },
+  "f52": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f53": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  }
+ }
+}

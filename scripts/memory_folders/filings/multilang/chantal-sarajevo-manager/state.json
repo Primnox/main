@@ -1,0 +1,429 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Chantal",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "tea plant",
+   "type": "organisation",
+   "aliases": [
+    "the tea plant",
+    "herbal tea processing plant",
+    "the plant"
+   ],
+   "link": "where Chantal works"
+  },
+  "F3": {
+   "name": "Sarajevo",
+   "type": "place",
+   "aliases": [],
+   "link": "city where Chantal lives"
+  },
+  "F4": {
+   "name": "Stari Grad",
+   "type": "place",
+   "aliases": [
+    "Stari Grad neighborhood"
+   ],
+   "link": "neighborhood where Chantal rented the house"
+  },
+  "F5": {
+   "name": "Grbavica",
+   "type": "place",
+   "aliases": [],
+   "link": "neighborhood where Chantal now rents an apartment"
+  },
+  "F6": {
+   "name": "Chantal's mother",
+   "type": "person",
+   "aliases": [
+    "maman",
+    "my maman",
+    "my mother"
+   ],
+   "link": "Chantal's mother"
+  },
+  "F7": {
+   "name": "Chantal's father",
+   "type": "person",
+   "aliases": [
+    "papa",
+    "my papa",
+    "my father"
+   ],
+   "link": "Chantal's father"
+  },
+  "F8": {
+   "name": "Chloe",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Chantal's daughter"
+   ],
+   "link": "Chantal's daughter"
+  },
+  "F9": {
+   "name": "local public school",
+   "type": "organisation",
+   "aliases": [
+    "the local school",
+    "the public school"
+   ],
+   "link": "Chloe's first school"
+  },
+  "F10": {
+   "name": "international school",
+   "type": "organisation",
+   "aliases": [
+    "the international school"
+   ],
+   "link": "Chloe's current school"
+  },
+  "F11": {
+   "name": "Luc",
+   "type": "person",
+   "aliases": [
+    "my boyfriend",
+    "Chantal's boyfriend"
+   ],
+   "link": "Chantal's ex-boyfriend"
+  },
+  "F12": {
+   "name": "Chantal's doctor",
+   "type": "person",
+   "aliases": [
+    "the doctor",
+    "my doctor"
+   ],
+   "link": "Chantal's doctor"
+  },
+  "F13": {
+   "name": "pottery class",
+   "type": "activity",
+   "aliases": [
+    "pottery"
+   ],
+   "link": "Chantal's Thursday night class"
+  },
+  "F14": {
+   "name": "knitting circle",
+   "type": "activity",
+   "aliases": [
+    "knitting"
+   ],
+   "link": "Chantal's Tuesday circle"
+  },
+  "F15": {
+   "name": "Marcel",
+   "type": "person",
+   "aliases": [
+    "my older brother",
+    "Chantal's brother"
+   ],
+   "link": "Chantal's older brother"
+  },
+  "F16": {
+   "name": "Stari Grad house",
+   "type": "thing",
+   "aliases": [
+    "the house",
+    "our house",
+    "big old house"
+   ],
+   "link": "house Chantal rented in Stari Grad"
+  },
+  "F17": {
+   "name": "kitchen tap",
+   "type": "thing",
+   "aliases": [
+    "the tap"
+   ],
+   "link": "tap in Chantal's kitchen"
+  },
+  "F18": {
+   "name": "fridge",
+   "type": "thing",
+   "aliases": [
+    "our fridge",
+    "the fridge"
+   ],
+   "link": "Chantal's fridge"
+  },
+  "F19": {
+   "name": "Renault Clio",
+   "type": "thing",
+   "aliases": [
+    "my Clio",
+    "the Clio",
+    "2010 Renault Clio"
+   ],
+   "link": "Chantal's car"
+  },
+  "F20": {
+   "name": "Grbavica landlord",
+   "type": "person",
+   "aliases": [
+    "our new landlord",
+    "the landlord"
+   ],
+   "link": "Chantal's landlord in Grbavica"
+  },
+  "F21": {
+   "name": "bakery",
+   "type": "organisation",
+   "aliases": [
+    "the bakery"
+   ],
+   "link": "where Chantal works"
+  },
+  "F22": {
+   "name": "Paris",
+   "type": "place",
+   "aliases": [],
+   "link": "where Chantal dreams of taking Chloe"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.household": "many",
+  "F8.school": "one",
+  "F1.partner": "one",
+  "F1.diet": "one",
+  "F1.hobby": "many",
+  "F8.events": "many",
+  "F15.lives_in": "one",
+  "F17.condition": "one",
+  "F16.condition": "many",
+  "F18.condition": "one",
+  "F19.condition": "one",
+  "F1.health": "many",
+  "F1.finances": "many",
+  "F15.events": "many",
+  "F8.health": "many",
+  "F1.events": "many",
+  "F15.job": "one",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F16"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.household"
+  },
+  "s4": {
+   "folders": [
+    "F8",
+    "F9"
+   ],
+   "slot": "F8.school"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.partner"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.diet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.events"
+  },
+  "s9": {
+   "folders": [
+    "F15",
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F15.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.condition"
+  },
+  "s11": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.condition"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.partner"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.diet"
+  },
+  "s15": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.condition"
+  },
+  "s16": {
+   "folders": [
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "slot": "F8.school"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s18": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.condition"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "s21": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.events"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F5",
+    "F4",
+    "F16"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F20",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.health"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.job"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F8",
+    "F22"
+   ],
+   "slot": "F1.plans"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

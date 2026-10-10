@@ -1,0 +1,250 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Hiroshi",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Tsubame",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Hiroshi works"
+  },
+  "F3": {
+   "name": "Mochi",
+   "type": "pet",
+   "aliases": [
+    "my shiba inu"
+   ],
+   "link": "Hiroshi's dog"
+  },
+  "F4": {
+   "name": "Kenta",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "younger brother"
+   ],
+   "link": "Hiroshi's younger brother"
+  },
+  "F5": {
+   "name": "the covers band",
+   "type": "organisation",
+   "aliases": [
+    "covers band"
+   ],
+   "link": "Hiroshi's band"
+  },
+  "F6": {
+   "name": "Daiki",
+   "type": "person",
+   "aliases": [],
+   "link": "Hiroshi's friend"
+  },
+  "F7": {
+   "name": "Tofu",
+   "type": "pet",
+   "aliases": [
+    "rescue cat",
+    "a rescue cat"
+   ],
+   "link": "Hiroshi's cat"
+  },
+  "F8": {
+   "name": "Hanaori",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Hiroshi works"
+  },
+  "F9": {
+   "name": "the jazz trio",
+   "type": "organisation",
+   "aliases": [
+    "jazz trio"
+   ],
+   "link": "Hiroshi's band"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.routine": "many",
+  "F1.pet": "many",
+  "F4.job": "one",
+  "F1.hobby": "many",
+  "F1.phone": "one",
+  "F1.languages": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.diet": "many",
+  "F1.studies": "many",
+  "F8.capacity": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.job"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F7",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F9",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s24": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.capacity"
+  }
+ }
+}

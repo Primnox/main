@@ -1,0 +1,595 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Mateo",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Koldo",
+   "type": "person",
+   "aliases": [
+    "my father-in-law",
+    "Mateo's father-in-law"
+   ],
+   "link": "Mateo's father-in-law"
+  },
+  "F3": {
+   "name": "Oñati",
+   "type": "place",
+   "aliases": [
+    "Oñati"
+   ],
+   "link": "where Mateo lives"
+  },
+  "F4": {
+   "name": "Miren",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Mateo's wife"
+   ],
+   "link": "Mateo's wife"
+  },
+  "F5": {
+   "name": "Begoña",
+   "type": "person",
+   "aliases": [
+    "my mother-in-law",
+    "Mateo's mother-in-law"
+   ],
+   "link": "Mateo's mother-in-law"
+  },
+  "F6": {
+   "name": "Carmen",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "Mateo's mother"
+   ],
+   "link": "Mateo's mother"
+  },
+  "F7": {
+   "name": "Colombia",
+   "type": "place",
+   "aliases": [
+    "Colombia"
+   ],
+   "link": "where Mateo's mother lives"
+  },
+  "F8": {
+   "name": "Dr. Arana",
+   "type": "person",
+   "aliases": [
+    "Dr. Arana",
+    "my doctor"
+   ],
+   "link": "Mateo's doctor"
+  },
+  "F9": {
+   "name": "Oñati Rugby Club",
+   "type": "organisation",
+   "aliases": [
+    "Oñati Rugby Club"
+   ],
+   "link": "Mateo's rugby club"
+  },
+  "F10": {
+   "name": "the Kangoo",
+   "type": "thing",
+   "aliases": [
+    "my car",
+    "2015 Renault Kangoo",
+    "Renault Kangoo"
+   ],
+   "link": "Mateo's car"
+  },
+  "F11": {
+   "name": "Lucia",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Mateo's daughter"
+   ],
+   "link": "Mateo's daughter"
+  },
+  "F12": {
+   "name": "Txantxiku Ikastola",
+   "type": "organisation",
+   "aliases": [
+    "Txantxiku Ikastola"
+   ],
+   "link": "school Mateo's children attend"
+  },
+  "F13": {
+   "name": "Xabi",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Mateo's son"
+   ],
+   "link": "Mateo's son"
+  },
+  "F14": {
+   "name": "France",
+   "type": "place",
+   "aliases": [
+    "France"
+   ],
+   "link": "vacation destination"
+  },
+  "F15": {
+   "name": "Aloña Mendi",
+   "type": "organisation",
+   "aliases": [
+    "Aloña Mendi",
+    "Aloña Mendi mountain climbing club"
+   ],
+   "link": "Mateo's mountain climbing club"
+  },
+  "F16": {
+   "name": "Basqueland Brewing",
+   "type": "organisation",
+   "aliases": [
+    "Basqueland Brewing"
+   ],
+   "link": "where Mateo works"
+  },
+  "F17": {
+   "name": "Gorka",
+   "type": "person",
+   "aliases": [
+    "Gorka",
+    "my manager"
+   ],
+   "link": "Mateo's former manager"
+  },
+  "F18": {
+   "name": "Eneko",
+   "type": "person",
+   "aliases": [
+    "Eneko",
+    "my new manager",
+    "my manager Eneko",
+    "my manager"
+   ],
+   "link": "Mateo's manager"
+  },
+  "F19": {
+   "name": "grandfather clock",
+   "type": "thing",
+   "aliases": [
+    "grandfather clock",
+    "heirloom grandfather clock",
+    "my family's heirloom grandfather clock"
+   ],
+   "link": "Mateo's family heirloom clock"
+  },
+  "F20": {
+   "name": "Dr. Etxebarria",
+   "type": "person",
+   "aliases": [
+    "Dr. Etxebarria"
+   ],
+   "link": "Mateo's doctor"
+  }
+ },
+ "slots": {
+  "F1.family": "many",
+  "F1.lives_in": "one",
+  "F1.household": "many",
+  "F1.job": "one",
+  "F4.hobby": "many",
+  "F1.finances": "many",
+  "F6.lives_in": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.sport": "many",
+  "F4.phone": "one",
+  "F1.car": "one",
+  "F10.finances": "many",
+  "F11.studies": "one",
+  "F13.studies": "one",
+  "F1.plans": "many",
+  "F6.trip": "many",
+  "F1.hobby": "many",
+  "F1.age": "one",
+  "F17.job": "one",
+  "F1.routine": "many",
+  "F18.job": "one",
+  "F18.style": "many",
+  "F15.membership": "one",
+  "F2.life_event": "one",
+  "F5.health": "many",
+  "F11.age": "one",
+  "F11.wishes": "many",
+  "F19.location": "one",
+  "F8.life_event": "one",
+  "F5.habit": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.family"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.household"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.household"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.household"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.household"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f8": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.hobby"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.finances"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.health"
+  },
+  "f11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.household"
+  },
+  "f15": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.phone"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.car"
+  },
+  "f17": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.finances"
+  },
+  "f18": {
+   "folders": [
+    "F11",
+    "F12"
+   ],
+   "slot": "F11.studies"
+  },
+  "f19": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.studies"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.plans"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.family"
+  },
+  "f23": {
+   "folders": [
+    "F6",
+    "F7"
+   ],
+   "slot": "F6.trip"
+  },
+  "f24": {
+   "folders": [
+    "F13",
+    "F12"
+   ],
+   "slot": "F13.studies"
+  },
+  "f25": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.plans"
+  },
+  "f28": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.job"
+  },
+  "f29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F16",
+    "F18"
+   ],
+   "slot": "F1.job"
+  },
+  "f35": {
+   "folders": [
+    "F18"
+   ],
+   "slot": "F18.style"
+  },
+  "f36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.health"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "f41": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.membership"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f43": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.life_event"
+  },
+  "f44": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.health"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.finances"
+  },
+  "f46": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.age"
+  },
+  "f47": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.wishes"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f50": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.location"
+  },
+  "f51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f52": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f53": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.life_event"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.health"
+  },
+  "f55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f56": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.habit"
+  },
+  "f57": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

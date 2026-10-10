@@ -1,0 +1,1006 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Filipa",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mãe",
+   "type": "person",
+   "aliases": [
+    "mãe",
+    "my mother",
+    "Filipa's mother"
+   ],
+   "link": "Filipa's mother"
+  },
+  "F3": {
+   "name": "Parish archive in Cedofeita",
+   "type": "organisation",
+   "aliases": [
+    "parish archive in Cedofeita",
+    "the parish archive in Cedofeita",
+    "parish archive",
+    "the parish archive"
+   ],
+   "link": "where Filipa works"
+  },
+  "F4": {
+   "name": "Dona Lurdes",
+   "type": "person",
+   "aliases": [
+    "Dona Lurdes",
+    "private caregiver",
+    "mãe's caregiver"
+   ],
+   "link": "mãe's caregiver"
+  },
+  "F5": {
+   "name": "Beatriz",
+   "type": "person",
+   "aliases": [
+    "Beatriz"
+   ],
+   "link": "Filipa's friend"
+  },
+  "F6": {
+   "name": "Instituto Superior Técnico",
+   "type": "organisation",
+   "aliases": [
+    "Instituto Superior Técnico",
+    "Técnico",
+    "IST"
+   ],
+   "link": "where Beatriz studies"
+  },
+  "F7": {
+   "name": "Estúdio Bonfim",
+   "type": "place",
+   "aliases": [
+    "Estúdio Bonfim"
+   ],
+   "link": "where Filipa did pilates"
+  },
+  "F8": {
+   "name": "Samsung Galaxy A32",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy A32",
+    "my old Samsung Galaxy A32",
+    "Samsung Galaxy",
+    "Filipa's phone"
+   ],
+   "link": "Filipa's phone"
+  },
+  "F9": {
+   "name": "Dr. Esteves",
+   "type": "person",
+   "aliases": [
+    "Dr. Esteves"
+   ],
+   "link": "Filipa's doctor"
+  },
+  "F10": {
+   "name": "Centro de Saúde",
+   "type": "place",
+   "aliases": [
+    "centro de saúde",
+    "the centro de saúde",
+    "health centre"
+   ],
+   "link": "Filipa's health centre"
+  },
+  "F11": {
+   "name": "Café Progresso",
+   "type": "place",
+   "aliases": [
+    "Café Progresso"
+   ],
+   "link": "Filipa's regular cafe"
+  },
+  "F12": {
+   "name": "Banco BPI",
+   "type": "organisation",
+   "aliases": [
+    "Banco BPI",
+    "BPI"
+   ],
+   "link": "Filipa's bank"
+  },
+  "F13": {
+   "name": "Caregiver support group",
+   "type": "activity",
+   "aliases": [
+    "dementia family caregiver support group",
+    "caregiver support group",
+    "the caregiver group at Antas",
+    "caregiver group at Antas",
+    "caregiver group"
+   ],
+   "link": "Filipa's caregiver support group"
+  },
+  "F14": {
+   "name": "Centro Comunitário das Antas",
+   "type": "place",
+   "aliases": [
+    "Centro Comunitário das Antas",
+    "Antas"
+   ],
+   "link": "where the caregiver support group meets"
+  },
+  "F15": {
+   "name": "Piloto",
+   "type": "pet",
+   "aliases": [
+    "Piloto",
+    "German Shepherd"
+   ],
+   "link": "Filipa's childhood dog"
+  },
+  "F16": {
+   "name": "Rui",
+   "type": "person",
+   "aliases": [
+    "Rui",
+    "my younger brother",
+    "younger brother",
+    "Filipa's brother",
+    "Filipa's younger brother"
+   ],
+   "link": "Filipa's brother"
+  },
+  "F17": {
+   "name": "Senhora Rosa",
+   "type": "person",
+   "aliases": [
+    "Senhora Rosa",
+    "Senhora Rosa's market stall"
+   ],
+   "link": "Filipa's vegetable vendor"
+  },
+  "F18": {
+   "name": "Mercado do Bolhão",
+   "type": "place",
+   "aliases": [
+    "Mercado do Bolhão",
+    "Bolhão"
+   ],
+   "link": "market where Filipa buys vegetables"
+  },
+  "F19": {
+   "name": "Centro de Dia Santa Clara",
+   "type": "organisation",
+   "aliases": [
+    "Centro de Dia Santa Clara",
+    "Santa Clara"
+   ],
+   "link": "daycare centre for Filipa's mother"
+  },
+  "F20": {
+   "name": "HP Pavilion laptop",
+   "type": "thing",
+   "aliases": [
+    "HP Pavilion laptop",
+    "HP Pavilion",
+    "2017 HP Pavilion laptop",
+    "my laptop",
+    "Filipa's laptop"
+   ],
+   "link": "Filipa's laptop"
+  },
+  "F21": {
+   "name": "Renault Clio",
+   "type": "thing",
+   "aliases": [
+    "Renault Clio",
+    "2006 blue Renault Clio",
+    "blue Renault Clio",
+    "my car",
+    "Filipa's car"
+   ],
+   "link": "Filipa's car"
+  },
+  "F22": {
+   "name": "Fidelidade",
+   "type": "organisation",
+   "aliases": [
+    "Fidelidade"
+   ],
+   "link": "Filipa's car insurer"
+  },
+  "F23": {
+   "name": "Filmin Portugal",
+   "type": "organisation",
+   "aliases": [
+    "Filmin Portugal",
+    "Filmin"
+   ],
+   "link": "Filipa's streaming service"
+  },
+  "F24": {
+   "name": "Piscina Municipal de Campanhã",
+   "type": "place",
+   "aliases": [
+    "Piscina Municipal de Campanhã"
+   ],
+   "link": "where Filipa does water aerobics"
+  },
+  "F25": {
+   "name": "Tareco",
+   "type": "pet",
+   "aliases": [
+    "Tareco",
+    "grey tabby cat"
+   ],
+   "link": "Filipa's cat"
+  },
+  "F26": {
+   "name": "Cedofeita Portuguese cinema discussion group",
+   "type": "activity",
+   "aliases": [
+    "Cedofeita Portuguese cinema discussion group",
+    "Portuguese cinema discussion group",
+    "cinema discussion group"
+   ],
+   "link": "Filipa's cinema discussion group"
+  },
+  "F27": {
+   "name": "Universidade de Lisboa",
+   "type": "organisation",
+   "aliases": [
+    "Universidade de Lisboa"
+   ],
+   "link": "where Beatriz studies"
+  },
+  "F28": {
+   "name": "Restaurante Abadia do Porto",
+   "type": "place",
+   "aliases": [
+    "Restaurante Abadia do Porto",
+    "Abadia do Porto"
+   ],
+   "link": "where Filipa took mãe to lunch"
+  },
+  "F29": {
+   "name": "Joana",
+   "type": "person",
+   "aliases": [
+    "Joana",
+    "neighbour's niece",
+    "our neighbour's niece"
+   ],
+   "link": "mãe's caregiver"
+  },
+  "F30": {
+   "name": "Underground garage on Rua do Heroísmo",
+   "type": "place",
+   "aliases": [
+    "underground garage on Rua do Heroísmo",
+    "garage on Rua do Heroísmo",
+    "Heroísmo garage",
+    "underground garage on Rua do Heroismo",
+    "garage on Rua do Heroismo"
+   ],
+   "link": "where Filipa parked her car"
+  },
+  "F31": {
+   "name": "Centro de Apoio São Nicolau",
+   "type": "organisation",
+   "aliases": [
+    "Centro de Apoio São Nicolau",
+    "São Nicolau"
+   ],
+   "link": "daycare centre for Filipa's mother"
+  },
+  "F32": {
+   "name": "Banco Alimentar depot in Bonfim",
+   "type": "organisation",
+   "aliases": [
+    "Banco Alimentar depot in Bonfim",
+    "parish Banco Alimentar food distribution depot in Bonfim",
+    "Banco Alimentar food distribution depot in Bonfim",
+    "Banco Alimentar"
+   ],
+   "link": "where Filipa volunteers"
+  },
+  "F33": {
+   "name": "iPhone SE",
+   "type": "thing",
+   "aliases": [
+    "iPhone SE",
+    "2022 iPhone SE",
+    "refurbished black 2022 iPhone SE",
+    "black 2022 iPhone SE"
+   ],
+   "link": "Filipa's phone"
+  },
+  "F34": {
+   "name": "Fnac Santa Catarina",
+   "type": "place",
+   "aliases": [
+    "Fnac Santa Catarina",
+    "Fnac"
+   ],
+   "link": "where Filipa bought her phone"
+  },
+  "F35": {
+   "name": "Ginásio Holmes Place Boavista",
+   "type": "place",
+   "aliases": [
+    "Ginásio Holmes Place Boavista",
+    "Holmes Place Boavista",
+    "Holmes Place"
+   ],
+   "link": "where Filipa does indoor cycling"
+  },
+  "F36": {
+   "name": "Universidade do Minho",
+   "type": "organisation",
+   "aliases": [
+    "Universidade do Minho",
+    "UMinho"
+   ],
+   "link": "where Rui works"
+  },
+  "F37": {
+   "name": "Google Pixel 8",
+   "type": "thing",
+   "aliases": [
+    "Google Pixel 8",
+    "Pixel 8",
+    "Rui's phone"
+   ],
+   "link": "Rui's phone"
+  },
+  "F38": {
+   "name": "Dona Teresa",
+   "type": "person",
+   "aliases": [
+    "Dona Teresa",
+    "Dona Teresa from the parish guild"
+   ],
+   "link": "mãe's caregiver"
+  },
+  "F39": {
+   "name": "Teresa",
+   "type": "person",
+   "aliases": [
+    "Teresa",
+    "my friend Teresa"
+   ],
+   "link": "Filipa's friend"
+  },
+  "F40": {
+   "name": "Pastelaria Doce Alto",
+   "type": "place",
+   "aliases": [
+    "Pastelaria Doce Alto",
+    "Doce Alto"
+   ],
+   "link": "where Filipa meets Teresa"
+  },
+  "F41": {
+   "name": "Senhor Alberto",
+   "type": "person",
+   "aliases": [
+    "Senhor Alberto",
+    "Senhor Alberto at the archive"
+   ],
+   "link": "Filipa's colleague at the archive"
+  },
+  "F42": {
+   "name": "Quinta da Granja",
+   "type": "organisation",
+   "aliases": [
+    "Quinta da Granja"
+   ],
+   "link": "where Filipa gets vegetable deliveries"
+  },
+  "F43": {
+   "name": "Amália",
+   "type": "pet",
+   "aliases": [
+    "Amália",
+    "singing yellow canary",
+    "yellow canary",
+    "canary"
+   ],
+   "link": "Filipa's canary"
+  },
+  "F44": {
+   "name": "Centro de Dia Senhora do Porto",
+   "type": "organisation",
+   "aliases": [
+    "Centro de Dia Senhora do Porto",
+    "Senhora do Porto in Prelada"
+   ],
+   "link": "daycare centre for Filipa's mother"
+  },
+  "F45": {
+   "name": "Graça",
+   "type": "person",
+   "aliases": [
+    "Graça",
+    "my cousin Graça",
+    "Filipa's cousin Graça",
+    "Filipa's cousin"
+   ],
+   "link": "Filipa's cousin"
+  },
+  "F46": {
+   "name": "Lenovo ThinkPad T490",
+   "type": "thing",
+   "aliases": [
+    "Lenovo ThinkPad T490",
+    "refurbished Lenovo ThinkPad T490",
+    "ThinkPad T490"
+   ],
+   "link": "Filipa's laptop"
+  },
+  "F47": {
+   "name": "Clinical walking group",
+   "type": "activity",
+   "aliases": [
+    "clinical walking group",
+    "clinical walking group organized by the health centre"
+   ],
+   "link": "Filipa's walking group"
+  },
+  "F48": {
+   "name": "Parque da Cidade",
+   "type": "place",
+   "aliases": [
+    "Parque da Cidade"
+   ],
+   "link": "where Filipa does walking group"
+  },
+  "F49": {
+   "name": "Dona Clara",
+   "type": "person",
+   "aliases": [
+    "Dona Clara"
+   ],
+   "link": "volunteer at Banco Alimentar"
+  },
+  "F50": {
+   "name": "Cooperativa Árvore",
+   "type": "place",
+   "aliases": [
+    "Cooperativa Árvore"
+   ],
+   "link": "where Filipa takes ceramic tile painting workshop"
+  },
+  "F51": {
+   "name": "Jardim de São Lázaro",
+   "type": "place",
+   "aliases": [
+    "Jardim de São Lázaro"
+   ],
+   "link": "park where Filipa took mãe"
+  },
+  "F52": {
+   "name": "Farmácia Bonfim",
+   "type": "place",
+   "aliases": [
+    "Farmácia Bonfim"
+   ],
+   "link": "pharmacy where Filipa gets medication"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.events": "many",
+  "F1.job": "one",
+  "F2.care": "one",
+  "F5.studies": "one",
+  "F1.sport": "many",
+  "F1.phone": "one",
+  "F1.medication": "many",
+  "F1.routine": "many",
+  "F1.finances": "many",
+  "F13.schedule": "one",
+  "F1.pet": "many",
+  "F16.lives_in": "one",
+  "F1.laptop": "one",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F26.schedule": "one",
+  "F25.diet": "one",
+  "F21.parking": "one",
+  "F1.health": "many",
+  "F16.job": "one",
+  "F16.phone": "one",
+  "F2.medication": "many",
+  "F1.plans": "many",
+  "F1.volunteer": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F2",
+    "F4",
+    "F1"
+   ],
+   "slot": "F2.care"
+  },
+  "s5": {
+   "folders": [
+    "F5",
+    "F6"
+   ],
+   "slot": "F5.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.sport"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.medication"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F12",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s11": {
+   "folders": [
+    "F13",
+    "F14",
+    "F1"
+   ],
+   "slot": "F13.schedule"
+  },
+  "s12": {
+   "folders": [
+    "F13",
+    "F14",
+    "F1"
+   ],
+   "slot": "F13.schedule"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.pet"
+  },
+  "s14": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F17",
+    "F18",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s16": {
+   "folders": [
+    "F2",
+    "F19",
+    "F4",
+    "F1"
+   ],
+   "slot": "F2.care"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F20",
+    "F3"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F21",
+    "F2",
+    "F22"
+   ],
+   "slot": "F1.car"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F24",
+    "F7"
+   ],
+   "slot": "F1.sport"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F25",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "s23": {
+   "folders": [
+    "F26",
+    "F23",
+    "F1"
+   ],
+   "slot": "F26.schedule"
+  },
+  "s24": {
+   "folders": [
+    "F25",
+    "F1"
+   ],
+   "slot": "F25.diet"
+  },
+  "s25": {
+   "folders": [
+    "F5",
+    "F27",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2",
+    "F28"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s28": {
+   "folders": [
+    "F2",
+    "F1",
+    "F29"
+   ],
+   "slot": "F2.care"
+  },
+  "s29": {
+   "folders": [
+    "F21",
+    "F1",
+    "F30"
+   ],
+   "slot": "F21.parking"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s32": {
+   "folders": [
+    "F2",
+    "F1",
+    "F19",
+    "F31"
+   ],
+   "slot": "F2.care"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F32"
+   ],
+   "slot": "F1.routine"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.medication"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F33",
+    "F34"
+   ],
+   "slot": "F1.phone"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F24",
+    "F35"
+   ],
+   "slot": "F1.sport"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s40": {
+   "folders": [
+    "F16",
+    "F36"
+   ],
+   "slot": "F16.job"
+  },
+  "s41": {
+   "folders": [
+    "F16",
+    "F37",
+    "F1",
+    "F2"
+   ],
+   "slot": "F16.phone"
+  },
+  "s42": {
+   "folders": [
+    "F2",
+    "F1",
+    "F29",
+    "F38"
+   ],
+   "slot": "F2.care"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F39",
+    "F40",
+    "F38",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F3",
+    "F41",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F17",
+    "F18",
+    "F42"
+   ],
+   "slot": "F1.routine"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F26",
+    "F23",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s47": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.medication"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F11",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F43",
+    "F25"
+   ],
+   "slot": "F1.pet"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F21",
+    "F30"
+   ],
+   "slot": "F1.car"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2"
+   ],
+   "slot": "F1.plans"
+  },
+  "s52": {
+   "folders": [
+    "F2",
+    "F44",
+    "F31"
+   ],
+   "slot": "F2.care"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F45",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s54": {
+   "folders": [
+    "F25"
+   ],
+   "slot": "F25.diet"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F46",
+    "F20"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s56": {
+   "folders": [
+    "F5",
+    "F27"
+   ],
+   "slot": "F5.studies"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F35",
+    "F47",
+    "F10",
+    "F48"
+   ],
+   "slot": "F1.sport"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F32",
+    "F49"
+   ],
+   "slot": "F1.volunteer"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F50",
+    "F2"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F2",
+    "F51"
+   ],
+   "slot": "F1.events"
+  },
+  "s61": {
+   "folders": [
+    "F38",
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F2",
+    "F52"
+   ],
+   "slot": "F1.medication"
+  }
+ }
+}

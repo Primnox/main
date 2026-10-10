@@ -1,0 +1,290 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Chloe",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Ben",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "husband",
+    "Chloe's husband"
+   ],
+   "link": "Chloe's husband"
+  },
+  "F3": {
+   "name": "Oscar",
+   "type": "person",
+   "aliases": [
+    "our son",
+    "my son",
+    "Chloe's son"
+   ],
+   "link": "Chloe's son"
+  },
+  "F4": {
+   "name": "Ivy",
+   "type": "person",
+   "aliases": [
+    "our daughter",
+    "my daughter",
+    "Chloe's daughter"
+   ],
+   "link": "Chloe's daughter"
+  },
+  "F5": {
+   "name": "Pickles",
+   "type": "pet",
+   "aliases": [
+    "our cat",
+    "the cat",
+    "Chloe's cat"
+   ],
+   "link": "Chloe's cat"
+  },
+  "F6": {
+   "name": "Mazda 3",
+   "type": "thing",
+   "aliases": [
+    "the Mazda 3",
+    "our car",
+    "Chloe's car",
+    "the car"
+   ],
+   "link": "Chloe's car"
+  },
+  "F7": {
+   "name": "Kia Carnival",
+   "type": "thing",
+   "aliases": [
+    "the Kia Carnival",
+    "our car",
+    "Chloe's car"
+   ],
+   "link": "Chloe's car"
+  },
+  "F8": {
+   "name": "Matilda",
+   "type": "person",
+   "aliases": [
+    "our daughter",
+    "my daughter",
+    "Chloe's daughter"
+   ],
+   "link": "Chloe's daughter"
+  },
+  "F9": {
+   "name": "Hannah",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sister",
+    "Chloe's sister"
+   ],
+   "link": "Chloe's sister"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F2.job": "one",
+  "F3.studies": "one",
+  "F4.studies": "one",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.sport": "many",
+  "F5.health": "many",
+  "F1.car": "many",
+  "F3.events": "many",
+  "F1.events": "many",
+  "F1.diet": "many",
+  "F1.trip": "many",
+  "F8.events": "many",
+  "F9.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s3": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "s4": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.studies"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s8": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.health"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.events"
+  },
+  "s11": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.studies"
+  },
+  "s12": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "s13": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.job"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s17": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.studies"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.trip"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F8",
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F8.events"
+  },
+  "s26": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.job"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F8"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

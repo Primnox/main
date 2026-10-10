@@ -1,0 +1,387 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ren",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sakyo-ku collective workshop",
+   "type": "place",
+   "aliases": [
+    "collective ceramic workshop",
+    "the collective workshop"
+   ],
+   "link": "Ren's former shared workshop"
+  },
+  "F3": {
+   "name": "Etsy shop",
+   "type": "organisation",
+   "aliases": [
+    "personal Etsy online shop",
+    "Etsy"
+   ],
+   "link": "Ren's former online shop"
+  },
+  "F4": {
+   "name": "mamachari bicycle",
+   "type": "thing",
+   "aliases": [
+    "vintage green mamachari bicycle"
+   ],
+   "link": "Ren's former bicycle"
+  },
+  "F5": {
+   "name": "Kawaramachi craft boutique",
+   "type": "organisation",
+   "aliases": [
+    "small independent craft boutique in Kawaramachi",
+    "Kawaramachi"
+   ],
+   "link": "boutique that consigned Ren's teacups"
+  },
+  "F6": {
+   "name": "Master Tanizaki",
+   "type": "person",
+   "aliases": [],
+   "link": "kiln master Ren fired with"
+  },
+  "F7": {
+   "name": "Tanizaki's wood-fired kiln",
+   "type": "thing",
+   "aliases": [
+    "traditional wood-fired climbing kiln",
+    "his wood kiln"
+   ],
+   "link": "Ren's former kiln, now shut down"
+  },
+  "F8": {
+   "name": "Demachiyanagi machiya townhouse",
+   "type": "place",
+   "aliases": [
+    "machiya townhouse",
+    "Demachiyanagi townhouse"
+   ],
+   "link": "Ren's former home"
+  },
+  "F9": {
+   "name": "Koma",
+   "type": "pet",
+   "aliases": [
+    "the calico cat"
+   ],
+   "link": "Ren's calico cat"
+  },
+  "F10": {
+   "name": "Haruki",
+   "type": "person",
+   "aliases": [
+    "pottery apprentice"
+   ],
+   "link": "Ren's former apprentice"
+  },
+  "F11": {
+   "name": "Yamashina studio",
+   "type": "place",
+   "aliases": [
+    "my own private studio in Yamashina",
+    "the studio"
+   ],
+   "link": "Ren's private studio"
+  },
+  "F12": {
+   "name": "electric kiln",
+   "type": "thing",
+   "aliases": [
+    "modern electric kiln"
+   ],
+   "link": "Ren's kiln"
+  },
+  "F13": {
+   "name": "Kenji",
+   "type": "person",
+   "aliases": [
+    "my studio friend Kenji"
+   ],
+   "link": "Ren's studio friend"
+  },
+  "F14": {
+   "name": "Daihatsu mini truck",
+   "type": "thing",
+   "aliases": [
+    "used Daihatsu mini truck"
+   ],
+   "link": "Ren's former truck"
+  },
+  "F15": {
+   "name": "Honke Owariya",
+   "type": "organisation",
+   "aliases": [],
+   "link": "soba restaurant where Ren gathered with artisans"
+  },
+  "F16": {
+   "name": "electric pugmill",
+   "type": "thing",
+   "aliases": [
+    "pugmill machine"
+   ],
+   "link": "Ren's clay wedging machine"
+  },
+  "F17": {
+   "name": "electric cargo e-bike",
+   "type": "thing",
+   "aliases": [
+    "cargo e-bike"
+   ],
+   "link": "Ren's e-bike"
+  },
+  "F18": {
+   "name": "Ren's landlord",
+   "type": "person",
+   "aliases": [
+    "the landlord"
+   ],
+   "link": "former landlord of the Demachiyanagi townhouse"
+  },
+  "F19": {
+   "name": "Kita-ku flat",
+   "type": "place",
+   "aliases": [
+    "quiet flat in Kita-ku"
+   ],
+   "link": "where Ren lives"
+  },
+  "F20": {
+   "name": "Taro",
+   "type": "pet",
+   "aliases": [
+    "the Shiba puppy"
+   ],
+   "link": "Ren's Shiba puppy"
+  },
+  "F21": {
+   "name": "Gallery Kodama",
+   "type": "organisation",
+   "aliases": [],
+   "link": "gallery in Gion with exclusive agreement"
+  },
+  "F22": {
+   "name": "Shiga prefecture",
+   "type": "place",
+   "aliases": [
+    "Shiga"
+   ],
+   "link": "possible site for test kiln"
+  }
+ },
+ "slots": {
+  "F1.workspace": "one",
+  "F1.sales_channels": "many",
+  "F1.commute": "one",
+  "F1.morning_drink": "one",
+  "F1.kiln": "one",
+  "F1.lives_in": "one",
+  "F1.pet": "many",
+  "F1.apprentice": "one",
+  "F11.features": "many",
+  "F13.events": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F19.features": "many",
+  "F9.events": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.workspace"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.sales_channels"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.morning_drink"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.sales_channels"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.kiln"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.apprentice"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F2"
+   ],
+   "slot": "F1.workspace"
+  },
+  "s11": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.features"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7",
+    "F12"
+   ],
+   "slot": "F1.kiln"
+  },
+  "s13": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.commute"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.apprentice"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.health"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F14",
+    "F17"
+   ],
+   "slot": "F1.commute"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F8",
+    "F19",
+    "F18"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.features"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.morning_drink"
+  },
+  "s22": {
+   "folders": [
+    "F9",
+    "F1",
+    "F19"
+   ],
+   "slot": "F9.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F20",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F21",
+    "F3",
+    "F5"
+   ],
+   "slot": "F1.sales_channels"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.plans"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

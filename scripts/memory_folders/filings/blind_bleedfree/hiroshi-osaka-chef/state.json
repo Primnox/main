@@ -1,0 +1,351 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Hiroshi",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Tsubame",
+   "type": "organisation",
+   "aliases": [
+    "izakaya called Tsubame",
+    "izakaya called Tsubame in Namba"
+   ],
+   "link": "where Hiroshi used to work"
+  },
+  "F3": {
+   "name": "Namba",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tsubame is located"
+  },
+  "F4": {
+   "name": "Tennoji",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi lives"
+  },
+  "F5": {
+   "name": "Mochi",
+   "type": "pet",
+   "aliases": [
+    "my shiba inu Mochi",
+    "my shiba inu",
+    "Hiroshi's dog",
+    "Hiroshi's shiba inu"
+   ],
+   "link": "Hiroshi's pet dog"
+  },
+  "F6": {
+   "name": "Kenta",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "younger brother",
+    "Hiroshi's younger brother",
+    "Hiroshi's brother"
+   ],
+   "link": "Hiroshi's younger brother"
+  },
+  "F7": {
+   "name": "Nagoya",
+   "type": "place",
+   "aliases": [],
+   "link": "where Kenta works"
+  },
+  "F8": {
+   "name": "Covers band",
+   "type": "organisation",
+   "aliases": [
+    "covers band",
+    "a covers band",
+    "Hiroshi's band",
+    "band"
+   ],
+   "link": "Hiroshi's band"
+  },
+  "F9": {
+   "name": "Shinsaibashi",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi's band rehearses"
+  },
+  "F10": {
+   "name": "Vancouver",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi did an exchange year"
+  },
+  "F11": {
+   "name": "Wakayama",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi went fishing"
+  },
+  "F12": {
+   "name": "Daiki",
+   "type": "person",
+   "aliases": [
+    "Hiroshi's friend Daiki"
+   ],
+   "link": "Hiroshi's friend"
+  },
+  "F13": {
+   "name": "Tennoji Park",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi jogs"
+  },
+  "F14": {
+   "name": "Tofu",
+   "type": "pet",
+   "aliases": [
+    "rescue cat called Tofu",
+    "a rescue cat called Tofu",
+    "rescue cat",
+    "a rescue cat",
+    "Hiroshi's cat",
+    "Hiroshi's rescue cat"
+   ],
+   "link": "Hiroshi's pet cat"
+  },
+  "F15": {
+   "name": "Hanaori",
+   "type": "organisation",
+   "aliases": [
+    "kaiseki restaurant called Hanaori",
+    "kaiseki restaurant called Hanaori in Kyoto",
+    "a kaiseki restaurant called Hanaori",
+    "a kaiseki restaurant called Hanaori in Kyoto"
+   ],
+   "link": "where Hiroshi works"
+  },
+  "F16": {
+   "name": "Kyoto",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hanaori is located"
+  },
+  "F17": {
+   "name": "Fushimi",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hiroshi lives"
+  },
+  "F18": {
+   "name": "Jazz trio",
+   "type": "organisation",
+   "aliases": [
+    "jazz trio",
+    "a jazz trio",
+    "jazz trio in Kyoto",
+    "a jazz trio in Kyoto",
+    "Hiroshi's jazz trio"
+   ],
+   "link": "Hiroshi's jazz trio"
+  },
+  "F19": {
+   "name": "Kamo River",
+   "type": "place",
+   "aliases": [
+    "the Kamo river",
+    "Kamo river"
+   ],
+   "link": "where Hiroshi jogs"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F5.age": "one",
+  "F1.routine": "many",
+  "F6.job": "one",
+  "F1.hobby": "many",
+  "F1.phone": "one",
+  "F1.languages": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.pet": "many",
+  "F15.capacity": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.age"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1",
+    "F7"
+   ],
+   "slot": "F6.job"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.languages"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F14",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F2",
+    "F15",
+    "F16"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F17",
+    "F16"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.commute"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F8",
+    "F18",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F19",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s24": {
+   "folders": [
+    "F15"
+   ],
+   "slot": "F15.capacity"
+  }
+ }
+}

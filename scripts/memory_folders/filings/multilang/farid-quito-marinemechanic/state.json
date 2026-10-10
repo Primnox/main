@@ -1,0 +1,368 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Farid",
+   "type": "speaker",
+   "aliases": [
+    "Fared",
+    "I",
+    "capitan_farid83",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "SOLCA Hospital",
+   "type": "organisation",
+   "aliases": [
+    "SOLCA",
+    "hospital",
+    "the hospital"
+   ],
+   "link": "where Farid receives medical care"
+  },
+  "F3": {
+   "name": "Casa de la Cultura",
+   "type": "place",
+   "aliases": [
+    "Casa de la Cultura Ecuatoriana"
+   ],
+   "link": "where Farid attends maritime reading circle"
+  },
+  "F4": {
+   "name": "Maritime Reading Circle",
+   "type": "activity",
+   "aliases": [
+    "reading circle",
+    "maritime reading circle at Casa de la Cultura",
+    "our reading circle"
+   ],
+   "link": "Farid's reading circle"
+  },
+  "F5": {
+   "name": "San Roque youth dockyard workshop",
+   "type": "organisation",
+   "aliases": [
+    "San Roque",
+    "San Roque center"
+   ],
+   "link": "where Farid volunteered"
+  },
+  "F6": {
+   "name": "Alexandria",
+   "type": "place",
+   "aliases": [],
+   "link": "where Farid's brother lives"
+  },
+  "F7": {
+   "name": "Farid's brother",
+   "type": "person",
+   "aliases": [
+    "my brother in Alexandria",
+    "my brother"
+   ],
+   "link": "Farid's brother"
+  },
+  "F8": {
+   "name": "Misho",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "my 15-year-old cat Misho",
+    "my dear cat Misho"
+   ],
+   "link": "Farid's cat"
+  },
+  "F9": {
+   "name": "Samira",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "my daughter Samira"
+   ],
+   "link": "Farid's daughter"
+  },
+  "F10": {
+   "name": "Quito animal shelter",
+   "type": "organisation",
+   "aliases": [
+    "the Quito animal shelter",
+    "her shelter"
+   ],
+   "link": "where Samira volunteers"
+  },
+  "F11": {
+   "name": "Bashir",
+   "type": "person",
+   "aliases": [
+    "my old navy friend Bashir"
+   ],
+   "link": "Farid's friend and healthcare proxy"
+  },
+  "F12": {
+   "name": "Dr. Morales",
+   "type": "person",
+   "aliases": [
+    "my oncologist",
+    "Oncologist",
+    "Doctor"
+   ],
+   "link": "Farid's oncologist"
+  },
+  "F13": {
+   "name": "Mar y Pesca",
+   "type": "thing",
+   "aliases": [
+    "Mar y Pesca digital magazine",
+    "Mar y Pesca magazine subscription"
+   ],
+   "link": "Farid's digital magazine subscription"
+  },
+  "F14": {
+   "name": "Thomas Mercer marine chronometer",
+   "type": "thing",
+   "aliases": [
+    "my vintage Thomas Mercer marine chronometer"
+   ],
+   "link": "Farid's vintage marine chronometer"
+  },
+  "F15": {
+   "name": "Guayaquil Naval Museum",
+   "type": "organisation",
+   "aliases": [
+    "the Guayaquil Naval Museum archive"
+   ],
+   "link": "where Farid donated his marine chronometer"
+  },
+  "F16": {
+   "name": "Guayaquil",
+   "type": "place",
+   "aliases": [],
+   "link": "where Bashir moved"
+  }
+ },
+ "slots": {
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F1.volunteer_work": "many",
+  "F1.online_accounts": "many",
+  "F1.routine": "many",
+  "F8.status": "one",
+  "F1.finances": "many",
+  "F1.diet": "many",
+  "F9.volunteer_work": "many",
+  "F1.legal": "many",
+  "F1.events": "many",
+  "F1.documents": "many",
+  "F13.subscription": "one",
+  "F9.plans": "many",
+  "F4.events": "many",
+  "F11.lives_in": "one",
+  "F14.status": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F7",
+    "F6"
+   ],
+   "slot": "F1.online_accounts"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.status"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F9",
+    "F10",
+    "F1"
+   ],
+   "slot": "F9.volunteer_work"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.legal"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.documents"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.status"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s18": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.subscription"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F12",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s21": {
+   "folders": [
+    "F9",
+    "F1",
+    "F10"
+   ],
+   "slot": "F9.plans"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F4",
+    "F3",
+    "F1"
+   ],
+   "slot": "F4.events"
+  },
+  "s24": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.subscription"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.diet"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F9",
+    "F11",
+    "F16"
+   ],
+   "slot": "F1.legal"
+  },
+  "s28": {
+   "folders": [
+    "F14",
+    "F1",
+    "F15"
+   ],
+   "slot": "F14.status"
+  }
+ }
+}

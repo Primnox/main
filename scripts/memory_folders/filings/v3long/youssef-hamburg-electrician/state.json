@@ -1,0 +1,856 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Youssef",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Jonas",
+   "type": "person",
+   "aliases": [
+    "Jonas",
+    "my flatmate",
+    "flatmate",
+    "Youssef's flatmate"
+   ],
+   "link": "Youssef's flatmate"
+  },
+  "F3": {
+   "name": "Amazon",
+   "type": "organisation",
+   "aliases": [
+    "Amazon",
+    "Amazon sorting center",
+    "Amazon sorting center in Billbrook",
+    "warehouse",
+    "the warehouse"
+   ],
+   "link": "where Youssef worked"
+  },
+  "F4": {
+   "name": "VHS Altona",
+   "type": "organisation",
+   "aliases": [
+    "VHS Altona",
+    "Volkshochschule Altona"
+   ],
+   "link": "where Youssef took German classes"
+  },
+  "F5": {
+   "name": "Dr. Becker",
+   "type": "person",
+   "aliases": [
+    "Dr. Becker",
+    "Becker"
+   ],
+   "link": "Youssef's doctor"
+  },
+  "F6": {
+   "name": "Rami",
+   "type": "person",
+   "aliases": [
+    "Rami",
+    "my younger brother",
+    "younger brother",
+    "Youssef's brother"
+   ],
+   "link": "Youssef's brother"
+  },
+  "F7": {
+   "name": "McFIT",
+   "type": "organisation",
+   "aliases": [
+    "McFIT",
+    "McFIT gym",
+    "gym near Harburg Rathaus"
+   ],
+   "link": "Youssef's gym"
+  },
+  "F8": {
+   "name": "Hamburger Sparkasse",
+   "type": "organisation",
+   "aliases": [
+    "Hamburger Sparkasse",
+    "Haspa"
+   ],
+   "link": "Youssef's bank"
+  },
+  "F9": {
+   "name": "Elbe Elektro Technik",
+   "type": "organisation",
+   "aliases": [
+    "Elbe Elektro",
+    "Elbe Elektro Technik"
+   ],
+   "link": "where Youssef works"
+  },
+  "F10": {
+   "name": "Meister Krause",
+   "type": "person",
+   "aliases": [
+    "Meister Krause",
+    "Krause"
+   ],
+   "link": "Youssef's supervisor"
+  },
+  "F11": {
+   "name": "BS 04",
+   "type": "organisation",
+   "aliases": [
+    "BS 04",
+    "trade school BS 04",
+    "BS 04 in Altona"
+   ],
+   "link": "Youssef's trade school"
+  },
+  "F12": {
+   "name": "Peugeot road bike",
+   "type": "thing",
+   "aliases": [
+    "vintage green Peugeot road bike",
+    "Peugeot road bike",
+    "road bike"
+   ],
+   "link": "Youssef's road bike"
+  },
+  "F13": {
+   "name": "Babbel",
+   "type": "organisation",
+   "aliases": [
+    "Babbel",
+    "Babbel German"
+   ],
+   "link": "language learning app Youssef uses"
+  },
+  "F14": {
+   "name": "Goethe-Institut",
+   "type": "organisation",
+   "aliases": [
+    "Goethe-Institut"
+   ],
+   "link": "where Youssef takes German classes"
+  },
+  "F15": {
+   "name": "Fitness First",
+   "type": "organisation",
+   "aliases": [
+    "Fitness First",
+    "Fitness First in Altona"
+   ],
+   "link": "Youssef's gym"
+  },
+  "F16": {
+   "name": "Sunday morning football pickup group",
+   "type": "activity",
+   "aliases": [
+    "Sunday football",
+    "Sunday morning football pickup group",
+    "football pickup group",
+    "pickup football group"
+   ],
+   "link": "Youssef's football pickup group"
+  },
+  "F17": {
+   "name": "Stadtpark",
+   "type": "place",
+   "aliases": [
+    "Stadtpark"
+   ],
+   "link": "where Youssef plays football"
+  },
+  "F18": {
+   "name": "Mishmish",
+   "type": "pet",
+   "aliases": [
+    "Mishmish",
+    "ginger domestic shorthair cat",
+    "cat"
+   ],
+   "link": "Youssef's cat"
+  },
+  "F19": {
+   "name": "Franziskus Tierheim",
+   "type": "organisation",
+   "aliases": [
+    "Franziskus Tierheim",
+    "Franziskus Tierheim shelter in Lokstedt"
+   ],
+   "link": "shelter where Youssef adopted Mishmish"
+  },
+  "F20": {
+   "name": "Tariq",
+   "type": "person",
+   "aliases": [
+    "Tariq"
+   ],
+   "link": "Youssef's friend"
+  },
+  "F21": {
+   "name": "Frau Lindemann",
+   "type": "person",
+   "aliases": [
+    "Frau Lindemann",
+    "Lindemann"
+   ],
+   "link": "Youssef's physical therapist"
+  },
+  "F22": {
+   "name": "Elbe Physio",
+   "type": "organisation",
+   "aliases": [
+    "Elbe Physio"
+   ],
+   "link": "Youssef's physical therapy clinic"
+  },
+  "F23": {
+   "name": "Harburg Repair Café",
+   "type": "organisation",
+   "aliases": [
+    "Harburg Repair Café",
+    "Repair Café"
+   ],
+   "link": "where Youssef volunteers"
+  },
+  "F24": {
+   "name": "Simsim",
+   "type": "pet",
+   "aliases": [
+    "Simsim",
+    "rescue green budgie",
+    "budgie"
+   ],
+   "link": "Youssef's budgie"
+  },
+  "F25": {
+   "name": "Handwerkskammer",
+   "type": "organisation",
+   "aliases": [
+    "HWK",
+    "Handwerkskammer",
+    "Handwerkskammer on Holstenwall"
+   ],
+   "link": "where Youssef takes technical German seminar"
+  },
+  "F26": {
+   "name": "Kasap Al-Baraka",
+   "type": "organisation",
+   "aliases": [
+    "Kasap Al-Baraka",
+    "Kasap Al-Baraka on Veringstraße"
+   ],
+   "link": "halal butcher Youssef goes to"
+  },
+  "F27": {
+   "name": "N26",
+   "type": "organisation",
+   "aliases": [
+    "N26",
+    "N26 online checking account"
+   ],
+   "link": "Youssef's bank"
+  },
+  "F28": {
+   "name": "VW Golf",
+   "type": "thing",
+   "aliases": [
+    "VW Golf",
+    "used 2008 grey VW Golf 1.4",
+    "grey VW Golf",
+    "car"
+   ],
+   "link": "Youssef's car"
+  },
+  "F29": {
+   "name": "Saturday afternoon five-a-side league",
+   "type": "activity",
+   "aliases": [
+    "Saturday afternoon five-a-side league",
+    "five-a-side league",
+    "five-a-side league at Inselpark",
+    "Saturday five-a-side league",
+    "five-a-side matches at Inselpark",
+    "Saturday morning five-a-side league"
+   ],
+   "link": "Youssef's five-a-side football league"
+  },
+  "F30": {
+   "name": "Inselpark",
+   "type": "place",
+   "aliases": [
+    "Inselpark",
+    "Inselpark in Wilhelmsburg"
+   ],
+   "link": "where Youssef plays football"
+  },
+  "F31": {
+   "name": "dentist in Harburg",
+   "type": "person",
+   "aliases": [
+    "dentist in Harburg",
+    "dentist",
+    "my dentist in Harburg",
+    "my dentist",
+    "Youssef's dentist"
+   ],
+   "link": "Youssef's dentist"
+  },
+  "F32": {
+   "name": "commercial renovation site in HafenCity",
+   "type": "place",
+   "aliases": [
+    "commercial renovation site in HafenCity",
+    "commercial renovation site",
+    "HafenCity job site",
+    "our HafenCity job site",
+    "HafenCity hotel renovation site",
+    "hotel renovation site in HafenCity",
+    "renovation site in HafenCity"
+   ],
+   "link": "where Youssef works"
+  },
+  "F33": {
+   "name": "AWO centre",
+   "type": "organisation",
+   "aliases": [
+    "AWO centre",
+    "AWO",
+    "the AWO centre"
+   ],
+   "link": "where Youssef volunteers"
+  },
+  "F34": {
+   "name": "Frank",
+   "type": "person",
+   "aliases": [
+    "Frank"
+   ],
+   "link": "Youssef's coworker"
+  },
+  "F35": {
+   "name": "VW Passat",
+   "type": "thing",
+   "aliases": [
+    "VW Passat",
+    "shiny black VW Passat estate",
+    "VW Passat estate"
+   ],
+   "link": "Frank's car"
+  },
+  "F36": {
+   "name": "Conrad Electronic",
+   "type": "organisation",
+   "aliases": [
+    "Conrad Electronic"
+   ],
+   "link": "where Youssef bought tools"
+  },
+  "F37": {
+   "name": "Nour",
+   "type": "person",
+   "aliases": [
+    "Nour",
+    "Tariq's wife"
+   ],
+   "link": "Tariq's wife"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.rent": "one",
+  "F1.job": "one",
+  "F1.commute": "one",
+  "F1.studies": "many",
+  "F1.dislikes": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F6.lives_in": "one",
+  "F1.events": "many",
+  "F1.gym": "one",
+  "F1.bank": "one",
+  "F1.routine": "many",
+  "F1.computer": "one",
+  "F1.schedule": "one",
+  "F6.events": "many",
+  "F1.sport": "many",
+  "F1.pet": "many",
+  "F1.volunteering": "many",
+  "F6.studies": "many",
+  "F2.lives_in": "one",
+  "F2.job": "one",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F34.car": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.rent"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.health"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.gym"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.bank"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.computer"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F3",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.schedule"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.studies"
+  },
+  "s19": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.commute"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.studies"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.studies"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F15",
+    "F7"
+   ],
+   "slot": "F1.gym"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F16",
+    "F17"
+   ],
+   "slot": "F1.sport"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F18",
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.pet"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F11",
+    "F9"
+   ],
+   "slot": "F1.schedule"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F2",
+    "F11"
+   ],
+   "slot": "F1.computer"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rent"
+  },
+  "s32": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F21",
+    "F22"
+   ],
+   "slot": "F1.health"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F21",
+    "F22"
+   ],
+   "slot": "F1.schedule"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F21",
+    "F22"
+   ],
+   "slot": "F1.schedule"
+  },
+  "s36": {
+   "folders": [
+    "F13",
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.studies"
+  },
+  "s37": {
+   "folders": [
+    "F23",
+    "F1"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s39": {
+   "folders": [
+    "F24",
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.pet"
+  },
+  "s40": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s41": {
+   "folders": [
+    "F7",
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.gym"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.studies"
+  },
+  "s44": {
+   "folders": [
+    "F26",
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.health"
+  },
+  "s47": {
+   "folders": [
+    "F27",
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.bank"
+  },
+  "s48": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.lives_in"
+  },
+  "s49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rent"
+  },
+  "s50": {
+   "folders": [
+    "F28",
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.car"
+  },
+  "s51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F29",
+    "F30",
+    "F16"
+   ],
+   "slot": "F1.sport"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.health"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10",
+    "F32"
+   ],
+   "slot": "F1.job"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F23",
+    "F33"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s56": {
+   "folders": [
+    "F34",
+    "F35",
+    "F32"
+   ],
+   "slot": "F34.car"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F32"
+   ],
+   "slot": "F1.routine"
+  },
+  "s58": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.studies"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F32",
+    "F10",
+    "F34"
+   ],
+   "slot": "F1.events"
+  },
+  "s61": {
+   "folders": [
+    "F1",
+    "F36"
+   ],
+   "slot": "F1.events"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F20",
+    "F37"
+   ],
+   "slot": "F1.events"
+  },
+  "s63": {
+   "folders": [
+    "F1",
+    "F29",
+    "F30"
+   ],
+   "slot": "F1.routine"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.health"
+  }
+ }
+}

@@ -1,0 +1,679 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tuan",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Toulouse",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tuan lives"
+  },
+  "F3": {
+   "name": "Vietnam",
+   "type": "place",
+   "aliases": [],
+   "link": "Tuan's home country"
+  },
+  "F4": {
+   "name": "Prof. Laurent",
+   "type": "person",
+   "aliases": [
+    "my PhD supervisor",
+    "PhD supervisor"
+   ],
+   "link": "Tuan's PhD supervisor"
+  },
+  "F5": {
+   "name": "LAAS-CNRS",
+   "type": "organisation",
+   "aliases": [
+    "my lab"
+   ],
+   "link": "Tuan's lab"
+  },
+  "F6": {
+   "name": "intensive French classes",
+   "type": "activity",
+   "aliases": [
+    "French classes"
+   ],
+   "link": "Tuan's French classes"
+  },
+  "F7": {
+   "name": "14 Rue des Lois",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tuan lives"
+  },
+  "F8": {
+   "name": "Julien",
+   "type": "person",
+   "aliases": [
+    "former roommate",
+    "my former roommate",
+    "my roommate",
+    "roommate"
+   ],
+   "link": "Tuan's former roommate"
+  },
+  "F9": {
+   "name": "Da Nang",
+   "type": "place",
+   "aliases": [],
+   "link": "Tuan's hometown"
+  },
+  "F10": {
+   "name": "Spotify",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Tuan's music subscription"
+  },
+  "F11": {
+   "name": "Linh",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sister"
+   ],
+   "link": "Tuan's sister"
+  },
+  "F12": {
+   "name": "Camille",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "girlfriend"
+   ],
+   "link": "Tuan's girlfriend"
+  },
+  "F13": {
+   "name": "iPhone 12",
+   "type": "thing",
+   "aliases": [
+    "my iPhone 12"
+   ],
+   "link": "Tuan's phone"
+  },
+  "F14": {
+   "name": "Tuan's doctor",
+   "type": "person",
+   "aliases": [
+    "my doctor",
+    "doctor"
+   ],
+   "link": "Tuan's doctor"
+  },
+  "F15": {
+   "name": "Dell XPS 13",
+   "type": "thing",
+   "aliases": [
+    "my Dell XPS 13",
+    "Dell XPS 13 laptop"
+   ],
+   "link": "Tuan's laptop"
+  },
+  "F16": {
+   "name": "MacBook Pro 14",
+   "type": "thing",
+   "aliases": [
+    "MacBook Pro 14 laptop"
+   ],
+   "link": "Tuan's new laptop"
+  },
+  "F17": {
+   "name": "Julien's partner",
+   "type": "person",
+   "aliases": [
+    "his partner",
+    "partner"
+   ],
+   "link": "Julien's partner"
+  },
+  "F18": {
+   "name": "Marc",
+   "type": "person",
+   "aliases": [
+    "new roommate",
+    "my new roommate",
+    "my roommate",
+    "roommate"
+   ],
+   "link": "Tuan's roommate"
+  },
+  "F19": {
+   "name": "Paris",
+   "type": "place",
+   "aliases": [],
+   "link": "where Prof. Laurent is moving"
+  },
+  "F20": {
+   "name": "IRIT",
+   "type": "organisation",
+   "aliases": [
+    "IRIT lab"
+   ],
+   "link": "Tuan's lab"
+  },
+  "F21": {
+   "name": "Dr. Dubois",
+   "type": "person",
+   "aliases": [
+    "my new PhD supervisor",
+    "new PhD supervisor",
+    "my PhD supervisor",
+    "PhD supervisor"
+   ],
+   "link": "Tuan's PhD supervisor"
+  },
+  "F22": {
+   "name": "Victor Hugo market",
+   "type": "place",
+   "aliases": [
+    "the Victor Hugo market"
+   ],
+   "link": "market where Tuan shops"
+  },
+  "F23": {
+   "name": "iPhone 14",
+   "type": "thing",
+   "aliases": [
+    "used iPhone 14",
+    "my iPhone 14"
+   ],
+   "link": "Tuan's phone"
+  },
+  "F24": {
+   "name": "Tokyo",
+   "type": "place",
+   "aliases": [],
+   "link": "where Linh lives"
+  },
+  "F25": {
+   "name": "42 Avenue des Minimes",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tuan lives"
+  },
+  "F26": {
+   "name": "Dr. Martin",
+   "type": "person",
+   "aliases": [
+    "my new PhD supervisor",
+    "new PhD supervisor",
+    "my PhD supervisor",
+    "PhD supervisor"
+   ],
+   "link": "Tuan's PhD supervisor"
+  },
+  "F27": {
+   "name": "Apple Music",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Tuan's music subscription"
+  },
+  "F28": {
+   "name": "Tuan's younger brother",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "younger brother",
+    "brother",
+    "my brother"
+   ],
+   "link": "Tuan's younger brother"
+  },
+  "F29": {
+   "name": "Banh Mi",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "cat",
+    "black cat"
+   ],
+   "link": "Tuan's cat"
+  },
+  "F30": {
+   "name": "ICRA",
+   "type": "activity",
+   "aliases": [
+    "the ICRA conference",
+    "ICRA conference"
+   ],
+   "link": "conference where Tuan is presenting a paper"
+  },
+  "F31": {
+   "name": "Lyon",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tuan's younger brother is moving"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.lives_in": "one",
+  "F1.studies": "one",
+  "F1.supervisor": "one",
+  "F1.lab": "one",
+  "F6.schedule": "one",
+  "F1.availability": "many",
+  "F1.rent": "one",
+  "F1.roommate": "one",
+  "F1.diet": "one",
+  "F1.hometown": "one",
+  "F1.subscription": "many",
+  "F11.studies": "one",
+  "F1.health": "many",
+  "F1.partner": "one",
+  "F1.phone": "one",
+  "F1.weight": "one",
+  "F1.laptop": "one",
+  "F8.lives_in": "one",
+  "F4.lives_in": "one",
+  "F12.health": "many",
+  "F1.plans": "many",
+  "F1.likes": "many",
+  "F11.job": "one",
+  "F1.routine": "many",
+  "F1.relationship": "many",
+  "F28.studies": "one",
+  "F28.hobby": "many",
+  "F28.keyboard": "one",
+  "F1.pet": "one",
+  "F29.health": "many",
+  "F29.medication": "many",
+  "F28.lives_in": "one"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.lab"
+  },
+  "f6": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.schedule"
+  },
+  "f7": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.schedule"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.availability"
+  },
+  "f9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rent"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.roommate"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F9",
+    "F3"
+   ],
+   "slot": "F1.hometown"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.subscription"
+  },
+  "f15": {
+   "folders": [
+    "F11",
+    "F9",
+    "F1"
+   ],
+   "slot": "F11.studies"
+  },
+  "f16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.partner"
+  },
+  "f18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.health"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.weight"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f25": {
+   "folders": [
+    "F8",
+    "F17",
+    "F1"
+   ],
+   "slot": "F8.lives_in"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.roommate"
+  },
+  "f27": {
+   "folders": [
+    "F4",
+    "F19"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.lab"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.weight"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f34": {
+   "folders": [
+    "F12"
+   ],
+   "slot": "F12.health"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.plans"
+  },
+  "f36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.partner"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.phone"
+  },
+  "f39": {
+   "folders": [
+    "F11",
+    "F24"
+   ],
+   "slot": "F11.job"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.plans"
+  },
+  "f43": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.subscription"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f46": {
+   "folders": [
+    "F28"
+   ],
+   "slot": "F28.studies"
+  },
+  "f47": {
+   "folders": [
+    "F28"
+   ],
+   "slot": "F28.hobby"
+  },
+  "f48": {
+   "folders": [
+    "F28"
+   ],
+   "slot": "F28.keyboard"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.pet"
+  },
+  "f51": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.routine"
+  },
+  "f52": {
+   "folders": [
+    "F29"
+   ],
+   "slot": "F29.health"
+  },
+  "f53": {
+   "folders": [
+    "F29"
+   ],
+   "slot": "F29.medication"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F30"
+   ],
+   "slot": "F1.plans"
+  },
+  "f55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f56": {
+   "folders": [
+    "F28",
+    "F3",
+    "F31"
+   ],
+   "slot": "F28.lives_in"
+  },
+  "f57": {
+   "folders": [
+    "F1",
+    "F28",
+    "F31"
+   ],
+   "slot": "F1.plans"
+  }
+ }
+}

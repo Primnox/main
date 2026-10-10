@@ -1,0 +1,389 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Jomar",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Bank of Georgia",
+   "type": "organisation",
+   "aliases": [
+    "bank of georgia"
+   ],
+   "link": "Jomar's former bank"
+  },
+  "F3": {
+   "name": "Jomar's parents",
+   "type": "person",
+   "aliases": [
+    "my parents"
+   ],
+   "link": "Jomar's parents"
+  },
+  "F4": {
+   "name": "Didube flat",
+   "type": "place",
+   "aliases": [
+    "didube flat",
+    "didube",
+    "our flat in didube"
+   ],
+   "link": "Jomar's rented flat"
+  },
+  "F5": {
+   "name": "Anton",
+   "type": "person",
+   "aliases": [],
+   "link": "Jomar's friend"
+  },
+  "F6": {
+   "name": "TBC Insurance",
+   "type": "organisation",
+   "aliases": [
+    "tbc insurance"
+   ],
+   "link": "where Jomar worked"
+  },
+  "F7": {
+   "name": "Mackie",
+   "type": "person",
+   "aliases": [],
+   "link": "Jomar's partner"
+  },
+  "F8": {
+   "name": "Jay",
+   "type": "person",
+   "aliases": [
+    "kuya jay",
+    "my kuya"
+   ],
+   "link": "Jomar's older brother"
+  },
+  "F9": {
+   "name": "Liberty Bank",
+   "type": "organisation",
+   "aliases": [
+    "liberty bank"
+   ],
+   "link": "Jomar's bank"
+  },
+  "F10": {
+   "name": "Jomar's sister",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Jomar's sister in Sydney"
+  },
+  "F11": {
+   "name": "Saburtalo house",
+   "type": "place",
+   "aliases": [
+    "house in saburtalo",
+    "the house",
+    "our own house"
+   ],
+   "link": "house Jomar tried to buy"
+  },
+  "F12": {
+   "name": "Elias",
+   "type": "person",
+   "aliases": [
+    "baby elias",
+    "the baby",
+    "6-month old baby boy",
+    "foster baby"
+   ],
+   "link": "Jomar's foster baby"
+  },
+  "F13": {
+   "name": "Vake apartment",
+   "type": "place",
+   "aliases": [
+    "old apartment sa vake",
+    "vake"
+   ],
+   "link": "Jomar's old apartment"
+  },
+  "F14": {
+   "name": "Badminton",
+   "type": "activity",
+   "aliases": [
+    "badminton saturdays"
+   ],
+   "link": "Jomar's Saturday sport"
+  },
+  "F15": {
+   "name": "Jomar's car",
+   "type": "thing",
+   "aliases": [
+    "my car",
+    "bumper"
+   ],
+   "link": "Jomar's car"
+  },
+  "F16": {
+   "name": "LGBTQ youth group",
+   "type": "organisation",
+   "aliases": [
+    "lgbtq youth group"
+   ],
+   "link": "where Jomar volunteers"
+  },
+  "F17": {
+   "name": "Milktea business",
+   "type": "organisation",
+   "aliases": [
+    "failed milktea biz",
+    "milktea biz"
+   ],
+   "link": "Jomar's failed business"
+  },
+  "F18": {
+   "name": "Jomar's landlord",
+   "type": "person",
+   "aliases": [
+    "my landlord",
+    "landlord"
+   ],
+   "link": "Jomar's landlord at the Didube flat"
+  },
+  "F19": {
+   "name": "Australian company",
+   "type": "organisation",
+   "aliases": [
+    "aussie company"
+   ],
+   "link": "Jomar's remote employer"
+  }
+ },
+ "slots": {
+  "F1.loan": "one",
+  "F3.lives_in": "one",
+  "F4.issues": "many",
+  "F1.sport": "many",
+  "F1.job": "one",
+  "F1.medication": "one",
+  "F7.relationship": "one",
+  "F8.job": "one",
+  "F1.lives_in": "one",
+  "F12.placement": "one",
+  "F15.condition": "one",
+  "F1.citizenship": "many",
+  "F1.trip": "many",
+  "F1.volunteering": "many",
+  "F1.home_language": "one",
+  "F1.finances": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F17"
+   ],
+   "slot": "F1.loan"
+  },
+  "s2": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F18",
+    "F1"
+   ],
+   "slot": "F4.issues"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5",
+    "F14"
+   ],
+   "slot": "F1.sport"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.relationship"
+  },
+  "s8": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9",
+    "F2"
+   ],
+   "slot": "F1.loan"
+  },
+  "s10": {
+   "folders": [
+    "F3",
+    "F10",
+    "F1"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s14": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.placement"
+  },
+  "s15": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.placement"
+  },
+  "s16": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.condition"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5",
+    "F14"
+   ],
+   "slot": "F1.sport"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.relationship"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.citizenship"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.trip"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.home_language"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F13",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F9",
+    "F17"
+   ],
+   "slot": "F1.loan"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

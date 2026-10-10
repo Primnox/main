@@ -1,0 +1,604 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Imanol",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Cristóbal Balenciaga Museum",
+   "type": "organisation",
+   "aliases": [
+    "the Cristóbal Balenciaga Museum",
+    "the museum"
+   ],
+   "link": "where Imanol works"
+  },
+  "F3": {
+   "name": "Begoña",
+   "type": "person",
+   "aliases": [
+    "my security supervisor"
+   ],
+   "link": "Imanol's security supervisor"
+  },
+  "F4": {
+   "name": "Santander Bank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Imanol thought his business debt loan was"
+  },
+  "F5": {
+   "name": "Laboral Kutxa",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Imanol keeps his checking account"
+  },
+  "F6": {
+   "name": "CaixaBank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Imanol keeps a savings account"
+  },
+  "F7": {
+   "name": "San Salvador Church",
+   "type": "place",
+   "aliases": [
+    "San Salvador Church in Getaria"
+   ],
+   "link": "where Imanol sings in the choir"
+  },
+  "F8": {
+   "name": "Getaria municipal cemetery",
+   "type": "place",
+   "aliases": [
+    "the Getaria municipal cemetery"
+   ],
+   "link": "where Imanol's family owns a burial vault"
+  },
+  "F9": {
+   "name": "Uxue",
+   "type": "person",
+   "aliases": [
+    "my niece"
+   ],
+   "link": "Imanol's niece"
+  },
+  "F10": {
+   "name": "Iturzaeta public school",
+   "type": "organisation",
+   "aliases": [
+    "Iturzaeta public school in Getaria"
+   ],
+   "link": "where Uxue attends school"
+  },
+  "F11": {
+   "name": "Berria",
+   "type": "organisation",
+   "aliases": [
+    "Basque newspaper Berria"
+   ],
+   "link": "newspaper Imanol subscribes to"
+  },
+  "F12": {
+   "name": "Kutxabank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Imanol has his business debt loan"
+  },
+  "F13": {
+   "name": "Zarautz health clinic",
+   "type": "place",
+   "aliases": [
+    "the Zarautz health clinic"
+   ],
+   "link": "where Imanol was diagnosed with hypertension"
+  },
+  "F14": {
+   "name": "Gorka",
+   "type": "person",
+   "aliases": [
+    "my brother"
+   ],
+   "link": "Imanol's brother"
+  },
+  "F15": {
+   "name": "Edurne",
+   "type": "person",
+   "aliases": [
+    "my cousin"
+   ],
+   "link": "Imanol's cousin"
+  },
+  "F16": {
+   "name": "Toyota Yaris",
+   "type": "thing",
+   "aliases": [
+    "Toyota Yaris hybrid car"
+   ],
+   "link": "Edurne's car"
+  },
+  "F17": {
+   "name": "Zarautz campsite",
+   "type": "organisation",
+   "aliases": [
+    "the Zarautz campsite"
+   ],
+   "link": "campsite where Imanol considered working as night watchman"
+  },
+  "F18": {
+   "name": "Lenovo ThinkPad T430",
+   "type": "thing",
+   "aliases": [
+    "broken ThinkPad",
+    "ThinkPad"
+   ],
+   "link": "Imanol's former laptop"
+  },
+  "F19": {
+   "name": "Lenovo IdeaPad 3",
+   "type": "thing",
+   "aliases": [],
+   "link": "Imanol's laptop"
+  },
+  "F20": {
+   "name": "Xiaomi Redmi 10C",
+   "type": "thing",
+   "aliases": [
+    "Xiaomi Redmi 10C smartphone"
+   ],
+   "link": "Imanol's former smartphone"
+  },
+  "F21": {
+   "name": "Euskaltel",
+   "type": "organisation",
+   "aliases": [],
+   "link": "telecom provider Imanol previously subscribed to"
+  },
+  "F22": {
+   "name": "BBVA",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Imanol does his banking"
+  },
+  "F23": {
+   "name": "Zumaia storage lockup",
+   "type": "place",
+   "aliases": [
+    "the Zumaia storage lockup"
+   ],
+   "link": "storage lockup Imanol leased"
+  },
+  "F24": {
+   "name": "Digi",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Imanol's fiber internet provider"
+  },
+  "F25": {
+   "name": "Maite",
+   "type": "person",
+   "aliases": [],
+   "link": "security manager at Cristóbal Balenciaga Museum"
+  },
+  "F26": {
+   "name": "Lizardi Institute",
+   "type": "organisation",
+   "aliases": [
+    "Lizardi Institute in Zarautz"
+   ],
+   "link": "secondary school Uxue attends"
+  },
+  "F27": {
+   "name": "Getaria town council",
+   "type": "organisation",
+   "aliases": [
+    "the Getaria town council"
+   ],
+   "link": "town council Imanol ceded burial niche to"
+  },
+  "F28": {
+   "name": "Samsung Galaxy A15",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy A15 smartphone"
+   ],
+   "link": "Imanol's smartphone"
+  },
+  "F29": {
+   "name": "Patxi",
+   "type": "person",
+   "aliases": [
+    "my friend Patxi"
+   ],
+   "link": "Imanol's friend"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F3.job": "one",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F1.hobby": "many",
+  "F1.property": "many",
+  "F9.studies": "one",
+  "F1.events": "many",
+  "F1.subscriptions": "many",
+  "F1.medication": "many",
+  "F1.routine": "many",
+  "F14.job": "one",
+  "F14.plans": "many",
+  "F15.car": "one",
+  "F1.laptop": "one",
+  "F1.diet": "many",
+  "F25.job": "one"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "f2": {
+   "folders": [
+    "F3",
+    "F2",
+    "F1"
+   ],
+   "slot": "F3.job"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.finances"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.property"
+  },
+  "f14": {
+   "folders": [
+    "F9",
+    "F10",
+    "F1"
+   ],
+   "slot": "F9.studies"
+  },
+  "f15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.health"
+  },
+  "f19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "f22": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.job"
+  },
+  "f23": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.plans"
+  },
+  "f24": {
+   "folders": [
+    "F15",
+    "F16",
+    "F1"
+   ],
+   "slot": "F15.car"
+  },
+  "f25": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.events"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F19",
+    "F18"
+   ],
+   "slot": "F1.laptop"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.phone"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F22",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.property"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F24",
+    "F21"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f44": {
+   "folders": [
+    "F25",
+    "F2",
+    "F3"
+   ],
+   "slot": "F25.job"
+  },
+  "f45": {
+   "folders": [
+    "F9",
+    "F26"
+   ],
+   "slot": "F9.studies"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F8",
+    "F27"
+   ],
+   "slot": "F1.property"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.events"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.phone"
+  },
+  "f51": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.health"
+  }
+ }
+}

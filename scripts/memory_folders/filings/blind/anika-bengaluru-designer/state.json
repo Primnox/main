@@ -1,0 +1,306 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Anika",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Paisabridge",
+   "type": "organisation",
+   "aliases": [
+    "fintech startup called Paisabridge"
+   ],
+   "link": "Anika's former employer"
+  },
+  "F3": {
+   "name": "Rohan",
+   "type": "person",
+   "aliases": [
+    "my little brother Rohan",
+    "my little brother",
+    "Anika's brother"
+   ],
+   "link": "Anika's brother"
+  },
+  "F4": {
+   "name": "NIT Trichy",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Anika's brother Rohan studies"
+  },
+  "F5": {
+   "name": "Karthik",
+   "type": "person",
+   "aliases": [
+    "my manager at work",
+    "Anika's manager"
+   ],
+   "link": "Anika's former manager at Paisabridge"
+  },
+  "F6": {
+   "name": "Meera",
+   "type": "person",
+   "aliases": [
+    "my friend Meera",
+    "Anika's friend"
+   ],
+   "link": "Anika's friend"
+  },
+  "F7": {
+   "name": "MTR",
+   "type": "place",
+   "aliases": [],
+   "link": "restaurant Anika visited"
+  },
+  "F8": {
+   "name": "Biscuit",
+   "type": "pet",
+   "aliases": [
+    "tabby kitten called Biscuit"
+   ],
+   "link": "Anika's cat"
+  },
+  "F9": {
+   "name": "Cult.fit",
+   "type": "organisation",
+   "aliases": [],
+   "link": "gym Anika attended"
+  },
+  "F10": {
+   "name": "Pepper",
+   "type": "pet",
+   "aliases": [
+    "grey cat called Pepper"
+   ],
+   "link": "Anika's cat"
+  },
+  "F11": {
+   "name": "Lumen Health",
+   "type": "organisation",
+   "aliases": [
+    "Lumen"
+   ],
+   "link": "Anika's employer"
+  },
+  "F12": {
+   "name": "Neha",
+   "type": "person",
+   "aliases": [
+    "my new manager at Lumen",
+    "Anika's manager"
+   ],
+   "link": "Anika's former manager at Lumen Health"
+  },
+  "F13": {
+   "name": "Samir Rao",
+   "type": "person",
+   "aliases": [
+    "my manager"
+   ],
+   "link": "Anika's manager at Lumen Health"
+  },
+  "F14": {
+   "name": "Swiggy",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Anika's friend Meera works"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.lives_in": "one",
+  "F1.diet": "many",
+  "F1.phone": "one",
+  "F3.studies": "one",
+  "F1.manager": "one",
+  "F1.routine": "many",
+  "F1.events": "many",
+  "F1.pet": "many",
+  "F1.home": "many",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F1.commute": "one",
+  "F6.job": "one",
+  "F6.employer": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F3",
+    "F1",
+    "F4"
+   ],
+   "slot": "F3.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5",
+    "F2"
+   ],
+   "slot": "F1.manager"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.events"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.pet"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.home"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10",
+    "F8"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12",
+    "F11"
+   ],
+   "slot": "F1.manager"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.commute"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F13",
+    "F12"
+   ],
+   "slot": "F1.manager"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.commute"
+  },
+  "s24": {
+   "folders": [
+    "F6",
+    "F14"
+   ],
+   "slot": "F6.job"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

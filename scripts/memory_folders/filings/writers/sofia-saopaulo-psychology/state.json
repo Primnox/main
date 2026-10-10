@@ -1,0 +1,322 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sofia",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sofia's advisor",
+   "type": "person",
+   "aliases": [
+    "my advisor",
+    "advisor",
+    "Sofia's advisor"
+   ],
+   "link": "Sofia's advisor"
+  },
+  "F3": {
+   "name": "community mental health clinic",
+   "type": "organisation",
+   "aliases": [
+    "community mental health clinic",
+    "clinic",
+    "the clinic"
+   ],
+   "link": "where Sofia interned"
+  },
+  "F4": {
+   "name": "Sofia's grandmother",
+   "type": "person",
+   "aliases": [
+    "my grandmother",
+    "grandmother",
+    "Sofia's grandmother"
+   ],
+   "link": "Sofia's grandmother"
+  },
+  "F5": {
+   "name": "iPhone 11",
+   "type": "thing",
+   "aliases": [
+    "my iPhone 11",
+    "iPhone 11",
+    "my iPhone",
+    "iPhone",
+    "old iPhone"
+   ],
+   "link": "Sofia's phone"
+  },
+  "F6": {
+   "name": "Brazilian jiu-jitsu",
+   "type": "activity",
+   "aliases": [
+    "Brazilian jiu-jitsu",
+    "jiu-jitsu",
+    "BJJ",
+    "grappling"
+   ],
+   "link": "Sofia's sport"
+  },
+  "F7": {
+   "name": "private school",
+   "type": "organisation",
+   "aliases": [
+    "private school",
+    "school",
+    "the school"
+   ],
+   "link": "where Sofia worked"
+  },
+  "F8": {
+   "name": "Samsung Galaxy S23",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy S23",
+    "Samsung",
+    "my Samsung"
+   ],
+   "link": "Sofia's phone"
+  },
+  "F9": {
+   "name": "Bia",
+   "type": "person",
+   "aliases": [
+    "Bia",
+    "Sofia's flatmate",
+    "Sofia's roommate"
+   ],
+   "link": "Sofia's flatmate"
+  },
+  "F10": {
+   "name": "Luca",
+   "type": "person",
+   "aliases": [
+    "Luca",
+    "Sofia's flatmate",
+    "Sofia's roommate"
+   ],
+   "link": "Sofia's flatmate"
+  },
+  "F11": {
+   "name": "indoor climbing",
+   "type": "activity",
+   "aliases": [
+    "indoor climbing",
+    "climbing"
+   ],
+   "link": "Sofia's sport"
+  },
+  "F12": {
+   "name": "Motorola",
+   "type": "thing",
+   "aliases": [
+    "Bia's old Motorola",
+    "Motorola",
+    "Bia's Motorola"
+   ],
+   "link": "phone Sofia is borrowing"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.job": "one",
+  "F1.diet": "one",
+  "F1.health": "many",
+  "F1.lives_in": "one",
+  "F1.phone": "one",
+  "F1.routine": "many",
+  "F1.sport": "many",
+  "F1.finances": "many",
+  "F1.events": "many",
+  "F9.diet": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.sport"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F7",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F8",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F4",
+    "F7"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F6",
+    "F11"
+   ],
+   "slot": "F1.sport"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9",
+    "F12"
+   ],
+   "slot": "F1.phone"
+  },
+  "s26": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.diet"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

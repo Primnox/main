@@ -1,0 +1,648 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Kagiso",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Kabelo",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "my younger brother",
+    "younger brother",
+    "brother",
+    "Kagiso's brother",
+    "Kagiso's younger brother"
+   ],
+   "link": "Kagiso's brother"
+  },
+  "F3": {
+   "name": "Minky",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "elderly cat",
+    "my elderly cat",
+    "Kagiso's cat"
+   ],
+   "link": "Kagiso's cat"
+  },
+  "F4": {
+   "name": "Dingalo",
+   "type": "person",
+   "aliases": [
+    "my late uncle",
+    "late uncle",
+    "my uncle",
+    "uncle",
+    "my late uncle Dingalo",
+    "Kagiso's late uncle",
+    "Kagiso's uncle"
+   ],
+   "link": "Kagiso's late uncle"
+  },
+  "F5": {
+   "name": "Mpho",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "girlfriend",
+    "Kagiso's girlfriend",
+    "Kagiso's ex-girlfriend"
+   ],
+   "link": "Kagiso's ex-girlfriend"
+  },
+  "F6": {
+   "name": "Tefo",
+   "type": "person",
+   "aliases": [
+    "my cousin",
+    "cousin",
+    "Kagiso's cousin"
+   ],
+   "link": "Kagiso's cousin"
+  },
+  "F7": {
+   "name": "Tau",
+   "type": "pet",
+   "aliases": [
+    "Boerboel puppy",
+    "Kagiso's dog",
+    "Kagiso's puppy",
+    "dog",
+    "eight-week-old Boerboel puppy",
+    "my dog",
+    "my dog Tau",
+    "my puppy",
+    "puppy"
+   ],
+   "link": "Kagiso's dog"
+  },
+  "F8": {
+   "name": "Silverback mountain bike",
+   "type": "thing",
+   "aliases": [
+    "my bicycle",
+    "bicycle",
+    "mountain bike",
+    "green Silverback mountain bike",
+    "my green Silverback mountain bike",
+    "Kagiso's bicycle",
+    "Kagiso's bike"
+   ],
+   "link": "Kagiso's bicycle"
+  },
+  "F9": {
+   "name": "Lorato",
+   "type": "person",
+   "aliases": [
+    "Kagiso's ex-partner",
+    "Kagiso's partner",
+    "Kagiso's wife",
+    "Lorato",
+    "ex-partner",
+    "my ex-partner",
+    "my wife",
+    "partner",
+    "wife"
+   ],
+   "link": "Kagiso's wife"
+  },
+  "F10": {
+   "name": "Tlokweng Day Centre",
+   "type": "place",
+   "aliases": [
+    "the Tlokweng Day Centre",
+    "his day centre",
+    "the day centre",
+    "day centre",
+    "Kabelo's day centre"
+   ],
+   "link": "Kabelo's day centre"
+  },
+  "F11": {
+   "name": "Dineo",
+   "type": "person",
+   "aliases": [
+    "nurse Dineo",
+    "nurse",
+    "Kabelo's nurse"
+   ],
+   "link": "Kabelo's respite nurse"
+  },
+  "F12": {
+   "name": "Gaborone District Council",
+   "type": "organisation",
+   "aliases": [
+    "Gaborone District Council"
+   ],
+   "link": "where Kagiso works"
+  },
+  "F13": {
+   "name": "Joseph",
+   "type": "person",
+   "aliases": [
+    "Caregiver Joseph",
+    "caregiver",
+    "Kabelo's caregiver"
+   ],
+   "link": "Kabelo's caregiver"
+  },
+  "F14": {
+   "name": "Gaborone Golf and Bowling Club",
+   "type": "place",
+   "aliases": [
+    "Gaborone Golf and Bowling Club"
+   ],
+   "link": "where Kagiso plays lawn bowls"
+  },
+  "F15": {
+   "name": "Rre Sebele",
+   "type": "person",
+   "aliases": [
+    "my neighbor",
+    "neighbor",
+    "Kagiso's neighbor"
+   ],
+   "link": "Kagiso's neighbor"
+  },
+  "F16": {
+   "name": "Dineo (bowling partner)",
+   "type": "person",
+   "aliases": [
+    "my bowling partner",
+    "bowling partner",
+    "Dineo"
+   ],
+   "link": "Kagiso's bowling partner"
+  },
+  "F17": {
+   "name": "Nala",
+   "type": "pet",
+   "aliases": [
+    "ginger rescue kitten",
+    "rescue kitten",
+    "kitten",
+    "our kitten"
+   ],
+   "link": "Kagiso and Lorato's cat"
+  },
+  "F18": {
+   "name": "Toyota Yaris",
+   "type": "thing",
+   "aliases": [
+    "silver Toyota Yaris hatchback",
+    "Toyota Yaris hatchback",
+    "silver Toyota Yaris",
+    "Lorato's car"
+   ],
+   "link": "Lorato's car"
+  },
+  "F19": {
+   "name": "Princess Marina Hospital",
+   "type": "place",
+   "aliases": [
+    "Princess Marina Hospital",
+    "Princess Marina Hospital public pool",
+    "public pool"
+   ],
+   "link": "hospital where Kabelo attended hydrotherapy"
+  },
+  "F20": {
+   "name": "Tshepo",
+   "type": "person",
+   "aliases": [
+    "hospital therapist Tshepo",
+    "therapist Tshepo",
+    "therapist"
+   ],
+   "link": "Kabelo's hydrotherapy therapist"
+  },
+  "F21": {
+   "name": "Kasane",
+   "type": "place",
+   "aliases": [
+    "Kasane"
+   ],
+   "link": "trip destination"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.health": "many",
+  "F2.health": "many",
+  "F1.lives_in": "one",
+  "F1.medication": "many",
+  "F1.routine": "many",
+  "F1.pet": "many",
+  "F1.finances": "many",
+  "F1.partner": "one",
+  "F6.lives_in": "one",
+  "F1.commute": "one",
+  "F8.storage": "one",
+  "F8.events": "many",
+  "F2.routine": "many",
+  "F2.commute": "one",
+  "F3.events": "many",
+  "F2.respite_care": "one",
+  "F1.job": "one",
+  "F1.email": "one",
+  "F1.sport": "many",
+  "F2.therapy": "many",
+  "F6.plans": "many",
+  "F7.age": "one",
+  "F7.weight": "one",
+  "F7.training": "many",
+  "F1.phone": "one",
+  "F1.neighbor": "many",
+  "F1.bowling_partner": "one",
+  "F9.lives_in": "one",
+  "F2.diet": "one",
+  "F9.car": "one",
+  "F9.job": "one",
+  "F7.health": "many",
+  "F7.diet": "one",
+  "F2.age": "one",
+  "F2.likes": "many",
+  "F1.trip": "many",
+  "F2.care": "many",
+  "F1.background": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "f3": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.health"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.partner"
+  },
+  "f10": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.commute"
+  },
+  "f13": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.storage"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f15": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.events"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.partner"
+  },
+  "f17": {
+   "folders": [
+    "F2",
+    "F10"
+   ],
+   "slot": "F2.routine"
+  },
+  "f18": {
+   "folders": [
+    "F2",
+    "F10"
+   ],
+   "slot": "F2.commute"
+  },
+  "f19": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.events"
+  },
+  "f20": {
+   "folders": [
+    "F2",
+    "F11"
+   ],
+   "slot": "F2.respite_care"
+  },
+  "f21": {
+   "folders": [
+    "F2",
+    "F10"
+   ],
+   "slot": "F2.routine"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.job"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.job"
+  },
+  "f24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.email"
+  },
+  "f25": {
+   "folders": [
+    "F2",
+    "F13",
+    "F11"
+   ],
+   "slot": "F2.respite_care"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.sport"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f28": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.therapy"
+  },
+  "f29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f30": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "f32": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.age"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F15",
+    "F16"
+   ],
+   "slot": "F1.neighbor"
+  },
+  "f35": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "f36": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.diet"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F17",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "f38": {
+   "folders": [
+    "F9",
+    "F18"
+   ],
+   "slot": "F9.car"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F9",
+    "F2"
+   ],
+   "slot": "F1.partner"
+  },
+  "f40": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.job"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f42": {
+   "folders": [
+    "F2",
+    "F19"
+   ],
+   "slot": "F2.therapy"
+  },
+  "f43": {
+   "folders": [
+    "F2",
+    "F20"
+   ],
+   "slot": "F2.therapy"
+  },
+  "f44": {
+   "folders": [
+    "F2",
+    "F19",
+    "F20"
+   ],
+   "slot": "F2.therapy"
+  },
+  "f45": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.routine"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f47": {
+   "folders": [
+    "F2",
+    "F10"
+   ],
+   "slot": "F2.routine"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f49": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.age"
+  },
+  "f50": {
+   "folders": [
+    "F2",
+    "F11",
+    "F13"
+   ],
+   "slot": "F2.respite_care"
+  },
+  "f51": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.diet"
+  },
+  "f52": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.likes"
+  },
+  "f53": {
+   "folders": [
+    "F1",
+    "F9",
+    "F21"
+   ],
+   "slot": "F1.trip"
+  },
+  "f54": {
+   "folders": [
+    "F2",
+    "F15",
+    "F11",
+    "F7",
+    "F17",
+    "F1",
+    "F21"
+   ],
+   "slot": "F2.care"
+  },
+  "f55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.background"
+  }
+ }
+}

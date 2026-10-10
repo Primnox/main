@@ -1,0 +1,829 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Uku",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Kadri",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Uku's sister"
+   ],
+   "link": "Uku's sister"
+  },
+  "F3": {
+   "name": "MacBook Pro",
+   "type": "thing",
+   "aliases": [
+    "16-inch M2 Max MacBook Pro",
+    "company gear"
+   ],
+   "link": "Uku's laptop"
+  },
+  "F4": {
+   "name": "Weizenbergi flat",
+   "type": "place",
+   "aliases": [
+    "two-room flat in Kadriorg",
+    "the Weizenbergi place",
+    "flat in Kadriorg on Weizenbergi street"
+   ],
+   "link": "Uku's former flat"
+  },
+  "F5": {
+   "name": "Martin",
+   "type": "person",
+   "aliases": [
+    "architect friend from Kuressaare"
+   ],
+   "link": "Uku's friend and former flatmate"
+  },
+  "F6": {
+   "name": "Veriff",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Uku's client"
+  },
+  "F7": {
+   "name": "Trek Fetch+",
+   "type": "thing",
+   "aliases": [
+    "electric cargo bike",
+    "Trek cargo bike"
+   ],
+   "link": "Uku's former cargo bike"
+  },
+  "F8": {
+   "name": "Anneli",
+   "type": "person",
+   "aliases": [],
+   "link": "Uku's former partner"
+  },
+  "F9": {
+   "name": "Ronimisministeerium",
+   "type": "place",
+   "aliases": [
+    "Ronimisministeerium in Kristiine"
+   ],
+   "link": "climbing gym where Uku climbs"
+  },
+  "F10": {
+   "name": "Dr. Tamm",
+   "type": "person",
+   "aliases": [
+    "neurologist Dr. Tamm"
+   ],
+   "link": "Uku's neurologist"
+  },
+  "F11": {
+   "name": "Tartu University Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Kadri does residency"
+  },
+  "F12": {
+   "name": "Uku's OÜ",
+   "type": "organisation",
+   "aliases": [
+    "contracting OÜ"
+   ],
+   "link": "Uku's contracting company"
+  },
+  "F13": {
+   "name": "Ruudi",
+   "type": "pet",
+   "aliases": [
+    "young ginger tomcat"
+   ],
+   "link": "Uku's foster cat"
+  },
+  "F14": {
+   "name": "Varjupaikade MTÜ",
+   "type": "organisation",
+   "aliases": [
+    "Varjupaikade loomade shelter",
+    "the shelter"
+   ],
+   "link": "animal shelter where Uku fostered Ruudi"
+  },
+  "F15": {
+   "name": "Linux workstation",
+   "type": "thing",
+   "aliases": [
+    "dedicated Linux workstation"
+   ],
+   "link": "Uku's desktop workstation"
+  },
+  "F16": {
+   "name": "Bolt",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Uku's client"
+  },
+  "F17": {
+   "name": "Markus",
+   "type": "person",
+   "aliases": [],
+   "link": "Uku's friend"
+  },
+  "F18": {
+   "name": "Kungla loft",
+   "type": "place",
+   "aliases": [
+    "solo loft in Kalamaja",
+    "loft in Kalamaja on Kungla street"
+   ],
+   "link": "Uku's flat"
+  },
+  "F19": {
+   "name": "Kopli 93",
+   "type": "place",
+   "aliases": [
+    "Kopli 93 community workshop"
+   ],
+   "link": "community workshop where Uku takes woodworking classes"
+  },
+  "F20": {
+   "name": "Cowboy 4",
+   "type": "thing",
+   "aliases": [
+    "Cowboy 4 e-bike"
+   ],
+   "link": "Uku's former e-bike"
+  },
+  "F21": {
+   "name": "Kivi Climbing",
+   "type": "place",
+   "aliases": [
+    "Kivi Climbing in Mustamäe"
+   ],
+   "link": "climbing gym where Uku climbs"
+  },
+  "F22": {
+   "name": "Tiina",
+   "type": "person",
+   "aliases": [
+    "Tiina from Nordic Accounting"
+   ],
+   "link": "Uku's accountant"
+  },
+  "F23": {
+   "name": "Nordic Accounting",
+   "type": "organisation",
+   "aliases": [],
+   "link": "accounting firm for Uku's OÜ"
+  },
+  "F24": {
+   "name": "iPhone 13 mini",
+   "type": "thing",
+   "aliases": [
+    "compact blue iPhone 13 mini"
+   ],
+   "link": "Uku's phone"
+  },
+  "F25": {
+   "name": "ThinkPad P1 Gen 6",
+   "type": "thing",
+   "aliases": [
+    "ThinkPad P1 Gen 6",
+    "ThinkPad P1 Gen 6 with an Intel i7 and RTX 4060",
+    "the ThinkPad"
+   ],
+   "link": "Uku's former laptop"
+  },
+  "F26": {
+   "name": "Starship Technologies",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Uku's client"
+  },
+  "F27": {
+   "name": "Tallinn Children's Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Tallinn Children's Hospital in Mustamäe"
+   ],
+   "link": "where Kadri works"
+  },
+  "F28": {
+   "name": "Karu",
+   "type": "pet",
+   "aliases": [
+    "family's black Newfoundland dog",
+    "black Newfoundland dog"
+   ],
+   "link": "Uku's childhood dog"
+  },
+  "F29": {
+   "name": "Mum",
+   "type": "person",
+   "aliases": [
+    "my mum",
+    "Uku's mum",
+    "Uku's mother"
+   ],
+   "link": "Uku's mother"
+  },
+  "F30": {
+   "name": "Nordic Language Centre",
+   "type": "organisation",
+   "aliases": [],
+   "link": "language school where Uku takes Finnish lessons"
+  },
+  "F31": {
+   "name": "LHV",
+   "type": "organisation",
+   "aliases": [
+    "LHV Bank"
+   ],
+   "link": "bank for Uku's OÜ and personal accounts"
+  },
+  "F32": {
+   "name": "14-inch M3 Max MacBook Pro",
+   "type": "thing",
+   "aliases": [
+    "Space Black MacBook Pro",
+    "MacBook Pro"
+   ],
+   "link": "Uku's primary development laptop"
+  },
+  "F33": {
+   "name": "Otepää",
+   "type": "place",
+   "aliases": [
+    "Pühajärv"
+   ],
+   "link": "where Uku rented a cabin"
+  },
+  "F34": {
+   "name": "Välk",
+   "type": "pet",
+   "aliases": [
+    "2-year-old rescued greyhound"
+   ],
+   "link": "Uku's dog"
+  },
+  "F35": {
+   "name": "Telliskivi Loomelinnak ceramics studio",
+   "type": "place",
+   "aliases": [
+    "Telliskivi ceramics studio",
+    "hand-building ceramics studio at Telliskivi Loomelinnak"
+   ],
+   "link": "ceramics studio where Uku takes classes"
+  },
+  "F36": {
+   "name": "Single.Earth",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Uku's client"
+  },
+  "F37": {
+   "name": "Herman Miller Aeron",
+   "type": "thing",
+   "aliases": [
+    "desk chair"
+   ],
+   "link": "Uku's desk chair"
+  },
+  "F38": {
+   "name": "Berlin",
+   "type": "place",
+   "aliases": [
+    "Kreuzberg"
+   ],
+   "link": "where Markus moved"
+  },
+  "F39": {
+   "name": "Tatari Loomakliinik",
+   "type": "organisation",
+   "aliases": [],
+   "link": "veterinary clinic for Välk"
+  },
+  "F40": {
+   "name": "iPhone 15 Pro",
+   "type": "thing",
+   "aliases": [
+    "natural titanium iPhone 15 Pro"
+   ],
+   "link": "Uku's phone"
+  },
+  "F41": {
+   "name": "Kiasma",
+   "type": "place",
+   "aliases": [],
+   "link": "art museum Uku visited in Helsinki"
+  },
+  "F42": {
+   "name": "Nupp",
+   "type": "pet",
+   "aliases": [
+    "three-legged rescue terrier mix"
+   ],
+   "link": "Markus's dog"
+  }
+ },
+ "slots": {
+  "F2.birthday": "one",
+  "F1.workstation": "one",
+  "F1.lives_in": "one",
+  "F4.tenants": "many",
+  "F1.job": "many",
+  "F1.bike": "one",
+  "F1.partner": "one",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F2.job": "one",
+  "F2.lives_in": "one",
+  "F1.finances": "many",
+  "F12.bank": "one",
+  "F1.software": "many",
+  "F1.pet": "many",
+  "F6.routine": "many",
+  "F13.diet": "one",
+  "F1.routine": "many",
+  "F17.job": "one",
+  "F1.hobby": "many",
+  "F18.sauna": "one",
+  "F12.accountant": "one",
+  "F1.phone": "one",
+  "F2.laptop": "one",
+  "F16.routine": "many",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F29.job": "one",
+  "F1.studies": "many",
+  "F1.laptop": "one",
+  "F1.trip": "many",
+  "F1.chair": "one",
+  "F34.health": "many",
+  "F1.goal": "many",
+  "F17.pet": "many",
+  "F17.lives_in": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.birthday"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.workstation"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1",
+    "F5"
+   ],
+   "slot": "F4.tenants"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.bike"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.partner"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s10": {
+   "folders": [
+    "F2",
+    "F11"
+   ],
+   "slot": "F2.job"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s12": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.bank"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.software"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.routine"
+  },
+  "s17": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.workstation"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F16",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s22": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.job"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F18",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F20",
+    "F7"
+   ],
+   "slot": "F1.bike"
+  },
+  "s26": {
+   "folders": [
+    "F18"
+   ],
+   "slot": "F18.sauna"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F21",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s28": {
+   "folders": [
+    "F12",
+    "F22",
+    "F23",
+    "F1"
+   ],
+   "slot": "F12.accountant"
+  },
+  "s29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.phone"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.workstation"
+  },
+  "s34": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.laptop"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.partner"
+  },
+  "s36": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.routine"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F26",
+    "F16"
+   ],
+   "slot": "F1.job"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s41": {
+   "folders": [
+    "F2",
+    "F27",
+    "F11"
+   ],
+   "slot": "F2.job"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.pet"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F9",
+    "F21"
+   ],
+   "slot": "F1.sport"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.software"
+  },
+  "s47": {
+   "folders": [
+    "F29"
+   ],
+   "slot": "F29.job"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.bike"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F30"
+   ],
+   "slot": "F1.studies"
+  },
+  "s51": {
+   "folders": [
+    "F12",
+    "F31"
+   ],
+   "slot": "F12.bank"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F32",
+    "F25"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F33"
+   ],
+   "slot": "F1.trip"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F34"
+   ],
+   "slot": "F1.pet"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F19",
+    "F35"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F36",
+    "F26"
+   ],
+   "slot": "F1.job"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F37"
+   ],
+   "slot": "F1.chair"
+  },
+  "s59": {
+   "folders": [
+    "F17",
+    "F38"
+   ],
+   "slot": "F17.lives_in"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F35"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s61": {
+   "folders": [
+    "F34",
+    "F39"
+   ],
+   "slot": "F34.health"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F40",
+    "F24"
+   ],
+   "slot": "F1.phone"
+  },
+  "s63": {
+   "folders": [
+    "F1",
+    "F41"
+   ],
+   "slot": "F1.trip"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.goal"
+  },
+  "s65": {
+   "folders": [
+    "F17",
+    "F42",
+    "F38"
+   ],
+   "slot": "F17.pet"
+  }
+ }
+}

@@ -1,0 +1,343 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Maria",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Lucia",
+   "type": "person",
+   "aliases": [
+    "my granddaughter Lucia",
+    "my granddaughter",
+    "granddaughter"
+   ],
+   "link": "Maria's granddaughter"
+  },
+  "F3": {
+   "name": "Javier",
+   "type": "person",
+   "aliases": [
+    "my son Javier",
+    "my son",
+    "son"
+   ],
+   "link": "Maria's son"
+  },
+  "F4": {
+   "name": "Madrid",
+   "type": "place",
+   "aliases": [
+    "Madrid"
+   ],
+   "link": "where Javier and Lucia lived"
+  },
+  "F5": {
+   "name": "Paco",
+   "type": "person",
+   "aliases": [
+    "my husband Paco",
+    "my husband",
+    "husband"
+   ],
+   "link": "Maria's late husband"
+  },
+  "F6": {
+   "name": "Canela",
+   "type": "pet",
+   "aliases": [
+    "my little dog Canela",
+    "my dog Canela",
+    "Canela"
+   ],
+   "link": "Maria's dog"
+  },
+  "F7": {
+   "name": "Samsung tablet",
+   "type": "thing",
+   "aliases": [
+    "my old Samsung tablet",
+    "old tablet",
+    "Samsung tablet"
+   ],
+   "link": "Maria's old tablet"
+  },
+  "F8": {
+   "name": "Pilar",
+   "type": "person",
+   "aliases": [
+    "my friend Pilar",
+    "friend Pilar"
+   ],
+   "link": "Maria's friend"
+  },
+  "F9": {
+   "name": "Galicia",
+   "type": "place",
+   "aliases": [
+    "Galicia"
+   ],
+   "link": "holiday destination"
+  },
+  "F10": {
+   "name": "iPad",
+   "type": "thing",
+   "aliases": [
+    "an iPad",
+    "my iPad",
+    "iPad"
+   ],
+   "link": "Maria's tablet"
+  },
+  "F11": {
+   "name": "Sevilla",
+   "type": "place",
+   "aliases": [
+    "Sevilla"
+   ],
+   "link": "where Maria lives"
+  },
+  "F12": {
+   "name": "Nube",
+   "type": "pet",
+   "aliases": [
+    "a kitten named Nube",
+    "the kitten",
+    "Nube"
+   ],
+   "link": "Maria's cat"
+  },
+  "F13": {
+   "name": "Carmen",
+   "type": "person",
+   "aliases": [
+    "my sister Carmen",
+    "my sister",
+    "sister"
+   ],
+   "link": "Maria's sister"
+  },
+  "F14": {
+   "name": "Mateo",
+   "type": "person",
+   "aliases": [
+    "baby brother",
+    "Lucia's baby brother",
+    "a baby brother"
+   ],
+   "link": "Maria's grandson"
+  }
+ },
+ "slots": {
+  "F2.age": "one",
+  "F2.lives_in": "one",
+  "F1.health": "many",
+  "F1.lives_in": "one",
+  "F6.diet": "many",
+  "F1.diet": "many",
+  "F1.hobby": "many",
+  "F7.status": "one",
+  "F1.finances": "many",
+  "F1.events": "many",
+  "F6.health": "many",
+  "F10.source": "one",
+  "F3.lives_in": "one",
+  "F12.status": "one",
+  "F6.status": "one",
+  "F14.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F2",
+    "F3",
+    "F4",
+    "F1"
+   ],
+   "slot": "F2.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s7": {
+   "folders": [
+    "F7",
+    "F2",
+    "F1"
+   ],
+   "slot": "F7.status"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.events"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.health"
+  },
+  "s14": {
+   "folders": [
+    "F10",
+    "F3",
+    "F2",
+    "F1"
+   ],
+   "slot": "F10.source"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F3",
+    "F2",
+    "F11",
+    "F1"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s20": {
+   "folders": [
+    "F12",
+    "F6",
+    "F1"
+   ],
+   "slot": "F12.status"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F2",
+    "F3",
+    "F1"
+   ],
+   "slot": "F2.age"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.diet"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s25": {
+   "folders": [
+    "F6",
+    "F12",
+    "F1"
+   ],
+   "slot": "F6.status"
+  },
+  "s26": {
+   "folders": [
+    "F14",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F14.events"
+  }
+ }
+}

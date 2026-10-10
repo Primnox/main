@@ -1,0 +1,417 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tomas",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Dawit",
+   "type": "person",
+   "aliases": [],
+   "link": "Tomas's partner"
+  },
+  "F3": {
+   "name": "Alba",
+   "type": "person",
+   "aliases": [],
+   "link": "Tomas's partner"
+  },
+  "F4": {
+   "name": "Benito",
+   "type": "pet",
+   "aliases": [
+    "our senior cat",
+    "mi viejito"
+   ],
+   "link": "Tomas's cat"
+  },
+  "F5": {
+   "name": "Tomoca Coffee",
+   "type": "organisation",
+   "aliases": [
+    "Tomoca Coffee on Churchill Ave"
+   ],
+   "link": "Tomas's morning coffee spot"
+  },
+  "F6": {
+   "name": "Enrico's pastry shop",
+   "type": "organisation",
+   "aliases": [
+    "Enrico's"
+   ],
+   "link": "pastry shop in Piazza Tomas visits on Thursdays"
+  },
+  "F7": {
+   "name": "Marta",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "my hermanita"
+   ],
+   "link": "Tomas's sister in Valencia"
+  },
+  "F8": {
+   "name": "Bank of Abyssinia",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Tomas's former bank"
+  },
+  "F9": {
+   "name": "Tio Hector",
+   "type": "person",
+   "aliases": [],
+   "link": "Tomas's uncle who left an inheritance"
+  },
+  "F10": {
+   "name": "St. George Cathedral",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Tomas's parish"
+  },
+  "F11": {
+   "name": "Alliance Ethio-Francaise library",
+   "type": "organisation",
+   "aliases": [
+    "the library",
+    "Alliance Ethio-Francaise"
+   ],
+   "link": "where Tomas worked"
+  },
+  "F12": {
+   "name": "Leo",
+   "type": "person",
+   "aliases": [],
+   "link": "4th grader Tomas does school forms for"
+  },
+  "F13": {
+   "name": "Lycee Guebre-Mariam",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Leo's school"
+  },
+  "F14": {
+   "name": "Phonak Audeo Lumity",
+   "type": "thing",
+   "aliases": [
+    "Phonak hearing aids"
+   ],
+   "link": "Tomas's old hearing aids"
+  },
+  "F15": {
+   "name": "Oticon Real",
+   "type": "thing",
+   "aliases": [
+    "Oticon hearing aids"
+   ],
+   "link": "Tomas's current hearing aids"
+  },
+  "F16": {
+   "name": "Awash Bank",
+   "type": "organisation",
+   "aliases": [
+    "Awash Bank Bole Medhanialem branch"
+   ],
+   "link": "Tomas's bank"
+  },
+  "F17": {
+   "name": "Castelli Restaurant",
+   "type": "organisation",
+   "aliases": [],
+   "link": "restaurant in Piazza"
+  },
+  "F18": {
+   "name": "Sofia",
+   "type": "person",
+   "aliases": [
+    "baby Sofia",
+    "our little bebe"
+   ],
+   "link": "Alba's newborn baby"
+  },
+  "F19": {
+   "name": "Courtyard garden",
+   "type": "place",
+   "aliases": [
+    "the courtyard",
+    "courtyard wall"
+   ],
+   "link": "courtyard at Tomas's home"
+  },
+  "F20": {
+   "name": "Tomas's home in Bole",
+   "type": "place",
+   "aliases": [
+    "our three-bedroom casa",
+    "Bole"
+   ],
+   "link": "where Tomas lives"
+  },
+  "F21": {
+   "name": "University of Valencia",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Marta works"
+  },
+  "F22": {
+   "name": "Gullele Botanical Garden",
+   "type": "place",
+   "aliases": [],
+   "link": "site of Tomas's eco-burial agreement"
+  },
+  "F23": {
+   "name": "Mulmul Bakery",
+   "type": "organisation",
+   "aliases": [
+    "Mulmul Bakery in Bole"
+   ],
+   "link": "Tomas's new coffee and pastry spot"
+  },
+  "F24": {
+   "name": "Starkey Genesis AI",
+   "type": "thing",
+   "aliases": [
+    "Starkey hearing aids"
+   ],
+   "link": "Tomas's newest hearing aids"
+  }
+ },
+ "slots": {
+  "F1.debt": "one",
+  "F1.hearing_aid": "one",
+  "F1.lives_in": "one",
+  "F4.status": "one",
+  "F1.routine": "many",
+  "F1.medical_poa": "one",
+  "F1.bank": "one",
+  "F1.sleep_routine": "one",
+  "F1.religion": "one",
+  "F1.visa": "one",
+  "F1.job": "one",
+  "F12.school": "one",
+  "F7.job": "one",
+  "F19.plans": "many",
+  "F16.fees": "one",
+  "F1.events": "many",
+  "F1.children": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.debt"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.hearing_aid"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F20"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.status"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medical_poa"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.bank"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sleep_routine"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.religion"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.visa"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.job"
+  },
+  "s13": {
+   "folders": [
+    "F12",
+    "F13",
+    "F2",
+    "F19",
+    "F1"
+   ],
+   "slot": "F12.school"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.hearing_aid"
+  },
+  "s15": {
+   "folders": [
+    "F7",
+    "F21",
+    "F1"
+   ],
+   "slot": "F7.job"
+  },
+  "s16": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.status"
+  },
+  "s17": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.plans"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F16",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.bank"
+  },
+  "s20": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.fees"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F12",
+    "F17"
+   ],
+   "slot": "F1.events"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.visa"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.debt"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F18",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.children"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F2",
+    "F7"
+   ],
+   "slot": "F1.medical_poa"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F10",
+    "F22"
+   ],
+   "slot": "F1.religion"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6",
+    "F23"
+   ],
+   "slot": "F1.routine"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F15",
+    "F24"
+   ],
+   "slot": "F1.hearing_aid"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

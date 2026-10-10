@@ -1,0 +1,640 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Niall",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "The Winding Stair",
+   "type": "organisation",
+   "aliases": [
+    "my work"
+   ],
+   "link": "Niall's former employer"
+  },
+  "F3": {
+   "name": "Phibsborough",
+   "type": "place",
+   "aliases": [],
+   "link": "where Niall lives"
+  },
+  "F4": {
+   "name": "Luas",
+   "type": "thing",
+   "aliases": [
+    "Green line",
+    "the tram"
+   ],
+   "link": "Niall's commute"
+  },
+  "F5": {
+   "name": "Liam",
+   "type": "person",
+   "aliases": [
+    "my sponsor"
+   ],
+   "link": "Niall's sponsor"
+  },
+  "F6": {
+   "name": "Ben Dunne Gym",
+   "type": "organisation",
+   "aliases": [
+    "Ben Dunne gym in the city centre"
+   ],
+   "link": "Niall's former gym"
+  },
+  "F7": {
+   "name": "Niall's sister",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Niall's sister"
+  },
+  "F8": {
+   "name": "Aoife",
+   "type": "person",
+   "aliases": [
+    "my niece"
+   ],
+   "link": "Niall's niece"
+  },
+  "F9": {
+   "name": "Cork",
+   "type": "place",
+   "aliases": [],
+   "link": "where Niall's sister lives"
+  },
+  "F10": {
+   "name": "Hearth",
+   "type": "organisation",
+   "aliases": [
+    "the restaurant",
+    "the new project",
+    "my own place",
+    "my own spot"
+   ],
+   "link": "Niall's restaurant"
+  },
+  "F11": {
+   "name": "Stoneybatter",
+   "type": "place",
+   "aliases": [],
+   "link": "location of Niall's restaurant"
+  },
+  "F12": {
+   "name": "Smithfield",
+   "type": "place",
+   "aliases": [],
+   "link": "where Niall lives"
+  },
+  "F13": {
+   "name": "Flyefit Smithfield",
+   "type": "organisation",
+   "aliases": [
+    "Flyefit in Smithfield",
+    "Flyefit"
+   ],
+   "link": "Niall's gym"
+  },
+  "F14": {
+   "name": "DSPCA",
+   "type": "organisation",
+   "aliases": [],
+   "link": "animal shelter Niall adopted from"
+  },
+  "F15": {
+   "name": "Barnaby",
+   "type": "pet",
+   "aliases": [
+    "my dog"
+   ],
+   "link": "Niall's dog"
+  },
+  "F16": {
+   "name": "Sarah",
+   "type": "person",
+   "aliases": [
+    "sous chef called Sarah",
+    "sous chef Sarah"
+   ],
+   "link": "former sous chef at Hearth"
+  },
+  "F17": {
+   "name": "Galway",
+   "type": "place",
+   "aliases": [],
+   "link": "where Liam moved"
+  },
+  "F18": {
+   "name": "Malahide",
+   "type": "place",
+   "aliases": [],
+   "link": "where Niall's sister lives"
+  },
+  "F19": {
+   "name": "Forty Foot",
+   "type": "place",
+   "aliases": [
+    "the Forty Foot"
+   ],
+   "link": "where Niall does sea swimming"
+  },
+  "F20": {
+   "name": "Marcus",
+   "type": "person",
+   "aliases": [],
+   "link": "sous chef at Hearth"
+  },
+  "F21": {
+   "name": "Spud",
+   "type": "pet",
+   "aliases": [
+    "a second dog",
+    "a scruffy terrier named Spud"
+   ],
+   "link": "Niall's dog"
+  },
+  "F22": {
+   "name": "Cabra",
+   "type": "place",
+   "aliases": [],
+   "link": "where Niall lives"
+  },
+  "F23": {
+   "name": "Niall's brother-in-law",
+   "type": "person",
+   "aliases": [
+    "my sister's husband"
+   ],
+   "link": "Niall's brother-in-law"
+  }
+ },
+ "slots": {
+  "F1.health": "many",
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.goal": "many",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.routine": "many",
+  "F1.medication": "many",
+  "F5.relationship": "many",
+  "F5.lives_in": "one",
+  "F1.hobby": "many",
+  "F1.finances": "many",
+  "F1.gym": "one",
+  "F7.family": "many",
+  "F7.lives_in": "one",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F10.location": "one",
+  "F10.concept": "one",
+  "F15.breed": "one",
+  "F1.pet": "many",
+  "F1.phone": "one",
+  "F10.staff": "many",
+  "F10.events": "many",
+  "F1.diet": "many",
+  "F10.routine": "many",
+  "F16.job": "one",
+  "F20.job": "one",
+  "F21.breed": "one",
+  "F1.car": "one",
+  "F10.menu": "many",
+  "F23.job": "one",
+  "F23.relationship": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.commute"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.relationship"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.gym"
+  },
+  "s11": {
+   "folders": [
+    "F7",
+    "F8",
+    "F9",
+    "F1"
+   ],
+   "slot": "F7.family"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.commute"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.finances"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F2",
+    "F10"
+   ],
+   "slot": "F1.employer"
+  },
+  "s18": {
+   "folders": [
+    "F10",
+    "F1",
+    "F11"
+   ],
+   "slot": "F10.location"
+  },
+  "s19": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.concept"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.plans"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F13",
+    "F12"
+   ],
+   "slot": "F1.gym"
+  },
+  "s24": {
+   "folders": [
+    "F15",
+    "F1",
+    "F14"
+   ],
+   "slot": "F15.breed"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s28": {
+   "folders": [
+    "F10",
+    "F16"
+   ],
+   "slot": "F10.staff"
+  },
+  "s29": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.events"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s31": {
+   "folders": [
+    "F5",
+    "F17"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.events"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "s35": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s36": {
+   "folders": [
+    "F7",
+    "F9",
+    "F18",
+    "F8"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s41": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.events"
+  },
+  "s42": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.routine"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.commute"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s45": {
+   "folders": [
+    "F16",
+    "F10"
+   ],
+   "slot": "F16.job"
+  },
+  "s46": {
+   "folders": [
+    "F10",
+    "F20"
+   ],
+   "slot": "F10.staff"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F21",
+    "F15"
+   ],
+   "slot": "F1.pet"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.plans"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F22",
+    "F15",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F3",
+    "F22"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s54": {
+   "folders": [
+    "F10"
+   ],
+   "slot": "F10.menu"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.health"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s59": {
+   "folders": [
+    "F20",
+    "F1",
+    "F10"
+   ],
+   "slot": "F20.job"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.diet"
+  },
+  "s61": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s62": {
+   "folders": [
+    "F23",
+    "F7"
+   ],
+   "slot": "F23.job"
+  }
+ }
+}

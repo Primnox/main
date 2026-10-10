@@ -1,0 +1,293 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Warsaw",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Liceum no 5",
+   "type": "organisation",
+   "aliases": [
+    "liceum no 5 in warsaw",
+    "school"
+   ],
+   "link": "Warsaw's school"
+  },
+  "F3": {
+   "name": "Mama",
+   "type": "person",
+   "aliases": [
+    "mama"
+   ],
+   "link": "Warsaw's mother"
+  },
+  "F4": {
+   "name": "Tata",
+   "type": "person",
+   "aliases": [
+    "tata"
+   ],
+   "link": "Warsaw's father"
+  },
+  "F5": {
+   "name": "Polonia Warszawa",
+   "type": "organisation",
+   "aliases": [
+    "polonia warszawa u18",
+    "polonia warszawa"
+   ],
+   "link": "football club Warsaw plays for"
+  },
+  "F6": {
+   "name": "Zuza",
+   "type": "person",
+   "aliases": [
+    "my gf",
+    "zuza"
+   ],
+   "link": "Warsaw's ex-girlfriend"
+  },
+  "F7": {
+   "name": "Kuba",
+   "type": "person",
+   "aliases": [
+    "kuba",
+    "my friend kuba"
+   ],
+   "link": "Warsaw's friend"
+  },
+  "F8": {
+   "name": "Legia",
+   "type": "organisation",
+   "aliases": [
+    "legia",
+    "legia u18"
+   ],
+   "link": "football club Warsaw and Kuba play for"
+  },
+  "F9": {
+   "name": "Ola",
+   "type": "person",
+   "aliases": [
+    "ola",
+    "my cousin ola"
+   ],
+   "link": "Warsaw's cousin"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F4.lives_in": "one",
+  "F1.sport": "many",
+  "F1.routine": "many",
+  "F1.phone": "one",
+  "F1.hobby": "many",
+  "F1.likes": "many",
+  "F1.partner": "one",
+  "F1.health": "many",
+  "F7.sport": "many",
+  "F1.events": "many",
+  "F9.lives_in": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.sport"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F6",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F7",
+    "F8",
+    "F1"
+   ],
+   "slot": "F7.sport"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.sport"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.sport"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s24": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F8",
+    "F2"
+   ],
+   "slot": "F1.sport"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.sport"
+  }
+ }
+}

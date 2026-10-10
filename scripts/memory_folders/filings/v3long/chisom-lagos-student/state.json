@@ -1,0 +1,894 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Chisom",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "UNILAG",
+   "type": "organisation",
+   "aliases": [
+    "University of Lagos",
+    "campus"
+   ],
+   "link": "where Chisom studies"
+  },
+  "F3": {
+   "name": "Mariere Hall",
+   "type": "place",
+   "aliases": [
+    "Mariere Hall hostel"
+   ],
+   "link": "Chisom's former hostel"
+  },
+  "F4": {
+   "name": "Tecno Camon 15",
+   "type": "thing",
+   "aliases": [
+    "old Tecno Camon 15 phone",
+    "the Tecno"
+   ],
+   "link": "Chisom's former phone"
+  },
+  "F5": {
+   "name": "UNILAG Sports Centre",
+   "type": "place",
+   "aliases": [
+    "UNILAG Sports Centre gym",
+    "sports centre gym"
+   ],
+   "link": "Chisom's gym"
+  },
+  "F6": {
+   "name": "HP Pavilion 15",
+   "type": "thing",
+   "aliases": [
+    "ancient bulky HP Pavilion 15 laptop",
+    "The HP laptop"
+   ],
+   "link": "Chisom's former laptop"
+  },
+  "F7": {
+   "name": "Dr. Bello",
+   "type": "person",
+   "aliases": [
+    "Dr Bello",
+    "the clinic doctor"
+   ],
+   "link": "Chisom's doctor at campus medical centre"
+  },
+  "F8": {
+   "name": "Amaka",
+   "type": "person",
+   "aliases": [
+    "my girlfriend"
+   ],
+   "link": "Chisom's girlfriend"
+  },
+  "F9": {
+   "name": "University Suya",
+   "type": "place",
+   "aliases": [],
+   "link": "suya spot near campus gate"
+  },
+  "F10": {
+   "name": "Apple Music",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chisom's music streaming service"
+  },
+  "F11": {
+   "name": "iPhone X",
+   "type": "thing",
+   "aliases": [
+    "my uncle's old iPhone X"
+   ],
+   "link": "Chisom's former phone"
+  },
+  "F12": {
+   "name": "Nnamdi",
+   "type": "person",
+   "aliases": [
+    "Chisom's uncle",
+    "my uncle",
+    "my uncle Nnamdi",
+    "uncle Nnamdi"
+   ],
+   "link": "Chisom's uncle"
+  },
+  "F13": {
+   "name": "GTBank",
+   "type": "organisation",
+   "aliases": [
+    "Guaranty Trust Bank"
+   ],
+   "link": "Chisom's bank"
+  },
+  "F14": {
+   "name": "Akoka apartment",
+   "type": "place",
+   "aliases": [
+    "2-bedroom shared apartment in Akoka",
+    "Akoka flat"
+   ],
+   "link": "Chisom's former apartment"
+  },
+  "F15": {
+   "name": "Tobi",
+   "type": "person",
+   "aliases": [
+    "my coursemate Tobi"
+   ],
+   "link": "Chisom's former flatmate and coursemate"
+  },
+  "F16": {
+   "name": "Phoenix bicycle",
+   "type": "thing",
+   "aliases": [
+    "second-hand Phoenix bicycle"
+   ],
+   "link": "Chisom's bicycle"
+  },
+  "F17": {
+   "name": "Kemi",
+   "type": "person",
+   "aliases": [
+    "my younger sister",
+    "my sister Kemi"
+   ],
+   "link": "Chisom's sister"
+  },
+  "F18": {
+   "name": "Queen's College",
+   "type": "organisation",
+   "aliases": [
+    "Queens College in Yaba",
+    "Queens College"
+   ],
+   "link": "Kemi's school"
+  },
+  "F19": {
+   "name": "ThinkPad T480",
+   "type": "thing",
+   "aliases": [
+    "refurbished ThinkPad T480"
+   ],
+   "link": "Chisom's former laptop"
+  },
+  "F20": {
+   "name": "Chisom's dad",
+   "type": "person",
+   "aliases": [
+    "my dad"
+   ],
+   "link": "Chisom's father"
+  },
+  "F21": {
+   "name": "Haven Pharmacy",
+   "type": "organisation",
+   "aliases": [],
+   "link": "pharmacy run by Chisom's dad"
+  },
+  "F22": {
+   "name": "Kuda",
+   "type": "organisation",
+   "aliases": [
+    "Kuda microfinance bank"
+   ],
+   "link": "Chisom's bank"
+  },
+  "F23": {
+   "name": "Bodyline Fitness",
+   "type": "place",
+   "aliases": [
+    "Bodyline Fitness in Yaba"
+   ],
+   "link": "Chisom's gym"
+  },
+  "F24": {
+   "name": "Cashstack",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chisom's former employer"
+  },
+  "F25": {
+   "name": "Kunle",
+   "type": "person",
+   "aliases": [
+    "my engineering manager at Cashstack"
+   ],
+   "link": "Chisom's former engineering manager at Cashstack"
+  },
+  "F26": {
+   "name": "Samsung Galaxy A52",
+   "type": "thing",
+   "aliases": [
+    "refurbished Samsung Galaxy A52"
+   ],
+   "link": "Chisom's former phone"
+  },
+  "F27": {
+   "name": "Gizmo",
+   "type": "pet",
+   "aliases": [
+    "abandoned ginger kitten"
+   ],
+   "link": "Chisom's cat"
+  },
+  "F28": {
+   "name": "Faculty of Science cafeteria",
+   "type": "place",
+   "aliases": [],
+   "link": "cafeteria at UNILAG"
+  },
+  "F29": {
+   "name": "Mama Nkechi's canteen",
+   "type": "place",
+   "aliases": [
+    "Mama Nkechi's"
+   ],
+   "link": "canteen at UNILAG where Chisom ate lunch"
+  },
+  "F30": {
+   "name": "Sabo studio apartment",
+   "type": "place",
+   "aliases": [
+    "small self-contained studio by myself in Sabo, Yaba"
+   ],
+   "link": "Chisom's former apartment"
+  },
+  "F31": {
+   "name": "Moniepoint",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chisom's bank"
+  },
+  "F32": {
+   "name": "Somto",
+   "type": "person",
+   "aliases": [
+    "my close friend and coursemate Somto"
+   ],
+   "link": "Chisom's friend and coursemate"
+  },
+  "F33": {
+   "name": "Interswitch",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Somto does industrial attachment"
+  },
+  "F34": {
+   "name": "Google Developer Student Clubs UNILAG",
+   "type": "organisation",
+   "aliases": [
+    "GDSC UNILAG",
+    "Google Developer Student Clubs (GDSC) chapter at UNILAG"
+   ],
+   "link": "student club where Chisom is lead organizer"
+  },
+  "F35": {
+   "name": "Chisom's mother",
+   "type": "person",
+   "aliases": [
+    "my mum"
+   ],
+   "link": "Chisom's mother"
+  },
+  "F36": {
+   "name": "Spotify",
+   "type": "organisation",
+   "aliases": [
+    "Spotify free"
+   ],
+   "link": "Chisom's music streaming service"
+  },
+  "F37": {
+   "name": "Google Pixel 6a",
+   "type": "thing",
+   "aliases": [],
+   "link": "Chisom's phone"
+  },
+  "F38": {
+   "name": "Surulere",
+   "type": "place",
+   "aliases": [],
+   "link": "where Chisom lived as a child"
+  },
+  "F39": {
+   "name": "Bruno",
+   "type": "pet",
+   "aliases": [
+    "fierce Alsatian dog named Bruno"
+   ],
+   "link": "Chisom's family's former dog"
+  },
+  "F40": {
+   "name": "Covenant University",
+   "type": "organisation",
+   "aliases": [
+    "Covenant University in Ota"
+   ],
+   "link": "where Kemi studies"
+  },
+  "F41": {
+   "name": "Iya Moria's food buka",
+   "type": "place",
+   "aliases": [
+    "Iya Moria's food buka at the New Hall shopping complex"
+   ],
+   "link": "buka at UNILAG where Chisom eats lunch"
+  },
+  "F42": {
+   "name": "M1 MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "brand new Apple M1 MacBook Air with 16GB RAM"
+   ],
+   "link": "Chisom's laptop"
+  },
+  "F43": {
+   "name": "Microsoft ADC",
+   "type": "organisation",
+   "aliases": [
+    "Microsoft ADC in Ikoyi"
+   ],
+   "link": "where Somto does internship"
+  },
+  "F44": {
+   "name": "Alagomeji mini-flat",
+   "type": "place",
+   "aliases": [
+    "clean 1-bedroom mini-flat in Alagomeji, Yaba",
+    "1-bedroom mini-flat in Alagomeji, Yaba"
+   ],
+   "link": "Chisom's apartment"
+  },
+  "F45": {
+   "name": "Honda Civic",
+   "type": "thing",
+   "aliases": [
+    "second-hand Honda Civic"
+   ],
+   "link": "Somto's car"
+  },
+  "F46": {
+   "name": "Tarkwa Bay beach",
+   "type": "place",
+   "aliases": [
+    "Tarkwa Bay"
+   ],
+   "link": "beach Chisom visited"
+  },
+  "F47": {
+   "name": "Landmark Centre",
+   "type": "place",
+   "aliases": [
+    "Landmark Centre in Oniru"
+   ],
+   "link": "event venue Chisom visited"
+  },
+  "F48": {
+   "name": "DAAD",
+   "type": "organisation",
+   "aliases": [
+    "DAAD scholarship"
+   ],
+   "link": "scholarship provider Chisom is considering"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.phone": "one",
+  "F1.routine": "many",
+  "F1.laptop": "one",
+  "F1.medication": "many",
+  "F1.health": "many",
+  "F1.partner": "one",
+  "F8.studies": "one",
+  "F1.events": "many",
+  "F1.finances": "many",
+  "F1.bicycle": "one",
+  "F17.studies": "one",
+  "F17.goal": "many",
+  "F20.job": "one",
+  "F1.gym": "one",
+  "F1.job": "one",
+  "F24.team": "many",
+  "F1.pet": "many",
+  "F15.lives_in": "one",
+  "F21.plans": "many",
+  "F32.job": "one",
+  "F1.music": "one",
+  "F35.phone": "one",
+  "F27.routine": "many",
+  "F32.car": "one",
+  "F1.goal": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.phone"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.partner"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.finances"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12",
+    "F4"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.finances"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F16",
+    "F14"
+   ],
+   "slot": "F1.bicycle"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s19": {
+   "folders": [
+    "F17",
+    "F1",
+    "F18"
+   ],
+   "slot": "F17.studies"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F19",
+    "F6"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s21": {
+   "folders": [
+    "F20",
+    "F1",
+    "F21"
+   ],
+   "slot": "F20.job"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.finances"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F23",
+    "F5"
+   ],
+   "slot": "F1.gym"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.job"
+  },
+  "s26": {
+   "folders": [
+    "F24",
+    "F25"
+   ],
+   "slot": "F24.team"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.routine"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F26",
+    "F11"
+   ],
+   "slot": "F1.phone"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F27",
+    "F28",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.partner"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F29",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F30",
+    "F14",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F31",
+    "F13"
+   ],
+   "slot": "F1.finances"
+  },
+  "s36": {
+   "folders": [
+    "F15"
+   ],
+   "slot": "F15.lives_in"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s38": {
+   "folders": [
+    "F21",
+    "F20"
+   ],
+   "slot": "F21.plans"
+  },
+  "s39": {
+   "folders": [
+    "F32",
+    "F33"
+   ],
+   "slot": "F32.job"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F34",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s41": {
+   "folders": [
+    "F27",
+    "F19",
+    "F1"
+   ],
+   "slot": "F27.routine"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F5",
+    "F23"
+   ],
+   "slot": "F1.gym"
+  },
+  "s43": {
+   "folders": [
+    "F35"
+   ],
+   "slot": "F35.phone"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F36",
+    "F10"
+   ],
+   "slot": "F1.music"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F37",
+    "F26"
+   ],
+   "slot": "F1.phone"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F39",
+    "F38",
+    "F20",
+    "F35"
+   ],
+   "slot": "F1.events"
+  },
+  "s47": {
+   "folders": [
+    "F17",
+    "F40"
+   ],
+   "slot": "F17.studies"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F41",
+    "F29",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F42",
+    "F19"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F24",
+    "F25"
+   ],
+   "slot": "F1.job"
+  },
+  "s52": {
+   "folders": [
+    "F32",
+    "F33",
+    "F43"
+   ],
+   "slot": "F32.job"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F44",
+    "F30"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F34"
+   ],
+   "slot": "F1.events"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F44"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s57": {
+   "folders": [
+    "F32",
+    "F45"
+   ],
+   "slot": "F32.car"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F46"
+   ],
+   "slot": "F1.events"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F47"
+   ],
+   "slot": "F1.events"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F48",
+    "F2"
+   ],
+   "slot": "F1.goal"
+  },
+  "s61": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F12",
+    "F44"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s63": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.health"
+  }
+ }
+}

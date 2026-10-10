@@ -1,0 +1,418 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Linnea",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mette",
+   "type": "person",
+   "aliases": [],
+   "link": "Linnea's flatmate"
+  },
+  "F3": {
+   "name": "Kari",
+   "type": "person",
+   "aliases": [],
+   "link": "Linnea's former flatmate"
+  },
+  "F4": {
+   "name": "Moholt flat",
+   "type": "place",
+   "aliases": [
+    "Moholt shared flat",
+    "our Moholt flat"
+   ],
+   "link": "Linnea's former shared student flat"
+  },
+  "F5": {
+   "name": "Professor Dahl",
+   "type": "person",
+   "aliases": [],
+   "link": "head of the benthic ecology lab"
+  },
+  "F6": {
+   "name": "benthic ecology lab",
+   "type": "organisation",
+   "aliases": [
+    "Professor Dahl's benthic ecology lab",
+    "the lab"
+   ],
+   "link": "where Linnea is a student researcher"
+  },
+  "F7": {
+   "name": "Gløshaugen campus",
+   "type": "place",
+   "aliases": [
+    "campus"
+   ],
+   "link": "Linnea's campus"
+  },
+  "F8": {
+   "name": "DBS city bike",
+   "type": "thing",
+   "aliases": [
+    "my mum's vintage blue DBS city bike",
+    "my bike"
+   ],
+   "link": "Linnea's bike"
+  },
+  "F9": {
+   "name": "Dromedar coffee shop",
+   "type": "organisation",
+   "aliases": [
+    "Dromedar",
+    "Dromedar coffee"
+   ],
+   "link": "Linnea's former barista job"
+  },
+  "F10": {
+   "name": "ThinkPad T480",
+   "type": "thing",
+   "aliases": [
+    "the ThinkPad"
+   ],
+   "link": "Linnea's former laptop"
+  },
+  "F11": {
+   "name": "Grip climbing gym",
+   "type": "organisation",
+   "aliases": [
+    "Grip"
+   ],
+   "link": "where Linnea went bouldering"
+  },
+  "F12": {
+   "name": "Lars",
+   "type": "person",
+   "aliases": [
+    "my cousin Lars"
+   ],
+   "link": "Linnea's cousin"
+  },
+  "F13": {
+   "name": "Bymarka",
+   "type": "place",
+   "aliases": [],
+   "link": "trail running area"
+  },
+  "F14": {
+   "name": "Stian",
+   "type": "person",
+   "aliases": [],
+   "link": "Linnea's former flatmate"
+  },
+  "F15": {
+   "name": "Tove",
+   "type": "pet",
+   "aliases": [
+    "the hamster",
+    "Tove's hamster cage"
+   ],
+   "link": "Linnea's dwarf hamster"
+  },
+  "F16": {
+   "name": "Dr. Arntsen",
+   "type": "person",
+   "aliases": [],
+   "link": "supervises Linnea's lab project"
+  },
+  "F17": {
+   "name": "Henrik",
+   "type": "person",
+   "aliases": [],
+   "link": "Linnea's ex-boyfriend"
+  },
+  "F18": {
+   "name": "Julie",
+   "type": "person",
+   "aliases": [
+    "my friend Julie"
+   ],
+   "link": "Linnea's friend"
+  },
+  "F19": {
+   "name": "Pirbadet pool",
+   "type": "organisation",
+   "aliases": [
+    "Pirbadet"
+   ],
+   "link": "where Linnea works the front desk"
+  },
+  "F20": {
+   "name": "Ila studio",
+   "type": "place",
+   "aliases": [
+    "my own little studio in Ila",
+    "the new Ila studio"
+   ],
+   "link": "where Linnea lives"
+  },
+  "F21": {
+   "name": "M2 MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "the MacBook"
+   ],
+   "link": "Linnea's laptop"
+  },
+  "F22": {
+   "name": "St. Olavs hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Linnea does knee rehab"
+  },
+  "F23": {
+   "name": "Svalbard",
+   "type": "place",
+   "aliases": [],
+   "link": "possible exchange semester destination"
+  },
+  "F24": {
+   "name": "Havfruen restaurant",
+   "type": "organisation",
+   "aliases": [
+    "Havfruen"
+   ],
+   "link": "birthday dinner venue"
+  },
+  "F25": {
+   "name": "Linnea's mum",
+   "type": "person",
+   "aliases": [
+    "my mum"
+   ],
+   "link": "Linnea's mother"
+  },
+  "F26": {
+   "name": "university underwater club",
+   "type": "organisation",
+   "aliases": [
+    "the underwater club"
+   ],
+   "link": "club Linnea joined for diving"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.research_position": "one",
+  "F1.commute": "one",
+  "F1.part_time_job": "one",
+  "F1.laptop": "one",
+  "F1.sport": "many",
+  "F1.diet": "one",
+  "F1.pet": "many",
+  "F1.relationship": "one",
+  "F18.job": "one",
+  "F1.events": "many",
+  "F20.features": "many",
+  "F1.health": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F6",
+    "F5"
+   ],
+   "slot": "F1.research_position"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F8",
+    "F7",
+    "F25"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.part_time_job"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.sport"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.sport"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3",
+    "F2",
+    "F14"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.pet"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F5",
+    "F16",
+    "F6"
+   ],
+   "slot": "F1.research_position"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.commute"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s14": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F9",
+    "F19"
+   ],
+   "slot": "F1.part_time_job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.sport"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F20",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F10",
+    "F21"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s20": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F20.features"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.plans"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.sport"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

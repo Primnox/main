@@ -1,0 +1,278 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Mei",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mum",
+   "type": "person",
+   "aliases": [
+    "my mum",
+    "mum",
+    "Mei's mum",
+    "Mei's mother"
+   ],
+   "link": "Mei's mother"
+  },
+  "F3": {
+   "name": "Wei Jie",
+   "type": "person",
+   "aliases": [
+    "my boyfriend",
+    "Wei Jie",
+    "Mei's boyfriend"
+   ],
+   "link": "Mei's boyfriend"
+  },
+  "F4": {
+   "name": "Li Ying",
+   "type": "person",
+   "aliases": [
+    "my younger sister",
+    "my sister",
+    "Li Ying",
+    "Mei's sister",
+    "Mei's younger sister"
+   ],
+   "link": "Mei's sister"
+  },
+  "F5": {
+   "name": "Mei's cousin",
+   "type": "person",
+   "aliases": [
+    "my cousin",
+    "cousin"
+   ],
+   "link": "Mei's cousin"
+  },
+  "F6": {
+   "name": "Wei Jie's grandmother",
+   "type": "person",
+   "aliases": [
+    "his grandmother",
+    "Wei Jie's grandmother"
+   ],
+   "link": "Wei Jie's grandmother"
+  },
+  "F7": {
+   "name": "Dad",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad",
+    "Mei's dad",
+    "Mei's father"
+   ],
+   "link": "Mei's father"
+  },
+  "F8": {
+   "name": "Robot vacuum",
+   "type": "thing",
+   "aliases": [
+    "robot vacuum for a small flat"
+   ],
+   "link": "something Mei is thinking of buying"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F1.finances": "one",
+  "F1.sport": "many",
+  "F1.studies": "one",
+  "F1.phone": "one",
+  "F4.lives_in": "one",
+  "F5.job": "one",
+  "F1.diet": "one",
+  "F1.events": "many",
+  "F4.events": "many",
+  "F1.health": "many",
+  "F1.routine": "many",
+  "F1.relationship": "one",
+  "F7.phone": "one",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.partner"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "s9": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.events"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F3",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.phone"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.plans"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

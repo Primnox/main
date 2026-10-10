@@ -1,0 +1,363 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ben",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "University of Manchester",
+   "type": "organisation",
+   "aliases": [
+    "Manchester",
+    "uni",
+    "Manchester Uni"
+   ],
+   "link": "where Ben studies"
+  },
+  "F3": {
+   "name": "Ben's halls in Fallowfield",
+   "type": "place",
+   "aliases": [
+    "halls",
+    "halls in Fallowfield",
+    "my halls"
+   ],
+   "link": "where Ben used to live at university"
+  },
+  "F4": {
+   "name": "Tesco Express on Wilmslow Road",
+   "type": "organisation",
+   "aliases": [
+    "Tesco",
+    "Tesco Express"
+   ],
+   "link": "where Ben used to work"
+  },
+  "F5": {
+   "name": "Callum",
+   "type": "person",
+   "aliases": [
+    "my mate Callum"
+   ],
+   "link": "Ben's friend"
+  },
+  "F6": {
+   "name": "Co-op on Oxford Road",
+   "type": "organisation",
+   "aliases": [
+    "Co-op"
+   ],
+   "link": "where Callum works"
+  },
+  "F7": {
+   "name": "Ben's ThinkPad",
+   "type": "thing",
+   "aliases": [
+    "my laptop",
+    "ancient Lenovo ThinkPad",
+    "ThinkPad"
+   ],
+   "link": "Ben's former laptop"
+  },
+  "F8": {
+   "name": "Hannah",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "girlfriend"
+   ],
+   "link": "Ben's ex-girlfriend"
+  },
+  "F9": {
+   "name": "University of Leeds",
+   "type": "organisation",
+   "aliases": [
+    "Leeds Uni"
+   ],
+   "link": "where Hannah studies"
+  },
+  "F10": {
+   "name": "Manchester Uni fourth football team",
+   "type": "activity",
+   "aliases": [
+    "the uni's fourth football team",
+    "football team"
+   ],
+   "link": "football team Ben played for"
+  },
+  "F11": {
+   "name": "Manchester Uni Chess Society",
+   "type": "activity",
+   "aliases": [
+    "chess society",
+    "the chess society"
+   ],
+   "link": "society Ben joined"
+  },
+  "F12": {
+   "name": "Parents' house in Horsforth",
+   "type": "place",
+   "aliases": [
+    "parents' house",
+    "same house since the day I was born",
+    "Home in Leeds"
+   ],
+   "link": "Ben's family home"
+  },
+  "F13": {
+   "name": "Ben's MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "MacBook Air"
+   ],
+   "link": "Ben's laptop"
+  },
+  "F14": {
+   "name": "The climbing wall",
+   "type": "organisation",
+   "aliases": [
+    "climbing wall"
+   ],
+   "link": "where Ben works"
+  },
+  "F15": {
+   "name": "Ben's house in Withington",
+   "type": "place",
+   "aliases": [
+    "four-person house in Withington",
+    "house in Withington",
+    "four-person house"
+   ],
+   "link": "where Ben lives at university"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.studies": "one",
+  "F1.hometown": "one",
+  "F1.lives_in": "one",
+  "F3.routine": "many",
+  "F1.routine": "many",
+  "F1.job": "many",
+  "F5.job": "one",
+  "F1.diet": "one",
+  "F1.laptop": "one",
+  "F1.partner": "one",
+  "F8.studies": "one",
+  "F1.sport": "many",
+  "F1.likes": "many",
+  "F5.lives_in": "one",
+  "F5.hobby": "many",
+  "F1.hobby": "many",
+  "F1.events": "many",
+  "F12.description": "one",
+  "F1.health": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.hometown"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s7": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.partner"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F8",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.sport"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s15": {
+   "folders": [
+    "F5",
+    "F3",
+    "F1"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.description"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.health"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.partner"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F13",
+    "F7"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F14",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

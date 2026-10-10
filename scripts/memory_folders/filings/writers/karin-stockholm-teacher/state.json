@@ -1,0 +1,399 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Karin",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sundbyberg gymnasium",
+   "type": "organisation",
+   "aliases": [
+    "gymnasium in Sundbyberg",
+    "school"
+   ],
+   "link": "where Karin taught"
+  },
+  "F3": {
+   "name": "Bromma flat",
+   "type": "place",
+   "aliases": [
+    "flat in Bromma",
+    "our flat",
+    "the flat"
+   ],
+   "link": "Karin's home"
+  },
+  "F4": {
+   "name": "Lars",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "husband"
+   ],
+   "link": "Karin's husband"
+  },
+  "F5": {
+   "name": "Roslagen stuga",
+   "type": "place",
+   "aliases": [
+    "our little stuga in the Roslagen archipelago",
+    "stuga"
+   ],
+   "link": "Karin and Lars's holiday home"
+  },
+  "F6": {
+   "name": "Sixten",
+   "type": "pet",
+   "aliases": [
+    "our cat"
+   ],
+   "link": "Karin's cat"
+  },
+  "F7": {
+   "name": "Anton",
+   "type": "person",
+   "aliases": [
+    "our son",
+    "son"
+   ],
+   "link": "Karin's son"
+  },
+  "F8": {
+   "name": "Elsa",
+   "type": "person",
+   "aliases": [
+    "our daughter",
+    "daughter"
+   ],
+   "link": "Karin's daughter"
+  },
+  "F9": {
+   "name": "Volvo V70",
+   "type": "thing",
+   "aliases": [
+    "2009 Volvo V70",
+    "the V70"
+   ],
+   "link": "Karin's car"
+  },
+  "F10": {
+   "name": "Bromma church choir",
+   "type": "activity",
+   "aliases": [
+    "choir at Bromma church",
+    "choir"
+   ],
+   "link": "Karin's choir"
+  },
+  "F11": {
+   "name": "Ulla",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sister"
+   ],
+   "link": "Karin's sister"
+  },
+  "F12": {
+   "name": "Copenhagen",
+   "type": "place",
+   "aliases": [],
+   "link": "trip destination"
+  },
+  "F13": {
+   "name": "Lake Malaren",
+   "type": "place",
+   "aliases": [],
+   "link": "where Karin walks"
+  },
+  "F14": {
+   "name": "Kista school",
+   "type": "organisation",
+   "aliases": [
+    "school in Kista",
+    "new school"
+   ],
+   "link": "where Karin works"
+  },
+  "F15": {
+   "name": "Saga",
+   "type": "pet",
+   "aliases": [
+    "a second cat",
+    "tiny grey one"
+   ],
+   "link": "Karin's cat"
+  },
+  "F16": {
+   "name": "Kia e-Niro",
+   "type": "thing",
+   "aliases": [
+    "used Kia e-Niro"
+   ],
+   "link": "Karin and Lars's car"
+  },
+  "F17": {
+   "name": "Historiska",
+   "type": "organisation",
+   "aliases": [
+    "the Historiska"
+   ],
+   "link": "where Karin works"
+  },
+  "F18": {
+   "name": "Lars's sister",
+   "type": "person",
+   "aliases": [
+    "his sister"
+   ],
+   "link": "Lars's sister"
+  },
+  "F19": {
+   "name": "Sodermalm flat",
+   "type": "place",
+   "aliases": [
+    "one-bedroom on Sodermalm"
+   ],
+   "link": "Karin's flat"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.commute": "one",
+  "F1.lives_in": "one",
+  "F4.job": "one",
+  "F1.routine": "many",
+  "F7.job": "one",
+  "F8.studies": "one",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F1.medication": "many",
+  "F1.finances": "many",
+  "F1.languages": "many",
+  "F11.job": "one",
+  "F1.trips": "many",
+  "F1.health": "many",
+  "F1.relationship": "one",
+  "F6.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1",
+    "F3"
+   ],
+   "slot": "F4.job"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.job"
+  },
+  "s9": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.studies"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F9",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s17": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.job"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8",
+    "F12"
+   ],
+   "slot": "F1.trips"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F3",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.job"
+  },
+  "s21": {
+   "folders": [
+    "F15",
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F16",
+    "F9",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F4",
+    "F18"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s29": {
+   "folders": [
+    "F6",
+    "F15"
+   ],
+   "slot": "F6.events"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

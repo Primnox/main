@@ -1,0 +1,354 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Azizah",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Ulaanbaatar International School",
+   "type": "organisation",
+   "aliases": [
+    "UIS",
+    "the school"
+   ],
+   "link": "where Azizah works"
+  },
+  "F3": {
+   "name": "Zaisan apartment",
+   "type": "place",
+   "aliases": [
+    "Zaisan area",
+    "the Zaisan one"
+   ],
+   "link": "Azizah's former rented apartment"
+  },
+  "F4": {
+   "name": "Chingeltei home",
+   "type": "place",
+   "aliases": [
+    "Chingeltei district",
+    "our old previous home"
+   ],
+   "link": "where Azizah lives now"
+  },
+  "F5": {
+   "name": "Azizah's parents",
+   "type": "person",
+   "aliases": [
+    "my parents"
+   ],
+   "link": "Azizah's parents"
+  },
+  "F6": {
+   "name": "Penang",
+   "type": "place",
+   "aliases": [
+    "kampung"
+   ],
+   "link": "where Azizah's parents live"
+  },
+  "F7": {
+   "name": "Farid",
+   "type": "person",
+   "aliases": [
+    "my brother"
+   ],
+   "link": "Azizah's brother"
+  },
+  "F8": {
+   "name": "Kopi",
+   "type": "pet",
+   "aliases": [
+    "the pug"
+   ],
+   "link": "Azizah's former pug"
+  },
+  "F9": {
+   "name": "Bulat",
+   "type": "pet",
+   "aliases": [
+    "the hamster"
+   ],
+   "link": "Azizah's former hamster"
+  },
+  "F10": {
+   "name": "Bat",
+   "type": "person",
+   "aliases": [],
+   "link": "Azizah's ex-boyfriend"
+  },
+  "F11": {
+   "name": "Wei Ting",
+   "type": "person",
+   "aliases": [
+    "my best friend"
+   ],
+   "link": "Azizah's best friend"
+  },
+  "F12": {
+   "name": "Beijing",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wei Ting used to work"
+  },
+  "F13": {
+   "name": "Shanghai",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wei Ting lives now"
+  },
+  "F14": {
+   "name": "Aisyah",
+   "type": "person",
+   "aliases": [
+    "my niece"
+   ],
+   "link": "Azizah's niece"
+  },
+  "F15": {
+   "name": "Mochi",
+   "type": "pet",
+   "aliases": [
+    "the Persian cat"
+   ],
+   "link": "Azizah's Persian cat"
+  },
+  "F16": {
+   "name": "Intermed clinic",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Azizah has her annual checkup"
+  },
+  "F17": {
+   "name": "Azizah's new landlord",
+   "type": "person",
+   "aliases": [
+    "my new landlord"
+   ],
+   "link": "Azizah's landlord"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.work_email": "one",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.language_study": "one",
+  "F1.pet": "many",
+  "F1.visa": "one",
+  "F1.relationship": "one",
+  "F11.lives_in": "one",
+  "F1.household": "many",
+  "F1.side_hustle": "one",
+  "F1.diet": "one",
+  "F1.signature_pen": "one",
+  "F1.events": "many",
+  "F1.exercise": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.work_email"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.language_study"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.pet"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.visa"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s9": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F7",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F7",
+    "F14"
+   ],
+   "slot": "F1.household"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.side_hustle"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.signature_pen"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3",
+    "F17"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.work_email"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9",
+    "F15"
+   ],
+   "slot": "F1.pet"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.language_study"
+  },
+  "s20": {
+   "folders": [
+    "F11",
+    "F1",
+    "F13"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.visa"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.signature_pen"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.side_hustle"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.signature_pen"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

@@ -1,0 +1,289 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Wanjiru",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mater Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Mater Hospital in Nairobi",
+    "Mater Hospital"
+   ],
+   "link": "where Wanjiru worked"
+  },
+  "F3": {
+   "name": "Mama Joy",
+   "type": "person",
+   "aliases": [
+    "my landlady, Mama Joy",
+    "my landlady",
+    "Mama Joy"
+   ],
+   "link": "Wanjiru's former landlady"
+  },
+  "F4": {
+   "name": "Wanjiru's mother",
+   "type": "person",
+   "aliases": [
+    "my mum",
+    "mum",
+    "my mum in Nyeri"
+   ],
+   "link": "Wanjiru's mother"
+  },
+  "F5": {
+   "name": "Kevin",
+   "type": "person",
+   "aliases": [
+    "my little brother Kevin",
+    "my little brother",
+    "Kevin"
+   ],
+   "link": "Wanjiru's brother"
+  },
+  "F6": {
+   "name": "University of Nairobi",
+   "type": "organisation",
+   "aliases": [
+    "University of Nairobi"
+   ],
+   "link": "where Kevin studies"
+  },
+  "F7": {
+   "name": "KMTC",
+   "type": "organisation",
+   "aliases": [
+    "KMTC"
+   ],
+   "link": "where Wanjiru studies"
+  },
+  "F8": {
+   "name": "Simba",
+   "type": "pet",
+   "aliases": [
+    "my cat Simba",
+    "Simba"
+   ],
+   "link": "Wanjiru's cat"
+  },
+  "F9": {
+   "name": "Aga Khan University Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Aga Khan University Hospital"
+   ],
+   "link": "where Wanjiru works"
+  },
+  "F10": {
+   "name": "Achieng",
+   "type": "person",
+   "aliases": [
+    "my cousin Achieng",
+    "Achieng"
+   ],
+   "link": "Wanjiru's cousin and flatmate"
+  },
+  "F11": {
+   "name": "Zuri",
+   "type": "pet",
+   "aliases": [
+    "a tiny tortoiseshell kitten called Zuri",
+    "Zuri"
+   ],
+   "link": "Wanjiru's foster kitten"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.phone": "one",
+  "F4.finances": "many",
+  "F1.goals": "many",
+  "F1.routine": "many",
+  "F1.diet": "many",
+  "F1.sport": "many",
+  "F5.studies": "one",
+  "F1.studies": "many",
+  "F8.habits": "many",
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F1.events": "many",
+  "F1.pet": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.finances"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goals"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.sport"
+  },
+  "s10": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.studies"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s15": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.habits"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.finances"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.pet"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

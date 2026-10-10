@@ -1,0 +1,714 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ben",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Leo",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "the kids",
+    "the twins",
+    "the toddlers"
+   ],
+   "link": "Ben's son"
+  },
+  "F3": {
+   "name": "Mia",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "the kids",
+    "the twins",
+    "the toddlers"
+   ],
+   "link": "Ben's daughter"
+  },
+  "F4": {
+   "name": "Ringwood",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ben lives"
+  },
+  "F5": {
+   "name": "Sarah",
+   "type": "person",
+   "aliases": [
+    "my partner",
+    "my wife"
+   ],
+   "link": "Ben's partner"
+  },
+  "F6": {
+   "name": "Pilbara iron ore mine",
+   "type": "place",
+   "aliases": [
+    "an iron ore mine up in the Pilbara"
+   ],
+   "link": "where Sarah works"
+  },
+  "F7": {
+   "name": "Buster",
+   "type": "pet",
+   "aliases": [
+    "a little Kelpie cross"
+   ],
+   "link": "Ben's dog"
+  },
+  "F8": {
+   "name": "Mazda 3",
+   "type": "thing",
+   "aliases": [
+    "my old Mazda 3 hatchback"
+   ],
+   "link": "Ben's car"
+  },
+  "F9": {
+   "name": "Bali",
+   "type": "place",
+   "aliases": [],
+   "link": "Ben's holiday destination"
+  },
+  "F10": {
+   "name": "GymbaROO",
+   "type": "activity",
+   "aliases": [
+    "GymbaROO classes"
+   ],
+   "link": "the twins' activity"
+  },
+  "F11": {
+   "name": "ING",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Ben's bank"
+  },
+  "F12": {
+   "name": "Toyota RAV4",
+   "type": "thing",
+   "aliases": [
+    "used Toyota RAV4"
+   ],
+   "link": "Ben's car"
+  },
+  "F13": {
+   "name": "Davo",
+   "type": "person",
+   "aliases": [
+    "my mate Davo"
+   ],
+   "link": "Ben's friend"
+  },
+  "F14": {
+   "name": "Ford Ranger",
+   "type": "thing",
+   "aliases": [
+    "a massive Ford Ranger ute"
+   ],
+   "link": "Davo's car"
+  },
+  "F15": {
+   "name": "Melbourne Zoo",
+   "type": "place",
+   "aliases": [],
+   "link": ""
+  },
+  "F16": {
+   "name": "Homebrewing",
+   "type": "activity",
+   "aliases": [
+    "brewing my own beer in the garage"
+   ],
+   "link": "Ben's hobby"
+  },
+  "F17": {
+   "name": "Kalgoorlie gold mine",
+   "type": "place",
+   "aliases": [
+    "Kalgoorlie mine",
+    "a gold mine out near Kalgoorlie",
+    "the Kalgoorlie mine"
+   ],
+   "link": "where Sarah works"
+  },
+  "F18": {
+   "name": "Swimming lessons",
+   "type": "activity",
+   "aliases": [],
+   "link": "the twins' activity"
+  },
+  "F19": {
+   "name": "Binge",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Ben's streaming service"
+  },
+  "F20": {
+   "name": "Kia Carnival",
+   "type": "thing",
+   "aliases": [
+    "the Carnival"
+   ],
+   "link": "Ben's car"
+  },
+  "F21": {
+   "name": "Kinder",
+   "type": "activity",
+   "aliases": [
+    "4-year-old kinder"
+   ],
+   "link": "the twins' activity"
+  },
+  "F22": {
+   "name": "Sourdough baking",
+   "type": "activity",
+   "aliases": [],
+   "link": "Ben's hobby"
+  },
+  "F23": {
+   "name": "Geelong",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sarah's parents live"
+  },
+  "F24": {
+   "name": "Sarah's parents",
+   "type": "person",
+   "aliases": [],
+   "link": "Sarah's parents"
+  },
+  "F25": {
+   "name": "Barnaby",
+   "type": "pet",
+   "aliases": [
+    "a rescue tabby"
+   ],
+   "link": "Ben's cat"
+  },
+  "F26": {
+   "name": "Auskick",
+   "type": "activity",
+   "aliases": [
+    "footy",
+    "the footy"
+   ],
+   "link": "the twins' activity"
+  },
+  "F27": {
+   "name": "Ben's sister",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Ben's sister"
+  },
+  "F28": {
+   "name": "Prep",
+   "type": "activity",
+   "aliases": [
+    "real school",
+    "school"
+   ],
+   "link": "the twins' activity"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.role": "one",
+  "F2.birth_date": "one",
+  "F3.birth_date": "one",
+  "F5.job": "one",
+  "F5.work_roster": "one",
+  "F1.routine": "many",
+  "F7.breed": "one",
+  "F7.temperament": "one",
+  "F1.car": "one",
+  "F1.savings_goal": "many",
+  "F1.plans": "many",
+  "F10.schedule": "one",
+  "F1.finances": "many",
+  "F1.health": "many",
+  "F1.allergies": "many",
+  "F13.car": "one",
+  "F1.events": "many",
+  "F1.hobby": "many",
+  "F1.mood": "many",
+  "F18.schedule": "one",
+  "F1.subscriptions": "many",
+  "F1.appearance": "one",
+  "F12.condition": "one",
+  "F20.features": "many",
+  "F21.schedule": "one",
+  "F1.diet": "one",
+  "F25.breed": "one",
+  "F26.schedule": "one",
+  "F1.phone": "one",
+  "F27.children": "many",
+  "F28.schedule": "one",
+  "F7.events": "many",
+  "F25.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F5",
+    "F6"
+   ],
+   "slot": "F5.job"
+  },
+  "s3": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.work_roster"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F7.breed"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.savings_goal"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s9": {
+   "folders": [
+    "F10",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F10.schedule"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.finances"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.car"
+  },
+  "s16": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.work_roster"
+  },
+  "s17": {
+   "folders": [
+    "F13",
+    "F14",
+    "F1"
+   ],
+   "slot": "F13.car"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.mood"
+  },
+  "s21": {
+   "folders": [
+    "F5",
+    "F17"
+   ],
+   "slot": "F5.job"
+  },
+  "s22": {
+   "folders": [
+    "F18",
+    "F10",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F18.schedule"
+  },
+  "s23": {
+   "folders": [
+    "F18",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F18.schedule"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appearance"
+  },
+  "s29": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.condition"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F12",
+    "F20"
+   ],
+   "slot": "F1.car"
+  },
+  "s31": {
+   "folders": [
+    "F20",
+    "F1"
+   ],
+   "slot": "F20.features"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F21"
+   ],
+   "slot": "F1.plans"
+  },
+  "s34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appearance"
+  },
+  "s35": {
+   "folders": [
+    "F21",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F21.schedule"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s38": {
+   "folders": [
+    "F18",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F18.schedule"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F23",
+    "F24",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s41": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.work_roster"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s43": {
+   "folders": [
+    "F25",
+    "F1"
+   ],
+   "slot": "F25.breed"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s46": {
+   "folders": [
+    "F26",
+    "F18",
+    "F2",
+    "F3",
+    "F1"
+   ],
+   "slot": "F26.schedule"
+  },
+  "s47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.savings_goal"
+  },
+  "s49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.appearance"
+  },
+  "s50": {
+   "folders": [
+    "F27",
+    "F1"
+   ],
+   "slot": "F27.children"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F28"
+   ],
+   "slot": "F1.plans"
+  },
+  "s52": {
+   "folders": [
+    "F28",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F28.schedule"
+  },
+  "s53": {
+   "folders": [
+    "F5",
+    "F17"
+   ],
+   "slot": "F5.job"
+  },
+  "s54": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.plans"
+  },
+  "s57": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F7.events"
+  },
+  "s58": {
+   "folders": [
+    "F25",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F25.events"
+  },
+  "s59": {
+   "folders": [
+    "F26",
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F26.schedule"
+  },
+  "s60": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s61": {
+   "folders": [
+    "F1",
+    "F5",
+    "F28"
+   ],
+   "slot": "F1.mood"
+  }
+ }
+}

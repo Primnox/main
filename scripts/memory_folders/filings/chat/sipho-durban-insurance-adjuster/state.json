@@ -1,0 +1,573 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sipho",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Buster",
+   "type": "pet",
+   "aliases": [
+    "Boerboel dog",
+    "Sipho's late dog",
+    "my Boerboel dog",
+    "my dog",
+    "my late dog"
+   ],
+   "link": "Sipho's late dog"
+  },
+  "F3": {
+   "name": "Thandi",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "my late wife",
+    "Sipho's late wife"
+   ],
+   "link": "Sipho's late wife"
+  },
+  "F4": {
+   "name": "14 Palm Drive",
+   "type": "place",
+   "aliases": [
+    "14 Palm Drive in Berea",
+    "my house at 14 Palm Drive",
+    "my house"
+   ],
+   "link": "Sipho's house"
+  },
+  "F5": {
+   "name": "Nomusa",
+   "type": "person",
+   "aliases": [
+    "Nomusa",
+    "Sipho's ex-girlfriend",
+    "Sipho's girlfriend",
+    "Sipho's wife",
+    "my girlfriend",
+    "my girlfriend Nomusa",
+    "my wife"
+   ],
+   "link": "Sipho's wife"
+  },
+  "F6": {
+   "name": "Zodwa",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "my mother, Zodwa",
+    "Sipho's mother"
+   ],
+   "link": "Sipho's mother"
+  },
+  "F7": {
+   "name": "Zodwa's house",
+   "type": "place",
+   "aliases": [
+    "Morningside house",
+    "The Morningside house",
+    "her house",
+    "house in Morningside",
+    "my Morningside house",
+    "my childhood home",
+    "my mother's house in Morningside"
+   ],
+   "link": "house inherited by Sipho from his mother"
+  },
+  "F8": {
+   "name": "Standard Bank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bank Sipho took a bridge loan from"
+  },
+  "F9": {
+   "name": "Siphiwe",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Sipho's brother"
+   ],
+   "link": "Sipho's brother"
+  },
+  "F10": {
+   "name": "Durban Seniors Orchestra",
+   "type": "organisation",
+   "aliases": [
+    "my orchestra",
+    "the Durban Seniors Orchestra",
+    "the orchestra"
+   ],
+   "link": "orchestra Sipho plays in"
+  },
+  "F11": {
+   "name": "Felix",
+   "type": "pet",
+   "aliases": [
+    "Nomusa's cat",
+    "her cat",
+    "Felix the cat"
+   ],
+   "link": "Nomusa's cat"
+  },
+  "F12": {
+   "name": "Lwandle",
+   "type": "person",
+   "aliases": [
+    "my grandnephew",
+    "Sipho's grandnephew"
+   ],
+   "link": "Sipho's grandnephew"
+  },
+  "F13": {
+   "name": "Chloe",
+   "type": "person",
+   "aliases": [
+    "my tenant",
+    "my tenant in the cottage",
+    "Sipho's tenant",
+    "a university student"
+   ],
+   "link": "Sipho's tenant"
+  },
+  "F14": {
+   "name": "Cape Town",
+   "type": "place",
+   "aliases": [],
+   "link": "place Sipho visited"
+  },
+  "F15": {
+   "name": "Simons Town guest house",
+   "type": "place",
+   "aliases": [
+    "guest house in Simons Town"
+   ],
+   "link": "guest house where Sipho and Nomusa stayed"
+  }
+ },
+ "slots": {
+  "F1.pet": "many",
+  "F2.breed": "one",
+  "F1.relationship": "many",
+  "F3.relationship": "one",
+  "F1.health": "many",
+  "F1.diet": "many",
+  "F1.job": "one",
+  "F1.age": "one",
+  "F1.lives_in": "one",
+  "F1.routine": "many",
+  "F5.job": "one",
+  "F5.hobby": "many",
+  "F1.plans": "many",
+  "F6.events": "many",
+  "F6.age": "one",
+  "F1.finances": "many",
+  "F6.lives_in": "one",
+  "F1.hobby": "many",
+  "F9.opinion": "many",
+  "F7.history": "many",
+  "F9.lives_in": "one",
+  "F5.lives_in": "one",
+  "F5.pet": "many",
+  "F11.likes": "many",
+  "F2.events": "many",
+  "F7.tenant": "one",
+  "F13.studies": "one",
+  "F1.trip": "many",
+  "F4.status": "one",
+  "F13.events": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f3": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.relationship"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f10": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.job"
+  },
+  "f11": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.hobby"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.plans"
+  },
+  "f13": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "f14": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.age"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F7",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "f17": {
+   "folders": [
+    "F6",
+    "F7"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.plans"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f23": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.opinion"
+  },
+  "f24": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f25": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.plans"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.plans"
+  },
+  "f27": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.history"
+  },
+  "f28": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "f35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f41": {
+   "folders": [
+    "F5",
+    "F1",
+    "F7"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "f42": {
+   "folders": [
+    "F5",
+    "F11"
+   ],
+   "slot": "F5.pet"
+  },
+  "f43": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.likes"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.plans"
+  },
+  "f48": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F7",
+    "F13"
+   ],
+   "slot": "F1.finances"
+  },
+  "f50": {
+   "folders": [
+    "F7",
+    "F13",
+    "F1"
+   ],
+   "slot": "F7.tenant"
+  },
+  "f51": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.studies"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.trip"
+  },
+  "f53": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.status"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f55": {
+   "folders": [
+    "F13",
+    "F1",
+    "F5",
+    "F14"
+   ],
+   "slot": "F13.events"
+  },
+  "f56": {
+   "folders": [
+    "F1",
+    "F5",
+    "F15",
+    "F14"
+   ],
+   "slot": "F1.trip"
+  }
+ }
+}

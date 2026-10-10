@@ -1,0 +1,448 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sven",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Chalmers",
+   "type": "organisation",
+   "aliases": [
+    "Chalmers University of Technology"
+   ],
+   "link": "where Sven studies"
+  },
+  "F3": {
+   "name": "Johanneberg",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sven lives"
+  },
+  "F4": {
+   "name": "café on Linnégatan",
+   "type": "organisation",
+   "aliases": [
+    "a café on Linnégatan"
+   ],
+   "link": "where Sven works"
+  },
+  "F5": {
+   "name": "Sven's bike",
+   "type": "thing",
+   "aliases": [
+    "the bike",
+    "a beat-up old Crescent",
+    "Crescent"
+   ],
+   "link": "Sven's bike"
+  },
+  "F6": {
+   "name": "Sven's laptop",
+   "type": "thing",
+   "aliases": [
+    "my laptop",
+    "the laptop",
+    "a 2020 MacBook Air",
+    "2020 MacBook Air",
+    "MacBook Air"
+   ],
+   "link": "Sven's laptop"
+  },
+  "F7": {
+   "name": "Elsa",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "Sven's girlfriend"
+   ],
+   "link": "Sven's girlfriend"
+  },
+  "F8": {
+   "name": "Uppsala",
+   "type": "place",
+   "aliases": [],
+   "link": "where Elsa studies"
+  },
+  "F9": {
+   "name": "Klätterverket",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sven boulders"
+  },
+  "F10": {
+   "name": "Sven's phone",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "the phone",
+    "an iPhone 12",
+    "iPhone 12"
+   ],
+   "link": "Sven's phone"
+  },
+  "F11": {
+   "name": "Gamla Ullevi",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sven watched football"
+  },
+  "F12": {
+   "name": "IFK",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football team Sven supports"
+  },
+  "F13": {
+   "name": "Axel",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Sven's brother"
+   ],
+   "link": "Sven's brother"
+  },
+  "F14": {
+   "name": "Ericsson",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Axel works"
+  },
+  "F15": {
+   "name": "Stockholm",
+   "type": "place",
+   "aliases": [],
+   "link": "where Axel works"
+  },
+  "F16": {
+   "name": "ThinkPad T14",
+   "type": "thing",
+   "aliases": [
+    "a used ThinkPad T14",
+    "used ThinkPad T14",
+    "ThinkPad"
+   ],
+   "link": "Sven's laptop"
+  },
+  "F17": {
+   "name": "Blocket",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Sven bought a laptop"
+  },
+  "F18": {
+   "name": "Professor Lindqvist",
+   "type": "person",
+   "aliases": [
+    "Lindqvist",
+    "my supervisor",
+    "Sven's supervisor"
+   ],
+   "link": "Sven's supervisor"
+  },
+  "F19": {
+   "name": "Chile",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sven is going in July"
+  },
+  "F20": {
+   "name": "Sven's doctor",
+   "type": "person",
+   "aliases": [
+    "my doctor",
+    "doctor"
+   ],
+   "link": "Sven's doctor"
+  },
+  "F21": {
+   "name": "Majorna",
+   "type": "place",
+   "aliases": [
+    "flat in Majorna"
+   ],
+   "link": "where Sven lives"
+  },
+  "F22": {
+   "name": "Oskar",
+   "type": "person",
+   "aliases": [
+    "my friend Oskar"
+   ],
+   "link": "Sven's friend and flatmate"
+  },
+  "F23": {
+   "name": "Fairphone 5",
+   "type": "thing",
+   "aliases": [
+    "a Fairphone 5"
+   ],
+   "link": "Sven's phone"
+  },
+  "F24": {
+   "name": "Sven's allergist",
+   "type": "person",
+   "aliases": [
+    "the allergist"
+   ],
+   "link": "Sven's allergist"
+  },
+  "F25": {
+   "name": "Valparaíso",
+   "type": "place",
+   "aliases": [
+    "Valparaiso"
+   ],
+   "link": "city Sven visited in Chile"
+  },
+  "F26": {
+   "name": "School STEM club",
+   "type": "organisation",
+   "aliases": [
+    "a school STEM club",
+    "STEM club"
+   ],
+   "link": "where Sven volunteers"
+  },
+  "F27": {
+   "name": "Bouldering hall in Mölndal",
+   "type": "place",
+   "aliases": [
+    "a hall in Mölndal",
+    "Mölndal"
+   ],
+   "link": "where Sven boulders"
+  },
+  "F28": {
+   "name": "the department",
+   "type": "organisation",
+   "aliases": [
+    "department"
+   ],
+   "link": "where Sven worked"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.bike": "one",
+  "F1.diet": "one",
+  "F1.laptop": "one",
+  "F7.studies": "one",
+  "F1.sport": "many",
+  "F1.phone": "one",
+  "F1.events": "many",
+  "F13.job": "one",
+  "F1.plans": "many",
+  "F1.languages": "many",
+  "F1.health": "many",
+  "F1.thesis": "one",
+  "F1.trip": "many",
+  "F1.volunteering": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.bike"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s7": {
+   "folders": [
+    "F7",
+    "F1",
+    "F8"
+   ],
+   "slot": "F7.studies"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.phone"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F13",
+    "F14",
+    "F15"
+   ],
+   "slot": "F13.job"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F16",
+    "F17"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.studies"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.languages"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F21",
+    "F22"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.bike"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F23",
+    "F10"
+   ],
+   "slot": "F1.phone"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.thesis"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F19",
+    "F25"
+   ],
+   "slot": "F1.trip"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F27",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.job"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

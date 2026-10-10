@@ -1,0 +1,749 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Leelamma",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Vinod",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Leelamma's son"
+   ],
+   "link": "Leelamma's son"
+  },
+  "F3": {
+   "name": "Priya",
+   "type": "person",
+   "aliases": [
+    "my daughter-in-law",
+    "Leelamma's daughter-in-law"
+   ],
+   "link": "Leelamma's daughter-in-law"
+  },
+  "F4": {
+   "name": "Ashwin",
+   "type": "person",
+   "aliases": [
+    "my grandson",
+    "my grandchild",
+    "Leelamma's grandson"
+   ],
+   "link": "Leelamma's grandson"
+  },
+  "F5": {
+   "name": "Malavika",
+   "type": "person",
+   "aliases": [
+    "my granddaughter",
+    "my grandchild",
+    "Malu",
+    "Leelamma's granddaughter"
+   ],
+   "link": "Leelamma's granddaughter"
+  },
+  "F6": {
+   "name": "Dr. Kurian",
+   "type": "person",
+   "aliases": [
+    "Kurian",
+    "my doctor",
+    "Leelamma's doctor"
+   ],
+   "link": "Leelamma's doctor"
+  },
+  "F7": {
+   "name": "Kozhencherry clinic",
+   "type": "place",
+   "aliases": [
+    "clinic in Kozhencherry",
+    "the clinic"
+   ],
+   "link": "where Dr. Kurian practices"
+  },
+  "F8": {
+   "name": "BSNL",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Leelamma's telephone provider"
+  },
+  "F9": {
+   "name": "Leelamma's father",
+   "type": "person",
+   "aliases": [
+    "my father"
+   ],
+   "link": "Leelamma's father"
+  },
+  "F10": {
+   "name": "Malayala Manorama",
+   "type": "organisation",
+   "aliases": [],
+   "link": "newspaper Leelamma subscribed to"
+  },
+  "F11": {
+   "name": "Maya",
+   "type": "person",
+   "aliases": [
+    "my elder daughter",
+    "my daughter",
+    "Leelamma's daughter",
+    "Leelamma's elder daughter"
+   ],
+   "link": "Leelamma's daughter"
+  },
+  "F12": {
+   "name": "Government College, Kozhikode",
+   "type": "organisation",
+   "aliases": [
+    "the government college in Kozhikode",
+    "government college in Kozhikode"
+   ],
+   "link": "where Maya teaches"
+  },
+  "F13": {
+   "name": "Hero Splendor",
+   "type": "thing",
+   "aliases": [
+    "black Hero Splendor motorbike",
+    "his motorcycle",
+    "his motorbike",
+    "Vinod's motorcycle",
+    "Vinod's motorbike"
+   ],
+   "link": "Vinod's motorcycle"
+  },
+  "F14": {
+   "name": "Bharat Petroleum pump",
+   "type": "place",
+   "aliases": [
+    "Bharat Petroleum pump near the junction",
+    "Bharat Petroleum"
+   ],
+   "link": "where Vinod fills petrol"
+  },
+  "F15": {
+   "name": "Omana",
+   "type": "person",
+   "aliases": [
+    "my neighbor",
+    "Leelamma's neighbor"
+   ],
+   "link": "Leelamma's neighbor"
+  },
+  "F16": {
+   "name": "lovebirds",
+   "type": "pet",
+   "aliases": [
+    "a pair of green lovebirds",
+    "green lovebirds"
+   ],
+   "link": "family pets"
+  },
+  "F17": {
+   "name": "Titan Eyeplus",
+   "type": "organisation",
+   "aliases": [
+    "Titan Eyeplus in Chengannur"
+   ],
+   "link": "optician where Leelamma got glasses"
+  },
+  "F18": {
+   "name": "Mathrubhumi",
+   "type": "organisation",
+   "aliases": [],
+   "link": "daily morning newspaper"
+  },
+  "F19": {
+   "name": "Aranmula temple",
+   "type": "place",
+   "aliases": [
+    "the Aranmula temple"
+   ],
+   "link": "temple visited by Leelamma"
+  },
+  "F20": {
+   "name": "Leelamma's brother",
+   "type": "person",
+   "aliases": [
+    "my late brother",
+    "my brother"
+   ],
+   "link": "Leelamma's late brother"
+  },
+  "F21": {
+   "name": "Thankamani",
+   "type": "person",
+   "aliases": [],
+   "link": "former housemaid at Leelamma's house"
+  },
+  "F22": {
+   "name": "Ola S1",
+   "type": "thing",
+   "aliases": [
+    "Ola S1 electric scooter",
+    "electric scooter",
+    "Vinod's electric scooter"
+   ],
+   "link": "Vinod's electric scooter"
+  },
+  "F23": {
+   "name": "Maharaja's College, Ernakulam",
+   "type": "organisation",
+   "aliases": [
+    "Maharaja's College in Ernakulam",
+    "Maharaja's College"
+   ],
+   "link": "where Maya teaches"
+  },
+  "F24": {
+   "name": "Appu",
+   "type": "pet",
+   "aliases": [
+    "indie brown rescue puppy",
+    "rescue puppy"
+   ],
+   "link": "Maya's puppy"
+  },
+  "F25": {
+   "name": "Canara Bank",
+   "type": "organisation",
+   "aliases": [
+    "Canara Bank branch in Kozhencherry town",
+    "Canara Bank in Kozhencherry town",
+    "Canara Bank main branch in Chengannur"
+   ],
+   "link": "where Priya works"
+  },
+  "F26": {
+   "name": "State Bank of India",
+   "type": "organisation",
+   "aliases": [
+    "SBI",
+    "State Bank of India Kozhencherry branch",
+    "SBI Kozhencherry",
+    "SBI Aranmula junction branch"
+   ],
+   "link": "bank where Leelamma receives pension"
+  },
+  "F27": {
+   "name": "Mathew",
+   "type": "person",
+   "aliases": [
+    "Cousin Mathew",
+    "my cousin"
+   ],
+   "link": "Leelamma's cousin"
+  },
+  "F28": {
+   "name": "Sarojam",
+   "type": "person",
+   "aliases": [],
+   "link": "housemaid hired by Leelamma's family"
+  },
+  "F29": {
+   "name": "Meenu",
+   "type": "pet",
+   "aliases": [
+    "stray calico kitten",
+    "calico kitten"
+   ],
+   "link": "family pet kitten"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.bedroom": "one",
+  "F1.medication": "many",
+  "F1.phone": "one",
+  "F1.routine": "many",
+  "F1.childhood": "many",
+  "F1.newspaper": "one",
+  "F11.job": "one",
+  "F2.job": "one",
+  "F1.prayer": "many",
+  "F1.health": "many",
+  "F2.routine": "many",
+  "F1.events": "many",
+  "F2.events": "many",
+  "F1.hobby": "many",
+  "F1.pet": "many",
+  "F11.events": "many",
+  "F11.pet": "many",
+  "F3.job": "one",
+  "F4.lives_in": "one",
+  "F1.finances": "many",
+  "F22.accessories": "many",
+  "F5.studies": "many",
+  "F21.lives_in": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bedroom"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.childhood"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.newspaper"
+  },
+  "s8": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12"
+   ],
+   "slot": "F11.job"
+  },
+  "s9": {
+   "folders": [
+    "F2",
+    "F13"
+   ],
+   "slot": "F2.job"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.prayer"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F2",
+    "F13",
+    "F14"
+   ],
+   "slot": "F2.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3",
+    "F17"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F18",
+    "F10"
+   ],
+   "slot": "F1.newspaper"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2",
+    "F19"
+   ],
+   "slot": "F1.events"
+  },
+  "s27": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.events"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.routine"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.routine"
+  },
+  "s33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.routine"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s38": {
+   "folders": [
+    "F2",
+    "F13",
+    "F22",
+    "F14"
+   ],
+   "slot": "F2.events"
+  },
+  "s39": {
+   "folders": [
+    "F11",
+    "F23",
+    "F12"
+   ],
+   "slot": "F11.job"
+  },
+  "s40": {
+   "folders": [
+    "F11",
+    "F24"
+   ],
+   "slot": "F11.pet"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.health"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F11",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.bedroom"
+  },
+  "s44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bedroom"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F18",
+    "F10"
+   ],
+   "slot": "F1.newspaper"
+  },
+  "s46": {
+   "folders": [
+    "F3",
+    "F25"
+   ],
+   "slot": "F3.job"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s49": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.finances"
+  },
+  "s52": {
+   "folders": [
+    "F22",
+    "F2"
+   ],
+   "slot": "F22.accessories"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.health"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.health"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s57": {
+   "folders": [
+    "F21",
+    "F1",
+    "F28"
+   ],
+   "slot": "F21.lives_in"
+  },
+  "s58": {
+   "folders": [
+    "F3",
+    "F25"
+   ],
+   "slot": "F3.job"
+  },
+  "s59": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s61": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.studies"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F29",
+    "F5"
+   ],
+   "slot": "F1.pet"
+  },
+  "s63": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.finances"
+  },
+  "s65": {
+   "folders": [
+    "F1",
+    "F3",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}

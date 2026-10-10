@@ -1,0 +1,675 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Othmane",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Olympique Dcheira",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Othmane plays"
+  },
+  "F3": {
+   "name": "Yassine",
+   "type": "person",
+   "aliases": [
+    "my teammate",
+    "Othmane's teammate"
+   ],
+   "link": "Othmane's teammate"
+  },
+  "F4": {
+   "name": "Agadir",
+   "type": "place",
+   "aliases": [],
+   "link": "where Othmane lives"
+  },
+  "F5": {
+   "name": "Peugeot 208",
+   "type": "thing",
+   "aliases": [
+    "the Peugeot",
+    "Othmane's car"
+   ],
+   "link": "Othmane's car"
+  },
+  "F6": {
+   "name": "Hamza",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Othmane's brother"
+   ],
+   "link": "Othmane's brother"
+  },
+  "F7": {
+   "name": "Lyon",
+   "type": "place",
+   "aliases": [
+    "Lyon, France"
+   ],
+   "link": "where Hamza works"
+  },
+  "F8": {
+   "name": "Casablanca",
+   "type": "place",
+   "aliases": [
+    "Casa"
+   ],
+   "link": "where Othmane has surgery"
+  },
+  "F9": {
+   "name": "Dr. Tazi",
+   "type": "person",
+   "aliases": [],
+   "link": "Othmane's surgeon"
+  },
+  "F10": {
+   "name": "Imane",
+   "type": "person",
+   "aliases": [
+    "Othmane's older sister",
+    "my older sister",
+    "my sister"
+   ],
+   "link": "Othmane's older sister"
+  },
+  "F11": {
+   "name": "Karim",
+   "type": "person",
+   "aliases": [
+    "my physio",
+    "the physio"
+   ],
+   "link": "Othmane's physio"
+  },
+  "F12": {
+   "name": "Rabat",
+   "type": "place",
+   "aliases": [],
+   "link": "city Othmane visited"
+  },
+  "F13": {
+   "name": "Tangier",
+   "type": "place",
+   "aliases": [],
+   "link": "where Yassine's new team is"
+  },
+  "F14": {
+   "name": "Dacia Sandero",
+   "type": "thing",
+   "aliases": [
+    "Othmane's new car",
+    "my Dacia",
+    "the Dacia",
+    "the Sandero"
+   ],
+   "link": "Othmane's car"
+  },
+  "F15": {
+   "name": "Brussels",
+   "type": "place",
+   "aliases": [
+    "Brussels, Belgium",
+    "Belgium"
+   ],
+   "link": "where Hamza works now"
+  },
+  "F16": {
+   "name": "Ziyech",
+   "type": "pet",
+   "aliases": [
+    "my Bengal kitten",
+    "Othmane's kitten",
+    "Othmane's cat"
+   ],
+   "link": "Othmane's Bengal kitten"
+  },
+  "F17": {
+   "name": "Hay Mohammadi",
+   "type": "place",
+   "aliases": [],
+   "link": "neighborhood where Othmane's apartment is"
+  },
+  "F18": {
+   "name": "CAF C License course",
+   "type": "activity",
+   "aliases": [
+    "C License",
+    "CAF C License",
+    "the coaching course"
+   ],
+   "link": "Othmane's coaching course"
+  },
+  "F19": {
+   "name": "Agadir City Academy",
+   "type": "organisation",
+   "aliases": [
+    "the academy"
+   ],
+   "link": "where Othmane works"
+  },
+  "F20": {
+   "name": "Marrakech",
+   "type": "place",
+   "aliases": [],
+   "link": "city of the academy tournament"
+  },
+  "F21": {
+   "name": "Salma",
+   "type": "person",
+   "aliases": [
+    "my fiancee",
+    "my girlfriend",
+    "Othmane's fiancee"
+   ],
+   "link": "Othmane's fiancee"
+  },
+  "F22": {
+   "name": "VW Golf 7",
+   "type": "thing",
+   "aliases": [
+    "the Golf",
+    "Golf 7",
+    "Othmane's current car"
+   ],
+   "link": "Othmane's car"
+  },
+  "F23": {
+   "name": "Bounou",
+   "type": "pet",
+   "aliases": [
+    "the rescue cat",
+    "my second cat"
+   ],
+   "link": "Othmane's second cat"
+  },
+  "F24": {
+   "name": "Othmane's father",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "my father"
+   ],
+   "link": "Othmane's father"
+  }
+ },
+ "slots": {
+  "F1.employer": "one",
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F1.phone": "one",
+  "F1.boots": "one",
+  "F5.condition": "one",
+  "F1.finances": "one",
+  "F1.plans": "many",
+  "F6.job": "one",
+  "F1.diet": "one",
+  "F3.events": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F10.lives_in": "one",
+  "F1.medication": "many",
+  "F1.trip": "many",
+  "F11.sessions": "one",
+  "F3.team": "one",
+  "F1.hobby": "many",
+  "F1.pet": "many",
+  "F16.likes": "many",
+  "F1.mood": "one",
+  "F1.studies": "one",
+  "F1.sport": "many",
+  "F21.relationship": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.employer"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.boots"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.condition"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s9": {
+   "folders": [
+    "F6",
+    "F7"
+   ],
+   "slot": "F6.job"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s11": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.events"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.boots"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.health"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F10",
+    "F8"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F8",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.trip"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s28": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.sessions"
+  },
+  "s29": {
+   "folders": [
+    "F3",
+    "F13",
+    "F1"
+   ],
+   "slot": "F3.team"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F14",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.health"
+  },
+  "s34": {
+   "folders": [
+    "F6",
+    "F7",
+    "F15"
+   ],
+   "slot": "F6.job"
+  },
+  "s35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s37": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.sessions"
+  },
+  "s38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.employer"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F16",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.mood"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F4",
+    "F17"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s44": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.likes"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.studies"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.studies"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.employer"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.finances"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s51": {
+   "folders": [
+    "F21",
+    "F1"
+   ],
+   "slot": "F21.relationship"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F14",
+    "F22"
+   ],
+   "slot": "F1.car"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.plans"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s55": {
+   "folders": [
+    "F21",
+    "F1"
+   ],
+   "slot": "F21.relationship"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.employer"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.finances"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s59": {
+   "folders": [
+    "F6",
+    "F12"
+   ],
+   "slot": "F6.job"
+  },
+  "s60": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.sessions"
+  },
+  "s61": {
+   "folders": [
+    "F21",
+    "F1"
+   ],
+   "slot": "F21.relationship"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F23",
+    "F16"
+   ],
+   "slot": "F1.pet"
+  },
+  "s63": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s64": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s65": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

@@ -1,0 +1,379 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Zola",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sea Point apartment",
+   "type": "place",
+   "aliases": [
+    "second-floor apartment in Sea Point",
+    "Sea Point building"
+   ],
+   "link": "Zola's former rented apartment"
+  },
+  "F3": {
+   "name": "KPMG Cape Town",
+   "type": "organisation",
+   "aliases": [
+    "KPMG"
+   ],
+   "link": "where Zola works as an audit manager"
+  },
+  "F4": {
+   "name": "Thandeka",
+   "type": "person",
+   "aliases": [],
+   "link": "Zola's former senior partner at KPMG"
+  },
+  "F5": {
+   "name": "Volkswagen Polo Vivo",
+   "type": "thing",
+   "aliases": [
+    "Polo Vivo",
+    "the Polo"
+   ],
+   "link": "Zola's former silver car"
+  },
+  "F6": {
+   "name": "Lion Head",
+   "type": "place",
+   "aliases": [],
+   "link": "trail where Zola runs on Saturdays"
+  },
+  "F7": {
+   "name": "Trolley inverter",
+   "type": "thing",
+   "aliases": [
+    "portable 1kW trolley inverter",
+    "small inverter"
+   ],
+   "link": "Zola's loadshedding backup"
+  },
+  "F8": {
+   "name": "Apple Watch Series 7",
+   "type": "thing",
+   "aliases": [
+    "Apple Watch"
+   ],
+   "link": "Zola's former heart rate watch"
+  },
+  "F9": {
+   "name": "Garmin eTrex",
+   "type": "thing",
+   "aliases": [
+    "handheld eTrex",
+    "handheld Garmin eTrex GPS navigator"
+   ],
+   "link": "Zola's former handheld GPS"
+  },
+  "F10": {
+   "name": "Simba",
+   "type": "pet",
+   "aliases": [
+    "the ridgeback",
+    "Rhodesian ridgeback cross puppy"
+   ],
+   "link": "Zola's ridgeback cross dog"
+  },
+  "F11": {
+   "name": "Lerato",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Zola's sister"
+  },
+  "F12": {
+   "name": "Inkosi Albert Luthuli hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Lerato does her residency"
+  },
+  "F13": {
+   "name": "Tamboerskloof townhouse",
+   "type": "place",
+   "aliases": [
+    "garden townhouse in Tamboerskloof",
+    "townhouse"
+   ],
+   "link": "Zola's current home"
+  },
+  "F14": {
+   "name": "Johan",
+   "type": "person",
+   "aliases": [
+    "lead audit partner"
+   ],
+   "link": "Zola's lead audit partner at KPMG"
+  },
+  "F15": {
+   "name": "MyCiTi bus",
+   "type": "thing",
+   "aliases": [
+    "MyCiTi"
+   ],
+   "link": "bus Zola used for commuting"
+  },
+  "F16": {
+   "name": "Virgin Active",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Zola's gym"
+  },
+  "F17": {
+   "name": "Garmin Fenix 8",
+   "type": "thing",
+   "aliases": [
+    "Garmin Fenix 8 sapphire",
+    "Fenix 8"
+   ],
+   "link": "Zola's current multisport watch"
+  },
+  "F18": {
+   "name": "Rooftop solar system",
+   "type": "thing",
+   "aliases": [
+    "5kW rooftop solar system",
+    "solar system"
+   ],
+   "link": "Zola's permanent power backup"
+  },
+  "F19": {
+   "name": "Toyota Corolla Cross hybrid",
+   "type": "thing",
+   "aliases": [
+    "Corolla Cross"
+   ],
+   "link": "Zola's current car"
+  },
+  "F20": {
+   "name": "Nala",
+   "type": "pet",
+   "aliases": [
+    "rescue border collie"
+   ],
+   "link": "Zola's rescue border collie"
+  },
+  "F21": {
+   "name": "Two Oceans half marathon",
+   "type": "activity",
+   "aliases": [
+    "Two Oceans"
+   ],
+   "link": "race Zola plans to run"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.transport": "one",
+  "F1.sport": "many",
+  "F1.power_backup": "one",
+  "F1.wearable": "one",
+  "F1.gps": "one",
+  "F1.pet": "many",
+  "F1.diet": "one",
+  "F11.job": "one",
+  "F13.features": "many",
+  "F1.manager": "one",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F10.likes": "many",
+  "F1.goal": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.transport"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.sport"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.power_backup"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.wearable"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.gps"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F11",
+    "F12",
+    "F1"
+   ],
+   "slot": "F11.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.features"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F14",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.manager"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F5",
+    "F15"
+   ],
+   "slot": "F1.transport"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.sport"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F17",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.wearable"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F18",
+    "F7"
+   ],
+   "slot": "F1.power_backup"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F19",
+    "F15"
+   ],
+   "slot": "F1.transport"
+  },
+  "s22": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.likes"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F20",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.goal"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.plans"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

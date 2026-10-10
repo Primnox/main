@@ -1,0 +1,377 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Fatima",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "University in Casablanca",
+   "type": "organisation",
+   "aliases": [
+    "my university",
+    "campus",
+    "a university in Casablanca"
+   ],
+   "link": "where Fatima studies"
+  },
+  "F3": {
+   "name": "Fatima's parents' flat",
+   "type": "place",
+   "aliases": [
+    "my parents' flat",
+    "parents' flat",
+    "crowded apartment"
+   ],
+   "link": "Fatima's parents' flat"
+  },
+  "F4": {
+   "name": "Maarif",
+   "type": "place",
+   "aliases": [
+    "Maarif district",
+    "the Maarif district"
+   ],
+   "link": "neighbourhood in Casablanca"
+  },
+  "F5": {
+   "name": "Fatima's father",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad",
+    "my father"
+   ],
+   "link": "Fatima's father"
+  },
+  "F6": {
+   "name": "Fatima's brother",
+   "type": "person",
+   "aliases": [
+    "my little brother",
+    "little brother"
+   ],
+   "link": "Fatima's brother"
+  },
+  "F7": {
+   "name": "Casablanca tramway",
+   "type": "thing",
+   "aliases": [
+    "the tram",
+    "tram"
+   ],
+   "link": "tram Fatima takes to campus"
+  },
+  "F8": {
+   "name": "Dell Inspiron",
+   "type": "thing",
+   "aliases": [
+    "my Dell Inspiron"
+   ],
+   "link": "Fatima's old laptop"
+  },
+  "F9": {
+   "name": "Women's football team",
+   "type": "organisation",
+   "aliases": [
+    "a women's team in the neighbourhood",
+    "women's team",
+    "my team"
+   ],
+   "link": "Fatima's football team"
+  },
+  "F10": {
+   "name": "Translation agency",
+   "type": "organisation",
+   "aliases": [
+    "a small agency",
+    "the agency"
+   ],
+   "link": "agency Fatima freelanced for"
+  },
+  "F11": {
+   "name": "ThinkPad",
+   "type": "thing",
+   "aliases": [
+    "refurbished ThinkPad",
+    "a refurbished ThinkPad"
+   ],
+   "link": "Fatima's laptop"
+  },
+  "F12": {
+   "name": "Derb Ghallef",
+   "type": "place",
+   "aliases": [
+    "a shop in Derb Ghallef"
+   ],
+   "link": "market neighbourhood in Casablanca"
+  },
+  "F13": {
+   "name": "Fatima's shared flat",
+   "type": "place",
+   "aliases": [
+    "a shared flat",
+    "shared flat"
+   ],
+   "link": "Fatima's flat"
+  },
+  "F14": {
+   "name": "Salma",
+   "type": "person",
+   "aliases": [
+    "Salma"
+   ],
+   "link": "Fatima's flatmate and classmate"
+  },
+  "F15": {
+   "name": "Imane",
+   "type": "person",
+   "aliases": [
+    "Imane"
+   ],
+   "link": "Fatima's flatmate and classmate"
+  },
+  "F16": {
+   "name": "Hajar",
+   "type": "person",
+   "aliases": [
+    "my older sister Hajar",
+    "Hajar",
+    "my sister Hajar"
+   ],
+   "link": "Fatima's sister"
+  },
+  "F17": {
+   "name": "Rabat",
+   "type": "place",
+   "aliases": [
+    "Rabat"
+   ],
+   "link": "city in Morocco"
+  },
+  "F18": {
+   "name": "Marrakech",
+   "type": "place",
+   "aliases": [
+    "Marrakech"
+   ],
+   "link": "city in Morocco"
+  },
+  "F19": {
+   "name": "Bank",
+   "type": "organisation",
+   "aliases": [
+    "a bank",
+    "bank's data team"
+   ],
+   "link": "Fatima's internship employer"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.routine": "many",
+  "F1.finances": "many",
+  "F1.job": "many",
+  "F1.computer": "one",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F1.diet": "many",
+  "F1.events": "many",
+  "F16.studies": "one",
+  "F1.trip": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4",
+    "F6"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.finances"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.computer"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F9",
+    "F17"
+   ],
+   "slot": "F1.sport"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F10",
+    "F17"
+   ],
+   "slot": "F1.job"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.computer"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14",
+    "F15",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.finances"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F16",
+    "F1",
+    "F17"
+   ],
+   "slot": "F16.studies"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F18",
+    "F14"
+   ],
+   "slot": "F1.trip"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F19",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.studies"
+  }
+ }
+}

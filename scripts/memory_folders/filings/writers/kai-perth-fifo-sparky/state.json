@@ -1,0 +1,371 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Kai",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Newman mine",
+   "type": "place",
+   "aliases": [
+    "mine site near Newman",
+    "mine site"
+   ],
+   "link": "where Kai worked"
+  },
+  "F3": {
+   "name": "Rockingham",
+   "type": "place",
+   "aliases": [
+    "parents' place in Rockingham"
+   ],
+   "link": "where Kai's parents live and where Kai stays"
+  },
+  "F4": {
+   "name": "Mia",
+   "type": "person",
+   "aliases": [
+    "fiancée",
+    "girlfriend",
+    "my fiancée",
+    "my girlfriend",
+    "my wife",
+    "wife"
+   ],
+   "link": "Kai's wife"
+  },
+  "F5": {
+   "name": "Ford Ranger",
+   "type": "thing",
+   "aliases": [
+    "the Ranger",
+    "Ute",
+    "my ute"
+   ],
+   "link": "Kai's former ute"
+  },
+  "F6": {
+   "name": "Dusty",
+   "type": "pet",
+   "aliases": [
+    "my kelpie",
+    "kelpie"
+   ],
+   "link": "Kai's dog"
+  },
+  "F7": {
+   "name": "Kai's parents",
+   "type": "person",
+   "aliases": [
+    "Mum and Dad",
+    "my parents",
+    "parents",
+    "Dad"
+   ],
+   "link": "Kai's parents"
+  },
+  "F8": {
+   "name": "Tom",
+   "type": "person",
+   "aliases": [
+    "Mia's brother"
+   ],
+   "link": "Mia's brother"
+  },
+  "F9": {
+   "name": "Brodie",
+   "type": "person",
+   "aliases": [
+    "my mate Brodie",
+    "mate Brodie"
+   ],
+   "link": "Kai's mate and coworker"
+  },
+  "F10": {
+   "name": "Karratha gas plant",
+   "type": "place",
+   "aliases": [
+    "gas plant at Karratha",
+    "gas plant",
+    "Karratha"
+   ],
+   "link": "where Kai works"
+  },
+  "F11": {
+   "name": "Subaru Outback",
+   "type": "thing",
+   "aliases": [
+    "the Outback",
+    "2016 Subaru Outback"
+   ],
+   "link": "Kai's car"
+  },
+  "F12": {
+   "name": "Fremantle",
+   "type": "place",
+   "aliases": [],
+   "link": "where Kai lives and works"
+  },
+  "F13": {
+   "name": "Nugget",
+   "type": "pet",
+   "aliases": [
+    "pug",
+    "the pug",
+    "second dog"
+   ],
+   "link": "Kai's dog"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.job": "one",
+  "F1.routine": "many",
+  "F1.lives_in": "one",
+  "F1.gym": "one",
+  "F1.partner": "one",
+  "F4.job": "one",
+  "F1.car": "one",
+  "F6.breed": "one",
+  "F6.age": "one",
+  "F6.lives_in": "one",
+  "F6.hobby": "many",
+  "F1.sport": "many",
+  "F1.hobby": "many",
+  "F8.job": "one",
+  "F9.job": "one",
+  "F1.friends": "many",
+  "F1.health": "many",
+  "F1.finances": "many",
+  "F1.phone": "one",
+  "F1.trip": "many",
+  "F1.relationship": "one",
+  "F1.diet": "many",
+  "F13.breed": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F3",
+    "F7"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.gym"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.partner"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F6",
+    "F1",
+    "F7"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F6",
+    "F3"
+   ],
+   "slot": "F6.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F7",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s14": {
+   "folders": [
+    "F8",
+    "F4",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s15": {
+   "folders": [
+    "F9",
+    "F1",
+    "F2"
+   ],
+   "slot": "F9.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.trip"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F11",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F4",
+    "F12",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F4",
+    "F7",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.phone"
+  },
+  "s30": {
+   "folders": [
+    "F13",
+    "F1",
+    "F4",
+    "F6"
+   ],
+   "slot": "F13.breed"
+  }
+ }
+}

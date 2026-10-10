@@ -1,0 +1,521 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Eustace",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Port of Spain",
+   "type": "place",
+   "aliases": [
+    "Port of Spain"
+   ],
+   "link": "where Eustace lives"
+  },
+  "F3": {
+   "name": "Cynthia",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "sister",
+    "my sister Cynthia",
+    "Cynthia"
+   ],
+   "link": "Eustace's sister"
+  },
+  "F4": {
+   "name": "National Library",
+   "type": "organisation",
+   "aliases": [
+    "National Library"
+   ],
+   "link": "where Eustace volunteers"
+  },
+  "F5": {
+   "name": "family house in Arima",
+   "type": "thing",
+   "aliases": [
+    "family's old house in Arima",
+    "the house in Arima",
+    "old house in Arima",
+    "house in Arima",
+    "family house in Arima"
+   ],
+   "link": "Eustace's family house in Arima"
+  },
+  "F6": {
+   "name": "Arima",
+   "type": "place",
+   "aliases": [
+    "Arima"
+   ],
+   "link": "where Eustace's family house is located"
+  },
+  "F7": {
+   "name": "Eustace's mother",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "mother"
+   ],
+   "link": "Eustace's mother"
+  },
+  "F8": {
+   "name": "Winston",
+   "type": "person",
+   "aliases": [
+    "my friend Winston",
+    "Winston",
+    "my friend"
+   ],
+   "link": "Eustace's friend"
+  },
+  "F9": {
+   "name": "San Fernando",
+   "type": "place",
+   "aliases": [
+    "San Fernando"
+   ],
+   "link": "where Winston lived"
+  },
+  "F10": {
+   "name": "Bridgetown, Barbados",
+   "type": "place",
+   "aliases": [
+    "Bridgetown",
+    "Barbados",
+    "Bridgetown, Barbados"
+   ],
+   "link": "where Winston moved to"
+  },
+  "F11": {
+   "name": "Spanish classes",
+   "type": "activity",
+   "aliases": [
+    "Spanish classes"
+   ],
+   "link": "classes Eustace takes"
+  },
+  "F12": {
+   "name": "UK",
+   "type": "place",
+   "aliases": [
+    "the UK",
+    "UK",
+    "United Kingdom"
+   ],
+   "link": "where Eustace is planning a trip"
+  },
+  "F13": {
+   "name": "1998 Toyota Corolla",
+   "type": "thing",
+   "aliases": [
+    "the Corolla",
+    "1998 Toyota Corolla",
+    "Corolla",
+    "Toyota Corolla"
+   ],
+   "link": "Eustace's car"
+  },
+  "F14": {
+   "name": "2005 Suzuki motorcycle",
+   "type": "thing",
+   "aliases": [
+    "2005 Suzuki motorcycle",
+    "Suzuki motorcycle",
+    "motorcycle"
+   ],
+   "link": "Eustace's motorcycle"
+  },
+  "F15": {
+   "name": "neighborhood dominoes team",
+   "type": "organisation",
+   "aliases": [
+    "the neighborhood dominoes team",
+    "dominoes team",
+    "my neighborhood dominoes team"
+   ],
+   "link": "dominoes team Eustace joined"
+  },
+  "F16": {
+   "name": "Beatrice",
+   "type": "person",
+   "aliases": [
+    "my adult daughter Beatrice",
+    "Beatrice",
+    "my daughter Beatrice",
+    "daughter"
+   ],
+   "link": "Eustace's daughter"
+  },
+  "F17": {
+   "name": "2010 Toyota Yaris",
+   "type": "thing",
+   "aliases": [
+    "2010 Toyota Yaris",
+    "Toyota Yaris",
+    "Yaris"
+   ],
+   "link": "Eustace's car"
+  },
+  "F18": {
+   "name": "iPad",
+   "type": "thing",
+   "aliases": [
+    "an iPad",
+    "iPad"
+   ],
+   "link": "Eustace's iPad"
+  }
+ },
+ "slots": {
+  "F1.finances": "one",
+  "F1.age": "one",
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.lives_with": "many",
+  "F1.routine": "many",
+  "F1.diet": "one",
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F1.medication": "many",
+  "F1.volunteering": "many",
+  "F1.username": "many",
+  "F1.plans": "many",
+  "F5.events": "many",
+  "F7.events": "many",
+  "F8.lives_in": "one",
+  "F1.studies": "many",
+  "F1.trip": "many",
+  "F1.events": "many",
+  "F1.visa": "one",
+  "F1.car": "one",
+  "F1.motorcycle": "one",
+  "F13.events": "many",
+  "F14.events": "many",
+  "F16.diet": "one",
+  "F16.lives_in": "one",
+  "F17.color": "one",
+  "F17.events": "many",
+  "F18.events": "many",
+  "F11.routine": "many",
+  "F3.health": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_with"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.username"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.username"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.plans"
+  },
+  "f16": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "f17": {
+   "folders": [
+    "F5",
+    "F1",
+    "F6"
+   ],
+   "slot": "F5.events"
+  },
+  "f18": {
+   "folders": [
+    "F8",
+    "F9",
+    "F10",
+    "F1"
+   ],
+   "slot": "F8.lives_in"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.studies"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.trip"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.visa"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.visa"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.car"
+  },
+  "f25": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.motorcycle"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.plans"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.lives_with"
+  },
+  "f30": {
+   "folders": [
+    "F16"
+   ],
+   "slot": "F16.diet"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14",
+    "F17"
+   ],
+   "slot": "F1.car"
+  },
+  "f32": {
+   "folders": [
+    "F17"
+   ],
+   "slot": "F17.color"
+  },
+  "f33": {
+   "folders": [
+    "F18",
+    "F1",
+    "F3"
+   ],
+   "slot": "F18.events"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.finances"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "f37": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.routine"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.username"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.events"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f43": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.health"
+  },
+  "f44": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.lives_in"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}

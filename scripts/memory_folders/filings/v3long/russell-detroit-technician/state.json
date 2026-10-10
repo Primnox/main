@@ -1,0 +1,798 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Russell",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Trenton Engine Plant",
+   "type": "organisation",
+   "aliases": [
+    "Trenton Engine"
+   ],
+   "link": "where Russell worked"
+  },
+  "F3": {
+   "name": "2011 Chevy Silverado",
+   "type": "thing",
+   "aliases": [
+    "Chevy Silverado",
+    "Silverado",
+    "my truck",
+    "my beat-up 2011 Chevy Silverado"
+   ],
+   "link": "Russell's truck"
+  },
+  "F4": {
+   "name": "Carl",
+   "type": "person",
+   "aliases": [
+    "landlord Carl",
+    "my landlord"
+   ],
+   "link": "Russell's former landlord"
+  },
+  "F5": {
+   "name": "Macomb Community College",
+   "type": "organisation",
+   "aliases": [
+    "Macomb"
+   ],
+   "link": "where Russell studies"
+  },
+  "F6": {
+   "name": "Meijer distribution center",
+   "type": "organisation",
+   "aliases": [
+    "Meijer Newport",
+    "Meijer distribution center in Newport"
+   ],
+   "link": "where Russell worked"
+  },
+  "F7": {
+   "name": "Dr. Chen",
+   "type": "person",
+   "aliases": [
+    "Chen",
+    "my primary care doctor"
+   ],
+   "link": "Russell's former doctor"
+  },
+  "F8": {
+   "name": "Corewell Health",
+   "type": "organisation",
+   "aliases": [
+    "Corewell Health in Royal Oak"
+   ],
+   "link": "Dr. Chen's clinic"
+  },
+  "F9": {
+   "name": "Maya",
+   "type": "person",
+   "aliases": [
+    "my daughter Maya",
+    "my daughter"
+   ],
+   "link": "Russell's daughter"
+  },
+  "F10": {
+   "name": "Wayne State University",
+   "type": "organisation",
+   "aliases": [
+    "Wayne State"
+   ],
+   "link": "where Maya studies"
+  },
+  "F11": {
+   "name": "Sal",
+   "type": "person",
+   "aliases": [
+    "my buddy Sal"
+   ],
+   "link": "Russell's friend"
+  },
+  "F12": {
+   "name": "Garden Bowl",
+   "type": "place",
+   "aliases": [
+    "Garden Bowl on Woodward"
+   ],
+   "link": "bowling alley Russell goes to"
+  },
+  "F13": {
+   "name": "Athletico",
+   "type": "organisation",
+   "aliases": [
+    "Athletico in Royal Oak"
+   ],
+   "link": "Russell's physical therapy clinic"
+  },
+  "F14": {
+   "name": "Greg",
+   "type": "person",
+   "aliases": [
+    "my younger brother Greg",
+    "my brother Greg",
+    "my brother"
+   ],
+   "link": "Russell's brother"
+  },
+  "F15": {
+   "name": "Marathon refinery",
+   "type": "organisation",
+   "aliases": [
+    "Marathon logistics terminal",
+    "Marathon refinery in Melvindale",
+    "Marathon's logistics terminal down in Woodhaven"
+   ],
+   "link": "where Greg works"
+  },
+  "F16": {
+   "name": "2017 Ford Fusion hybrid",
+   "type": "thing",
+   "aliases": [
+    "Ford Fusion",
+    "Fusion"
+   ],
+   "link": "Russell's former car"
+  },
+  "F17": {
+   "name": "Barney",
+   "type": "pet",
+   "aliases": [
+    "my beagle Barney",
+    "my rescue beagle Barney"
+   ],
+   "link": "Russell's dog"
+  },
+  "F18": {
+   "name": "Ferndale Community Center",
+   "type": "place",
+   "aliases": [
+    "Ferndale Community Center gym"
+   ],
+   "link": "gym Russell attends"
+  },
+  "F19": {
+   "name": "St. Christine's soup kitchen",
+   "type": "organisation",
+   "aliases": [
+    "St. Christine's"
+   ],
+   "link": "where Russell volunteers"
+  },
+  "F20": {
+   "name": "Lucas",
+   "type": "person",
+   "aliases": [
+    "my son Lucas",
+    "my son"
+   ],
+   "link": "Russell's son"
+  },
+  "F21": {
+   "name": "Green Dot Stables",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Lucas works"
+  },
+  "F22": {
+   "name": "Professor Kowalski",
+   "type": "person",
+   "aliases": [
+    "Kowalski"
+   ],
+   "link": "Russell's professor"
+  },
+  "F23": {
+   "name": "Russell's dad",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad"
+   ],
+   "link": "Russell's dad"
+  },
+  "F24": {
+   "name": "Duke",
+   "type": "pet",
+   "aliases": [
+    "an old German Shepherd named Duke"
+   ],
+   "link": "Russell's dad's dog"
+  },
+  "F25": {
+   "name": "Detroit Stamping & Automation",
+   "type": "organisation",
+   "aliases": [
+    "Detroit Stamping & Automation up in Auburn Hills",
+    "Detroit Stamping"
+   ],
+   "link": "where Russell works"
+  },
+  "F26": {
+   "name": "Ford Explorer Timberline",
+   "type": "thing",
+   "aliases": [
+    "brand new Ford Explorer Timberline",
+    "Ford Explorer"
+   ],
+   "link": "Greg's car"
+  },
+  "F27": {
+   "name": "2020 GMC Canyon",
+   "type": "thing",
+   "aliases": [
+    "2020 GMC Canyon pickup",
+    "GMC Canyon",
+    "GMC Canyon pickup"
+   ],
+   "link": "Russell's truck"
+  },
+  "F28": {
+   "name": "Dr. Sanjay Patel",
+   "type": "person",
+   "aliases": [
+    "Sanjay Patel",
+    "Patel"
+   ],
+   "link": "Russell's doctor"
+  },
+  "F29": {
+   "name": "Henry Ford Medical Center",
+   "type": "organisation",
+   "aliases": [
+    "Henry Ford Medical Center on West Grand Boulevard in Detroit"
+   ],
+   "link": "where Dr. Patel works"
+  },
+  "F30": {
+   "name": "Rusty",
+   "type": "pet",
+   "aliases": [
+    "an orange shelter cat",
+    "orange shelter cat"
+   ],
+   "link": "Russell's cat"
+  },
+  "F31": {
+   "name": "Mrs. Gable",
+   "type": "person",
+   "aliases": [],
+   "link": "Russell's landlady"
+  },
+  "F32": {
+   "name": "Michigan Institute of Aviation and Technology",
+   "type": "organisation",
+   "aliases": [
+    "Michigan Institute of Aviation and Technology in Canton",
+    "MIAT"
+   ],
+   "link": "where Lucas studies"
+  },
+  "F33": {
+   "name": "Detroit Receiving Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Detroit Receiving"
+   ],
+   "link": "where Maya does clinical rotations"
+  },
+  "F34": {
+   "name": "2023 Ford F-150 XLT",
+   "type": "thing",
+   "aliases": [
+    "2023 Ford F-150",
+    "Ford F-150 XLT",
+    "Ford F-150"
+   ],
+   "link": "Russell's truck"
+  },
+  "F35": {
+   "name": "UAW Local 155 retiree and veteran support committee",
+   "type": "organisation",
+   "aliases": [
+    "UAW Local 155",
+    "retiree and veteran support committee"
+   ],
+   "link": "committee Russell joined"
+  },
+  "F36": {
+   "name": "Vinsetta Garage",
+   "type": "place",
+   "aliases": [
+    "Vinsetta Garage on Woodward"
+   ],
+   "link": "restaurant Russell visits"
+  }
+ },
+ "slots": {
+  "F1.job": "many",
+  "F1.car": "one",
+  "F1.lives_in": "one",
+  "F1.phone": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.allergies": "many",
+  "F1.studies": "one",
+  "F1.doctor": "one",
+  "F9.studies": "one",
+  "F9.lives_in": "one",
+  "F1.hobby": "many",
+  "F1.finances": "many",
+  "F14.job": "one",
+  "F14.lives_in": "one",
+  "F17.health": "many",
+  "F17.medication": "many",
+  "F1.routine": "many",
+  "F1.volunteering": "many",
+  "F1.subscriptions": "many",
+  "F20.job": "one",
+  "F20.lives_in": "one",
+  "F23.pet": "many",
+  "F1.diet": "one",
+  "F14.car": "one",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F1.pet": "many",
+  "F20.studies": "one",
+  "F30.routine": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.studies"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.doctor"
+  },
+  "s9": {
+   "folders": [
+    "F9",
+    "F1",
+    "F10"
+   ],
+   "slot": "F9.studies"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.health"
+  },
+  "s14": {
+   "folders": [
+    "F14",
+    "F1",
+    "F15"
+   ],
+   "slot": "F14.job"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F16",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s17": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.medication"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s24": {
+   "folders": [
+    "F20",
+    "F1",
+    "F21"
+   ],
+   "slot": "F20.job"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.medication"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F5",
+    "F22"
+   ],
+   "slot": "F1.studies"
+  },
+  "s27": {
+   "folders": [
+    "F23",
+    "F1",
+    "F24"
+   ],
+   "slot": "F23.pet"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F25",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.job"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.diet"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.routine"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.health"
+  },
+  "s33": {
+   "folders": [
+    "F14",
+    "F26"
+   ],
+   "slot": "F14.car"
+  },
+  "s34": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.health"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F16",
+    "F27"
+   ],
+   "slot": "F1.car"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.events"
+  },
+  "s38": {
+   "folders": [
+    "F9",
+    "F10"
+   ],
+   "slot": "F9.studies"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F7",
+    "F28",
+    "F29"
+   ],
+   "slot": "F1.doctor"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.events"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.phone"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F30"
+   ],
+   "slot": "F1.pet"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s49": {
+   "folders": [
+    "F20",
+    "F32",
+    "F1"
+   ],
+   "slot": "F20.studies"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.job"
+  },
+  "s51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.job"
+  },
+  "s53": {
+   "folders": [
+    "F14",
+    "F15"
+   ],
+   "slot": "F14.lives_in"
+  },
+  "s54": {
+   "folders": [
+    "F30"
+   ],
+   "slot": "F30.routine"
+  },
+  "s55": {
+   "folders": [
+    "F9",
+    "F33"
+   ],
+   "slot": "F9.studies"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F19",
+    "F25"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.health"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F34",
+    "F20",
+    "F27"
+   ],
+   "slot": "F1.car"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F14",
+    "F31"
+   ],
+   "slot": "F1.events"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F35"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s61": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.health"
+  },
+  "s63": {
+   "folders": [
+    "F20",
+    "F32",
+    "F1",
+    "F36"
+   ],
+   "slot": "F20.studies"
+  }
+ }
+}

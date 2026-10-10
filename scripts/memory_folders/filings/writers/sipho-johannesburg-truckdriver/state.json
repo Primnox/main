@@ -1,0 +1,396 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Sipho",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Orlando East",
+   "type": "place",
+   "aliases": [
+    "Orlando East, Soweto",
+    "Soweto"
+   ],
+   "link": "where Sipho lives"
+  },
+  "F3": {
+   "name": "Nomsa",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "wife",
+    "Sipho's wife"
+   ],
+   "link": "Sipho's wife"
+  },
+  "F4": {
+   "name": "Vusi",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "brother",
+    "Sipho's brother"
+   ],
+   "link": "Sipho's brother"
+  },
+  "F5": {
+   "name": "Imperial",
+   "type": "organisation",
+   "aliases": [
+    "Imperial"
+   ],
+   "link": "where Sipho's brother Vusi works"
+  },
+  "F6": {
+   "name": "Lindiwe",
+   "type": "person",
+   "aliases": [
+    "Lindiwe",
+    "Sipho's daughter"
+   ],
+   "link": "Sipho's daughter"
+  },
+  "F7": {
+   "name": "Orlando High",
+   "type": "organisation",
+   "aliases": [
+    "Orlando High"
+   ],
+   "link": "school attended by Lindiwe"
+  },
+  "F8": {
+   "name": "Thandi",
+   "type": "person",
+   "aliases": [
+    "Thandi",
+    "Sipho's daughter"
+   ],
+   "link": "Sipho's daughter"
+  },
+  "F9": {
+   "name": "Durban",
+   "type": "place",
+   "aliases": [
+    "Durban"
+   ],
+   "link": "holiday destination"
+  },
+  "F10": {
+   "name": "Kaizer Chiefs",
+   "type": "organisation",
+   "aliases": [
+    "Kaizer Chiefs",
+    "Chiefs"
+   ],
+   "link": "football club Sipho supports"
+  },
+  "F11": {
+   "name": "Hilux",
+   "type": "thing",
+   "aliases": [
+    "my own bakkie",
+    "2008 Hilux",
+    "the bakkie",
+    "Sipho's bakkie"
+   ],
+   "link": "Sipho's bakkie"
+  },
+  "F12": {
+   "name": "Stokvel",
+   "type": "organisation",
+   "aliases": [
+    "our stokvel",
+    "the stokvel"
+   ],
+   "link": "Sipho's savings club"
+  },
+  "F13": {
+   "name": "Samsung A12",
+   "type": "thing",
+   "aliases": [
+    "A12",
+    "Samsung A12",
+    "Sipho's phone",
+    "cracked A12",
+    "my phone"
+   ],
+   "link": "Sipho's phone"
+  },
+  "F14": {
+   "name": "Sun City",
+   "type": "place",
+   "aliases": [
+    "Sun City"
+   ],
+   "link": "anniversary trip destination"
+  },
+  "F15": {
+   "name": "Ford Ranger",
+   "type": "thing",
+   "aliases": [
+    "Ford Ranger",
+    "Ranger",
+    "Sipho's bakkie",
+    "the Ranger",
+    "used Ford Ranger"
+   ],
+   "link": "Sipho's bakkie"
+  },
+  "F16": {
+   "name": "Redmi",
+   "type": "thing",
+   "aliases": [
+    "second-hand Redmi",
+    "Sipho's phone"
+   ],
+   "link": "Sipho's phone"
+  },
+  "F17": {
+   "name": "Mthatha",
+   "type": "place",
+   "aliases": [
+    "my mother's land"
+   ],
+   "link": "where Sipho lives"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.truck": "one",
+  "F1.routine": "many",
+  "F1.benefits": "many",
+  "F1.lives_in": "one",
+  "F3.job": "one",
+  "F4.job": "one",
+  "F6.studies": "one",
+  "F1.hobby": "many",
+  "F1.trip": "many",
+  "F1.sport": "many",
+  "F1.car": "one",
+  "F1.smoking": "one",
+  "F1.health": "many",
+  "F1.alcohol": "one",
+  "F12.finances": "many",
+  "F1.languages": "many",
+  "F1.phone": "one",
+  "F3.routine": "many",
+  "F1.medication": "one",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.truck"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.benefits"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s6": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.job"
+  },
+  "s7": {
+   "folders": [
+    "F4",
+    "F1",
+    "F5"
+   ],
+   "slot": "F4.job"
+  },
+  "s8": {
+   "folders": [
+    "F6",
+    "F7"
+   ],
+   "slot": "F6.studies"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F9",
+    "F8"
+   ],
+   "slot": "F1.trip"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F10",
+    "F4"
+   ],
+   "slot": "F1.sport"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.alcohol"
+  },
+  "s16": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.finances"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F14",
+    "F3"
+   ],
+   "slot": "F1.trip"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F15",
+    "F11"
+   ],
+   "slot": "F1.car"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.finances"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F16",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.alcohol"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F17",
+    "F6"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

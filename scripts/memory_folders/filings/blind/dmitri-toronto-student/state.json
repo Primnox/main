@@ -1,0 +1,383 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Dmitri",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "U of T",
+   "type": "organisation",
+   "aliases": [
+    "University of Toronto",
+    "Dmitri's university"
+   ],
+   "link": "where Dmitri studies"
+  },
+  "F3": {
+   "name": "Kensington Market",
+   "type": "place",
+   "aliases": [
+    "the shared flat",
+    "shared flat in Kensington Market"
+   ],
+   "link": "where Dmitri lived"
+  },
+  "F4": {
+   "name": "Roast & Row",
+   "type": "organisation",
+   "aliases": [
+    "the cafe",
+    "Roast & Row on College Street"
+   ],
+   "link": "where Dmitri worked"
+  },
+  "F5": {
+   "name": "iPhone 12",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "Dmitri's phone"
+   ],
+   "link": "Dmitri's phone"
+  },
+  "F6": {
+   "name": "Trek",
+   "type": "thing",
+   "aliases": [
+    "my old Trek",
+    "old Trek",
+    "Dmitri's bike"
+   ],
+   "link": "Dmitri's bike"
+  },
+  "F7": {
+   "name": "Olena",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Dmitri's sister"
+   ],
+   "link": "Dmitri's sister"
+  },
+  "F8": {
+   "name": "Lviv",
+   "type": "place",
+   "aliases": [
+    "back home",
+    "home in Lviv"
+   ],
+   "link": "where Dmitri's sister lives"
+  },
+  "F9": {
+   "name": "Dr. Okafor",
+   "type": "person",
+   "aliases": [
+    "my supervisor",
+    "Dmitri's supervisor"
+   ],
+   "link": "Dmitri's supervisor"
+  },
+  "F10": {
+   "name": "The Bloc",
+   "type": "place",
+   "aliases": [
+    "the Bloc"
+   ],
+   "link": "where Dmitri boulders"
+  },
+  "F11": {
+   "name": "Robarts",
+   "type": "place",
+   "aliases": [
+    "Robarts Library"
+   ],
+   "link": "library at U of T"
+  },
+  "F12": {
+   "name": "TTC",
+   "type": "organisation",
+   "aliases": [
+    "the TTC",
+    "Toronto Transit Commission"
+   ],
+   "link": "transit Dmitri uses"
+  },
+  "F13": {
+   "name": "Taras",
+   "type": "person",
+   "aliases": [
+    "Dmitri's friend"
+   ],
+   "link": "Dmitri's friend"
+  },
+  "F14": {
+   "name": "Dr. Haddad",
+   "type": "person",
+   "aliases": [
+    "my supervisor",
+    "Dmitri's supervisor"
+   ],
+   "link": "Dmitri's supervisor"
+  },
+  "F15": {
+   "name": "Galaxy S24",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "Dmitri's phone"
+   ],
+   "link": "Dmitri's phone"
+  },
+  "F16": {
+   "name": "Priya",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "Dmitri's girlfriend"
+   ],
+   "link": "Dmitri's girlfriend"
+  },
+  "F17": {
+   "name": "Dundas West",
+   "type": "place",
+   "aliases": [],
+   "link": "where Dmitri lives"
+  },
+  "F18": {
+   "name": "Athletic Centre",
+   "type": "place",
+   "aliases": [
+    "the Athletic Centre"
+   ],
+   "link": "where Dmitri swims"
+  },
+  "F19": {
+   "name": "Brompton",
+   "type": "thing",
+   "aliases": [
+    "used Brompton",
+    "Dmitri's bike"
+   ],
+   "link": "Dmitri's bike"
+  },
+  "F20": {
+   "name": "Dr. Lindqvist",
+   "type": "person",
+   "aliases": [
+    "my supervisor",
+    "Dmitri's supervisor"
+   ],
+   "link": "Dmitri's supervisor"
+  },
+  "F21": {
+   "name": "Zotero",
+   "type": "thing",
+   "aliases": [],
+   "link": "software Dmitri uses"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.phone": "one",
+  "F1.transport": "one",
+  "F7.job": "one",
+  "F1.languages": "many",
+  "F1.diet": "one",
+  "F1.supervisor": "one",
+  "F1.sport": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.routine": "many",
+  "F1.thesis": "one",
+  "F1.software": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.transport"
+  },
+  "s6": {
+   "folders": [
+    "F7",
+    "F1",
+    "F8"
+   ],
+   "slot": "F7.job"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.sport"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F6",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.transport"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F14",
+    "F9"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F16",
+    "F17",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.thesis"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F18",
+    "F10"
+   ],
+   "slot": "F1.sport"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F19",
+    "F12"
+   ],
+   "slot": "F1.transport"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F20",
+    "F14"
+   ],
+   "slot": "F1.supervisor"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.software"
+  }
+ }
+}

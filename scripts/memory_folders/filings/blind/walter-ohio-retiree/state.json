@@ -1,0 +1,373 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Walter",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "Walt",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Honda plant in Marysville",
+   "type": "organisation",
+   "aliases": [
+    "Honda plant",
+    "Marysville Honda plant"
+   ],
+   "link": "where Walter worked"
+  },
+  "F3": {
+   "name": "Dolores",
+   "type": "person",
+   "aliases": [
+    "my wife"
+   ],
+   "link": "Walter's wife"
+  },
+  "F4": {
+   "name": "Maple Street house",
+   "type": "place",
+   "aliases": [
+    "the brick ranch on Maple Street",
+    "brick ranch on Maple Street",
+    "house on Maple Street",
+    "Maple Street"
+   ],
+   "link": "Walter and Dolores's former home"
+  },
+  "F5": {
+   "name": "2014 Ford F-150",
+   "type": "thing",
+   "aliases": [
+    "Ford F-150",
+    "the old Ford",
+    "the F-150"
+   ],
+   "link": "Walter's former truck"
+  },
+  "F6": {
+   "name": "Emma",
+   "type": "person",
+   "aliases": [
+    "my granddaughter"
+   ],
+   "link": "Walter's granddaughter"
+  },
+  "F7": {
+   "name": "Duke",
+   "type": "pet",
+   "aliases": [
+    "our yellow Lab"
+   ],
+   "link": "Walter and Dolores's yellow Lab"
+  },
+  "F8": {
+   "name": "Greg",
+   "type": "person",
+   "aliases": [
+    "my son"
+   ],
+   "link": "Walter's son"
+  },
+  "F9": {
+   "name": "Olive Garden",
+   "type": "organisation",
+   "aliases": [],
+   "link": "restaurant Walter and Dolores visited"
+  },
+  "F10": {
+   "name": "St. Mark's",
+   "type": "organisation",
+   "aliases": [
+    "St. Mark's church"
+   ],
+   "link": "church where Walter volunteered and sang"
+  },
+  "F11": {
+   "name": "2019 Chevy Silverado",
+   "type": "thing",
+   "aliases": [
+    "Chevy Silverado",
+    "Silverado"
+   ],
+   "link": "Walter's truck"
+  },
+  "F12": {
+   "name": "OhioHealth",
+   "type": "organisation",
+   "aliases": [],
+   "link": "hospital where Walter had surgery"
+  },
+  "F13": {
+   "name": "Sarasota condo",
+   "type": "place",
+   "aliases": [
+    "condo in Sarasota",
+    "a condo in Sarasota"
+   ],
+   "link": "Walter and Dolores's condo in Sarasota"
+  },
+  "F14": {
+   "name": "Dolores's sister",
+   "type": "person",
+   "aliases": [
+    "my sister-in-law"
+   ],
+   "link": "Dolores's sister"
+  },
+  "F15": {
+   "name": "Pepper",
+   "type": "pet",
+   "aliases": [
+    "little terrier mix"
+   ],
+   "link": "Walter and Dolores's terrier mix"
+  },
+  "F16": {
+   "name": "Priya",
+   "type": "person",
+   "aliases": [
+    "Greg's wife"
+   ],
+   "link": "Greg's wife"
+  },
+  "F17": {
+   "name": "Buick Encore",
+   "type": "thing",
+   "aliases": [],
+   "link": "Walter's car"
+  },
+  "F18": {
+   "name": "Apple Watch",
+   "type": "thing",
+   "aliases": [],
+   "link": "Walter's Apple Watch"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.routine": "many",
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F1.medication": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F1.hobby": "many",
+  "F1.diet": "many",
+  "F1.events": "many",
+  "F3.events": "many",
+  "F3.lives_in": "one",
+  "F7.health": "many",
+  "F7.medication": "many",
+  "F8.job": "one",
+  "F8.lives_in": "one",
+  "F8.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.health"
+  },
+  "s9": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F3",
+    "F9"
+   ],
+   "slot": "F1.events"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11",
+    "F5"
+   ],
+   "slot": "F1.car"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.health"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.medication"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F3",
+    "F13",
+    "F4",
+    "F14",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s24": {
+   "folders": [
+    "F15",
+    "F1",
+    "F3",
+    "F7"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s26": {
+   "folders": [
+    "F8",
+    "F16"
+   ],
+   "slot": "F8.events"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F11",
+    "F13",
+    "F17"
+   ],
+   "slot": "F1.car"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F3",
+    "F18"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

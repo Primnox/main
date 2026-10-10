@@ -1,0 +1,340 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Mariana",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Calle Canelones ceramics workshop",
+   "type": "place",
+   "aliases": [
+    "Canelones studio",
+    "Barrio Sur studio",
+    "the studio",
+    "the workshop",
+    "Barrio Sur workshop"
+   ],
+   "link": "Mariana's ceramics workshop"
+  },
+  "F3": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [],
+   "link": "Mariana's former workshop co-lessee"
+  },
+  "F4": {
+   "name": "Mateo",
+   "type": "pet",
+   "aliases": [
+    "stray ginger cat",
+    "the cat"
+   ],
+   "link": "stray cat Mariana took in"
+  },
+  "F5": {
+   "name": "Parque Rodó municipal kilns",
+   "type": "organisation",
+   "aliases": [
+    "municipal cultural center kilns"
+   ],
+   "link": "where Mariana fires bisque ware"
+  },
+  "F6": {
+   "name": "Diego",
+   "type": "person",
+   "aliases": [],
+   "link": "Mariana's ex-partner, an architect"
+  },
+  "F7": {
+   "name": "Espacio Yoga",
+   "type": "organisation",
+   "aliases": [],
+   "link": "yoga studio near the rambla"
+  },
+  "F8": {
+   "name": "Dell Inspiron laptop",
+   "type": "thing",
+   "aliases": [
+    "old Dell laptop",
+    "Dell"
+   ],
+   "link": "Mariana's old studio laptop"
+  },
+  "F9": {
+   "name": "Shimpo Whisper electric wheel",
+   "type": "thing",
+   "aliases": [
+    "new electric pottery wheel",
+    "electric wheel"
+   ],
+   "link": "Mariana's new pottery wheel"
+  },
+  "F10": {
+   "name": "Manual kick wheel",
+   "type": "thing",
+   "aliases": [
+    "squeaky secondhand kick wheel",
+    "kick wheel"
+   ],
+   "link": "Mariana's old pottery wheel"
+  },
+  "F11": {
+   "name": "Valentina",
+   "type": "person",
+   "aliases": [
+    "my younger sister"
+   ],
+   "link": "Mariana's younger sister"
+  },
+  "F12": {
+   "name": "Valentina's sourdough pastry shop",
+   "type": "organisation",
+   "aliases": [
+    "sourdough pastry shop"
+   ],
+   "link": "Valentina's shop in Punta Carretas"
+  },
+  "F13": {
+   "name": "Taller Pocitos",
+   "type": "organisation",
+   "aliases": [
+    "cooperative gas reduction kiln"
+   ],
+   "link": "cooperative kiln Mariana joined"
+  },
+  "F14": {
+   "name": "Sala Camacuá",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Mariana takes contemporary dance classes"
+  },
+  "F15": {
+   "name": "Refurbished MacBook Pro",
+   "type": "thing",
+   "aliases": [
+    "MacBook Pro"
+   ],
+   "link": "Mariana's current laptop"
+  },
+  "F16": {
+   "name": "Tristán Narvaja street fair",
+   "type": "place",
+   "aliases": [],
+   "link": "street fair where Mariana found cabinet handles"
+  }
+ },
+ "slots": {
+  "F2.lease": "one",
+  "F1.morning_drink": "one",
+  "F1.wheel": "one",
+  "F4.owner": "one",
+  "F1.kilns": "many",
+  "F4.diet": "one",
+  "F1.partner": "one",
+  "F1.exercise": "one",
+  "F1.laptop": "one",
+  "F2.features": "many",
+  "F1.health": "many",
+  "F11.business": "one",
+  "F1.allergies": "many",
+  "F1.plans": "many",
+  "F1.events": "many",
+  "F1.teaching": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F2",
+    "F1",
+    "F3"
+   ],
+   "slot": "F2.lease"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.morning_drink"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.wheel"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1",
+    "F2"
+   ],
+   "slot": "F4.owner"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.kilns"
+  },
+  "s6": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.diet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.morning_drink"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s11": {
+   "folders": [
+    "F2",
+    "F1",
+    "F3"
+   ],
+   "slot": "F2.lease"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.wheel"
+  },
+  "s13": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.features"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F11",
+    "F12",
+    "F1"
+   ],
+   "slot": "F11.business"
+  },
+  "s16": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.owner"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.kilns"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F7",
+    "F14"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.morning_drink"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F8",
+    "F15"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F2",
+    "F9",
+    "F1"
+   ],
+   "slot": "F2.features"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.teaching"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

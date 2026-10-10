@@ -1,0 +1,311 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Budi",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Tokopedia",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Budi's former employer"
+  },
+  "F3": {
+   "name": "Rina",
+   "type": "person",
+   "aliases": [],
+   "link": "Budi's former manager on the payments team"
+  },
+  "F4": {
+   "name": "South Jakarta kost",
+   "type": "place",
+   "aliases": [
+    "the kost",
+    "tiny kost"
+   ],
+   "link": "Budi's former rented room"
+  },
+  "F5": {
+   "name": "Keychron K2",
+   "type": "thing",
+   "aliases": [
+    "mechanical keyboard"
+   ],
+   "link": "Budi's former keyboard"
+  },
+  "F6": {
+   "name": "Bali",
+   "type": "place",
+   "aliases": [],
+   "link": "where Budi attended a friend's wedding"
+  },
+  "F7": {
+   "name": "Arif",
+   "type": "person",
+   "aliases": [],
+   "link": "Budi's former manager at Tokopedia"
+  },
+  "F8": {
+   "name": "Ultrawide monitor",
+   "type": "thing",
+   "aliases": [],
+   "link": "Budi's coding monitor"
+  },
+  "F9": {
+   "name": "NusaCoin",
+   "type": "organisation",
+   "aliases": [],
+   "link": "crypto startup where Budi used to work"
+  },
+  "F10": {
+   "name": "Andi",
+   "type": "person",
+   "aliases": [
+    "my brother"
+   ],
+   "link": "Budi's brother"
+  },
+  "F11": {
+   "name": "Andi's new car",
+   "type": "thing",
+   "aliases": [],
+   "link": "Andi's car"
+  },
+  "F12": {
+   "name": "Depok apartment",
+   "type": "place",
+   "aliases": [
+    "bigger apartment in Depok"
+   ],
+   "link": "Budi's apartment"
+  },
+  "F13": {
+   "name": "Gojek",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Budi works"
+  },
+  "F14": {
+   "name": "Sari",
+   "type": "person",
+   "aliases": [],
+   "link": "Budi's manager at Gojek"
+  },
+  "F15": {
+   "name": "Logitech MX Keys",
+   "type": "thing",
+   "aliases": [],
+   "link": "Budi's current keyboard"
+  },
+  "F16": {
+   "name": "Ergonomic office chair",
+   "type": "thing",
+   "aliases": [],
+   "link": "Budi's office chair"
+  },
+  "F17": {
+   "name": "GoRide",
+   "type": "organisation",
+   "aliases": [
+    "GoRide motorcycle taxi"
+   ],
+   "link": "Budi's commute to Gojek"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.manager": "one",
+  "F1.lives_in": "one",
+  "F4.features": "many",
+  "F1.commute": "one",
+  "F1.diet": "one",
+  "F1.keyboard": "one",
+  "F1.trip": "many",
+  "F1.home_setup": "many",
+  "F10.car": "one",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.manager"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s5": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.features"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.keyboard"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.trip"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F3",
+    "F7"
+   ],
+   "slot": "F1.manager"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.home_setup"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s12": {
+   "folders": [
+    "F10",
+    "F11",
+    "F1"
+   ],
+   "slot": "F10.car"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.commute"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F14",
+    "F13"
+   ],
+   "slot": "F1.manager"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.job"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F13",
+    "F17"
+   ],
+   "slot": "F1.commute"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.keyboard"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F15",
+    "F5"
+   ],
+   "slot": "F1.keyboard"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F16",
+    "F12"
+   ],
+   "slot": "F1.home_setup"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

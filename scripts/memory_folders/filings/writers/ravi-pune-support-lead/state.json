@@ -1,0 +1,203 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ravi",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Honda Activa",
+   "type": "thing",
+   "aliases": [
+    "my scooter",
+    "the Activa",
+    "scooter"
+   ],
+   "link": "Ravi's former scooter"
+  },
+  "F3": {
+   "name": "Meera",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "fiancée"
+   ],
+   "link": "Ravi's wife"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.health": "many",
+  "F2.mileage": "one",
+  "F1.lives_in": "one",
+  "F1.diet": "many",
+  "F1.gym": "many",
+  "F1.studies": "many",
+  "F2.sold_to": "one",
+  "F1.events": "many",
+  "F1.commute": "one",
+  "F1.partner": "one",
+  "F1.finances": "many",
+  "F1.sport": "many",
+  "F3.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.mileage"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gym"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.sold_to"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gym"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.partner"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gym"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.sport"
+  }
+ }
+}

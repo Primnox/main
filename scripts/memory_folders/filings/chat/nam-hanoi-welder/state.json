@@ -1,0 +1,682 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Nam",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Hong Ha Metal Fabrication",
+   "type": "organisation",
+   "aliases": [
+    "Hong Ha Metal Fabrication in Long Bien, Hanoi",
+    "Hong Ha Metal Fabrication"
+   ],
+   "link": "where Nam works"
+  },
+  "F3": {
+   "name": "Long Bien",
+   "type": "place",
+   "aliases": [
+    "Long Bien, Hanoi",
+    "Long Bien"
+   ],
+   "link": "where Nam lives and works"
+  },
+  "F4": {
+   "name": "Nam's family home",
+   "type": "place",
+   "aliases": [
+    "our home",
+    "my family's home in Long Bien",
+    "family home",
+    "multigenerational household in Long Bien"
+   ],
+   "link": "where Nam lives"
+  },
+  "F5": {
+   "name": "Nam's grandfather",
+   "type": "person",
+   "aliases": [
+    "my grandfather",
+    "grandfather"
+   ],
+   "link": "Nam's grandfather"
+  },
+  "F6": {
+   "name": "Bac Thang",
+   "type": "person",
+   "aliases": [
+    "my workshop manager",
+    "workshop manager at Hong Ha Metal Fabrication"
+   ],
+   "link": "Nam's workshop manager"
+  },
+  "F7": {
+   "name": "Linh",
+   "type": "person",
+   "aliases": [
+    "my partner Linh",
+    "my partner",
+    "Linh"
+   ],
+   "link": "Nam's partner"
+  },
+  "F8": {
+   "name": "Gia Lam garment cooperative",
+   "type": "organisation",
+   "aliases": [
+    "garment cooperative in Gia Lam"
+   ],
+   "link": "where Linh works"
+  },
+  "F9": {
+   "name": "Mai",
+   "type": "person",
+   "aliases": [
+    "my younger sister Mai",
+    "younger sister Mai",
+    "my younger sister"
+   ],
+   "link": "Nam's sister"
+  },
+  "F10": {
+   "name": "Bo De Secondary School",
+   "type": "organisation",
+   "aliases": [
+    "Bo De Secondary School"
+   ],
+   "link": "school Mai attends"
+  },
+  "F11": {
+   "name": "Bach Mai Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Bach Mai Hospital in Hanoi",
+    "Bach Mai Hospital"
+   ],
+   "link": "where Nam receives medical checkups"
+  },
+  "F12": {
+   "name": "Bac Vinh",
+   "type": "person",
+   "aliases": [
+    "my maternal uncle Bac Vinh",
+    "Bac Vinh",
+    "maternal uncle"
+   ],
+   "link": "Nam's uncle"
+  },
+  "F13": {
+   "name": "Nam's father",
+   "type": "person",
+   "aliases": [
+    "my father",
+    "father"
+   ],
+   "link": "Nam's father"
+  },
+  "F14": {
+   "name": "Cuong",
+   "type": "person",
+   "aliases": [
+    "senior welder Cuong",
+    "Cuong"
+   ],
+   "link": "Nam's work partner"
+  },
+  "F15": {
+   "name": "Honda Wave",
+   "type": "thing",
+   "aliases": [
+    "secondhand red Honda Wave motorbike",
+    "red Honda Wave motorbike",
+    "Honda Wave"
+   ],
+   "link": "Nam's father's motorbike"
+  },
+  "F16": {
+   "name": "Anh Dung",
+   "type": "person",
+   "aliases": [
+    "Anh Dung",
+    "workshop manager at Hong Ha Metal Fabrication"
+   ],
+   "link": "workshop manager at Hong Ha Metal Fabrication"
+  },
+  "F17": {
+   "name": "Phuc Loi High School",
+   "type": "organisation",
+   "aliases": [
+    "Phuc Loi High School"
+   ],
+   "link": "school Mai attends"
+  },
+  "F18": {
+   "name": "Bao An",
+   "type": "person",
+   "aliases": [
+    "our baby daughter",
+    "baby daughter",
+    "Bao An",
+    "daughter Bao An",
+    "baby daughter Bao An",
+    "our newborn daughter Bao An"
+   ],
+   "link": "Nam and Linh's daughter"
+  },
+  "F19": {
+   "name": "Bac Lan",
+   "type": "person",
+   "aliases": [
+    "Bac Lan",
+    "aunt Lan",
+    "maternal aunt Bac Lan",
+    "my aunt Bac Lan",
+    "my maternal aunt",
+    "my maternal aunt Bac Lan"
+   ],
+   "link": "Nam's maternal aunt"
+  },
+  "F20": {
+   "name": "Hai Ba Trung",
+   "type": "place",
+   "aliases": [
+    "Hai Ba Trung district",
+    "Hai Ba Trung"
+   ],
+   "link": "district where Bac Lan lives"
+  },
+  "F21": {
+   "name": "Bac Ninh",
+   "type": "place",
+   "aliases": [
+    "Bac Ninh"
+   ],
+   "link": "where Cuong works"
+  },
+  "F22": {
+   "name": "Kien",
+   "type": "person",
+   "aliases": [
+    "an eighteen-year-old apprentice welder named Kien",
+    "apprentice welder named Kien",
+    "Kien"
+   ],
+   "link": "Nam's work partner"
+  },
+  "F23": {
+   "name": "Bac Minh",
+   "type": "person",
+   "aliases": [
+    "my uncle Bac Minh",
+    "uncle Bac Minh",
+    "Bac Minh"
+   ],
+   "link": "Nam's uncle"
+  },
+  "F24": {
+   "name": "Cam",
+   "type": "pet",
+   "aliases": [
+    "a stray orange kitten named Cam",
+    "Cam"
+   ],
+   "link": "Mai's kitten"
+  },
+  "F25": {
+   "name": "Thang Long Precision Welding",
+   "type": "organisation",
+   "aliases": [
+    "Thang Long Precision Welding",
+    "my new workshop"
+   ],
+   "link": "where Nam works"
+  },
+  "F26": {
+   "name": "Chi Huong",
+   "type": "person",
+   "aliases": [
+    "supervisor Chi Huong",
+    "Chi Huong"
+   ],
+   "link": "Nam's supervisor at Thang Long Precision Welding"
+  },
+  "F27": {
+   "name": "Honda Wave",
+   "type": "thing",
+   "aliases": [
+    "my own 110cc Honda Wave motorbike",
+    "110cc Honda Wave motorbike",
+    "Honda Wave"
+   ],
+   "link": "Nam's motorbike"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.work_schedule": "one",
+  "F2.manager": "one",
+  "F7.job": "one",
+  "F7.lives_in": "one",
+  "F9.studies": "one",
+  "F1.phone": "one",
+  "F1.skills": "many",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.diet": "one",
+  "F12.events": "many",
+  "F13.job": "one",
+  "F1.studies": "many",
+  "F1.colleagues": "many",
+  "F1.commute": "one",
+  "F13.car": "many",
+  "F1.routine": "many",
+  "F1.hobby": "many",
+  "F7.family": "many",
+  "F1.phone_device": "one",
+  "F1.events": "many",
+  "F9.pet": "many",
+  "F1.goal": "many",
+  "F1.finances": "many",
+  "F4.plans": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3",
+    "F5",
+    "F9"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "f4": {
+   "folders": [
+    "F2",
+    "F6"
+   ],
+   "slot": "F2.manager"
+  },
+  "f5": {
+   "folders": [
+    "F7",
+    "F8"
+   ],
+   "slot": "F7.job"
+  },
+  "f6": {
+   "folders": [
+    "F9",
+    "F10"
+   ],
+   "slot": "F9.studies"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F5",
+    "F4"
+   ],
+   "slot": "F1.skills"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.health"
+  },
+  "f10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.medication"
+  },
+  "f13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f14": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.events"
+  },
+  "f15": {
+   "folders": [
+    "F7",
+    "F4",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "f16": {
+   "folders": [
+    "F13",
+    "F3"
+   ],
+   "slot": "F13.job"
+  },
+  "f17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F14",
+    "F2"
+   ],
+   "slot": "F1.colleagues"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "f21": {
+   "folders": [
+    "F13",
+    "F15"
+   ],
+   "slot": "F13.car"
+  },
+  "f22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F5",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f25": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.family"
+  },
+  "f26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone_device"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.medication"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.events"
+  },
+  "f30": {
+   "folders": [
+    "F2",
+    "F6",
+    "F16"
+   ],
+   "slot": "F2.manager"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f33": {
+   "folders": [
+    "F9",
+    "F17"
+   ],
+   "slot": "F9.studies"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f35": {
+   "folders": [
+    "F7",
+    "F1",
+    "F18"
+   ],
+   "slot": "F7.family"
+  },
+  "f36": {
+   "folders": [
+    "F7",
+    "F8",
+    "F18"
+   ],
+   "slot": "F7.job"
+  },
+  "f37": {
+   "folders": [
+    "F4",
+    "F1",
+    "F3"
+   ],
+   "slot": "F4.plans"
+  },
+  "f38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F7",
+    "F18",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.finances"
+  },
+  "f41": {
+   "folders": [
+    "F14",
+    "F2",
+    "F21"
+   ],
+   "slot": "F1.colleagues"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F22",
+    "F2"
+   ],
+   "slot": "F1.colleagues"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F20",
+    "F3"
+   ],
+   "slot": "F1.commute"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.routine"
+  },
+  "f47": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.job"
+  },
+  "f48": {
+   "folders": [
+    "F9",
+    "F24",
+    "F4"
+   ],
+   "slot": "F9.pet"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F25",
+    "F2",
+    "F26"
+   ],
+   "slot": "F1.job"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "f51": {
+   "folders": [
+    "F1",
+    "F4",
+    "F7",
+    "F18",
+    "F19",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F25",
+    "F27"
+   ],
+   "slot": "F1.commute"
+  },
+  "f53": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

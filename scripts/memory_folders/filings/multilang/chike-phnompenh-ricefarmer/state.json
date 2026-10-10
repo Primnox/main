@@ -1,0 +1,332 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Vuthy",
+   "type": "speaker",
+   "aliases": [
+    "Chike",
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Sophea",
+   "type": "person",
+   "aliases": [
+    "my wife"
+   ],
+   "link": "Chike's wife"
+  },
+  "F3": {
+   "name": "Chike's papa",
+   "type": "person",
+   "aliases": [
+    "my papa",
+    "papa",
+    "my father"
+   ],
+   "link": "Chike's father in Nigeria"
+  },
+  "F4": {
+   "name": "ABA Bank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chike's former bank for his pension"
+  },
+  "F5": {
+   "name": "Expat recovery club",
+   "type": "organisation",
+   "aliases": [
+    "that expat recovery club"
+   ],
+   "link": "addiction recovery club Chike joined and later left"
+  },
+  "F6": {
+   "name": "Wat Langka mindfulness addiction group",
+   "type": "organisation",
+   "aliases": [
+    "local mindfulness addiction group"
+   ],
+   "link": "addiction group Chike attends"
+  },
+  "F7": {
+   "name": "Old city apartment",
+   "type": "thing",
+   "aliases": [
+    "our old city apartment",
+    "the apartment"
+   ],
+   "link": "apartment owned by Chike and Sophea"
+  },
+  "F8": {
+   "name": "Chidi",
+   "type": "person",
+   "aliases": [
+    "my best friend"
+   ],
+   "link": "Chike's best friend"
+  },
+  "F9": {
+   "name": "Bingo",
+   "type": "pet",
+   "aliases": [
+    "small dog"
+   ],
+   "link": "dog Chike bought and later gave away"
+  },
+  "F10": {
+   "name": "Acleda Bank",
+   "type": "organisation",
+   "aliases": [
+    "Acleda"
+   ],
+   "link": "Chike's current bank for his pension"
+  },
+  "F11": {
+   "name": "Chike's neighbor",
+   "type": "person",
+   "aliases": [
+    "my neighbor"
+   ],
+   "link": "neighbor who got Bingo"
+  },
+  "F12": {
+   "name": "Chike's house",
+   "type": "thing",
+   "aliases": [
+    "our house",
+    "house",
+    "the house"
+   ],
+   "link": "Chike and Sophea's home"
+  },
+  "F13": {
+   "name": "Chike's rice farm",
+   "type": "place",
+   "aliases": [
+    "my farm",
+    "the farm",
+    "rice plot",
+    "farm business"
+   ],
+   "link": "Chike's rice farm near Phnom Penh"
+  }
+ },
+ "slots": {
+  "F1.nationality": "one",
+  "F1.income": "one",
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.household": "one",
+  "F3.status": "one",
+  "F1.support_group": "one",
+  "F1.bank": "one",
+  "F1.diet": "one",
+  "F7.status": "one",
+  "F8.events": "many",
+  "F1.trip": "many",
+  "F12.repairs": "many",
+  "F1.workout": "one",
+  "F1.name": "one",
+  "F1.sleep": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.nationality"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.income"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2",
+    "F12"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.household"
+  },
+  "s6": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.status"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.support_group"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.bank"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2"
+   ],
+   "slot": "F7.status"
+  },
+  "s11": {
+   "folders": [
+    "F7",
+    "F1",
+    "F2"
+   ],
+   "slot": "F7.status"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.household"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.support_group"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.household"
+  },
+  "s17": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.events"
+  },
+  "s18": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.status"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.trip"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F2",
+    "F9",
+    "F11"
+   ],
+   "slot": "F1.household"
+  },
+  "s21": {
+   "folders": [
+    "F12",
+    "F1",
+    "F2",
+    "F13"
+   ],
+   "slot": "F12.repairs"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F4",
+    "F10"
+   ],
+   "slot": "F1.bank"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.job"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.job"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.workout"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.name"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.sleep"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

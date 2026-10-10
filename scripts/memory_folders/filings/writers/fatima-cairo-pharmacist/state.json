@@ -1,0 +1,363 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Fatima",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "private hospital in Heliopolis",
+   "type": "organisation",
+   "aliases": [
+    "the hospital",
+    "hospital in Heliopolis",
+    "private hospital in Heliopolis",
+    "basement pharmacy"
+   ],
+   "link": "where Fatima works"
+  },
+  "F3": {
+   "name": "Karim",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "Karim",
+    "Fatima's husband"
+   ],
+   "link": "Fatima's husband"
+  },
+  "F4": {
+   "name": "EgyptAir",
+   "type": "organisation",
+   "aliases": [
+    "EgyptAir"
+   ],
+   "link": "where Karim works"
+  },
+  "F5": {
+   "name": "Yassin",
+   "type": "person",
+   "aliases": [
+    "our son",
+    "Yassin",
+    "Fatima's son",
+    "my son"
+   ],
+   "link": "Fatima's son"
+  },
+  "F6": {
+   "name": "Hyundai Elantra",
+   "type": "thing",
+   "aliases": [
+    "the Elantra",
+    "Hyundai Elantra",
+    "Elantra",
+    "Fatima's car",
+    "my car"
+   ],
+   "link": "Fatima's car"
+  },
+  "F7": {
+   "name": "Mona",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Mona",
+    "Fatima's sister"
+   ],
+   "link": "Fatima's sister"
+  },
+  "F8": {
+   "name": "Laila",
+   "type": "person",
+   "aliases": [
+    "our baby",
+    "Laila",
+    "Fatima's baby",
+    "Fatima's daughter",
+    "my baby"
+   ],
+   "link": "Fatima's daughter"
+  },
+  "F9": {
+   "name": "Hany",
+   "type": "person",
+   "aliases": [
+    "Karim's brother",
+    "Hany",
+    "Fatima's brother-in-law"
+   ],
+   "link": "Fatima's brother-in-law"
+  },
+  "F10": {
+   "name": "Fatima's pharmacy",
+   "type": "organisation",
+   "aliases": [
+    "my own pharmacy",
+    "pharmacy on Road 9",
+    "the pharmacy",
+    "Fatima's pharmacy"
+   ],
+   "link": "Fatima's pharmacy"
+  },
+  "F11": {
+   "name": "Kia Sportage",
+   "type": "thing",
+   "aliases": [
+    "Kia Sportage",
+    "used Kia Sportage",
+    "Fatima's car"
+   ],
+   "link": "Fatima's car"
+  },
+  "F12": {
+   "name": "Fatima's mother-in-law",
+   "type": "person",
+   "aliases": [
+    "my mother-in-law",
+    "Fatima's mother-in-law",
+    "Karim's mother"
+   ],
+   "link": "Fatima's mother-in-law"
+  },
+  "F13": {
+   "name": "Hesham",
+   "type": "person",
+   "aliases": [
+    "my cousin Hesham",
+    "Hesham",
+    "Fatima's cousin",
+    "Fatima's cousin Hesham"
+   ],
+   "link": "Fatima's cousin"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.routine": "many",
+  "F3.job": "one",
+  "F5.studies": "one",
+  "F1.car": "one",
+  "F1.diet": "many",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F7.job": "one",
+  "F1.hobby": "many",
+  "F1.languages": "many",
+  "F8.age": "one",
+  "F1.phone": "one",
+  "F1.trip": "many",
+  "F9.lives_in": "one",
+  "F1.studies": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F3",
+    "F1",
+    "F4"
+   ],
+   "slot": "F3.job"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.car"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s12": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.job"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s16": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.age"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F5",
+    "F8"
+   ],
+   "slot": "F1.trip"
+  },
+  "s19": {
+   "folders": [
+    "F9",
+    "F3",
+    "F1"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F11",
+    "F6",
+    "F10"
+   ],
+   "slot": "F1.car"
+  },
+  "s25": {
+   "folders": [
+    "F3",
+    "F1",
+    "F4"
+   ],
+   "slot": "F3.job"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.phone"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F3",
+    "F10",
+    "F11",
+    "F13"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

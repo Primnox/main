@@ -1,0 +1,586 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Barnabas",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mr. Van Wyk",
+   "type": "person",
+   "aliases": [
+    "my landlord",
+    "Barnabas's landlord"
+   ],
+   "link": "Barnabas's landlord"
+  },
+  "F3": {
+   "name": "Standard Bank Namibia",
+   "type": "organisation",
+   "aliases": [
+    "Standard Bank"
+   ],
+   "link": "Barnabas's bank"
+  },
+  "F4": {
+   "name": "Western Union",
+   "type": "organisation",
+   "aliases": [],
+   "link": "remittance service used by Barnabas"
+  },
+  "F5": {
+   "name": "Helvi",
+   "type": "person",
+   "aliases": [
+    "my younger sister",
+    "my sister",
+    "Barnabas's younger sister",
+    "Barnabas's sister"
+   ],
+   "link": "Barnabas's younger sister"
+  },
+  "F6": {
+   "name": "Family homestead",
+   "type": "place",
+   "aliases": [
+    "our family homestead"
+   ],
+   "link": "Barnabas's family homestead in Ondangwa"
+  },
+  "F7": {
+   "name": "Kuku Martha",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "Barnabas's mother"
+   ],
+   "link": "Barnabas's mother"
+  },
+  "F8": {
+   "name": "Festus",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Barnabas's brother"
+   ],
+   "link": "Barnabas's brother"
+  },
+  "F9": {
+   "name": "Toyota Hilux",
+   "type": "thing",
+   "aliases": [
+    "Toyota Hilux bakkie",
+    "second-hand Toyota Hilux bakkie"
+   ],
+   "link": "Festus's bakkie"
+  },
+  "F10": {
+   "name": "Windhoek Country Club",
+   "type": "place",
+   "aliases": [],
+   "link": "where Barnabas plays lawn bowls"
+  },
+  "F11": {
+   "name": "Goethe-Institut",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Barnabas attends German language circle"
+  },
+  "F12": {
+   "name": "German language conversation circle",
+   "type": "activity",
+   "aliases": [
+    "German conversation circle"
+   ],
+   "link": "conversation circle Barnabas attends"
+  },
+  "F13": {
+   "name": "Immanuel",
+   "type": "person",
+   "aliases": [
+    "my nephew",
+    "Barnabas's nephew"
+   ],
+   "link": "Barnabas's nephew"
+  },
+  "F14": {
+   "name": "Tomas",
+   "type": "person",
+   "aliases": [
+    "my close friend and former coworker",
+    "my close friend",
+    "my former coworker",
+    "Barnabas's friend",
+    "Barnabas's former coworker"
+   ],
+   "link": "Barnabas's friend and former coworker"
+  },
+  "F15": {
+   "name": "Nissan Sunny",
+   "type": "thing",
+   "aliases": [
+    "2004 Nissan Sunny"
+   ],
+   "link": "Barnabas's car"
+  },
+  "F16": {
+   "name": "Selma",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Barnabas's wife"
+   ],
+   "link": "Barnabas's wife"
+  },
+  "F17": {
+   "name": "Katutura State Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "hospital where Selma worked"
+  },
+  "F18": {
+   "name": "Gammams Cemetery",
+   "type": "place",
+   "aliases": [],
+   "link": "cemetery where Barnabas has a reserved burial plot"
+  },
+  "F19": {
+   "name": "Bank Windhoek",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bank used by Barnabas for mobile transfers"
+  },
+  "F20": {
+   "name": "Christuskirche",
+   "type": "place",
+   "aliases": [],
+   "link": "where Barnabas attended church service"
+  },
+  "F21": {
+   "name": "Katutura Community Palliative Care Registry",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Barnabas works"
+  },
+  "F22": {
+   "name": "Levi",
+   "type": "person",
+   "aliases": [
+    "my stepson",
+    "Barnabas's stepson"
+   ],
+   "link": "Barnabas's stepson"
+  },
+  "F23": {
+   "name": "Ancestral family cemetery",
+   "type": "place",
+   "aliases": [
+    "ancestral family cemetery",
+    "my ancestral family cemetery",
+    "ancestral family cemetery in Okahandja"
+   ],
+   "link": "cemetery where Barnabas has a reserved burial plot"
+  },
+  "F24": {
+   "name": "First National Bank Namibia",
+   "type": "organisation",
+   "aliases": [
+    "FNB Namibia",
+    "First National Bank"
+   ],
+   "link": "Barnabas's bank"
+  },
+  "F25": {
+   "name": "Windhoek Central Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "hospital where Selma underwent surgery"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.medication": "many",
+  "F1.email": "one",
+  "F5.routine": "many",
+  "F7.lives_in": "one",
+  "F8.car": "one",
+  "F1.sport": "many",
+  "F1.hobby": "many",
+  "F1.will": "one",
+  "F14.lives_in": "one",
+  "F1.car": "one",
+  "F1.partner": "one",
+  "F1.anniversary": "one",
+  "F1.diet": "one",
+  "F16.job": "one",
+  "F1.burial_plot": "one",
+  "F1.plans": "many",
+  "F12.routine": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F7.events": "many",
+  "F1.background": "many",
+  "F22.studies": "one",
+  "F16.health": "many",
+  "F1.routine": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.email"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "f9": {
+   "folders": [
+    "F5",
+    "F6"
+   ],
+   "slot": "F5.routine"
+  },
+  "f10": {
+   "folders": [
+    "F7",
+    "F6"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.finances"
+  },
+  "f12": {
+   "folders": [
+    "F8",
+    "F9"
+   ],
+   "slot": "F8.car"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.sport"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.will"
+  },
+  "f16": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.lives_in"
+  },
+  "f17": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.partner"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.anniversary"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f21": {
+   "folders": [
+    "F16",
+    "F17"
+   ],
+   "slot": "F16.job"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.burial_plot"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.finances"
+  },
+  "f24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f26": {
+   "folders": [
+    "F12",
+    "F11"
+   ],
+   "slot": "F12.routine"
+  },
+  "f27": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "f28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.anniversary"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f35": {
+   "folders": [
+    "F14"
+   ],
+   "slot": "F14.lives_in"
+  },
+  "f36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "f37": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.job"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.background"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.email"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F12",
+    "F11"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f45": {
+   "folders": [
+    "F22"
+   ],
+   "slot": "F22.studies"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F18",
+    "F23"
+   ],
+   "slot": "F1.burial_plot"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F3",
+    "F24"
+   ],
+   "slot": "F1.finances"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F16",
+    "F13"
+   ],
+   "slot": "F1.will"
+  },
+  "f50": {
+   "folders": [
+    "F16",
+    "F25"
+   ],
+   "slot": "F16.health"
+  },
+  "f51": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.events"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

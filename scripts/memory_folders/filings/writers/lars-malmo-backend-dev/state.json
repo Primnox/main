@@ -1,0 +1,295 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Lars",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "the fintech",
+   "type": "organisation",
+   "aliases": [
+    "fintech in Malmo",
+    "the fintech",
+    "our company"
+   ],
+   "link": "where Lars worked"
+  },
+  "F3": {
+   "name": "commuter bike",
+   "type": "thing",
+   "aliases": [
+    "steel-frame commuter",
+    "the bike",
+    "my bike"
+   ],
+   "link": "Lars's bike"
+  },
+  "F4": {
+   "name": "Elin",
+   "type": "person",
+   "aliases": [
+    "Elin"
+   ],
+   "link": "Lars's ex-partner"
+  },
+  "F5": {
+   "name": "the climbing gym",
+   "type": "place",
+   "aliases": [
+    "climbing gym near the harbour",
+    "the gym"
+   ],
+   "link": "where Lars climbs"
+  },
+  "F6": {
+   "name": "MacBook Air",
+   "type": "thing",
+   "aliases": [
+    "personal MacBook Air",
+    "MacBook Air with the M1 chip",
+    "the old Air"
+   ],
+   "link": "Lars's old laptop"
+  },
+  "F7": {
+   "name": "climate-data startup",
+   "type": "organisation",
+   "aliases": [
+    "the climate startup",
+    "climate-data startup"
+   ],
+   "link": "where Lars worked"
+  },
+  "F8": {
+   "name": "MacBook Pro",
+   "type": "thing",
+   "aliases": [
+    "new MacBook Pro",
+    "MacBook Pro with the M4 chip",
+    "the laptop"
+   ],
+   "link": "Lars's laptop"
+  },
+  "F9": {
+   "name": "iPad Pro",
+   "type": "thing",
+   "aliases": [
+    "second-hand iPad Pro",
+    "iPad Pro"
+   ],
+   "link": "Lars's tablet"
+  },
+  "F10": {
+   "name": "Gunnar",
+   "type": "pet",
+   "aliases": [
+    "retired racing greyhound"
+   ],
+   "link": "Lars's dog"
+  },
+  "F11": {
+   "name": "sourdough starter",
+   "type": "thing",
+   "aliases": [
+    "my sourdough starter"
+   ],
+   "link": "Lars's sourdough starter"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.routine": "one",
+  "F1.commute": "one",
+  "F1.lives_in": "one",
+  "F1.diet": "one",
+  "F1.hobby": "many",
+  "F1.laptop": "one",
+  "F1.skills": "many",
+  "F3.condition": "one",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.tablet": "one",
+  "F1.pet": "one",
+  "F11.condition": "one",
+  "F10.routine": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.skills"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F3",
+    "F1",
+    "F2"
+   ],
+   "slot": "F3.condition"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.health"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F8",
+    "F6"
+   ],
+   "slot": "F1.laptop"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F9",
+    "F8"
+   ],
+   "slot": "F1.tablet"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F10",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.condition"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.routine"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F4",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

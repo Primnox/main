@@ -1,0 +1,359 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Chantal Mwape",
+   "type": "speaker",
+   "aliases": [
+    "Chantal",
+    "Chantal Kasongo",
+    "I",
+    "Mwape",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Baobab Logistics",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chantal's employer (former)"
+  },
+  "F3": {
+   "name": "Chantal's little brother",
+   "type": "person",
+   "aliases": [
+    "mon petit frère",
+    "my little brother",
+    "my brother"
+   ],
+   "link": "Chantal's little brother"
+  },
+  "F4": {
+   "name": "Chantal's parents",
+   "type": "person",
+   "aliases": [
+    "my parents",
+    "my elderly parents",
+    "my father",
+    "my mother"
+   ],
+   "link": "Chantal's parents"
+  },
+  "F5": {
+   "name": "42 Jacaranda Road",
+   "type": "place",
+   "aliases": [
+    "42 Independence Way",
+    "Jacaranda Road",
+    "Independence Way",
+    "my parents' house"
+   ],
+   "link": "Chantal's parents' home"
+  },
+  "F6": {
+   "name": "Zanaco",
+   "type": "organisation",
+   "aliases": [
+    "Zanaco bank account",
+    "my old Zanaco bank account"
+   ],
+   "link": "Chantal's former bank"
+  },
+  "F7": {
+   "name": "Atlas Mara",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bank Chantal considered"
+  },
+  "F8": {
+   "name": "Chilenje flat",
+   "type": "place",
+   "aliases": [
+    "my flat",
+    "the flat",
+    "my small flat in Chilenje",
+    "l'appartement"
+   ],
+   "link": "Chantal's former flat"
+  },
+  "F9": {
+   "name": "Chantal's uncle in France",
+   "type": "person",
+   "aliases": [
+    "my uncle",
+    "my uncle in France"
+   ],
+   "link": "Chantal's uncle"
+  },
+  "F10": {
+   "name": "Zambezi Goats",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chantal's former employer"
+  },
+  "F11": {
+   "name": "local netball team",
+   "type": "organisation",
+   "aliases": [
+    "the local team"
+   ],
+   "link": "Chantal's former sports team"
+  },
+  "F12": {
+   "name": "Defy washing machine",
+   "type": "thing",
+   "aliases": [
+    "my old washing machine",
+    "Defy front loader",
+    "elle"
+   ],
+   "link": "Chantal's washing machine"
+  },
+  "F13": {
+   "name": "FNB Zambia",
+   "type": "organisation",
+   "aliases": [
+    "FNB"
+   ],
+   "link": "Chantal's bank"
+  },
+  "F14": {
+   "name": "microwave",
+   "type": "thing",
+   "aliases": [
+    "my second hand microwave",
+    "a second hand microwave"
+   ],
+   "link": "Chantal's microwave"
+  },
+  "F15": {
+   "name": "Lusaka Dairy Farms",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Chantal's employer"
+  },
+  "F16": {
+   "name": "community pool",
+   "type": "place",
+   "aliases": [
+    "the community pool"
+   ],
+   "link": "where Chantal swims"
+  },
+  "F17": {
+   "name": "blender",
+   "type": "thing",
+   "aliases": [
+    "un blender",
+    "my blender"
+   ],
+   "link": "Chantal's blender"
+  }
+ },
+ "slots": {
+  "F1.full_name": "one",
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.finances": "many",
+  "F1.lives_in": "one",
+  "F1.age": "one",
+  "F1.routine": "one",
+  "F1.studies": "one",
+  "F1.goal": "one",
+  "F1.events": "many",
+  "F1.sport": "one",
+  "F1.hobby": "many",
+  "F1.health": "many",
+  "F1.dislikes": "many",
+  "F1.likes": "many",
+  "F1.surname_history": "many",
+  "F2.employee": "many",
+  "F3.transport": "one",
+  "F3.events": "many",
+  "F4.events": "many",
+  "F4.plans": "many",
+  "F5.address": "one",
+  "F5.residents": "many",
+  "F8.residents": "many",
+  "F10.employee": "many",
+  "F12.condition": "one",
+  "F13.account_holder": "many",
+  "F15.employee": "many",
+  "F15.history": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.full_name"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.finances"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F4",
+    "F9"
+   ],
+   "slot": "F4.plans"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.job"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.sport"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F12.condition"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.finances"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F4",
+    "F8"
+   ],
+   "slot": "F4.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F5.address"
+  },
+  "s17": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.transport"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.sport"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.surname_history"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F15",
+    "F10"
+   ],
+   "slot": "F1.employer"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  }
+ }
+}

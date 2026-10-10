@@ -1,0 +1,366 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Franca",
+   "type": "speaker",
+   "aliases": [
+    "Bologna",
+    "Franca",
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Scuola Carducci",
+   "type": "organisation",
+   "aliases": [
+    "scuola carducci",
+    "la scuola carducci"
+   ],
+   "link": "where Franca taught"
+  },
+  "F3": {
+   "name": "Gianni",
+   "type": "person",
+   "aliases": [
+    "mio marito",
+    "marito",
+    "Franca's husband"
+   ],
+   "link": "Franca's husband"
+  },
+  "F4": {
+   "name": "Giardini Margherita",
+   "type": "place",
+   "aliases": [
+    "giardini margherita",
+    "i giardini margherita"
+   ],
+   "link": "park where Franca walks"
+  },
+  "F5": {
+   "name": "Rosa",
+   "type": "person",
+   "aliases": [
+    "la mia amica rosa",
+    "mia amica rosa",
+    "Franca's friend"
+   ],
+   "link": "Franca's friend"
+  },
+  "F6": {
+   "name": "Paola",
+   "type": "person",
+   "aliases": [
+    "mia figlia",
+    "mia figlia paola",
+    "Franca's daughter"
+   ],
+   "link": "Franca's daughter"
+  },
+  "F7": {
+   "name": "Luca",
+   "type": "person",
+   "aliases": [
+    "mio nipote",
+    "mio nipote luca",
+    "nipote",
+    "Franca's grandson"
+   ],
+   "link": "Franca's grandson"
+  },
+  "F8": {
+   "name": "Circolo",
+   "type": "organisation",
+   "aliases": [
+    "il circolo",
+    "circolo"
+   ],
+   "link": "Franca's social club"
+  },
+  "F9": {
+   "name": "Panda",
+   "type": "thing",
+   "aliases": [
+    "una panda",
+    "la panda",
+    "Franca's car"
+   ],
+   "link": "Franca's car"
+  },
+  "F10": {
+   "name": "Mercato di San Lazzaro",
+   "type": "place",
+   "aliases": [
+    "mercato di san lazzaro",
+    "il mercato di san lazzaro"
+   ],
+   "link": "market where Franca shops"
+  },
+  "F11": {
+   "name": "Pippo",
+   "type": "pet",
+   "aliases": [
+    "mio gatto",
+    "il mio gatto",
+    "Franca's cat"
+   ],
+   "link": "Franca's cat"
+  },
+  "F12": {
+   "name": "Marisa",
+   "type": "person",
+   "aliases": [
+    "mia sorella",
+    "mia sorella marisa",
+    "sorella",
+    "Franca's sister"
+   ],
+   "link": "Franca's sister"
+  },
+  "F13": {
+   "name": "Briciola",
+   "type": "pet",
+   "aliases": [
+    "nuovo gattino",
+    "gattino",
+    "Franca's kitten"
+   ],
+   "link": "Franca's kitten"
+  },
+  "F14": {
+   "name": "Circolo nuovo",
+   "type": "organisation",
+   "aliases": [
+    "circolo nuovo",
+    "il circolo nuovo"
+   ],
+   "link": "Franca's new social club"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F1.routine": "many",
+  "F6.lives_in": "one",
+  "F6.routine": "many",
+  "F7.age": "one",
+  "F7.sport": "one",
+  "F1.hobby": "many",
+  "F1.medication": "one",
+  "F1.car": "one",
+  "F1.phone": "one",
+  "F1.pet": "many",
+  "F12.health": "many",
+  "F1.trip": "many",
+  "F5.lives_in": "one",
+  "F3.health": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.partner"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s7": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.routine"
+  },
+  "s8": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.age"
+  },
+  "s9": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.sport"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.health"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.trip"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F13",
+    "F11"
+   ],
+   "slot": "F1.pet"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.sport"
+  },
+  "s21": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s23": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.events"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

@@ -1,0 +1,421 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Rafael",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Bistrô Marcelo",
+   "type": "organisation",
+   "aliases": [
+    "Marcelo's kitchen"
+   ],
+   "link": "where Rafael works"
+  },
+  "F3": {
+   "name": "Batel apartment",
+   "type": "place",
+   "aliases": [
+    "third-floor apartment in Batel",
+    "our apartment",
+    "apartment in Batel"
+   ],
+   "link": "Rafael's apartment"
+  },
+  "F4": {
+   "name": "Batel",
+   "type": "place",
+   "aliases": [],
+   "link": "neighborhood where Rafael lives"
+  },
+  "F5": {
+   "name": "Lara",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Rafael's daughter"
+   ],
+   "link": "Rafael's daughter"
+  },
+  "F6": {
+   "name": "Coritiba",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football club Rafael supports"
+  },
+  "F7": {
+   "name": "Fiat Uno",
+   "type": "thing",
+   "aliases": [
+    "old Fiat Uno",
+    "Rafael's car"
+   ],
+   "link": "Rafael's car"
+  },
+  "F8": {
+   "name": "CrossFit box near the market",
+   "type": "place",
+   "aliases": [
+    "the box near the market",
+    "the box",
+    "box near the market"
+   ],
+   "link": "where Rafael does CrossFit"
+  },
+  "F9": {
+   "name": "Pipoca",
+   "type": "pet",
+   "aliases": [
+    "our mutt",
+    "Rafael's dog",
+    "Rafael's mutt"
+   ],
+   "link": "Rafael's dog"
+  },
+  "F10": {
+   "name": "Moto G 5G",
+   "type": "thing",
+   "aliases": [
+    "Rafael's phone"
+   ],
+   "link": "Rafael's phone"
+  },
+  "F11": {
+   "name": "Rafael's father",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad",
+    "Rafael's dad"
+   ],
+   "link": "Rafael's father"
+  },
+  "F12": {
+   "name": "Athletico Paranaense",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football club Rafael's father supports"
+  },
+  "F13": {
+   "name": "Floripa",
+   "type": "place",
+   "aliases": [],
+   "link": "where Rafael spent a long weekend"
+  },
+  "F14": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [],
+   "link": "Rafael's friend"
+  },
+  "F15": {
+   "name": "iPhone 13",
+   "type": "thing",
+   "aliases": [
+    "used iPhone 13"
+   ],
+   "link": "Rafael's phone"
+  },
+  "F16": {
+   "name": "Casa Pinhão",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Rafael works"
+  },
+  "F17": {
+   "name": "Theo",
+   "type": "person",
+   "aliases": [
+    "our son",
+    "Rafael's son"
+   ],
+   "link": "Rafael's son"
+  },
+  "F18": {
+   "name": "Parque Barigui",
+   "type": "place",
+   "aliases": [],
+   "link": "where Rafael jogs"
+  },
+  "F19": {
+   "name": "Santa Felicidade",
+   "type": "place",
+   "aliases": [
+    "house in Santa Felicidade"
+   ],
+   "link": "neighborhood where Rafael lives"
+  },
+  "F20": {
+   "name": "Hyundai HB20",
+   "type": "thing",
+   "aliases": [
+    "the HB20"
+   ],
+   "link": "Rafael's car"
+  },
+  "F21": {
+   "name": "Rafael's doctor",
+   "type": "person",
+   "aliases": [
+    "the doctor",
+    "my doctor"
+   ],
+   "link": "Rafael's doctor"
+  },
+  "F22": {
+   "name": "Feijão",
+   "type": "pet",
+   "aliases": [
+    "a beagle puppy",
+    "beagle puppy"
+   ],
+   "link": "Rafael's puppy"
+  },
+  "F23": {
+   "name": "Saturday cycling group",
+   "type": "activity",
+   "aliases": [
+    "cycling",
+    "a Saturday group"
+   ],
+   "link": "cycling group Rafael rides with"
+  },
+  "F24": {
+   "name": "Paraná",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football club Coritiba beat"
+  },
+  "F25": {
+   "name": "Couto Pereira",
+   "type": "place",
+   "aliases": [
+    "the Couto Pereira"
+   ],
+   "link": "stadium where Rafael watched Coritiba"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F5.diet": "one",
+  "F1.sport": "many",
+  "F1.car": "one",
+  "F9.diet": "one",
+  "F1.phone": "one",
+  "F1.coffee": "one",
+  "F11.sport": "many",
+  "F1.trip": "many",
+  "F1.medication": "many",
+  "F17.events": "many",
+  "F1.hobby": "many",
+  "F7.specs": "many",
+  "F1.plans": "many",
+  "F1.pet": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.diet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.sport"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.sport"
+  },
+  "s7": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.diet"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.coffee"
+  },
+  "s10": {
+   "folders": [
+    "F11",
+    "F12"
+   ],
+   "slot": "F11.sport"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.trip"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.phone"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F16",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.coffee"
+  },
+  "s16": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.events"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F8",
+    "F18"
+   ],
+   "slot": "F1.sport"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F19",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.specs"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.plans"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.plans"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F20",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.medication"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F22",
+    "F9"
+   ],
+   "slot": "F1.pet"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.sport"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F6",
+    "F24",
+    "F25"
+   ],
+   "slot": "F1.events"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

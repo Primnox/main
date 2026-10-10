@@ -1,0 +1,343 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Bjorn",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Bergen Katedralskole",
+   "type": "organisation",
+   "aliases": [
+    "the school"
+   ],
+   "link": "where Bjorn taught"
+  },
+  "F3": {
+   "name": "Fana",
+   "type": "place",
+   "aliases": [
+    "house in Fana"
+   ],
+   "link": "where Bjorn used to live"
+  },
+  "F4": {
+   "name": "Volvo V70",
+   "type": "thing",
+   "aliases": [
+    "the Volvo",
+    "old Volvo V70"
+   ],
+   "link": "Bjorn's former car"
+  },
+  "F5": {
+   "name": "Bjorn's wife",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "wife"
+   ],
+   "link": "Bjorn's wife"
+  },
+  "F6": {
+   "name": "Loke",
+   "type": "pet",
+   "aliases": [
+    "Norwegian elkhound called Loke"
+   ],
+   "link": "Bjorn's dog"
+  },
+  "F7": {
+   "name": "Ulriken",
+   "type": "place",
+   "aliases": [],
+   "link": "mountain Bjorn walked up"
+  },
+  "F8": {
+   "name": "Sigrid",
+   "type": "person",
+   "aliases": [
+    "my daughter Sigrid",
+    "my daughter"
+   ],
+   "link": "Bjorn's daughter"
+  },
+  "F9": {
+   "name": "Tromsø",
+   "type": "place",
+   "aliases": [],
+   "link": "where Sigrid studies"
+  },
+  "F10": {
+   "name": "iPhone SE",
+   "type": "thing",
+   "aliases": [
+    "my iPhone SE from 2020"
+   ],
+   "link": "Bjorn's former phone"
+  },
+  "F11": {
+   "name": "Oslo",
+   "type": "place",
+   "aliases": [],
+   "link": "city Bjorn visited"
+  },
+  "F12": {
+   "name": "Munch Museum",
+   "type": "place",
+   "aliases": [
+    "Munch museum"
+   ],
+   "link": "museum Bjorn visited in Oslo"
+  },
+  "F13": {
+   "name": "Eirik",
+   "type": "person",
+   "aliases": [
+    "my son Eirik",
+    "my son"
+   ],
+   "link": "Bjorn's son"
+  },
+  "F14": {
+   "name": "Equinor",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Eirik's employer"
+  },
+  "F15": {
+   "name": "Stavanger",
+   "type": "place",
+   "aliases": [],
+   "link": "where Eirik works"
+  },
+  "F16": {
+   "name": "Nordnes",
+   "type": "place",
+   "aliases": [
+    "flat in Nordnes"
+   ],
+   "link": "where Bjorn lives"
+  },
+  "F17": {
+   "name": "Tesla Model 3",
+   "type": "thing",
+   "aliases": [
+    "the Tesla",
+    "used Tesla Model 3"
+   ],
+   "link": "Bjorn's former car"
+  },
+  "F18": {
+   "name": "Western Norway University of Applied Sciences",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Bjorn's employer"
+  },
+  "F19": {
+   "name": "Nordnesbadet",
+   "type": "place",
+   "aliases": [],
+   "link": "where Bjorn swims"
+  },
+  "F20": {
+   "name": "Skoda Enyaq",
+   "type": "thing",
+   "aliases": [],
+   "link": "Bjorn's car"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F1.diet": "many",
+  "F1.pet": "many",
+  "F1.routine": "many",
+  "F8.studies": "one",
+  "F1.phone": "one",
+  "F4.specs": "many",
+  "F1.medication": "many",
+  "F1.hobby": "many",
+  "F1.events": "many",
+  "F13.job": "one",
+  "F6.medication": "many",
+  "F1.health": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F8",
+    "F1",
+    "F9"
+   ],
+   "slot": "F8.studies"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.specs"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F17",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F5",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s16": {
+   "folders": [
+    "F13",
+    "F1",
+    "F14",
+    "F15"
+   ],
+   "slot": "F13.job"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F16",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.medication"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F18",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F20",
+    "F17"
+   ],
+   "slot": "F1.car"
+  }
+ }
+}

@@ -1,0 +1,350 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ohio",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Hardware store on Monroe St",
+   "type": "organisation",
+   "aliases": [
+    "the hardware store on monroe st",
+    "the hardware store",
+    "hardware store",
+    "the store",
+    "store"
+   ],
+   "link": "where Ohio works part-time"
+  },
+  "F3": {
+   "name": "Dale",
+   "type": "person",
+   "aliases": [
+    "dale the owner",
+    "the owner"
+   ],
+   "link": "owner of the hardware store where Ohio works"
+  },
+  "F4": {
+   "name": "Margaret",
+   "type": "person",
+   "aliases": [
+    "margaret"
+   ],
+   "link": "Ohio's partner/wife"
+  },
+  "F5": {
+   "name": "Toledo",
+   "type": "place",
+   "aliases": [
+    "toledo"
+   ],
+   "link": "where Ohio lives"
+  },
+  "F6": {
+   "name": "Biscuit",
+   "type": "pet",
+   "aliases": [
+    "my beagle biscuit",
+    "biscuit"
+   ],
+   "link": "Ohio's beagle"
+  },
+  "F7": {
+   "name": "Buick Lucerne",
+   "type": "thing",
+   "aliases": [
+    "2009 buick lucerne",
+    "the buick",
+    "buick"
+   ],
+   "link": "Ohio's car"
+  },
+  "F8": {
+   "name": "Chess club",
+   "type": "activity",
+   "aliases": [
+    "chess",
+    "chess at the library"
+   ],
+   "link": "Ohio's hobby"
+  },
+  "F9": {
+   "name": "St Paul's choir",
+   "type": "organisation",
+   "aliases": [
+    "the st pauls choir",
+    "st pauls choir"
+   ],
+   "link": "choir Ohio sings in"
+  },
+  "F10": {
+   "name": "Karen",
+   "type": "person",
+   "aliases": [
+    "my daughter karen",
+    "karen"
+   ],
+   "link": "Ohio's daughter"
+  },
+  "F11": {
+   "name": "Denver",
+   "type": "place",
+   "aliases": [
+    "denver"
+   ],
+   "link": "where Ohio's daughter lives"
+  },
+  "F12": {
+   "name": "Ray",
+   "type": "person",
+   "aliases": [
+    "my brother ray",
+    "ray"
+   ],
+   "link": "Ohio's brother"
+  },
+  "F13": {
+   "name": "Pepper",
+   "type": "pet",
+   "aliases": [
+    "another beagle named pepper",
+    "pepper"
+   ],
+   "link": "Ohio's puppy beagle"
+  },
+  "F14": {
+   "name": "Lake cabin in Michigan",
+   "type": "place",
+   "aliases": [
+    "our lake cabin in michigan",
+    "lake cabin"
+   ],
+   "link": "Ohio's vacation cabin"
+  },
+  "F15": {
+   "name": "2017 Camry",
+   "type": "thing",
+   "aliases": [
+    "a 2017 camry",
+    "camry"
+   ],
+   "link": "Ohio's car"
+  },
+  "F16": {
+   "name": "Sarasota condo",
+   "type": "place",
+   "aliases": [
+    "the sarasota condo",
+    "sarasota"
+   ],
+   "link": "Ohio's condo"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F2.staff": "many",
+  "F1.lives_in": "one",
+  "F1.routine": "many",
+  "F1.medication": "many",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F10.lives_in": "one",
+  "F12.medication": "many",
+  "F1.pet": "many",
+  "F1.trip": "many",
+  "F6.events": "many",
+  "F1.health": "many",
+  "F1.events": "many",
+  "F13.likes": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F1",
+    "F3"
+   ],
+   "slot": "F2.staff"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F10",
+    "F1",
+    "F11"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.medication"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F4",
+    "F14"
+   ],
+   "slot": "F1.trip"
+  },
+  "s15": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F7",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F10",
+    "F11"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F16",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.likes"
+  }
+ }
+}

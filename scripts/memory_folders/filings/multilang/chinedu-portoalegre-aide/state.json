@@ -1,0 +1,300 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Chinedu",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Ada",
+   "type": "person",
+   "aliases": [],
+   "link": "Chinedu's partner"
+  },
+  "F3": {
+   "name": "Chidi",
+   "type": "person",
+   "aliases": [
+    "my junior brother",
+    "Chinedu's junior brother"
+   ],
+   "link": "Chinedu's junior brother"
+  },
+  "F4": {
+   "name": "the kindergarten",
+   "type": "organisation",
+   "aliases": [
+    "kindergarten",
+    "my boss"
+   ],
+   "link": "where Chinedu works"
+  },
+  "F5": {
+   "name": "Honda Civic",
+   "type": "thing",
+   "aliases": [
+    "the Honda",
+    "that car",
+    "Honda 2004",
+    "old Honda Civic"
+   ],
+   "link": "Chinedu's car"
+  },
+  "F6": {
+   "name": "bicycle",
+   "type": "thing",
+   "aliases": [
+    "bike"
+   ],
+   "link": "Chinedu's bicycle"
+  },
+  "F7": {
+   "name": "Porto Alegre",
+   "type": "place",
+   "aliases": [
+    "here"
+   ],
+   "link": "where Chinedu lives"
+  },
+  "F8": {
+   "name": "Rio",
+   "type": "place",
+   "aliases": [],
+   "link": "possible anniversary trip destination"
+  },
+  "F9": {
+   "name": "Chinedu's landlord",
+   "type": "person",
+   "aliases": [
+    "my landlord"
+   ],
+   "link": "Chinedu's landlord"
+  },
+  "F10": {
+   "name": "the neighbour",
+   "type": "person",
+   "aliases": [
+    "our neighbour"
+   ],
+   "link": "Chinedu's noisy neighbour"
+  },
+  "F11": {
+   "name": "Duolingo",
+   "type": "thing",
+   "aliases": [],
+   "link": "app Chinedu uses to learn Portuguese"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.work_schedule": "one",
+  "F1.smoking": "one",
+  "F1.diet": "one",
+  "F1.transport": "one",
+  "F1.bed": "one",
+  "F1.hair_care": "one",
+  "F1.studies": "many",
+  "F1.trip": "many",
+  "F1.events": "many",
+  "F1.immigration": "one",
+  "F1.exercise": "one",
+  "F1.side_hustle": "one",
+  "F3.lives_in": "one",
+  "F3.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F4",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.transport"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.transport"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bed"
+  },
+  "s8": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.studies"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hair_care"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F8",
+    "F2"
+   ],
+   "slot": "F1.trip"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F9",
+    "F10"
+   ],
+   "slot": "F1.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.immigration"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.immigration"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hair_care"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.transport"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.work_schedule"
+  },
+  "s23": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.job"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.bed"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.side_hustle"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "s27": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.lives_in"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.side_hustle"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

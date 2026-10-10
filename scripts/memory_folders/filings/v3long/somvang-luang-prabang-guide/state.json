@@ -1,0 +1,701 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Somvang",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Kuang Si Falls",
+   "type": "place",
+   "aliases": [
+    "Kuang Si",
+    "Kuang Si falls route"
+   ],
+   "link": "where Somvang guides tours"
+  },
+  "F3": {
+   "name": "Samsung Galaxy A54",
+   "type": "thing",
+   "aliases": [
+    "Samsung A54",
+    "new Samsung A54"
+   ],
+   "link": "Somvang's phone"
+  },
+  "F4": {
+   "name": "Ban Mano room",
+   "type": "place",
+   "aliases": [
+    "old shared house in Ban Mano",
+    "room in Ban Mano",
+    "shared house in Ban Mano",
+    "shared place"
+   ],
+   "link": "Somvang's rented room"
+  },
+  "F5": {
+   "name": "French Institute",
+   "type": "organisation",
+   "aliases": [
+    "the institute"
+   ],
+   "link": "where Somvang studies French"
+  },
+  "F6": {
+   "name": "Somsack",
+   "type": "person",
+   "aliases": [
+    "my older brother",
+    "older brother"
+   ],
+   "link": "Somvang's older brother"
+  },
+  "F7": {
+   "name": "Green Discovery Laos",
+   "type": "organisation",
+   "aliases": [
+    "Green Discovery"
+   ],
+   "link": "Somvang's employer"
+  },
+  "F8": {
+   "name": "Pak Ou Caves",
+   "type": "place",
+   "aliases": [
+    "Pak Ou caves"
+   ],
+   "link": "where Somvang guides tours"
+  },
+  "F9": {
+   "name": "Somvang's mom",
+   "type": "person",
+   "aliases": [
+    "my mom",
+    "mom"
+   ],
+   "link": "Somvang's mother"
+  },
+  "F10": {
+   "name": "Khao",
+   "type": "pet",
+   "aliases": [
+    "stray puppy",
+    "female puppy"
+   ],
+   "link": "Somvang's former puppy"
+  },
+  "F11": {
+   "name": "Honda Dream",
+   "type": "thing",
+   "aliases": [
+    "my Honda Dream"
+   ],
+   "link": "Somvang's stolen scooter"
+  },
+  "F12": {
+   "name": "Ban Aphay studio",
+   "type": "place",
+   "aliases": [
+    "new place",
+    "tiny studio in Ban Aphay"
+   ],
+   "link": "Somvang's former studio apartment"
+  },
+  "F13": {
+   "name": "Somvang's cousin",
+   "type": "person",
+   "aliases": [
+    "my cousin"
+   ],
+   "link": "Somvang's cousin"
+  },
+  "F14": {
+   "name": "Honda Wave 110i",
+   "type": "thing",
+   "aliases": [
+    "Honda Wave",
+    "Wave",
+    "brand new Honda Wave 110i",
+    "the Wave"
+   ],
+   "link": "Somvang's scooter"
+  },
+  "F15": {
+   "name": "Somvang's uncle",
+   "type": "person",
+   "aliases": [
+    "my uncle",
+    "uncle"
+   ],
+   "link": "Somvang's uncle"
+  },
+  "F16": {
+   "name": "Champa",
+   "type": "pet",
+   "aliases": [
+    "the dog we had when I was a teenager"
+   ],
+   "link": "Somvang's childhood dog"
+  },
+  "F17": {
+   "name": "Lotus Trails",
+   "type": "organisation",
+   "aliases": [
+    "my own tour company",
+    "my own boutique tour agency",
+    "the business"
+   ],
+   "link": "Somvang's tour company"
+  },
+  "F18": {
+   "name": "Xiaomi Redmi",
+   "type": "thing",
+   "aliases": [
+    "cheap Xiaomi Redmi",
+    "replacement phone"
+   ],
+   "link": "Somvang's phone"
+  },
+  "F19": {
+   "name": "Noi",
+   "type": "person",
+   "aliases": [
+    "a girl named Noi"
+   ],
+   "link": "Somvang's partner"
+  },
+  "F20": {
+   "name": "Boun",
+   "type": "person",
+   "aliases": [
+    "first employee",
+    "a young guy named Boun"
+   ],
+   "link": "employee at Lotus Trails"
+  },
+  "F21": {
+   "name": "Ban Phanluang house",
+   "type": "place",
+   "aliases": [
+    "new house",
+    "the new house",
+    "wooden house in Ban Phanluang"
+   ],
+   "link": "Somvang and Noi's rented house"
+  },
+  "F22": {
+   "name": "Sura",
+   "type": "pet",
+   "aliases": [
+    "a cat",
+    "the cat"
+   ],
+   "link": "Somvang's cat"
+  },
+  "F23": {
+   "name": "Lenovo ThinkPad",
+   "type": "thing",
+   "aliases": [
+    "ThinkPad"
+   ],
+   "link": "Somvang's laptop"
+  },
+  "F24": {
+   "name": "Toyota Hilux",
+   "type": "thing",
+   "aliases": [
+    "secondhand Toyota Hilux truck",
+    "Toyota Hilux truck",
+    "the Hilux",
+    "Hilux"
+   ],
+   "link": "Somvang's truck for tours"
+  },
+  "F25": {
+   "name": "Koko",
+   "type": "pet",
+   "aliases": [
+    "a little green parrot",
+    "little green parrot"
+   ],
+   "link": "Somvang's parrot"
+  },
+  "F26": {
+   "name": "BYD Dolphin EV",
+   "type": "thing",
+   "aliases": [
+    "brand new BYD Dolphin EV",
+    "BYD Dolphin"
+   ],
+   "link": "Somvang's electric car"
+  }
+ },
+ "slots": {
+  "F1.routine": "many",
+  "F1.job": "one",
+  "F1.phone": "one",
+  "F1.lives_in": "one",
+  "F1.studies": "many",
+  "F6.job": "one",
+  "F1.employer": "one",
+  "F1.finances": "many",
+  "F1.diet": "many",
+  "F1.pet": "many",
+  "F10.gender": "one",
+  "F10.events": "many",
+  "F1.vehicle": "one",
+  "F11.events": "many",
+  "F1.sport": "many",
+  "F1.health": "many",
+  "F6.lives_in": "one",
+  "F1.plans": "many",
+  "F12.rent": "one",
+  "F9.phone": "one",
+  "F1.hobby": "many",
+  "F1.events": "many",
+  "F6.relationship": "many",
+  "F3.events": "many",
+  "F17.mood": "many",
+  "F19.relationship": "many",
+  "F6.events": "many",
+  "F19.job": "one",
+  "F1.partner": "one",
+  "F17.employee": "many",
+  "F21.garden": "one",
+  "F17.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.phone"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.studies"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.job"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.employer"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.finances"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s12": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.gender"
+  },
+  "s13": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F10",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s19": {
+   "folders": [
+    "F11",
+    "F1"
+   ],
+   "slot": "F11.events"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.studies"
+  },
+  "s25": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.finances"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s32": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.rent"
+  },
+  "s33": {
+   "folders": [
+    "F9",
+    "F16",
+    "F1"
+   ],
+   "slot": "F9.phone"
+  },
+  "s34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s36": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F7",
+    "F17"
+   ],
+   "slot": "F1.job"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.employer"
+  },
+  "s40": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.relationship"
+  },
+  "s41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s42": {
+   "folders": [
+    "F3",
+    "F1",
+    "F18"
+   ],
+   "slot": "F3.events"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.studies"
+  },
+  "s44": {
+   "folders": [
+    "F17",
+    "F1"
+   ],
+   "slot": "F17.mood"
+  },
+  "s45": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.relationship"
+  },
+  "s46": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.events"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.partner"
+  },
+  "s48": {
+   "folders": [
+    "F17",
+    "F20"
+   ],
+   "slot": "F17.employee"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.diet"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F21",
+    "F12",
+    "F19"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s51": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.garden"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F22",
+    "F19"
+   ],
+   "slot": "F1.pet"
+  },
+  "s53": {
+   "folders": [
+    "F17",
+    "F1",
+    "F23"
+   ],
+   "slot": "F17.events"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F24",
+    "F17",
+    "F14"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F25",
+    "F22"
+   ],
+   "slot": "F1.pet"
+  },
+  "s56": {
+   "folders": [
+    "F17",
+    "F20",
+    "F1"
+   ],
+   "slot": "F17.employee"
+  },
+  "s57": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.job"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.studies"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F19",
+    "F4",
+    "F22",
+    "F25"
+   ],
+   "slot": "F1.partner"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F26",
+    "F14",
+    "F24",
+    "F17"
+   ],
+   "slot": "F1.vehicle"
+  }
+ }
+}

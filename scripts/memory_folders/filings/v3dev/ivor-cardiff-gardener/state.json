@@ -1,0 +1,379 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ivor",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Pontcanna allotments",
+   "type": "place",
+   "aliases": [
+    "Pontcanna community allotments",
+    "the allotments",
+    "Pontcanna"
+   ],
+   "link": "where Ivor has his allotment plot"
+  },
+  "F3": {
+   "name": "Volvo V50",
+   "type": "thing",
+   "aliases": [
+    "the old Volvo",
+    "2011 Volvo V50 estate",
+    "Volvo estate"
+   ],
+   "link": "Ivor's former car"
+  },
+  "F4": {
+   "name": "Nissan Leaf",
+   "type": "thing",
+   "aliases": [
+    "electric Nissan Leaf"
+   ],
+   "link": "Ivor's car"
+  },
+  "F5": {
+   "name": "Roath Park",
+   "type": "place",
+   "aliases": [
+    "Roath Park lake"
+   ],
+   "link": "where Ivor walked"
+  },
+  "F6": {
+   "name": "Gareth",
+   "type": "person",
+   "aliases": [
+    "my neighbor",
+    "Ivor's neighbor"
+   ],
+   "link": "Ivor's neighbor and walking partner"
+  },
+  "F7": {
+   "name": "Swansea",
+   "type": "place",
+   "aliases": [],
+   "link": "where Gareth moved"
+  },
+  "F8": {
+   "name": "Cardiff Civic Society",
+   "type": "organisation",
+   "aliases": [
+    "the Civic Society"
+   ],
+   "link": "where Ivor volunteers"
+  },
+  "F9": {
+   "name": "Chapter Arts Centre",
+   "type": "organisation",
+   "aliases": [
+    "Chapter"
+   ],
+   "link": "where Ivor's reading groups meet"
+  },
+  "F10": {
+   "name": "Bran",
+   "type": "pet",
+   "aliases": [
+    "Welsh terrier",
+    "the foster dog"
+   ],
+   "link": "Welsh terrier Ivor fostered"
+  },
+  "F11": {
+   "name": "Ivor's cardiologist",
+   "type": "person",
+   "aliases": [
+    "my cardiologist"
+   ],
+   "link": "Ivor's cardiologist"
+  },
+  "F12": {
+   "name": "Baxi boiler",
+   "type": "thing",
+   "aliases": [
+    "Baxi gas boiler",
+    "the boiler"
+   ],
+   "link": "Ivor's old gas boiler"
+  },
+  "F13": {
+   "name": "air-source heat pump",
+   "type": "thing",
+   "aliases": [
+    "heat pump"
+   ],
+   "link": "Ivor's new heating system"
+  },
+  "F14": {
+   "name": "Dylan",
+   "type": "person",
+   "aliases": [
+    "my grandson",
+    "Ivor's grandson"
+   ],
+   "link": "Ivor's grandson"
+  },
+  "F15": {
+   "name": "Newport",
+   "type": "place",
+   "aliases": [],
+   "link": "where Dylan does his apprenticeship"
+  },
+  "F16": {
+   "name": "Doro clamshell phone",
+   "type": "thing",
+   "aliases": [
+    "Doro",
+    "my Doro"
+   ],
+   "link": "Ivor's old phone"
+  },
+  "F17": {
+   "name": "iPhone SE",
+   "type": "thing",
+   "aliases": [
+    "spare iPhone SE"
+   ],
+   "link": "Ivor's phone"
+  },
+  "F18": {
+   "name": "Ivor's daughter",
+   "type": "person",
+   "aliases": [
+    "my daughter"
+   ],
+   "link": "Ivor's daughter"
+  },
+  "F19": {
+   "name": "Llanishen leisure centre",
+   "type": "organisation",
+   "aliases": [
+    "Llanishen"
+   ],
+   "link": "where Ivor does water aerobics"
+  },
+  "F20": {
+   "name": "Llandaff Cathedral",
+   "type": "place",
+   "aliases": [],
+   "link": "cathedral Ivor attended for evensong"
+  }
+ },
+ "slots": {
+  "F1.allotment": "one",
+  "F1.hobby": "many",
+  "F1.car": "one",
+  "F1.exercise": "one",
+  "F6.lives_in": "one",
+  "F1.volunteering": "one",
+  "F1.reading_group": "one",
+  "F1.pet": "many",
+  "F10.health": "many",
+  "F1.diet": "one",
+  "F1.heating": "one",
+  "F14.job": "one",
+  "F1.phone": "one",
+  "F1.plans": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.allotment"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.reading_group"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s7": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.health"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.allotment"
+  },
+  "s10": {
+   "folders": [
+    "F6",
+    "F7",
+    "F1",
+    "F5"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.reading_group"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.heating"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F14",
+    "F15",
+    "F1"
+   ],
+   "slot": "F14.job"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.phone"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.diet"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F19",
+    "F5"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.heating"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F17",
+    "F18",
+    "F16"
+   ],
+   "slot": "F1.phone"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.allotment"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

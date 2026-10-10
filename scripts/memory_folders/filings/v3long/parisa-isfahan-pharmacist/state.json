@@ -1,0 +1,793 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Parisa",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Bozorgmehr flat",
+   "type": "place",
+   "aliases": [
+    "second-floor two-bedroom flat in Bozorgmehr",
+    "our flat in Bozorgmehr",
+    "Bozorgmehr place",
+    "Bozorgmehr flat"
+   ],
+   "link": "where Parisa lives"
+  },
+  "F3": {
+   "name": "Sina Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Sina Hospital"
+   ],
+   "link": "where Parisa worked"
+  },
+  "F4": {
+   "name": "Kaveh",
+   "type": "person",
+   "aliases": [
+    "Kaveh"
+   ],
+   "link": "Parisa's partner"
+  },
+  "F5": {
+   "name": "Naghsh-e Jahan Heritage Foundation",
+   "type": "organisation",
+   "aliases": [
+    "Naghsh-e Jahan Heritage Foundation"
+   ],
+   "link": "where Kaveh works"
+  },
+  "F6": {
+   "name": "Samsung Galaxy A52",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy A52",
+    "my phone"
+   ],
+   "link": "Parisa's phone"
+  },
+  "F7": {
+   "name": "White Peugeot 206",
+   "type": "thing",
+   "aliases": [
+    "white Peugeot 206",
+    "the 206",
+    "my white Peugeot 206"
+   ],
+   "link": "Parisa's car"
+  },
+  "F8": {
+   "name": "Dr. Hosseini",
+   "type": "person",
+   "aliases": [
+    "Dr. Hosseini"
+   ],
+   "link": "Parisa's doctor"
+  },
+  "F9": {
+   "name": "Zayandeh Gym",
+   "type": "place",
+   "aliases": [
+    "Zayandeh",
+    "Zayandeh Gym"
+   ],
+   "link": "gym where Parisa did Pilates"
+  },
+  "F10": {
+   "name": "Arash",
+   "type": "person",
+   "aliases": [
+    "my younger brother",
+    "Arash",
+    "Parisa's brother"
+   ],
+   "link": "Parisa's brother"
+  },
+  "F11": {
+   "name": "Nemazee Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Nemazee Hospital"
+   ],
+   "link": "where Arash does his internship"
+  },
+  "F12": {
+   "name": "Parisa's landlord",
+   "type": "person",
+   "aliases": [
+    "Landlord",
+    "our landlord",
+    "my landlord"
+   ],
+   "link": "Parisa's landlord"
+  },
+  "F13": {
+   "name": "Makhmal",
+   "type": "pet",
+   "aliases": [
+    "Makhmal"
+   ],
+   "link": "Parisa's grandfather's dog"
+  },
+  "F14": {
+   "name": "Red Crescent clinic on Taleghani",
+   "type": "organisation",
+   "aliases": [
+    "Red Crescent clinic on Taleghani",
+    "Red Crescent clinic"
+   ],
+   "link": "where Parisa volunteers"
+  },
+  "F15": {
+   "name": "Noor Specialized Clinic",
+   "type": "organisation",
+   "aliases": [
+    "Noor Specialized Clinic"
+   ],
+   "link": "where Parisa works"
+  },
+  "F16": {
+   "name": "Google Pixel 8 Pro",
+   "type": "thing",
+   "aliases": [
+    "Google Pixel 8 Pro",
+    "Kaveh's phone"
+   ],
+   "link": "Kaveh's phone"
+  },
+  "F17": {
+   "name": "Farabi clinic",
+   "type": "organisation",
+   "aliases": [
+    "Farabi clinic"
+   ],
+   "link": "where Parisa does triage rotations"
+  },
+  "F18": {
+   "name": "Dr. Farhadi",
+   "type": "person",
+   "aliases": [
+    "Dr. Farhadi"
+   ],
+   "link": "Parisa's obstetrician"
+  },
+  "F19": {
+   "name": "Barfi",
+   "type": "pet",
+   "aliases": [
+    "Barfi"
+   ],
+   "link": "Parisa's cat"
+  },
+  "F20": {
+   "name": "Kosar pool",
+   "type": "place",
+   "aliases": [
+    "Kosar pool"
+   ],
+   "link": "where Parisa does aqua aerobics"
+  },
+  "F21": {
+   "name": "Mardavij flat",
+   "type": "place",
+   "aliases": [
+    "3-bedroom flat in Mardavij",
+    "our new Mardavij flat",
+    "Mardavij flat",
+    "our Mardavij building"
+   ],
+   "link": "where Parisa lives"
+  },
+  "F22": {
+   "name": "Chehel Sotoun Conservation Studio",
+   "type": "organisation",
+   "aliases": [
+    "Chehel Sotoun Conservation Studio"
+   ],
+   "link": "where Kaveh works"
+  },
+  "F23": {
+   "name": "Dr. Mirzadeh's Central Pharmacy",
+   "type": "organisation",
+   "aliases": [
+    "Dr. Mirzadeh",
+    "Dr. Mirzadeh's Central Pharmacy",
+    "Dr. Mirzadeh's Central Pharmacy on Chaharbagh Bala",
+    "Mirzadeh pharmacy"
+   ],
+   "link": "where Parisa works"
+  },
+  "F24": {
+   "name": "Samsung Galaxy S24",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy S24",
+    "Samsung Galaxy S24 in marble gray"
+   ],
+   "link": "Parisa's phone"
+  },
+  "F25": {
+   "name": "Shahrzad Restaurant",
+   "type": "place",
+   "aliases": [
+    "Shahrzad Restaurant"
+   ],
+   "link": "restaurant Parisa visited"
+  },
+  "F26": {
+   "name": "Parisa's father",
+   "type": "person",
+   "aliases": [
+    "Baba",
+    "my parents",
+    "my dad"
+   ],
+   "link": "Parisa's father"
+  },
+  "F27": {
+   "name": "Parisa's mother",
+   "type": "person",
+   "aliases": [
+    "Maman",
+    "my parents",
+    "my mom"
+   ],
+   "link": "Parisa's mother"
+  },
+  "F28": {
+   "name": "Sina Hospital (Tehran)",
+   "type": "organisation",
+   "aliases": [
+    "Sina Hospital in Tehran",
+    "Sina Hospital"
+   ],
+   "link": "where Arash does his residency"
+  },
+  "F29": {
+   "name": "Tahereh",
+   "type": "person",
+   "aliases": [
+    "my aunt Tahereh",
+    "aunt Tahereh"
+   ],
+   "link": "Parisa's aunt"
+  },
+  "F30": {
+   "name": "Tahereh's house",
+   "type": "place",
+   "aliases": [
+    "my aunt Tahereh's house in Jolfa",
+    "Tahereh's house"
+   ],
+   "link": "where Parisa's aunt lives"
+  },
+  "F31": {
+   "name": "Mina",
+   "type": "person",
+   "aliases": [
+    "Mina",
+    "my colleague Mina"
+   ],
+   "link": "Parisa's colleague"
+  },
+  "F32": {
+   "name": "Isfahan Calligraphers Association",
+   "type": "organisation",
+   "aliases": [
+    "Isfahan Calligraphers Association"
+   ],
+   "link": "where Parisa takes calligraphy classes"
+  },
+  "F33": {
+   "name": "Bank Pasargad on Chaharbagh",
+   "type": "organisation",
+   "aliases": [
+    "Bank Pasargad on Chaharbagh",
+    "Bank Pasargad"
+   ],
+   "link": "Parisa's bank"
+  },
+  "F34": {
+   "name": "Elham",
+   "type": "person",
+   "aliases": [
+    "coach Elham",
+    "Elham"
+   ],
+   "link": "Parisa's Pilates coach"
+  },
+  "F35": {
+   "name": "Kashan",
+   "type": "place",
+   "aliases": [
+    "Kashan"
+   ],
+   "link": "trip destination"
+  },
+  "F36": {
+   "name": "Samand",
+   "type": "thing",
+   "aliases": [
+    "his Samand",
+    "Kaveh's Samand",
+    "Samand"
+   ],
+   "link": "Kaveh's car"
+  },
+  "F37": {
+   "name": "Simin",
+   "type": "person",
+   "aliases": [
+    "Simin joon",
+    "Simin"
+   ],
+   "link": "Parisa's friend"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F4.job": "one",
+  "F1.phone": "one",
+  "F1.car": "one",
+  "F1.studies": "many",
+  "F1.medication": "many",
+  "F1.sport": "many",
+  "F2.finances": "one",
+  "F10.studies": "one",
+  "F13.pet": "one",
+  "F1.health": "many",
+  "F1.finances": "many",
+  "F1.routine": "many",
+  "F4.phone": "one",
+  "F1.commute": "one",
+  "F18.schedule": "many",
+  "F1.pet": "many",
+  "F1.diet": "many",
+  "F21.features": "many",
+  "F1.events": "many",
+  "F10.job": "one",
+  "F1.temporary_stay": "one",
+  "F1.hobby": "many",
+  "F28.schedule": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F5"
+   ],
+   "slot": "F4.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F7",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s9": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.finances"
+  },
+  "s10": {
+   "folders": [
+    "F10",
+    "F11",
+    "F1"
+   ],
+   "slot": "F10.studies"
+  },
+  "s11": {
+   "folders": [
+    "F2",
+    "F12",
+    "F1"
+   ],
+   "slot": "F2.finances"
+  },
+  "s12": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.pet"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F15",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s18": {
+   "folders": [
+    "F4",
+    "F16"
+   ],
+   "slot": "F4.phone"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.job"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.commute"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.pet"
+  },
+  "s24": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F18.schedule"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F20",
+    "F9"
+   ],
+   "slot": "F1.sport"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.diet"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F21",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s29": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.features"
+  },
+  "s30": {
+   "folders": [
+    "F4",
+    "F22",
+    "F5"
+   ],
+   "slot": "F4.job"
+  },
+  "s31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F23",
+    "F15"
+   ],
+   "slot": "F1.job"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.phone"
+  },
+  "s34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F25",
+    "F4",
+    "F26",
+    "F27"
+   ],
+   "slot": "F1.events"
+  },
+  "s36": {
+   "folders": [
+    "F10",
+    "F28",
+    "F11"
+   ],
+   "slot": "F10.job"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F30",
+    "F29",
+    "F21"
+   ],
+   "slot": "F1.temporary_stay"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.commute"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.medication"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F32"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F33"
+   ],
+   "slot": "F1.finances"
+  },
+  "s44": {
+   "folders": [
+    "F28",
+    "F10"
+   ],
+   "slot": "F28.schedule"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F9",
+    "F34",
+    "F20"
+   ],
+   "slot": "F1.sport"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F35",
+    "F4"
+   ],
+   "slot": "F1.plans"
+  },
+  "s47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F14",
+    "F17"
+   ],
+   "slot": "F1.job"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.medication"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.medication"
+  },
+  "s52": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.job"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.diet"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F9",
+    "F34"
+   ],
+   "slot": "F1.sport"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.health"
+  },
+  "s57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F4",
+    "F23",
+    "F31",
+    "F36"
+   ],
+   "slot": "F1.commute"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F37"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

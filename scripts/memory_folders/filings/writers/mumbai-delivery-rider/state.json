@@ -1,0 +1,407 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Mumbai",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Swiggy",
+   "type": "organisation",
+   "aliases": [
+    "swiggy"
+   ],
+   "link": "where Mumbai worked"
+  },
+  "F3": {
+   "name": "Andheri",
+   "type": "place",
+   "aliases": [
+    "andheri"
+   ],
+   "link": "where Mumbai lived"
+  },
+  "F4": {
+   "name": "Splendor",
+   "type": "thing",
+   "aliases": [
+    "splendor",
+    "my bike",
+    "bike"
+   ],
+   "link": "Mumbai's former bike"
+  },
+  "F5": {
+   "name": "Pooja",
+   "type": "person",
+   "aliases": [
+    "my gf",
+    "gf",
+    "pooja"
+   ],
+   "link": "Mumbai's girlfriend"
+  },
+  "F6": {
+   "name": "Pune",
+   "type": "place",
+   "aliases": [
+    "pune"
+   ],
+   "link": "where Pooja studied"
+  },
+  "F7": {
+   "name": "Redmi Note 9",
+   "type": "thing",
+   "aliases": [
+    "redmi note 9",
+    "old redmi"
+   ],
+   "link": "Mumbai's former phone"
+  },
+  "F8": {
+   "name": "Rohan",
+   "type": "person",
+   "aliases": [
+    "cousin Rohan",
+    "cousin"
+   ],
+   "link": "Mumbai's cousin"
+  },
+  "F9": {
+   "name": "Zomato",
+   "type": "organisation",
+   "aliases": [
+    "zomato"
+   ],
+   "link": "where Mumbai works"
+  },
+  "F10": {
+   "name": "Mumbai's little brother",
+   "type": "person",
+   "aliases": [
+    "my little bro",
+    "little bro"
+   ],
+   "link": "Mumbai's brother"
+  },
+  "F11": {
+   "name": "Realme Narzo",
+   "type": "thing",
+   "aliases": [
+    "realme narzo",
+    "realme"
+   ],
+   "link": "Mumbai's former phone"
+  },
+  "F12": {
+   "name": "Dadar",
+   "type": "place",
+   "aliases": [
+    "dadar"
+   ],
+   "link": "where Pooja's mother lives"
+  },
+  "F13": {
+   "name": "Pulsar 150",
+   "type": "thing",
+   "aliases": [
+    "pulsar 150",
+    "pulsar"
+   ],
+   "link": "Mumbai's bike"
+  },
+  "F14": {
+   "name": "Kurla",
+   "type": "place",
+   "aliases": [
+    "kurla"
+   ],
+   "link": "where Mumbai bought the Pulsar"
+  },
+  "F15": {
+   "name": "Faiz",
+   "type": "person",
+   "aliases": [
+    "faiz"
+   ],
+   "link": "Mumbai's former roommate"
+  },
+  "F16": {
+   "name": "Malad",
+   "type": "place",
+   "aliases": [
+    "malad"
+   ],
+   "link": "where Mumbai lived"
+  },
+  "F17": {
+   "name": "Dubai",
+   "type": "place",
+   "aliases": [
+    "dubai"
+   ],
+   "link": "where Faiz moved for work"
+  },
+  "F18": {
+   "name": "Deloitte",
+   "type": "organisation",
+   "aliases": [
+    "deloitte"
+   ],
+   "link": "where Pooja works"
+  },
+  "F19": {
+   "name": "Bandra",
+   "type": "place",
+   "aliases": [
+    "bandra"
+   ],
+   "link": "where Deloitte office is"
+  },
+  "F20": {
+   "name": "Uttar Pradesh",
+   "type": "place",
+   "aliases": [
+    "UP",
+    "my village in UP"
+   ],
+   "link": "Mumbai's home village"
+  },
+  "F21": {
+   "name": "Goregaon",
+   "type": "place",
+   "aliases": [
+    "goregaon"
+   ],
+   "link": "where Mumbai and Pooja live"
+  },
+  "F22": {
+   "name": "Samsung M34",
+   "type": "thing",
+   "aliases": [
+    "samsung m34"
+   ],
+   "link": "Mumbai's phone"
+  },
+  "F23": {
+   "name": "Blinkit",
+   "type": "organisation",
+   "aliases": [
+    "blinkit"
+   ],
+   "link": "where Rohan works"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.vehicle": "one",
+  "F5.studies": "one",
+  "F1.routine": "many",
+  "F1.diet": "one",
+  "F1.phone": "one",
+  "F8.job": "one",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F5.lives_in": "one",
+  "F15.plans": "many",
+  "F15.events": "many",
+  "F5.job": "one",
+  "F4.events": "many",
+  "F13.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.studies"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F8",
+    "F9"
+   ],
+   "slot": "F8.job"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F7",
+    "F10"
+   ],
+   "slot": "F1.phone"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F9",
+    "F2"
+   ],
+   "slot": "F1.plans"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s13": {
+   "folders": [
+    "F5",
+    "F12"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F13",
+    "F4",
+    "F14"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F15",
+    "F16"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s16": {
+   "folders": [
+    "F15",
+    "F17"
+   ],
+   "slot": "F15.plans"
+  },
+  "s17": {
+   "folders": [
+    "F15",
+    "F1",
+    "F16"
+   ],
+   "slot": "F15.events"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s19": {
+   "folders": [
+    "F5",
+    "F18",
+    "F19"
+   ],
+   "slot": "F5.job"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.plans"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F5",
+    "F21"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F22",
+    "F11"
+   ],
+   "slot": "F1.phone"
+  },
+  "s23": {
+   "folders": [
+    "F13",
+    "F1",
+    "F5"
+   ],
+   "slot": "F13.events"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s25": {
+   "folders": [
+    "F8",
+    "F23",
+    "F9"
+   ],
+   "slot": "F8.job"
+  }
+ }
+}

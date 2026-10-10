@@ -1,0 +1,328 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Manila",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "UST",
+   "type": "organisation",
+   "aliases": [
+    "uni",
+    "University of Santo Tomas"
+   ],
+   "link": "where Manila studies"
+  },
+  "F3": {
+   "name": "Sampaloc dorm",
+   "type": "place",
+   "aliases": [
+    "the dorm",
+    "dorm sa sampaloc",
+    "dorm"
+   ],
+   "link": "Manila's former dorm"
+  },
+  "F4": {
+   "name": "Jollibee",
+   "type": "organisation",
+   "aliases": [
+    "jollibee branch"
+   ],
+   "link": "where Manila works"
+  },
+  "F5": {
+   "name": "Miggy",
+   "type": "person",
+   "aliases": [
+    "my bf",
+    "bf miggy",
+    "my ex"
+   ],
+   "link": "Manila's ex-boyfriend"
+  },
+  "F6": {
+   "name": "DLSU",
+   "type": "organisation",
+   "aliases": [
+    "De La Salle University"
+   ],
+   "link": "where Miggy studies"
+  },
+  "F7": {
+   "name": "Carla",
+   "type": "person",
+   "aliases": [
+    "my roommate carla",
+    "my roommate"
+   ],
+   "link": "Manila's roommate"
+  },
+  "F8": {
+   "name": "Manila's tita",
+   "type": "person",
+   "aliases": [
+    "my tita in dubai",
+    "my tita",
+    "tita"
+   ],
+   "link": "Manila's aunt"
+  },
+  "F9": {
+   "name": "Manila's little brother",
+   "type": "person",
+   "aliases": [
+    "my little bro",
+    "little bro"
+   ],
+   "link": "Manila's brother"
+  },
+  "F10": {
+   "name": "UST Choir",
+   "type": "organisation",
+   "aliases": [
+    "the choir sa uni",
+    "choir"
+   ],
+   "link": "Manila's former choir"
+  },
+  "F11": {
+   "name": "Shopee",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Manila sells photocards"
+  },
+  "F12": {
+   "name": "Manila's parents",
+   "type": "person",
+   "aliases": [
+    "my parents",
+    "parents"
+   ],
+   "link": "Manila's parents"
+  },
+  "F13": {
+   "name": "Cebu",
+   "type": "place",
+   "aliases": [
+    "home sa cebu"
+   ],
+   "link": "Manila's hometown"
+  },
+  "F14": {
+   "name": "Manila's condo",
+   "type": "place",
+   "aliases": [
+    "condo near ust",
+    "condo"
+   ],
+   "link": "Manila's condo"
+  }
+ },
+ "slots": {
+  "F1.studies": "one",
+  "F1.lives_in": "one",
+  "F1.job": "many",
+  "F1.routine": "many",
+  "F1.health": "many",
+  "F1.phone": "one",
+  "F1.gaming": "many",
+  "F5.studies": "one",
+  "F1.partner": "one",
+  "F7.job": "many",
+  "F9.phone": "one",
+  "F1.hobby": "many",
+  "F1.side_hustle": "many",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F1.trip": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gaming"
+  },
+  "s8": {
+   "folders": [
+    "F5",
+    "F1",
+    "F6"
+   ],
+   "slot": "F5.studies"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F7",
+    "F4",
+    "F3"
+   ],
+   "slot": "F7.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.side_hustle"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.events"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.plans"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.trip"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.studies"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gaming"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F14",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.partner"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.job"
+  }
+ }
+}

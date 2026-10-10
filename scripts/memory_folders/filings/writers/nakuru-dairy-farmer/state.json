@@ -1,0 +1,313 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Nakuru",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "the cooperative at njoro",
+   "type": "organisation",
+   "aliases": [
+    "cooperative at njoro",
+    "coop",
+    "the coop"
+   ],
+   "link": "dairy cooperative Nakuru supplied milk to"
+  },
+  "F3": {
+   "name": "Honda 125",
+   "type": "thing",
+   "aliases": [
+    "honda",
+    "the honda"
+   ],
+   "link": "Nakuru's motorcycle"
+  },
+  "F4": {
+   "name": "Wanjiru",
+   "type": "person",
+   "aliases": [
+    "wife",
+    "my wife",
+    "Nakuru's wife"
+   ],
+   "link": "Nakuru's wife"
+  },
+  "F5": {
+   "name": "Kevin",
+   "type": "person",
+   "aliases": [
+    "son",
+    "my son",
+    "Nakuru's son"
+   ],
+   "link": "Nakuru's son"
+  },
+  "F6": {
+   "name": "Egerton",
+   "type": "organisation",
+   "aliases": [
+    "egerton university"
+   ],
+   "link": "where Kevin studies"
+  },
+  "F7": {
+   "name": "Gor Mahia",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football team Nakuru supports"
+  },
+  "F8": {
+   "name": "Mzee Otieno",
+   "type": "person",
+   "aliases": [
+    "my neighbor",
+    "neighbor",
+    "otieno",
+    "Nakuru's neighbor"
+   ],
+   "link": "Nakuru's neighbor"
+  },
+  "F9": {
+   "name": "Nakuru's brother-in-law",
+   "type": "person",
+   "aliases": [
+    "my brother in law",
+    "brother in law",
+    "my brother-in-law",
+    "brother-in-law"
+   ],
+   "link": "Nakuru's brother-in-law"
+  },
+  "F10": {
+   "name": "Brookside",
+   "type": "organisation",
+   "aliases": [],
+   "link": "dairy company Nakuru supplies milk to"
+  },
+  "F11": {
+   "name": "Boxer 150",
+   "type": "thing",
+   "aliases": [
+    "boxer",
+    "used boxer 150"
+   ],
+   "link": "Nakuru's motorcycle"
+  },
+  "F12": {
+   "name": "Nakuru's cousin",
+   "type": "person",
+   "aliases": [
+    "my cousin",
+    "cousin"
+   ],
+   "link": "Nakuru's cousin"
+  }
+ },
+ "slots": {
+  "F1.farming": "many",
+  "F1.routine": "many",
+  "F1.car": "one",
+  "F4.job": "one",
+  "F5.studies": "one",
+  "F1.finances": "many",
+  "F1.medication": "many",
+  "F1.sport": "many",
+  "F8.farming": "many",
+  "F5.events": "many",
+  "F1.trip": "many",
+  "F1.events": "many",
+  "F11.details": "one",
+  "F4.trip": "many",
+  "F7.events": "many",
+  "F5.job": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.farming"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.farming"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s5": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.job"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F1",
+    "F6"
+   ],
+   "slot": "F5.studies"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.finances"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.sport"
+  },
+  "s10": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.farming"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.farming"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.farming"
+  },
+  "s13": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.trip"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.farming"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F11",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "s19": {
+   "folders": [
+    "F11",
+    "F9"
+   ],
+   "slot": "F11.details"
+  },
+  "s20": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.trip"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.farming"
+  },
+  "s23": {
+   "folders": [
+    "F5",
+    "F1",
+    "F8"
+   ],
+   "slot": "F5.events"
+  },
+  "s24": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.farming"
+  },
+  "s26": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  }
+ }
+}

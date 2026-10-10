@@ -1,0 +1,341 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Walter",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Kettering",
+   "type": "place",
+   "aliases": [
+    "Kettering, Ohio"
+   ],
+   "link": "where Walter lives"
+  },
+  "F3": {
+   "name": "June",
+   "type": "person",
+   "aliases": [
+    "my wife June",
+    "my wife",
+    "wife"
+   ],
+   "link": "Walter's wife"
+  },
+  "F4": {
+   "name": "Bob",
+   "type": "person",
+   "aliases": [
+    "my neighbour Bob",
+    "my neighbour",
+    "neighbour Bob"
+   ],
+   "link": "Walter's neighbour"
+  },
+  "F5": {
+   "name": "Beth",
+   "type": "person",
+   "aliases": [
+    "our daughter Beth",
+    "our daughter"
+   ],
+   "link": "Walter's daughter"
+  },
+  "F6": {
+   "name": "Columbus",
+   "type": "place",
+   "aliases": [
+    "Columbus"
+   ],
+   "link": "where Beth lives"
+  },
+  "F7": {
+   "name": "Greg",
+   "type": "person",
+   "aliases": [
+    "our son Greg",
+    "our son"
+   ],
+   "link": "Walter's son"
+  },
+  "F8": {
+   "name": "Phoenix",
+   "type": "place",
+   "aliases": [
+    "Phoenix"
+   ],
+   "link": "where Greg lives"
+  },
+  "F9": {
+   "name": "Cincinnati Reds",
+   "type": "organisation",
+   "aliases": [
+    "Reds"
+   ],
+   "link": "baseball team Walter follows"
+  },
+  "F10": {
+   "name": "Pittsburgh",
+   "type": "place",
+   "aliases": [
+    "Pittsburgh"
+   ],
+   "link": "where June's sister's funeral took place"
+  },
+  "F11": {
+   "name": "Dayton",
+   "type": "place",
+   "aliases": [
+    "Dayton"
+   ],
+   "link": "where Greg lives"
+  },
+  "F12": {
+   "name": "Wright-Patt",
+   "type": "organisation",
+   "aliases": [
+    "Wright-Patt"
+   ],
+   "link": "where Greg works"
+  },
+  "F13": {
+   "name": "Maple Court",
+   "type": "place",
+   "aliases": [
+    "Maple Court"
+   ],
+   "link": "where Walter lives"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F1.routine": "many",
+  "F1.hobby": "many",
+  "F1.sport": "many",
+  "F4.sport": "many",
+  "F1.car": "one",
+  "F1.diet": "one",
+  "F1.medication": "many",
+  "F5.lives_in": "one",
+  "F5.job": "one",
+  "F5.family": "many",
+  "F5.routine": "many",
+  "F7.lives_in": "one",
+  "F7.routine": "many",
+  "F1.phone": "one",
+  "F1.events": "many",
+  "F1.health": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.sport"
+  },
+  "s7": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.sport"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.car"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.diet"
+  },
+  "s15": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s16": {
+   "folders": [
+    "F7",
+    "F8",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F10",
+    "F3"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.car"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F5",
+    "F3"
+   ],
+   "slot": "F1.phone"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s28": {
+   "folders": [
+    "F7",
+    "F11",
+    "F12"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F3",
+    "F13"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

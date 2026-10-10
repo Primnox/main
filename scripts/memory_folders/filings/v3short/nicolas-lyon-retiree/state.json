@@ -1,0 +1,364 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Nicolas",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Geneviève",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Nicolas's wife"
+   ],
+   "link": "Nicolas's wife"
+  },
+  "F3": {
+   "name": "Croix-Rousse apartment",
+   "type": "place",
+   "aliases": [
+    "Croix-Rousse",
+    "fourth floor apartment"
+   ],
+   "link": "Nicolas's former home"
+  },
+  "F4": {
+   "name": "Monplaisir garden flat",
+   "type": "place",
+   "aliases": [
+    "Monplaisir",
+    "ground floor garden flat"
+   ],
+   "link": "where Nicolas lives now"
+  },
+  "F5": {
+   "name": "Lyon municipal archives",
+   "type": "organisation",
+   "aliases": [
+    "the archives",
+    "municipal archives"
+   ],
+   "link": "where Nicolas volunteers"
+  },
+  "F6": {
+   "name": "Peugeot 206",
+   "type": "thing",
+   "aliases": [
+    "the Peugeot",
+    "our old Peugeot"
+   ],
+   "link": "Nicolas's old car"
+  },
+  "F7": {
+   "name": "BNP Paribas",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Nicolas's former checking bank"
+  },
+  "F8": {
+   "name": "Crédit Agricole",
+   "type": "organisation",
+   "aliases": [
+    "Credit Agricole"
+   ],
+   "link": "Nicolas's former savings bank"
+  },
+  "F9": {
+   "name": "La Banque Postale",
+   "type": "organisation",
+   "aliases": [
+    "Banque Postale"
+   ],
+   "link": "Nicolas's joint bank"
+  },
+  "F10": {
+   "name": "Henri",
+   "type": "pet",
+   "aliases": [
+    "wirehaired dachshund"
+   ],
+   "link": "Nicolas's dachshund"
+  },
+  "F11": {
+   "name": "Lucas",
+   "type": "person",
+   "aliases": [
+    "my grandson"
+   ],
+   "link": "Nicolas's grandson"
+  },
+  "F12": {
+   "name": "Croix-Rousse boules association",
+   "type": "organisation",
+   "aliases": [
+    "boules association",
+    "pétanque club"
+   ],
+   "link": "Nicolas's pétanque club"
+  },
+  "F13": {
+   "name": "Nicolas's cardiologist",
+   "type": "person",
+   "aliases": [
+    "cardiologist"
+   ],
+   "link": "Nicolas's cardiologist"
+  },
+  "F14": {
+   "name": "TCL",
+   "type": "organisation",
+   "aliases": [
+    "TCL transit pass",
+    "TCL bus"
+   ],
+   "link": "Lyon public transport"
+  },
+  "F15": {
+   "name": "Brasserie Georges",
+   "type": "organisation",
+   "aliases": [],
+   "link": "restaurant of the family anniversary lunch"
+  },
+  "F16": {
+   "name": "Barnabé",
+   "type": "pet",
+   "aliases": [
+    "rescue basset hound"
+   ],
+   "link": "Nicolas's basset hound"
+  },
+  "F17": {
+   "name": "Monplaisir municipal pool",
+   "type": "organisation",
+   "aliases": [
+    "the municipal pool"
+   ],
+   "link": "where Nicolas does water aerobics"
+  },
+  "F18": {
+   "name": "Gitane electric bicycle",
+   "type": "thing",
+   "aliases": [
+    "electric bicycle",
+    "Gitane"
+   ],
+   "link": "Nicolas's bike"
+  },
+  "F19": {
+   "name": "Brittany",
+   "type": "place",
+   "aliases": [],
+   "link": "possible holiday destination"
+  },
+  "F20": {
+   "name": "Paris",
+   "type": "place",
+   "aliases": [],
+   "link": "where Lucas studies"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.volunteering": "one",
+  "F1.transport": "one",
+  "F1.finances": "many",
+  "F1.diet": "one",
+  "F1.pet": "many",
+  "F11.studies": "one",
+  "F1.sport": "one",
+  "F4.features": "many",
+  "F1.likes": "many",
+  "F1.events": "many",
+  "F10.events": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.transport"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.finances"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s8": {
+   "folders": [
+    "F11",
+    "F20",
+    "F1"
+   ],
+   "slot": "F11.studies"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.sport"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.features"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F6",
+    "F14"
+   ],
+   "slot": "F1.transport"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F15",
+    "F11"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F16",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.sport"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F2",
+    "F17"
+   ],
+   "slot": "F1.sport"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F18",
+    "F14"
+   ],
+   "slot": "F1.transport"
+  },
+  "s20": {
+   "folders": [
+    "F10",
+    "F16",
+    "F4"
+   ],
+   "slot": "F10.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F9",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.likes"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.plans"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

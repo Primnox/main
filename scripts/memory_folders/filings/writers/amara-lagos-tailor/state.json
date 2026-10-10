@@ -1,0 +1,323 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Amara",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Amara's tailoring shop",
+   "type": "organisation",
+   "aliases": [
+    "Ikeja shop",
+    "my tailoring shop",
+    "tailoring shop",
+    "the Ikeja shop",
+    "the shop"
+   ],
+   "link": "Amara's shop"
+  },
+  "F3": {
+   "name": "Amara's flat",
+   "type": "place",
+   "aliases": [
+    "home",
+    "two-bedroom flat in Surulere",
+    "my flat"
+   ],
+   "link": "where Amara lives"
+  },
+  "F4": {
+   "name": "Bisi",
+   "type": "person",
+   "aliases": [
+    "my apprentice Bisi",
+    "Amara's apprentice Bisi"
+   ],
+   "link": "Amara's apprentice"
+  },
+  "F5": {
+   "name": "Kelechi",
+   "type": "person",
+   "aliases": [
+    "my apprentice Kelechi",
+    "Amara's apprentice Kelechi"
+   ],
+   "link": "Amara's apprentice"
+  },
+  "F6": {
+   "name": "Chidi",
+   "type": "person",
+   "aliases": [
+    "my little brother",
+    "my little brother Chidi",
+    "Amara's brother"
+   ],
+   "link": "Amara's brother"
+  },
+  "F7": {
+   "name": "Amara's mum",
+   "type": "person",
+   "aliases": [
+    "Mum",
+    "my mum"
+   ],
+   "link": "Amara's mother"
+  },
+  "F8": {
+   "name": "Emeka",
+   "type": "person",
+   "aliases": [
+    "Amara's boyfriend",
+    "Amara's husband",
+    "husband",
+    "my boyfriend Emeka",
+    "my fiancé Emeka",
+    "my husband"
+   ],
+   "link": "Amara's husband"
+  },
+  "F9": {
+   "name": "Balogun Market",
+   "type": "place",
+   "aliases": [
+    "Balogun market"
+   ],
+   "link": "market where Amara buys fabric"
+  },
+  "F10": {
+   "name": "Abuja",
+   "type": "place",
+   "aliases": [
+    "Abuja"
+   ],
+   "link": "city where Amara moved"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.phone": "one",
+  "F1.diet": "many",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.routine": "many",
+  "F1.partner": "one",
+  "F1.finances": "many",
+  "F1.exercise": "one",
+  "F1.languages": "many",
+  "F1.trip": "many",
+  "F1.studies": "many",
+  "F1.relationship": "many",
+  "F2.location": "one",
+  "F2.atmosphere": "many",
+  "F4.events": "many",
+  "F5.relationship": "one",
+  "F6.lives_in": "one",
+  "F7.lives_in": "one",
+  "F8.job": "one",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4",
+    "F5",
+    "F1",
+    "F2"
+   ],
+   "slot": "F4.events"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.commute"
+  },
+  "s5": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s8": {
+   "folders": [
+    "F2",
+    "F4",
+    "F5"
+   ],
+   "slot": "F2.atmosphere"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s12": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s16": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.location"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s22": {
+   "folders": [
+    "F4",
+    "F1",
+    "F2"
+   ],
+   "slot": "F4.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s24": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.location"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.exercise"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.finances"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F8",
+    "F7"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F10",
+    "F8",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

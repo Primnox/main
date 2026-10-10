@@ -1,0 +1,498 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tigran",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Yerevan",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tigran lives"
+  },
+  "F3": {
+   "name": "Lusine",
+   "type": "person",
+   "aliases": [
+    "my granddaughter",
+    "Tigran's granddaughter"
+   ],
+   "link": "Tigran's granddaughter"
+  },
+  "F4": {
+   "name": "Aram",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Tigran's brother"
+   ],
+   "link": "Tigran's brother"
+  },
+  "F5": {
+   "name": "Ararat Valley Co-op",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Tigran works"
+  },
+  "F6": {
+   "name": "Anahit",
+   "type": "person",
+   "aliases": [
+    "Tigran's partner",
+    "my partner"
+   ],
+   "link": "Tigran's ex-partner"
+  },
+  "F7": {
+   "name": "Lada Niva",
+   "type": "thing",
+   "aliases": [],
+   "link": "Tigran's car"
+  },
+  "F8": {
+   "name": "Levon",
+   "type": "person",
+   "aliases": [
+    "Tigran's manager",
+    "my manager"
+   ],
+   "link": "Tigran's former manager"
+  },
+  "F9": {
+   "name": "GUM Market",
+   "type": "place",
+   "aliases": [],
+   "link": "Tigran's favorite market"
+  },
+  "F10": {
+   "name": "Vartan",
+   "type": "pet",
+   "aliases": [
+    "my tortoise",
+    "Tigran's tortoise"
+   ],
+   "link": "Tigran's tortoise"
+  },
+  "F11": {
+   "name": "Shuka on Komitas Avenue",
+   "type": "place",
+   "aliases": [
+    "the Shuka on Komitas Avenue"
+   ],
+   "link": "Tigran's favorite shop"
+  },
+  "F12": {
+   "name": "France",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aram lives"
+  },
+  "F13": {
+   "name": "Vahan",
+   "type": "person",
+   "aliases": [
+    "my manager",
+    "Tigran's manager"
+   ],
+   "link": "Tigran's manager"
+  },
+  "F14": {
+   "name": "Duduk",
+   "type": "thing",
+   "aliases": [],
+   "link": "instrument Tigran played"
+  },
+  "F15": {
+   "name": "Kamancha",
+   "type": "thing",
+   "aliases": [],
+   "link": "instrument Tigran plays"
+  },
+  "F16": {
+   "name": "Lyon",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aram lives"
+  },
+  "F17": {
+   "name": "Karine",
+   "type": "person",
+   "aliases": [
+    "my girlfriend",
+    "Tigran's girlfriend"
+   ],
+   "link": "Tigran's ex-girlfriend"
+  },
+  "F18": {
+   "name": "Erebuni district",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tigran is looking to buy a house"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.relationship": "many",
+  "F1.lives_with": "many",
+  "F1.age": "one",
+  "F1.job": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.phone": "one",
+  "F1.partner": "one",
+  "F1.car": "one",
+  "F1.goal": "many",
+  "F1.manager": "one",
+  "F1.smoking": "one",
+  "F1.routine": "many",
+  "F1.likes": "many",
+  "F4.plans": "many",
+  "F1.pet": "many",
+  "F1.plans": "many",
+  "F4.lives_in": "one",
+  "F4.likes": "many",
+  "F1.hobby": "many",
+  "F1.trip": "many",
+  "F10.dislikes": "many",
+  "F7.health": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.relationship"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_with"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.job"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.car"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.goal"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.job"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F8",
+    "F5"
+   ],
+   "slot": "F1.manager"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.routine"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.likes"
+  },
+  "f17": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.plans"
+  },
+  "f18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f19": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.plans"
+  },
+  "f20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.pet"
+  },
+  "f22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "f24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.likes"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f28": {
+   "folders": [
+    "F4",
+    "F12"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F1",
+    "F13",
+    "F5"
+   ],
+   "slot": "F1.manager"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f35": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f40": {
+   "folders": [
+    "F10",
+    "F15"
+   ],
+   "slot": "F10.dislikes"
+  },
+  "f41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F4",
+    "F16"
+   ],
+   "slot": "F1.trip"
+  },
+  "f43": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.partner"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.trip"
+  },
+  "f45": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.partner"
+  },
+  "f46": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.likes"
+  },
+  "f47": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.health"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.smoking"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.plans"
+  },
+  "f50": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.plans"
+  }
+ }
+}

@@ -1,0 +1,642 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Fausto",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "1999 Nissan Tsuru",
+   "type": "thing",
+   "aliases": [
+    "Nissan Tsuru",
+    "my car",
+    "car"
+   ],
+   "link": "Fausto's car"
+  },
+  "F3": {
+   "name": "Sitio Alameda",
+   "type": "organisation",
+   "aliases": [
+    "Sitio Alameda taxi stand"
+   ],
+   "link": "where Fausto works"
+  },
+  "F4": {
+   "name": "Mario",
+   "type": "person",
+   "aliases": [
+    "my supervisor"
+   ],
+   "link": "Fausto's supervisor"
+  },
+  "F5": {
+   "name": "Dr. Morales",
+   "type": "person",
+   "aliases": [
+    "my doctor"
+   ],
+   "link": "Fausto's doctor"
+  },
+  "F6": {
+   "name": "Clinica Reforma",
+   "type": "place",
+   "aliases": [],
+   "link": "Fausto's clinic"
+  },
+  "F7": {
+   "name": "Nokia 105",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "black Nokia 105 bar phone"
+   ],
+   "link": "Fausto's phone"
+  },
+  "F8": {
+   "name": "Banco Azteca",
+   "type": "organisation",
+   "aliases": [],
+   "link": "bank where Mateo has a loan"
+  },
+  "F9": {
+   "name": "Mateo",
+   "type": "person",
+   "aliases": [
+    "my grandson"
+   ],
+   "link": "Fausto's grandson"
+  },
+  "F10": {
+   "name": "Calle Rayón apartment",
+   "type": "place",
+   "aliases": [
+    "rented apartment on Calle Rayón",
+    "my apartment",
+    "my home"
+   ],
+   "link": "where Fausto lives"
+  },
+  "F11": {
+   "name": "Don Chema",
+   "type": "person",
+   "aliases": [
+    "my landlord"
+   ],
+   "link": "Fausto's landlord"
+  },
+  "F12": {
+   "name": "Canelo",
+   "type": "pet",
+   "aliases": [
+    "my dog",
+    "stray yellow dog"
+   ],
+   "link": "Fausto's dog"
+  },
+  "F13": {
+   "name": "Elena",
+   "type": "person",
+   "aliases": [
+    "Elena",
+    "my adult daughter",
+    "my daughter"
+   ],
+   "link": "Fausto's daughter"
+  },
+  "F14": {
+   "name": "Oaxaca Domino and Chess Pensioners Club",
+   "type": "organisation",
+   "aliases": [
+    "pensioners club"
+   ],
+   "link": "club Fausto is a member of"
+  },
+  "F15": {
+   "name": "Tomasa",
+   "type": "person",
+   "aliases": [
+    "my mother"
+   ],
+   "link": "Fausto's mother"
+  },
+  "F16": {
+   "name": "Benito",
+   "type": "pet",
+   "aliases": [
+    "my parakeet",
+    "injured green parakeet"
+   ],
+   "link": "Fausto's parakeet"
+  },
+  "F17": {
+   "name": "Fausto's nephew",
+   "type": "person",
+   "aliases": [
+    "my nephew",
+    "my nephew in Puebla"
+   ],
+   "link": "Fausto's nephew"
+  },
+  "F18": {
+   "name": "Torito electric cargo tricycle",
+   "type": "thing",
+   "aliases": [
+    "green 1200W Torito electric cargo tricycle",
+    "electric cargo tricycle",
+    "electric tricycle"
+   ],
+   "link": "Fausto's electric tricycle"
+  },
+  "F19": {
+   "name": "Roberto",
+   "type": "person",
+   "aliases": [
+    "Elena's fiancé"
+   ],
+   "link": "Elena's fiancé"
+  },
+  "F20": {
+   "name": "Oaxaca Ethnobotanical Garden",
+   "type": "organisation",
+   "aliases": [],
+   "link": "garden Fausto donated bee hives to"
+  },
+  "F21": {
+   "name": "Dr. Cruz",
+   "type": "person",
+   "aliases": [],
+   "link": "Fausto's doctor"
+  },
+  "F22": {
+   "name": "San Juan de Dios clinic",
+   "type": "place",
+   "aliases": [],
+   "link": "clinic Fausto visits"
+  },
+  "F23": {
+   "name": "ZTE Blade",
+   "type": "thing",
+   "aliases": [
+    "ZTE Blade smartphone"
+   ],
+   "link": "Fausto's phone"
+  },
+  "F24": {
+   "name": "Socorro",
+   "type": "person",
+   "aliases": [
+    "my companion",
+    "my fiancée"
+   ],
+   "link": "Fausto's fiancée"
+  },
+  "F25": {
+   "name": "Calle Murguía house",
+   "type": "place",
+   "aliases": [
+    "family house on Calle Murguía",
+    "Socorro's house on Calle Murguía",
+    "Socorro's house"
+   ],
+   "link": "Socorro's house"
+  },
+  "F26": {
+   "name": "Ximena",
+   "type": "person",
+   "aliases": [
+    "Mateo's girlfriend"
+   ],
+   "link": "Mateo's girlfriend"
+  },
+  "F27": {
+   "name": "UABJO",
+   "type": "organisation",
+   "aliases": [],
+   "link": "university where Mateo studied"
+  },
+  "F28": {
+   "name": "Manchita",
+   "type": "pet",
+   "aliases": [
+    "black and white kitten"
+   ],
+   "link": "Fausto's kitten"
+  }
+ },
+ "slots": {
+  "F1.car": "one",
+  "F1.routine": "many",
+  "F1.job": "one",
+  "F3.supervisor": "one",
+  "F1.income": "one",
+  "F1.doctor": "many",
+  "F1.medication": "many",
+  "F1.phone": "one",
+  "F1.finances": "many",
+  "F9.finances": "many",
+  "F1.lives_in": "one",
+  "F10.rent": "one",
+  "F10.landlord": "one",
+  "F1.pet": "many",
+  "F13.lives_in": "one",
+  "F1.health": "many",
+  "F1.club": "many",
+  "F15.lives_in": "one",
+  "F10.features": "many",
+  "F17.pet": "many",
+  "F1.vehicle": "one",
+  "F13.partner": "one",
+  "F1.age": "one",
+  "F16.status": "one",
+  "F12.weight": "one",
+  "F1.partner": "one",
+  "F25.owner": "one",
+  "F9.partner": "one",
+  "F15.mobility": "one",
+  "F9.education": "many",
+  "F1.plans": "many",
+  "F15.age": "one"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.car"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "f4": {
+   "folders": [
+    "F3",
+    "F4"
+   ],
+   "slot": "F3.supervisor"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.income"
+  },
+  "f6": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.doctor"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f8": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.phone"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.finances"
+  },
+  "f10": {
+   "folders": [
+    "F9",
+    "F8"
+   ],
+   "slot": "F9.finances"
+  },
+  "f11": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f12": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.rent"
+  },
+  "f13": {
+   "folders": [
+    "F10",
+    "F11"
+   ],
+   "slot": "F10.landlord"
+  },
+  "f14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.pet"
+  },
+  "f16": {
+   "folders": [
+    "F13",
+    "F1",
+    "F10"
+   ],
+   "slot": "F13.lives_in"
+  },
+  "f17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.club"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.routine"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.routine"
+  },
+  "f22": {
+   "folders": [
+    "F15",
+    "F1",
+    "F10"
+   ],
+   "slot": "F15.lives_in"
+  },
+  "f23": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.features"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.pet"
+  },
+  "f25": {
+   "folders": [
+    "F17"
+   ],
+   "slot": "F17.pet"
+  },
+  "f26": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F1.car"
+  },
+  "f27": {
+   "folders": [
+    "F18",
+    "F1"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "f28": {
+   "folders": [
+    "F13",
+    "F10"
+   ],
+   "slot": "F13.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F13",
+    "F19"
+   ],
+   "slot": "F13.partner"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.finances"
+  },
+  "f31": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.club"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "f34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F21",
+    "F22"
+   ],
+   "slot": "F1.doctor"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F23",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "f37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f38": {
+   "folders": [
+    "F9",
+    "F8"
+   ],
+   "slot": "F9.finances"
+  },
+  "f39": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.routine"
+  },
+  "f40": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.status"
+  },
+  "f41": {
+   "folders": [
+    "F12"
+   ],
+   "slot": "F12.weight"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.partner"
+  },
+  "f43": {
+   "folders": [
+    "F25",
+    "F24"
+   ],
+   "slot": "F25.owner"
+  },
+  "f44": {
+   "folders": [
+    "F13"
+   ],
+   "slot": "F13.lives_in"
+  },
+  "f45": {
+   "folders": [
+    "F9",
+    "F26"
+   ],
+   "slot": "F9.partner"
+  },
+  "f46": {
+   "folders": [
+    "F1",
+    "F15",
+    "F25",
+    "F24"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.phone"
+  },
+  "f48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f49": {
+   "folders": [
+    "F15"
+   ],
+   "slot": "F15.mobility"
+  },
+  "f50": {
+   "folders": [
+    "F9",
+    "F27"
+   ],
+   "slot": "F9.education"
+  },
+  "f51": {
+   "folders": [
+    "F9",
+    "F8"
+   ],
+   "slot": "F9.finances"
+  },
+  "f52": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.pet"
+  },
+  "f53": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.plans"
+  },
+  "f54": {
+   "folders": [
+    "F15"
+   ],
+   "slot": "F15.age"
+  }
+ }
+}

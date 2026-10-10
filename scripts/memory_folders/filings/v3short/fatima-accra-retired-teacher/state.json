@@ -1,0 +1,348 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Fatima",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Osu",
+   "type": "place",
+   "aliases": [
+    "Osu home"
+   ],
+   "link": "Fatima's former neighbourhood"
+  },
+  "F3": {
+   "name": "East Legon bungalow",
+   "type": "place",
+   "aliases": [
+    "East Legon",
+    "quieter bungalow"
+   ],
+   "link": "Fatima's home"
+  },
+  "F4": {
+   "name": "Toyota Yaris",
+   "type": "thing",
+   "aliases": [
+    "the Yaris",
+    "my old Toyota Yaris"
+   ],
+   "link": "Fatima's former car"
+  },
+  "F5": {
+   "name": "Aisha",
+   "type": "person",
+   "aliases": [
+    "my daughter"
+   ],
+   "link": "Fatima's daughter"
+  },
+  "F6": {
+   "name": "Aisha's baby boy",
+   "type": "person",
+   "aliases": [
+    "baby boy",
+    "my newest grandchild"
+   ],
+   "link": "Fatima's grandson"
+  },
+  "F7": {
+   "name": "Local library",
+   "type": "organisation",
+   "aliases": [
+    "the library"
+   ],
+   "link": "where Fatima used to volunteer"
+  },
+  "F8": {
+   "name": "Nokia phone",
+   "type": "thing",
+   "aliases": [
+    "basic Nokia phone"
+   ],
+   "link": "Fatima's old phone"
+  },
+  "F9": {
+   "name": "Cape Coast",
+   "type": "place",
+   "aliases": [],
+   "link": "place of Fatima's weekend trip"
+  },
+  "F10": {
+   "name": "Khadija",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Fatima's sister"
+  },
+  "F11": {
+   "name": "iPhone",
+   "type": "thing",
+   "aliases": [
+    "the new iPhone"
+   ],
+   "link": "Fatima's current phone"
+  },
+  "F12": {
+   "name": "Fatima's son",
+   "type": "person",
+   "aliases": [
+    "my son"
+   ],
+   "link": "Fatima's son"
+  },
+  "F13": {
+   "name": "Backyard garden",
+   "type": "place",
+   "aliases": [
+    "my garden",
+    "small garden"
+   ],
+   "link": "Fatima's garden at the East Legon bungalow"
+  },
+  "F14": {
+   "name": "Grace",
+   "type": "person",
+   "aliases": [
+    "young lady named Grace"
+   ],
+   "link": "Fatima's former cleaner"
+  },
+  "F15": {
+   "name": "Kwame",
+   "type": "person",
+   "aliases": [
+    "boy named Kwame"
+   ],
+   "link": "Fatima's Saturday garden helper"
+  },
+  "F16": {
+   "name": "Mecca",
+   "type": "place",
+   "aliases": [],
+   "link": "place Fatima hopes to visit"
+  },
+  "F17": {
+   "name": "Knitting",
+   "type": "activity",
+   "aliases": [],
+   "link": "Fatima's evening hobby"
+  },
+  "F18": {
+   "name": "Fatima's doctor",
+   "type": "person",
+   "aliases": [
+    "the doctor"
+   ],
+   "link": "Fatima's doctor"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F10.lives_in": "one",
+  "F1.car": "one",
+  "F1.medication": "one",
+  "F5.children": "many",
+  "F1.volunteering": "many",
+  "F1.phone": "one",
+  "F1.likes": "many",
+  "F1.health": "many",
+  "F1.trip": "many",
+  "F5.job": "one",
+  "F1.hobby": "many",
+  "F13.condition": "one",
+  "F1.plans": "many",
+  "F1.helpers": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F6",
+    "F1"
+   ],
+   "slot": "F5.children"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.health"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.trip"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F11",
+    "F8",
+    "F12"
+   ],
+   "slot": "F1.phone"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.likes"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s13": {
+   "folders": [
+    "F10",
+    "F1",
+    "F3"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.plans"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.medication"
+  },
+  "s19": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.helpers"
+  },
+  "s21": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.condition"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.helpers"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F15",
+    "F13"
+   ],
+   "slot": "F1.helpers"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.health"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

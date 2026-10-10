@@ -1,0 +1,333 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Teodora",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Drumul Taberei studio",
+   "type": "place",
+   "aliases": [
+    "my studio",
+    "studio in Drumul Taberei",
+    "a studio in Drumul Taberei"
+   ],
+   "link": "where Teodora lived"
+  },
+  "F3": {
+   "name": "Dental clinic in Sector 6",
+   "type": "organisation",
+   "aliases": [
+    "the dental clinic",
+    "dental clinic in Sector 6",
+    "a dental clinic in Sector 6"
+   ],
+   "link": "Teodora's former workplace"
+  },
+  "F4": {
+   "name": "English teacher",
+   "type": "person",
+   "aliases": [
+    "my English teacher",
+    "an online English teacher"
+   ],
+   "link": "Teodora's English teacher"
+  },
+  "F5": {
+   "name": "Samsung Galaxy A12",
+   "type": "thing",
+   "aliases": [
+    "a old Samsung Galaxy A12",
+    "old Samsung Galaxy A12"
+   ],
+   "link": "Teodora's old phone"
+  },
+  "F6": {
+   "name": "Pufi",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "a cat, Pufi"
+   ],
+   "link": "Teodora's cat"
+  },
+  "F7": {
+   "name": "Ioana",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "my sister Ioana"
+   ],
+   "link": "Teodora's sister"
+  },
+  "F8": {
+   "name": "Floreasca Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Floreasca hospital",
+    "Floreasca",
+    "the hospital"
+   ],
+   "link": "Teodora's employer"
+  },
+  "F9": {
+   "name": "iPhone 13",
+   "type": "thing",
+   "aliases": [
+    "new phone",
+    "iPhone 13 second hand"
+   ],
+   "link": "Teodora's phone"
+  },
+  "F10": {
+   "name": "Andreea",
+   "type": "person",
+   "aliases": [
+    "my friend Andreea"
+   ],
+   "link": "Teodora's friend"
+  },
+  "F11": {
+   "name": "Constanta",
+   "type": "place",
+   "aliases": [
+    "Constanta"
+   ],
+   "link": "trip destination"
+  },
+  "F12": {
+   "name": "Titan apartment",
+   "type": "place",
+   "aliases": [
+    "two rooms apartment in Titan",
+    "apartment in Titan",
+    "Titan"
+   ],
+   "link": "where Teodora lives"
+  },
+  "F13": {
+   "name": "Matei",
+   "type": "person",
+   "aliases": [
+    "a boy named Matei",
+    "the baby",
+    "Matei"
+   ],
+   "link": "Teodora's nephew"
+  },
+  "F14": {
+   "name": "Second cat",
+   "type": "pet",
+   "aliases": [
+    "a second cat",
+    "small black kitten"
+   ],
+   "link": "Teodora's second cat"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.commute": "one",
+  "F1.studies": "many",
+  "F1.routine": "many",
+  "F1.phone": "one",
+  "F1.pet": "many",
+  "F7.lives_in": "one",
+  "F7.family": "many",
+  "F10.job": "one",
+  "F1.trip": "many",
+  "F1.goal": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.phone"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "s8": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F8",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.commute"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F9",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s15": {
+   "folders": [
+    "F10",
+    "F8",
+    "F1"
+   ],
+   "slot": "F10.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.trip"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F12",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F7",
+    "F13",
+    "F1"
+   ],
+   "slot": "F7.family"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F8",
+    "F12"
+   ],
+   "slot": "F1.commute"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F14",
+    "F6"
+   ],
+   "slot": "F1.pet"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

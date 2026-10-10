@@ -1,0 +1,329 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Priya",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Indiranagar flat",
+   "type": "place",
+   "aliases": [
+    "my flat in Indiranagar",
+    "1BHK in Indiranagar",
+    "the flat"
+   ],
+   "link": "Priya's home"
+  },
+  "F3": {
+   "name": "Manipal Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Manipal"
+   ],
+   "link": "Priya's former employer"
+  },
+  "F4": {
+   "name": "Red Activa",
+   "type": "thing",
+   "aliases": [
+    "my Activa",
+    "2016 model Activa",
+    "the old girl"
+   ],
+   "link": "Priya's former scooter"
+  },
+  "F5": {
+   "name": "Biscuit",
+   "type": "pet",
+   "aliases": [
+    "my ginger cat"
+   ],
+   "link": "Priya's cat"
+  },
+  "F6": {
+   "name": "Arjun",
+   "type": "person",
+   "aliases": [
+    "my boyfriend",
+    "my partner"
+   ],
+   "link": "Priya's ex-boyfriend"
+  },
+  "F7": {
+   "name": "Divya",
+   "type": "person",
+   "aliases": [
+    "my sister"
+   ],
+   "link": "Priya's sister"
+  },
+  "F8": {
+   "name": "Ruby Hall Clinic",
+   "type": "organisation",
+   "aliases": [
+    "Ruby Hall"
+   ],
+   "link": "Divya's employer"
+  },
+  "F9": {
+   "name": "Redmi Note 10",
+   "type": "thing",
+   "aliases": [
+    "the Redmi"
+   ],
+   "link": "Priya's former phone"
+  },
+  "F10": {
+   "name": "Soot",
+   "type": "pet",
+   "aliases": [
+    "tiny black kitten"
+   ],
+   "link": "Priya's cat"
+  },
+  "F11": {
+   "name": "Fortis Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Fortis"
+   ],
+   "link": "Priya's employer"
+  },
+  "F12": {
+   "name": "Pixel 8a",
+   "type": "thing",
+   "aliases": [
+    "the Pixel"
+   ],
+   "link": "Priya's phone"
+  },
+  "F13": {
+   "name": "Ather scooter",
+   "type": "thing",
+   "aliases": [
+    "Ather",
+    "Ather electric scooter"
+   ],
+   "link": "Priya's scooter"
+  },
+  "F14": {
+   "name": "Jehangir Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Jehangir"
+   ],
+   "link": "Priya's employer"
+  }
+ },
+ "slots": {
+  "F1.age": "one",
+  "F1.lives_in": "one",
+  "F1.job": "one",
+  "F1.employer": "one",
+  "F1.vehicle": "one",
+  "F1.diet": "one",
+  "F1.routine": "many",
+  "F1.partner": "one",
+  "F1.finances": "many",
+  "F1.languages": "many",
+  "F1.phone": "one",
+  "F1.education": "one",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.hobby": "many",
+  "F5.weight": "one",
+  "F6.job": "one",
+  "F6.lives_in": "one",
+  "F7.lives_in": "one",
+  "F7.job": "one",
+  "F7.employer": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.job"
+  },
+  "s9": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.finances"
+  },
+  "s11": {
+   "folders": [
+    "F7",
+    "F1",
+    "F8"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.weight"
+  },
+  "s15": {
+   "folders": [
+    "F10",
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.education"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F11",
+    "F3"
+   ],
+   "slot": "F1.employer"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F12",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F13",
+    "F4"
+   ],
+   "slot": "F1.vehicle"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.education"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F14",
+    "F5",
+    "F10"
+   ],
+   "slot": "F1.employer"
+  }
+ }
+}

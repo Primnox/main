@@ -1,0 +1,331 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Hassan",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "El-Ezaby Pharmacy",
+   "type": "organisation",
+   "aliases": [
+    "El-Ezaby",
+    "the old job"
+   ],
+   "link": "Hassan's former workplace"
+  },
+  "F3": {
+   "name": "Hassan's parents",
+   "type": "person",
+   "aliases": [
+    "my parents",
+    "my dad",
+    "my parents' house"
+   ],
+   "link": "Hassan's parents"
+  },
+  "F4": {
+   "name": "Hyundai Elantra",
+   "type": "thing",
+   "aliases": [
+    "my dad's old Hyundai Elantra"
+   ],
+   "link": "Hassan's dad's old car"
+  },
+  "F5": {
+   "name": "squash club",
+   "type": "organisation",
+   "aliases": [
+    "the local club"
+   ],
+   "link": "where Hassan plays squash"
+  },
+  "F6": {
+   "name": "Layla",
+   "type": "person",
+   "aliases": [
+    "my fiancée"
+   ],
+   "link": "Hassan's ex-fiancée"
+  },
+  "F7": {
+   "name": "Omar",
+   "type": "person",
+   "aliases": [
+    "my cousin Omar"
+   ],
+   "link": "Hassan's cousin"
+  },
+  "F8": {
+   "name": "Dubai",
+   "type": "place",
+   "aliases": [],
+   "link": "where Omar lives now"
+  },
+  "F9": {
+   "name": "Dar El Fouad Hospital",
+   "type": "organisation",
+   "aliases": [
+    "the hospital"
+   ],
+   "link": "where Hassan works"
+  },
+  "F10": {
+   "name": "hospital shuttle bus",
+   "type": "thing",
+   "aliases": [
+    "company shuttle bus",
+    "the shuttle"
+   ],
+   "link": "Hassan's commute to work"
+  },
+  "F11": {
+   "name": "6th of October City flat",
+   "type": "place",
+   "aliases": [
+    "my small flat",
+    "the new apartment"
+   ],
+   "link": "where Hassan lives"
+  },
+  "F12": {
+   "name": "Zazu",
+   "type": "pet",
+   "aliases": [
+    "the parrot"
+   ],
+   "link": "Hassan's former parrot"
+  },
+  "F13": {
+   "name": "Cleo",
+   "type": "pet",
+   "aliases": [
+    "the Siamese cat"
+   ],
+   "link": "Hassan's Siamese cat"
+  },
+  "F14": {
+   "name": "Abou Tarek",
+   "type": "organisation",
+   "aliases": [],
+   "link": "koshary restaurant Hassan likes"
+  },
+  "F15": {
+   "name": "Heliopolis",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hassan's parents live"
+  },
+  "F16": {
+   "name": "New Cairo",
+   "type": "place",
+   "aliases": [],
+   "link": "area Hassan hoped to settle in"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F10.features": "many",
+  "F1.sport": "many",
+  "F1.coffee": "one",
+  "F1.relationship": "one",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F7.lives_in": "one",
+  "F1.pet": "many",
+  "F1.hobby": "many",
+  "F1.likes": "many",
+  "F1.favorite_food": "one",
+  "F13.habits": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.sport"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.coffee"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.coffee"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F6",
+    "F16"
+   ],
+   "slot": "F1.plans"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s12": {
+   "folders": [
+    "F7",
+    "F1",
+    "F8"
+   ],
+   "slot": "F7.lives_in"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F10",
+    "F9"
+   ],
+   "slot": "F1.commute"
+  },
+  "s16": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.features"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F11",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12",
+    "F11"
+   ],
+   "slot": "F1.pet"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.pet"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.likes"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.pet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.coffee"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.favorite_food"
+  },
+  "s25": {
+   "folders": [
+    "F13",
+    "F1"
+   ],
+   "slot": "F13.habits"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

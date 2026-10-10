@@ -1,0 +1,343 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Manish",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Maritime Museum",
+   "type": "organisation",
+   "aliases": [
+    "the maritime museum",
+    "museum"
+   ],
+   "link": "where Manish volunteers"
+  },
+  "F3": {
+   "name": "Moti",
+   "type": "pet",
+   "aliases": [
+    "mera kutta Moti",
+    "my dog"
+   ],
+   "link": "Manish's dog"
+  },
+  "F4": {
+   "name": "KiwiBank",
+   "type": "organisation",
+   "aliases": [
+    "KiwiBank"
+   ],
+   "link": "Manish's bank"
+  },
+  "F5": {
+   "name": "ANZ",
+   "type": "organisation",
+   "aliases": [
+    "ANZ",
+    "Purna ANZ account"
+   ],
+   "link": "Manish's former bank"
+  },
+  "F6": {
+   "name": "Meera",
+   "type": "person",
+   "aliases": [
+    "Meera from my walking club"
+   ],
+   "link": "Manish's partner"
+  },
+  "F7": {
+   "name": "St Clair Beach Cafe",
+   "type": "place",
+   "aliases": [
+    "St Clair beach wale cafe",
+    "St Clair cafe"
+   ],
+   "link": "cafe Manish visits"
+  },
+  "F8": {
+   "name": "Port Authority",
+   "type": "organisation",
+   "aliases": [
+    "port authority"
+   ],
+   "link": "Manish's employer"
+  },
+  "F9": {
+   "name": "ASB Bank",
+   "type": "organisation",
+   "aliases": [
+    "ASB",
+    "ASB bank"
+   ],
+   "link": "Manish's bank"
+  },
+  "F10": {
+   "name": "Ramesh",
+   "type": "person",
+   "aliases": [
+    "my best friend Ramesh",
+    "Ramesh"
+   ],
+   "link": "Manish's former friend"
+  },
+  "F11": {
+   "name": "Mornington",
+   "type": "place",
+   "aliases": [
+    "Mornington"
+   ],
+   "link": "where Manish used to live"
+  },
+  "F12": {
+   "name": "Roslyn Bakery",
+   "type": "place",
+   "aliases": [
+    "bakery in Roslyn",
+    "the bakery in Roslyn"
+   ],
+   "link": "bakery Manish visits"
+  },
+  "F13": {
+   "name": "Manish's landlord",
+   "type": "person",
+   "aliases": [
+    "Mornington wale landlord",
+    "landlord"
+   ],
+   "link": "Manish's former landlord"
+  },
+  "F14": {
+   "name": "St Kilda",
+   "type": "place",
+   "aliases": [
+    "St Kilda"
+   ],
+   "link": "where Manish lives"
+  }
+ },
+ "slots": {
+  "F1.volunteer_work": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.pet": "many",
+  "F1.bank": "one",
+  "F1.likes": "many",
+  "F1.relationship": "one",
+  "F3.diet": "one",
+  "F1.routine": "many",
+  "F1.mobility": "one",
+  "F1.job": "one",
+  "F2.job": "many",
+  "F8.job": "many",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F1.lives_in": "one",
+  "F10.relationship": "one",
+  "F1.allergies": "many",
+  "F1.finances": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.volunteer_work"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.bank"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.likes"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s7": {
+   "folders": [
+    "F3"
+   ],
+   "slot": "F3.diet"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.mobility"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F8",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F9",
+    "F4"
+   ],
+   "slot": "F1.bank"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.plans"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.relationship"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F12",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergies"
+  },
+  "s22": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.relationship"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.mobility"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F6",
+    "F11",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  }
+ }
+}

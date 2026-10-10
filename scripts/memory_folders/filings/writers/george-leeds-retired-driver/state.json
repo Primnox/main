@@ -1,0 +1,337 @@
+{
+ "folders": {
+  "F1": {
+   "name": "George",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Karen",
+   "type": "person",
+   "aliases": [
+    "George's daughter",
+    "Karen",
+    "my daughter",
+    "my daughter Karen"
+   ],
+   "link": "George's daughter"
+  },
+  "F3": {
+   "name": "Margaret",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "George's wife"
+   ],
+   "link": "George's wife"
+  },
+  "F4": {
+   "name": "Bess",
+   "type": "pet",
+   "aliases": [
+    "our golden Labrador",
+    "our dog"
+   ],
+   "link": "George's dog"
+  },
+  "F5": {
+   "name": "Vauxhall Astra",
+   "type": "thing",
+   "aliases": [
+    "my Vauxhall Astra",
+    "the Astra",
+    "my car",
+    "George's car"
+   ],
+   "link": "George's former car"
+  },
+  "F6": {
+   "name": "Bailey caravan",
+   "type": "thing",
+   "aliases": [
+    "our caravan",
+    "a 2012 Bailey",
+    "the caravan"
+   ],
+   "link": "George's former caravan"
+  },
+  "F7": {
+   "name": "George's grandson",
+   "type": "person",
+   "aliases": [
+    "our grandson",
+    "my grandson"
+   ],
+   "link": "George's grandson"
+  },
+  "F8": {
+   "name": "iPad",
+   "type": "thing",
+   "aliases": [
+    "my iPad",
+    "the iPad"
+   ],
+   "link": "George's former tablet"
+  },
+  "F9": {
+   "name": "Honda Jazz",
+   "type": "thing",
+   "aliases": [
+    "the Jazz",
+    "a Honda Jazz",
+    "my car"
+   ],
+   "link": "George's former car"
+  },
+  "F10": {
+   "name": "Garforth bungalow",
+   "type": "place",
+   "aliases": [
+    "a bungalow in Garforth",
+    "the bungalow",
+    "our new house"
+   ],
+   "link": "George's home"
+  },
+  "F11": {
+   "name": "Samsung tablet",
+   "type": "thing",
+   "aliases": [
+    "a Samsung tablet",
+    "the Samsung tablet"
+   ],
+   "link": "George's tablet"
+  },
+  "F12": {
+   "name": "rescue greyhound",
+   "type": "pet",
+   "aliases": [
+    "a rescue greyhound",
+    "another dog",
+    "the rescue greyhound"
+   ],
+   "link": "George's dog"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F4.health": "many",
+  "F1.hobby": "many",
+  "F5.events": "many",
+  "F6.routine": "many",
+  "F8.routine": "many",
+  "F4.events": "many",
+  "F1.events": "many",
+  "F5.car": "one",
+  "F6.events": "many",
+  "F8.events": "many",
+  "F10.events": "many",
+  "F3.medication": "many",
+  "F11.routine": "many",
+  "F1.plans": "many",
+  "F9.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.medication"
+  },
+  "s4": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.health"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s6": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "s7": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.routine"
+  },
+  "s8": {
+   "folders": [
+    "F8",
+    "F1",
+    "F7"
+   ],
+   "slot": "F8.routine"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s11": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.health"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s13": {
+   "folders": [
+    "F4",
+    "F1",
+    "F3"
+   ],
+   "slot": "F4.events"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.plans"
+  },
+  "s15": {
+   "folders": [
+    "F9",
+    "F1",
+    "F3",
+    "F5"
+   ],
+   "slot": "F9.events"
+  },
+  "s16": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.routine"
+  },
+  "s17": {
+   "folders": [
+    "F8",
+    "F1",
+    "F7",
+    "F4"
+   ],
+   "slot": "F8.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F10",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F6",
+    "F1",
+    "F3"
+   ],
+   "slot": "F6.events"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.medication"
+  },
+  "s21": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.medication"
+  },
+  "s22": {
+   "folders": [
+    "F11",
+    "F8",
+    "F1",
+    "F7"
+   ],
+   "slot": "F11.routine"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.plans"
+  },
+  "s24": {
+   "folders": [
+    "F9",
+    "F1",
+    "F2"
+   ],
+   "slot": "F9.events"
+  },
+  "s25": {
+   "folders": [
+    "F10",
+    "F1",
+    "F3"
+   ],
+   "slot": "F10.events"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F12",
+    "F3"
+   ],
+   "slot": "F1.plans"
+  }
+ }
+}

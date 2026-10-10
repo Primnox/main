@@ -1,0 +1,569 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ksenia",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "Ksenia Morozova",
+    "Ksenia Vasilyeva",
+    "Morozova",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Timofey",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "my white cat",
+    "white cat"
+   ],
+   "link": "Ksenia's cat"
+  },
+  "F3": {
+   "name": "Khlebnaya Usadba",
+   "type": "organisation",
+   "aliases": [
+    "Khlebnaya Usadba bakery",
+    "Khlebnaya Usadba on Lenina Street"
+   ],
+   "link": "bakery where Ksenia shops"
+  },
+  "F4": {
+   "name": "Sonya",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Ksenia's daughter"
+   ],
+   "link": "Ksenia's daughter"
+  },
+  "F5": {
+   "name": "Elena",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Ksenia's sister"
+   ],
+   "link": "Ksenia's sister"
+  },
+  "F6": {
+   "name": "Elena's dacha",
+   "type": "place",
+   "aliases": [
+    "a dacha near the Ob Reservoir",
+    "dacha near the Ob Reservoir"
+   ],
+   "link": "Elena's dacha"
+  },
+  "F7": {
+   "name": "Yana Sokolova",
+   "type": "person",
+   "aliases": [
+    "Ksenia's best friend",
+    "Sokolova",
+    "Yana",
+    "Yana Petrova",
+    "Yana Sokolova",
+    "my best friend"
+   ],
+   "link": "Ksenia's best friend"
+  },
+  "F8": {
+   "name": "Sibirskaya Rehabilitation Clinic",
+   "type": "organisation",
+   "aliases": [
+    "Sibirskaya Clinic"
+   ],
+   "link": "clinic where Ksenia does physical therapy"
+  },
+  "F9": {
+   "name": "Misha",
+   "type": "person",
+   "aliases": [
+    "Ksenia's youngest child",
+    "Ksenia's youngest son",
+    "my youngest child",
+    "my youngest son"
+   ],
+   "link": "Ksenia's son"
+  },
+  "F10": {
+   "name": "Pufik",
+   "type": "pet",
+   "aliases": [
+    "a pet Russian dwarf hamster",
+    "Misha's pet hamster",
+    "pet hamster named Pufik"
+   ],
+   "link": "Misha's hamster"
+  },
+  "F11": {
+   "name": "Ksenia's apartment",
+   "type": "place",
+   "aliases": [
+    "my rented apartment on Frunze Street",
+    "rented apartment on Frunze Street",
+    "my apartment",
+    "Frunze Street apartment"
+   ],
+   "link": "where Ksenia lives"
+  },
+  "F12": {
+   "name": "Igor",
+   "type": "person",
+   "aliases": [
+    "my landlord Igor",
+    "my landlord",
+    "Ksenia's landlord"
+   ],
+   "link": "Ksenia's landlord"
+  },
+  "F13": {
+   "name": "MamaClub",
+   "type": "organisation",
+   "aliases": [
+    "MamaClub on Krasny Prospekt"
+   ],
+   "link": "where Ksenia teaches workshops"
+  },
+  "F14": {
+   "name": "Vanya",
+   "type": "person",
+   "aliases": [
+    "my oldest son",
+    "Ksenia's oldest son"
+   ],
+   "link": "Ksenia's son"
+  },
+  "F15": {
+   "name": "Pekarnya Fomicheva",
+   "type": "organisation",
+   "aliases": [
+    "my regular bakery"
+   ],
+   "link": "bakery where Ksenia shops"
+  },
+  "F16": {
+   "name": "Denis Sokolov",
+   "type": "person",
+   "aliases": [],
+   "link": "Yana's husband"
+  },
+  "F17": {
+   "name": "Skuratov Coffee",
+   "type": "organisation",
+   "aliases": [
+    "Skuratov Coffee"
+   ],
+   "link": "where Vanya works"
+  },
+  "F18": {
+   "name": "Ksenia's Gogol Street apartment",
+   "type": "place",
+   "aliases": [
+    "a three-room apartment on Gogol Street",
+    "three-room apartment on Gogol Street",
+    "apartment on Gogol Street"
+   ],
+   "link": "where Ksenia lives"
+  },
+  "F19": {
+   "name": "Irina",
+   "type": "person",
+   "aliases": [
+    "Irina",
+    "Ksenia's landlord Irina"
+   ],
+   "link": "Ksenia's landlord"
+  }
+ },
+ "slots": {
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.allergy": "many",
+  "F1.legal_name": "one",
+  "F1.phone": "one",
+  "F1.job": "one",
+  "F1.pet": "many",
+  "F1.diet": "many",
+  "F1.routine": "many",
+  "F4.dislikes": "many",
+  "F5.property": "many",
+  "F1.friends": "many",
+  "F4.age": "one",
+  "F4.education": "one",
+  "F4.sport": "many",
+  "F4.routine": "many",
+  "F2.health": "many",
+  "F9.pet": "many",
+  "F1.lives_in": "one",
+  "F11.appliances": "many",
+  "F11.rent": "one",
+  "F13.events": "many",
+  "F14.education": "one",
+  "F1.hometown": "one",
+  "F4.health": "many",
+  "F4.events": "many",
+  "F1.plans": "many",
+  "F9.age": "one",
+  "F10.health": "many",
+  "F7.partner": "one",
+  "F7.legal_name": "one",
+  "F9.routine": "many",
+  "F14.job": "one",
+  "F18.rent": "one"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergy"
+  },
+  "f4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal_name"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f7": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.pet"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f9": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "f10": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.dislikes"
+  },
+  "f11": {
+   "folders": [
+    "F5",
+    "F6"
+   ],
+   "slot": "F5.property"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.friends"
+  },
+  "f13": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.age"
+  },
+  "f14": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.sport"
+  },
+  "f15": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.routine"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "f17": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.health"
+  },
+  "f18": {
+   "folders": [
+    "F9",
+    "F10"
+   ],
+   "slot": "F9.pet"
+  },
+  "f19": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f20": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.appliances"
+  },
+  "f21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "f23": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12"
+   ],
+   "slot": "F11.rent"
+  },
+  "f24": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "f25": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "f26": {
+   "folders": [
+    "F14"
+   ],
+   "slot": "F14.education"
+  },
+  "f27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hometown"
+  },
+  "f28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f31": {
+   "folders": [
+    "F11",
+    "F12"
+   ],
+   "slot": "F11.rent"
+  },
+  "f32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f33": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.appliances"
+  },
+  "f34": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.health"
+  },
+  "f35": {
+   "folders": [
+    "F11"
+   ],
+   "slot": "F11.appliances"
+  },
+  "f36": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.events"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F15",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "f38": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.legal_name"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f41": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.age"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f43": {
+   "folders": [
+    "F10",
+    "F9"
+   ],
+   "slot": "F10.health"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "f45": {
+   "folders": [
+    "F7",
+    "F16"
+   ],
+   "slot": "F7.partner"
+  },
+  "f46": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.legal_name"
+  },
+  "f47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f48": {
+   "folders": [
+    "F9"
+   ],
+   "slot": "F9.routine"
+  },
+  "f49": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f50": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.health"
+  },
+  "f51": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f52": {
+   "folders": [
+    "F14",
+    "F17"
+   ],
+   "slot": "F14.job"
+  },
+  "f53": {
+   "folders": [
+    "F1",
+    "F18",
+    "F19"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f54": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

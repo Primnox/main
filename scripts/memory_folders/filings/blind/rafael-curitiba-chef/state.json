@@ -1,0 +1,398 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Rafael",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Bistrô Marcelo",
+   "type": "organisation",
+   "aliases": [
+    "Marcelo's kitchen"
+   ],
+   "link": "where Rafael used to work"
+  },
+  "F3": {
+   "name": "Batel apartment",
+   "type": "place",
+   "aliases": [
+    "third-floor apartment in Batel",
+    "our flat in Batel"
+   ],
+   "link": "Rafael's apartment"
+  },
+  "F4": {
+   "name": "Lara",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "my daughter Lara",
+    "Rafael's daughter"
+   ],
+   "link": "Rafael's daughter"
+  },
+  "F5": {
+   "name": "Coritiba",
+   "type": "organisation",
+   "aliases": [
+    "Coritiba Foot Ball Club"
+   ],
+   "link": "football club Rafael supports"
+  },
+  "F6": {
+   "name": "Fiat Uno",
+   "type": "thing",
+   "aliases": [
+    "an old Fiat Uno",
+    "the Uno",
+    "Rafael's Fiat Uno"
+   ],
+   "link": "Rafael's former car"
+  },
+  "F7": {
+   "name": "Pipoca",
+   "type": "pet",
+   "aliases": [
+    "our mutt Pipoca",
+    "Pipoca the mutt"
+   ],
+   "link": "Rafael's dog"
+  },
+  "F8": {
+   "name": "Moto G 5G",
+   "type": "thing",
+   "aliases": [
+    "my Moto G 5G",
+    "Moto G"
+   ],
+   "link": "Rafael's phone"
+  },
+  "F9": {
+   "name": "Rafael's dad",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad"
+   ],
+   "link": "Rafael's dad"
+  },
+  "F10": {
+   "name": "Athletico Paranaense",
+   "type": "organisation",
+   "aliases": [
+    "Athletico"
+   ],
+   "link": "football club Rafael's dad supports"
+  },
+  "F11": {
+   "name": "Floripa",
+   "type": "place",
+   "aliases": [
+    "Florianópolis"
+   ],
+   "link": "place Rafael visited"
+  },
+  "F12": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [
+    "my partner",
+    "Rafael's partner"
+   ],
+   "link": "Rafael's partner"
+  },
+  "F13": {
+   "name": "iPhone 13",
+   "type": "thing",
+   "aliases": [
+    "used iPhone 13",
+    "Rafael's iPhone 13"
+   ],
+   "link": "Rafael's phone"
+  },
+  "F14": {
+   "name": "Casa Pinhão",
+   "type": "organisation",
+   "aliases": [
+    "Casa Pinhão restaurant"
+   ],
+   "link": "where Rafael works"
+  },
+  "F15": {
+   "name": "Theo",
+   "type": "person",
+   "aliases": [
+    "our son Theo",
+    "my son",
+    "Rafael's son"
+   ],
+   "link": "Rafael's son"
+  },
+  "F16": {
+   "name": "Parque Barigui",
+   "type": "place",
+   "aliases": [
+    "Barigui Park"
+   ],
+   "link": "park in Curitiba where Rafael jogs"
+  },
+  "F17": {
+   "name": "Santa Felicidade house",
+   "type": "place",
+   "aliases": [
+    "house in Santa Felicidade",
+    "our house in Santa Felicidade"
+   ],
+   "link": "Rafael's house"
+  },
+  "F18": {
+   "name": "Hyundai HB20",
+   "type": "thing",
+   "aliases": [
+    "the HB20",
+    "HB20"
+   ],
+   "link": "Rafael's car"
+  },
+  "F19": {
+   "name": "Feijão",
+   "type": "pet",
+   "aliases": [
+    "Feijão the beagle",
+    "our beagle puppy"
+   ],
+   "link": "Rafael's dog"
+  },
+  "F20": {
+   "name": "Paraná",
+   "type": "organisation",
+   "aliases": [],
+   "link": "football club Coritiba played against"
+  },
+  "F21": {
+   "name": "Couto Pereira",
+   "type": "place",
+   "aliases": [
+    "the Couto Pereira"
+   ],
+   "link": "stadium where Rafael watched Coritiba"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F4.diet": "one",
+  "F1.likes": "many",
+  "F1.car": "one",
+  "F1.routine": "many",
+  "F7.health": "many",
+  "F1.phone": "one",
+  "F1.diet": "many",
+  "F9.likes": "many",
+  "F1.events": "many",
+  "F1.medication": "one",
+  "F15.events": "many",
+  "F1.hobby": "many",
+  "F6.car": "one",
+  "F14.events": "many",
+  "F19.pet": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.diet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.likes"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.car"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s7": {
+   "folders": [
+    "F7",
+    "F1"
+   ],
+   "slot": "F7.health"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s10": {
+   "folders": [
+    "F9",
+    "F10",
+    "F1"
+   ],
+   "slot": "F9.likes"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11",
+    "F12"
+   ],
+   "slot": "F1.events"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F13"
+   ],
+   "slot": "F1.phone"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.diet"
+  },
+  "s16": {
+   "folders": [
+    "F15",
+    "F1",
+    "F12"
+   ],
+   "slot": "F15.events"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.routine"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.car"
+  },
+  "s21": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.events"
+  },
+  "s22": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.events"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F18",
+    "F6"
+   ],
+   "slot": "F1.car"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s25": {
+   "folders": [
+    "F19",
+    "F7",
+    "F1"
+   ],
+   "slot": "F19.pet"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F5",
+    "F20",
+    "F21"
+   ],
+   "slot": "F1.events"
+  }
+ }
+}

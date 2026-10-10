@@ -1,0 +1,741 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ipeelie",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Apex",
+   "type": "place",
+   "aliases": [
+    "Apex neighbourhood",
+    "Apex beach"
+   ],
+   "link": "where Ipeelie lives and keeps gear"
+  },
+  "F3": {
+   "name": "Nunavut Tour Outfitters",
+   "type": "organisation",
+   "aliases": [
+    "NTO"
+   ],
+   "link": "outfitter Ipeelie guides through"
+  },
+  "F4": {
+   "name": "Siku",
+   "type": "pet",
+   "aliases": [
+    "Siku",
+    "lead dog",
+    "my lead dog"
+   ],
+   "link": "Ipeelie's retired sled dog"
+  },
+  "F5": {
+   "name": "Iqaluit Marine Rescue Station",
+   "type": "organisation",
+   "aliases": [
+    "marine rescue station"
+   ],
+   "link": "safety station Ipeelie checks in with"
+  },
+  "F6": {
+   "name": "Joanasie",
+   "type": "person",
+   "aliases": [
+    "Joanasie",
+    "my brother"
+   ],
+   "link": "Ipeelie's brother who lives in Kinngait"
+  },
+  "F7": {
+   "name": "Pangnirtung",
+   "type": "place",
+   "aliases": [
+    "Pang",
+    "Pangnirtung"
+   ],
+   "link": "where Ipeelie grew up"
+  },
+  "F8": {
+   "name": "Ipeelie's grandfather",
+   "type": "person",
+   "aliases": [
+    "my grandfather"
+   ],
+   "link": "Ipeelie's grandfather"
+  },
+  "F9": {
+   "name": "Nanook",
+   "type": "pet",
+   "aliases": [],
+   "link": "Ipeelie's grandfather's husky"
+  },
+  "F10": {
+   "name": "Noah",
+   "type": "person",
+   "aliases": [],
+   "link": "Ipeelie's hunting partner and friend"
+  },
+  "F11": {
+   "name": "Iqaluit Search and Rescue",
+   "type": "organisation",
+   "aliases": [
+    "Iqaluit SAR",
+    "ground search crew"
+   ],
+   "link": "where Ipeelie volunteers"
+  },
+  "F12": {
+   "name": "Aluki",
+   "type": "person",
+   "aliases": [
+    "my daughter"
+   ],
+   "link": "Ipeelie's daughter"
+  },
+  "F13": {
+   "name": "Ottawa",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aluki lives"
+  },
+  "F14": {
+   "name": "Carleton University",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Aluki studies"
+  },
+  "F15": {
+   "name": "Royal Bank of Canada",
+   "type": "organisation",
+   "aliases": [
+    "RBC",
+    "RBC branch on Astro Hill"
+   ],
+   "link": "where Ipeelie banks"
+  },
+  "F16": {
+   "name": "Arctic Kingdom Expeditions",
+   "type": "organisation",
+   "aliases": [
+    "Arctic Kingdom"
+   ],
+   "link": "outfitter Ipeelie guided for"
+  },
+  "F17": {
+   "name": "Lower Base",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ipeelie lives"
+  },
+  "F18": {
+   "name": "Tommy",
+   "type": "person",
+   "aliases": [
+    "my cousin Tommy",
+    "my cousin"
+   ],
+   "link": "Ipeelie's cousin"
+  },
+  "F19": {
+   "name": "Sylvia Grinnell",
+   "type": "place",
+   "aliases": [
+    "Sylvia Grinnell river"
+   ],
+   "link": "where Tommy's camp is and Ipeelie guides"
+  },
+  "F20": {
+   "name": "Qikiqtani General Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Qikiqtani"
+   ],
+   "link": "hospital where Ipeelie sees a doctor"
+  },
+  "F21": {
+   "name": "Kinngait",
+   "type": "place",
+   "aliases": [],
+   "link": "where Joanasie lives and works"
+  },
+  "F22": {
+   "name": "Atata",
+   "type": "pet",
+   "aliases": [],
+   "link": "Ipeelie's lead dog"
+  },
+  "F23": {
+   "name": "Elisapee",
+   "type": "person",
+   "aliases": [
+    "my aunt Elisapee",
+    "my aunt"
+   ],
+   "link": "Ipeelie's aunt"
+  },
+  "F24": {
+   "name": "Kimmirut",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ipeelie was weathered in"
+  },
+  "F25": {
+   "name": "Montreal",
+   "type": "place",
+   "aliases": [],
+   "link": "where Noah moved"
+  },
+  "F26": {
+   "name": "Nunatta Sunakkutaangit Museum",
+   "type": "organisation",
+   "aliases": [
+    "the museum"
+   ],
+   "link": "where Ipeelie takes carving classes"
+  },
+  "F27": {
+   "name": "Simon",
+   "type": "person",
+   "aliases": [
+    "elder Simon"
+   ],
+   "link": "elder who teaches carving classes"
+  },
+  "F28": {
+   "name": "Rankin Inlet",
+   "type": "place",
+   "aliases": [],
+   "link": "where Aluki lives and works"
+  },
+  "F29": {
+   "name": "Nunavut Tunngavik",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Aluki works"
+  },
+  "F30": {
+   "name": "First Nations Bank of Canada",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ipeelie banks"
+  },
+  "F31": {
+   "name": "Mary",
+   "type": "person",
+   "aliases": [
+    "my wife"
+   ],
+   "link": "Ipeelie's partner"
+  },
+  "F32": {
+   "name": "Frobisher Inn",
+   "type": "organisation",
+   "aliases": [
+    "Frobisher Inn dining room"
+   ],
+   "link": "hotel and restaurant in Iqaluit"
+  },
+  "F33": {
+   "name": "Ward Inlet",
+   "type": "place",
+   "aliases": [],
+   "link": "hunting area past Iqaluit"
+  }
+ },
+ "slots": {
+  "F1.snowmobile": "one",
+  "F1.home": "one",
+  "F1.routine": "many",
+  "F1.gear": "many",
+  "F1.clothing": "many",
+  "F1.employer": "one",
+  "F1.medication": "many",
+  "F4.role": "one",
+  "F1.truck": "one",
+  "F5.check_in_time": "one",
+  "F6.job": "one",
+  "F6.lives_in": "one",
+  "F1.phone": "one",
+  "F8.pet": "many",
+  "F1.rates": "many",
+  "F1.storage": "many",
+  "F1.volunteering": "many",
+  "F1.hunting_partner": "many",
+  "F12.lives_in": "one",
+  "F12.studies": "one",
+  "F1.diet": "many",
+  "F1.boat": "one",
+  "F1.subscriptions": "many",
+  "F1.banking": "one",
+  "F1.finances": "many",
+  "F1.health": "many",
+  "F18.snowmobile": "one",
+  "F4.status": "one",
+  "F22.role": "one",
+  "F1.events": "many",
+  "F1.plans": "many",
+  "F1.opinion": "many",
+  "F10.lives_in": "one",
+  "F1.hobby": "many",
+  "F12.employer": "one",
+  "F12.job": "one",
+  "F12.awards": "many",
+  "F1.satellite_phone": "one",
+  "F1.partner": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.snowmobile"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.home"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gear"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.clothing"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.employer"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.role"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.truck"
+  },
+  "s10": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.check_in_time"
+  },
+  "s11": {
+   "folders": [
+    "F6",
+    "F7"
+   ],
+   "slot": "F6.job"
+  },
+  "s12": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.check_in_time"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.snowmobile"
+  },
+  "s15": {
+   "folders": [
+    "F8",
+    "F9",
+    "F7",
+    "F1"
+   ],
+   "slot": "F8.pet"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rates"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gear"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F10",
+    "F2"
+   ],
+   "slot": "F1.storage"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gear"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.hunting_partner"
+  },
+  "s22": {
+   "folders": [
+    "F12",
+    "F13",
+    "F14",
+    "F1"
+   ],
+   "slot": "F12.studies"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.boat"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.banking"
+  },
+  "s27": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F16",
+    "F3"
+   ],
+   "slot": "F1.employer"
+  },
+  "s29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F17",
+    "F2"
+   ],
+   "slot": "F1.home"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.storage"
+  },
+  "s33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.snowmobile"
+  },
+  "s34": {
+   "folders": [
+    "F18",
+    "F19"
+   ],
+   "slot": "F18.snowmobile"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.clothing"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.medication"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.events"
+  },
+  "s38": {
+   "folders": [
+    "F6",
+    "F21",
+    "F7"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s40": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gear"
+  },
+  "s41": {
+   "folders": [
+    "F22",
+    "F1"
+   ],
+   "slot": "F22.role"
+  },
+  "s42": {
+   "folders": [
+    "F4",
+    "F23",
+    "F2"
+   ],
+   "slot": "F4.status"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.rates"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.truck"
+  },
+  "s46": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.subscriptions"
+  },
+  "s48": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.gear"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F3",
+    "F16"
+   ],
+   "slot": "F1.employer"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.opinion"
+  },
+  "s51": {
+   "folders": [
+    "F10",
+    "F1",
+    "F2",
+    "F17",
+    "F25"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F26",
+    "F27"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s53": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.snowmobile"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s55": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s56": {
+   "folders": [
+    "F12",
+    "F14",
+    "F28",
+    "F29"
+   ],
+   "slot": "F12.lives_in"
+  },
+  "s57": {
+   "folders": [
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "slot": "F12.awards"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.satellite_phone"
+  },
+  "s59": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F15",
+    "F30"
+   ],
+   "slot": "F1.banking"
+  },
+  "s61": {
+   "folders": [
+    "F1",
+    "F31",
+    "F32"
+   ],
+   "slot": "F1.partner"
+  },
+  "s62": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.boat"
+  },
+  "s63": {
+   "folders": [
+    "F1",
+    "F33"
+   ],
+   "slot": "F1.plans"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.health"
+  },
+  "s65": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

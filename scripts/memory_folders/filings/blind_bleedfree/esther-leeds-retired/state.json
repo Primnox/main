@@ -1,0 +1,396 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Esther",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Leeds Central Library",
+   "type": "organisation",
+   "aliases": [
+    "library"
+   ],
+   "link": "where Esther worked"
+  },
+  "F3": {
+   "name": "Headingley",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther lives"
+  },
+  "F4": {
+   "name": "Marmalade",
+   "type": "pet",
+   "aliases": [
+    "Esther's cat",
+    "ginger tom",
+    "my cat"
+   ],
+   "link": "Esther's cat"
+  },
+  "F5": {
+   "name": "Kindle Paperwhite",
+   "type": "thing",
+   "aliases": [
+    "my old Kindle Paperwhite",
+    "Esther's Kindle Paperwhite"
+   ],
+   "link": "Esther's Kindle Paperwhite"
+  },
+  "F6": {
+   "name": "Philippa",
+   "type": "person",
+   "aliases": [
+    "my daughter",
+    "Esther's daughter"
+   ],
+   "link": "Esther's daughter"
+  },
+  "F7": {
+   "name": "Ilkley",
+   "type": "place",
+   "aliases": [],
+   "link": ""
+  },
+  "F8": {
+   "name": "Headingley Community Choir",
+   "type": "organisation",
+   "aliases": [],
+   "link": "choir Esther sings in"
+  },
+  "F9": {
+   "name": "Honda Jazz",
+   "type": "thing",
+   "aliases": [
+    "2012 Honda Jazz",
+    "Esther's car",
+    "Esther's Honda Jazz"
+   ],
+   "link": "Esther's car"
+  },
+  "F10": {
+   "name": "Oxfam Bookshop",
+   "type": "organisation",
+   "aliases": [
+    "the Oxfam bookshop"
+   ],
+   "link": "where Esther volunteers"
+  },
+  "F11": {
+   "name": "Meanwood",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther has an allotment"
+  },
+  "F12": {
+   "name": "walking group",
+   "type": "organisation",
+   "aliases": [
+    "the walking group",
+    "Esther's walking group"
+   ],
+   "link": "walking group Esther goes out with"
+  },
+  "F13": {
+   "name": "Otley Chevin",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther walks with the walking group"
+  },
+  "F14": {
+   "name": "Poppy",
+   "type": "person",
+   "aliases": [],
+   "link": ""
+  },
+  "F15": {
+   "name": "Alfie",
+   "type": "person",
+   "aliases": [],
+   "link": ""
+  },
+  "F16": {
+   "name": "Kobo Clara",
+   "type": "thing",
+   "aliases": [
+    "Esther's Kobo Clara"
+   ],
+   "link": "Esther's Kobo Clara"
+  },
+  "F17": {
+   "name": "Graham",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Esther's brother"
+   ],
+   "link": "Esther's brother"
+  },
+  "F18": {
+   "name": "Perth",
+   "type": "place",
+   "aliases": [
+    "Perth, Western Australia"
+   ],
+   "link": "where Esther's brother lives"
+  },
+  "F19": {
+   "name": "Whitby",
+   "type": "place",
+   "aliases": [],
+   "link": ""
+  },
+  "F20": {
+   "name": "Margaret",
+   "type": "person",
+   "aliases": [],
+   "link": ""
+  },
+  "F21": {
+   "name": "leisure centre",
+   "type": "place",
+   "aliases": [
+    "the leisure centre"
+   ],
+   "link": "where Esther does aqua aerobics"
+  },
+  "F22": {
+   "name": "Fiat 500",
+   "type": "thing",
+   "aliases": [
+    "electric Fiat 500",
+    "little electric Fiat 500",
+    "Esther's Fiat 500",
+    "Esther's car"
+   ],
+   "link": "Esther's car"
+  },
+  "F23": {
+   "name": "Pickle",
+   "type": "pet",
+   "aliases": [
+    "Esther's cat",
+    "tabby kitten",
+    "second cat"
+   ],
+   "link": "Esther's cat"
+  },
+  "F24": {
+   "name": "Harrogate",
+   "type": "place",
+   "aliases": [],
+   "link": "where Esther now lives"
+  },
+  "F25": {
+   "name": "Harrogate Singers",
+   "type": "organisation",
+   "aliases": [],
+   "link": "choir Esther joined"
+  }
+ },
+ "slots": {
+  "F1.career": "many",
+  "F1.lives_in": "one",
+  "F1.pet": "many",
+  "F1.diet": "many",
+  "F1.hobby": "many",
+  "F6.job": "one",
+  "F1.medication": "many",
+  "F1.car": "one",
+  "F1.volunteering": "many",
+  "F1.routine": "many",
+  "F4.description": "many",
+  "F1.events": "many",
+  "F17.lives_in": "one",
+  "F23.description": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.career"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s6": {
+   "folders": [
+    "F6",
+    "F1",
+    "F7"
+   ],
+   "slot": "F6.job"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.car"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.volunteering"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.routine"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s14": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.description"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F14",
+    "F15",
+    "F16"
+   ],
+   "slot": "F1.events"
+  },
+  "s16": {
+   "folders": [
+    "F17",
+    "F1",
+    "F18"
+   ],
+   "slot": "F17.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.events"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F12",
+    "F21"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F9",
+    "F22"
+   ],
+   "slot": "F1.car"
+  },
+  "s21": {
+   "folders": [
+    "F23",
+    "F1"
+   ],
+   "slot": "F23.description"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F25",
+    "F8"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.car"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

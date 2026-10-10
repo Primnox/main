@@ -1,0 +1,702 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Callum",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Port Hills Cycles",
+   "type": "organisation",
+   "aliases": [
+    "my bicycle shop",
+    "my bike shop",
+    "Callum's bicycle shop",
+    "Callum's bike shop",
+    "the bike shop",
+    "the shop"
+   ],
+   "link": "Callum's bicycle shop"
+  },
+  "F3": {
+   "name": "Sydenham",
+   "type": "place",
+   "aliases": [
+    "Sydenham, Christchurch"
+   ],
+   "link": "where Callum's bike shop is located"
+  },
+  "F4": {
+   "name": "Christchurch",
+   "type": "place",
+   "aliases": [],
+   "link": "city where Callum lives and works"
+  },
+  "F5": {
+   "name": "2019 Trek Emonda",
+   "type": "thing",
+   "aliases": [
+    "my primary road bike",
+    "Trek Emonda"
+   ],
+   "link": "Callum's road bike"
+  },
+  "F6": {
+   "name": "Greymouth",
+   "type": "place",
+   "aliases": [
+    "Greymouth on the West Coast of New Zealand"
+   ],
+   "link": "where Callum grew up"
+  },
+  "F7": {
+   "name": "Buster",
+   "type": "pet",
+   "aliases": [
+    "my dog",
+    "my border collie dog",
+    "Callum's dog"
+   ],
+   "link": "Callum's dog"
+  },
+  "F8": {
+   "name": "Waltham storage locker",
+   "type": "place",
+   "aliases": [
+    "a spare storage locker for my bike shop in Waltham",
+    "the Waltham storage locker",
+    "spare storage locker"
+   ],
+   "link": "storage locker rented by Callum for his shop"
+  },
+  "F9": {
+   "name": "Waltham",
+   "type": "place",
+   "aliases": [],
+   "link": "suburb where Callum rented a storage locker"
+  },
+  "F10": {
+   "name": "SPCA Christchurch",
+   "type": "organisation",
+   "aliases": [
+    "SPCA Christchurch shelter"
+   ],
+   "link": "shelter where Buster was adopted"
+  },
+  "F11": {
+   "name": "Hamish",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "my 19-year-old son",
+    "Callum's son"
+   ],
+   "link": "Callum's son"
+  },
+  "F12": {
+   "name": "Rochester and Rutherford Hall",
+   "type": "place",
+   "aliases": [
+    "Rochester and Rutherford student hall",
+    "Rochester and Rutherford"
+   ],
+   "link": "student hall where Hamish lives"
+  },
+  "F13": {
+   "name": "University of Canterbury",
+   "type": "organisation",
+   "aliases": [],
+   "link": "university where Hamish's student hall is located"
+  },
+  "F14": {
+   "name": "Marmalade",
+   "type": "pet",
+   "aliases": [
+    "my shop cat",
+    "a ginger shop cat",
+    "Callum's shop cat"
+   ],
+   "link": "Callum's shop cat"
+  },
+  "F15": {
+   "name": "Rory",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Callum's brother"
+   ],
+   "link": "Callum's brother"
+  },
+  "F16": {
+   "name": "Specialized Turbo Vado",
+   "type": "thing",
+   "aliases": [
+    "Specialized Turbo Vado e-bike"
+   ],
+   "link": "Rory's e-bike"
+  },
+  "F17": {
+   "name": "Wellington",
+   "type": "place",
+   "aliases": [],
+   "link": "where Rory bought his e-bike"
+  },
+  "F18": {
+   "name": "Spark",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Callum's mobile phone service provider"
+  },
+  "F19": {
+   "name": "iPhone 11",
+   "type": "thing",
+   "aliases": [
+    "my mobile phone",
+    "Callum's mobile phone"
+   ],
+   "link": "Callum's phone"
+  },
+  "F20": {
+   "name": "Liam",
+   "type": "person",
+   "aliases": [
+    "my apprentice mechanic",
+    "apprentice mechanic Liam",
+    "Callum's apprentice mechanic"
+   ],
+   "link": "Callum's apprentice mechanic"
+  },
+  "F21": {
+   "name": "Fiona",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Callum's wife"
+   ],
+   "link": "Callum's wife"
+  },
+  "F22": {
+   "name": "St Albans",
+   "type": "place",
+   "aliases": [
+    "St Albans, Christchurch"
+   ],
+   "link": "where Fiona works"
+  },
+  "F23": {
+   "name": "Hanmer Springs gravel brevet",
+   "type": "activity",
+   "aliases": [
+    "200km Hanmer Springs gravel brevet"
+   ],
+   "link": "event Callum completed"
+  },
+  "F24": {
+   "name": "Custom Curve titanium road bike",
+   "type": "thing",
+   "aliases": [
+    "Curve titanium road bike"
+   ],
+   "link": "Callum's road bike"
+  },
+  "F25": {
+   "name": "Tour Aotearoa",
+   "type": "activity",
+   "aliases": [
+    "2027 Tour Aotearoa bikepacking event",
+    "Tour Aotearoa bikepacking event"
+   ],
+   "link": "bikepacking event Callum is considering"
+  },
+  "F26": {
+   "name": "Ilam",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hamish flatted"
+  },
+  "F27": {
+   "name": "Rapaki Track",
+   "type": "place",
+   "aliases": [],
+   "link": "track where Callum had a cycling fall"
+  },
+  "F28": {
+   "name": "Arthur's Pass",
+   "type": "place",
+   "aliases": [],
+   "link": "where Hamish volunteered on a track maintenance project"
+  },
+  "F29": {
+   "name": "Port Hills",
+   "type": "place",
+   "aliases": [
+    "Port Hills trails"
+   ],
+   "link": "where Callum loves riding on Sunday mornings"
+  },
+  "F30": {
+   "name": "2023 Hyundai Ioniq 5",
+   "type": "thing",
+   "aliases": [
+    "Hyundai Ioniq 5",
+    "Hyundai Ioniq 5 electric car"
+   ],
+   "link": "Callum's electric car for shop transport"
+  },
+  "F31": {
+   "name": "Queenstown",
+   "type": "place",
+   "aliases": [],
+   "link": "where Callum and Fiona planned their 25th anniversary trip"
+  },
+  "F32": {
+   "name": "Specialized Diverge",
+   "type": "thing",
+   "aliases": [
+    "loaned Specialized Diverge gravel bike",
+    "Specialized Diverge gravel bike",
+    "loaned Specialized Diverge"
+   ],
+   "link": "loaned gravel bike Callum is temporarily riding"
+  },
+  "F33": {
+   "name": "Callum's accountant",
+   "type": "person",
+   "aliases": [
+    "my accountant"
+   ],
+   "link": "Callum's accountant"
+  },
+  "F34": {
+   "name": "One NZ",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Callum's mobile phone service provider"
+  },
+  "F35": {
+   "name": "iPhone 15 Pro",
+   "type": "thing",
+   "aliases": [
+    "my mobile phone",
+    "Callum's mobile phone"
+   ],
+   "link": "Callum's phone"
+  },
+  "F36": {
+   "name": "Christchurch Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "hospital where Fiona receives chemotherapy"
+  },
+  "F37": {
+   "name": "Riccarton",
+   "type": "place",
+   "aliases": [],
+   "link": "suburb where Hamish moved"
+  },
+  "F38": {
+   "name": "Factor Ostro VAM",
+   "type": "thing",
+   "aliases": [
+    "my primary road bike",
+    "Factor Ostro VAM road bike"
+   ],
+   "link": "Callum's primary road bike"
+  },
+  "F39": {
+   "name": "Port Hills Cycles workshop manager",
+   "type": "person",
+   "aliases": [
+    "a new workshop manager for Port Hills Cycles",
+    "new workshop manager",
+    "workshop manager"
+   ],
+   "link": "workshop manager at Callum's bike shop"
+  }
+ },
+ "slots": {
+  "F2.owner": "one",
+  "F2.location": "one",
+  "F2.opening_hours": "one",
+  "F2.rent": "one",
+  "F1.bike": "one",
+  "F1.grew_up_in": "one",
+  "F1.pet": "many",
+  "F8.location": "one",
+  "F8.rent": "one",
+  "F8.status": "one",
+  "F7.adoption": "one",
+  "F7.birth_date": "one",
+  "F11.lives_in": "one",
+  "F14.lives_in": "one",
+  "F14.diet": "one",
+  "F15.bike": "one",
+  "F1.phone_plan": "one",
+  "F1.phone": "one",
+  "F20.job": "one",
+  "F21.job": "one",
+  "F1.age": "one",
+  "F1.events": "many",
+  "F1.medication": "many",
+  "F1.plans": "many",
+  "F14.death": "one",
+  "F1.diet": "one",
+  "F11.events": "many",
+  "F1.likes": "many",
+  "F1.car": "one",
+  "F21.health": "many",
+  "F1.health": "many",
+  "F39.job": "one"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F2",
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F2.location"
+  },
+  "f2": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.opening_hours"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.bike"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.grew_up_in"
+  },
+  "f5": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "f6": {
+   "folders": [
+    "F8",
+    "F1",
+    "F2",
+    "F9"
+   ],
+   "slot": "F8.location"
+  },
+  "f7": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.rent"
+  },
+  "f8": {
+   "folders": [
+    "F7",
+    "F10"
+   ],
+   "slot": "F7.adoption"
+  },
+  "f9": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "f10": {
+   "folders": [
+    "F14",
+    "F1",
+    "F2"
+   ],
+   "slot": "F14.lives_in"
+  },
+  "f11": {
+   "folders": [
+    "F14"
+   ],
+   "slot": "F14.diet"
+  },
+  "f12": {
+   "folders": [
+    "F15",
+    "F16",
+    "F17"
+   ],
+   "slot": "F15.bike"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.phone_plan"
+  },
+  "f15": {
+   "folders": [
+    "F1",
+    "F19"
+   ],
+   "slot": "F1.phone"
+  },
+  "f16": {
+   "folders": [
+    "F20",
+    "F2"
+   ],
+   "slot": "F20.job"
+  },
+  "f17": {
+   "folders": [
+    "F21",
+    "F1",
+    "F22",
+    "F4"
+   ],
+   "slot": "F21.job"
+  },
+  "f18": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.birth_date"
+  },
+  "f19": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f20": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.events"
+  },
+  "f21": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.bike"
+  },
+  "f22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.plans"
+  },
+  "f24": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.rent"
+  },
+  "f25": {
+   "folders": [
+    "F8",
+    "F1",
+    "F2"
+   ],
+   "slot": "F8.status"
+  },
+  "f26": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.opening_hours"
+  },
+  "f27": {
+   "folders": [
+    "F11",
+    "F26",
+    "F12"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "f28": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.events"
+  },
+  "f29": {
+   "folders": [
+    "F14"
+   ],
+   "slot": "F14.death"
+  },
+  "f30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f31": {
+   "folders": [
+    "F11",
+    "F28"
+   ],
+   "slot": "F11.events"
+  },
+  "f32": {
+   "folders": [
+    "F20",
+    "F2"
+   ],
+   "slot": "F20.job"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.likes"
+  },
+  "f34": {
+   "folders": [
+    "F1",
+    "F30",
+    "F2"
+   ],
+   "slot": "F1.car"
+  },
+  "f35": {
+   "folders": [
+    "F1",
+    "F21",
+    "F31"
+   ],
+   "slot": "F1.plans"
+  },
+  "f36": {
+   "folders": [
+    "F1",
+    "F32",
+    "F24"
+   ],
+   "slot": "F1.bike"
+  },
+  "f37": {
+   "folders": [
+    "F1",
+    "F2",
+    "F33"
+   ],
+   "slot": "F1.events"
+  },
+  "f38": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.health"
+  },
+  "f40": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.job"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F21",
+    "F31"
+   ],
+   "slot": "F1.plans"
+  },
+  "f42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f43": {
+   "folders": [
+    "F1",
+    "F35",
+    "F34"
+   ],
+   "slot": "F1.phone"
+  },
+  "f44": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "f45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f46": {
+   "folders": [
+    "F2"
+   ],
+   "slot": "F2.opening_hours"
+  },
+  "f47": {
+   "folders": [
+    "F21",
+    "F36"
+   ],
+   "slot": "F21.health"
+  },
+  "f48": {
+   "folders": [
+    "F11",
+    "F37",
+    "F26",
+    "F36"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "f49": {
+   "folders": [
+    "F1",
+    "F38",
+    "F32"
+   ],
+   "slot": "F1.bike"
+  },
+  "f50": {
+   "folders": [
+    "F39",
+    "F2",
+    "F1"
+   ],
+   "slot": "F39.job"
+  }
+ }
+}

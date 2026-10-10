@@ -1,0 +1,623 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Ramiro",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Barrio de Jalatlaco",
+   "type": "place",
+   "aliases": [
+    "Jalatlaco"
+   ],
+   "link": "where Ramiro lives"
+  },
+  "F3": {
+   "name": "Oaxaca",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ramiro lives"
+  },
+  "F4": {
+   "name": "UnADM",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ramiro studied"
+  },
+  "F5": {
+   "name": "El Llano park",
+   "type": "place",
+   "aliases": [
+    "El Llano"
+   ],
+   "link": "park where Ramiro walks"
+  },
+  "F6": {
+   "name": "San Matías Jalatlaco chapel festival",
+   "type": "activity",
+   "aliases": [],
+   "link": "festival where Ramiro serves as head mayordomo"
+  },
+  "F7": {
+   "name": "Beatriz",
+   "type": "person",
+   "aliases": [],
+   "link": "who Ramiro is dating"
+  },
+  "F8": {
+   "name": "Teotitlán del Valle",
+   "type": "place",
+   "aliases": [],
+   "link": "where Beatriz is from"
+  },
+  "F9": {
+   "name": "Instituto Cultural Oaxaca",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ramiro takes Zapotec classes"
+  },
+  "F10": {
+   "name": "Zapotec language classes",
+   "type": "activity",
+   "aliases": [
+    "Zapotec classes"
+   ],
+   "link": "classes Ramiro takes"
+  },
+  "F11": {
+   "name": "Teresa",
+   "type": "person",
+   "aliases": [
+    "my sister",
+    "Ramiro's sister"
+   ],
+   "link": "Ramiro's sister"
+  },
+  "F12": {
+   "name": "Tehuacán",
+   "type": "place",
+   "aliases": [
+    "Tehuacán, Puebla"
+   ],
+   "link": "where Teresa lives"
+  },
+  "F13": {
+   "name": "Barrio de Xochimilco",
+   "type": "place",
+   "aliases": [
+    "Xochimilco"
+   ],
+   "link": "where Ramiro has an inherited house share"
+  },
+  "F14": {
+   "name": "the buyer",
+   "type": "person",
+   "aliases": [
+    "a ceramicist",
+    "the buyer of my Xochimilco property",
+    "buyer of Ramiro's Xochimilco property"
+   ],
+   "link": "buyer of Ramiro's Xochimilco property"
+  },
+  "F15": {
+   "name": "2008 Nissan Tsuru",
+   "type": "thing",
+   "aliases": [
+    "Nissan Tsuru"
+   ],
+   "link": "Ramiro's car"
+  },
+  "F16": {
+   "name": "Centro de las Artes de San Agustín",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ramiro is taking a certification course"
+  },
+  "F17": {
+   "name": "botanical docent certification course",
+   "type": "activity",
+   "aliases": [],
+   "link": "course Ramiro is enrolled in"
+  },
+  "F18": {
+   "name": "Biblioteca Henestrosa",
+   "type": "organisation",
+   "aliases": [],
+   "link": "library where Ramiro has a card"
+  },
+  "F19": {
+   "name": "Don Silvio",
+   "type": "person",
+   "aliases": [
+    "my friend",
+    "Ramiro's friend"
+   ],
+   "link": "Ramiro's friend"
+  },
+  "F20": {
+   "name": "Hector",
+   "type": "person",
+   "aliases": [
+    "my late brother Hector",
+    "late brother Hector",
+    "my brother Hector",
+    "Ramiro's late brother"
+   ],
+   "link": "Ramiro's late brother"
+  },
+  "F21": {
+   "name": "Panteón General",
+   "type": "place",
+   "aliases": [],
+   "link": "cemetery where Hector is buried"
+  },
+  "F22": {
+   "name": "Consuelo",
+   "type": "person",
+   "aliases": [
+    "my mother Consuelo",
+    "my mother",
+    "Ramiro's mother"
+   ],
+   "link": "Ramiro's mother"
+  },
+  "F23": {
+   "name": "Hogar San José",
+   "type": "organisation",
+   "aliases": [],
+   "link": "nursing home where Ramiro's mother resides"
+  },
+  "F24": {
+   "name": "Puebla",
+   "type": "place",
+   "aliases": [],
+   "link": "where Ramiro's mother lives"
+  },
+  "F25": {
+   "name": "Jardín Etnobotánico de Oaxaca",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Ramiro works as a weekend docent"
+  },
+  "F26": {
+   "name": "Chapulín",
+   "type": "pet",
+   "aliases": [
+    "my cat Chapulín",
+    "my cat",
+    "a three-legged rescue cat",
+    "Ramiro's cat"
+   ],
+   "link": "Ramiro's cat"
+  },
+  "F27": {
+   "name": "Caja Popular Mexicana",
+   "type": "organisation",
+   "aliases": [],
+   "link": "credit union where Ramiro has a loan"
+  },
+  "F28": {
+   "name": "Jorge",
+   "type": "person",
+   "aliases": [
+    "my cousin Jorge",
+    "my cousin",
+    "Ramiro's cousin"
+   ],
+   "link": "Ramiro's cousin"
+  },
+  "F29": {
+   "name": "Veracruz",
+   "type": "place",
+   "aliases": [],
+   "link": "where Jorge lives"
+  },
+  "F30": {
+   "name": "Orizaba",
+   "type": "place",
+   "aliases": [
+    "Orizaba, Veracruz"
+   ],
+   "link": "where Teresa moved"
+  },
+  "F31": {
+   "name": "Samsung Galaxy A34",
+   "type": "thing",
+   "aliases": [
+    "refurbished Samsung Galaxy A34"
+   ],
+   "link": "Ramiro's phone"
+  },
+  "F32": {
+   "name": "Maestro Fausto",
+   "type": "person",
+   "aliases": [],
+   "link": "Ramiro's Zapotec tutor"
+  }
+ },
+ "slots": {
+  "F1.phone": "one",
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.finances": "many",
+  "F1.medication": "many",
+  "F1.health": "many",
+  "F1.email": "one",
+  "F1.age": "one",
+  "F1.routine": "many",
+  "F1.role": "many",
+  "F1.partner": "one",
+  "F1.studies": "many",
+  "F11.lives_in": "one",
+  "F14.events": "many",
+  "F1.car": "one",
+  "F15.events": "many",
+  "F10.schedule": "one",
+  "F1.library": "many",
+  "F19.events": "many",
+  "F20.events": "many",
+  "F22.age": "one",
+  "F22.lives_in": "one",
+  "F22.health": "many",
+  "F1.pet": "many",
+  "F22.events": "many",
+  "F28.events": "many",
+  "F7.lives_in": "one",
+  "F1.plans": "many",
+  "F1.hobby": "many"
+ },
+ "facts": {
+  "f1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "f2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "f3": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f4": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "f7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.email"
+  },
+  "f8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.age"
+  },
+  "f9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f10": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.routine"
+  },
+  "f11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "f12": {
+   "folders": [
+    "F1",
+    "F6",
+    "F2"
+   ],
+   "slot": "F1.role"
+  },
+  "f13": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.partner"
+  },
+  "f14": {
+   "folders": [
+    "F1",
+    "F10",
+    "F9"
+   ],
+   "slot": "F1.studies"
+  },
+  "f15": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "f16": {
+   "folders": [
+    "F1",
+    "F13",
+    "F14"
+   ],
+   "slot": "F1.finances"
+  },
+  "f17": {
+   "folders": [
+    "F14",
+    "F1",
+    "F13"
+   ],
+   "slot": "F14.events"
+  },
+  "f18": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.car"
+  },
+  "f19": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.events"
+  },
+  "f20": {
+   "folders": [
+    "F14",
+    "F1",
+    "F13"
+   ],
+   "slot": "F14.events"
+  },
+  "f21": {
+   "folders": [
+    "F10",
+    "F1",
+    "F9"
+   ],
+   "slot": "F10.schedule"
+  },
+  "f22": {
+   "folders": [
+    "F1",
+    "F17",
+    "F16"
+   ],
+   "slot": "F1.studies"
+  },
+  "f23": {
+   "folders": [
+    "F1",
+    "F18",
+    "F3"
+   ],
+   "slot": "F1.library"
+  },
+  "f24": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.events"
+  },
+  "f25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.email"
+  },
+  "f26": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "f27": {
+   "folders": [
+    "F20",
+    "F21"
+   ],
+   "slot": "F20.events"
+  },
+  "f28": {
+   "folders": [
+    "F22",
+    "F23",
+    "F24"
+   ],
+   "slot": "F22.lives_in"
+  },
+  "f29": {
+   "folders": [
+    "F22",
+    "F24"
+   ],
+   "slot": "F22.health"
+  },
+  "f30": {
+   "folders": [
+    "F1",
+    "F17",
+    "F25"
+   ],
+   "slot": "F1.job"
+  },
+  "f31": {
+   "folders": [
+    "F1",
+    "F7",
+    "F2"
+   ],
+   "slot": "F1.partner"
+  },
+  "f32": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.pet"
+  },
+  "f33": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.finances"
+  },
+  "f34": {
+   "folders": [
+    "F22",
+    "F24"
+   ],
+   "slot": "F22.events"
+  },
+  "f35": {
+   "folders": [
+    "F20",
+    "F1",
+    "F21"
+   ],
+   "slot": "F20.events"
+  },
+  "f36": {
+   "folders": [
+    "F28",
+    "F29"
+   ],
+   "slot": "F28.events"
+  },
+  "f37": {
+   "folders": [
+    "F11",
+    "F30",
+    "F12"
+   ],
+   "slot": "F11.lives_in"
+  },
+  "f38": {
+   "folders": [
+    "F1",
+    "F31"
+   ],
+   "slot": "F1.phone"
+  },
+  "f39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "f40": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.role"
+  },
+  "f41": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8",
+    "F2"
+   ],
+   "slot": "F1.partner"
+  },
+  "f42": {
+   "folders": [
+    "F1",
+    "F2",
+    "F26"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "f43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "f44": {
+   "folders": [
+    "F1",
+    "F10",
+    "F9",
+    "F32"
+   ],
+   "slot": "F1.studies"
+  },
+  "f45": {
+   "folders": [
+    "F15",
+    "F1"
+   ],
+   "slot": "F15.events"
+  },
+  "f46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "f47": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.finances"
+  },
+  "f48": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.finances"
+  }
+ }
+}

@@ -1,0 +1,907 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Darren",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "duplex on Olive Street",
+   "type": "place",
+   "aliases": [
+    "Olive",
+    "Olive Street",
+    "upper 2-bedroom duplex on Olive Street in St. James",
+    "upper 2-bedroom duplex on Olive Street"
+   ],
+   "link": "where Darren lives"
+  },
+  "F3": {
+   "name": "Samsung Galaxy S21",
+   "type": "thing",
+   "aliases": [
+    "Galaxy S21"
+   ],
+   "link": "Darren's phone"
+  },
+  "F4": {
+   "name": "Big Sky Freight",
+   "type": "organisation",
+   "aliases": [
+    "Big Sky"
+   ],
+   "link": "where Darren works"
+  },
+  "F5": {
+   "name": "2019 Freightliner Cascadia",
+   "type": "thing",
+   "aliases": [
+    "Cascadia",
+    "unit 402",
+    "2019 Freightliner Cascadia, unit 402"
+   ],
+   "link": "Darren's work truck"
+  },
+  "F6": {
+   "name": "Dr. Patel",
+   "type": "person",
+   "aliases": [
+    "Patel"
+   ],
+   "link": "Darren's doctor"
+  },
+  "F7": {
+   "name": "Sarah",
+   "type": "person",
+   "aliases": [
+    "Darren's ex-wife",
+    "Toby's mother",
+    "my ex-wife"
+   ],
+   "link": "Darren's ex-wife"
+  },
+  "F8": {
+   "name": "Toby",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Darren's son"
+   ],
+   "link": "Darren's son"
+  },
+  "F9": {
+   "name": "Shapes Fitness",
+   "type": "place",
+   "aliases": [
+    "Shapes",
+    "Shapes Fitness on Pembina Highway"
+   ],
+   "link": "Darren's gym"
+  },
+  "F10": {
+   "name": "Stan",
+   "type": "person",
+   "aliases": [
+    "my dad",
+    "dad",
+    "Darren's dad"
+   ],
+   "link": "Darren's dad"
+  },
+  "F11": {
+   "name": "Barnaby",
+   "type": "pet",
+   "aliases": [
+    "dad's golden retriever",
+    "Stan's golden retriever"
+   ],
+   "link": "Stan's dog"
+  },
+  "F12": {
+   "name": "Brenda",
+   "type": "person",
+   "aliases": [
+    "Darren's girlfriend"
+   ],
+   "link": "Darren's girlfriend"
+  },
+  "F13": {
+   "name": "Grace Hospital",
+   "type": "place",
+   "aliases": [
+    "Grace"
+   ],
+   "link": "where Brenda works"
+  },
+  "F14": {
+   "name": "Terry Sawchuk Arena",
+   "type": "place",
+   "aliases": [
+    "Terry Sawchuk"
+   ],
+   "link": "where Toby practices hockey"
+  },
+  "F15": {
+   "name": "2022 Kenworth T680",
+   "type": "thing",
+   "aliases": [
+    "Kenworth T680",
+    "unit 518",
+    "2022 Kenworth T680, unit 518"
+   ],
+   "link": "Darren's work truck"
+  },
+  "F16": {
+   "name": "Darren's landlord",
+   "type": "person",
+   "aliases": [
+    "landlord",
+    "my landlord",
+    "the landlord"
+   ],
+   "link": "Darren's landlord"
+  },
+  "F17": {
+   "name": "2015 Hyundai Elantra",
+   "type": "thing",
+   "aliases": [
+    "Hyundai Elantra",
+    "Elantra",
+    "blue 2015 Hyundai Elantra"
+   ],
+   "link": "Sarah's car"
+  },
+  "F18": {
+   "name": "2014 Ford F-150",
+   "type": "thing",
+   "aliases": [
+    "Ford F-150",
+    "F-150",
+    "black 2014 Ford F-150"
+   ],
+   "link": "Darren's personal truck"
+  },
+  "F19": {
+   "name": "Copper",
+   "type": "pet",
+   "aliases": [
+    "Copper the German Shepherd mix"
+   ],
+   "link": "Darren's dog"
+  },
+  "F20": {
+   "name": "Manitoba Underdogs Rescue",
+   "type": "organisation",
+   "aliases": [
+    "Manitoba Underdogs"
+   ],
+   "link": "where Darren adopted Copper"
+  },
+  "F21": {
+   "name": "Headingley Storage",
+   "type": "place",
+   "aliases": [
+    "Headingley storage unit",
+    "Headingley"
+   ],
+   "link": "where Darren rents a storage locker"
+  },
+  "F22": {
+   "name": "SiriusXM",
+   "type": "organisation",
+   "aliases": [
+    "SiriusXM for the truck radio"
+   ],
+   "link": "satellite radio Darren subscribes to"
+  },
+  "F23": {
+   "name": "Anytime Fitness on Regent",
+   "type": "place",
+   "aliases": [
+    "Anytime Fitness"
+   ],
+   "link": "gym Darren joined"
+  },
+  "F24": {
+   "name": "Red River Ex",
+   "type": "place",
+   "aliases": [],
+   "link": "exhibition Darren visited with Toby"
+  },
+  "F25": {
+   "name": "Bell MTS",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Darren's mobile provider"
+  },
+  "F26": {
+   "name": "Victoria Landing",
+   "type": "place",
+   "aliases": [
+    "Victoria Landing in Portage la Prairie"
+   ],
+   "link": "where Stan lives"
+  },
+  "F27": {
+   "name": "2023 Peterbilt 579",
+   "type": "thing",
+   "aliases": [
+    "Peterbilt 579",
+    "unit 614",
+    "2023 Peterbilt 579, unit 614"
+   ],
+   "link": "Darren's work truck"
+  },
+  "F28": {
+   "name": "Steinbach Credit Union",
+   "type": "organisation",
+   "aliases": [
+    "Steinbach Credit Union on Main Street"
+   ],
+   "link": "Darren's bank"
+  },
+  "F29": {
+   "name": "Google Pixel 9 Pro XL",
+   "type": "thing",
+   "aliases": [
+    "Pixel 9 Pro XL"
+   ],
+   "link": "Darren's phone"
+  },
+  "F30": {
+   "name": "townhouse on Kimberly Avenue",
+   "type": "place",
+   "aliases": [
+    "Kimberly townhouse",
+    "Kimberly",
+    "2-bedroom townhouse on Kimberly Avenue in Elmwood"
+   ],
+   "link": "where Darren lives"
+  },
+  "F31": {
+   "name": "Misericordia sleep clinic",
+   "type": "place",
+   "aliases": [],
+   "link": "clinic where Darren was diagnosed with sleep apnea"
+  },
+  "F32": {
+   "name": "ResMed AirSense 11 CPAP machine",
+   "type": "thing",
+   "aliases": [
+    "ResMed AirSense 11",
+    "CPAP machine"
+   ],
+   "link": "Darren's CPAP machine"
+  },
+  "F33": {
+   "name": "Gord",
+   "type": "person",
+   "aliases": [
+    "my trucker buddy Gord"
+   ],
+   "link": "Darren's friend"
+  },
+  "F34": {
+   "name": "2024 Peterbilt 389 glider",
+   "type": "thing",
+   "aliases": [
+    "custom 2024 Peterbilt 389 glider with dual chrome stacks",
+    "Peterbilt 389"
+   ],
+   "link": "Gord's truck"
+  },
+  "F35": {
+   "name": "Cindy Klassen Recreation Complex",
+   "type": "place",
+   "aliases": [],
+   "link": "recreation complex where Dr. Patel suggested Darren swim"
+  },
+  "F36": {
+   "name": "2022 Subaru Forester",
+   "type": "thing",
+   "aliases": [
+    "silver 2022 Subaru Forester",
+    "Subaru Forester",
+    "Subaru"
+   ],
+   "link": "Sarah's car"
+  },
+  "F37": {
+   "name": "Carl",
+   "type": "person",
+   "aliases": [
+    "my fleet dispatcher at Big Sky"
+   ],
+   "link": "Darren's fleet dispatcher"
+  },
+  "F38": {
+   "name": "Cheddar",
+   "type": "pet",
+   "aliases": [
+    "orange tabby cat",
+    "orange tabby",
+    "orange tabby cat named Cheddar"
+   ],
+   "link": "Darren's cat"
+  },
+  "F39": {
+   "name": "Winnipeg Humane Society",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Darren adopted Cheddar"
+  },
+  "F40": {
+   "name": "2021 Toyota Tundra CrewMax",
+   "type": "thing",
+   "aliases": [
+    "Toyota Tundra",
+    "Tundra",
+    "2021 Toyota Tundra",
+    "cement grey 2021 Toyota Tundra CrewMax"
+   ],
+   "link": "Darren's personal truck"
+  },
+  "F41": {
+   "name": "2025 Volvo VNL 860",
+   "type": "thing",
+   "aliases": [
+    "Volvo VNL 860",
+    "unit 709",
+    "2025 Volvo VNL 860 sleeper cab, unit 709",
+    "Volvo"
+   ],
+   "link": "Darren's work truck"
+  },
+  "F42": {
+   "name": "Wayne",
+   "type": "person",
+   "aliases": [
+    "my brother Wayne",
+    "brother Wayne",
+    "Darren's brother",
+    "my brother Wayne in Regina"
+   ],
+   "link": "Darren's brother"
+  },
+  "F43": {
+   "name": "Cummins Western Canada",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Wayne works"
+  },
+  "F44": {
+   "name": "Rogers",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Darren's mobile provider"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F2.rent": "one",
+  "F1.phone": "one",
+  "F1.truck": "one",
+  "F1.pay": "one",
+  "F1.medication": "many",
+  "F8.custody": "one",
+  "F1.routine": "many",
+  "F1.gym": "one",
+  "F10.lives_in": "one",
+  "F10.pet": "many",
+  "F1.partner": "one",
+  "F8.sport": "one",
+  "F7.car": "one",
+  "F1.car": "one",
+  "F1.plans": "many",
+  "F1.pet": "many",
+  "F8.birthday": "one",
+  "F1.storage": "one",
+  "F21.rent": "one",
+  "F1.subscription": "many",
+  "F1.work_route": "one",
+  "F1.events": "many",
+  "F1.mobile_provider": "one",
+  "F1.allergy": "many",
+  "F1.bank": "one",
+  "F30.rent": "one",
+  "F30.features": "many",
+  "F1.health": "many",
+  "F33.truck": "one",
+  "F4.staff": "many",
+  "F4.employer": "one",
+  "F1.hobby": "many",
+  "F42.job": "one",
+  "F1.birthday": "one",
+  "F1.finances": "many",
+  "F1.dislikes": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.rent"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.phone"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.truck"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.pay"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F8",
+    "F1",
+    "F7"
+   ],
+   "slot": "F8.custody"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.gym"
+  },
+  "s10": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s11": {
+   "folders": [
+    "F10",
+    "F11",
+    "F1"
+   ],
+   "slot": "F10.pet"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F12",
+    "F13"
+   ],
+   "slot": "F1.partner"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F8",
+    "F14",
+    "F1"
+   ],
+   "slot": "F8.sport"
+  },
+  "s15": {
+   "folders": [
+    "F8",
+    "F14",
+    "F1"
+   ],
+   "slot": "F8.sport"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F15",
+    "F5",
+    "F4"
+   ],
+   "slot": "F1.truck"
+  },
+  "s17": {
+   "folders": [
+    "F2",
+    "F1",
+    "F16"
+   ],
+   "slot": "F2.rent"
+  },
+  "s18": {
+   "folders": [
+    "F7",
+    "F17",
+    "F1"
+   ],
+   "slot": "F7.car"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F18"
+   ],
+   "slot": "F1.car"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.plans"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F19",
+    "F20"
+   ],
+   "slot": "F1.pet"
+  },
+  "s22": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.birthday"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.storage"
+  },
+  "s25": {
+   "folders": [
+    "F21",
+    "F1"
+   ],
+   "slot": "F21.rent"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F22",
+    "F15"
+   ],
+   "slot": "F1.subscription"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F23",
+    "F9"
+   ],
+   "slot": "F1.gym"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.work_route"
+  },
+  "s29": {
+   "folders": [
+    "F1",
+    "F8",
+    "F24"
+   ],
+   "slot": "F1.events"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F25"
+   ],
+   "slot": "F1.mobile_provider"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.partner"
+  },
+  "s32": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergy"
+  },
+  "s33": {
+   "folders": [
+    "F10",
+    "F26"
+   ],
+   "slot": "F10.lives_in"
+  },
+  "s34": {
+   "folders": [
+    "F1",
+    "F27",
+    "F15",
+    "F4"
+   ],
+   "slot": "F1.truck"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F28"
+   ],
+   "slot": "F1.bank"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.phone"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s38": {
+   "folders": [
+    "F8",
+    "F1",
+    "F7"
+   ],
+   "slot": "F8.custody"
+  },
+  "s39": {
+   "folders": [
+    "F1",
+    "F30",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s40": {
+   "folders": [
+    "F30",
+    "F18"
+   ],
+   "slot": "F30.features"
+  },
+  "s41": {
+   "folders": [
+    "F1",
+    "F31",
+    "F32"
+   ],
+   "slot": "F1.health"
+  },
+  "s42": {
+   "folders": [
+    "F33",
+    "F34"
+   ],
+   "slot": "F33.truck"
+  },
+  "s43": {
+   "folders": [
+    "F1",
+    "F6",
+    "F35"
+   ],
+   "slot": "F1.routine"
+  },
+  "s44": {
+   "folders": [
+    "F7",
+    "F36",
+    "F17",
+    "F8"
+   ],
+   "slot": "F7.car"
+  },
+  "s45": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.pay"
+  },
+  "s46": {
+   "folders": [
+    "F4",
+    "F37",
+    "F1",
+    "F8"
+   ],
+   "slot": "F4.staff"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F21",
+    "F30"
+   ],
+   "slot": "F1.storage"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F9",
+    "F23"
+   ],
+   "slot": "F1.gym"
+  },
+  "s50": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.work_route"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F38",
+    "F8",
+    "F39",
+    "F30"
+   ],
+   "slot": "F1.pet"
+  },
+  "s52": {
+   "folders": [
+    "F1",
+    "F40",
+    "F18"
+   ],
+   "slot": "F1.car"
+  },
+  "s53": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.allergy"
+  },
+  "s54": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.subscription"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F41"
+   ],
+   "slot": "F1.truck"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s58": {
+   "folders": [
+    "F1",
+    "F42",
+    "F4",
+    "F41"
+   ],
+   "slot": "F1.events"
+  },
+  "s59": {
+   "folders": [
+    "F42",
+    "F43"
+   ],
+   "slot": "F42.job"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.medication"
+  },
+  "s61": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.birthday"
+  },
+  "s62": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "s63": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "s64": {
+   "folders": [
+    "F1",
+    "F44",
+    "F25"
+   ],
+   "slot": "F1.mobile_provider"
+  },
+  "s65": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  }
+ }
+}

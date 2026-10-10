@@ -1,0 +1,380 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Wanjiru",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Mater Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Wanjiru works"
+  },
+  "F3": {
+   "name": "Nairobi",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru works"
+  },
+  "F4": {
+   "name": "Kasarani",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru lives"
+  },
+  "F5": {
+   "name": "Mama Joy",
+   "type": "person",
+   "aliases": [
+    "my landlady",
+    "Wanjiru's landlady"
+   ],
+   "link": "Wanjiru's landlady"
+  },
+  "F6": {
+   "name": "Tecno Spark 10",
+   "type": "thing",
+   "aliases": [
+    "Wanjiru's phone",
+    "my old phone",
+    "my phone",
+    "the old Tecno"
+   ],
+   "link": "Wanjiru's phone"
+  },
+  "F7": {
+   "name": "Wanjiru's mother",
+   "type": "person",
+   "aliases": [
+    "my mum",
+    "mum",
+    "Wanjiru's mum"
+   ],
+   "link": "Wanjiru's mother"
+  },
+  "F8": {
+   "name": "Nyeri",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru's mother lives"
+  },
+  "F9": {
+   "name": "Kitengela",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru wants to buy a plot"
+  },
+  "F10": {
+   "name": "Netball",
+   "type": "activity",
+   "aliases": [],
+   "link": "sport Wanjiru plays"
+  },
+  "F11": {
+   "name": "Kevin",
+   "type": "person",
+   "aliases": [
+    "my little brother",
+    "my brother",
+    "little brother",
+    "Wanjiru's little brother",
+    "Wanjiru's brother"
+   ],
+   "link": "Wanjiru's brother"
+  },
+  "F12": {
+   "name": "University of Nairobi",
+   "type": "organisation",
+   "aliases": [
+    "UoN"
+   ],
+   "link": "where Wanjiru's brother Kevin studies"
+  },
+  "F13": {
+   "name": "Samsung Galaxy A35",
+   "type": "thing",
+   "aliases": [
+    "my new phone",
+    "my phone",
+    "Wanjiru's phone"
+   ],
+   "link": "Wanjiru's phone"
+  },
+  "F14": {
+   "name": "KMTC",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Wanjiru studies"
+  },
+  "F15": {
+   "name": "Roysambu",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru lives"
+  },
+  "F16": {
+   "name": "Simba",
+   "type": "pet",
+   "aliases": [
+    "my cat",
+    "Wanjiru's cat"
+   ],
+   "link": "Wanjiru's cat"
+  },
+  "F17": {
+   "name": "Swimming",
+   "type": "activity",
+   "aliases": [],
+   "link": "sport Wanjiru now does"
+  },
+  "F18": {
+   "name": "Aga Khan University Hospital",
+   "type": "organisation",
+   "aliases": [],
+   "link": "where Wanjiru works"
+  },
+  "F19": {
+   "name": "Mum's landlord",
+   "type": "person",
+   "aliases": [
+    "Wanjiru's mother's landlord"
+   ],
+   "link": "Wanjiru's mother's landlord"
+  },
+  "F20": {
+   "name": "Achieng",
+   "type": "person",
+   "aliases": [
+    "my cousin Achieng",
+    "my cousin"
+   ],
+   "link": "Wanjiru's cousin"
+  },
+  "F21": {
+   "name": "Buruburu",
+   "type": "place",
+   "aliases": [],
+   "link": "where Achieng lives"
+  },
+  "F22": {
+   "name": "Zuri",
+   "type": "pet",
+   "aliases": [
+    "tortoiseshell kitten",
+    "the foster kitten"
+   ],
+   "link": "kitten Wanjiru is fostering"
+  },
+  "F23": {
+   "name": "Parklands",
+   "type": "place",
+   "aliases": [],
+   "link": "where Wanjiru lives"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.commute": "one",
+  "F1.phone": "one",
+  "F1.finances": "many",
+  "F1.routine": "one",
+  "F1.diet": "one",
+  "F1.sport": "many",
+  "F11.studies": "one",
+  "F1.studies": "one",
+  "F1.pet": "many",
+  "F1.hobby": "many",
+  "F1.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F4",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F7",
+    "F8"
+   ],
+   "slot": "F1.finances"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.finances"
+  },
+  "s7": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F2",
+    "F10"
+   ],
+   "slot": "F1.sport"
+  },
+  "s10": {
+   "folders": [
+    "F11",
+    "F1",
+    "F12"
+   ],
+   "slot": "F11.studies"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F13",
+    "F6"
+   ],
+   "slot": "F1.phone"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.studies"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F16"
+   ],
+   "slot": "F1.pet"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F17",
+    "F10",
+    "F4"
+   ],
+   "slot": "F1.sport"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F18",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F7",
+    "F19"
+   ],
+   "slot": "F1.finances"
+  },
+  "s20": {
+   "folders": [
+    "F1",
+    "F20",
+    "F21"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.pet"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F23",
+    "F20"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.finances"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

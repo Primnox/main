@@ -1,0 +1,309 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Helga",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Klaus",
+   "type": "person",
+   "aliases": [
+    "my husband",
+    "my husband Klaus",
+    "Helga's husband"
+   ],
+   "link": "Helga's husband"
+  },
+  "F3": {
+   "name": "Schönbuch",
+   "type": "place",
+   "aliases": [
+    "Schönbuch forest",
+    "the Schönbuch forest",
+    "the Schönbuch"
+   ],
+   "link": "forest where Helga walks"
+  },
+  "F4": {
+   "name": "Mercedes B-Klasse",
+   "type": "thing",
+   "aliases": [
+    "the car",
+    "our car",
+    "the Mercedes B-Klasse"
+   ],
+   "link": "Helga and Klaus's car"
+  },
+  "F5": {
+   "name": "Michaelskirche",
+   "type": "place",
+   "aliases": [
+    "the Michaelskirche",
+    "choir of the Michaelskirche",
+    "the choir of the Michaelskirche"
+   ],
+   "link": "where Helga sang in the choir"
+  },
+  "F6": {
+   "name": "Sabine",
+   "type": "person",
+   "aliases": [
+    "our daughter Sabine",
+    "our daughter",
+    "my daughter",
+    "Helga's daughter"
+   ],
+   "link": "Helga's daughter"
+  },
+  "F7": {
+   "name": "Stuttgarter Zeitung",
+   "type": "organisation",
+   "aliases": [
+    "the Stuttgarter Zeitung"
+   ],
+   "link": "newspaper Helga reads"
+  },
+  "F8": {
+   "name": "Frau Albrecht",
+   "type": "person",
+   "aliases": [
+    "my neighbour, Frau Albrecht",
+    "my neighbour Frau Albrecht",
+    "my neighbour",
+    "Helga's neighbour"
+   ],
+   "link": "Helga's neighbour"
+  },
+  "F9": {
+   "name": "Herr Brandt",
+   "type": "person",
+   "aliases": [
+    "my former colleague Herr Brandt",
+    "my former colleague",
+    "Helga's former colleague"
+   ],
+   "link": "Helga's former colleague"
+  },
+  "F10": {
+   "name": "Vaihingen Stadtkirche",
+   "type": "place",
+   "aliases": [
+    "the Vaihingen Stadtkirche",
+    "choir of the Vaihingen Stadtkirche",
+    "the choir of the Vaihingen Stadtkirche"
+   ],
+   "link": "church where Helga sings in the choir"
+  },
+  "F11": {
+   "name": "Volkshochschule",
+   "type": "organisation",
+   "aliases": [
+    "the Volkshochschule"
+   ],
+   "link": "where Helga learns Italian"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F1.routine": "many",
+  "F1.medication": "many",
+  "F1.car": "one",
+  "F1.hobby": "many",
+  "F6.lives_in": "one",
+  "F2.health": "many",
+  "F6.job": "one",
+  "F2.events": "many",
+  "F9.job": "one",
+  "F1.events": "many",
+  "F1.studies": "many",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.partner"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2",
+    "F3"
+   ],
+   "slot": "F1.routine"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F4",
+    "F2"
+   ],
+   "slot": "F1.car"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s8": {
+   "folders": [
+    "F6",
+    "F1"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s12": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.health"
+  },
+  "s13": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.job"
+  },
+  "s14": {
+   "folders": [
+    "F2",
+    "F1"
+   ],
+   "slot": "F2.events"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.car"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F3",
+    "F8"
+   ],
+   "slot": "F1.routine"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s18": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.job"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.routine"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s21": {
+   "folders": [
+    "F6"
+   ],
+   "slot": "F6.lives_in"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F10",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.studies"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

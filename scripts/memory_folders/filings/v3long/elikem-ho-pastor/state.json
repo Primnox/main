@@ -1,0 +1,722 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Elikem",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Grace Chapel",
+   "type": "organisation",
+   "aliases": [
+    "Grace Chapel",
+    "Grace Chapel here in Ho",
+    "the church",
+    "the old church"
+   ],
+   "link": "where Elikem works"
+  },
+  "F3": {
+   "name": "Elikem's landlord",
+   "type": "person",
+   "aliases": [
+    "our landlord",
+    "the landlord",
+    "Elikem's landlord"
+   ],
+   "link": "Elikem's landlord"
+  },
+  "F4": {
+   "name": "flat in Ho Bankoe",
+   "type": "place",
+   "aliases": [
+    "flat in Ho Bankoe",
+    "old rented flat in Ho Bankoe",
+    "our old rented flat in Ho Bankoe",
+    "rented place in Ho Bankoe",
+    "the Ho Bankoe flat",
+    "the flat in Ho Bankoe",
+    "the rented place in Ho Bankoe"
+   ],
+   "link": "where Elikem lives"
+  },
+  "F5": {
+   "name": "the Corolla",
+   "type": "thing",
+   "aliases": [
+    "the old Corolla",
+    "old Corolla",
+    "the Corolla",
+    "Corolla"
+   ],
+   "link": "Elikem's car"
+  },
+  "F6": {
+   "name": "Elikem's mother",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "mother",
+    "Elikem's mother"
+   ],
+   "link": "Elikem's mother"
+  },
+  "F7": {
+   "name": "Kofi",
+   "type": "person",
+   "aliases": [
+    "my younger brother Kofi",
+    "younger brother Kofi",
+    "my brother Kofi",
+    "Kofi"
+   ],
+   "link": "Elikem's brother"
+  },
+  "F8": {
+   "name": "Itel phone",
+   "type": "thing",
+   "aliases": [
+    "my old Itel phone",
+    "old Itel phone",
+    "Itel phone",
+    "my Itel",
+    "Itel"
+   ],
+   "link": "Elikem's phone"
+  },
+  "F9": {
+   "name": "Afi",
+   "type": "person",
+   "aliases": [
+    "Afi",
+    "my wife"
+   ],
+   "link": "Elikem's wife"
+  },
+  "F10": {
+   "name": "Afi's catering business",
+   "type": "organisation",
+   "aliases": [
+    "Afi's catering business",
+    "catering business",
+    "my wife's catering business"
+   ],
+   "link": "Afi's business"
+  },
+  "F11": {
+   "name": "Ho Teaching Hospital",
+   "type": "organisation",
+   "aliases": [
+    "Ho Teaching Hospital"
+   ],
+   "link": "where Elikem goes for healthcare"
+  },
+  "F12": {
+   "name": "Senam",
+   "type": "person",
+   "aliases": [
+    "my eldest, Senam",
+    "my eldest",
+    "Senam"
+   ],
+   "link": "Elikem's son"
+  },
+  "F13": {
+   "name": "Legon",
+   "type": "organisation",
+   "aliases": [
+    "Legon",
+    "Legon in Accra"
+   ],
+   "link": "where Senam studies"
+  },
+  "F14": {
+   "name": "Bingo",
+   "type": "pet",
+   "aliases": [
+    "Bingo",
+    "a little puppy",
+    "puppy"
+   ],
+   "link": "Elikem's dog"
+  },
+  "F15": {
+   "name": "poultry farm",
+   "type": "activity",
+   "aliases": [
+    "backyard farm",
+    "backyard farming",
+    "little backyard farm",
+    "my little backyard farm",
+    "poultry farm",
+    "small poultry farm",
+    "small poultry farm behind the house"
+   ],
+   "link": "Elikem's hobby"
+  },
+  "F16": {
+   "name": "Tecno Spark 10",
+   "type": "thing",
+   "aliases": [
+    "Tecno Spark 10",
+    "Tecno"
+   ],
+   "link": "Elikem's phone"
+  },
+  "F17": {
+   "name": "building project at Sokode",
+   "type": "activity",
+   "aliases": [
+    "the building project at Sokode",
+    "building project at Sokode",
+    "building project"
+   ],
+   "link": "Elikem's building project"
+  },
+  "F18": {
+   "name": "Kpando mission house",
+   "type": "place",
+   "aliases": [
+    "our mission house",
+    "the mission house",
+    "the Kpando mission house",
+    "The Kpando house",
+    "the Kpando house"
+   ],
+   "link": "where Elikem lives"
+  },
+  "F19": {
+   "name": "Mawusi",
+   "type": "person",
+   "aliases": [
+    "Mawusi"
+   ],
+   "link": "Elikem's friend"
+  },
+  "F20": {
+   "name": "Dzifa",
+   "type": "person",
+   "aliases": [
+    "my daughter Dzifa",
+    "my daughter",
+    "Dzifa"
+   ],
+   "link": "Elikem's daughter"
+  },
+  "F21": {
+   "name": "Ola Girls Senior High",
+   "type": "organisation",
+   "aliases": [
+    "Ola Girls Senior High"
+   ],
+   "link": "where Dzifa studies"
+  },
+  "F22": {
+   "name": "Nissan Almera",
+   "type": "thing",
+   "aliases": [
+    "used Nissan Almera",
+    "Nissan Almera",
+    "Almera"
+   ],
+   "link": "Elikem's car"
+  },
+  "F23": {
+   "name": "Bruno",
+   "type": "pet",
+   "aliases": [
+    "Bruno",
+    "fierce guard dog called Bruno",
+    "guard dog called Bruno"
+   ],
+   "link": "Elikem's dog"
+  },
+  "F24": {
+   "name": "Samsung Galaxy A14",
+   "type": "thing",
+   "aliases": [
+    "Samsung Galaxy A14"
+   ],
+   "link": "Elikem's phone"
+  },
+  "F25": {
+   "name": "iPhone 13",
+   "type": "thing",
+   "aliases": [
+    "new iPhone 13",
+    "iPhone 13"
+   ],
+   "link": "Mawusi's phone"
+  },
+  "F26": {
+   "name": "Max",
+   "type": "pet",
+   "aliases": [
+    "Max",
+    "a local breed we called Max",
+    "local breed we called Max"
+   ],
+   "link": "Elikem's dog"
+  },
+  "F27": {
+   "name": "Winners Sanctuary",
+   "type": "organisation",
+   "aliases": [
+    "Winners Sanctuary",
+    "my own church",
+    "my own church, 'Winners Sanctuary' here in Ho",
+    "the new church"
+   ],
+   "link": "where Elikem works"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F3.events": "many",
+  "F5.events": "many",
+  "F7.job": "one",
+  "F1.phone": "one",
+  "F10.events": "many",
+  "F1.medication": "many",
+  "F12.studies": "one",
+  "F1.pet": "many",
+  "F1.events": "many",
+  "F1.hobby": "many",
+  "F1.finances": "many",
+  "F1.plans": "many",
+  "F1.lives_in": "one",
+  "F1.diet": "many",
+  "F18.compound": "one",
+  "F14.events": "many",
+  "F19.events": "many",
+  "F12.lives_in": "one",
+  "F9.events": "many",
+  "F20.studies": "one",
+  "F1.routine": "many",
+  "F1.car": "one",
+  "F1.dislikes": "many",
+  "F19.phone": "one",
+  "F27.location": "one",
+  "F1.health": "many",
+  "F26.events": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F3",
+    "F4"
+   ],
+   "slot": "F3.events"
+  },
+  "s3": {
+   "folders": [
+    "F5",
+    "F1",
+    "F6"
+   ],
+   "slot": "F5.events"
+  },
+  "s4": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.job"
+  },
+  "s5": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s6": {
+   "folders": [
+    "F10",
+    "F9"
+   ],
+   "slot": "F10.events"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.medication"
+  },
+  "s8": {
+   "folders": [
+    "F12",
+    "F13"
+   ],
+   "slot": "F12.studies"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F14"
+   ],
+   "slot": "F1.pet"
+  },
+  "s10": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F16",
+    "F8"
+   ],
+   "slot": "F1.phone"
+  },
+  "s13": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.finances"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.plans"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F7",
+    "F18"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F18",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s21": {
+   "folders": [
+    "F18"
+   ],
+   "slot": "F18.compound"
+  },
+  "s22": {
+   "folders": [
+    "F14",
+    "F1"
+   ],
+   "slot": "F14.events"
+  },
+  "s23": {
+   "folders": [
+    "F19",
+    "F1"
+   ],
+   "slot": "F19.events"
+  },
+  "s24": {
+   "folders": [
+    "F12",
+    "F13"
+   ],
+   "slot": "F12.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F9",
+    "F1"
+   ],
+   "slot": "F9.events"
+  },
+  "s26": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.events"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s29": {
+   "folders": [
+    "F20",
+    "F1",
+    "F21"
+   ],
+   "slot": "F20.studies"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s32": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s33": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s35": {
+   "folders": [
+    "F1",
+    "F22"
+   ],
+   "slot": "F1.car"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F23"
+   ],
+   "slot": "F1.pet"
+  },
+  "s37": {
+   "folders": [
+    "F1",
+    "F24"
+   ],
+   "slot": "F1.phone"
+  },
+  "s38": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.job"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "s40": {
+   "folders": [
+    "F12"
+   ],
+   "slot": "F12.lives_in"
+  },
+  "s41": {
+   "folders": [
+    "F19",
+    "F25"
+   ],
+   "slot": "F19.phone"
+  },
+  "s42": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.finances"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s44": {
+   "folders": [
+    "F1",
+    "F26"
+   ],
+   "slot": "F1.pet"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s46": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s47": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F2",
+    "F22"
+   ],
+   "slot": "F1.job"
+  },
+  "s49": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.job"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s51": {
+   "folders": [
+    "F10",
+    "F9"
+   ],
+   "slot": "F10.events"
+  },
+  "s52": {
+   "folders": [
+    "F27"
+   ],
+   "slot": "F27.location"
+  },
+  "s53": {
+   "folders": [
+    "F12"
+   ],
+   "slot": "F12.lives_in"
+  },
+  "s54": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s55": {
+   "folders": [
+    "F1",
+    "F15"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s56": {
+   "folders": [
+    "F1",
+    "F27"
+   ],
+   "slot": "F1.plans"
+  },
+  "s57": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.dislikes"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s59": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.medication"
+  },
+  "s60": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s61": {
+   "folders": [
+    "F26"
+   ],
+   "slot": "F26.events"
+  }
+ }
+}

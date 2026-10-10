@@ -1,0 +1,397 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Pemba",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Budhanilkantha flat",
+   "type": "place",
+   "aliases": [
+    "Budhanilkantha",
+    "the flat",
+    "2-room flat",
+    "our flat"
+   ],
+   "link": "flat Pemba rented with Tenzing"
+  },
+  "F3": {
+   "name": "Tokha house",
+   "type": "place",
+   "aliases": [
+    "Tokha",
+    "the new house",
+    "3-bedroom house"
+   ],
+   "link": "house Pemba rents with Tenzing and Dolkar"
+  },
+  "F4": {
+   "name": "Tenzing",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "Pemba's brother"
+   ],
+   "link": "Pemba's brother"
+  },
+  "F5": {
+   "name": "Maya",
+   "type": "person",
+   "aliases": [],
+   "link": "Pemba's ex-girlfriend"
+  },
+  "F6": {
+   "name": "Roadhouse Cafe",
+   "type": "organisation",
+   "aliases": [
+    "Roadhouse"
+   ],
+   "link": "cafe in Thamel where Pemba had Friday dinners"
+  },
+  "F7": {
+   "name": "Bhote",
+   "type": "pet",
+   "aliases": [
+    "my old mountain mastiff dog",
+    "my dog",
+    "old dog Bhote"
+   ],
+   "link": "Pemba's dog"
+  },
+  "F8": {
+   "name": "Shivapuri park",
+   "type": "organisation",
+   "aliases": [
+    "Shivapuri",
+    "Park HQ",
+    "the park"
+   ],
+   "link": "where Pemba works as a ranger"
+  },
+  "F9": {
+   "name": "park warden",
+   "type": "person",
+   "aliases": [
+    "the park warden"
+   ],
+   "link": "Pemba's park warden"
+  },
+  "F10": {
+   "name": "Nabil Bank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Pemba's former bank"
+  },
+  "F11": {
+   "name": "Global IME Bank",
+   "type": "organisation",
+   "aliases": [],
+   "link": "Pemba's bank for house savings"
+  },
+  "F12": {
+   "name": "Pemba's landlord",
+   "type": "person",
+   "aliases": [
+    "landlord",
+    "the landlord"
+   ],
+   "link": "Pemba's landlord"
+  },
+  "F13": {
+   "name": "Japan embassy",
+   "type": "organisation",
+   "aliases": [
+    "embassy in Panipokhari"
+   ],
+   "link": "where Pemba applied for a tourist visa"
+  },
+  "F14": {
+   "name": "Hokkaido",
+   "type": "place",
+   "aliases": [],
+   "link": "planned holiday destination"
+  },
+  "F15": {
+   "name": "Dolkar",
+   "type": "person",
+   "aliases": [
+    "Tenzing's wife"
+   ],
+   "link": "Tenzing's wife"
+  },
+  "F16": {
+   "name": "Rinzin",
+   "type": "person",
+   "aliases": [
+    "Dolkar's nephew"
+   ],
+   "link": "Dolkar's 9-year-old nephew"
+  },
+  "F17": {
+   "name": "NParks",
+   "type": "organisation",
+   "aliases": [
+    "old NParks ranger job"
+   ],
+   "link": "Pemba's former employer in Singapore"
+  },
+  "F18": {
+   "name": "Singapore",
+   "type": "place",
+   "aliases": [],
+   "link": "where Pemba holds permanent residency"
+  },
+  "F19": {
+   "name": "Tenzing's adventure travel company",
+   "type": "organisation",
+   "aliases": [
+    "his adventure travel company"
+   ],
+   "link": "where Tenzing works"
+  },
+  "F20": {
+   "name": "Inland Revenue Dept",
+   "type": "organisation",
+   "aliases": [
+    "Inland Revenue Department",
+    "tax office"
+   ],
+   "link": "tax authority Pemba wrote to"
+  }
+ },
+ "slots": {
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F1.pet": "many",
+  "F1.job": "one",
+  "F1.diet": "one",
+  "F1.savings": "one",
+  "F2.hot_water": "one",
+  "F1.events": "many",
+  "F1.callsign": "one",
+  "F1.trip": "many",
+  "F1.studies": "many",
+  "F4.job": "one",
+  "F4.relationship": "one",
+  "F16.events": "many",
+  "F1.plans": "many",
+  "F1.residency": "one",
+  "F1.hobby": "many",
+  "F1.finances": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F8",
+    "F9"
+   ],
+   "slot": "F1.job"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.savings"
+  },
+  "s7": {
+   "folders": [
+    "F2",
+    "F12",
+    "F1"
+   ],
+   "slot": "F2.hot_water"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.events"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.callsign"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F14",
+    "F13"
+   ],
+   "slot": "F1.trip"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s12": {
+   "folders": [
+    "F1",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.partner"
+  },
+  "s13": {
+   "folders": [
+    "F4",
+    "F19"
+   ],
+   "slot": "F4.job"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F14",
+    "F13"
+   ],
+   "slot": "F1.trip"
+  },
+  "s15": {
+   "folders": [
+    "F4",
+    "F15",
+    "F1",
+    "F2"
+   ],
+   "slot": "F4.relationship"
+  },
+  "s16": {
+   "folders": [
+    "F16",
+    "F15",
+    "F1"
+   ],
+   "slot": "F16.events"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.pet"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F9",
+    "F8"
+   ],
+   "slot": "F1.plans"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.job"
+  },
+  "s20": {
+   "folders": [
+    "F2",
+    "F12",
+    "F1"
+   ],
+   "slot": "F2.hot_water"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F17",
+    "F18"
+   ],
+   "slot": "F1.residency"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F10",
+    "F11"
+   ],
+   "slot": "F1.savings"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2",
+    "F4",
+    "F15"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F8"
+   ],
+   "slot": "F1.callsign"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F20"
+   ],
+   "slot": "F1.finances"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F18",
+    "F17"
+   ],
+   "slot": "F1.residency"
+  }
+ },
+ "clerk": "claude-sonnet (subagent)"
+}

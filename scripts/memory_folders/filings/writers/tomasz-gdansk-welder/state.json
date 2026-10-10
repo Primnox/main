@@ -1,0 +1,399 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Tomasz",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Gdansk Shipyard",
+   "type": "organisation",
+   "aliases": [
+    "the shipyard in Gdansk",
+    "the shipyard"
+   ],
+   "link": "where Tomasz works"
+  },
+  "F3": {
+   "name": "Przymorze",
+   "type": "place",
+   "aliases": [
+    "our block",
+    "panel block",
+    "the flat"
+   ],
+   "link": "where Tomasz lives"
+  },
+  "F4": {
+   "name": "Halina",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "wife"
+   ],
+   "link": "Tomasz's wife"
+  },
+  "F5": {
+   "name": "Skoda Octavia",
+   "type": "thing",
+   "aliases": [
+    "the Octavia",
+    "Skoda Octavia estate"
+   ],
+   "link": "Tomasz's car"
+  },
+  "F6": {
+   "name": "Lake Raduńskie",
+   "type": "place",
+   "aliases": [
+    "Lake Radunskie",
+    "the lake"
+   ],
+   "link": "where Tomasz fishes"
+  },
+  "F7": {
+   "name": "Marek",
+   "type": "person",
+   "aliases": [
+    "my brother",
+    "my brother Marek"
+   ],
+   "link": "Tomasz's brother"
+  },
+  "F8": {
+   "name": "Kuba",
+   "type": "person",
+   "aliases": [
+    "our son",
+    "our son Kuba",
+    "son"
+   ],
+   "link": "Tomasz's son"
+  },
+  "F9": {
+   "name": "Pan Edek",
+   "type": "person",
+   "aliases": [
+    "old Pan Edek",
+    "the caretaker"
+   ],
+   "link": "caretaker at Tomasz's block"
+  },
+  "F10": {
+   "name": "Burek",
+   "type": "pet",
+   "aliases": [
+    "our dachshund",
+    "our dachshund Burek"
+   ],
+   "link": "Tomasz's dog"
+  },
+  "F11": {
+   "name": "Nokia phone",
+   "type": "thing",
+   "aliases": [
+    "my phone",
+    "an old Nokia",
+    "the Nokia"
+   ],
+   "link": "Tomasz's phone"
+  },
+  "F12": {
+   "name": "Hvar",
+   "type": "place",
+   "aliases": [
+    "Croatia"
+   ],
+   "link": "Tomasz's holiday destination"
+  },
+  "F13": {
+   "name": "Volkswagen Passat",
+   "type": "thing",
+   "aliases": [
+    "used Passat",
+    "the Passat"
+   ],
+   "link": "Tomasz's car"
+  },
+  "F14": {
+   "name": "Lola",
+   "type": "pet",
+   "aliases": [
+    "shelter mutt called Lola"
+   ],
+   "link": "Tomasz's dog"
+  },
+  "F15": {
+   "name": "Fiat Panda",
+   "type": "thing",
+   "aliases": [
+    "Halina's old Fiat Panda",
+    "old Fiat Panda",
+    "the Panda"
+   ],
+   "link": "Halina's car"
+  },
+  "F16": {
+   "name": "Fiat Ducato",
+   "type": "thing",
+   "aliases": [
+    "the camper",
+    "a 2008 Fiat Ducato",
+    "2008 Fiat Ducato",
+    "camper"
+   ],
+   "link": "Tomasz's camper"
+  },
+  "F17": {
+   "name": "Kolbudy",
+   "type": "place",
+   "aliases": [
+    "a little house in Kolbudy",
+    "a little house in Kolbudy with a garden",
+    "little house in Kolbudy"
+   ],
+   "link": "where Tomasz lives"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F4.job": "one",
+  "F5.car": "one",
+  "F1.health": "many",
+  "F1.medication": "many",
+  "F1.diet": "many",
+  "F1.hobby": "many",
+  "F7.job": "one",
+  "F1.routine": "many",
+  "F8.studies": "one",
+  "F1.plans": "many",
+  "F10.pet": "one",
+  "F1.phone": "one",
+  "F1.trip": "many",
+  "F13.car": "one",
+  "F14.pet": "one",
+  "F16.car": "one"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.job"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.car"
+  },
+  "s5": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s6": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.diet"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F6",
+    "F7"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s9": {
+   "folders": [
+    "F7"
+   ],
+   "slot": "F7.job"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s11": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.routine"
+  },
+  "s12": {
+   "folders": [
+    "F8"
+   ],
+   "slot": "F8.studies"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F9",
+    "F3"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s15": {
+   "folders": [
+    "F1",
+    "F4"
+   ],
+   "slot": "F1.plans"
+  },
+  "s16": {
+   "folders": [
+    "F10",
+    "F1"
+   ],
+   "slot": "F10.pet"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F12",
+    "F4"
+   ],
+   "slot": "F1.trip"
+  },
+  "s20": {
+   "folders": [
+    "F13",
+    "F1",
+    "F5"
+   ],
+   "slot": "F13.car"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F4",
+    "F11"
+   ],
+   "slot": "F1.phone"
+  },
+  "s25": {
+   "folders": [
+    "F14",
+    "F1",
+    "F10"
+   ],
+   "slot": "F14.pet"
+  },
+  "s26": {
+   "folders": [
+    "F1",
+    "F6"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s27": {
+   "folders": [
+    "F13",
+    "F1",
+    "F4",
+    "F15"
+   ],
+   "slot": "F13.car"
+  },
+  "s28": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s29": {
+   "folders": [
+    "F16",
+    "F1"
+   ],
+   "slot": "F16.car"
+  },
+  "s30": {
+   "folders": [
+    "F1",
+    "F17",
+    "F3",
+    "F4",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  }
+ }
+}

@@ -1,0 +1,736 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Angus",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Lairg",
+   "type": "place",
+   "aliases": [
+    "up near Lairg"
+   ],
+   "link": "where Angus's farm is"
+  },
+  "F3": {
+   "name": "Bess",
+   "type": "pet",
+   "aliases": [
+    "my old border collie"
+   ],
+   "link": "Angus's dog"
+  },
+  "F4": {
+   "name": "Angus's farmhouse",
+   "type": "place",
+   "aliases": [
+    "this big farmhouse",
+    "the farmhouse"
+   ],
+   "link": "Angus's home"
+  },
+  "F5": {
+   "name": "Fiona",
+   "type": "person",
+   "aliases": [
+    "my daughter Fiona",
+    "my daughter"
+   ],
+   "link": "Angus's daughter"
+  },
+  "F6": {
+   "name": "Edinburgh",
+   "type": "place",
+   "aliases": [],
+   "link": "where Fiona works"
+  },
+  "F7": {
+   "name": "Leith",
+   "type": "place",
+   "aliases": [],
+   "link": "where Fiona lives"
+  },
+  "F8": {
+   "name": "BT",
+   "type": "organisation",
+   "aliases": [
+    "BT broadband",
+    "the rubbish BT line"
+   ],
+   "link": "Angus's former broadband provider"
+  },
+  "F9": {
+   "name": "O2",
+   "type": "organisation",
+   "aliases": [
+    "O2 mobile"
+   ],
+   "link": "Angus's former mobile provider"
+  },
+  "F10": {
+   "name": "Ewan",
+   "type": "person",
+   "aliases": [
+    "young Ewan",
+    "young Ewan from the village"
+   ],
+   "link": "Angus's farmhand"
+  },
+  "F11": {
+   "name": "Suzuki KingQuad",
+   "type": "thing",
+   "aliases": [
+    "the Suzuki quad"
+   ],
+   "link": "Angus's quad"
+  },
+  "F12": {
+   "name": "Land Rover Defender",
+   "type": "thing",
+   "aliases": [
+    "my rusty 2005 Land Rover Defender"
+   ],
+   "link": "Angus's car"
+  },
+  "F13": {
+   "name": "Calum",
+   "type": "person",
+   "aliases": [
+    "my son Calum",
+    "my son"
+   ],
+   "link": "Angus's son"
+  },
+  "F14": {
+   "name": "Aberdeen",
+   "type": "place",
+   "aliases": [],
+   "link": "where Calum worked out of"
+  },
+  "F15": {
+   "name": "Glen",
+   "type": "pet",
+   "aliases": [
+    "a pup to train"
+   ],
+   "link": "Angus's former pup"
+  },
+  "F16": {
+   "name": "Polaris Ranger",
+   "type": "thing",
+   "aliases": [
+    "Polaris Ranger side-by-side"
+   ],
+   "link": "Angus's former vehicle"
+  },
+  "F17": {
+   "name": "Dougie",
+   "type": "person",
+   "aliases": [
+    "a lad named Dougie"
+   ],
+   "link": "Angus's former farmhand"
+  },
+  "F18": {
+   "name": "Angus's brother",
+   "type": "person",
+   "aliases": [
+    "my brother in Perth",
+    "my brother"
+   ],
+   "link": "Angus's brother"
+  },
+  "F19": {
+   "name": "Perth",
+   "type": "place",
+   "aliases": [],
+   "link": "where Angus's brother lives"
+  },
+  "F20": {
+   "name": "Dingwall",
+   "type": "place",
+   "aliases": [],
+   "link": "where Tweed was bought"
+  },
+  "F21": {
+   "name": "Tweed",
+   "type": "pet",
+   "aliases": [],
+   "link": "Angus's dog"
+  },
+  "F22": {
+   "name": "Starlink",
+   "type": "organisation",
+   "aliases": [
+    "Starlink dish"
+   ],
+   "link": "Angus's former broadband provider"
+  },
+  "F23": {
+   "name": "Glasgow",
+   "type": "place",
+   "aliases": [],
+   "link": "where Fiona lives"
+  },
+  "F24": {
+   "name": "New Town",
+   "type": "place",
+   "aliases": [],
+   "link": "where Fiona lived with David"
+  },
+  "F25": {
+   "name": "David",
+   "type": "person",
+   "aliases": [
+    "her new bloke, David",
+    "her new bloke"
+   ],
+   "link": "Fiona's ex-partner"
+  },
+  "F26": {
+   "name": "Inverness",
+   "type": "place",
+   "aliases": [],
+   "link": "where Calum lives and works"
+  },
+  "F27": {
+   "name": "Morningside",
+   "type": "place",
+   "aliases": [],
+   "link": "where Fiona lives"
+  },
+  "F28": {
+   "name": "Yamaha Grizzly",
+   "type": "thing",
+   "aliases": [
+    "Yamaha Grizzly quad"
+   ],
+   "link": "Angus's former quad"
+  },
+  "F29": {
+   "name": "Raigmore Hospital",
+   "type": "place",
+   "aliases": [],
+   "link": "where Angus had surgery"
+  },
+  "F30": {
+   "name": "Craig",
+   "type": "person",
+   "aliases": [
+    "a bloke named Craig"
+   ],
+   "link": "Angus's former farmhand"
+  },
+  "F31": {
+   "name": "Queen Elizabeth Hospital",
+   "type": "place",
+   "aliases": [
+    "Queen Elizabeth hospital",
+    "the Queen Elizabeth hospital"
+   ],
+   "link": "where Fiona works"
+  },
+  "F32": {
+   "name": "Whisky",
+   "type": "pet",
+   "aliases": [
+    "a barn cat",
+    "the barn cat"
+   ],
+   "link": "Angus's cat"
+  },
+  "F33": {
+   "name": "EE",
+   "type": "organisation",
+   "aliases": [
+    "EE rural 5G bundle",
+    "EE rural 5G"
+   ],
+   "link": "Angus's broadband and phone provider"
+  }
+ },
+ "slots": {
+  "F1.livestock": "many",
+  "F1.pet": "many",
+  "F1.lives_in": "one",
+  "F1.health": "many",
+  "F1.medication": "one",
+  "F5.job": "one",
+  "F5.lives_in": "one",
+  "F4.utilities": "many",
+  "F1.phone": "one",
+  "F1.employees": "many",
+  "F1.vehicles": "many",
+  "F13.job": "one",
+  "F1.routine": "many",
+  "F3.health": "one",
+  "F18.lives_in": "one",
+  "F18.pet": "many",
+  "F17.job_performance": "one",
+  "F1.hobby": "many",
+  "F13.lives_in": "one",
+  "F12.maintenance": "many",
+  "F5.partner": "one",
+  "F22.performance": "many",
+  "F1.diet": "many",
+  "F21.health": "many",
+  "F1.events": "many",
+  "F30.job_performance": "one",
+  "F1.plans": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s2": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s4": {
+   "folders": [
+    "F5",
+    "F6",
+    "F7",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s5": {
+   "folders": [
+    "F4",
+    "F8"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s6": {
+   "folders": [
+    "F4"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F9"
+   ],
+   "slot": "F1.phone"
+  },
+  "s8": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.employees"
+  },
+  "s9": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.vehicles"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.vehicles"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s12": {
+   "folders": [
+    "F13",
+    "F14",
+    "F1"
+   ],
+   "slot": "F13.job"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.routine"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F15",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s15": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.job"
+  },
+  "s16": {
+   "folders": [
+    "F1",
+    "F16",
+    "F11"
+   ],
+   "slot": "F1.vehicles"
+  },
+  "s17": {
+   "folders": [
+    "F1",
+    "F17",
+    "F10"
+   ],
+   "slot": "F1.employees"
+  },
+  "s18": {
+   "folders": [
+    "F18",
+    "F15",
+    "F19",
+    "F1"
+   ],
+   "slot": "F18.pet"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F21",
+    "F20"
+   ],
+   "slot": "F1.pet"
+  },
+  "s20": {
+   "folders": [
+    "F17"
+   ],
+   "slot": "F17.job_performance"
+  },
+  "s21": {
+   "folders": [
+    "F1",
+    "F17"
+   ],
+   "slot": "F1.employees"
+  },
+  "s22": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F4",
+    "F22",
+    "F8"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s24": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s25": {
+   "folders": [
+    "F13",
+    "F23",
+    "F1"
+   ],
+   "slot": "F13.job"
+  },
+  "s26": {
+   "folders": [
+    "F12"
+   ],
+   "slot": "F12.maintenance"
+  },
+  "s27": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.health"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s29": {
+   "folders": [
+    "F5",
+    "F24",
+    "F25"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s30": {
+   "folders": [
+    "F22"
+   ],
+   "slot": "F22.performance"
+  },
+  "s31": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.employees"
+  },
+  "s32": {
+   "folders": [
+    "F13",
+    "F26"
+   ],
+   "slot": "F13.job"
+  },
+  "s33": {
+   "folders": [
+    "F1",
+    "F21"
+   ],
+   "slot": "F1.routine"
+  },
+  "s34": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s35": {
+   "folders": [
+    "F5",
+    "F27",
+    "F25"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s36": {
+   "folders": [
+    "F1",
+    "F28",
+    "F16"
+   ],
+   "slot": "F1.vehicles"
+  },
+  "s37": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s38": {
+   "folders": [
+    "F1",
+    "F29"
+   ],
+   "slot": "F1.health"
+  },
+  "s39": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s40": {
+   "folders": [
+    "F1",
+    "F10"
+   ],
+   "slot": "F1.medication"
+  },
+  "s41": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s42": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s43": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s44": {
+   "folders": [
+    "F13",
+    "F26"
+   ],
+   "slot": "F13.lives_in"
+  },
+  "s45": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s46": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.health"
+  },
+  "s47": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s48": {
+   "folders": [
+    "F1",
+    "F30",
+    "F10"
+   ],
+   "slot": "F1.employees"
+  },
+  "s49": {
+   "folders": [
+    "F21"
+   ],
+   "slot": "F21.health"
+  },
+  "s50": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s51": {
+   "folders": [
+    "F1",
+    "F13",
+    "F5"
+   ],
+   "slot": "F1.events"
+  },
+  "s52": {
+   "folders": [
+    "F30",
+    "F1",
+    "F21"
+   ],
+   "slot": "F30.job_performance"
+  },
+  "s53": {
+   "folders": [
+    "F1",
+    "F28",
+    "F11"
+   ],
+   "slot": "F1.vehicles"
+  },
+  "s54": {
+   "folders": [
+    "F12",
+    "F1"
+   ],
+   "slot": "F12.maintenance"
+  },
+  "s55": {
+   "folders": [
+    "F5",
+    "F23",
+    "F31"
+   ],
+   "slot": "F5.job"
+  },
+  "s56": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s57": {
+   "folders": [
+    "F1",
+    "F32"
+   ],
+   "slot": "F1.pet"
+  },
+  "s58": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s59": {
+   "folders": [
+    "F5",
+    "F23"
+   ],
+   "slot": "F5.lives_in"
+  },
+  "s60": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.livestock"
+  },
+  "s61": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s62": {
+   "folders": [
+    "F4",
+    "F1"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s63": {
+   "folders": [
+    "F4",
+    "F1",
+    "F22",
+    "F9",
+    "F33"
+   ],
+   "slot": "F4.utilities"
+  },
+  "s64": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.plans"
+  }
+ }
+}

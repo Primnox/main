@@ -1,0 +1,336 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Diego",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "Boedo",
+   "type": "place",
+   "aliases": [
+    "Boedo"
+   ],
+   "link": "where Diego lived"
+  },
+  "F3": {
+   "name": "Camila",
+   "type": "person",
+   "aliases": [
+    "my girlfriend Camila",
+    "Camila",
+    "my girlfriend"
+   ],
+   "link": "Diego's ex-girlfriend"
+  },
+  "F4": {
+   "name": "Pancho",
+   "type": "pet",
+   "aliases": [
+    "Pancho",
+    "our dog"
+   ],
+   "link": "Diego and Camila's dog"
+  },
+  "F5": {
+   "name": "Camila's parents' place",
+   "type": "place",
+   "aliases": [
+    "Camila's parents' place in Quilmes",
+    "Camila's parents' place"
+   ],
+   "link": "where Camila's parents live"
+  },
+  "F6": {
+   "name": "Camila's father",
+   "type": "person",
+   "aliases": [
+    "her dad",
+    "Camila's dad"
+   ],
+   "link": "Camila's father"
+  },
+  "F7": {
+   "name": "Boca Juniors",
+   "type": "organisation",
+   "aliases": [
+    "Boca"
+   ],
+   "link": "Diego's football club"
+  },
+  "F8": {
+   "name": "Nico",
+   "type": "person",
+   "aliases": [
+    "my brother Nico",
+    "Nico",
+    "my brother"
+   ],
+   "link": "Diego's brother"
+  },
+  "F9": {
+   "name": "Flor",
+   "type": "person",
+   "aliases": [
+    "Camila's sister Flor",
+    "Flor"
+   ],
+   "link": "Camila's sister"
+  },
+  "F10": {
+   "name": "Nico's place",
+   "type": "place",
+   "aliases": [
+    "Nico's couch in Caballito",
+    "Nico's couch"
+   ],
+   "link": "Diego's brother's place"
+  },
+  "F11": {
+   "name": "San Telmo apartment",
+   "type": "place",
+   "aliases": [
+    "a studio in San Telmo",
+    "studio in San Telmo"
+   ],
+   "link": "Diego's apartment"
+  },
+  "F12": {
+   "name": "Diego's mother",
+   "type": "person",
+   "aliases": [
+    "my mother",
+    "Diego's mother"
+   ],
+   "link": "Diego's mother"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.routine": "many",
+  "F1.commute": "one",
+  "F1.lives_in": "one",
+  "F1.partner": "one",
+  "F3.job": "one",
+  "F1.pet": "many",
+  "F1.events": "many",
+  "F1.health": "many",
+  "F1.sports_fandom": "many",
+  "F1.fitness": "many",
+  "F1.diet": "many",
+  "F8.job": "one",
+  "F1.finances": "many",
+  "F1.languages": "many",
+  "F1.goal": "many",
+  "F1.trip": "many",
+  "F9.lives_in": "one",
+  "F1.studies": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.routine"
+  },
+  "s3": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.commute"
+  },
+  "s4": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s5": {
+   "folders": [
+    "F3",
+    "F1"
+   ],
+   "slot": "F3.job"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F4",
+    "F3"
+   ],
+   "slot": "F1.pet"
+  },
+  "s7": {
+   "folders": [
+    "F1",
+    "F3",
+    "F5",
+    "F6"
+   ],
+   "slot": "F1.events"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.health"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.sports_fandom"
+  },
+  "s11": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.fitness"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s13": {
+   "folders": [
+    "F8",
+    "F1"
+   ],
+   "slot": "F8.job"
+  },
+  "s14": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.languages"
+  },
+  "s16": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.trip"
+  },
+  "s18": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.events"
+  },
+  "s19": {
+   "folders": [
+    "F9",
+    "F2",
+    "F3",
+    "F1"
+   ],
+   "slot": "F9.lives_in"
+  },
+  "s20": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.studies"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F7"
+   ],
+   "slot": "F1.sports_fandom"
+  },
+  "s23": {
+   "folders": [
+    "F1",
+    "F3",
+    "F4"
+   ],
+   "slot": "F1.partner"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F8",
+    "F10"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s25": {
+   "folders": [
+    "F1",
+    "F11"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s26": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.job"
+  },
+  "s27": {
+   "folders": [
+    "F1",
+    "F12"
+   ],
+   "slot": "F1.finances"
+  },
+  "s28": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.diet"
+  },
+  "s29": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.fitness"
+  },
+  "s30": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.goal"
+  }
+ }
+}

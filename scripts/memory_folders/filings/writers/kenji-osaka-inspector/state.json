@@ -1,0 +1,254 @@
+{
+ "folders": {
+  "F1": {
+   "name": "Kenji",
+   "type": "speaker",
+   "aliases": [
+    "I",
+    "me",
+    "my",
+    "the user"
+   ],
+   "link": ""
+  },
+  "F2": {
+   "name": "metal parts factory in Higashiosaka",
+   "type": "organisation",
+   "aliases": [
+    "the factory",
+    "metal parts factory",
+    "metal parts factory in Higashiosaka",
+    "production planning office",
+    "the production planning office"
+   ],
+   "link": "where Kenji works"
+  },
+  "F3": {
+   "name": "Daihatsu Tanto",
+   "type": "thing",
+   "aliases": [
+    "Tanto",
+    "my Daihatsu Tanto",
+    "the Tanto",
+    "kei car",
+    "a kei car"
+   ],
+   "link": "Kenji's car"
+  },
+  "F4": {
+   "name": "Haruto",
+   "type": "person",
+   "aliases": [
+    "my son",
+    "Kenji's son"
+   ],
+   "link": "Kenji's son"
+  },
+  "F5": {
+   "name": "Yoko",
+   "type": "person",
+   "aliases": [
+    "my wife",
+    "Kenji's wife"
+   ],
+   "link": "Kenji's wife"
+  },
+  "F6": {
+   "name": "Toyota Aqua",
+   "type": "thing",
+   "aliases": [
+    "Aqua",
+    "the Aqua",
+    "Toyota Aqua hybrid",
+    "used Toyota Aqua hybrid"
+   ],
+   "link": "Kenji's car"
+  }
+ },
+ "slots": {
+  "F1.job": "one",
+  "F1.lives_in": "one",
+  "F1.car": "one",
+  "F1.medication": "many",
+  "F4.studies": "one",
+  "F1.hobby": "many",
+  "F5.job": "one",
+  "F1.phone": "one",
+  "F1.finances": "many",
+  "F4.lives_in": "one",
+  "F1.health": "many",
+  "F1.trip": "many"
+ },
+ "facts": {
+  "s1": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s2": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s3": {
+   "folders": [
+    "F1",
+    "F3",
+    "F2"
+   ],
+   "slot": "F1.car"
+  },
+  "s4": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s5": {
+   "folders": [
+    "F4",
+    "F1",
+    "F5"
+   ],
+   "slot": "F4.studies"
+  },
+  "s6": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s7": {
+   "folders": [
+    "F5"
+   ],
+   "slot": "F5.job"
+  },
+  "s8": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s9": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s10": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.job"
+  },
+  "s11": {
+   "folders": [
+    "F4",
+    "F1",
+    "F5"
+   ],
+   "slot": "F4.studies"
+  },
+  "s12": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s13": {
+   "folders": [
+    "F1",
+    "F6",
+    "F3"
+   ],
+   "slot": "F1.car"
+  },
+  "s14": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s15": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.finances"
+  },
+  "s16": {
+   "folders": [
+    "F4",
+    "F1",
+    "F5"
+   ],
+   "slot": "F4.lives_in"
+  },
+  "s17": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.phone"
+  },
+  "s18": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.lives_in"
+  },
+  "s19": {
+   "folders": [
+    "F1",
+    "F6",
+    "F2"
+   ],
+   "slot": "F1.car"
+  },
+  "s20": {
+   "folders": [
+    "F5",
+    "F1"
+   ],
+   "slot": "F5.job"
+  },
+  "s21": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  },
+  "s22": {
+   "folders": [
+    "F1",
+    "F2"
+   ],
+   "slot": "F1.health"
+  },
+  "s23": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.medication"
+  },
+  "s24": {
+   "folders": [
+    "F1",
+    "F5"
+   ],
+   "slot": "F1.trip"
+  },
+  "s25": {
+   "folders": [
+    "F1"
+   ],
+   "slot": "F1.hobby"
+  }
+ }
+}
