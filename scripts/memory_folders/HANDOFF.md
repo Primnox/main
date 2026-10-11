@@ -82,6 +82,16 @@ is still on this PC: `%TEMP%/claude/C--Users-aniketh-Projects-Primnox/4a0f56c8-.
   limit is 12 h). Next: swap agy account -> audits (auto_resume.sh agy mode does audits first) -> vote train ->
   build_identity_rows.py pilot train blind -> assemble_r10.py -> `kaggle datasets version -p kaggle_identity_ds -m ...`
   (relative path) -> push primnox-r10. Compare r10a vs r9 on blind v2 changes (104/101), DNLI, LME, who-is-who.
+- r10a ENDED at Kaggle's 12 h limit 85 steps short of finishing epoch 3 (step 7500 of 7585 at 43,128 s; 60,677
+  items); nothing saved (the model is written only at the end, and its per-epoch checkpoint was outside
+  /kaggle/working). Not a freeze: the live log view was stale. Cost 12 GPU hours.
+- r10b (fix): change rows once, filing rows halved (seed 20261012), ~30k items; variants r10w (weighting only) and
+  r10f (+ who-is-who pilot + duo); per-epoch checkpoints in the kept folder. Kaggle job `private/primnox-r10b`
+  (two T4s side by side). LOCAL version for the desktop (RX 9060 XT 16 GB, PyTorch ROCm on Windows):
+  `desktop/run_r10b_local.py` (--smoke first; data from private/kaggle_r7_ds, kaggle_filing_ds, kaggle_lme_ds,
+  kaggle_identity_ds; REALTALK sweep skipped, no data in git; results -> results_r10b/, commit them back).
+  PyTorch: `pip install --index-url https://repo.amd.com/rocm/whl/gfx120X-all/ torch` (ROCm 7.2.1, PyTorch 2.9);
+  install laya AFTER and check `torch.version.hip` is still set.
 - `auto_resume.sh <hours> kaggle|agy` (running in background this session): when Kaggle works it creates the dataset
   and pushes r10a and fetches Hindsight; when agy works it finishes writes, audits and votes.
   Manually: `python -m kaggle datasets create -p kaggle_identity_ds`, wait ~3 min, `python -m kaggle kernels push -p
