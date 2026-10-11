@@ -99,7 +99,7 @@ inside the product.
 
 ## Evidence on Hand
 
-- Normative specs: `docs/CONVERSATION_RUNTIME_SPEC.md`, `docs/ARCHITECTURE_V2.md`.
+- Normative specs: `docs/architecture/CONVERSATION_RUNTIME_SPEC.md`, `docs/architecture/ARCHITECTURE_V2.md`.
 - Verification suite: `backend/tests/` (611 passing at time of writing),
   layered L0 contracts through L4 chaos, plus perf budgets.
 - Measured sandbox boundary results (filesystem, network, credentials,

@@ -307,7 +307,7 @@ Worth reading as a table, because it is where the ownership rule becomes real:
 
 ## Verification
 
-`docs/schema/primnox_v2.sql` is executable and its constraints are tested. The
+`docs/architecture/schema/primnox_v2.sql` is executable and its constraints are tested. The
 checks that pass against a fresh database:
 
 - `PRAGMA foreign_key_check` — clean

@@ -16,7 +16,7 @@
  *    opened the product to look. It does not mean "probably fine" and nothing
  *    should be built against it.
  *
- * Every source is in docs/ui-research/13-benchmark-roadmap.md under Sources.
+ * Every source is in docs/research/ui/13-benchmark-roadmap.md under Sources.
  */
 
 export type Verdict =

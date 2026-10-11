@@ -18,7 +18,7 @@ Everywhere §4 is silent, CRS/1.0 applies unchanged.
 |---|---|
 | [CONVERSATION_RUNTIME_SPEC.md](CONVERSATION_RUNTIME_SPEC.md) | **Normative base.** Objects, event log, transactions, lifecycles, reconnect, cancellation. |
 | [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Desktop rationale. The design this profile diverges from. |
-| [../PRODUCT.md](../PRODUCT.md) | Product constraints. §15 records which of its claims the web build cannot hold. |
+| [../PRODUCT.md](../../PRODUCT.md) | Product constraints. §15 records which of its claims the web build cannot hold. |
 
 ---
 

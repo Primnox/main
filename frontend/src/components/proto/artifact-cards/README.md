@@ -274,7 +274,7 @@ artifact-cards/
 
 ## References
 
-- **Research:** `docs/ui-research/05-artifact-cards.md`
-- **Framework:** `docs/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
+- **Research:** `docs/research/ui/05-artifact-cards.md`
+- **Framework:** `docs/design/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
 - **Design System:** `frontend/tailwind.config.js`
 - **Existing:** `frontend/src/components/ExecutionBlock.tsx`, `Attachment.tsx`

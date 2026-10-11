@@ -140,7 +140,7 @@ Both can share a unified preview renderer:
 
 ## References
 
-- `docs/ui-research/06-artifact-model.md` — full research document
+- `docs/research/ui/06-artifact-model.md` — full research document
 - `frontend/src/components/Canvas.tsx` — existing Canvas implementation
 - `frontend/src/components/AssetViewer.tsx` — existing Asset viewer
 - `backend/primnox2/workspaces/service.py` — workspace versioning model

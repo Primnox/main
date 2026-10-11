@@ -17,7 +17,7 @@
  * judgement someone has to make at render time.
  *
  * That is the load-bearing claim, and §"Visual-first" in
- * docs/ui-research/04-response-primitives.md is where it is argued against the
+ * docs/research/ui/04-response-primitives.md is where it is argued against the
  * evidence. The short version: semantic type selects the RENDERER inside a
  * level. It never selects the level.
  */

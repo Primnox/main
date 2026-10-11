@@ -144,7 +144,7 @@ Dark mode support via `prefers-color-scheme: dark`
 
 ## See Also
 
-- [Unit 7 Research Doc](../../../../docs/ui-research/07-agent-status.md)
+- [Unit 7 Research Doc](../../../../../docs/research/ui/07-agent-status.md)
 - [Current LiveStatus](../../../components/TurnBlock.tsx)
 - [Current ThinkingBlock](../../../components/ThinkingBlock.tsx)
 - [Current ContextRail](../../../components/ContextRail.tsx)

@@ -1,7 +1,7 @@
 """AppContainer isolation — V2's own implementation.
 
 Modelled on V1's, which earned every detail in here the hard way. The
-investigation lives in `docs/sandbox-runtime-limitations.md`; this module is
+investigation lives in `docs/architecture/sandbox-runtime-limitations.md`; this module is
 the conclusion, rewritten so the V2 sandbox owns its execution primitive
 outright rather than reaching into V1.
 

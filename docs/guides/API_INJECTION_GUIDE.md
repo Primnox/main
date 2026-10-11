@@ -210,6 +210,6 @@ sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 ## References
 
-- [SLDB_STATUS.md](./SLDB_STATUS.md) — Full implementation details
-- [backend/sdl/api_inject.py](./backend/sdl/api_inject.py) — Source code
-- [backend/sdl/generate.py](./backend/sdl/generate.py) — Dataset generation
+- [SLDB_STATUS.md](../archive/SLDB_STATUS.md) — Full implementation details
+- [backend/sdl/api_inject.py](../../backend/sdl/api_inject.py) — Source code
+- [backend/sdl/generate.py](../../backend/sdl/generate.py) — Dataset generation

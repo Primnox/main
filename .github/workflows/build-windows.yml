@@ -67,10 +67,10 @@ jobs:
             throw "Tag v$ver but frontend/src-tauri/tauri.conf.json says $($conf.version). Bump it to $ver (and frontend/package.json, src-tauri/Cargo.toml), commit, and tag again."
           }
           if (-not $conf.plugins.updater.pubkey) {
-            throw "tauri.conf.json has no plugins.updater.pubkey: this build could never update. See docs/releasing.md."
+            throw "tauri.conf.json has no plugins.updater.pubkey: this build could never update. See docs/guides/releasing.md."
           }
           if (-not $env:TAURI_SIGNING_PRIVATE_KEY) {
-            throw "The TAURI_SIGNING_PRIVATE_KEY secret is not set, so the installer can't be signed for updates. See docs/releasing.md."
+            throw "The TAURI_SIGNING_PRIVATE_KEY secret is not set, so the installer can't be signed for updates. See docs/guides/releasing.md."
           }
 
       # ── Python setup + cache ────────────────────────────────────────────

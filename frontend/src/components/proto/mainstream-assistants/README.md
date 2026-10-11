@@ -178,7 +178,7 @@ The component accepts no props but can be extended to:
 
 This prototype is built as part of **Unit 1: Mainstream Assistants UI Audit**. The full research findings are documented in:
 
-**File:** `/docs/ui-research/01-mainstream-assistants.md`
+**File:** `/docs/research/ui/01-mainstream-assistants.md`
 
 **Key findings:**
 - All mainstream assistants converge on a similar layout
@@ -188,7 +188,7 @@ This prototype is built as part of **Unit 1: Mainstream Assistants UI Audit**. T
 
 ## Related Files
 
-- `/docs/ui-research/01-mainstream-assistants.md` — Full research document
+- `/docs/research/ui/01-mainstream-assistants.md` — Full research document
 - `/frontend/src/components/TurnBlock.tsx` — Primnox's turn visualization
 - `/frontend/src/components/Canvas.tsx` — Primnox's current conversation area
 - `/DESIGN.md` — Primnox's design specification

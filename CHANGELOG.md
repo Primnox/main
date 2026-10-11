@@ -125,7 +125,7 @@ The first tester build of the new desktop app.
   hours, downloads new versions in the background, verifies them against its
   signing key, and shows **Update ready** in the title bar. That includes the
   sign-in screen, so a broken sign-in can still be fixed by an update.
-  Installing waits for you. See `docs/releasing.md`.
+  Installing waits for you. See `docs/guides/releasing.md`.
 - **Usage panel** in the title bar: replies, tokens and known cost, by model and
   by chat. Cost is never estimated: local models are free, and cloud cost is
   what the provider reported.

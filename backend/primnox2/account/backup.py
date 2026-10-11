@@ -6,7 +6,7 @@ No vault key, no snapshot, no request — checked on every run, not only when
 backup is switched on, so the vault being turned off by any path stops the
 backup too.
 
-Repo layout. `main` belongs to Primnox Web (docs/ARCHITECTURE_WEB.md §9.2) and
+Repo layout. `main` belongs to Primnox Web (docs/architecture/ARCHITECTURE_WEB.md §9.2) and
 is never touched here. Each machine owns one branch, `backup/{device_id}`,
 holding exactly one parentless commit that is force-moved on every push — so
 two machines never race, and the repo stays the size of one snapshot per

@@ -12,10 +12,10 @@ app.
 
 **Design documents**
 
-- [`../docs/CONVERSATION_RUNTIME_SPEC.md`](../docs/CONVERSATION_RUNTIME_SPEC.md) — normative. The contracts.
-- [`../docs/ARCHITECTURE_V2.md`](../docs/ARCHITECTURE_V2.md) — rationale and migration.
-- [`../docs/SPEC_RECONCILIATION.md`](../docs/SPEC_RECONCILIATION.md) — what's adopted, kept, and unbuilt.
-- [`../docs/schema/primnox_v2.sql`](../docs/schema/primnox_v2.sql) — the schema this backend applies.
+- [`../docs/architecture/CONVERSATION_RUNTIME_SPEC.md`](../architecture/CONVERSATION_RUNTIME_SPEC.md) — normative. The contracts.
+- [`../docs/architecture/ARCHITECTURE_V2.md`](../architecture/ARCHITECTURE_V2.md) — rationale and migration.
+- [`../docs/architecture/SPEC_RECONCILIATION.md`](../architecture/SPEC_RECONCILIATION.md) — what's adopted, kept, and unbuilt.
+- [`../docs/architecture/schema/primnox_v2.sql`](../architecture/schema/primnox_v2.sql) — the schema this backend applies.
 
 ## The kernel
 
@@ -283,7 +283,7 @@ has started doing work on the request path again.
 
 ## SLDB — the Synthetic Life Database
 
-**Status**: [See SLDB_STATUS.md for current implementation details and API injection testing results.](./SLDB_STATUS.md)
+**Status**: [See SLDB_STATUS.md for current implementation details and API injection testing results.](../archive/SLDB_STATUS.md)
 
 `backend/sdl/` generates a coherent person: twenty-four months of chats, email,
 calendar, documents, notes, tasks, photos and git history, all referencing the

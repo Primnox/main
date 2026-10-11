@@ -347,8 +347,8 @@ Some coding-agent patterns don't apply to general-purpose Primnox:
 - GitHub Copilot: https://github.com/features/copilot (slash commands, chat UI)
 - Replit: https://replit.com (collaborative editing + AI sidebar)
 - Devin: https://www.devin.ai (autonomous agent planning)
-- Primnox V2 Architecture: `docs/ARCHITECTURE_V2.md` (Workspace, WorkspaceVersion, Turn)
-- Primnox Conversation Runtime Spec: `docs/CONVERSATION_RUNTIME_SPEC.md` (event protocol)
+- Primnox V2 Architecture: `docs/architecture/ARCHITECTURE_V2.md` (Workspace, WorkspaceVersion, Turn)
+- Primnox Conversation Runtime Spec: `docs/architecture/CONVERSATION_RUNTIME_SPEC.md` (event protocol)
 
 ---
 

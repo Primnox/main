@@ -162,7 +162,7 @@ These components implement patterns from production coding agents:
 | Accept/reject | Replit, Copilot | Human approval gate |
 | Edit attribution | All agents | Audit trail |
 
-See `docs/ui-research/02-coding-agents.md` for full analysis and gaps identified in Primnox.
+See `docs/research/ui/02-coding-agents.md` for full analysis and gaps identified in Primnox.
 
 ## Styling
 

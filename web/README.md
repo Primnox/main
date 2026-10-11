@@ -4,7 +4,7 @@ A browser build of the Primnox V2 conversation runtime. Zero-knowledge
 storage, static host, feature parity with desktop V2 minus the on-device
 privacy scrubber.
 
-**Canonical design:** [`../docs/ARCHITECTURE_WEB.md`](../docs/ARCHITECTURE_WEB.md)
+**Canonical design:** [`../docs/architecture/ARCHITECTURE_WEB.md`](../docs/architecture/ARCHITECTURE_WEB.md)
 (CRS/1.0-W). Read it before touching anything here.
 
 ```
@@ -37,7 +37,7 @@ web/
 
 ## Operator setup (account actions — not code)
 
-See [`../docs/ARCHITECTURE_WEB.md#18`](../docs/ARCHITECTURE_WEB.md). In short:
+See [`../docs/architecture/ARCHITECTURE_WEB.md#18`](../docs/architecture/ARCHITECTURE_WEB.md). In short:
 
 1. **GitHub** — create `cyanexani/primnox-chat`, enable Pages. Register the
    *Primnox Data* GitHub App (Contents RW, Metadata R, single-repo). Store its

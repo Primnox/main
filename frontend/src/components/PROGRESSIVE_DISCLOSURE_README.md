@@ -585,7 +585,7 @@ npm run dev
 
 ## References
 
-- **Framework doc**: `docs/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
+- **Framework doc**: `docs/design/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
 - **Examples**: `frontend/src/components/examples/ProgressiveDisclosureExamples.tsx`
 - **Styles**: `frontend/src/styles/progressive-disclosure.css`
 - **Component**: `frontend/src/components/ProgressiveDisclosure.tsx`

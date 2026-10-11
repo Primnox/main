@@ -42,7 +42,7 @@ findings from other units are **stale against the current code**, and both sit n
 
 ### 0.1 Copy already exists
 
-`docs/ui-research/01-mainstream-assistants.md` lists "No copy-to-clipboard action" as a **High**
+`docs/research/ui/01-mainstream-assistants.md` lists "No copy-to-clipboard action" as a **High**
 severity gap and recommends "Add [Copy] button to every message."
 
 It is already there. `frontend/src/components/TurnBlock.tsx:138` renders `<CopyButton text=
@@ -149,7 +149,7 @@ control" and do not track manual edits
 happened*. `backend/v2/task_state.py` does: outcomes are `completed | failed | partial | unknown`,
 and unit 10 identified exactly why that fourth value is load-bearing — a tool that crashes mid-write
 did not fail cleanly, and calling it `failed` invites a destructive blind retry
-(`docs/ui-research/10-long-running-agents.md` §"Four-valued outcomes").
+(`docs/research/ui/10-long-running-agents.md` §"Four-valued outcomes").
 
 This is the strongest genuinely-differentiated row in the matrix, and it is currently **worth
 nothing**, because no UI reads it. Unit 10 confirmed: "`task_state.render()` exists; no UI uses it."
@@ -316,7 +316,7 @@ Unit 7 counted it: ContextRail presents 15+ data points simultaneously, includin
 position and socket state (`ContextRail.tsx:146–153`), during a two-second turn. Its proposed
 three-level hierarchy — Glance / Expand / Deep Inspect, with level 2 auto-opening past 2s — is the
 fix, and it is the same shape as unit 8's five-level cascade in
-`docs/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`. **[principle]** Progressive disclosure "defers secondary
+`docs/design/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`. **[principle]** Progressive disclosure "defers secondary
 options to a subsidiary screen, focusing users' attention on the primary options"
 ([NN/g: Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/)).
 

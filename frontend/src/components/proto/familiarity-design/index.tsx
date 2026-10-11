@@ -259,7 +259,7 @@ export function FamiliarityDesignProto() {
         {/* Footer */}
         <div className="border-t border-outline pt-8 text-xs text-on-surface-variant font-mono">
           <div>UNIT 12 — Familiarity & Design System</div>
-          <div>Research: docs/ui-research/12-familiarity-design-system.md</div>
+          <div>Research: docs/research/ui/12-familiarity-design-system.md</div>
           <div>Styles: frontend/src/styles/themes.css (tactical-light, tactical-light-dim)</div>
         </div>
       </div>

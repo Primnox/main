@@ -33,7 +33,7 @@ Primnox's current UI reveals everything at once:
 ## What's Included
 
 ### 1. **Framework** — Strategic design
-- **`docs/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`**
+- **`docs/design/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`**
   - Five-level model with rationale
   - Context-aware disclosure rules
   - Expertise level progression
@@ -72,7 +72,7 @@ Primnox's current UI reveals everything at once:
   - Troubleshooting
 
 ### 6. **Feature Mapping** — Concrete rules
-- **`docs/DISCLOSURE_RULES_BY_FEATURE.md`**
+- **`docs/design/DISCLOSURE_RULES_BY_FEATURE.md`**
   - Every Primnox feature mapped to a level
   - Frequency estimates (measured from usage patterns)
   - Layout mockups

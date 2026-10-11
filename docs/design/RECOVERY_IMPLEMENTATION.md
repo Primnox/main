@@ -8,7 +8,7 @@
 - `/frontend/src/components/RecoveryBlock.tsx` — Main component
 - `/frontend/src/lib/error_classifier.ts` — Error categorization logic
 - `/frontend/src/components/RecoveryBlock.stories.tsx` — Usage examples
-- `/docs/failure-recovery-ux.md` — UX principles and taxonomy
+- `/docs/design/failure-recovery-ux.md` — UX principles and taxonomy
 
 ## Components
 

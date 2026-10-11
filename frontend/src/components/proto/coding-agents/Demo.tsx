@@ -454,7 +454,7 @@ export const CodingAgentsDemoPage: React.FC = () => {
         <div className="text-center text-sm text-gray-600">
           <p>Research & prototype created 2026-08-26</p>
           <p>
-            See <code className="bg-gray-200 px-2 py-1 rounded">docs/ui-research/02-coding-agents.md</code> for
+            See <code className="bg-gray-200 px-2 py-1 rounded">docs/research/ui/02-coding-agents.md</code> for
             full analysis
           </p>
         </div>

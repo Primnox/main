@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Primnox V2 — primnox.db
--- Conforms to CRS/1.0 (docs/CONVERSATION_RUNTIME_SPEC.md)
+-- Conforms to CRS/1.0 (docs/architecture/CONVERSATION_RUNTIME_SPEC.md)
 --
 -- One database. Every state change and its event commit together (CRS §4.2),
 -- which is only possible because they live here together (CRS §4.1).

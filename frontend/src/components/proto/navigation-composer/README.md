@@ -2,7 +2,7 @@
 
 Extracted, reusable components for Primnox's three-column layout with bottom glass composer.
 
-**Research Document:** `docs/ui-research/11-navigation-composer.md`
+**Research Document:** `docs/research/ui/11-navigation-composer.md`
 
 ## Components
 
@@ -231,6 +231,6 @@ import { Composer, NavigationRail, ConversationList } from '@/components/proto/n
 
 ## References
 
-- Research: `docs/ui-research/11-navigation-composer.md`
+- Research: `docs/research/ui/11-navigation-composer.md`
 - Current implementation: `src/App.tsx`, `src/components/AppRail.tsx`
 - Design tokens: See `src/styles/tailwind.css` for color/spacing system

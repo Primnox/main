@@ -264,8 +264,8 @@ If blocked or want to validate:
 
 ## Related Docs
 
-- `docs/ARCHITECTURE_V2.md` — Workspace model, Turn model
-- `docs/CONVERSATION_RUNTIME_SPEC.md` — Event protocol (will add workspace.approval_* kinds)
+- `docs/architecture/ARCHITECTURE_V2.md` — Workspace model, Turn model
+- `docs/architecture/CONVERSATION_RUNTIME_SPEC.md` — Event protocol (will add workspace.approval_* kinds)
 - `frontend/src/components/proto/coding-agents/README.md` — Component API
 - `frontend/src/components/proto/coding-agents/Demo.tsx` — Reference implementation
 

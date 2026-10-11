@@ -267,7 +267,7 @@ bind a claim span to a source. This is the most expensive gap because
 `evidence` is one of five level inputs, so today the rule cannot even *observe*
 its second-most-common trigger. Unit 3 records that `world_model.py` already
 captures provenance the UI never shows
-(`docs/ui-research/03-research-build-agents.md`) — so the data exists and the
+(`docs/research/ui/03-research-build-agents.md`) — so the data exists and the
 transport does not. PROTOTYPE.
 
 ### 4.2 Structured tool results — **discarded in the reducer**
@@ -320,13 +320,13 @@ runtime, or `RecoveryBlock` stops displaying a number it does not have. CHANGE.
 `assets: { id; name; kind: string }[]` and `workspaces[].kind: string`. The
 renderer switches on a stringly value with no exhaustiveness check, so a new
 backend kind fails silently. Unit 6 proposes a shared `ArtifactKind` enum
-(`docs/ui-research/06-artifact-model.md`); I agree and it costs nothing.
+(`docs/research/ui/06-artifact-model.md`); I agree and it costs nothing.
 CHANGE.
 
 ### 4.9 Name collision: two different `Artifact` types
 
 `crs.ts` line 33 exports `Artifact = { asset_id, name, path, bytes }`, meaning
-*one file a sandbox execution produced*. `docs/ui-research/06-artifact-model.md`
+*one file a sandbox execution produced*. `docs/research/ui/06-artifact-model.md`
 uses `Artifact` to mean the unified workspace-or-asset metadata shape. Two
 different concepts, one exported name, same codebase. Rename the `crs.ts` one
 to `ExecutionArtifact` before Unit 6's model lands, or the merge will be
@@ -348,7 +348,7 @@ The brief requires me to say so and argue it.
 ### 5.1 Against `05-artifact-cards.md` — frequency thresholds are unimplementable here
 
 Unit 5 sets action visibility by session frequency: "Core | 80%+ of sessions |
-Always shown", "Advanced | 10–40% of sessions | Hidden". `docs/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
+Always shown", "Advanced | 10–40% of sessions | Hidden". `docs/design/PROGRESSIVE_DISCLOSURE_FRAMEWORK.md`
 does the same, with figures like "Edit/delete message — ~70% of power users"
 and "Retry button — ~55%".
 
