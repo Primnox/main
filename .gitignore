@@ -171,6 +171,7 @@ frontend/.impeccable/
 # ── Primnox Web (web/) ─────────────────────────────────────────
 web/**/node_modules/
 web/**/dist/
+labs/**/dist/
 web/**/.env
 web/**/.env.local
 web/client/.vite/
