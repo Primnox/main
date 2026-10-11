@@ -1,0 +1,26 @@
+r10w on who-is-who blind: 1399 decisions
+  about                  198/409 (48.4%)
+  about|held_out         24/52 (46.2%)
+  about|seen             174/357 (48.7%)
+  folder                 85/409 (20.8%)
+  folder|held_out        7/52 (13.5%)
+  folder|seen            78/357 (21.8%)
+  kind                   50/409 (12.2%)
+  kind|held_out          8/52 (15.4%)
+  kind|seen              42/357 (11.8%)
+  merge                  18/67 (26.9%)
+  merge|held_out         0/6 (0.0%)
+  merge|seen             18/61 (29.5%)
+  split                  2/13 (15.4%)
+  split|held_out         0/3 (0.0%)
+  split|seen             2/10 (20.0%)
+  type                   50/92 (54.3%)
+  type|held_out          4/9 (44.4%)
+  type|seen              46/83 (55.4%)
+  false link to an existing folder (gold new): 30
+  false new folder (gold existing): 138
+  wrong existing folder: 112
+  ask predicted: 30
+  ask gold: 14
+  ask both: 0
+  confidently wrong (p>=0.8): 7
