@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "D",
+ "who": "someone unemployed and job-hunting in Guatemala City, 69, single parent of one; health: healthy; money: paycheck to paycheck",
+ "style": [
+  "writes in bullet points",
+  "uses lots of abbreviations (tmrw, pls, bc)"
+ ],
+ "today": "2026-06-23",
+ "cases": [
+  18,
+  19,
+  49,
+  96,
+  102,
+  110,
+  122,
+  233,
+  234,
+  246,
+  261,
+  333,
+  334,
+  411
+ ],
+ "combos": [
+  "E"
+ ]
+}

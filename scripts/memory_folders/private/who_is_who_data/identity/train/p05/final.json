@@ -1,0 +1,1849 @@
+[
+ {
+  "scenario": "sithu-yangon-beekeeper",
+  "speaker": "Sithu",
+  "today": "2026-06-29",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-05",
+    "text": "Finally upgraded to a smartphone bc my old one was so bad, so I can take pics of the hives.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "smartphone",
+    "new_folders": [
+     {
+      "id": "smartphone",
+      "type": "thing",
+      "name": "smartphone",
+      "relation": "my phone"
+     },
+     {
+      "id": "hives",
+      "type": "thing",
+      "name": "hives",
+      "relation": "my hives"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a smartphone",
+      "folder": "smartphone"
+     },
+     {
+      "text": "the hives",
+      "folder": "hives"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-08",
+    "text": "Bought a heavy duty honey extractor today for the upcoming season bc I really need it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "extractor_old",
+    "new_folders": [
+     {
+      "id": "extractor_old",
+      "type": "thing",
+      "name": "honey extractor",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a heavy duty honey extractor",
+      "folder": "extractor_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-10",
+    "text": "Started saving for a house in North Dagon, need to get out of this rental bc the landlord is terrible.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "house_fund",
+    "new_folders": [
+     {
+      "id": "house_fund",
+      "type": "thing",
+      "name": "house fund",
+      "relation": ""
+     },
+     {
+      "id": "rental_house",
+      "type": "place",
+      "name": "rental house",
+      "relation": "my home"
+     },
+     {
+      "id": "landlord",
+      "type": "person",
+      "name": null,
+      "relation": "my landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a house in North Dagon",
+      "folder": "house_fund"
+     },
+     {
+      "text": "this rental",
+      "folder": "rental_house"
+     },
+     {
+      "text": "the landlord",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-12",
+    "text": "My old truck is getting so rusty, pls let it survive another year bc I can't afford a new one.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_truck",
+    "new_folders": [
+     {
+      "id": "old_truck",
+      "type": "thing",
+      "name": "truck",
+      "relation": "my truck"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My old truck",
+      "folder": "old_truck"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-01-15",
+    "text": "My landlord is basically a vampire bc he sucks me dry with these rent hikes.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "landlord",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My landlord",
+      "folder": "landlord"
+     },
+     {
+      "text": "he",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-01-20",
+    "text": "Got my first foster placement tmrw! A 10yo boy named Min, I am so anxious bc I want it to be perfect.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "min",
+    "new_folders": [
+     {
+      "id": "min",
+      "type": "person",
+      "name": "Min",
+      "relation": "foster son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A 10yo boy named Min",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-01-21",
+    "text": "Min is here, he is very quiet but he liked the honey I gave him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "min",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Min",
+      "folder": "min"
+     },
+     {
+      "text": "he",
+      "folder": "min"
+     },
+     {
+      "text": "he",
+      "folder": "min"
+     },
+     {
+      "text": "him",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-05",
+    "text": "Htet says I should split the hives early this year bc of the weather, but I am worried.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "htet",
+    "new_folders": [
+     {
+      "id": "htet",
+      "type": "person",
+      "name": "Htet",
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Htet",
+      "folder": "htet"
+     },
+     {
+      "text": "the hives",
+      "folder": "hives"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-08",
+    "text": "Htet lives in Dala, so he has a long commute to the apiary.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "htet",
+    "new_folders": [
+     {
+      "id": "apiary",
+      "type": "place",
+      "name": "apiary",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Htet",
+      "folder": "htet"
+     },
+     {
+      "text": "he",
+      "folder": "htet"
+     },
+     {
+      "text": "the apiary",
+      "folder": "apiary"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-10",
+    "text": "No, Htet is NOT my brother, everyone asks that bc we're both tall, pls stop asking.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "htet",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Htet",
+      "folder": "htet"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-12",
+    "text": "My cousin Tun works in a bank downtown, which is good bc he can help me with savings.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cousin_tun",
+    "new_folders": [
+     {
+      "id": "cousin_tun",
+      "type": "person",
+      "name": "Tun",
+      "relation": "my cousin"
+     },
+     {
+      "id": "downtown_bank",
+      "type": "organisation",
+      "name": "bank",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Tun",
+      "folder": "cousin_tun"
+     },
+     {
+      "text": "a bank downtown",
+      "folder": "downtown_bank"
+     },
+     {
+      "text": "he",
+      "folder": "cousin_tun"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-13",
+    "text": "My other cousin Zaw is a student.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cousin_zaw",
+    "new_folders": [
+     {
+      "id": "cousin_zaw",
+      "type": "person",
+      "name": "Zaw",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My other cousin Zaw",
+      "folder": "cousin_zaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-15",
+    "text": "Met a guy named Kyaw at the market today, he sells the best teak for frames.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kyaw_market",
+    "new_folders": [
+     {
+      "id": "kyaw_market",
+      "type": "person",
+      "name": "Kyaw",
+      "relation": "wood seller"
+     },
+     {
+      "id": "local_market",
+      "type": "place",
+      "name": "local market",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a guy named Kyaw",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "the market",
+      "folder": "local_market"
+     },
+     {
+      "text": "he",
+      "folder": "kyaw_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-20",
+    "text": "New neighbour moved in next door, his name is Kyaw too, hoping he doesn't mind the bees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kyaw_neighbour",
+    "new_folders": [
+     {
+      "id": "kyaw_neighbour",
+      "type": "person",
+      "name": "Kyaw",
+      "relation": "neighbour"
+     },
+     {
+      "id": "bees",
+      "type": "thing",
+      "name": "bees",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "New neighbour",
+      "folder": "kyaw_neighbour"
+     },
+     {
+      "text": "his",
+      "folder": "kyaw_neighbour"
+     },
+     {
+      "text": "Kyaw",
+      "folder": "kyaw_neighbour"
+     },
+     {
+      "text": "he",
+      "folder": "kyaw_neighbour"
+     },
+     {
+      "text": "the bees",
+      "folder": "bees"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-01",
+    "text": "Ah! Neighbour Kyaw is the same Kyaw from the market, I saw his wood truck parked outside!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kyaw_market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Neighbour Kyaw",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "the same Kyaw from the market",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "his",
+      "folder": "kyaw_market"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "kyaw_market",
+     "kyaw_neighbour"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-10",
+    "text": "My smartphone got stolen at the market, so stressed bc all my contacts are gone, what do I do.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "smartphone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My smartphone",
+      "folder": "smartphone"
+     },
+     {
+      "text": "the market",
+      "folder": "local_market"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-12",
+    "text": "Got a new SIM card but using my old backup phone for now bc I can't afford a new one.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "backup_phone",
+    "new_folders": [
+     {
+      "id": "backup_phone",
+      "type": "thing",
+      "name": "backup phone",
+      "relation": "my phone"
+     },
+     {
+      "id": "new_sim",
+      "type": "thing",
+      "name": "SIM card",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new SIM card",
+      "folder": "new_sim"
+     },
+     {
+      "text": "my old backup phone",
+      "folder": "backup_phone"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     246
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-20",
+    "text": "Bees absolutely hate the smell of bananas, it makes them aggressive.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bees",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bees",
+      "folder": "bees"
+     },
+     {
+      "text": "them",
+      "folder": "bees"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     332
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-05",
+    "text": "In the Yangon Beekeepers chat, someone said the monsoon will be early this year.",
+    "kind": "rumour",
+    "about": "group",
+    "folder": "beekeepers_chat",
+    "new_folders": [
+     {
+      "id": "beekeepers_chat",
+      "type": "group",
+      "name": "Yangon Beekeepers chat",
+      "relation": ""
+     },
+     {
+      "id": "someone_chat",
+      "type": "person",
+      "name": null,
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Yangon Beekeepers chat",
+      "folder": "beekeepers_chat"
+     },
+     {
+      "text": "someone",
+      "folder": "someone_chat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     26
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-10",
+    "text": "If the rains are too heavy I might have to move the hives to higher ground, so worried.",
+    "kind": "hypothetical",
+    "about": "thing",
+    "folder": "hives",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the hives",
+      "folder": "hives"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     315
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-04-20",
+    "text": "Wait, disaster! Market Kyaw and neighbour Kyaw are twins!! They are different people, I feel so stupid.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kyaw_market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Market Kyaw",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "neighbour Kyaw",
+      "folder": "kyaw_neighbour_twin"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "kyaw_market",
+     "new_folder": {
+      "id": "kyaw_neighbour_twin",
+      "type": "person",
+      "name": "Kyaw",
+      "relation": "neighbour"
+     },
+     "move": [
+      "s14"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-04-21",
+    "text": "To clarify, the market one is actually Kyaw Swar, he just goes by Kyaw.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kyaw_market",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kyaw_market",
+      "name": "Kyaw Swar"
+     },
+     {
+      "folder": "kyaw_market",
+      "alias": "Kyaw"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the market one",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "Kyaw Swar",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "he",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "Kyaw",
+      "folder": "kyaw_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-05-05",
+    "text": "Looking at a photo of Min from when he arrived, he looks so much healthier now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "min",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Min",
+      "folder": "min"
+     },
+     {
+      "text": "he",
+      "folder": "min"
+     },
+     {
+      "text": "he",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-05-20",
+    "text": "If I ever have a biological son I'd definitely name him Thant, it's such a strong name.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "thant_hypothetical",
+    "new_folders": [
+     {
+      "id": "thant_hypothetical",
+      "type": "person",
+      "name": "Thant",
+      "relation": "hypothetical son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a biological son",
+      "folder": "thant_hypothetical"
+     },
+     {
+      "text": "him",
+      "folder": "thant_hypothetical"
+     },
+     {
+      "text": "Thant",
+      "folder": "thant_hypothetical"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     321
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-01",
+    "text": "Taking the honey extractor to the shop bc it's making a weird noise, pls hope they can fix it.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "extractor_old",
+    "new_folders": [
+     {
+      "id": "repair_shop",
+      "type": "organisation",
+      "name": "repair shop",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the honey extractor",
+      "folder": "extractor_old"
+     },
+     {
+      "text": "the shop",
+      "folder": "repair_shop"
+     },
+     {
+      "text": "it",
+      "folder": "extractor_old"
+     },
+     {
+      "text": "they",
+      "folder": "repair_shop"
+     },
+     {
+      "text": "it",
+      "folder": "extractor_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-06-05",
+    "text": "Shop couldn't repair it, had to buy a completely new extractor today, RIP my savings bc it was so expensive.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "extractor_new",
+    "new_folders": [
+     {
+      "id": "extractor_new",
+      "type": "thing",
+      "name": "new extractor",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shop",
+      "folder": "repair_shop"
+     },
+     {
+      "text": "it",
+      "folder": "extractor_old"
+     },
+     {
+      "text": "a completely new extractor",
+      "folder": "extractor_new"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-06-15",
+    "text": "Htet is moving to Mandalay next month for a new job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "htet",
+    "new_folders": [
+     {
+      "id": "mandalay_city",
+      "type": "place",
+      "name": "Mandalay",
+      "relation": ""
+     },
+     {
+      "id": "htet_new_job",
+      "type": "activity",
+      "name": "new job",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Htet",
+      "folder": "htet"
+     },
+     {
+      "text": "Mandalay",
+      "folder": "mandalay_city"
+     },
+     {
+      "text": "a new job",
+      "folder": "htet_new_job"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     67
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-01",
+    "text": "Sai Sai is coming to our local market tmrw! I can't believe it.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "sai_sai_celeb",
+    "new_folders": [
+     {
+      "id": "sai_sai_celeb",
+      "type": "person",
+      "name": "Sai Sai",
+      "relation": "famous singer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sai Sai",
+      "folder": "sai_sai_celeb"
+     },
+     {
+      "text": "our local market",
+      "folder": "local_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-07-02",
+    "text": "Turns out it's not the famous singer Sai Sai, just a local fertilizer salesman named Sai Sai.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sai_sai_salesman",
+    "new_folders": [
+     {
+      "id": "sai_sai_salesman",
+      "type": "person",
+      "name": "Sai Sai",
+      "relation": "fertilizer salesman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the famous singer Sai Sai",
+      "folder": "sai_sai_celeb"
+     },
+     {
+      "text": "a local fertilizer salesman named Sai Sai",
+      "folder": "sai_sai_salesman"
+     }
+    ],
+    "replaces": [
+     "s28"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-07-15",
+    "text": "My cousin called and said he's visiting Yangon next week, so anxious bc the house is a mess.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "cousin_tun",
+     "cousin_zaw",
+     "new"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-07-16",
+    "text": "Tun is arriving on Tuesday, need to prepare the guest room.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "cousin_tun",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tun",
+      "folder": "cousin_tun"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-01",
+    "text": "The guy with the glasses dropped off the new bee suits.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "bee_suits",
+      "type": "thing",
+      "name": "bee suits",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The guy with the glasses",
+      "folder": "ask"
+     },
+     {
+      "text": "the new bee suits",
+      "folder": "bee_suits"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kyaw_market",
+     "kyaw_neighbour_twin",
+     "htet",
+     "new"
+    ],
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-08-10",
+    "text": "My new apprentice started today, his name is Ko Lin.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ko_lin",
+    "new_folders": [
+     {
+      "id": "ko_lin",
+      "type": "person",
+      "name": "Ko Lin",
+      "relation": "apprentice"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My new apprentice",
+      "folder": "ko_lin"
+     },
+     {
+      "text": "his",
+      "folder": "ko_lin"
+     },
+     {
+      "text": "Ko Lin",
+      "folder": "ko_lin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-08-20",
+    "text": "Turns out Ko Lin is the 'crazy bee guy' everyone talks about online!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ko_lin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ko_lin",
+      "alias": "crazy bee guy"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ko Lin",
+      "folder": "ko_lin"
+     },
+     {
+      "text": "the 'crazy bee guy'",
+      "folder": "ko_lin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-01",
+    "text": "Changed my mind, saving for land in Hmawbi instead of North Dagon, it's better for the bees.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "house_fund",
+    "new_folders": [
+     {
+      "id": "hmawbi_land",
+      "type": "place",
+      "name": "Hmawbi land",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "land in Hmawbi",
+      "folder": "hmawbi_land"
+     },
+     {
+      "text": "the bees",
+      "folder": "bees"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-09-15",
+    "text": "Getting a new foster kid next week, a 7yo girl named Nilar, pls hope Min likes her.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "nilar",
+    "new_folders": [
+     {
+      "id": "nilar",
+      "type": "person",
+      "name": "Nilar",
+      "relation": "foster daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new foster kid",
+      "folder": "nilar"
+     },
+     {
+      "text": "a 7yo girl named Nilar",
+      "folder": "nilar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-09-22",
+    "text": "Nilar arrived, she is very energetic and Min is being a good big brother.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nilar",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nilar",
+      "folder": "nilar"
+     },
+     {
+      "text": "she",
+      "folder": "nilar"
+     },
+     {
+      "text": "Min",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-10",
+    "text": "Taking the kids to Kyaw's for dinner to celebrate Min's good grades.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "kids_group",
+      "type": "group",
+      "name": "the kids",
+      "relation": "my foster kids"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the kids",
+      "folder": "kids_group"
+     },
+     {
+      "text": "Kyaw's",
+      "folder": "ask"
+     },
+     {
+      "text": "Min's",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kyaw_market",
+     "kyaw_neighbour_twin",
+     "new"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-10-11",
+    "text": "Kyaw's is definitely the best noodle shop in Yangon, glad we went.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kyaws_restaurant",
+    "new_folders": [
+     {
+      "id": "kyaws_restaurant",
+      "type": "organisation",
+      "name": "Kyaw's",
+      "relation": "noodle shop"
+     },
+     {
+      "id": "family_group",
+      "type": "group",
+      "name": "we",
+      "relation": "my family"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kyaw's",
+      "folder": "kyaws_restaurant"
+     },
+     {
+      "text": "we",
+      "folder": "family_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-01",
+    "text": "Min's teacher says he has a mild allergy to pollen, which is ironic bc of my job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "min",
+    "new_folders": [
+     {
+      "id": "min_teacher",
+      "type": "person",
+      "name": "teacher",
+      "relation": "Min's teacher"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Min's",
+      "folder": "min"
+     },
+     {
+      "text": "teacher",
+      "folder": "min_teacher"
+     },
+     {
+      "text": "he",
+      "folder": "min"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-11-15",
+    "text": "I got stung 5 times today, might need to buy thicker gloves bc my hands are swelling.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-12-01",
+    "text": "Going to the clinic bc the flu guy gave me his cold.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "flu_guy",
+    "new_folders": [
+     {
+      "id": "flu_guy",
+      "type": "person",
+      "name": null,
+      "relation": "sick person"
+     },
+     {
+      "id": "clinic",
+      "type": "place",
+      "name": "clinic",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     },
+     {
+      "text": "the flu guy",
+      "folder": "flu_guy"
+     },
+     {
+      "text": "his",
+      "folder": "flu_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-12-10",
+    "text": "The flu guy is actually my apprentice Ko Lin, he's finally better.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ko_lin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The flu guy",
+      "folder": "ko_lin"
+     },
+     {
+      "text": "my apprentice Ko Lin",
+      "folder": "ko_lin"
+     },
+     {
+      "text": "he",
+      "folder": "ko_lin"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "ko_lin",
+     "flu_guy"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-01-05",
+    "text": "Upgraded to a new truck for the apiary, the old one was rusting away.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "new_truck",
+    "new_folders": [
+     {
+      "id": "new_truck",
+      "type": "thing",
+      "name": "new truck",
+      "relation": "my truck"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new truck",
+      "folder": "new_truck"
+     },
+     {
+      "text": "the apiary",
+      "folder": "apiary"
+     },
+     {
+      "text": "the old one",
+      "folder": "old_truck"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-10",
+    "text": "Nilar's biological aunt might take her in next year.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "nilar_aunt",
+    "new_folders": [
+     {
+      "id": "nilar_aunt",
+      "type": "person",
+      "name": null,
+      "relation": "Nilar's biological aunt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nilar's",
+      "folder": "nilar"
+     },
+     {
+      "text": "biological aunt",
+      "folder": "nilar_aunt"
+     },
+     {
+      "text": "her",
+      "folder": "nilar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-01",
+    "text": "Finally hit my savings goal for the Hmawbi land!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "house_fund",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Hmawbi land",
+      "folder": "hmawbi_land"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-10",
+    "text": "The Queen is doing so well today, she is so productive, which is a relief bc I was worried.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "queen_bee",
+    "new_folders": [
+     {
+      "id": "queen_bee",
+      "type": "thing",
+      "name": "The Queen",
+      "relation": "queen bee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Queen",
+      "folder": "queen_bee"
+     },
+     {
+      "text": "she",
+      "folder": "queen_bee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-11",
+    "text": "The Queen died, so I have to buy a new one tmrw from Kyaw Swar, so stressed bc I need her.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "new_queen_bee",
+    "new_folders": [
+     {
+      "id": "new_queen_bee",
+      "type": "thing",
+      "name": "new queen bee",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Queen",
+      "folder": "queen_bee"
+     },
+     {
+      "text": "a new one",
+      "folder": "new_queen_bee"
+     },
+     {
+      "text": "Kyaw Swar",
+      "folder": "kyaw_market"
+     },
+     {
+      "text": "her",
+      "folder": "queen_bee"
+     }
+    ],
+    "replaces": [
+     "s47"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-01",
+    "text": "Nilar is officially staying with me, her aunt decided not to take her.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nilar",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nilar",
+      "folder": "nilar"
+     },
+     {
+      "text": "her",
+      "folder": "nilar"
+     },
+     {
+      "text": "aunt",
+      "folder": "nilar_aunt"
+     },
+     {
+      "text": "her",
+      "folder": "nilar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-28",
+    "text": "Lost my backup phone today, so now I have no phone at all until tmrw.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "backup_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my backup phone",
+      "folder": "backup_phone"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Business named after person",
+    "description": "A place or business shares a name with a known person, making references like 'Going to Name\\'s' ambiguous."
+   },
+   {
+    "id": "N2",
+    "name": "Temporary state as identifier",
+    "description": "Referring to a stranger by a temporary condition or event, which later becomes obsolete when their real identity is known."
+   },
+   {
+    "id": "N3",
+    "name": "Title ambiguity",
+    "description": "Using a human title for an animal, insect, or object, misleading the system into creating a human entity."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where am I planning to buy land?",
+    "type": "current",
+    "answer_ids": [
+     "s35",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is my apprentice?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is living with me right now?",
+    "type": "current",
+    "answer_ids": [
+     "s7",
+     "s37",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Do I have a phone I can use today?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did I want to buy a house originally?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-02-01"
+   },
+   {
+    "id": "q6",
+    "text": "Where did Htet live?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q7",
+    "text": "What does Kyaw Swar sell?",
+    "type": "who",
+    "answer_ids": [
+     "s13",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where does my cousin Tun work?",
+    "type": "who",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who was the flu guy?",
+    "type": "who",
+    "answer_ids": [
+     "s42",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which Sai Sai came to the local market?",
+    "type": "who",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is my biological son's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where does neighbor Kyaw work?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

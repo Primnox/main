@@ -1,0 +1,1527 @@
+[
+ {
+  "scenario": "omkar-jaipur-retired-prison-officer",
+  "speaker": "Omkar",
+  "today": "2026-07-06",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-01",
+    "text": "I am just trying this voice thing out because my hands shake too much to type nowadays being eighty three and all and living alone here in Jaipur it is hard to keep in touch with everyone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-10",
+    "text": "I dropped my phone on the hard stone floor in the kitchen and the screen cracked right across and I am so worried because I need it for my asthma doctor appointments and the pension updates.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_1",
+    "new_folders": [
+     {
+      "id": "phone_1",
+      "type": "thing",
+      "name": "my phone",
+      "relation": "mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone",
+      "folder": "phone_1"
+     },
+     {
+      "text": "it",
+      "folder": "phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-11",
+    "text": "A boy named Sunil from down the street helped me carry my bags today, he is very polite.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sunil_boy",
+    "new_folders": [
+     {
+      "id": "sunil_boy",
+      "type": "person",
+      "name": "Sunil",
+      "relation": "boy from down the street"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A boy named Sunil",
+      "folder": "sunil_boy"
+     },
+     {
+      "text": "he",
+      "folder": "sunil_boy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-12",
+    "text": "That guy at the corner shop said he can fix my phone for a thousand rupees which I really don't have this month but what can you do.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "corner_shop_guy",
+    "new_folders": [
+     {
+      "id": "corner_shop_guy",
+      "type": "person",
+      "name": null,
+      "relation": "corner shop guy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "That guy at the corner shop",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "he",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "my phone",
+      "folder": "phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     16
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-15",
+    "text": "I went there and got the screen replaced finally so I can actually read my messages again without cutting my thumb on the glass.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_1",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "there",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "the screen",
+      "folder": "phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-01",
+    "text": "Leela's daughter's husband got a new job in Delhi and they are moving away which means I will see them even less than I do now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leela_daughter_husband",
+    "new_folders": [
+     {
+      "id": "leela",
+      "type": "person",
+      "name": "Leela",
+      "relation": "sister"
+     },
+     {
+      "id": "leela_daughter",
+      "type": "person",
+      "name": null,
+      "relation": "niece"
+     },
+     {
+      "id": "leela_daughter_husband",
+      "type": "person",
+      "name": null,
+      "relation": "niece's husband"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Leela's",
+      "folder": "leela"
+     },
+     {
+      "text": "daughter's",
+      "folder": "leela_daughter"
+     },
+     {
+      "text": "husband",
+      "folder": "leela_daughter_husband"
+     },
+     {
+      "text": "they",
+      "folder": "leela_daughter_husband"
+     },
+     {
+      "text": "them",
+      "folder": "leela_daughter_husband"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     21
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-05",
+    "text": "The pension committee is meeting next week to discuss the new rules but honestly I don't think they care about us retired officers at all.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "pension_committee",
+    "new_folders": [
+     {
+      "id": "pension_committee",
+      "type": "group",
+      "name": "pension committee",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The pension committee",
+      "folder": "pension_committee"
+     },
+     {
+      "text": "they",
+      "folder": "pension_committee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-06",
+    "text": "I hope the pension reform actually passes this time though they have been talking about it for years since I left the Central Jail.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pension_reform",
+    "new_folders": [
+     {
+      "id": "pension_reform",
+      "type": "thing",
+      "name": "pension reform",
+      "relation": null
+     },
+     {
+      "id": "central_jail",
+      "type": "organisation",
+      "name": "Central Jail",
+      "relation": "former workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pension reform",
+      "folder": "pension_reform"
+     },
+     {
+      "text": "it",
+      "folder": "pension_reform"
+     },
+     {
+      "text": "the Central Jail",
+      "folder": "central_jail"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-10",
+    "text": "Ram the bank guard helped me fill out the forms because my hands were shaking.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ram_guard",
+    "new_folders": [
+     {
+      "id": "ram_guard",
+      "type": "person",
+      "name": "Ram",
+      "relation": "bank guard"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ram the bank guard",
+      "folder": "ram_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-10",
+    "text": "My pharmacist is a guardian angel I swear because he always saves my inhalers even when the supply is short at the distributor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pharmacist",
+    "new_folders": [
+     {
+      "id": "pharmacist",
+      "type": "person",
+      "name": null,
+      "relation": "pharmacist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My pharmacist",
+      "folder": "pharmacist"
+     },
+     {
+      "text": "he",
+      "folder": "pharmacist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-02",
+    "text": "I had to let go of my cleaning lady Maya because I just cannot afford the extra five hundred rupees a month on this fixed income.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maya",
+    "new_folders": [
+     {
+      "id": "maya",
+      "type": "person",
+      "name": "Maya",
+      "relation": "former cleaning lady"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cleaning lady Maya",
+      "folder": "maya"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-12",
+    "text": "He just came over and fixed the leaking pipe in the bathroom but charged me a fortune for a five minute job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "corner_shop_guy",
+     "pharmacist",
+     "new"
+    ],
+    "cases": [
+     101
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-12",
+    "text": "Oh I mean the plumber did, not the shop guy.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "plumber",
+    "new_folders": [
+     {
+      "id": "plumber",
+      "type": "person",
+      "name": null,
+      "relation": "plumber"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the plumber",
+      "folder": "plumber"
+     },
+     {
+      "text": "the shop guy",
+      "folder": "corner_shop_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-20",
+    "text": "Someone named Rohan left a voicemail about a delivery but I don't know any Rohan at all and I am not expecting any packages.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unknown_rohan",
+    "new_folders": [
+     {
+      "id": "unknown_rohan",
+      "type": "person",
+      "name": "Rohan",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Someone named Rohan",
+      "folder": "unknown_rohan"
+     },
+     {
+      "text": "any Rohan",
+      "folder": "unknown_rohan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-01",
+    "text": "I completely replaced my phone today because the battery on the old one was just dying after an hour anyway and it wasn't worth fixing again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_2",
+    "new_folders": [
+     {
+      "id": "phone_2",
+      "type": "thing",
+      "name": "new phone",
+      "relation": "mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone",
+      "folder": "phone_2"
+     },
+     {
+      "text": "the old one",
+      "folder": "phone_1"
+     },
+     {
+      "text": "it",
+      "folder": "phone_1"
+     }
+    ],
+    "replaces": [
+     "s2",
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-01",
+    "text": "I just put the old one in the bottom drawer of my desk for emergencies because you never know.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_1",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old one",
+      "folder": "phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-15",
+    "text": "I thought it was the asthma nurse calling me today because the number started with the hospital code but it was actually the pension office lady checking my life certificate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pension_lady",
+    "new_folders": [
+     {
+      "id": "asthma_nurse",
+      "type": "person",
+      "name": null,
+      "relation": "asthma nurse"
+     },
+     {
+      "id": "pension_lady",
+      "type": "person",
+      "name": null,
+      "relation": "pension office lady"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the asthma nurse",
+      "folder": "asthma_nurse"
+     },
+     {
+      "text": "the pension office lady",
+      "folder": "pension_lady"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-02",
+    "text": "The postman always rings the bell twice so I have time to get to the door with my bad knees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "postman_1",
+    "new_folders": [
+     {
+      "id": "postman_1",
+      "type": "person",
+      "name": null,
+      "relation": "postman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The postman",
+      "folder": "postman_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-10",
+    "text": "Dr. Sharma said I need to avoid the dust but how do you avoid dust in Rajasthan it is everywhere.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "dr_sharma",
+    "new_folders": [
+     {
+      "id": "dr_sharma",
+      "type": "person",
+      "name": "Dr. Sharma",
+      "relation": "doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Sharma",
+      "folder": "dr_sharma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-05",
+    "text": "No no this isn't Dr. Sharma the heart specialist that Leela sees, it is Dr. Sharma the chest specialist for my asthma.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_sharma",
+    "new_folders": [
+     {
+      "id": "dr_sharma_heart",
+      "type": "person",
+      "name": "Dr. Sharma",
+      "relation": "Leela's heart doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Sharma the heart specialist",
+      "folder": "dr_sharma_heart"
+     },
+     {
+      "text": "Leela",
+      "folder": "leela"
+     },
+     {
+      "text": "Dr. Sharma the chest specialist",
+      "folder": "dr_sharma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     318
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-20",
+    "text": "Raja came in and ate all the biscuits off the low table again while I was sleeping in the chair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "raja",
+    "new_folders": [
+     {
+      "id": "raja",
+      "type": "person",
+      "name": "Raja",
+      "relation": "biscuit eater"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Raja",
+      "folder": "raja"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-21",
+    "text": "I told Leela she needs to keep her stray dog Raja outside because he is too big for my small sitting room.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "raja",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "raja",
+      "relation": "Leela's stray dog"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Leela",
+      "folder": "leela"
+     },
+     {
+      "text": "she",
+      "folder": "leela"
+     },
+     {
+      "text": "her stray dog Raja",
+      "folder": "raja"
+     },
+     {
+      "text": "he",
+      "folder": "raja"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-05",
+    "text": "Ram the guard told me the bank is changing its hours next week so I need to go earlier.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ram_guard",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ram the guard",
+      "folder": "ram_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-10",
+    "text": "I just realized the Ram at the bank now is a new young guy also called Ram, not the old Ram who retired back in November.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ram_new",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ram_guard",
+      "relation": "former bank guard"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the Ram at the bank now",
+      "folder": "ram_new"
+     },
+     {
+      "text": "a new young guy also called Ram",
+      "folder": "ram_new"
+     },
+     {
+      "text": "the old Ram",
+      "folder": "ram_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "ram_guard",
+     "new_folder": {
+      "id": "ram_new",
+      "type": "person",
+      "name": "Ram",
+      "relation": "new bank guard"
+     },
+     "move": [
+      "s23"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     48
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2026-01-05",
+    "text": "Leela's phone broke and she was complaining she cannot afford a new one right now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "leela_phone",
+    "new_folders": [
+     {
+      "id": "leela_phone",
+      "type": "thing",
+      "name": "Leela's phone",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Leela's",
+      "folder": "leela"
+     },
+     {
+      "text": "Leela's phone",
+      "folder": "leela_phone"
+     },
+     {
+      "text": "she",
+      "folder": "leela"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "I gave my old phone from the drawer to my sister so she wouldn't have to buy one.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_1",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "phone_1",
+      "relation": "given to Leela"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my old phone",
+      "folder": "phone_1"
+     },
+     {
+      "text": "my sister",
+      "folder": "leela"
+     },
+     {
+      "text": "she",
+      "folder": "leela"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-15",
+    "text": "Oh sure, my pension is definitely enough to buy a golden chariot and hire a chauffeur, they really pay us ex-officers like kings.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-02-02",
+    "text": "The postman left a package on the steps but he didn't ring the bell twice like he used to, I think it is a young boy now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "postman_2",
+    "new_folders": [
+     {
+      "id": "postman_2",
+      "type": "person",
+      "name": null,
+      "relation": "new postman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The postman",
+      "folder": "postman_2"
+     },
+     {
+      "text": "he",
+      "folder": "postman_2"
+     },
+     {
+      "text": "he",
+      "folder": "postman_1"
+     },
+     {
+      "text": "a young boy",
+      "folder": "postman_2"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-02-14",
+    "text": "I am going to meet the retirees association on Tuesday, no wait, I meant Wednesday at the community hall.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "retirees_association",
+    "new_folders": [
+     {
+      "id": "retirees_association",
+      "type": "group",
+      "name": "retirees association",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the retirees association",
+      "folder": "retirees_association"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     434
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-05",
+    "text": "Leela actually sold that phone I gave her to a university student for two thousand rupees, she said she found a cheaper one instead.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_1",
+    "new_folders": [
+     {
+      "id": "university_student",
+      "type": "person",
+      "name": null,
+      "relation": "bought Omkar's old phone"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "phone_1",
+      "relation": "sold to student"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Leela",
+      "folder": "leela"
+     },
+     {
+      "text": "that phone",
+      "folder": "phone_1"
+     },
+     {
+      "text": "her",
+      "folder": "leela"
+     },
+     {
+      "text": "a university student",
+      "folder": "university_student"
+     },
+     {
+      "text": "she",
+      "folder": "leela"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-20",
+    "text": "Harry came by to drop off the groceries because my asthma is flaring up with the spring winds.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "harry",
+    "new_folders": [
+     {
+      "id": "harry",
+      "type": "person",
+      "name": "Harry",
+      "relation": "grocery deliverer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Harry",
+      "folder": "harry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-03-21",
+    "text": "I said Hari, not Harry, this voice dictation is turning everyone into an Englishman.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "harry",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "harry",
+      "name": "Hari"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hari",
+      "folder": "harry"
+     },
+     {
+      "text": "Harry",
+      "folder": "harry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-10",
+    "text": "I heard from Hari that the pension office is moving to the other side of town which is going to be a nightmare for me.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "pension_office",
+    "new_folders": [
+     {
+      "id": "pension_office",
+      "type": "organisation",
+      "name": "pension office",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hari",
+      "folder": "harry"
+     },
+     {
+      "text": "the pension office",
+      "folder": "pension_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-01",
+    "text": "If my lungs get any worse I might have to hire Maya again just to dust the place, even if I have to skip meals to pay her.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "maya",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maya",
+      "folder": "maya"
+     },
+     {
+      "text": "her",
+      "folder": "maya"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-15",
+    "text": "I asked Ram if the bank offers any loans for medical expenses but he just laughed and said he is only a guard.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ram",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "ram_new",
+     "ram_guard",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-15",
+    "text": "I mean the new Ram at the bank of course, the old one is still in his village.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ram_new",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new Ram",
+      "folder": "ram_new"
+     },
+     {
+      "text": "the old one",
+      "folder": "ram_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-06-01",
+    "text": "The corner shop guy told me he is closing the shop next month, it turns out he is that same Sunil who helped me with the bags last year.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "corner_shop_guy",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "corner_shop_guy",
+      "name": "Sunil"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The corner shop guy",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "he",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "that same Sunil",
+      "folder": "sunil_boy"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "corner_shop_guy",
+     "sunil_boy"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-06-05",
+    "text": "Sunil said he can't afford the rent anymore since the landlord raised it by thirty percent.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "corner_shop_guy",
+    "new_folders": [
+     {
+      "id": "sunil_landlord",
+      "type": "person",
+      "name": null,
+      "relation": "Sunil's landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sunil",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "he",
+      "folder": "corner_shop_guy"
+     },
+     {
+      "text": "the landlord",
+      "folder": "sunil_landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-20",
+    "text": "I wonder what will happen to the shop space once Sunil leaves, maybe a pharmacy would be nice and close by.",
+    "kind": "question",
+    "about": "thing",
+    "folder": "shop_space",
+    "new_folders": [
+     {
+      "id": "shop_space",
+      "type": "thing",
+      "name": "shop space",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the shop space",
+      "folder": "shop_space"
+     },
+     {
+      "text": "Sunil",
+      "folder": "corner_shop_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-07-01",
+    "text": "It is so dusty here today my chest is wheezing terribly and my inhaler is almost empty.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-02",
+    "text": "I told Hari to pick up my prescription from the pharmacist but they said it is delayed until next week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "harry",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hari",
+      "folder": "harry"
+     },
+     {
+      "text": "the pharmacist",
+      "folder": "pharmacist"
+     },
+     {
+      "text": "they",
+      "folder": "pharmacist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-04",
+    "text": "My sister called and said she is coming over on Sunday to help me clean since I cannot afford Maya.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "leela",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister",
+      "folder": "leela"
+     },
+     {
+      "text": "she",
+      "folder": "leela"
+     },
+     {
+      "text": "Maya",
+      "folder": "maya"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-05",
+    "text": "She always says that and then cancels at the last minute because of her daughter.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leela",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "leela"
+     },
+     {
+      "text": "her",
+      "folder": "leela"
+     },
+     {
+      "text": "daughter",
+      "folder": "leela_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Voice dictation artifact misnaming",
+    "description": "The speech-to-text software mishears a name and spells it as a different common name, which the user later corrects."
+   },
+   {
+    "id": "N2",
+    "name": "Inherited title/role without explicit handover",
+    "description": "The user refers to someone by their job title (like 'the postman'), but the person holding that job has changed since the last mention, and the user only reveals this casually."
+   },
+   {
+    "id": "N3",
+    "name": "Anthropomorphic pet ambiguity",
+    "description": "A pet is given a human name and described doing actions that could apply to a human, leading the system to assume it's a person until clarified."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who ended up with Omkar's old phone?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is the corner shop guy's actual name?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Why did Omkar stop employing his cleaning lady?",
+    "type": "current",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where did Omkar keep his old phone after buying the new one?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q5",
+    "text": "Who did Omkar initially think was calling him from the hospital code number?",
+    "type": "past",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": "2025-08-16"
+   },
+   {
+    "id": "q6",
+    "text": "Which Dr. Sharma treats Omkar?",
+    "type": "who",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Which Ram is the guard at the bank Omkar goes to?",
+    "type": "who",
+    "answer_ids": [
+     "s24",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Who is Raja?",
+    "type": "who",
+    "answer_ids": [
+     "s21",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who exactly is moving to Delhi?",
+    "type": "who",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What make of car does Omkar own?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is the name of Omkar's late wife?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Who delivers Omkar's groceries now?",
+    "type": "current",
+    "answer_ids": [
+     "s31",
+     "s32"
+    ],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1442 @@
+[
+ {
+  "scenario": "nestor-guatemalacity-auditor",
+  "speaker": "Nestor",
+  "today": "2026-09-28",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-10",
+    "text": "I am sitting on my balcony in Zona 1 drinking black coffee with cardamom it is very peaceful now that I am retired from the hotel night audit after thirty-five years.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-18",
+    "text": "My older brother Hector passed away last month and left me his share of the coffee finca in Antigua so now the lawyers are contacting me about the inheritance.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hector_estate",
+    "new_folders": [
+     {
+      "id": "hector_estate",
+      "type": "thing",
+      "name": "Hector's estate",
+      "relation": "inheritance from my late brother Hector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hector",
+      "folder": "hector_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-25",
+    "text": "My grand-nephew Licenciado Gerardo Castillo who finished law school at San Carlos is helping me review the probate documents so we do not pay extra taxes to the government.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerardo_castillo",
+    "new_folders": [
+     {
+      "id": "gerardo_castillo",
+      "type": "person",
+      "name": "Licenciado Gerardo Castillo",
+      "relation": "my grand-nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Licenciado Gerardo Castillo",
+      "folder": "gerardo_castillo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-02",
+    "text": "We have our weekly dominoes table every Tuesday at Café Central with Chepe Ramiro and Alvaro we call our team Los Desvelados because we all worked hotel night shifts.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "domino_club",
+    "new_folders": [
+     {
+      "id": "domino_club",
+      "type": "group",
+      "name": "Los Desvelados",
+      "relation": "my senior dominoes group"
+     },
+     {
+      "id": "cafe_central",
+      "type": "place",
+      "name": "Café Central",
+      "relation": "café where we play dominoes"
+     },
+     {
+      "id": "chepe",
+      "type": "person",
+      "name": "Chepe",
+      "relation": "my friend and domino partner"
+     },
+     {
+      "id": "ramiro",
+      "type": "person",
+      "name": "Ramiro",
+      "relation": "my friend in domino group"
+     },
+     {
+      "id": "alvaro",
+      "type": "person",
+      "name": "Alvaro",
+      "relation": "my friend in domino group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Café Central",
+      "folder": "cafe_central"
+     },
+     {
+      "text": "Chepe",
+      "folder": "chepe"
+     },
+     {
+      "text": "Ramiro",
+      "folder": "ramiro"
+     },
+     {
+      "text": "Alvaro",
+      "folder": "alvaro"
+     },
+     {
+      "text": "Los Desvelados",
+      "folder": "domino_club"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-09",
+    "text": "My daughter Elena is bringing my grandkids Mateo and Sofia to stay with me every other weekend because Elena and Carlos work long shifts at the hospital.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "elena",
+      "type": "person",
+      "name": "Elena",
+      "relation": "my daughter"
+     },
+     {
+      "id": "carlos",
+      "type": "person",
+      "name": "Carlos",
+      "relation": "my son-in-law"
+     },
+     {
+      "id": "mateo",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "my grandson"
+     },
+     {
+      "id": "sofia",
+      "type": "person",
+      "name": "Sofia",
+      "relation": "my granddaughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "elena"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     },
+     {
+      "text": "Carlos",
+      "folder": "carlos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-16",
+    "text": "I ran into my old colleague Gerardo Morales on 6a Avenida he retired from Hotel Pan American last winter and his knees are bothering him in the rain.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerardo_morales",
+    "new_folders": [
+     {
+      "id": "gerardo_morales",
+      "type": "person",
+      "name": "Gerardo Morales",
+      "relation": "my former colleague from Hotel Pan American"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gerardo Morales",
+      "folder": "gerardo_morales"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-24",
+    "text": "I am planning to take the first cheque from Hector's finca sale and deposit five thousand quetzales into my account at Banco Industrial next Monday morning.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "banco_industrial",
+      "type": "organisation",
+      "name": "Banco Industrial",
+      "relation": "my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hector",
+      "folder": "hector_estate"
+     },
+     {
+      "text": "Banco Industrial",
+      "folder": "banco_industrial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     44
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-28",
+    "text": "I went to Banco Industrial this morning but the notary papers were missing a municipality stamp so I could not deposit the five thousand quetzales and brought the cheque back home.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Banco Industrial",
+      "folder": "banco_industrial"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     44,
+     453
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-05",
+    "text": "Gera told me he will accompany me to the municipal registry with his lawyer stamp so the clerk cannot reject our inheritance paperwork again.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerardo_castillo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gerardo_castillo",
+      "alias": "Gera"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gera",
+      "folder": "gerardo_castillo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10,
+     421
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-14",
+    "text": "I buy my monthly blood pressure pills from Farmacia Batres around the corner because they give me the senior discount.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "farmacia_batres",
+      "type": "place",
+      "name": "Farmacia Batres",
+      "relation": "pharmacy where I buy my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farmacia Batres",
+      "folder": "farmacia_batres"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-22",
+    "text": "My monthly municipal pension direct deposit arrived today exactly three thousand two hundred quetzales which covers my electricity and food expenses.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-01",
+    "text": "The building administrator slipped the new building maintenance bill under my door and the monthly maintenance fee for my flat is three thousand two hundred quetzales starting this month.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-12",
+    "text": "I was drinking hot atole in Parque Central watching the pigeons when the bells rang Elena called my phone to tell me Carlos is moving out of the house.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "elena"
+     },
+     {
+      "text": "Carlos",
+      "folder": "carlos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     24,
+     63
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-20",
+    "text": "Elena and Carlos finalized their divorce this week so now Elena has sole custody and she brings Mateo and Sofia to my apartment every single Sunday instead of every other weekend.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elena",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "carlos",
+      "relation": "Elena's ex-husband"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "elena"
+     },
+     {
+      "text": "Carlos",
+      "folder": "carlos"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46,
+     63
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-01",
+    "text": "We welcomed two new retired gentlemen Gustavo and Rolando to Los Desvelados so now our dominoes group has six players sharing two tables at the café.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "domino_club",
+    "new_folders": [
+     {
+      "id": "gustavo",
+      "type": "person",
+      "name": "Gustavo",
+      "relation": "member of dominoes group"
+     },
+     {
+      "id": "rolando",
+      "type": "person",
+      "name": "Rolando",
+      "relation": "member of dominoes group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gustavo",
+      "folder": "gustavo"
+     },
+     {
+      "text": "Rolando",
+      "folder": "rolando"
+     },
+     {
+      "text": "Los Desvelados",
+      "folder": "domino_club"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-14",
+    "text": "Grandpa needs his blood pressure pills bought from Farmacia Galeno from now on because Farmacia Batres stopped stocking the imported generic I am typing this note on his phone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "farmacia_galeno",
+      "type": "place",
+      "name": "Farmacia Galeno",
+      "relation": "my new pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Grandpa",
+      "folder": "speaker"
+     },
+     {
+      "text": "Farmacia Galeno",
+      "folder": "farmacia_galeno"
+     },
+     {
+      "text": "Farmacia Batres",
+      "folder": "farmacia_batres"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     32
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-11-03",
+    "text": "Alvaro told us today he is moving permanently to Quetzaltenango to live near his daughter so he played his final farewell game with Los Desvelados.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alvaro",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "alvaro",
+      "relation": "former member of dominoes group"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Alvaro",
+      "folder": "alvaro"
+     },
+     {
+      "text": "Los Desvelados",
+      "folder": "domino_club"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-11-18",
+    "text": "Café Central shut down permanently because the owner retired but the historic building Edificio El Centro is still open and we now play dominoes in the inner courtyard benches.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cafe_central",
+    "new_folders": [
+     {
+      "id": "edificio_el_centro",
+      "type": "place",
+      "name": "Edificio El Centro",
+      "relation": "historic building where domino group plays"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "cafe_central",
+      "relation": "closed café inside Edificio El Centro"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Café Central",
+      "folder": "cafe_central"
+     },
+     {
+      "text": "Edificio El Centro",
+      "folder": "edificio_el_centro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     87
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-01",
+    "text": "He brought the signed deeds to my flat this afternoon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gerardo_castillo",
+     "new"
+    ],
+    "cases": [
+     101
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-12-02",
+    "text": "Gerardo Castillo came by yesterday with the certified land title so finally the estate registration for Hector's finca is legally completed and approved by the court.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerardo_castillo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gerardo Castillo",
+      "folder": "gerardo_castillo"
+     },
+     {
+      "text": "Hector",
+      "folder": "hector_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     444
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-12-15",
+    "text": "My grandson Mateo is my minister of finance now because he takes my coins and counts the exact change whenever the bread vendor knocks on the courtyard gate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mateo",
+      "alias": "minister of finance"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "minister of finance",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-01-08",
+    "text": "Back during the big earthquake in 1976 Hotel Pan American had the glass chandeliers shaking over the lobby while we evacuated all fifty guests to the street.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hotel_pan_american",
+    "new_folders": [
+     {
+      "id": "hotel_pan_american",
+      "type": "place",
+      "name": "Hotel Pan American",
+      "relation": "historic hotel where I worked in 1976"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hotel Pan American",
+      "folder": "hotel_pan_american"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-01-22",
+    "text": "The water is shut off again so I have to carry the blue plastic bucket to the patio cistern to wash my breakfast bowls.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     325
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-05",
+    "text": "I booked two tickets on the Pullman bus to Antigua for next Friday so I can visit Don Ciriaco who was Hector's old finca administrator.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ciriaco",
+      "type": "person",
+      "name": "Don Ciriaco",
+      "relation": "finca administrator for my late brother Hector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Ciriaco",
+      "folder": "ciriaco"
+     },
+     {
+      "text": "Hector",
+      "folder": "hector_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-12",
+    "text": "I cancelled the bus trip to Antigua because of heavy mudslides blocking the main road but the company gave me two open vouchers instead of a cash reversal.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     351
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-26",
+    "text": "Carlos wants to purchase a second-hand Toyota pickup truck using the inheritance money from my brother's estate so he can transport vegetables to market.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "carlos"
+     },
+     {
+      "text": "my brother",
+      "folder": "hector_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     352
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-03-10",
+    "text": "Mateo loaded a domino simulation on my tablet and yesterday Los Desvelados scored fifty points against the master computer player in the virtual championship.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "domino_club",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Los Desvelados",
+      "folder": "domino_club"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     408
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-22",
+    "text": "Gerardito visited my flat with fresh sweet bread from San Martin bakery and gave me sound advice on investing the finca proceeds.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerardo_castillo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gerardo_castillo",
+      "alias": "Gerardito"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gerardito",
+      "folder": "gerardo_castillo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     421
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-04-07",
+    "text": "Did Chepe lose his reading glasses under the stone table again during our Tuesday match?",
+    "kind": "question",
+    "about": "person",
+    "folder": "chepe",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chepe",
+      "folder": "chepe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-04-18",
+    "text": "I thought Chepe accidentally took my silver Montblanc pen from the table but I found it slipped under my nightstand when sweeping the tiles this morning.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chepe",
+      "folder": "chepe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     453
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-05-02",
+    "text": "Don Gerardo tells me he was hired as night auditor at Hotel Colonial where I used to work twenty years ago.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "gerardo_morales",
+    "new_folders": [
+     {
+      "id": "hotel_colonial",
+      "type": "place",
+      "name": "Hotel Colonial",
+      "relation": "hotel where I used to work"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "gerardo_morales",
+      "alias": "Don Gerardo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Don Gerardo",
+      "folder": "gerardo_morales"
+     },
+     {
+      "text": "Hotel Colonial",
+      "folder": "hotel_colonial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10,
+     421
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-05-15",
+    "text": "I gave my original 1985 hotel night audit ledger to Rolando for two weeks so he can study the historical room occupancy figures for his archive project.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rolando",
+      "folder": "rolando"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-28",
+    "text": "I was dictating my grocery list for Sofia two pounds of avocados three bags of dried black beans table four is ready for soup.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-06-12",
+    "text": "Gera says he is unhappy with the night shift wages at Hotel Colonial.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gera",
+      "folder": "ask"
+     },
+     {
+      "text": "Hotel Colonial",
+      "folder": "hotel_colonial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gerardo_castillo",
+     "gerardo_morales"
+    ],
+    "cases": [
+     10,
+     101
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-06-14",
+    "text": "I made a confusion in my previous note I meant Don Gerardo the retired auditor is working the night shift at Hotel Colonial not my grand-nephew Gera who works in law.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "gerardo_morales",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Gerardo",
+      "folder": "gerardo_morales"
+     },
+     {
+      "text": "Hotel Colonial",
+      "folder": "hotel_colonial"
+     },
+     {
+      "text": "Gera",
+      "folder": "gerardo_castillo"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10,
+     453
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-30",
+    "text": "Rolando returned my 1985 ledger this morning without a single scratch and gave me a jar of orange blossom honey to show appreciation.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rolando",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rolando",
+      "folder": "rolando"
+     }
+    ],
+    "replaces": [
+     "s32"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-07-15",
+    "text": "Our dominoes team Los Desvelados with Chepe Ramiro Gustavo Rolando and me submitted our signed entry form for the Municipal Senior Cup at City Hall.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "domino_club",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Los Desvelados",
+      "folder": "domino_club"
+     },
+     {
+      "text": "Chepe",
+      "folder": "chepe"
+     },
+     {
+      "text": "Ramiro",
+      "folder": "ramiro"
+     },
+     {
+      "text": "Gustavo",
+      "folder": "gustavo"
+     },
+     {
+      "text": "Rolando",
+      "folder": "rolando"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-08-04",
+    "text": "Gustavo argued furiously with Chepe over double-five scoring during practice so we officially withdrew our tournament entry form and decided we should restart our roster next year.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "domino_club",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gustavo",
+      "folder": "gustavo"
+     },
+     {
+      "text": "Chepe",
+      "folder": "chepe"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-08-18",
+    "text": "The coffee cooperative in Antigua wired the remaining eighty thousand quetzales to my bank account so Hector's estate distribution is officially finished.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hector_estate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hector",
+      "folder": "hector_estate"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-08-30",
+    "text": "I ran into Beatriz on 4a Avenida she told me Señor Estrada retired to Madrid six years ago and she has been the general manager of Hotel Colonial since then.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beatriz",
+    "new_folders": [
+     {
+      "id": "beatriz",
+      "type": "person",
+      "name": "Beatriz",
+      "relation": "general manager of Hotel Colonial"
+     },
+     {
+      "id": "estrada",
+      "type": "person",
+      "name": "Señor Estrada",
+      "relation": "former manager of Hotel Colonial who moved to Spain"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beatriz",
+      "folder": "beatriz"
+     },
+     {
+      "text": "Señor Estrada",
+      "folder": "estrada"
+     },
+     {
+      "text": "Hotel Colonial",
+      "folder": "hotel_colonial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-09-12",
+    "text": "Did Señor Estrada ever return to Guatemala from Spain or is Doña Beatriz still directing all hotel operations at Hotel Colonial?",
+    "kind": "question",
+    "about": "person",
+    "folder": "estrada",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Señor Estrada",
+      "folder": "estrada"
+     },
+     {
+      "text": "Doña Beatriz",
+      "folder": "beatriz"
+     },
+     {
+      "text": "Hotel Colonial",
+      "folder": "hotel_colonial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-09-22",
+    "text": "My daughter Elena decided to take a clinic job in Antigua so starting next month Sofia and Mateo will only come to stay with me on the first Saturday of each month.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "elena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "elena"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     44,
+     46,
+     63
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-09-26",
+    "text": "I walked up the stone steps of Cerrito del Carmen this morning and looked at the blue sky above the church it was very clear and peaceful.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "voice_dictation_ambient_intrusion",
+    "description": "Background speech from a nearby bystander or environment is mistakenly captured and transcribed into a personal voice note as if uttered by the user."
+   },
+   {
+    "id": "N2",
+    "name": "honorific_roleplay_analogy",
+    "description": "A close relative is affectionately given a playful, grandiose institutional title used solely in ordinary domestic interactions."
+   },
+   {
+    "id": "N3",
+    "name": "temporary_loan_ownership_ambiguity",
+    "description": "An item is handed over to a peer strictly on a short-term loan for study or inspection, but informal phrasing mimics a permanent transfer of ownership."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does our domino group play our weekly games right now?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who are the current active members of our dominoes group?",
+    "type": "current",
+    "answer_ids": [
+     "s4",
+     "s15",
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Which pharmacy do I get my blood pressure medicine from currently?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is currently the general manager of Hotel Colonial?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did our domino group meet back in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q6",
+    "text": "How often did the grandchildren visit me back in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q7",
+    "text": "Who had borrowed my 1985 hotel audit ledger in late May 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": "2026-05-25"
+   },
+   {
+    "id": "q8",
+    "text": "Which Gerardo helped me with the legal inheritance paperwork for the finca?",
+    "type": "who",
+    "answer_ids": [
+     "s3",
+     "s9",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Gerardo works the night shift at Hotel Colonial?",
+    "type": "who",
+    "answer_ids": [
+     "s31",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is the family member I nicknamed my minister of finance?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of walking cane did I buy in Zone 1?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much money did Carlos pay for his Toyota pickup?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

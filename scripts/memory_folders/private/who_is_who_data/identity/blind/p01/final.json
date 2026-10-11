@@ -1,0 +1,1652 @@
+[
+ {
+  "scenario": "huda-amman-interpreter",
+  "speaker": "Huda",
+  "today": "2026-03-09",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-10",
+    "text": "im so stressed today because my student debt payment to arab bank went up and my coeliac disease is acting up again after eating that soup",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "arab_bank_loan",
+      "type": "thing",
+      "name": "Arab Bank student loan",
+      "relation": "my student debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "arab bank",
+      "folder": "arab_bank_loan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-18",
+    "text": "i had a long meeting with dr abdel-rahman at the salt centre for deaf education about the new training schedule for interpreters",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_abdelrahman",
+      "type": "person",
+      "name": "Dr. Abdel-Rahman Al-Qadi",
+      "relation": "director at Salt centre"
+     },
+     {
+      "id": "salt_centre",
+      "type": "organisation",
+      "name": "Salt Centre for Deaf Education",
+      "relation": "training institute in Salt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr abdel-rahman",
+      "folder": "dr_abdelrahman"
+     },
+     {
+      "text": "salt centre for deaf education",
+      "folder": "salt_centre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-25",
+    "text": "my cousin kareem who does accounting in zarqa called me to ask if i can visit his family next month",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_cousin",
+    "new_folders": [
+     {
+      "id": "kareem_cousin",
+      "type": "person",
+      "name": "Kareem",
+      "relation": "my cousin in Zarqa"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin kareem",
+      "folder": "kareem_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-12-03",
+    "text": "kareem from the salt deaf centre sent the updated sign vocabulary list for legal terminology",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_educator",
+    "new_folders": [
+     {
+      "id": "kareem_educator",
+      "type": "person",
+      "name": "Kareem Haddad",
+      "relation": "deaf educator at Salt centre"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kareem",
+      "folder": "kareem_educator"
+     },
+     {
+      "text": "salt deaf centre",
+      "folder": "salt_centre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-10",
+    "text": "abu luay gave a really inspiring lecture on deaf history in jordan today at the syndicate hall",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_luay",
+    "new_folders": [
+     {
+      "id": "abu_luay",
+      "type": "person",
+      "name": "Abu Luay",
+      "relation": "deaf community lecturer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "abu luay",
+      "folder": "abu_luay"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-15",
+    "text": "oh wait abu luay is actually dr abdel-rahman from the salt centre everyone just calls him by his kunya abu luay out of respect",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_abdelrahman",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_abdelrahman",
+      "alias": "Abu Luay"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "abu luay",
+      "folder": "abu_luay"
+     },
+     {
+      "text": "dr abdel-rahman",
+      "folder": "dr_abdelrahman"
+     },
+     {
+      "text": "salt centre",
+      "folder": "salt_centre"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_abdelrahman",
+     "abu_luay"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-22",
+    "text": "i am buying all my safe bread from al-yasmin gluten-free bakery in gardens street because their kitchen is 100 percent dedicated gluten free",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "al_yasmin_bakery",
+      "type": "place",
+      "name": "Al-Yasmin Gluten-Free Bakery",
+      "relation": "my dedicated gluten-free bakery in Gardens St"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "al-yasmin gluten-free bakery",
+      "folder": "al_yasmin_bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-01-03",
+    "text": "i spent three hours this morning interpreting a cardiology consult at jordan hospital and my wrists are aching from fingerspelling",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "jordan_hospital",
+      "type": "place",
+      "name": "Jordan Hospital",
+      "relation": "hospital in Amman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "jordan hospital",
+      "folder": "jordan_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-08",
+    "text": "my supervisor layla at mithaq relay services assigned me to the morning judicial interpreting shift at amman court of first instance",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "layla_supervisor",
+      "type": "person",
+      "name": "Layla",
+      "relation": "my interpreting supervisor at Mithaq"
+     },
+     {
+      "id": "mithaq_agency",
+      "type": "organisation",
+      "name": "Mithaq Relay Services",
+      "relation": "my interpreting agency"
+     },
+     {
+      "id": "amman_court",
+      "type": "place",
+      "name": "Amman Court of First Instance",
+      "relation": "palace of justice court"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my supervisor layla",
+      "folder": "layla_supervisor"
+     },
+     {
+      "text": "mithaq relay services",
+      "folder": "mithaq_agency"
+     },
+     {
+      "text": "amman court of first instance",
+      "folder": "amman_court"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-14",
+    "text": "i attended a meeting at al-amal society for the deaf near 7th circle to discuss their community sign language classes",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "al_amal_society",
+      "type": "organisation",
+      "name": "Al-Amal Society for the Deaf",
+      "relation": "deaf NGO near 7th Circle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "al-amal society for the deaf",
+      "folder": "al_amal_society"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-20",
+    "text": "i had to take my late husband ramis medical files to al-amal audiology clinic in shmeisani for his nephew",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "al_amal_clinic",
+      "type": "place",
+      "name": "Al-Amal Audiology Clinic",
+      "relation": "private clinic in Shmeisani"
+     },
+     {
+      "id": "rami_husband",
+      "type": "person",
+      "name": "Rami",
+      "relation": "my late husband"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ramis",
+      "folder": "rami_husband"
+     },
+     {
+      "text": "al-amal audiology clinic",
+      "folder": "al_amal_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-01-27",
+    "text": "kimo called me yesterday crying because his cat died and he was so overwhelmed with work",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kimo",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kareem_cousin",
+     "kareem_educator",
+     "new"
+    ],
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-01-28",
+    "text": "sorry i forgot to clarify kimo is what the deaf community calls kareem haddad from the salt centre because of his rapid fingerspelling sign-name",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_educator",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kareem_educator",
+      "alias": "Kimo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "kimo",
+      "folder": "kareem_educator"
+     },
+     {
+      "text": "kareem haddad",
+      "folder": "kareem_educator"
+     },
+     {
+      "text": "salt centre",
+      "folder": "salt_centre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-04",
+    "text": "the jaber twins registered for the advanced legal interpreting workshop and they both scored the highest on the entrance exam",
+    "kind": "fact",
+    "about": "group",
+    "folder": "jaber_twins",
+    "new_folders": [
+     {
+      "id": "jaber_twins",
+      "type": "group",
+      "name": "The Jaber Twins",
+      "relation": "deaf twin brothers in workshop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the jaber twins",
+      "folder": "jaber_twins"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-12",
+    "text": "i am using my old samsung galaxy phone for court notifications and the battery barely lasts four hours",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung Galaxy phone",
+      "relation": "my old phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "samsung galaxy phone",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39,
+     246
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-02-19",
+    "text": "i am so mad because my bank letter says the debt balance on ramis master degree tuition loan is 4200 jod under my joint guarantee",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "arab_bank_loan",
+      "relation": "joint student tuition debt with late husband Rami"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "ramis",
+      "folder": "rami_husband"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-02-26",
+    "text": "we did a mock trial roleplay today where basel acted as marwan a deaf asylum seeker accused of trespassing",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "basel_colleague",
+    "new_folders": [
+     {
+      "id": "basel_colleague",
+      "type": "person",
+      "name": "Basel",
+      "relation": "interpreter colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basel",
+      "folder": "basel_colleague"
+     },
+     {
+      "text": "marwan",
+      "folder": "basel_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-05",
+    "text": "i thought my monthly student loan repayment to arab bank was 120 jod but i checked the direct debit slip and it is actually 165 jod every month",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "arab bank",
+      "folder": "arab_bank_loan"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     78
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-03-10",
+    "text": "my knee joints are feeling so much better this week since i strictly avoided all oats even the certified gluten free ones",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-03-15",
+    "text": "layla told me that the noor video relay project is a permanent new department inside mithaq relay services",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "noor_project",
+    "new_folders": [
+     {
+      "id": "noor_project",
+      "type": "activity",
+      "name": "Noor Video Relay Project",
+      "relation": "video relay pilot project"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "layla",
+      "folder": "layla_supervisor"
+     },
+     {
+      "text": "noor video relay project",
+      "folder": "noor_project"
+     },
+     {
+      "text": "mithaq relay services",
+      "folder": "mithaq_agency"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-03-22",
+    "text": "the director clarified that noor video relay is only a six-month grant pilot project not a permanent department of mithaq",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "noor_project",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "noor_project",
+      "relation": "six-month grant pilot project under Mithaq"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "noor video relay",
+      "folder": "noor_project"
+     },
+     {
+      "text": "mithaq",
+      "folder": "mithaq_agency"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-03-28",
+    "text": "i rode the express bus to the university of jordan this afternoon to drop off certified translation transcripts",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "univ_jordan",
+      "type": "organisation",
+      "name": "University of Jordan",
+      "relation": "university in Amman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "university of jordan",
+      "folder": "univ_jordan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-04-02",
+    "text": "kimo told everyone that he accepted the position of accessibility director at the ministry of social development",
+    "kind": "quote",
+    "about": "person",
+    "folder": "kareem_educator",
+    "new_folders": [
+     {
+      "id": "ministry_social_dev",
+      "type": "organisation",
+      "name": "Ministry of Social Development",
+      "relation": "government ministry"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kimo",
+      "folder": "kareem_educator"
+     },
+     {
+      "text": "ministry of social development",
+      "folder": "ministry_social_dev"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-04-10",
+    "text": "hadrat-hum arrived at the syndicate office and they gave a very stern reminder about interpreting ethics to all of us",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_omar_elder",
+    "new_folders": [
+     {
+      "id": "abu_omar_elder",
+      "type": "person",
+      "name": "Abu Omar",
+      "relation": "respected senior deaf elder"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hadrat-hum",
+      "folder": "abu_omar_elder"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     418
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-04-18",
+    "text": "hadrat-hum was just abu omar by himself, i used the respectful plural because he is the oldest deaf elder in amman and i always show deference",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_omar_elder",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hadrat-hum",
+      "folder": "abu_omar_elder"
+     },
+     {
+      "text": "abu omar",
+      "folder": "abu_omar_elder"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     418
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-04-26",
+    "text": "i made a big pot of lentil soup with rice noodles for dinner and froze three portions for busy interpreting days",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-05-02",
+    "text": "i bought a second-hand iphone 12 from my nephew but i kept my existing zain sim card with the same phone number",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "iphone_handset",
+      "type": "thing",
+      "name": "iPhone 12 handset",
+      "relation": "my second-hand phone"
+     },
+     {
+      "id": "zain_sim",
+      "type": "thing",
+      "name": "Zain SIM card",
+      "relation": "my mobile SIM card"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "iphone 12",
+      "folder": "iphone_handset"
+     },
+     {
+      "text": "zain sim card",
+      "folder": "zain_sim"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39,
+     246
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-05-15",
+    "text": "al-amal society for the deaf officially changed its name to bayan association for deaf empowerment so we have to update all letterheads",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "al_amal_society",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "al_amal_society",
+      "name": "Bayan Association for Deaf Empowerment"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "al-amal society for the deaf",
+      "folder": "al_amal_society"
+     },
+     {
+      "text": "bayan association for deaf empowerment",
+      "folder": "al_amal_society"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-05-28",
+    "text": "the jaber twins are going different directions now because fadi moved to irbid to study computer graphics while shadi stayed in amman to work at the deaf carpentry workshop",
+    "kind": "fact",
+    "about": "group",
+    "folder": "jaber_twins",
+    "new_folders": [],
+    "split": {
+     "folder": "jaber_twins",
+     "new_folder": {
+      "id": "fadi_jaber",
+      "type": "person",
+      "name": "Fadi Jaber",
+      "relation": "deaf student in Irbid"
+     },
+     "move": []
+    },
+    "updates": [
+     {
+      "folder": "jaber_twins",
+      "name": "Shadi Jaber"
+     },
+     {
+      "folder": "jaber_twins",
+      "relation": "deaf carpenter in Amman"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the jaber twins",
+      "folder": "jaber_twins"
+     },
+     {
+      "text": "fadi",
+      "folder": "fadi_jaber"
+     },
+     {
+      "text": "shadi",
+      "folder": "jaber_twins"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-06-10",
+    "text": "i had a terrible coeliac flare up with severe dermatitis herpetiformis after eating at that falafel place in weibdeh so i will never go there again",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-06-18",
+    "text": "i asked my colleague nadia to cover my tuesday court interpreting session because of my doctor appointment",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "nadia_colleague",
+      "type": "person",
+      "name": "Nadia",
+      "relation": "freelance interpreter colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nadia",
+      "folder": "nadia_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     346
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-06-25",
+    "text": "the court administration told me that nadia covering my session was just a temporary delegation for one day and my permanent roster at amman court is unchanged",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nadia",
+      "folder": "nadia_colleague"
+     },
+     {
+      "text": "amman court",
+      "folder": "amman_court"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     346
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-07-08",
+    "text": "i thought the multi-channel fm hearing loop transmitter belonged to the interpreter syndicate but abu luay told me it is his personal property from germany",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fm_loop_transmitter",
+    "new_folders": [
+     {
+      "id": "fm_loop_transmitter",
+      "type": "thing",
+      "name": "FM hearing loop transmitter",
+      "relation": "portable audio equipment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "multi-channel fm hearing loop transmitter",
+      "folder": "fm_loop_transmitter"
+     },
+     {
+      "text": "abu luay",
+      "folder": "dr_abdelrahman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-07-20",
+    "text": "booth 3 was very rude to the client during the relay call today and kept disconnecting them",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "booth_3_terminal",
+    "new_folders": [
+     {
+      "id": "booth_3_terminal",
+      "type": "thing",
+      "name": "Booth 3 Terminal",
+      "relation": "video relay interpreting station at Mithaq"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "booth 3",
+      "folder": "booth_3_terminal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-07-22",
+    "text": "i realized booth 3 is not an interpreter person it is just the automated software workstation id at mithaq relay that three rotating shifts share",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "booth_3_terminal",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "booth_3_terminal",
+      "relation": "shared software terminal ID at Mithaq"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "booth 3",
+      "folder": "booth_3_terminal"
+     },
+     {
+      "text": "mithaq relay",
+      "folder": "mithaq_agency"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-08-05",
+    "text": "imagine if there was a duplicate huda who could work the night video relay shifts while i pay off the bank loan during the day",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "huda",
+      "folder": "speaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-08-18",
+    "text": "mona said someone named kareem is moving to aqaba to run the coastal marine center",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kareem",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kareem_cousin",
+     "kareem_educator",
+     "new"
+    ],
+    "cases": [
+     110,
+     448
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-09-02",
+    "text": "mona assumed that coastal manager was my cousin kareem because he likes diving and basel said someone from zarqa got it, but both guesses are totally unconfirmed and baseless",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin kareem",
+      "folder": "kareem_cousin"
+     },
+     {
+      "text": "basel",
+      "folder": "basel_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     448
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-09-15",
+    "text": "layla resigned as supervisor at mithaq and samar took over all scheduling for hospital and court interpreting",
+    "kind": "fact",
+    "about": "person",
+    "folder": "samar_coordinator",
+    "new_folders": [
+     {
+      "id": "samar_coordinator",
+      "type": "person",
+      "name": "Samar",
+      "relation": "new interpreting supervisor at Mithaq"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "layla_supervisor",
+      "relation": "former interpreting supervisor at Mithaq"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "layla",
+      "folder": "layla_supervisor"
+     },
+     {
+      "text": "mithaq",
+      "folder": "mithaq_agency"
+     },
+     {
+      "text": "samar",
+      "folder": "samar_coordinator"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-09-28",
+    "text": "my evening interpreting session at the cultural centre went very smoothly and the lighting on stage was great for sign visibility",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "royal_cultural_center",
+      "type": "place",
+      "name": "Royal Cultural Center",
+      "relation": "cultural venue in Amman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cultural centre",
+      "folder": "royal_cultural_center"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-10-04",
+    "text": "the new client zaid is a 65-year-old retired carpenter from jabal amman who lost his hearing late in life",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaid_client",
+    "new_folders": [
+     {
+      "id": "zaid_client",
+      "type": "person",
+      "name": "Zaid",
+      "relation": "elderly deaf client in Jabal Amman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "zaid",
+      "folder": "zaid_client"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-10-12",
+    "text": "i got completely mixed up yesterday, the 20-year-old university student who needs an interpreter for engineering exams is zaid tarawneh, while the retired carpenter is zaid al-masri",
+    "kind": "correction",
+    "about": "person",
+    "folder": "zaid_client",
+    "new_folders": [],
+    "split": {
+     "folder": "zaid_client",
+     "new_folder": {
+      "id": "zaid_student",
+      "type": "person",
+      "name": "Zaid Tarawneh",
+      "relation": "deaf engineering student client"
+     },
+     "move": []
+    },
+    "updates": [
+     {
+      "folder": "zaid_client",
+      "name": "Zaid Al-Masri"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "zaid tarawneh",
+      "folder": "zaid_student"
+     },
+     {
+      "text": "zaid al-masri",
+      "folder": "zaid_client"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-11-05",
+    "text": "the hospital intake form marked client bilal as completely deaf category a but his audiogram shows he has moderate sensory loss with 50 percent speech discrimination",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_client",
+    "new_folders": [
+     {
+      "id": "bilal_client",
+      "type": "person",
+      "name": "Bilal",
+      "relation": "hospital interpreting client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bilal",
+      "folder": "bilal_client"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     328
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-11-20",
+    "text": "my supervisor samar told me the court interpreting session is in hall 2 but the court clerk insisted it is in hall 5",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my supervisor samar",
+      "folder": "samar_coordinator"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-12-08",
+    "text": "i finally confirmed that the court session was held in hall 5 as the court clerk stated",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-01-15",
+    "text": "my cousin kareem from zarqa is still working at the accounting firm there and he never applied to the ministry at all",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin kareem",
+      "folder": "kareem_cousin"
+     },
+     {
+      "text": "the ministry",
+      "folder": "ministry_social_dev"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2,
+     79
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-02-02",
+    "text": "kareem haddad from the salt centre started his new job as accessibility director at the ministry of social development this week",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kareem_educator",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kareem_educator",
+      "relation": "accessibility director at Ministry of Social Development"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "kareem haddad",
+      "folder": "kareem_educator"
+     },
+     {
+      "text": "salt centre",
+      "folder": "salt_centre"
+     },
+     {
+      "text": "ministry of social development",
+      "folder": "ministry_social_dev"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2,
+     79
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-02-18",
+    "text": "i paid off a 500 jod lump sum toward my arab bank debt balance so the remaining loan balance is now 3535 jod",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "arab bank",
+      "folder": "arab_bank_loan"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-02",
+    "text": "i stopped by al-yasmin bakery to pick up gluten-free pita bread before my afternoon interpreting shift with samar",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "al-yasmin bakery",
+      "folder": "al_yasmin_bakery"
+     },
+     {
+      "text": "samar",
+      "folder": "samar_coordinator"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Sign-name vs spoken nickname collision",
+    "description": "A descriptive visual sign-name from the Deaf community is translated into spoken words and mistakenly conflated with a hearing person's spoken nickname."
+   },
+   {
+    "id": "N2",
+    "name": "Posthumous legal account identity",
+    "description": "A deceased spouse's educational loan or financial account managed under a joint guarantee is confused with the surviving spouse's personal student debt."
+   },
+   {
+    "id": "N3",
+    "name": "Shared relay interpreter workstation ID",
+    "description": "An automated video relay software terminal or booth identifier is referred to as if it were an individual human colleague."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "who is my current supervisor at mithaq relay services?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "what phone model am i currently using for court notifications?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "what is the current official name of the deaf organisation near 7th circle?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what is the remaining balance on my student loan debt?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who was supervising my interpreting shifts at mithaq back in march 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-03-30"
+   },
+   {
+    "id": "q6",
+    "text": "what handset was i using for court notifications in march 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-03-15"
+   },
+   {
+    "id": "q7",
+    "text": "what was the name of the deaf charity near 7th circle in february 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q8",
+    "text": "what job does my cousin kareem have and where does he live?",
+    "type": "who",
+    "answer_ids": [
+     "s3",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "what position did kareem haddad from the salt centre take?",
+    "type": "who",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which one of the jaber brothers moved away to irbid?",
+    "type": "who",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "who was the deaf elder i referred to with the respectful title hadrat-hum?",
+    "type": "who",
+    "answer_ids": [
+     "s24",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "what is the name of my pet cat?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "how much do i pay for my apartment rent in weibdeh?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

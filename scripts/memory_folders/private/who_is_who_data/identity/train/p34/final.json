@@ -1,0 +1,1566 @@
+[
+ {
+  "scenario": "danilo-guatemalacity-jobhunter",
+  "speaker": "Danilo",
+  "today": "2026-06-23",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-12",
+    "text": "- updated my cv today bc contract at old warehouse ended last wk, focusing on bookkeeping and clerk roles in Zone 1",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-15",
+    "text": "- Sofia helped set up job alerts on my phone, she is working evening cashier shifts at Super 24",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia_daughter",
+    "new_folders": [
+     {
+      "id": "sofia_daughter",
+      "type": "person",
+      "name": "Sofia",
+      "relation": "my daughter"
+     },
+     {
+      "id": "super_24",
+      "type": "organisation",
+      "name": "Super 24",
+      "relation": "convenience store where Sofia works"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     },
+     {
+      "text": "Super 24",
+      "folder": "super_24"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-20",
+    "text": "- neighbour Gonzalo helped carry my groceries up stairs today bc elevator broken again, nice guy works night security",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_neighbour",
+    "new_folders": [
+     {
+      "id": "gonzalo_neighbour",
+      "type": "person",
+      "name": "Gonzalo",
+      "relation": "my neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Gonzalo",
+      "folder": "gonzalo_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-25",
+    "text": "- my phone is an old Huawei Y6, battery drains fast but still receives calls from job postings",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_huawei",
+    "new_folders": [
+     {
+      "id": "phone_huawei",
+      "type": "thing",
+      "name": "Huawei Y6",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Huawei Y6",
+      "folder": "phone_huawei"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-02",
+    "text": "- monthly rent is Q1800 paid in cash to landlord Don Hector on 1st of every month",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "don_hector",
+      "type": "person",
+      "name": "Don Hector",
+      "relation": "my landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Hector",
+      "folder": "don_hector"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-08",
+    "text": "- Sofia claims landlord Don Hector owns half of Zone 1, sounds like total exaggeration though",
+    "kind": "quote",
+    "about": "person",
+    "folder": "don_hector",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     },
+     {
+      "text": "Don Hector",
+      "folder": "don_hector"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-16",
+    "text": "- spoke to the pharmacist w/ the limp at Farmacia Galeno abt joint vitamins, he recommended generic glucosamine",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unknown_pharmacist",
+    "new_folders": [
+     {
+      "id": "unknown_pharmacist",
+      "type": "person",
+      "name": null,
+      "relation": "pharmacist at Farmacia Galeno"
+     },
+     {
+      "id": "farmacia_galeno",
+      "type": "organisation",
+      "name": "Farmacia Galeno",
+      "relation": "neighbourhood pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pharmacist w/ the limp",
+      "folder": "unknown_pharmacist"
+     },
+     {
+      "text": "Farmacia Galeno",
+      "folder": "farmacia_galeno"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-23",
+    "text": "- played 3 blitz games w/ Gonzalo at Parque Central chess table, guy is sharp and plays Sicilian defense",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_chess",
+    "new_folders": [
+     {
+      "id": "gonzalo_chess",
+      "type": "person",
+      "name": "Gonzalo",
+      "relation": "chess opponent at Parque Central"
+     },
+     {
+      "id": "parque_central",
+      "type": "place",
+      "name": "Parque Central",
+      "relation": "public park where I play chess"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo_chess"
+     },
+     {
+      "text": "Parque Central",
+      "folder": "parque_central"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-01",
+    "text": "- applied for inventory clerk at Empresa Mariscal, interview scheduled for Wednesday 9am w/ HR",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "empresa_mariscal",
+      "type": "organisation",
+      "name": "Empresa Mariscal",
+      "relation": "prospective employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Empresa Mariscal",
+      "folder": "empresa_mariscal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-06",
+    "text": "- interview at Empresa Mariscal warehouse was okay, but air quality here is terrible bc exhaust fans broken",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "empresa_mariscal",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Empresa Mariscal warehouse",
+      "folder": "empresa_mariscal"
+     },
+     {
+      "text": "here",
+      "folder": "empresa_mariscal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-14",
+    "text": "- reading glasses prescription is +1.5 from exam at Optica Santa Lucia, need new frames soon",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "optica_santa_lucia",
+      "type": "organisation",
+      "name": "Óptica Santa Lucía",
+      "relation": "optometrist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Optica Santa Lucia",
+      "folder": "optica_santa_lucia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-22",
+    "text": "- had coffee w/ my longtime friend Jose on 6a Avenida, he offered to ask around for bookkeeping leads",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "jose_friend",
+      "type": "person",
+      "name": "Jose",
+      "relation": "my longtime friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jose",
+      "folder": "jose_friend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-29",
+    "text": "- doing weekend inventory bookkeeping for Ferretería El Candado for Q1200 per audit cycle",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ferreteria_el_candado",
+      "type": "organisation",
+      "name": "Ferretería El Candado",
+      "relation": "hardware store client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ferretería El Candado",
+      "folder": "ferreteria_el_candado"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-04",
+    "text": "- if I get the night warehouse job in Mixco, might have to buy a cheap second-hand bike bc buses stop running at 9pm",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-09",
+    "text": "- my knees predict rain better than Insivumeh weather forecast nowadays lol, dampness kills my joints",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-14",
+    "text": "- note: contact person at Empresa Mariscal is Licenciada Sandra from accounting dept",
+    "kind": "fact",
+    "about": "person",
+    "folder": "empresa_mariscal",
+    "new_folders": [
+     {
+      "id": "licenciada_sandra",
+      "type": "person",
+      "name": "Licenciada Sandra",
+      "relation": "accounting contact at Empresa Mariscal"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Empresa Mariscal",
+      "folder": "empresa_mariscal"
+     },
+     {
+      "text": "Licenciada Sandra",
+      "folder": "licenciada_sandra"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "- chess Gonzalo mentioned he lives on 5a Avenida right above panaderia, so he is neighbour Gonzalo from 3rd floor! same guy",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gonzalo_neighbour",
+      "alias": "chess Gonzalo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "chess Gonzalo",
+      "folder": "gonzalo_neighbour"
+     },
+     {
+      "text": "neighbour Gonzalo",
+      "folder": "gonzalo_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "gonzalo_neighbour",
+     "gonzalo_chess"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-28",
+    "text": "- Huawei screen cracked completely, bought used Samsung J7 for Q200, swapped my Claro SIM card over so phone number stays same",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "phone_samsung",
+      "type": "thing",
+      "name": "Samsung J7",
+      "relation": "my mobile phone"
+     },
+     {
+      "id": "sim_claro",
+      "type": "thing",
+      "name": "Claro SIM",
+      "relation": "my SIM card and phone number"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Huawei",
+      "folder": "phone_huawei"
+     },
+     {
+      "text": "Samsung J7",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "Claro SIM card",
+      "folder": "sim_claro"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     246
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-06",
+    "text": "- practicing QuickBooks online tutorials bc required for remote bookkeeping gigs, not same as old desktop QuickBooks at Distribuidora Norte",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "quickbooks_software",
+      "type": "thing",
+      "name": "QuickBooks",
+      "relation": "accounting software application"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "QuickBooks",
+      "folder": "quickbooks_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "- what was the registration number for my IGSS pension consult again? forgot to write down",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "igss",
+      "type": "organisation",
+      "name": "IGSS",
+      "relation": "social security institute"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "IGSS",
+      "folder": "igss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-23",
+    "text": "- Gonzalo won two games against the municipal champion at Parque Central today, told me he learned chess in Quetzaltenango",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo_neighbour"
+     },
+     {
+      "text": "Parque Central",
+      "folder": "parque_central"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-03",
+    "text": "- correction on Mariscal contact: spoke to front desk, her name is Licenciada Sonia, not Sandra",
+    "kind": "correction",
+    "about": "person",
+    "folder": "empresa_mariscal",
+    "new_folders": [
+     {
+      "id": "licenciada_sonia",
+      "type": "person",
+      "name": "Licenciada Sonia",
+      "relation": "accounting contact at Empresa Mariscal"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariscal",
+      "folder": "empresa_mariscal"
+     },
+     {
+      "text": "Licenciada Sonia",
+      "folder": "licenciada_sonia"
+     },
+     {
+      "text": "Sandra",
+      "folder": "licenciada_sandra"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-12",
+    "text": "- ordered 5-gallon water jug from Purificadora El Manantial, delivery guy says water filter changed monthly",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "purificadora_el_manantial",
+    "new_folders": [
+     {
+      "id": "purificadora_el_manantial",
+      "type": "organisation",
+      "name": "Purificadora El Manantial",
+      "relation": "bottled water delivery service"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Purificadora El Manantial",
+      "folder": "purificadora_el_manantial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-19",
+    "text": "- dropped resume at Servicios Contables El Manantial on 10a Calle for freelance ledger clerk role",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "servicios_el_manantial",
+      "type": "organisation",
+      "name": "Servicios Contables El Manantial",
+      "relation": "accounting services firm"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Servicios Contables El Manantial",
+      "folder": "servicios_el_manantial"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-26",
+    "text": "- interview at Transportes San Pedro scheduled for Thursday 10am for logistics dispatch assistant",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "transportes_san_pedro",
+      "type": "organisation",
+      "name": "Transportes San Pedro",
+      "relation": "prospective employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Transportes San Pedro",
+      "folder": "transportes_san_pedro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-05",
+    "text": "- saw neighbour Gonzalo and chess Gonzalo talking outside pharmacy together today... turns out they are completely diff people! chess guy lives in Mixco",
+    "kind": "fact",
+    "about": "group",
+    "folder": "gonzalo_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gonzalo_neighbour",
+      "relation": "my building neighbour"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "neighbour Gonzalo",
+      "folder": "gonzalo_neighbour"
+     },
+     {
+      "text": "chess Gonzalo",
+      "folder": "gonzalo_chess"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "gonzalo_neighbour",
+     "new_folder": {
+      "id": "gonzalo_chess",
+      "type": "person",
+      "name": "Gonzalo",
+      "relation": "chess opponent at Parque Central"
+     },
+     "move": [
+      "s8",
+      "s17",
+      "s21"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-14",
+    "text": "- invoice from El Manantial came in higher than expected, need to verify bill tmrw",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "El Manantial",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "purificadora_el_manantial",
+     "servicios_el_manantial"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-21",
+    "text": "- HR at Transportes San Pedro called to move meeting to Friday 11am, said it's just rescheduled initial chat not second round follow-up",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "transportes_san_pedro",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Transportes San Pedro",
+      "folder": "transportes_san_pedro"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-07",
+    "text": "- might be wrong but think the warehouse supervisor at Paiz is named Walter, not totally certain though",
+    "kind": "fact",
+    "about": "person",
+    "folder": "paiz_supermarket",
+    "new_folders": [
+     {
+      "id": "paiz_supermarket",
+      "type": "organisation",
+      "name": "Paiz",
+      "relation": "supermarket chain"
+     },
+     {
+      "id": "walter_supervisor",
+      "type": "person",
+      "name": "Walter",
+      "relation": "warehouse supervisor at Paiz"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Paiz",
+      "folder": "paiz_supermarket"
+     },
+     {
+      "text": "Walter",
+      "folder": "walter_supervisor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-14",
+    "text": "- neighbour Gonzalo switched to day shift at municipal depot, no more night security work for him",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gonzalo_neighbour",
+      "relation": "my neighbour, municipal depot worker"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "neighbour Gonzalo",
+      "folder": "gonzalo_neighbour"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-22",
+    "text": "- chess Gonzalo laughed today, said his real name is Gerardo, people just call him Gonzalo bc old nickname from school",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_chess",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gonzalo_chess",
+      "name": "Gerardo"
+     },
+     {
+      "folder": "gonzalo_chess",
+      "alias": "Gonzalo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "chess Gonzalo",
+      "folder": "gonzalo_chess"
+     },
+     {
+      "text": "Gerardo",
+      "folder": "gonzalo_chess"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-03",
+    "text": "- Sofia quit Super 24 last wk, started secretarial internship at Clinica San Miguel today, daytime hours much safer",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia_daughter",
+    "new_folders": [
+     {
+      "id": "clinica_san_miguel",
+      "type": "organisation",
+      "name": "Clínica San Miguel",
+      "relation": "medical clinic where Sofia interns"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     },
+     {
+      "text": "Super 24",
+      "folder": "super_24"
+     },
+     {
+      "text": "Clinica San Miguel",
+      "folder": "clinica_san_miguel"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-08",
+    "text": "- rumour around the market is that Super 24 on 6a Avenida is closing down next month bc rent hike",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "super_24",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Super 24",
+      "folder": "super_24"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-14",
+    "text": "- Chepe sent msg asking if I can help review his tax declaration Friday, need to reply",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chepe",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jose_friend",
+     "new"
+    ],
+    "cases": [
+     102
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-22",
+    "text": "- got a voicemail from Carlos saying he has my tax form from Banco Agromercantil, but Carlos is my mechanic and never worked in banking",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos_mechanic",
+    "new_folders": [
+     {
+      "id": "carlos_mechanic",
+      "type": "person",
+      "name": "Carlos",
+      "relation": "my car mechanic"
+     },
+     {
+      "id": "banco_agromercantil",
+      "type": "organisation",
+      "name": "Banco Agromercantil",
+      "relation": "commercial bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "carlos_mechanic"
+     },
+     {
+      "text": "Banco Agromercantil",
+      "folder": "banco_agromercantil"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-02",
+    "text": "- finished final inventory audit at Ferretería El Candado today, contract concluded and invoice settled",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ferretería El Candado",
+      "folder": "ferreteria_el_candado"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-12",
+    "text": "- got new eye exam at Cruz Roja clinic, prescription updated to +2.0 bc old +1.5 was causing headaches",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cruz_roja",
+      "type": "organisation",
+      "name": "Cruz Roja Guatemalteca",
+      "relation": "medical clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cruz Roja clinic",
+      "folder": "cruz_roja"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-23",
+    "text": "- Don Hector sold our apartment building to Inmobiliaria Maya, new management office taking over rent collection next month",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inmobiliaria_maya",
+    "new_folders": [
+     {
+      "id": "inmobiliaria_maya",
+      "type": "organisation",
+      "name": "Inmobiliaria Maya",
+      "relation": "property management company"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Hector",
+      "folder": "don_hector"
+     },
+     {
+      "text": "Inmobiliaria Maya",
+      "folder": "inmobiliaria_maya"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-03",
+    "text": "- Almacén El Sol offered Q2400 monthly for part-time night clerk, exactly identical amount as my rent + utilities, leaves zero margin",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "almacen_el_sol",
+    "new_folders": [
+     {
+      "id": "almacen_el_sol",
+      "type": "organisation",
+      "name": "Almacén El Sol",
+      "relation": "prospective retail employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Almacén El Sol",
+      "folder": "almacen_el_sol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-14",
+    "text": "- pls clear reminders and follow-up notes for the interview, decided not to go bc bad reviews online",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the interview",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "transportes_san_pedro",
+     "almacen_el_sol"
+    ],
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-24",
+    "text": "- received panicked voice msg from Sofia asking to transfer Q400 via Tigo Money immediately, but hung up bc sounded robotic, called her and she was safe at clinic, voice clone scam",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-05",
+    "text": "- saw 1968 municipal portrait of Don Hector in old zone 1 library archive, totally diff person than my former landlord Don Hector, just same name",
+    "kind": "fact",
+    "about": "person",
+    "folder": "don_hector_portrait",
+    "new_folders": [
+     {
+      "id": "don_hector_portrait",
+      "type": "person",
+      "name": "Don Hector",
+      "relation": "historical figure in 1968 municipal portrait"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Hector",
+      "folder": "don_hector_portrait"
+     },
+     {
+      "text": "former landlord Don Hector",
+      "folder": "don_hector"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-16",
+    "text": "- in Sofia's fantasy D&D campaign we played Sunday, Lord Vane is an elf healer, not the evil necromancer Vane from the fantasy novel we read last yr",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "dnd_vane",
+    "new_folders": [
+     {
+      "id": "dnd_vane",
+      "type": "thing",
+      "name": "Lord Vane",
+      "relation": "elf healer character in Sofia's D&D campaign"
+     },
+     {
+      "id": "book_vane",
+      "type": "thing",
+      "name": "Necromancer Vane",
+      "relation": "villain character in fantasy book"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     },
+     {
+      "text": "Lord Vane",
+      "folder": "dnd_vane"
+     },
+     {
+      "text": "evil necromancer Vane",
+      "folder": "book_vane"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     411
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-25",
+    "text": "- called old coworker Fernando's Claro number to ask abt warehouse opening, stranger answered saying he bought SIM yesterday, number reassigned",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fernando_coworker",
+    "new_folders": [
+     {
+      "id": "fernando_coworker",
+      "type": "person",
+      "name": "Fernando",
+      "relation": "former warehouse coworker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fernando",
+      "folder": "fernando_coworker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-03",
+    "text": "- uncle Carlos brought tamales for Sofia's birthday, he is her late mother's brother not my brother, but we always call him uncle Carlos",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos_maternal_uncle",
+    "new_folders": [
+     {
+      "id": "carlos_maternal_uncle",
+      "type": "person",
+      "name": "Carlos",
+      "relation": "Sofia's maternal uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "uncle Carlos",
+      "folder": "carlos_maternal_uncle"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-11",
+    "text": "- plan to take Transmetro Line 1 tmrw morning at 7am to reach Municipalidad employment kiosk in Centro Civico",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "transmetro",
+      "type": "thing",
+      "name": "Transmetro Line 1",
+      "relation": "municipal bus route"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Transmetro Line 1",
+      "folder": "transmetro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-12",
+    "text": "- Transmetro Line 1 was suspended for track repairs today, took Route 4 bus instead to reach employment kiosk",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Transmetro Line 1",
+      "folder": "transmetro"
+     }
+    ],
+    "replaces": [
+     "s46"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-18",
+    "text": "- ran into Gonzalo on 6a Avenida this morning, said his back hurts from heavy lifting at work",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gonzalo_neighbour",
+     "gonzalo_chess"
+    ],
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Reassigned phone number",
+    "description": "A recycled phone number previously belonging to a known contact reaches an unrelated stranger after being reassigned by the telecom carrier."
+   },
+   {
+    "id": "N2",
+    "name": "Maternal vs paternal relative title",
+    "description": "A relative is referred to by a kinship title like uncle through the child's other parent rather than being a blood relative of the speaker, misleading kinship graphs."
+   },
+   {
+    "id": "N3",
+    "name": "Shared trade name across unrelated industries",
+    "description": "Two distinct local commercial establishments share the exact same common trade name across different sectors, leading to ambiguous entity resolution when referenced without industry context."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does Sofia work now?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who handles the rent collection for my apartment now?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is my current reading glasses prescription?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What phone model am I using currently?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did Sofia work back in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q6",
+    "text": "Who was I paying my rent to in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q7",
+    "text": "What shift was neighbour Gonzalo working in autumn 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q8",
+    "text": "What is the actual real name of the man I play chess with at Parque Central?",
+    "type": "who",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who is the contact person in accounting at Empresa Mariscal?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "How is uncle Carlos related to me?",
+    "type": "who",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What was the brand of the second-hand motorcycle I looked at in Mixco?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which hospital did I visit for my knee surgery?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

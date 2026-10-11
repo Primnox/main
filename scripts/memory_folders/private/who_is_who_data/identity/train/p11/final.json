@@ -1,0 +1,1782 @@
+[
+ {
+  "scenario": "david-getaria-retired-postman",
+  "speaker": "David",
+  "today": "2026-07-03",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-05",
+    "text": "I just moved to this little rented house in Getaria with Maite and Iker! 🏡",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "getaria_house",
+      "type": "place",
+      "name": "Getaria house",
+      "relation": "my home"
+     },
+     {
+      "id": "maite",
+      "type": "person",
+      "name": "Maite",
+      "relation": "my partner"
+     },
+     {
+      "id": "iker",
+      "type": "person",
+      "name": "Iker",
+      "relation": "my partner's child"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "this little rented house in Getaria",
+      "folder": "getaria_house"
+     },
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "Iker",
+      "folder": "iker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-10",
+    "text": "I'm going to register with the local clinic tomorrow for my migraines.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "clinic",
+      "type": "organisation",
+      "name": "local clinic",
+      "relation": "my clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the local clinic",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-12",
+    "text": "Registered at the clinic today. My new doctor is Dr. Silva.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_silva",
+      "type": "person",
+      "name": "Dr. Silva",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     },
+     {
+      "text": "My new doctor",
+      "folder": "dr_silva"
+     },
+     {
+      "text": "Dr. Silva",
+      "folder": "dr_silva"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-20",
+    "text": "Iker is playing this new game, he's a space pirate captain now! 🏴‍☠️",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "iker",
+    "new_folders": [
+     {
+      "id": "space_pirate",
+      "type": "person",
+      "name": "space pirate captain",
+      "relation": "Iker's character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iker",
+      "folder": "iker"
+     },
+     {
+      "text": "he",
+      "folder": "iker"
+     },
+     {
+      "text": "a space pirate captain",
+      "folder": "space_pirate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-05",
+    "text": "Maite and I are starting a savings fund for our own house, let's call it Project Seaside. 🌊",
+    "kind": "plan",
+    "about": "group",
+    "folder": "project_seaside",
+    "new_folders": [
+     {
+      "id": "project_seaside",
+      "type": "thing",
+      "name": "Project Seaside",
+      "relation": "our savings fund"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "our own house",
+      "folder": "getaria_house"
+     },
+     {
+      "text": "Project Seaside",
+      "folder": "project_seaside"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     44
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-15",
+    "text": "Met our new neighbour Unai today, he just moved from Bilbao.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unai_neighbour",
+    "new_folders": [
+     {
+      "id": "unai_neighbour",
+      "type": "person",
+      "name": "Unai",
+      "relation": "my neighbour"
+     },
+     {
+      "id": "bilbao",
+      "type": "place",
+      "name": "Bilbao",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our new neighbour Unai",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "he",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "Bilbao",
+      "folder": "bilbao"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-01",
+    "text": "Dr. Silva gave me some new pills for the migraines. 💊",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "new_pills",
+    "new_folders": [
+     {
+      "id": "new_pills",
+      "type": "thing",
+      "name": "new pills",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Silva",
+      "folder": "dr_silva"
+     },
+     {
+      "text": "some new pills",
+      "folder": "new_pills"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-02",
+    "text": "I'll take the new pills tonight before bed.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new pills",
+      "folder": "new_pills"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-03",
+    "text": "I didn't actually take the pills last night, I fell asleep on the sofa! 😅",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pills",
+      "folder": "new_pills"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-10",
+    "text": "I joined the local cycling club today and bought a Trek bike! 🚴‍♂️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cycling_club",
+      "type": "organisation",
+      "name": "local cycling club",
+      "relation": "my club"
+     },
+     {
+      "id": "trek_bike",
+      "type": "thing",
+      "name": "Trek bike",
+      "relation": "my bike"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the local cycling club",
+      "folder": "cycling_club"
+     },
+     {
+      "text": "a Trek bike",
+      "folder": "trek_bike"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-12",
+    "text": "Maite also bought a bike for herself, a Giant one.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maite",
+    "new_folders": [
+     {
+      "id": "giant_bike",
+      "type": "thing",
+      "name": "Giant bike",
+      "relation": "Maite's bike"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "herself",
+      "folder": "maite"
+     },
+     {
+      "text": "a Giant one",
+      "folder": "giant_bike"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-14",
+    "text": "I washed the bike today, it was full of mud.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bike",
+      "folder": "ask"
+     },
+     {
+      "text": "it",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "trek_bike",
+     "giant_bike"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-15",
+    "text": "The Trek looks so much better now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "trek_bike",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Trek",
+      "folder": "trek_bike"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-20",
+    "text": "There's a guy in the club named Unai, also rides a red Orbea.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unai_club",
+    "new_folders": [
+     {
+      "id": "unai_club",
+      "type": "person",
+      "name": "Unai",
+      "relation": "guy in cycling club"
+     },
+     {
+      "id": "red_orbea",
+      "type": "thing",
+      "name": "red Orbea",
+      "relation": "Unai's bike"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the club",
+      "folder": "cycling_club"
+     },
+     {
+      "text": "Unai",
+      "folder": "unai_club"
+     },
+     {
+      "text": "a red Orbea",
+      "folder": "red_orbea"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-25",
+    "text": "Everyone in the club bought a new helmet! 🪖",
+    "kind": "fact",
+    "about": "group",
+    "folder": "cycling_club",
+    "new_folders": [
+     {
+      "id": "club_helmets",
+      "type": "thing",
+      "name": "new helmets",
+      "relation": "club members' helmets"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the club",
+      "folder": "cycling_club"
+     },
+     {
+      "text": "a new helmet",
+      "folder": "club_helmets"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     331
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-05",
+    "text": "Iker's dad is also called Iker, it gets so confusing when he visits.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "iker_senior",
+    "new_folders": [
+     {
+      "id": "iker_senior",
+      "type": "person",
+      "name": "Iker",
+      "relation": "Iker's dad"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iker's",
+      "folder": "iker"
+     },
+     {
+      "text": "dad",
+      "folder": "iker_senior"
+     },
+     {
+      "text": "he",
+      "folder": "iker_senior"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-10",
+    "text": "I told Iker to call him Iker Senior from now on.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "iker_senior",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "iker_senior",
+      "alias": "Iker Senior"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Iker",
+      "folder": "iker"
+     },
+     {
+      "text": "him",
+      "folder": "iker_senior"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-01",
+    "text": "Maite's boss's sister got a new dog.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "boss_sister",
+    "new_folders": [
+     {
+      "id": "maite_boss",
+      "type": "person",
+      "name": null,
+      "relation": "Maite's boss"
+     },
+     {
+      "id": "boss_sister",
+      "type": "person",
+      "name": null,
+      "relation": "Maite's boss's sister"
+     },
+     {
+      "id": "boss_dog",
+      "type": "pet",
+      "name": null,
+      "relation": "boss's sister's dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite's",
+      "folder": "maite"
+     },
+     {
+      "text": "boss's",
+      "folder": "maite_boss"
+     },
+     {
+      "text": "sister",
+      "folder": "boss_sister"
+     },
+     {
+      "text": "a new dog",
+      "folder": "boss_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-02",
+    "text": "I meant Maite's sister's boss got the dog, not her boss's sister.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sister_boss",
+    "new_folders": [
+     {
+      "id": "maite_sister",
+      "type": "person",
+      "name": null,
+      "relation": "Maite's sister"
+     },
+     {
+      "id": "sister_boss",
+      "type": "person",
+      "name": null,
+      "relation": "Maite's sister's boss"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "boss_dog",
+      "relation": "sister's boss's dog"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Maite's",
+      "folder": "maite"
+     },
+     {
+      "text": "sister's",
+      "folder": "maite_sister"
+     },
+     {
+      "text": "boss",
+      "folder": "sister_boss"
+     },
+     {
+      "text": "the dog",
+      "folder": "boss_dog"
+     },
+     {
+      "text": "her",
+      "folder": "maite"
+     },
+     {
+      "text": "boss's",
+      "folder": "maite_boss"
+     },
+     {
+      "text": "sister",
+      "folder": "boss_sister"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     62
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-15",
+    "text": "Maite told Ana that she got the promotion.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "ana",
+      "type": "person",
+      "name": "Ana",
+      "relation": ""
+     },
+     {
+      "id": "promotion",
+      "type": "event",
+      "name": "promotion",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "Ana",
+      "folder": "ana"
+     },
+     {
+      "text": "she",
+      "folder": "ask"
+     },
+     {
+      "text": "the promotion",
+      "folder": "promotion"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "maite",
+     "ana"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-16",
+    "text": "To be clear, Ana got the promotion, not Maite.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ana",
+      "folder": "ana"
+     },
+     {
+      "text": "the promotion",
+      "folder": "promotion"
+     },
+     {
+      "text": "Maite",
+      "folder": "maite"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-20",
+    "text": "She is coming over for dinner on Friday to celebrate.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "maite_sister",
+     "ana"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-05-21",
+    "text": "Ana says she will bring dessert.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ana",
+      "folder": "ana"
+     },
+     {
+      "text": "she",
+      "folder": "ana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-01",
+    "text": "I spoke to the bank today about a mortgage.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bank",
+    "new_folders": [
+     {
+      "id": "bank",
+      "type": "organisation",
+      "name": "bank",
+      "relation": "my bank"
+     },
+     {
+      "id": "mortgage",
+      "type": "thing",
+      "name": "mortgage",
+      "relation": "my mortgage"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "a mortgage",
+      "folder": "mortgage"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94,
+     "N2"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-02",
+    "text": "Well, I just spoke to the loan officer Mikel really, not the whole bank.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mikel",
+    "new_folders": [
+     {
+      "id": "mikel",
+      "type": "person",
+      "name": "Mikel",
+      "relation": "loan officer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the loan officer Mikel",
+      "folder": "mikel"
+     },
+     {
+      "text": "the whole bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-06-15",
+    "text": "My migraines are getting worse lately. 🤕",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-01",
+    "text": "Neighbour Unai was talking about his red Orbea and Bilbao, he's the same Unai from the cycling club!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unai_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Neighbour Unai",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "his",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "red Orbea",
+      "folder": "red_orbea"
+     },
+     {
+      "text": "Bilbao",
+      "folder": "bilbao"
+     },
+     {
+      "text": "he",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "Unai from the cycling club",
+      "folder": "unai_club"
+     },
+     {
+      "text": "the cycling club",
+      "folder": "cycling_club"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "unai_neighbour",
+     "unai_club"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-10",
+    "text": "I gave the mortgage document to Mikel. The physical folder I mean, not the computer file. 📁",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mortgage_folder",
+    "new_folders": [
+     {
+      "id": "mortgage_folder",
+      "type": "thing",
+      "name": "mortgage folder",
+      "relation": "physical document"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the mortgage document",
+      "folder": "mortgage_folder"
+     },
+     {
+      "text": "Mikel",
+      "folder": "mikel"
+     },
+     {
+      "text": "The physical folder",
+      "folder": "mortgage_folder"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-01",
+    "text": "We renamed our savings goal to Project Hillside because we found a plot inland.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "project_seaside",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "project_seaside",
+      "name": "Project Hillside"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "our savings goal",
+      "folder": "project_seaside"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-15",
+    "text": "I'm seeing a new doctor now, Dr. Arrieta, she's a specialist.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_arrieta",
+    "new_folders": [
+     {
+      "id": "dr_arrieta",
+      "type": "person",
+      "name": "Dr. Arrieta",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new doctor",
+      "folder": "dr_arrieta"
+     },
+     {
+      "text": "Dr. Arrieta",
+      "folder": "dr_arrieta"
+     },
+     {
+      "text": "she",
+      "folder": "dr_arrieta"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34,
+     48
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-01",
+    "text": "I have an appointment with the doctor tomorrow.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_silva",
+     "dr_arrieta"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-02",
+    "text": "Dr. Arrieta cancelled so I saw the first one again today.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_silva",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Arrieta",
+      "folder": "dr_arrieta"
+     },
+     {
+      "text": "the first one",
+      "folder": "dr_silva"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-01",
+    "text": "Maite bought a new car, the blue one! 🚗",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "blue_car",
+    "new_folders": [
+     {
+      "id": "blue_car",
+      "type": "thing",
+      "name": "blue car",
+      "relation": "Maite's car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "a new car",
+      "folder": "blue_car"
+     },
+     {
+      "text": "the blue one",
+      "folder": "blue_car"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-01",
+    "text": "We sold the blue one and bought a van instead. The new blue one!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "blue_van",
+    "new_folders": [
+     {
+      "id": "blue_van",
+      "type": "thing",
+      "name": "blue van",
+      "relation": "our van"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the blue one",
+      "folder": "blue_car"
+     },
+     {
+      "text": "a van",
+      "folder": "blue_van"
+     },
+     {
+      "text": "The new blue one",
+      "folder": "blue_van"
+     }
+    ],
+    "replaces": [
+     "s33"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     12
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-12-01",
+    "text": "Iker Senior is moving to Madrid for work.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "iker_senior",
+    "new_folders": [
+     {
+      "id": "madrid",
+      "type": "place",
+      "name": "Madrid",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iker Senior",
+      "folder": "iker_senior"
+     },
+     {
+      "text": "Madrid",
+      "folder": "madrid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-09",
+    "text": "My head feels totally fine today, no pain at all!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-10",
+    "text": "I said I had no pain yesterday, but it turned into a full blown migraine by evening 🤕",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s36"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-01",
+    "text": "It turns out neighbour Unai and the cycling club Unai are different people!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unai_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Unai",
+      "folder": "unai_neighbour"
+     },
+     {
+      "text": "the cycling club Unai",
+      "folder": "unai_cyclist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "unai_neighbour",
+     "new_folder": {
+      "id": "unai_cyclist",
+      "type": "person",
+      "name": "Unai",
+      "relation": "guy in cycling club"
+     },
+     "move": [
+      "s14"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-15",
+    "text": "And actually, the cycling one is called Urtzi!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unai_cyclist",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "unai_cyclist",
+      "name": "Urtzi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the cycling one",
+      "folder": "unai_cyclist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-01",
+    "text": "I heard Urtzi is moving to France.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "unai_cyclist",
+    "new_folders": [
+     {
+      "id": "france",
+      "type": "place",
+      "name": "France",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Urtzi",
+      "folder": "unai_cyclist"
+     },
+     {
+      "text": "France",
+      "folder": "france"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-01",
+    "text": "We finally reached our savings goal for the house! 🎉",
+    "kind": "fact",
+    "about": "group",
+    "folder": "project_seaside",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our savings goal",
+      "folder": "project_seaside"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-10",
+    "text": "I might buy a new TV for the house, we'll see.",
+    "kind": "hypothetical",
+    "about": "thing",
+    "folder": "new_tv",
+    "new_folders": [
+     {
+      "id": "new_tv",
+      "type": "thing",
+      "name": "new TV",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new TV",
+      "folder": "new_tv"
+     },
+     {
+      "text": "the house",
+      "folder": "getaria_house"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-01",
+    "text": "Maite's sister said 'I am the favourite child'.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "maite_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maite's",
+      "folder": "maite"
+     },
+     {
+      "text": "sister",
+      "folder": "maite_sister"
+     },
+     {
+      "text": "I",
+      "folder": "maite_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-15",
+    "text": "I'm meeting Jon for a coffee on Monday.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "jon",
+    "new_folders": [
+     {
+      "id": "jon",
+      "type": "person",
+      "name": "Jon",
+      "relation": "my friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jon",
+      "folder": "jon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-16",
+    "text": "I said I was meeting Jon on Monday, it's actually Tuesday.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "jon",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jon",
+      "folder": "jon"
+     }
+    ],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-01",
+    "text": "Iker is asking for a new laptop for school.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "iker",
+    "new_folders": [
+     {
+      "id": "new_laptop",
+      "type": "thing",
+      "name": "new laptop",
+      "relation": "Iker's laptop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iker",
+      "folder": "iker"
+     },
+     {
+      "text": "a new laptop",
+      "folder": "new_laptop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-10",
+    "text": "I told him he has to wait until his birthday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "him",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     },
+     {
+      "text": "his",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "iker",
+     "iker_senior",
+     "jon"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-15",
+    "text": "My migraines have basically disappeared since we bought the plot!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the plot",
+      "folder": "project_seaside"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-01",
+    "text": "My cat is basically my landlord now, demanding food all day.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "cat",
+    "new_folders": [
+     {
+      "id": "cat",
+      "type": "pet",
+      "name": null,
+      "relation": "my cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cat",
+      "folder": "cat"
+     },
+     {
+      "text": "landlord",
+      "folder": "cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-02",
+    "text": "When is my next appointment?",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "appointment",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Pronoun drift",
+    "description": "A pronoun is used in a way that is ambiguous between two recently mentioned people, requiring a later correction to clarify who was meant."
+   },
+   {
+    "id": "N2",
+    "name": "Metonymy confusion",
+    "description": "Referring to an entire institution when the interaction was actually with a specific person representing it."
+   },
+   {
+    "id": "N3",
+    "name": "Rapid condition reversal",
+    "description": "Stating a physical condition or feeling, only to subsequently correct it because the status unexpectedly changed."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the name of our house savings fund?",
+    "type": "current",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What kind of vehicle does Maite drive?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Does my head still hurt?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is my current doctor?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What vehicle did Maite drive before?",
+    "type": "past",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q6",
+    "text": "What was our savings project called initially?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who was my doctor last summer?",
+    "type": "past",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": "2025-08-20"
+   },
+   {
+    "id": "q8",
+    "text": "Who is my neighbour?",
+    "type": "who",
+    "answer_ids": [
+     "s6",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who owns the dog?",
+    "type": "who",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What is the name of the guy in my cycling club?",
+    "type": "who",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who am I meeting for coffee?",
+    "type": "who",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is my cat's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "When did I retire from the post office?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

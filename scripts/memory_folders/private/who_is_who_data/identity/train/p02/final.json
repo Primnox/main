@@ -1,0 +1,1686 @@
+[
+ {
+  "scenario": "lautaro-valparaiso-pharmtech",
+  "speaker": "Lautaro",
+  "today": "2026-05-09",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "Finally got my pensión de invalidez approved through Compin, 185k pesos a month helps so much with my T1D supplies rn.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pension_invalidez",
+      "type": "thing",
+      "name": "Pensión de Invalidez",
+      "relation": "my state disability pension"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "pensión de invalidez",
+      "folder": "pension_invalidez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-22",
+    "text": "Starting my 20h part-time shift at Farmacia San Agustín on Calle Condell tmrw, Beatriz said I'll mostly handle fridge stock.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "farmacia_san_agustin",
+      "type": "organisation",
+      "name": "Farmacia San Agustín",
+      "relation": "my workplace in Valparaíso"
+     },
+     {
+      "id": "beatriz",
+      "type": "person",
+      "name": "Beatriz",
+      "relation": "my manager at Farmacia San Agustín"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farmacia San Agustín",
+      "folder": "farmacia_san_agustin"
+     },
+     {
+      "text": "Beatriz",
+      "folder": "beatriz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-23",
+    "text": "Beatriz was super welcoming today, she showed me where we keep the Novorapid and Lantus pens in the back cold unit.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beatriz",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beatriz",
+      "folder": "beatriz"
+     },
+     {
+      "text": "she",
+      "folder": "beatriz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-05",
+    "text": "Camila made me take my glucose meter to the beach at Las Torpederas bc she worries my sugar drops when swimming.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "camila",
+    "new_folders": [
+     {
+      "id": "camila",
+      "type": "person",
+      "name": "Camila",
+      "relation": "my wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "she",
+      "folder": "camila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-18",
+    "text": "Dropped my old Galaxy phone on the steep cobblestones outside our cerro flat, screen is completely shattered :(",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_old",
+    "new_folders": [
+     {
+      "id": "phone_old",
+      "type": "thing",
+      "name": "Samsung Galaxy phone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old Galaxy phone",
+      "folder": "phone_old"
+     },
+     {
+      "text": "screen",
+      "folder": "phone_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-21",
+    "text": "Got the screen replaced at that repair kiosk in Plaza Victoria for 35k, looks good as new now!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_old",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the screen",
+      "folder": "phone_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-02",
+    "text": "Ugh the digitizer on my Galaxy died anyway after the repair, totally unresponsive, so I just bought a new Samsung A54 today to replace it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_new",
+    "new_folders": [
+     {
+      "id": "phone_new",
+      "type": "thing",
+      "name": "Samsung Galaxy A54",
+      "relation": "my new phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Galaxy",
+      "folder": "phone_old"
+     },
+     {
+      "text": "a new Samsung A54",
+      "folder": "phone_new"
+     },
+     {
+      "text": "it",
+      "folder": "phone_old"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-03",
+    "text": "Tucked the old broken Galaxy into my desk drawer just in case I ever need parts or backup emergency files.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_old",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old broken Galaxy",
+      "folder": "phone_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-14",
+    "text": "Dr. Soto at Van Buren set my basal Lantus dose to 18 units every night at 10pm.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_soto",
+    "new_folders": [
+     {
+      "id": "dr_soto",
+      "type": "person",
+      "name": "Dr. Patricio Soto",
+      "relation": "my endocrinologist at Hospital Van Buren"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Soto",
+      "folder": "dr_soto"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-25",
+    "text": "Met Damián at the Valparaíso T1D young adult peer group tonight, he's also on Lantus and super chill.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "damian_meetup",
+    "new_folders": [
+     {
+      "id": "damian_meetup",
+      "type": "person",
+      "name": "Damián",
+      "relation": "peer at Valparaíso T1D group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Damián",
+      "folder": "damian_meetup"
+     },
+     {
+      "text": "he",
+      "folder": "damian_meetup"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-02",
+    "text": "A new delivery guy named Diego from Droguería del Puerto brought our cold insulin crate this morning, nice guy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "diego_rep",
+    "new_folders": [
+     {
+      "id": "diego_rep",
+      "type": "person",
+      "name": "Diego",
+      "relation": "delivery driver at Droguería del Puerto"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Diego",
+      "folder": "diego_rep"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-10",
+    "text": "Wait, Diego from the delivery run came in wearing a diabetes ribbon and told me he goes by Damián at the weekend support meetup! They are literally the exact same guy haha.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "damian_meetup",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "damian_meetup",
+      "alias": "Diego"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Diego",
+      "folder": "diego_rep"
+     },
+     {
+      "text": "Damián",
+      "folder": "damian_meetup"
+     },
+     {
+      "text": "the exact same guy",
+      "folder": "damian_meetup"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "damian_meetup",
+     "diego_rep"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     52
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-22",
+    "text": "New dispenser tech Alex started at our counter today, they were super fast handling the evening peak rush.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alex",
+    "new_folders": [
+     {
+      "id": "alex",
+      "type": "person",
+      "name": "Alex",
+      "relation": "pharmacy dispenser coworker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alex",
+      "folder": "alex"
+     },
+     {
+      "text": "they",
+      "folder": "alex"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-08",
+    "text": "Alex told us during break that he actually uses he/they pronouns, so both are totally fine with him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alex",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alex",
+      "folder": "alex"
+     },
+     {
+      "text": "he",
+      "folder": "alex"
+     },
+     {
+      "text": "him",
+      "folder": "alex"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-19",
+    "text": "Gave my old Galaxy from the drawer to my sister Florencia bc her cheap phone broke and she needed something for WhatsApp.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "florencia",
+    "new_folders": [
+     {
+      "id": "florencia",
+      "type": "person",
+      "name": "Florencia",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old Galaxy",
+      "folder": "phone_old"
+     },
+     {
+      "text": "Florencia",
+      "folder": "florencia"
+     },
+     {
+      "text": "she",
+      "folder": "florencia"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-27",
+    "text": "Florencia already sold my old Galaxy on Facebook Marketplace for 25k without even telling me first, girl has zero chill lmao.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "florencia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Florencia",
+      "folder": "florencia"
+     },
+     {
+      "text": "my old Galaxy",
+      "folder": "phone_old"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-04",
+    "text": "OMG I am losing my mind, Diego and Damián just walked into the pharmacy together!! They are identical twins!! Diego drives the van and Damián does the T1D group!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "damian_meetup",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "damian_meetup",
+      "name": "Damián",
+      "relation": "peer at Valparaíso T1D group, Diego's twin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Diego",
+      "folder": "diego_rep"
+     },
+     {
+      "text": "Damián",
+      "folder": "damian_meetup"
+     },
+     {
+      "text": "They",
+      "folder": "damian_meetup"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "damian_meetup",
+     "new_folder": {
+      "id": "diego_rep",
+      "type": "person",
+      "name": "Diego",
+      "relation": "delivery driver at Droguería del Puerto, Damian's twin"
+     },
+     "move": [
+      "s11"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     80,
+     105
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-15",
+    "text": "Camila's cousin Matías came over for an asado today and we watched the Wanderers match on TV.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "matias_cousin",
+    "new_folders": [
+     {
+      "id": "matias_cousin",
+      "type": "person",
+      "name": "Matías",
+      "relation": "Camila's cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "Matías",
+      "folder": "matias_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-28",
+    "text": "Farmacia San Agustín launched Proyecto Dosis today to track digital fridge temperatures, but the night shift committee keeps arguing about who logs the app.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "proyecto_dosis",
+    "new_folders": [
+     {
+      "id": "proyecto_dosis",
+      "type": "activity",
+      "name": "Proyecto Dosis",
+      "relation": "pharmacy cold-chain tracking project"
+     },
+     {
+      "id": "comite_turno_noche",
+      "type": "group",
+      "name": "Comité de Turno Noche",
+      "relation": "pharmacy night shift inventory committee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farmacia San Agustín",
+      "folder": "farmacia_san_agustin"
+     },
+     {
+      "text": "Proyecto Dosis",
+      "folder": "proyecto_dosis"
+     },
+     {
+      "text": "the night shift committee",
+      "folder": "comite_turno_noche"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-09",
+    "text": "We have an intern starting at the pharmacy counter next week, Matías from the AIEP technical institute.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "matias_intern",
+    "new_folders": [
+     {
+      "id": "matias_intern",
+      "type": "person",
+      "name": "Matías",
+      "relation": "pharmacy intern from AIEP"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "matias_intern"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-16",
+    "text": "Matías showed up late bc of the micro bus strike on Avenida España.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "matias_intern",
+     "matias_cousin"
+    ],
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-17",
+    "text": "Sorry I meant Matías the intern at the pharmacy, he couldn't get from Viña to Valparaíso on time.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "matias_intern",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías the intern",
+      "folder": "matias_intern"
+     },
+     {
+      "text": "he",
+      "folder": "matias_intern"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-03",
+    "text": "Beatriz is stepping down as manager next month to move to a hospital pharmacy in Viña, so sad to see her go :(",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beatriz",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beatriz",
+      "folder": "beatriz"
+     },
+     {
+      "text": "her",
+      "folder": "beatriz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-18",
+    "text": "Our new pharmacy manager Gonzalo took over today, seems pretty strict about inventory logs.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo",
+    "new_folders": [
+     {
+      "id": "gonzalo",
+      "type": "person",
+      "name": "Gonzalo",
+      "relation": "my manager at Farmacia San Agustín"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "beatriz",
+      "relation": "former manager at Farmacia San Agustín"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-29",
+    "text": "Joined the monthly Charla Diabetes Porteña Zoom call, but the audio connection was glitching constantly and the moderator kept forgetting to unmute.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "charla_diabetes_mar",
+    "new_folders": [
+     {
+      "id": "charla_diabetes_mar",
+      "type": "event",
+      "name": "Charla Diabetes Porteña",
+      "relation": "monthly online T1D group meeting"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Charla Diabetes Porteña",
+      "folder": "charla_diabetes_mar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-12",
+    "text": "In Dungeon Meshi, Marcille definitely intended to use black magic to resurrect Falin out of secret romantic feelings, idc what the official world guide says, that's canon.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "dungeon_meshi",
+    "new_folders": [
+     {
+      "id": "dungeon_meshi",
+      "type": "thing",
+      "name": "Dungeon Meshi",
+      "relation": "manga/anime series I read"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dungeon Meshi",
+      "folder": "dungeon_meshi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-24",
+    "text": "Got an appointment scheduled with Dr. Soto for my annual diabetic retinopathy and HbA1c review on October 14 at Hospital Van Buren.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "dr_soto",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Soto",
+      "folder": "dr_soto"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-04",
+    "text": "Hospital Van Buren called to reschedule my appointment with Dr. Soto to October 28 bc he has to attend a regional endocrine conference.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_soto",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Soto",
+      "folder": "dr_soto"
+     },
+     {
+      "text": "he",
+      "folder": "dr_soto"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-28",
+    "text": "Checkup with Dr. Soto went well, HbA1c is 6.9, but he ordered a follow-up kidney microalbumin lab test for November 18.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_soto",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Soto",
+      "folder": "dr_soto"
+     },
+     {
+      "text": "he",
+      "folder": "dr_soto"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-06",
+    "text": "Dr. Soto told me to increase my nightly Lantus dose from 18 to 22 units bc my morning fasting sugars were creeping up.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_soto",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Soto",
+      "folder": "dr_soto"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-20",
+    "text": "Found that cool local zine El Faro Dulce, articles are signed by 'InsulinoPorteño' who writes hilarious rants about sensor failures.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "el_faro_dulce",
+    "new_folders": [
+     {
+      "id": "el_faro_dulce",
+      "type": "thing",
+      "name": "El Faro Dulce",
+      "relation": "local Valparaíso diabetes zine"
+     },
+     {
+      "id": "insulino_porteno",
+      "type": "person",
+      "name": "InsulinoPorteño",
+      "relation": "pseudonymous author of El Faro Dulce"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "El Faro Dulce",
+      "folder": "el_faro_dulce"
+     },
+     {
+      "text": "InsulinoPorteño",
+      "folder": "insulino_porteno"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-04",
+    "text": "Nico at the meet told me he and a clinic nurse named Paula actually co-write all the articles under the 'InsulinoPorteño' pseudonym together!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "insulino_porteno",
+    "new_folders": [
+     {
+      "id": "nico_zine",
+      "type": "person",
+      "name": "Nico",
+      "relation": "co-author of El Faro Dulce"
+     },
+     {
+      "id": "paula_nurse",
+      "type": "person",
+      "name": "Paula",
+      "relation": "clinic nurse and co-author of El Faro Dulce"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "insulino_porteno",
+      "relation": "shared pseudonym used by Nico and Paula"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Nico",
+      "folder": "nico_zine"
+     },
+     {
+      "text": "he",
+      "folder": "nico_zine"
+     },
+     {
+      "text": "Paula",
+      "folder": "paula_nurse"
+     },
+     {
+      "text": "InsulinoPorteño",
+      "folder": "insulino_porteno"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-18",
+    "text": "Gonzalo says the Seremi health inspector is doing a surprise audit of our cold storage this Friday morning.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "gonzalo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-20",
+    "text": "The health inspector never showed up today lol, Gonzalo confessed he just made it up so we'd deep-clean the fridge shelves before Christmas.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo"
+     },
+     {
+      "text": "he",
+      "folder": "gonzalo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-08",
+    "text": "Our pharmacy got acquired by the regional network, so Farmacia San Agustín is officially rebranding to RedFarma Puerto starting next week.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "farmacia_san_agustin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farmacia_san_agustin",
+      "name": "RedFarma Puerto"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Farmacia San Agustín",
+      "folder": "farmacia_san_agustin"
+     },
+     {
+      "text": "RedFarma Puerto",
+      "folder": "farmacia_san_agustin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     66
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-16",
+    "text": "Checked my CuentaRUT account today and my monthly disability pension got the annual IPC inflation bump to 198k pesos.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pension_invalidez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "disability pension",
+      "folder": "pension_invalidez"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-20",
+    "text": "If Camila and I can save up enough pesos this year, maybe we could camp in Chiloé next summer if I can keep my Lantus cold.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-01-24",
+    "text": "Senior pharmacist Esteban has been working the late shift with us, he's tall, wears thick wire glasses, and knows everything about bioequivalents.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "esteban",
+    "new_folders": [
+     {
+      "id": "esteban",
+      "type": "person",
+      "name": "Esteban",
+      "relation": "senior night pharmacist at RedFarma Puerto"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Esteban",
+      "folder": "esteban"
+     },
+     {
+      "text": "he",
+      "folder": "esteban"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-09",
+    "text": "The tall pharmacist with glasses told me to send back the expired batch of Tresiba to the distributor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The tall pharmacist with glasses",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "esteban",
+     "gonzalo"
+    ],
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-17",
+    "text": "Messaged the official Insumos Puerto WhatsApp asking Rodrigo to hold a box of Dexcom G7 sensors, and they replied 'Confirmed, ready for pickup'.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "insumos_puerto",
+    "new_folders": [
+     {
+      "id": "insumos_puerto",
+      "type": "organisation",
+      "name": "Insumos Puerto",
+      "relation": "medical supply store in Valparaíso"
+     },
+     {
+      "id": "rodrigo_insumos",
+      "type": "person",
+      "name": "Rodrigo",
+      "relation": "staff at Insumos Puerto"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Insumos Puerto",
+      "folder": "insumos_puerto"
+     },
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo_insumos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-18",
+    "text": "Went to Insumos Puerto and Carla at the desk told me Rodrigo hasn't worked there in two weeks, she was the one answering the store WhatsApp yesterday!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carla_insumos",
+    "new_folders": [
+     {
+      "id": "carla_insumos",
+      "type": "person",
+      "name": "Carla",
+      "relation": "desk staff at Insumos Puerto"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "rodrigo_insumos",
+      "relation": "former staff at Insumos Puerto"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Insumos Puerto",
+      "folder": "insumos_puerto"
+     },
+     {
+      "text": "Carla",
+      "folder": "carla_insumos"
+     },
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo_insumos"
+     },
+     {
+      "text": "she",
+      "folder": "carla_insumos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-05",
+    "text": "I think Esteban logged the morning fridge temperature log at 8am, but wait, someone said he traded shifts.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Esteban",
+      "folder": "esteban"
+     },
+     {
+      "text": "someone",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "esteban",
+     "new"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-06",
+    "text": "Turned out Esteban was at the dentist yesterday and Alex covered the morning log informally without clocking the swap.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "alex",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Esteban",
+      "folder": "esteban"
+     },
+     {
+      "text": "Alex",
+      "folder": "alex"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80,
+     "N2"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-20",
+    "text": "Lent my insulated Frio insulin travel wallet to Florencia for her weekend camping trip to Olmué.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "frio_wallet",
+    "new_folders": [
+     {
+      "id": "frio_wallet",
+      "type": "thing",
+      "name": "Frio insulin cooling wallet",
+      "relation": "my travel insulin cooler"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Frio insulin travel wallet",
+      "folder": "frio_wallet"
+     },
+     {
+      "text": "Florencia",
+      "folder": "florencia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-27",
+    "text": "Florencia dropped the Frio wallet back on our kitchen counter on Monday, but then she snatched it back yesterday for another beach trip without asking!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "frio_wallet",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Florencia",
+      "folder": "florencia"
+     },
+     {
+      "text": "the Frio wallet",
+      "folder": "frio_wallet"
+     },
+     {
+      "text": "it",
+      "folder": "frio_wallet"
+     },
+     {
+      "text": "she",
+      "folder": "florencia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-03",
+    "text": "My monthly pension payout arrived 25k short today, pretty sure Compin penalized me for working 20 hours at the pharmacy :(",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pension_invalidez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My monthly pension payout",
+      "folder": "pension_invalidez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     78
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-12",
+    "text": "Called the pension office and the 25k deduction was actually just the annual Fonasa tier insurance adjustment, nothing to do with my pharmacy job at all!",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "pension_invalidez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the 25k deduction",
+      "folder": "pension_invalidez"
+     }
+    ],
+    "replaces": [
+     "s46"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     78,
+     80
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-20",
+    "text": "Wait, did Camila or Florencia drive me down to the Compin office in El Almendral last winter? Tbh I totally forgot who came with me.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "Florencia",
+      "folder": "florencia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     324
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-28",
+    "text": "Someone at the clinic waiting room whispered that Fonasa might expand free Dexcom CGM coverage to young adults over 20, but tbh don't quote me on that bc it sounded like pure speculation.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "cgm_coverage",
+    "new_folders": [
+     {
+      "id": "cgm_coverage",
+      "type": "thing",
+      "name": "Fonasa CGM coverage expansion",
+      "relation": "rumoured health policy for diabetes sensors"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fonasa",
+      "folder": "cgm_coverage"
+     },
+     {
+      "text": "Dexcom CGM coverage",
+      "folder": "cgm_coverage"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-02",
+    "text": "Our cat Manchita knocked my box of insulin needles off the kitchen counter this morning, she thinks she owns the apartment.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "manchita",
+    "new_folders": [
+     {
+      "id": "manchita",
+      "type": "pet",
+      "name": "Manchita",
+      "relation": "my cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Manchita",
+      "folder": "manchita"
+     },
+     {
+      "text": "she",
+      "folder": "manchita"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared business messaging account",
+    "description": "A business uses a single shared messaging line operated by rotating staff, leading the user to treat different employees as the same interlocutor."
+   },
+   {
+    "id": "N2",
+    "name": "Informal shift coverage attribution",
+    "description": "A coworker informally covers another's shift without an official record, causing the user to misattribute workplace actions to the scheduled worker."
+   },
+   {
+    "id": "N3",
+    "name": "Boomerang borrowing",
+    "description": "An item returned by a borrower is quickly re-taken without new notification, creating ambiguity over its current physical possession."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is my current nightly Lantus dose?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who manages the pharmacy where I work right now?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What ended up happening with my old broken Galaxy phone?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How much do I get each month from my disability pension?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was managing Farmacia San Agustín when I started working there?",
+    "type": "past",
+    "answer_ids": [
+     "s2",
+     "s3"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "How many units of Lantus was I taking before my November dose increase?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q7",
+    "text": "When was my annual endocrinology checkup originally scheduled before it got moved?",
+    "type": "past",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": "2025-09-30"
+   },
+   {
+    "id": "q8",
+    "text": "Who is Damián, and how do I know him?",
+    "type": "who",
+    "answer_ids": [
+     "s10",
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who is Matías from the pharmacy?",
+    "type": "who",
+    "answer_ids": [
+     "s20",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who actually writes the articles for El Faro Dulce under the InsulinoPorteño pen name?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of insulin pump did my doctor prescribe?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where does my sister Florencia work?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

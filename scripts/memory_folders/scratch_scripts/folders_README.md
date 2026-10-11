@@ -170,13 +170,30 @@ v2 wrote facts for more messages (updates with an empty side: 17 → 4 of 72) bu
 short messages back whole as "facts". Its training data holds private v3 statements and is not
 published.
 
-### Head-to-head with Hindsight (set up, not yet run; the Kaggle job is ready)
+### Head-to-head with Hindsight (blind v2, 171 questions)
 
-Hindsight (vectorize-io/hindsight, open source) on the same 171 blind-v2 questions with the same
-scoring: embedded mode, its fact extraction run by a local Qwen 2.5 7B through Ollama
-(`pipeline/hindsight_bench_local.py`, `kaggle/primnox-hindsight-bench`). On this PC's CPU the 7B
-writes 1.6 tokens a second — too slow — so it runs on a Kaggle GPU; the first run failed on a
-model-load timeout. No result yet.
+Hindsight (vectorize-io/hindsight 0.10.x, open source, MIT) on the same 171 blind-v2 questions with
+the same scoring. Embedded mode (its own Postgres, embedder and reranker), one memory bank per
+person, every statement retained once in date order with its date, each question recalled with
+the person's `today` and budget "mid". Its fact extraction runs on a local Qwen 2.5 7B through
+Ollama on one Kaggle T4 (`pipeline/hindsight_bench_local.py`, `kaggle/primnox-hindsight-bench`,
+`results/hs_bench_results.json`).
+
+| Memory | Right fact first | In the top 3 | Share of answers in the top 10 |
+|---|---|---|---|
+| Hindsight, local Qwen 2.5 7B | 39.8% | 73.7% | 87.4% |
+| Primnox, plain similarity, nothing retired | 41.5% | 85.4% | |
+| Primnox, today's app | 80.1% | 94.2% | |
+| Primnox, the 500M model filing its own index | 86.5% | 97.7% | |
+
+By question type, Hindsight: current (93) 34.4% first, 74.2% top 3; past (54) 38.9%, 61.1%;
+several facts together (24) 62.5%, 100%.
+
+Caveats: Hindsight's published scores use much larger LLMs than the 7B here, and this is one run
+on 12 people with about 25 statements each. It took 3 to 4 minutes per person to retain 25
+statements on a T4 (the 500M model files all 12 people in 54 seconds). Two earlier runs failed
+before scoring anything: a model-load timeout, then its embedded Postgres refusing to start as
+root on Kaggle (fixed by running the benchmark as an ordinary user).
 
 ## Next: who-is-who
 

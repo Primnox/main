@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "O",
+ "who": "a sign-language interpreter in Busan, 40, newly married; health: a knee replacement coming up; money: in debt after a failed business",
+ "style": [
+  "writes in bullet points",
+  "uses emoji"
+ ],
+ "today": "2026-05-23",
+ "cases": [
+  17,
+  54,
+  58,
+  63,
+  77,
+  83,
+  90,
+  91,
+  98,
+  262,
+  332,
+  407,
+  429,
+  471
+ ],
+ "combos": [
+  "B"
+ ]
+}

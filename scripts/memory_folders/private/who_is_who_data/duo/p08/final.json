@@ -1,0 +1,660 @@
+[
+ {
+  "scenario": "rowan-jerome-minneapolis",
+  "speakers": [
+   "Rowan",
+   "Jerome"
+  ],
+  "today": "2026-04-30",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-15",
+    "text": "Rowan works as a lead school bus mechanic for the Minneapolis school district depot.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-15",
+    "text": "Rowan is thirty-three years old and lives in an apartment in south Minneapolis.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-15",
+    "text": "Jerome works as a wholesale fish-market auctioneer at the Port of Spain waterfront docks.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-15",
+    "text": "Jerome is sixty-five years old and recently got married to his longtime partner Gemma.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-28",
+    "text": "Rowan and Jerome compete together as teammates in the Starlight International Masters Cycling Club.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-28",
+    "text": "Rowan must follow a strict gluten-free diet because he was diagnosed with coeliac disease.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-28",
+    "text": "Jerome takes amlodipine tablets every morning to manage his high blood pressure.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-10",
+    "text": "Rowan sends five hundred dollars to his mother in Duluth using Western Union money transfers each month.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-10",
+    "text": "Jerome sends money home every month to help support his retired sister Denise in Tobago.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-10",
+    "text": "Rowan drives an old silver Ford Ranger pickup truck to commute to the bus garage.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-26",
+    "text": "Jerome conducts noisy seafood auctions starting promptly at four in the morning every weekday.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-26",
+    "text": "Rowan is serving as a licensed foster parent to a fourteen-year-old boy named Tariq.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-26",
+    "text": "Jerome cares for an affectionate seventeen-year-old domestic shorthair cat named Pepper.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-18",
+    "text": "Rowan restores vintage lightweight road bicycles in his spare time during the spring.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-18",
+    "text": "Jerome tends to an extensive collection of potted tropical orchids on his backyard patio.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-18",
+    "text": "Rowan recalled spending two high school summers rebuilding old diesel tractor engines on a farm.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-04",
+    "text": "Jerome shared fond memories of learning deep-sea handline fishing from his grandfather in Mayaro.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-04",
+    "text": "Jerome uses an older Samsung smartphone featuring a badly cracked touch display.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-04",
+    "text": "Rowan completed a grueling seventy-mile gravel cycling event around Lake Minnetonka on Saturday.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-22",
+    "text": "Jerome and Gemma booked a two-week tropical honeymoon vacation to Barbados for October.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-22",
+    "text": "Rowan believes disc brakes offer significantly better stopping power than rim brakes in rain.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-09",
+    "text": "Rowan purchased a second-hand blue Subaru Outback after the transmission failed in his truck.",
+    "about": "Rowan",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-09",
+    "text": "Rowan strained his left rotator cuff while lifting a heavy diesel manifold at work.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-09",
+    "text": "Jerome attended an energetic evening calypso music showcase at Queen's Park Savannah with Gemma.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-28",
+    "text": "Rowan stated that the comprehensive state bus fleet inspection will happen next Tuesday.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-28",
+    "text": "Rowan corrected that the state bus fleet inspection is actually on Thursday, not Tuesday.",
+    "about": "Rowan",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-28",
+    "text": "Jerome switched his daily blood pressure medication to lisinopril after amlodipine caused ankle swelling.",
+    "about": "Jerome",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-14",
+    "text": "Rowan cancelled his membership at the local powerlifting gym to train solely in his garage.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-14",
+    "text": "Jerome's sister Denise moved into a newly renovated ground-floor apartment in Scarborough, Tobago.",
+    "about": "Denise",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-02",
+    "text": "Jerome shifted his morning fish auction start time from four o'clock to six o'clock.",
+    "about": "Jerome",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-02",
+    "text": "Rowan bakes homemade sandwich bread exclusively using certified gluten-free oat flour and sorghum.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-02",
+    "text": "Jerome and Gemma cancelled their planned Barbados honeymoon trip due to disruptive resort renovations.",
+    "about": "Jerome",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-25",
+    "text": "Jerome's wife Gemma accepted a new full-time role teaching secondary mathematics in Diego Martin.",
+    "about": "Gemma",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-09-25",
+    "text": "Tariq reunited happily with his biological aunt, concluding Rowan's foster care placement with him.",
+    "about": "Rowan",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-25",
+    "text": "Rowan took up woodworking and began building a solid maple dining table.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-10-18",
+    "text": "Jerome replaced his damaged phone with a brand new black iPhone fifteen.",
+    "about": "Jerome",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-18",
+    "text": "Rowan's left rotator cuff strain fully healed after completing ten intensive physical therapy sessions.",
+    "about": "Rowan",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-18",
+    "text": "Rowan transitioned from Western Union to automated recurring bank wire transfers for his mother.",
+    "about": "Rowan",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-11-05",
+    "text": "Jerome maintains a strict low-sodium diet and monitors his blood pressure daily at home.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-05",
+    "text": "Rowan felt exhausted and sore after replacing leaf springs in freezing unheated garage bays.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-11-05",
+    "text": "Jerome's elderly cat Pepper died peacefully of old age at the veterinary clinic.",
+    "about": "Jerome",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-11-28",
+    "text": "Jerome firmly believes that kingfish makes a far more flavorful fish stew than snapper.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-11-28",
+    "text": "Rowan's lead bus technician coworker Greg resigned to take a county transit supervisor position.",
+    "about": "Greg",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-12-19",
+    "text": "Rowan traded in his Subaru Outback for a certified pre-owned hybrid Toyota RAV4.",
+    "about": "Rowan",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-12-19",
+    "text": "Jerome bought a high-visibility yellow cycling helmet equipped with an integrated rear red flasher.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-01-12",
+    "text": "Rowan rejoined the local powerlifting gym after missing access to specialty calibrated squat bars.",
+    "about": "Rowan",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-01-12",
+    "text": "Jerome is contemplating entering a fifty-kilometer masters road cycling time trial in south Trinidad.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-01-12",
+    "text": "Rowan welcomed two young foster brothers, ages eight and ten, into his home.",
+    "about": "Rowan",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-02-08",
+    "text": "Rowan is considering building a raised cedar garden bed for heirloom vegetables next spring.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-02-08",
+    "text": "Jerome cut down his auctioneer schedule from five weekdays to three mornings per week.",
+    "about": "Jerome",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-02-08",
+    "text": "Jerome attended a festive street parade during Carnival celebrations in Port of Spain with Gemma.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-03-02",
+    "text": "Rowan reiterated that he works as a dedicated mechanic maintaining public school buses.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-03-02",
+    "text": "Jerome confirmed that he remains an active wholesale seafood auctioneer at the municipal port.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-03-02",
+    "text": "Rowan bought a professional wheel truing stand to upgrade his bicycle restoration hobby workshop.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-03-24",
+    "text": "Jerome took cuttings from his prized purple Vanda orchids to propagate four new plants.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-03-24",
+    "text": "Rowan visited a specialty dedicated gluten-free craft bakery during a weekend trip to Duluth.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-03-24",
+    "text": "Jerome felt overwhelmed with gratitude while celebrating his first wedding anniversary with Gemma.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-04-14",
+    "text": "Rowan installed a child safety gate in the hallway for the younger foster boys.",
+    "about": "Rowan",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-04-14",
+    "text": "Jerome sent his regular monthly financial contribution to Denise in Tobago via online banking.",
+    "about": "Jerome",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-04-20",
+    "text": "Rowan and Jerome completed a virtual fifty-mile team time trial on their indoor smart trainers.",
+    "about": "Rowan",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which vehicle does Rowan currently own and operate for his transportation?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is Jerome's active work schedule for conducting fish auctions right now?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is under Rowan's foster care in his household at present?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What creative or craft hobbies does Rowan pursue outside of his employment?",
+    "type": "current",
+    "answer_ids": [
+     "s14",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What underlying medical diagnosis dictates Rowan's dietary choices?",
+    "type": "current",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What is Jerome's marital status and who is his spouse?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Where does Rowan currently do his strength and barbell training workouts?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What motor vehicle was Rowan driving to work back in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q9",
+    "text": "What daily prescription drug was Jerome taking for his hypertension in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-06-15"
+   },
+   {
+    "id": "q10",
+    "text": "What youth foster arrangement did Rowan have in place during June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-06-20"
+   },
+   {
+    "id": "q11",
+    "text": "At what hour was Jerome starting his wholesale fish auctions in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-07-15"
+   },
+   {
+    "id": "q12",
+    "text": "What vehicles has Rowan owned or driven throughout the recorded period?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s22",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What early life or youth memories did Jerome recount about his upbringing?",
+    "type": "history",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What physical injury did Rowan suffer from his mechanic job and how did it resolve?",
+    "type": "history",
+    "answer_ids": [
+     "s23",
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What did Jerome and Gemma plan for their honeymoon trip and what became of those plans?",
+    "type": "history",
+    "answer_ids": [
+     "s20",
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What mobile phones has Jerome used over the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What social events, concerts, or cultural festivities did Jerome attend?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What dates were mentioned for the comprehensive inspection of the school bus fleet?",
+    "type": "history",
+    "answer_ids": [
+     "s25",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What specific brand of bicycle saddle does Rowan prefer for his endurance road bikes?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What musical instrument did Jerome learn to play in school?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Which primary school did Rowan's foster children attend in Minneapolis?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What dog breed did Jerome consider adopting after losing his pet?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

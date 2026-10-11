@@ -1,0 +1,634 @@
+[
+ {
+  "scenario": "farai-waruna-gaborone",
+  "speakers": [
+   "Farai",
+   "Waruna"
+  ],
+  "today": "2026-05-08",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-12",
+    "text": "Farai celebrated his twenty-third birthday with a family dinner in Gaborone.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-12",
+    "text": "Waruna turned thirty-six years old during a quiet flight layover.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-12",
+    "text": "Farai and Waruna first became friends while living as apartment neighbours in Gaborone.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-25",
+    "text": "Farai works as an independent fish-market auctioneer at the municipal stalls in Gaborone.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-25",
+    "text": "Farai earns irregular gig income that varies with seasonal fresh catch volumes.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-08",
+    "text": "Waruna works as an international long-haul airline pilot based in Colombo.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-08",
+    "text": "Waruna lives alone in a fifth-floor apartment overlooking Beira Lake in Colombo.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-20",
+    "text": "Waruna wears an older Oticon hearing aid in his left ear.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-20",
+    "text": "Waruna sends money home to his retired parents in Kandy every month.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-03",
+    "text": "Farai completed his annual medical examination in Gaborone with no health issues reported.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-03",
+    "text": "Farai married his partner Thato in a joyful community wedding in Gaborone.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-03",
+    "text": "Thato teaches fine art at a primary school in central Gaborone.",
+    "about": "Thato",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-16",
+    "text": "Farai uses a cracked Samsung Galaxy A12 phone to coordinate daily fish auctions.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-16",
+    "text": "Farai told Waruna that his morning fish auction starts at 04:30 AM.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-28",
+    "text": "Waruna bought a second-hand silver Nissan X-Trail to drive between home and the airport.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-28",
+    "text": "Waruna transfers his monthly financial support to his parents through Western Union.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-06",
+    "text": "Farai clarified that his morning auction actually begins at 05:15 AM, correcting his earlier text.",
+    "about": "Farai",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-06",
+    "text": "Farai carves wooden walking sticks out of fallen mopane wood in his backyard.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-19",
+    "text": "Waruna started learning classical guitar during his layovers and rest days.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-19",
+    "text": "Waruna was assigned to fly the Colombo to London Heathrow long-haul route.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-02",
+    "text": "Farai began running five kilometres around Gaborone Dam every Tuesday morning.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-02",
+    "text": "Farai signed a seasonal auctioning contract with Chobe Freshwater Fish Wholesalers.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-15",
+    "text": "Farai and Thato booked flights to Victoria Falls for a November holiday.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-15",
+    "text": "Waruna sprained his right wrist while shifting heavy baggage during a Dubai layover.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-28",
+    "text": "Waruna believes nighttime arrivals at Tokyo Narita provide the most stunning skyline view.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-28",
+    "text": "Farai prefers eating freshwater bream over sea fish because of its sweeter taste.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-10",
+    "text": "Farai cancelled the holiday to Victoria Falls due to urgent repairs at the stalls.",
+    "about": "Farai",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-10",
+    "text": "Farai stopped his morning dam runs and enrolled at a local boxing gym.",
+    "about": "Farai",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-22",
+    "text": "Waruna traded his Nissan X-Trail for a hybrid Honda Vezel to save fuel.",
+    "about": "Waruna",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-22",
+    "text": "Farai's younger brother Kago purchased a second-hand blue Toyota Corolla.",
+    "about": "Kago",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-05",
+    "text": "Waruna's right wrist fully healed after four weeks of structured physical therapy.",
+    "about": "Waruna",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-05",
+    "text": "Farai opened a backup savings account at First National Bank Botswana.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-07",
+    "text": "Farai left Chobe Wholesalers to become the primary auctioneer for Okavango Fisheries.",
+    "about": "Farai",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-07",
+    "text": "Waruna began baking sourdough loaves at home as an additional culinary hobby.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-19",
+    "text": "Waruna visited an orchid sanctuary in Kandy during a brief family visit.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-19",
+    "text": "Farai replaced his cracked smartphone with a refurbished Google Pixel 7.",
+    "about": "Farai",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-04",
+    "text": "Farai attended an all-day traditional wedding in Mochudi alongside his wife Thato.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-04",
+    "text": "Waruna moved from Beira Lake to a two-bedroom rental flat in Havelock Town.",
+    "about": "Waruna",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-16",
+    "text": "Waruna's sister Dinithi moved into a university dormitory in Peradeniya for her studies.",
+    "about": "Dinithi",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-16",
+    "text": "Farai uses traditional rhythmic Setswana chants during morning fish auctions to engage bidders.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-03",
+    "text": "Waruna was reassigned from the London route to the Colombo to Tokyo sector.",
+    "about": "Waruna",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-03",
+    "text": "Waruna sold his Honda Vezel and started commuting on the airport crew shuttle bus.",
+    "about": "Waruna",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-15",
+    "text": "Farai felt exhausted after managing an intense four-hour auction at the market.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-15",
+    "text": "Waruna replaced his old hearing device with a water-resistant Phonak hearing aid.",
+    "about": "Waruna",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-26",
+    "text": "Farai took up leatherworking to craft durable knife sheaths for local fishermen.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-26",
+    "text": "Waruna felt drained after navigating severe monsoon turbulence over the Bay of Bengal.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-07",
+    "text": "Waruna stopped using Western Union and now remits monthly money home through mobile banking.",
+    "about": "Waruna",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-07",
+    "text": "Waruna thought about adopting an older cat from a Colombo animal rescue centre.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-18",
+    "text": "Farai closed his First National Bank account and moved his gig savings to Absa.",
+    "about": "Farai",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-18",
+    "text": "Waruna recounted learning to pilot gliders over the central highlands at age sixteen.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-04-26",
+    "text": "Farai cancelled his boxing membership and resumed running five kilometres around Gaborone Dam.",
+    "about": "Farai",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-04-26",
+    "text": "Farai recalled assisting with cattle dipping at his grandfather's homestead as a young boy.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-05-01",
+    "text": "Waruna transferred his routine monthly financial support to his parents' account in Kandy.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-01",
+    "text": "Farai is contemplating enrolling in a commercial boat piloting course later this year.",
+    "about": "Farai",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-04",
+    "text": "Waruna bought a handmade leather bookmark while browsing a street market in Colombo.",
+    "about": "Waruna",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-05-04",
+    "text": "Farai completed another busy week of morning fish auctions at the Okavango Fisheries stall.",
+    "about": "Farai",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What craft hobbies does Farai engage in during his free time?",
+    "type": "current",
+    "answer_ids": [
+     "s18",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What creative or culinary pursuits does Waruna enjoy outside of his aviation work?",
+    "type": "current",
+    "answer_ids": [
+     "s19",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Farai's primary occupation and how is his income determined?",
+    "type": "current",
+    "answer_ids": [
+     "s4",
+     "s5"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How does Waruna travel to Bandaranaike airport for his flight duties?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What exercise regimen does Farai maintain on weekday mornings?",
+    "type": "current",
+    "answer_ids": [
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "In which neighbourhood of Colombo does Waruna currently have his apartment?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What specific brand of hearing device is Waruna currently using?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle was Waruna driving for his commute in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q9",
+    "text": "Which flight destination was Waruna regularly flying to in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q10",
+    "text": "Which wholesale company did Farai auction fish for in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q11",
+    "text": "What workout activity was Farai participating in during January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q12",
+    "text": "What mobile phones has Farai used since the conversations began?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What personal cars has Waruna owned during the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s15",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What physical injury did Waruna experience while abroad and how did he treat it?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What vacation trip did Farai schedule with Thato and why was it called off?",
+    "type": "history",
+    "answer_ids": [
+     "s23",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What banking institutions has Farai used to hold his emergency or gig funds?",
+    "type": "history",
+    "answer_ids": [
+     "s32",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "Which flight routes has Waruna been officially assigned to fly?",
+    "type": "history",
+    "answer_ids": [
+     "s20",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "Which commercial wholesale businesses has Farai worked under contract for?",
+    "type": "history",
+    "answer_ids": [
+     "s22",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What musical instrument does Farai play during family gatherings?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which commercial airline employs Waruna as a senior captain?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What model of private motorboat does Farai keep for fishing on the reservoir?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog did Waruna adopt after settling into Colombo?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

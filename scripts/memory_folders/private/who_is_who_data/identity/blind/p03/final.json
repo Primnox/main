@@ -1,0 +1,1368 @@
+[
+ {
+  "scenario": "nabin-kathmandu-prison-officer",
+  "speaker": "Nabin",
+  "today": "2026-03-01",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-10",
+    "text": "moved into the new 3bhk flat near shankhamul w bikash and dipak, rent is 14k each",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "flat_patan",
+      "type": "place",
+      "name": "Shankhamul Flat",
+      "relation": "my rented flat"
+     },
+     {
+      "id": "bikash_flatmate",
+      "type": "person",
+      "name": "Bikash",
+      "relation": "my flatmate"
+     },
+     {
+      "id": "dipak_flatmate",
+      "type": "person",
+      "name": "Dipak",
+      "relation": "my flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bikash",
+      "folder": "bikash_flatmate"
+     },
+     {
+      "text": "dipak",
+      "folder": "dipak_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-10",
+    "text": "saving at least 25k per month in my nabil fixed deposit for buying land in bhaktapur later",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "house_savings_fund",
+      "type": "thing",
+      "name": "Nabil House Savings Fund",
+      "relation": "my savings for buying house/land"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nabil fixed deposit",
+      "folder": "house_savings_fund"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-25",
+    "text": "my long covid chest tightness flared up again after walking up the stairs at sundhara central jail",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "central_jail",
+      "type": "place",
+      "name": "Central Jail Sundhara",
+      "relation": "my workplace"
+     },
+     {
+      "id": "patan_clinic",
+      "type": "place",
+      "name": "Patan Hospital Chest Clinic",
+      "relation": "my long covid clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sundhara central jail",
+      "folder": "central_jail"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-25",
+    "text": "the original 1914 bhadragol jail building was brick and timber but our current security wing is all reinforced concrete",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "central_jail",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bhadragol jail",
+      "folder": "central_jail"
+     },
+     {
+      "text": "our current security wing",
+      "folder": "central_jail"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-05",
+    "text": "superintendent pradeep approved my request for reduced night guard rotations bc of my pulmonary fatigue",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pradeep_warden",
+    "new_folders": [
+     {
+      "id": "pradeep_warden",
+      "type": "person",
+      "name": "Pradeep Sharma",
+      "relation": "prison superintendent at Central Jail"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "pradeep_warden",
+      "alias": "superintendent"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "superintendent pradeep",
+      "folder": "pradeep_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-15",
+    "text": "coworker suresh adhikari covered my perimeter shift today bc i had a bad coughing fit",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_guard",
+    "new_folders": [
+     {
+      "id": "suresh_guard",
+      "type": "person",
+      "name": "Suresh Adhikari",
+      "relation": "coworker prison officer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "coworker suresh adhikari",
+      "folder": "suresh_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-28",
+    "text": "dropped my redmi note 11 on the prison gravel yard and cracked the screen completely smh",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "redmi_phone",
+      "type": "thing",
+      "name": "Redmi Note 11",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "redmi note 11",
+      "folder": "redmi_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-12-30",
+    "text": "got the glass display replaced at a shop in new road for 3500 rs instead of buying a new handset",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "redmi_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the glass display",
+      "folder": "redmi_phone"
+     },
+     {
+      "text": "new handset",
+      "folder": "redmi_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-12",
+    "text": "my cousin suresh bista from pokhara just arrived in ktm to start his masters at tu",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_cousin",
+    "new_folders": [
+     {
+      "id": "suresh_cousin",
+      "type": "person",
+      "name": "Suresh Bista",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin suresh bista",
+      "folder": "suresh_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-18",
+    "text": "the tall inmate in block 4 with the dragon tattoo made a detailed wooden stool during carpentry workshop",
+    "kind": "fact",
+    "about": "person",
+    "folder": "inmate_dragon",
+    "new_folders": [
+     {
+      "id": "inmate_dragon",
+      "type": "person",
+      "name": null,
+      "relation": "inmate in block 4 with dragon tattoo"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the tall inmate in block 4 with the dragon tattoo",
+      "folder": "inmate_dragon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-02",
+    "text": "the replaced screen started flickering and touch died completely so i bought a new samsung galaxy a15 today",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "redmi_phone",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung Galaxy A15",
+      "relation": "my new phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the replaced screen",
+      "folder": "redmi_phone"
+     },
+     {
+      "text": "new samsung galaxy a15",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-02",
+    "text": "swapped my old ncell 980 sim card into the samsung a15, working fine",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ncell_sim",
+    "new_folders": [
+     {
+      "id": "ncell_sim",
+      "type": "thing",
+      "name": "Ncell SIM card",
+      "relation": "my mobile SIM"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ncell 980 sim card",
+      "folder": "ncell_sim"
+     },
+     {
+      "text": "the samsung a15",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     246
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-03",
+    "text": "put the old redmi in my desk drawer just in case as a backup",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "redmi_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old redmi",
+      "folder": "redmi_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-20",
+    "text": "suresh invited me for momos at boudha this weekend",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "suresh",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "suresh_guard",
+     "suresh_cousin"
+    ],
+    "cases": [
+     101
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-21",
+    "text": "my cousin suresh says his tu campus is super crowded",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "suresh_cousin",
+      "alias": "sukey"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my cousin suresh",
+      "folder": "suresh_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-05",
+    "text": "we are using jaillog v2 on the prison desktop to track shift handovers",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "jaillog_software",
+    "new_folders": [
+     {
+      "id": "jaillog_software",
+      "type": "thing",
+      "name": "JailLog v2",
+      "relation": "prison desktop duty roster software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "jaillog v2",
+      "folder": "jaillog_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-15",
+    "text": "bikash spent 6 hours gaming as shadowsniper_99 who is a level 70 stealth assassin on pubg mobile",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bikash_flatmate",
+    "new_folders": [
+     {
+      "id": "pubg_avatar",
+      "type": "person",
+      "name": "shadowsniper_99",
+      "relation": "Bikash's PUBG mobile avatar"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bikash",
+      "folder": "bikash_flatmate"
+     },
+     {
+      "text": "shadowsniper_99",
+      "folder": "pubg_avatar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-10",
+    "text": "suresh traded the morning guard post with me today so i could do morning breathing exercises",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_guard",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "suresh",
+      "folder": "suresh_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     325
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-22",
+    "text": "suresh loves drinking black coffee on duty and refuses to touch sweet milk tea",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_guard",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "suresh",
+      "folder": "suresh_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-02",
+    "text": "sukey brought me milk tea from the street stall near patan hospital when i had my lung checkup",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sukey",
+      "folder": "suresh_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-18",
+    "text": "in our tabletop rpg session last night i picked the lock on cell 9 and stole the royal warden map",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     409
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-05",
+    "text": "my bike got a flat rear tyre on the ring road near gwarko had to push it to a repair garage",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pulsar_bike",
+    "new_folders": [
+     {
+      "id": "pulsar_bike",
+      "type": "thing",
+      "name": "Blue Bajaj Pulsar",
+      "relation": "Bikash's motorbike"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my bike",
+      "folder": "pulsar_bike"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-06",
+    "text": "i meant bikash's blue pulsar bike not mine, i dont own a motorcycle bc saving for house",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "pulsar_bike",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pulsar_bike",
+      "relation": "Bikash's motorbike that I occasionally borrow"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "bikash's blue pulsar bike",
+      "folder": "pulsar_bike"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-25",
+    "text": "suresh got promoted to senior shift supervisor at central jail today",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_guard",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "suresh_guard",
+      "relation": "coworker senior shift supervisor at Central Jail"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "suresh",
+      "folder": "suresh_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     57
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-10",
+    "text": "dipak is staying at his uncle's house in lalitpur to look after the place while they travel",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dipak_flatmate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dipak",
+      "folder": "dipak_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-24",
+    "text": "dipak came back to our flat today after his uncle returned from pokhara",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dipak_flatmate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dipak",
+      "folder": "dipak_flatmate"
+     },
+     {
+      "text": "our flat",
+      "folder": "flat_patan"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-05",
+    "text": "paid our monthly worldlink wifi bill on the khadka household account registered under our landlord",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "wifi_account",
+      "type": "thing",
+      "name": "Khadka WorldLink Account",
+      "relation": "flat internet subscription under landlord's name"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "worldlink wifi bill",
+      "folder": "wifi_account"
+     },
+     {
+      "text": "khadka household account",
+      "folder": "wifi_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-15",
+    "text": "my sister puja is getting married in november to an engineer from biratnagar",
+    "kind": "fact",
+    "about": "person",
+    "folder": "puja_sister",
+    "new_folders": [
+     {
+      "id": "puja_sister",
+      "type": "person",
+      "name": "Puja Shrestha",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my sister puja",
+      "folder": "puja_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-02",
+    "text": "sent my medical certificate for long covid pulmonary rehab to the superintendent",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the superintendent",
+      "folder": "pradeep_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-20",
+    "text": "took the old redmi from the drawer and gave it to my sister puja for her spare work line",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "redmi_phone",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "redmi_phone",
+      "relation": "my old phone given to sister Puja"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the old redmi",
+      "folder": "redmi_phone"
+     },
+     {
+      "text": "my sister puja",
+      "folder": "puja_sister"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-05",
+    "text": "superintendent pradeep retired from prison service today after 28 yrs",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pradeep_warden",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pradeep_warden",
+      "relation": "former prison superintendent (retired)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "superintendent pradeep",
+      "folder": "pradeep_warden"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-12",
+    "text": "mohan thapa took over as our new jail superintendent this week",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mohan_warden",
+    "new_folders": [
+     {
+      "id": "mohan_warden",
+      "type": "person",
+      "name": "Mohan Thapa",
+      "relation": "new prison superintendent at Central Jail"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mohan_warden",
+      "alias": "superintendent"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "mohan thapa",
+      "folder": "mohan_warden"
+     },
+     {
+      "text": "new jail superintendent",
+      "folder": "mohan_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-28",
+    "text": "the new superintendent replaced jaillog with a cloud platform called bandikosh for all guard logs and inmate roll calls",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bandikosh_software",
+    "new_folders": [
+     {
+      "id": "bandikosh_software",
+      "type": "thing",
+      "name": "Bandikosh",
+      "relation": "cloud prison management software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new superintendent",
+      "folder": "mohan_warden"
+     },
+     {
+      "text": "jaillog",
+      "folder": "jaillog_software"
+     },
+     {
+      "text": "bandikosh",
+      "folder": "bandikosh_software"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     252
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-12",
+    "text": "puja got married yesterday and officially changed her name on documents to puja pradhan",
+    "kind": "fact",
+    "about": "person",
+    "folder": "puja_sister",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "puja_sister",
+      "name": "Puja Pradhan"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "puja",
+      "folder": "puja_sister"
+     },
+     {
+      "text": "puja pradhan",
+      "folder": "puja_sister"
+     }
+    ],
+    "replaces": [
+     "s28"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     11
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-20",
+    "text": "puja sold that old redmi phone on hamrobazar for 4000 rs to put toward her honeymoon flight",
+    "kind": "fact",
+    "about": "person",
+    "folder": "puja_sister",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "redmi_phone",
+      "relation": "my former phone sold by Puja on Hamrobazar"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "puja",
+      "folder": "puja_sister"
+     },
+     {
+      "text": "old redmi phone",
+      "folder": "redmi_phone"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-05",
+    "text": "got assigned locker 42 in the staff duty room which still has a metal nameplate saying gopal from the previous officer",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "locker_42",
+    "new_folders": [
+     {
+      "id": "locker_42",
+      "type": "thing",
+      "name": "Locker 42",
+      "relation": "my prison staff locker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "locker 42",
+      "folder": "locker_42"
+     },
+     {
+      "text": "gopal",
+      "folder": "locker_42"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-12-18",
+    "text": "suresh told me the new superintendent is planning to transfer half the guards to nakkhu jail in january",
+    "kind": "quote",
+    "about": "person",
+    "folder": "suresh_guard",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "suresh",
+      "folder": "suresh_guard"
+     },
+     {
+      "text": "the new superintendent",
+      "folder": "mohan_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-01-08",
+    "text": "the second suresh in my contacts is taking his driving trial at ekantakuna tmrw",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the second suresh",
+      "folder": "suresh_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-20",
+    "text": "submitted my 2026 leave schedule to the superintendent on bandikosh this morning",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the superintendent",
+      "folder": "mohan_warden"
+     },
+     {
+      "text": "bandikosh",
+      "folder": "bandikosh_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-05",
+    "text": "increased my monthly deposit for the bhaktapur land fund to 30k starting this month",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bhaktapur land fund",
+      "folder": "house_savings_fund"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-14",
+    "text": "if there was another me without long covid lungs i would climb manaslu circuit this autumn",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-22",
+    "text": "dr karki at patan chest clinic changed my inhaler prescription to budesonide-formoterol twice daily",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_karki",
+    "new_folders": [
+     {
+      "id": "dr_karki",
+      "type": "person",
+      "name": "Dr. Karki",
+      "relation": "pulmonologist at Patan Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr karki",
+      "folder": "dr_karki"
+     },
+     {
+      "text": "patan chest clinic",
+      "folder": "patan_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-26",
+    "text": "bandikosh server crashed 3 times today this app has more bugs than a rainy season gutter",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "bandikosh_software",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bandikosh",
+      "folder": "bandikosh_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared Household Utility Account",
+    "description": "Attributing a shared apartment utility account or subscription to the landlord or prior tenant name under which it is registered rather than the current resident."
+   },
+   {
+    "id": "N2",
+    "name": "Borrowed Vehicle Identity Transfer",
+    "description": "User refers to a flatmate's borrowed motorcycle as 'my bike', causing mistaken ownership attribution."
+   },
+   {
+    "id": "N3",
+    "name": "Inherited Locker / Badge Assignment",
+    "description": "Physical workplace assets retain the previous retired employee's nameplate, risking misidentification of the current occupant."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "how much am i saving each month for the bhaktapur land fund?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "what phone model am i currently using?",
+    "type": "current",
+    "answer_ids": [
+     "s11",
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who is the jail superintendent at central jail right now?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what software system do we use for guard shift logs now?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who was the jail superintendent before october 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q6",
+    "text": "where was my old redmi phone kept in february 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q7",
+    "text": "how much was i depositing monthly into my savings fund in early 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q8",
+    "text": "what is my cousin suresh's nickname?",
+    "type": "who",
+    "answer_ids": [
+     "s15",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "which suresh got promoted to senior shift supervisor at work?",
+    "type": "who",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "what is my sister's current legal surname?",
+    "type": "who",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "what brand of motorcycle do i personally own?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "what is the name of my pet cat?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

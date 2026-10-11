@@ -1,0 +1,608 @@
+[
+ {
+  "scenario": "yusuf-harini-dhaka",
+  "speakers": [
+   "Yusuf",
+   "Harini"
+  ],
+  "today": "2026-06-08",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-07-14",
+    "text": "Yusuf lives in an apartment in Dhaka and hosts his young children every other week.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-07-14",
+    "text": "Yusuf spends his spare time carving and assembling wooden miniature birdhouses on his balcony.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-07-14",
+    "text": "Yusuf walks around Dhanmondi Lake every morning at dawn for his cardiovascular health.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-14",
+    "text": "Harini lives in Chennai with her partner Karthik and Karthik's young child Avi.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-14",
+    "text": "Harini shoots all her wedding assignments using a Sony A7 IV camera body.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-14",
+    "text": "Yusuf checks his blood sugar four times a day using disposable finger-prick test strips.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-05",
+    "text": "Harini takes amlodipine tablets every night to treat her diagnosed high blood pressure.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-05",
+    "text": "Harini drinks three cups of freshly brewed South Indian filter coffee every single morning.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-05",
+    "text": "Yusuf uses a second-hand Nokia flip phone with large tactile physical number buttons.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-05",
+    "text": "Harini sends a fixed portion of her photography earnings home to her parents every month.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-05",
+    "text": "Harini commutes to local wedding venues and client meetings riding a blue Honda Activa scooter.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-12",
+    "text": "Yusuf scheduled his next endocrinology clinic consultation for next Tuesday morning.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-12",
+    "text": "Yusuf believes modern digital welding equipment breaks down far more quickly than vintage transformer units.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-12",
+    "text": "Yusuf pays his monthly student loan installment by purchasing a postal money order.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-12",
+    "text": "Yusuf corrected his previous statement, confirming his endocrinology clinic appointment is on Thursday, not Tuesday.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-20",
+    "text": "Yusuf toured the Lalbagh Fort historical museum with his daughter during her school break.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-20",
+    "text": "Harini practices contemporary Bharatanatyam dance choreography on Saturday mornings at a neighborhood studio.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-20",
+    "text": "Yusuf cares for an elderly three-legged tabby rescue cat named Chobi in his flat.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-20",
+    "text": "Yusuf's ex-wife Shirin moved into a newly constructed apartment complex in northern Uttara.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-20",
+    "text": "Harini rents a dedicated photo editing desk inside a shared co-working hub in Alwarpet.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-18",
+    "text": "Harini photographed a grand three-day coastal wedding celebration at a resort in Mahabalipuram.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-18",
+    "text": "Yusuf shifted his daily outdoor walks around Dhanmondi Lake from dawn to late afternoon.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-18",
+    "text": "Harini feels that unposed documentary wedding portraits convey genuine emotional depth much better than staged shots.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-18",
+    "text": "Harini is resting her sprained right wrist inside a rigid medical support brace.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-18",
+    "text": "Harini's partner Karthik accepted a new full-time position working remotely as a UX researcher.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-28",
+    "text": "Harini upgraded her primary wedding photography gear from her Sony system to a Nikon Z8.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-28",
+    "text": "Yusuf completed routine quarterly HbA1c blood tests at the neighborhood diagnostic laboratory.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-28",
+    "text": "Yusuf plans to travel to Sylhet to visit his younger brother during spring vacation.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-28",
+    "text": "Harini eliminated coffee completely from her daily diet to help lower her elevated blood pressure.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-28",
+    "text": "Harini attended a scheduled routine cardiology checkup at the neighborhood clinic in Chennai.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-22",
+    "text": "Yusuf took up practicing Bengali calligraphy on handmade jute paper in the evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-22",
+    "text": "Harini's partner's child Avi began attending kindergarten classes at a nearby Montessori school.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-22",
+    "text": "Yusuf switched from his old Nokia flip phone to a touchscreen Samsung Galaxy smartphone.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-22",
+    "text": "Harini purchased two portable wireless strobe flashes for indoor reception shoots.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-22",
+    "text": "Yusuf bought a heavy cast-iron bench vise to install on his balcony woodworking table.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-25",
+    "text": "Yusuf shared that his elderly foster cat Chobi passed away quietly in her sleep.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-25",
+    "text": "Yusuf attended an evening classical sitar and sarod recital at Bangladesh Shilpakala Academy.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-25",
+    "text": "Harini took off her medical wrist brace after her sprained wrist healed completely.",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-25",
+    "text": "Yusuf transitioned to paying his monthly student loan bills via recurring automatic bank transfers.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-25",
+    "text": "Harini is considering offering destination wedding photography packages in Sri Lanka next winter.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-20",
+    "text": "Yusuf called off his planned trip to Sylhet because his brother had urgent work.",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-20",
+    "text": "Harini enrolled in a weekend ceramic pottery throwing course at an arts collective in Besant Nagar.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-20",
+    "text": "Harini sold her Honda Activa scooter and purchased a used silver Maruti Swift car.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-20",
+    "text": "Yusuf replaced his finger-prick testing routine with an arm-mounted continuous glucose monitoring patch.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-20",
+    "text": "Harini gave up her rented Alwarpet desk and set up a home editing studio.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-16",
+    "text": "Yusuf is thinking about planting a dwarf lemon tree in an earthen pot on his rooftop.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-16",
+    "text": "Harini spent a relaxing weekend exploring French bakery cafes and coastal promenades in Pondicherry.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-16",
+    "text": "Yusuf stopped outdoor lake walks and exercises daily on a compact motorized treadmill indoors.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-16",
+    "text": "Harini switched her daily high blood pressure medication from amlodipine tablets to telmisartan.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-16",
+    "text": "Yusuf prepares aromatic chicken khichuri whenever his children stay over for their alternate-week visits.",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-05-12",
+    "text": "Harini reads Tamil illustrated folklore storybooks with Avi before bedtime every evening.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-05-12",
+    "text": "Harini sold her Nikon camera and switched to a Fujifilm GFX medium format camera.",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s53",
+    "date": "2026-05-12",
+    "text": "Yusuf fondly recalled mentoring Harini during their first job together at an industrial printing machinery workshop.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-12",
+    "text": "Yusuf noted that he has eleven monthly installments remaining on his university student loan.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-12",
+    "text": "Harini resumed drinking a single small cup of morning filter coffee following her physician's approval.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-06-01",
+    "text": "Harini shared that she interned for a wildlife documentary photographer in the Anamalai Hills during college.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-06-01",
+    "text": "Yusuf felt immense joy and pride after watching his daughter receive an academic achievement award.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-06-01",
+    "text": "Harini felt exhausted after photographing back-to-back outdoor wedding ceremonies in humid coastal heat.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-06-01",
+    "text": "Yusuf carved a polished teakwood picture frame as a birthday present for his grandson.",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-06-01",
+    "text": "Harini delivered completed leather-bound wedding photo albums to two newly married couples in Mylapore.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What artistic and craft hobbies does Yusuf engage in?",
+    "type": "current",
+    "answer_ids": [
+     "s2",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What creative activities does Harini practice outside of her wedding photography?",
+    "type": "current",
+    "answer_ids": [
+     "s17",
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What regular financial contribution does Harini make for her family?",
+    "type": "current",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who shares Harini's home in Chennai?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What is Yusuf's current daily exercise routine?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What camera does Harini currently rely on for shooting weddings?",
+    "type": "current",
+    "answer_ids": [
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What vehicle does Harini drive to travel to her work commitments?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "How did Yusuf track his glucose levels back in the autumn of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-10-25"
+   },
+   {
+    "id": "q9",
+    "text": "What mobile phone was Yusuf using in the autumn of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q10",
+    "text": "Where was Yusuf taking his daily walks as of December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-12-01"
+   },
+   {
+    "id": "q11",
+    "text": "Where did Harini do her photo editing work in late 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-11-25"
+   },
+   {
+    "id": "q12",
+    "text": "What camera models has Harini used for her wedding photography work?",
+    "type": "history",
+    "answer_ids": [
+     "s26",
+     "s5",
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What changes has Harini discussed regarding her coffee consumption?",
+    "type": "history",
+    "answer_ids": [
+     "s29",
+     "s55",
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What prescription medications has Harini taken to manage her hypertension?",
+    "type": "history",
+    "answer_ids": [
+     "s49",
+     "s7"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "How has Yusuf handled paying his monthly student loan obligations?",
+    "type": "history",
+    "answer_ids": [
+     "s14",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What happened with Yusuf's pet cat Chobi?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What leisure trips or cultural outings has Yusuf taken?",
+    "type": "history",
+    "answer_ids": [
+     "s16",
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What was the progression of Harini's wrist injury?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What kind of car did Yusuf drive before he retired from welding?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which musical instrument did Harini learn to play as a child?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Where did Yusuf and his ex-wife Shirin go for their wedding anniversary?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog did Harini adopt for her home?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": []
+ }
+]

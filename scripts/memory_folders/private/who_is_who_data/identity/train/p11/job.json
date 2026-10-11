@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "D",
+ "who": "a retired postman in a village in the Basque Country, 52, lives with partner and partner's child; health: migraines; money: saving for a house",
+ "style": [
+  "uses emoji",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-07-03",
+ "cases": [
+  12,
+  17,
+  22,
+  34,
+  44,
+  48,
+  62,
+  75,
+  93,
+  94,
+  112,
+  262,
+  331,
+  428
+ ],
+ "combos": [
+  "E"
+ ]
+}

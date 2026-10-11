@@ -1,0 +1,1368 @@
+[
+ {
+  "scenario": "francis-kumasi-auditor",
+  "speaker": "Francis",
+  "today": "2026-09-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-12",
+    "text": "myself I just finished my night audit shift at Royale Palm Hotel and my sister Akosua prepared hot porridge for me at our family house in Bantama",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sister_akosua",
+      "type": "person",
+      "name": "Akosua",
+      "relation": "my sister"
+     },
+     {
+      "id": "royale_palm_hotel",
+      "type": "organisation",
+      "name": "Royale Palm Hotel",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Royale Palm Hotel",
+      "folder": "royale_palm_hotel"
+     },
+     {
+      "text": "my sister Akosua",
+      "folder": "sister_akosua"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-12",
+    "text": "Mr Mensah is my night supervisor at Royale Palm Hotel and he showed me how to balance the guest ledger before six in the morning",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_mensah",
+    "new_folders": [
+     {
+      "id": "mr_mensah",
+      "type": "person",
+      "name": "Mr. Mensah",
+      "relation": "my night supervisor at Royale Palm Hotel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr Mensah",
+      "folder": "mr_mensah"
+     },
+     {
+      "text": "Royale Palm Hotel",
+      "folder": "royale_palm_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-28",
+    "text": "Dr Boateng at Suntreso clinic checked my high blood pressure and told me to keep using my Omron M2 monitor every morning at home",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_boateng",
+      "type": "person",
+      "name": "Dr. Boateng",
+      "relation": "my doctor at Suntreso clinic"
+     },
+     {
+      "id": "bp_monitor",
+      "type": "thing",
+      "name": "Omron M2 blood pressure monitor",
+      "relation": "my blood pressure monitor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Boateng",
+      "folder": "dr_boateng"
+     },
+     {
+      "text": "Omron M2 monitor",
+      "folder": "bp_monitor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-15",
+    "text": "I retired from the civil service five years ago so now I am receiving my monthly SSNIT pension to support the family",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-15",
+    "text": "it has been half a decade since I left government work at the Lands Commission to rest on pension",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-02",
+    "text": "the night security guard Kwaku was helping me lock the hotel main glass doors when the midnight rain started pouring",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kwaku_guard",
+    "new_folders": [
+     {
+      "id": "kwaku_guard",
+      "type": "person",
+      "name": "Kwaku",
+      "relation": "night security guard at Royale Palm Hotel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the night security guard Kwaku",
+      "folder": "kwaku_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-19",
+    "text": "at Bantama Methodist Church our prayer fellowship leader Brother Kwaku led the evening intercession for all the sick elders",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kwaku_church",
+    "new_folders": [
+     {
+      "id": "bantama_methodist",
+      "type": "organisation",
+      "name": "Bantama Methodist Church",
+      "relation": "my church"
+     },
+     {
+      "id": "kwaku_church",
+      "type": "person",
+      "name": "Kwaku",
+      "relation": "prayer fellowship leader at Bantama Methodist Church"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bantama Methodist Church",
+      "folder": "bantama_methodist"
+     },
+     {
+      "text": "Brother Kwaku",
+      "folder": "kwaku_church"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-04",
+    "text": "Kwaku brought me some bitter leaf herbal tonic for my stiff knee while I was resting at home",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kwaku",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kwaku_guard",
+     "kwaku_church"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-22",
+    "text": "our church deacon told me that Brother Kwaku from our prayer band is the very same Kwaku who works night security at Royale Palm Hotel",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kwaku_guard",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kwaku_guard",
+      "relation": "night security guard at Royale Palm Hotel and prayer leader at Bantama Methodist Church"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Brother Kwaku",
+      "folder": "kwaku_guard"
+     },
+     {
+      "text": "Kwaku",
+      "folder": "kwaku_guard"
+     },
+     {
+      "text": "Royale Palm Hotel",
+      "folder": "royale_palm_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "kwaku_guard",
+     "kwaku_church"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-08",
+    "text": "my old Omron M2 blood pressure monitor stopped pumping air completely so Akosua went to Adum and bought me a brand new Omron M3 digital monitor",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bp_monitor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bp_monitor",
+      "name": "Omron M3 digital blood pressure monitor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Omron M2 blood pressure monitor",
+      "folder": "bp_monitor"
+     },
+     {
+      "text": "Akosua",
+      "folder": "sister_akosua"
+     },
+     {
+      "text": "Omron M3 digital monitor",
+      "folder": "bp_monitor"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-25",
+    "text": "I strapped the new cuff and my blood pressure reading was 140 over 90 exactly the same reading I had three months ago at the clinic",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-10-10",
+    "text": "my brother Kwadwo told Kofi that he moved to Takoradi to work at the harbor container terminal",
+    "kind": "quote",
+    "about": "person",
+    "folder": "kwadwo",
+    "new_folders": [
+     {
+      "id": "kwadwo",
+      "type": "person",
+      "name": "Kwadwo",
+      "relation": "my brother"
+     },
+     {
+      "id": "kofi_roommate",
+      "type": "person",
+      "name": "Kofi",
+      "relation": "friend of Kwadwo"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother Kwadwo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "Kofi",
+      "folder": "kofi_roommate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-10-10",
+    "text": "Kofi told me yesterday that he does not know why Kwadwo is talking like that because Kwadwo is still his roommate in Bantama sharing his single room",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kofi_roommate",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kofi_roommate",
+      "relation": "Kwadwo's roommate in Bantama"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kofi",
+      "folder": "kofi_roommate"
+     },
+     {
+      "text": "Kwadwo",
+      "folder": "kwadwo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-03",
+    "text": "MTN deducted two cedis service fee from my MoMo wallet balance when my monthly SSNIT pension was credited this morning",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mtn_company",
+      "type": "organisation",
+      "name": "MTN Ghana",
+      "relation": "telecommunications provider"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "MTN",
+      "folder": "mtn_company"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-11-20",
+    "text": "Uncle Appiah who lives down our street brought us garden eggs and fresh tomatoes from his backyard garden",
+    "kind": "fact",
+    "about": "person",
+    "folder": "uncle_appiah",
+    "new_folders": [
+     {
+      "id": "uncle_appiah",
+      "type": "person",
+      "name": "Appiah",
+      "relation": "my uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Appiah",
+      "folder": "uncle_appiah"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-12-05",
+    "text": "the first pharmacy near Bantama junction had no Losartan so I walked to the second pharmacy down the road to buy my pressure medication",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "second_pharmacy",
+    "new_folders": [
+     {
+      "id": "first_pharmacy",
+      "type": "organisation",
+      "name": "First pharmacy near Bantama junction",
+      "relation": "pharmacy near Bantama junction"
+     },
+     {
+      "id": "second_pharmacy",
+      "type": "organisation",
+      "name": "Second pharmacy down Bantama road",
+      "relation": "pharmacy down Bantama road"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the first pharmacy",
+      "folder": "first_pharmacy"
+     },
+     {
+      "text": "the second pharmacy",
+      "folder": "second_pharmacy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-12-22",
+    "text": "I thought the hotel accountant replaced our broken front desk receipt printer with a new machine but the technician only repaired the loose internal gear",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "receipt_printer",
+    "new_folders": [
+     {
+      "id": "receipt_printer",
+      "type": "thing",
+      "name": "Front desk receipt printer",
+      "relation": "front desk printer at Royale Palm Hotel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "receipt printer",
+      "folder": "receipt_printer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-01-08",
+    "text": "my brother Kwadwo lives in Takoradi now so I was thinking to send him some dried fish by parcel bus",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kwadwo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother Kwadwo",
+      "folder": "kwadwo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-01-24",
+    "text": "I should explain that Kwadwo is actually my cousin not my brother because his mother is my mother's younger sister",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kwadwo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kwadwo",
+      "relation": "my cousin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kwadwo",
+      "folder": "kwadwo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-02-11",
+    "text": "voice typing wrote Kojo yesterday but Kojo is just another spelling of my cousin Kwadwo from Bantama it is the same boy",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kwadwo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kwadwo",
+      "alias": "Kojo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kojo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "my cousin Kwadwo",
+      "folder": "kwadwo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     9
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-02-11",
+    "text": "Kwadwo never moved to Takoradi at all he only said that to Kofi as a hypothetical plan if the shipping company hired him",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kwadwo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kwadwo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "Kofi",
+      "folder": "kofi_roommate"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-03-02",
+    "text": "my cousin Kwadwo and I are planning to establish a small retail shop called Hope Enterprise near the taxi rank",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "hope_enterprise",
+    "new_folders": [
+     {
+      "id": "hope_enterprise",
+      "type": "organisation",
+      "name": "Hope Enterprise",
+      "relation": "planned retail shop with Kwadwo"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin Kwadwo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "Hope Enterprise",
+      "folder": "hope_enterprise"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-03-18",
+    "text": "my late uncle's old Opel Astra parked in the compound will become mine only if my nephew in London decides not to ship it overseas",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "opel_astra",
+    "new_folders": [
+     {
+      "id": "opel_astra",
+      "type": "thing",
+      "name": "Opel Astra",
+      "relation": "late uncle's car in compound"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Opel Astra",
+      "folder": "opel_astra"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-04-04",
+    "text": "for our Bantama Methodist Easter drama this Sunday I am acting as the Roman centurion Cornelius so Akosua is sewing my red cape and wooden sword",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bantama Methodist",
+      "folder": "bantama_methodist"
+     },
+     {
+      "text": "Akosua",
+      "folder": "sister_akosua"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2026-04-05",
+    "text": "I was completely wrong because Brother Kwaku from our prayer group was sitting in the choir while Kwaku the security guard was working at the hotel",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kwaku_guard",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kwaku_guard",
+      "relation": "night security guard at Royale Palm Hotel"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Brother Kwaku",
+      "folder": "kwaku_guard"
+     },
+     {
+      "text": "Kwaku",
+      "folder": "kwaku_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "kwaku_guard",
+     "new_folder": {
+      "id": "kwaku_fellowship",
+      "type": "person",
+      "name": "Kwaku",
+      "relation": "prayer fellowship leader at Bantama Methodist Church"
+     },
+     "move": [
+      "s7"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-04-22",
+    "text": "I should mention that Uncle Appiah is not our real uncle he is just an elderly neighbor from our street whom we call uncle out of respect",
+    "kind": "correction",
+    "about": "person",
+    "folder": "uncle_appiah",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "uncle_appiah",
+      "relation": "elderly neighbor on our street"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Uncle Appiah",
+      "folder": "uncle_appiah"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-05-10",
+    "text": "my nephew Kofi who is my sister Akosua's son arrived from the university in Sunyani to stay with us for his long vacation",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kofi_nephew",
+    "new_folders": [
+     {
+      "id": "kofi_nephew",
+      "type": "person",
+      "name": "Kofi",
+      "relation": "my nephew, Akosua's son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my nephew Kofi",
+      "folder": "kofi_nephew"
+     },
+     {
+      "text": "my sister Akosua",
+      "folder": "sister_akosua"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-05-28",
+    "text": "Kofi brought a heavy basket of fresh sweet potatoes to the house while I was sleeping after my night audit shift",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kofi",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kofi_roommate",
+     "kofi_nephew"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-06-14",
+    "text": "when I said Kofi was traveling to Sunyani I was referring to my nephew Kofi not Kwadwo's roommate Kofi who works in Bantama",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kofi_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kofi",
+      "folder": "kofi_nephew"
+     },
+     {
+      "text": "my nephew Kofi",
+      "folder": "kofi_nephew"
+     },
+     {
+      "text": "Kwadwo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "Kofi",
+      "folder": "kofi_roommate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-06-14",
+    "text": "did Akosua go to Suntreso clinic to collect my monthly blood pressure refill from Dr Boateng this afternoon",
+    "kind": "question",
+    "about": "person",
+    "folder": "sister_akosua",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Akosua",
+      "folder": "sister_akosua"
+     },
+     {
+      "text": "Dr Boateng",
+      "folder": "dr_boateng"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-07-01",
+    "text": "Mr Mensah has transferred to day shift operations so Madam Patricia from Golden Tulip is now our new night supervisor at Royale Palm Hotel",
+    "kind": "fact",
+    "about": "person",
+    "folder": "madam_patricia",
+    "new_folders": [
+     {
+      "id": "madam_patricia",
+      "type": "person",
+      "name": "Patricia",
+      "relation": "my night supervisor at Royale Palm Hotel"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mr_mensah",
+      "relation": "day shift operations manager at Royale Palm Hotel"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr Mensah",
+      "folder": "mr_mensah"
+     },
+     {
+      "text": "Madam Patricia",
+      "folder": "madam_patricia"
+     },
+     {
+      "text": "Royale Palm Hotel",
+      "folder": "royale_palm_hotel"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-07-18",
+    "text": "my supervisor gave me two extra off days this weekend because I assisted the auditors with the mid-year tax report",
+    "kind": "fact",
+    "about": "person",
+    "folder": "madam_patricia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my supervisor",
+      "folder": "madam_patricia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-08-05",
+    "text": "I stood by the front desk and observed the night receptionist handle an aggressive drunken customer without getting involved in the quarrel myself",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-08-19",
+    "text": "dear valued customer your water bill balance of two hundred cedis is due for immediate payment or disconnection will proceed on Friday",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "water_company",
+    "new_folders": [
+     {
+      "id": "water_company",
+      "type": "organisation",
+      "name": "Ghana Water Company",
+      "relation": "utility provider"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-08-19",
+    "text": "that was the text message from Ghana Water Company which came on my phone so I will send money through MoMo tomorrow",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ghana Water Company",
+      "folder": "water_company"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-09-02",
+    "text": "my former secondary school classmate Opoku has been enstooled as sub-chief Nana Opoku II so everyone in the township now addresses him as Nana",
+    "kind": "fact",
+    "about": "person",
+    "folder": "opoku_friend",
+    "new_folders": [
+     {
+      "id": "opoku_friend",
+      "type": "person",
+      "name": "Opoku",
+      "relation": "my former secondary school classmate"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "opoku_friend",
+      "alias": "Nana Opoku II"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Opoku",
+      "folder": "opoku_friend"
+     },
+     {
+      "text": "Nana Opoku II",
+      "folder": "opoku_friend"
+     },
+     {
+      "text": "Nana",
+      "folder": "opoku_friend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-09-08",
+    "text": "my niece gave birth to a healthy baby boy yesterday and they named him Osei after my late father Osei",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baby_osei",
+    "new_folders": [
+     {
+      "id": "baby_osei",
+      "type": "person",
+      "name": "Osei",
+      "relation": "my grandnephew, niece's baby"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Osei",
+      "folder": "baby_osei"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-09-14",
+    "text": "I told Akosua to stop by the pharmacy on her way back from Bantama market to buy me blood pressure test strips",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Akosua",
+      "folder": "sister_akosua"
+     },
+     {
+      "text": "the pharmacy",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "first_pharmacy",
+     "second_pharmacy"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-09-15",
+    "text": "SSNIT gave all pensioners a huge increment of five cedis this month so now I am practically the wealthiest man in all of Ashanti region",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-09-19",
+    "text": "my cousin Kwadwo and I decided to cancel Hope Enterprise completely because the shop rent near the taxi rank was far too expensive",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hope_enterprise",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hope_enterprise",
+      "relation": "cancelled shop project with Kwadwo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my cousin Kwadwo",
+      "folder": "kwadwo"
+     },
+     {
+      "text": "Hope Enterprise",
+      "folder": "hope_enterprise"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-09-21",
+    "text": "Kojo sent a parcel of smoked fish from Sunyani through the Metro Mass bus driver for our family house",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kojo",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kwadwo",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-09-21",
+    "text": "Akosua cooked groundnut soup tonight and reminded me to drink my hibiscus tea before going to Royale Palm Hotel for my audit shift",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Akosua",
+      "folder": "sister_akosua"
+     },
+     {
+      "text": "Royale Palm Hotel",
+      "folder": "royale_palm_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Honorific kinonym confusion",
+    "description": "Addressing an unrelated elder or neighbor using a familial title like 'Uncle' or 'Auntie' out of cultural politeness, leading the memory to mistakenly classify them as a biological relative."
+   },
+   {
+    "id": "N2",
+    "name": "Proxy dictation of incoming message",
+    "description": "Reading an incoming SMS or automated notice aloud into voice dictation in the first person without quotation marks, causing the assistant to attribute the author's words directly to the user."
+   },
+   {
+    "id": "N3",
+    "name": "Posthumous namesake conflation",
+    "description": "Referring to a newborn or grandchild given the ancestral day or family name of a deceased relative, creating ambiguity between the infant and the deceased ancestor."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is in charge of supervising my night audit shifts at the hotel now?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What brand and model of blood pressure monitor am I currently using at home?",
+    "type": "current",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What came of that retail store Kwadwo and I were talking about opening?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What title does my old schoolmate Opoku go by these days?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was supervising my night audit work back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q6",
+    "text": "What blood pressure machine was I checking my pressure with in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "Where did I believe Kwadwo had relocated to at the beginning of this year?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q8",
+    "text": "How exactly is Kwadwo related to me?",
+    "type": "who",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which person named Kwaku is on the night security shift at Royale Palm?",
+    "type": "who",
+    "answer_ids": [
+     "s6",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Is Uncle Appiah who brings us vegetables part of our family?",
+    "type": "who",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What dosage of Losartan did Dr Boateng tell me to switch to?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did we pay the mechanic to repair our uncle's Opel Astra?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

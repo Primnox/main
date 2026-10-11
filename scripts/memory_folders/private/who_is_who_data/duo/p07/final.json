@@ -1,0 +1,703 @@
+[
+ {
+  "scenario": "yemi-elias-ibadan",
+  "speakers": [
+   "Yemi",
+   "Elias"
+  ],
+  "today": "2026-06-11",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-01",
+    "text": "Yemi works as a parliamentary researcher in Ibadan.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-01",
+    "text": "Yemi is 32 years old.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-02",
+    "text": "Elias is a retired nail technician living in Kuala Lumpur.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-02",
+    "text": "Elias is 74 years old.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-05",
+    "text": "Yemi uses a hearing aid due to partial hearing loss.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-05",
+    "text": "Yemi is a registered foster parent who takes in children.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-08",
+    "text": "Elias has recently been diagnosed with ADHD.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-08",
+    "text": "Elias is in a long-distance relationship with a man in Manila.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-10",
+    "text": "Yemi earns irregular gig income doing freelance policy writing.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-10",
+    "text": "Elias does occasional consulting for local nail salons for extra cash.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-15",
+    "text": "Yemi is fostering a six-year-old boy named Femi.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-15",
+    "text": "Elias's long-distance partner's name is Mateo.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-18",
+    "text": "Elias started taking a new medication to manage his ADHD.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-20",
+    "text": "Yemi uses a basic behind-the-ear style hearing aid.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-01",
+    "text": "Yemi switched to a new invisible in-the-canal hearing aid.",
+    "about": "Yemi",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-05",
+    "text": "Elias has an upcoming trip planned to Manila in July.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-10",
+    "text": "Yemi is taking up gardening as a new relaxing hobby.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-12",
+    "text": "Elias paints tabletop miniatures as his main hobby.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-14",
+    "text": "Yemi's freelance policy gig pays about 50,000 Naira per report.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-15",
+    "text": "Elias cancelled his July Manila trip due to a visa delay.",
+    "about": "Elias",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-20",
+    "text": "Yemi adopted a stray tuxedo cat he found near his office.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-02",
+    "text": "Elias does a part-time remote gig mentoring junior nail technicians.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-05",
+    "text": "Yemi's foster son Femi moved back to live with his biological aunt.",
+    "about": "Yemi",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-15",
+    "text": "Yemi celebrated his birthday and turned 33 today.",
+    "about": "Yemi",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-20",
+    "text": "Elias is actively saving up his gig income to buy a new laptop.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-01",
+    "text": "Yemi is taking a break from fostering to focus on his career.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-10",
+    "text": "Elias and Mateo are celebrating their one-year anniversary over a video call.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-15",
+    "text": "Yemi also started painting miniatures after Elias highly recommended it.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-01",
+    "text": "Elias's old laptop completely broke down and won't turn on.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-05",
+    "text": "Elias bought a refurbished MacBook Air and stopped saving up.",
+    "about": "Elias",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-10",
+    "text": "Yemi was assigned to a new legislative committee focusing on public health policy.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-20",
+    "text": "Yemi named his newly adopted stray tuxedo cat Whiskers.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-01",
+    "text": "Elias went on a week-long trip to visit his brother in Penang.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-05",
+    "text": "Yemi owns a used Honda Civic to commute to the parliament building.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-15",
+    "text": "Elias got a new adjusted prescription for his ADHD medication.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-10-20",
+    "text": "Yemi mentioned that his new public health committee meets on Tuesdays.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-21",
+    "text": "Yemi corrected himself and stated the public health committee actually meets on Thursdays.",
+    "about": "Yemi",
+    "replaces": [
+     "s36"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-01",
+    "text": "Elias finally flew to Manila and visited Mateo for two whole weeks.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-11-15",
+    "text": "Yemi ended his fostering break and is now fostering a teenage girl named Sade.",
+    "about": "Yemi",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-20",
+    "text": "Elias quit his remote mentoring gig because the hours were too stressful.",
+    "about": "Elias",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-12-01",
+    "text": "Yemi's used Honda Civic broke down and requires a completely new engine.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-12-10",
+    "text": "Elias bakes sourdough bread at home as a new culinary hobby.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-12-25",
+    "text": "Yemi spent the Christmas holiday with Sade and his extended family in Lagos.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-01-05",
+    "text": "Elias is seriously considering moving to Manila permanently to be with Mateo.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-01-10",
+    "text": "Yemi sold his broken Honda Civic for scrap metal.",
+    "about": "Yemi",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-01-15",
+    "text": "Yemi takes the city bus to the parliament building every morning now.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-02-01",
+    "text": "Mateo flew to Malaysia and visited Elias in Kuala Lumpur for the first time.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-02-15",
+    "text": "Yemi's freelance income has dropped significantly due to fewer clients this month.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-01",
+    "text": "Elias was hired for a quick weekend consulting gig at a luxury spa.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-03-10",
+    "text": "Yemi is learning sign language to communicate better with the local hard-of-hearing community.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-03-20",
+    "text": "Elias gave up baking sourdough bread because the starter maintenance was too tedious.",
+    "about": "Elias",
+    "replaces": [
+     "s42"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-04-01",
+    "text": "Yemi and his foster daughter Sade started building a small balcony garden.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-04-10",
+    "text": "Elias decided against moving to Manila because he loves living in Kuala Lumpur.",
+    "about": "Elias",
+    "replaces": [
+     "s44"
+    ]
+   },
+   {
+    "id": "s54",
+    "date": "2026-04-15",
+    "text": "Yemi secured a new freelance contract writing comprehensive reports for a local NGO.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-01",
+    "text": "Elias is taking an online introductory course in digital marketing.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-05-10",
+    "text": "Yemi's cat Whiskers caught a mouse in the kitchen yesterday.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-05-20",
+    "text": "Elias started volunteering his time at a local senior community center.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-05-25",
+    "text": "Elias's partner Mateo is officially moving to Kuala Lumpur in August.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-05-26",
+    "text": "Elias and Mateo are planning to move into a new apartment together next month.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-05-28",
+    "text": "Yemi has a badly sprained left ankle from playing football.",
+    "about": "Yemi",
+    "replaces": []
+   },
+   {
+    "id": "s61",
+    "date": "2026-05-30",
+    "text": "Yemi's sprained ankle has completely healed and he can walk normally again.",
+    "about": "Yemi",
+    "replaces": [
+     "s60"
+    ]
+   },
+   {
+    "id": "s62",
+    "date": "2026-05-31",
+    "text": "Elias quit painting miniatures and sold his entire collection to make room for Mateo.",
+    "about": "Elias",
+    "replaces": [
+     "s18"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does Elias currently live?",
+    "type": "current",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What does Yemi do for his primary occupation?",
+    "type": "current",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is the name of Elias's romantic partner?",
+    "type": "current",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What extra sources of income does Yemi currently have?",
+    "type": "current",
+    "answer_ids": [
+     "s9",
+     "s19",
+     "s54"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "How old is Yemi as of today?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who is Yemi fostering right now?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Elias's current stance on moving to Manila?",
+    "type": "current",
+    "answer_ids": [
+     "s53"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "How does Yemi get to work these days?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "How old was Yemi in mid-May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-25"
+   },
+   {
+    "id": "q10",
+    "text": "Who was Yemi fostering in late May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-05-25"
+   },
+   {
+    "id": "q11",
+    "text": "Where was Elias planning to travel for July 2025 before he canceled?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-06-10"
+   },
+   {
+    "id": "q12",
+    "text": "What was Yemi using to commute to work in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q13",
+    "text": "What side job was Elias doing in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q14",
+    "text": "What side gigs has Elias talked about having?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s22",
+     "s40",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What different ways has Yemi commuted to work since he started at the parliament?",
+    "type": "history",
+    "answer_ids": [
+     "s34",
+     "s41",
+     "s45",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What hobbies has Elias engaged in and subsequently given up?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s42",
+     "s51",
+     "s62"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What is the recent history of Yemi's foster parenting?",
+    "type": "history",
+    "answer_ids": [
+     "s6",
+     "s11",
+     "s23",
+     "s26",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What trips has Elias taken or planned to take in the last year?",
+    "type": "history",
+    "answer_ids": [
+     "s16",
+     "s20",
+     "s33",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What was said about the meeting days for Yemi's public health committee?",
+    "type": "history",
+    "answer_ids": [
+     "s31",
+     "s36",
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What happened to Yemi's ankle?",
+    "type": "history",
+    "answer_ids": [
+     "s60",
+     "s61"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Has Yemi ever traveled to Kuala Lumpur to visit Elias?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What is the name of Elias's brother in Penang?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "Does Yemi's cat Whiskers have a microchip?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q24",
+    "text": "What university did Yemi graduate from?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

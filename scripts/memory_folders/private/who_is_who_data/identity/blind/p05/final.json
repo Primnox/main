@@ -1,0 +1,1491 @@
+[
+ {
+  "scenario": "paschal-daressalaam-dispatcher",
+  "speaker": "Paschal",
+  "today": "2026-07-28",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-10",
+    "text": "I started my night dispatch shift at Twiga Cabs in Mwenge today; my supervisor Neema Makena showed me the main radio console.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "twiga_cabs",
+      "type": "organisation",
+      "name": "Twiga Cabs",
+      "relation": "my employer"
+     },
+     {
+      "id": "neema_makena",
+      "type": "person",
+      "name": "Neema Makena",
+      "relation": "my supervisor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Twiga Cabs",
+      "folder": "twiga_cabs"
+     },
+     {
+      "text": "Neema Makena",
+      "folder": "neema_makena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-14",
+    "text": "My oncologist Dr. Minja at Ocean Road told me my post-chemo blood counts look stable, thank God.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ocean_road_hospital",
+      "type": "organisation",
+      "name": "Ocean Road Cancer Institute",
+      "relation": "my hospital"
+     },
+     {
+      "id": "dr_minja",
+      "type": "person",
+      "name": "Dr. Minja",
+      "relation": "my oncologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Minja",
+      "folder": "dr_minja"
+     },
+     {
+      "text": "Ocean Road",
+      "folder": "ocean_road_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-22",
+    "text": "Twiga Cabs was founded fifteen years ago by Mzee Rashid, but Mangi Frank bought the whole fleet and owns it now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "twiga_cabs",
+    "new_folders": [
+     {
+      "id": "mzee_rashid",
+      "type": "person",
+      "name": "Mzee Rashid",
+      "relation": "founder of Twiga Cabs"
+     },
+     {
+      "id": "mangi_frank",
+      "type": "person",
+      "name": "Mangi Frank",
+      "relation": "owner of Twiga Cabs"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Twiga Cabs",
+      "folder": "twiga_cabs"
+     },
+     {
+      "text": "Mzee Rashid",
+      "folder": "mzee_rashid"
+     },
+     {
+      "text": "Mangi Frank",
+      "folder": "mangi_frank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-02",
+    "text": "Joyce called me from Mwanza; since her divorce finalised, she officially went back to her maiden name Joyce Kavishe instead of Joyce Mrema.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "joyce_kavishe",
+    "new_folders": [
+     {
+      "id": "joyce_kavishe",
+      "type": "person",
+      "name": "Joyce Kavishe",
+      "relation": "my partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Joyce",
+      "folder": "joyce_kavishe"
+     },
+     {
+      "text": "Joyce Kavishe",
+      "folder": "joyce_kavishe"
+     },
+     {
+      "text": "Joyce Mrema",
+      "folder": "joyce_kavishe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     11
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-18",
+    "text": "My dispatch colleague Baraka Msuya is covering the afternoon board with me today while Nema is in management meetings.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "baraka_msuya",
+      "type": "person",
+      "name": "Baraka Msuya",
+      "relation": "my colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Baraka Msuya",
+      "folder": "baraka_msuya"
+     },
+     {
+      "text": "Nema",
+      "folder": "neema_makena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     7
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-28",
+    "text": "Senior driver Juma Kilonzo drives Car 14, the silver Probox, on the Mwenge-Posta corridor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "juma_driver",
+    "new_folders": [
+     {
+      "id": "juma_driver",
+      "type": "person",
+      "name": "Juma Kilonzo",
+      "relation": "driver at Twiga Cabs"
+     },
+     {
+      "id": "car_14",
+      "type": "thing",
+      "name": "Car 14",
+      "relation": "fleet taxi vehicle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Juma Kilonzo",
+      "folder": "juma_driver"
+     },
+     {
+      "text": "Car 14",
+      "folder": "car_14"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-06",
+    "text": "My brother-in-law Dr. Emmanuel Minja came to dinner—wait, I always over-explain and get muddled, he's my oncologist at Ocean Road, not my in-law!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_minja",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_minja",
+      "name": "Dr. Emmanuel Minja"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Emmanuel Minja",
+      "folder": "dr_minja"
+     },
+     {
+      "text": "Ocean Road",
+      "folder": "ocean_road_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     52
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-15",
+    "text": "Driver Godfrey used to go by the nickname Go-Slow, but since his highway accident he hates it and told everyone on the radio to call him Cap.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "godfrey_driver",
+    "new_folders": [
+     {
+      "id": "godfrey_driver",
+      "type": "person",
+      "name": "Godfrey",
+      "relation": "driver at Twiga Cabs"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "godfrey_driver",
+      "alias": "Cap"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Godfrey",
+      "folder": "godfrey_driver"
+     },
+     {
+      "text": "Go-Slow",
+      "folder": "godfrey_driver"
+     },
+     {
+      "text": "Cap",
+      "folder": "godfrey_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-25",
+    "text": "My brother Juma named his newborn son Juma after himself, so now we have two Jumas in the family, big Juma and baby Juma.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "uncle_juma",
+      "type": "person",
+      "name": "Juma",
+      "relation": "my brother"
+     },
+     {
+      "id": "juma_nephew",
+      "type": "person",
+      "name": "Juma",
+      "relation": "my nephew"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "uncle_juma",
+      "alias": "big Juma"
+     },
+     {
+      "folder": "juma_nephew",
+      "alias": "baby Juma"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my brother Juma",
+      "folder": "uncle_juma"
+     },
+     {
+      "text": "Juma",
+      "folder": "juma_nephew"
+     },
+     {
+      "text": "big Juma",
+      "folder": "uncle_juma"
+     },
+     {
+      "text": "baby Juma",
+      "folder": "juma_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-03",
+    "text": "Juma called to ask if he could borrow my spare tire for his shift tonight.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Juma",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "juma_driver",
+     "uncle_juma"
+    ],
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-04",
+    "text": "To be clear, it was Juma Kilonzo the taxi driver who needed the tire, not my brother Juma.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "juma_driver",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Juma Kilonzo",
+      "folder": "juma_driver"
+     },
+     {
+      "text": "my brother Juma",
+      "folder": "uncle_juma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-18",
+    "text": "My sister Safia texted me: 'I am completely exhausted today and my back is in agony so the fabric shop stays closed.'",
+    "kind": "quote",
+    "about": "person",
+    "folder": "safia_sister",
+    "new_folders": [
+     {
+      "id": "safia_sister",
+      "type": "person",
+      "name": "Safia",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Safia",
+      "folder": "safia_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     32
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-29",
+    "text": "Because of heavy roof leaks in Sinza during the rain, I am temporarily staying at my cousin's house in Kijitonyama while my flat dries out.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kijitonyama_house",
+      "type": "place",
+      "name": "Kijitonyama house",
+      "relation": "cousin's house"
+     },
+     {
+      "id": "sinza_flat",
+      "type": "place",
+      "name": "Sinza flat",
+      "relation": "my residence"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sinza",
+      "folder": "sinza_flat"
+     },
+     {
+      "text": "Kijitonyama",
+      "folder": "kijitonyama_house"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-12",
+    "text": "The roof contractor finished patching the ceiling at my Sinza flat, so I moved back into my own place today.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sinza flat",
+      "folder": "sinza_flat"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-26",
+    "text": "Neema Makena resigned from her dispatch supervisor role to relocate to Morogoro for her family's farm project.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neema_makena",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "neema_makena",
+      "relation": "former supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Neema Makena",
+      "folder": "neema_makena"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-04",
+    "text": "Baraka Msuya has officially been promoted to be our new dispatch supervisor at Twiga Cabs.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baraka_msuya",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "baraka_msuya",
+      "relation": "my supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Baraka Msuya",
+      "folder": "baraka_msuya"
+     },
+     {
+      "text": "Twiga Cabs",
+      "folder": "twiga_cabs"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-20",
+    "text": "I booked my six-month oncology scan with Dr. Emmanuel Minja at Ocean Road for September 15.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Emmanuel Minja",
+      "folder": "dr_minja"
+     },
+     {
+      "text": "Ocean Road",
+      "folder": "ocean_road_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-02",
+    "text": "The Mwenge radio repeater on the tower mast lost power again during the storm; this recurring antenna fault keeps knocking out our frequencies.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mwenge_repeater",
+    "new_folders": [
+     {
+      "id": "mwenge_repeater",
+      "type": "thing",
+      "name": "Mwenge radio repeater",
+      "relation": "dispatch transmitter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mwenge radio repeater",
+      "folder": "mwenge_repeater"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     441
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-10",
+    "text": "Ocean Road phoned to reschedule my September 15 scan to September 22 because the imaging scanner is down for servicing.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ocean Road",
+      "folder": "ocean_road_hospital"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-22",
+    "text": "Dr. Emmanuel Minja reviewed my scan today and confirmed I am in full remission, though he scheduled a follow-up blood check for next March.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "march_blood_check",
+      "type": "event",
+      "name": "March oncology follow-up",
+      "relation": "my medical follow-up"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Emmanuel Minja",
+      "folder": "dr_minja"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-05",
+    "text": "Car 14 was scrapped as a silver Probox after a blown gearbox, and Twiga management reassigned the Car 14 identifier to a blue Toyota Corolla driven by Hamisi.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "car_14",
+    "new_folders": [
+     {
+      "id": "hamisi_driver",
+      "type": "person",
+      "name": "Hamisi",
+      "relation": "driver at Twiga Cabs"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Car 14",
+      "folder": "car_14"
+     },
+     {
+      "text": "Twiga",
+      "folder": "twiga_cabs"
+     },
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_driver"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     48,
+     "N2"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-18",
+    "text": "None of the drivers have turned in their log sheets tonight, meaning the four drivers on the midnight roster, not the full fleet.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     331
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-04",
+    "text": "Sinza Kijiweni was congested all morning because Kijiweni SACCOS held their cooperative election right beside our taxi rank.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sinza_kijiweni_stage",
+    "new_folders": [
+     {
+      "id": "sinza_kijiweni_stage",
+      "type": "place",
+      "name": "Sinza Kijiweni",
+      "relation": "dispatch taxi rank"
+     },
+     {
+      "id": "kijiweni_saccos",
+      "type": "organisation",
+      "name": "Kijiweni SACCOS",
+      "relation": "drivers savings cooperative"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sinza Kijiweni",
+      "folder": "sinza_kijiweni_stage"
+     },
+     {
+      "text": "Kijiweni SACCOS",
+      "folder": "kijiweni_saccos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-20",
+    "text": "We have two drivers who are tall guys with a limp on the night airport run: Hamisi drives Car 14, and Denis drives Car 22.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "twiga_cabs",
+    "new_folders": [
+     {
+      "id": "denis_driver",
+      "type": "person",
+      "name": "Denis",
+      "relation": "driver at Twiga Cabs"
+     },
+     {
+      "id": "car_22",
+      "type": "thing",
+      "name": "Car 22",
+      "relation": "fleet taxi vehicle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_driver"
+     },
+     {
+      "text": "Car 14",
+      "folder": "car_14"
+     },
+     {
+      "text": "Denis",
+      "folder": "denis_driver"
+     },
+     {
+      "text": "Car 22",
+      "folder": "car_22"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-08",
+    "text": "I logged a formal warning against the tall night driver with a limp for going offline during his shift.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tall night driver with a limp",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "hamisi_driver",
+     "denis_driver"
+    ],
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-09",
+    "text": "It was Denis in Car 22 who had turned off his radio at the airport, Hamisi was on channel all night.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "denis_driver",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Denis",
+      "folder": "denis_driver"
+     },
+     {
+      "text": "Car 22",
+      "folder": "car_22"
+     },
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-22",
+    "text": "Customer complaint relayed on system: 'The driver of Car 14 was reckless and demanded an inflated cash tip.' Though knowing Hamisi, he was probably just arguing over fuel surcharge.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "hamisi_driver",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Car 14",
+      "folder": "car_14"
+     },
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3",
+     48
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-11",
+    "text": "Baraka was shouting furiously on the dispatch radio when the substation tripped, but he was merely panicked by the sudden darkness, not actually angry with anyone.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baraka_msuya",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Baraka",
+      "folder": "baraka_msuya"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-28",
+    "text": "Wait, scratch what I told you earlier about losing our airport transfer contract with Serena Hotel—I mixed up the names, it was Southern Sun hotel whose account was cancelled!",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "twiga_cabs",
+    "new_folders": [
+     {
+      "id": "southern_sun_hotel",
+      "type": "organisation",
+      "name": "Southern Sun Hotel",
+      "relation": "former corporate client"
+     },
+     {
+      "id": "serena_hotel",
+      "type": "organisation",
+      "name": "Serena Hotel",
+      "relation": "active corporate client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Serena Hotel",
+      "folder": "serena_hotel"
+     },
+     {
+      "text": "Southern Sun hotel",
+      "folder": "southern_sun_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-02-14",
+    "text": "My son Bakari passed his vocational electrician exams; to be clear, he is biologically my late brother's son whom I legally adopted and raised as my own son.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bakari_son",
+    "new_folders": [
+     {
+      "id": "bakari_son",
+      "type": "person",
+      "name": "Bakari",
+      "relation": "my adopted son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bakari",
+      "folder": "bakari_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     468
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-27",
+    "text": "I always count on the morning shift to refill the generator, but the morning shift is not one fixed person—Salum covers Mondays and Tuesdays while Peter handles the other days.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "twiga_cabs",
+    "new_folders": [
+     {
+      "id": "salum_dispatcher",
+      "type": "person",
+      "name": "Salum",
+      "relation": "dispatcher at Twiga Cabs"
+     },
+     {
+      "id": "peter_dispatcher",
+      "type": "person",
+      "name": "Peter",
+      "relation": "dispatcher at Twiga Cabs"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salum",
+      "folder": "salum_dispatcher"
+     },
+     {
+      "text": "Peter",
+      "folder": "peter_dispatcher"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-03-16",
+    "text": "Dr. Emmanuel Minja completed my March follow-up blood tests at Ocean Road, and all cancer tumor markers came back clear.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Emmanuel Minja",
+      "folder": "dr_minja"
+     },
+     {
+      "text": "Ocean Road",
+      "folder": "ocean_road_hospital"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-05",
+    "text": "Baraka told me on the phone that he heard from our old supervisor Neema in Morogoro that she is moving back to Dar es Salaam next month.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "neema_makena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Baraka",
+      "folder": "baraka_msuya"
+     },
+     {
+      "text": "Neema",
+      "folder": "neema_makena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-20",
+    "text": "Twiga Cabs is undergoing a complete corporate restructuring and will now operate under the registered successor company SafariLink Dispatch Ltd.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "safarilink_dispatch",
+    "new_folders": [
+     {
+      "id": "safarilink_dispatch",
+      "type": "organisation",
+      "name": "SafariLink Dispatch Ltd",
+      "relation": "my employer (successor to Twiga Cabs)"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "twiga_cabs",
+      "relation": "predecessor company"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Twiga Cabs",
+      "folder": "twiga_cabs"
+     },
+     {
+      "text": "SafariLink Dispatch Ltd",
+      "folder": "safarilink_dispatch"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     467
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-02",
+    "text": "Neema Makena returned to Dar es Salaam and joined SafariLink Dispatch as a peer radio controller working alongside me on the evening shift.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neema_makena",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "neema_makena",
+      "relation": "dispatch colleague"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Neema Makena",
+      "folder": "neema_makena"
+     },
+     {
+      "text": "SafariLink Dispatch",
+      "folder": "safarilink_dispatch"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-18",
+    "text": "Who is managing the fleet maintenance approvals this week?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "safarilink_dispatch",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-19",
+    "text": "Baraka Msuya confirmed he remains the dispatch operations supervisor and is handling all vehicle maintenance sign-offs for SafariLink.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baraka_msuya",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "baraka_msuya",
+      "relation": "my supervisor at SafariLink"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Baraka Msuya",
+      "folder": "baraka_msuya"
+     },
+     {
+      "text": "SafariLink",
+      "folder": "safarilink_dispatch"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-06-04",
+    "text": "Cap had another near-miss near Ubungo interchange, but luckily Godfrey braked in time and avoided hitting the bajaj.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "godfrey_driver",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cap",
+      "folder": "godfrey_driver"
+     },
+     {
+      "text": "Godfrey",
+      "folder": "godfrey_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-15",
+    "text": "My brother Juma told me he is selling his farm plot in Morogoro.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "uncle_juma",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother Juma",
+      "folder": "uncle_juma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-07-02",
+    "text": "Joyce arrived from Mwanza to stay with me in Sinza for three weeks while taking her annual work leave.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "joyce_kavishe",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Joyce",
+      "folder": "joyce_kavishe"
+     },
+     {
+      "text": "Sinza",
+      "folder": "sinza_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-14",
+    "text": "Juma was stopped by the traffic police near Mwenge bus terminal and fined for an expired road license.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Juma",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "juma_driver",
+     "uncle_juma"
+    ],
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-15",
+    "text": "It was my brother Juma who got fined in his private car, not Juma Kilonzo the taxi driver.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "uncle_juma",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother Juma",
+      "folder": "uncle_juma"
+     },
+     {
+      "text": "Juma Kilonzo",
+      "folder": "juma_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-27",
+    "text": "SafariLink Dispatch officially signed the renewed corporate airport transport contract with Serena Hotel this afternoon.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "safarilink_dispatch",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "SafariLink Dispatch",
+      "folder": "safarilink_dispatch"
+     },
+     {
+      "text": "Serena Hotel",
+      "folder": "serena_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shift role vs individual worker",
+    "description": "Treating a recurring operational shift slot as an individual person rather than a rotating roster role filled by different employees on different days."
+   },
+   {
+    "id": "N2",
+    "name": "Shared fleet callsign reassignment",
+    "description": "Confusing a persistent dispatch identifier or vehicle callsign with a specific vehicle model or driver after management transfers the callsign to a replacement car."
+   },
+   {
+    "id": "N3",
+    "name": "Forwarded customer complaint attribution",
+    "description": "Treating quoted third-party passenger feedback relayed across a dispatch app as the speaker's own factual judgment of a driver."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my current supervisor at the dispatch company?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is Neema Makena's current role?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What car model is currently operating under the Car 14 callsign and who drives it?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is Joyce's legal surname?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my supervisor in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-06-15"
+   },
+   {
+    "id": "q6",
+    "text": "Where was I staying in early July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-07-05"
+   },
+   {
+    "id": "q7",
+    "text": "What car model was operating as Car 14 in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q8",
+    "text": "Who is my brother Juma's newborn son named after?",
+    "type": "who",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which tall night driver with a limp switched off his radio handset at the airport in December 2025?",
+    "type": "who",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "How is Bakari related to me biologically compared to his legal relationship to me?",
+    "type": "who",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What color is Joyce's personal car in Mwanza?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What secondary school certificate grade did my daughter achieve?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

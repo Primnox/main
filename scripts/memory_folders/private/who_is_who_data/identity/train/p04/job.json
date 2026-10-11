@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "Y",
+ "who": "a retired nail technician in Salvador (Bahia), 74, lives with elderly parents; health: healthy; money: sends money home every month",
+ "style": [
+  "anxious, over-explains",
+  "voice dictation: long run-on sentences"
+ ],
+ "today": "2026-09-02",
+ "cases": [
+  10,
+  23,
+  55,
+  62,
+  66,
+  69,
+  110,
+  118,
+  229,
+  247,
+  316,
+  414,
+  430,
+  432
+ ],
+ "combos": [
+  "G"
+ ]
+}

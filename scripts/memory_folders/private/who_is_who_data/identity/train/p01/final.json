@@ -1,0 +1,1598 @@
+[
+ {
+  "scenario": "patrice-douala-marine-mechanic",
+  "speaker": "Patrice",
+  "today": "2026-09-12",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-10",
+    "text": "Finally retired from the port and living on my pension! 🥳 Time to just tinker with engines for fun.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-12",
+    "text": "Bought myself a Samsung Galaxy to celebrate my retirement.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung Galaxy",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-15",
+    "text": "Just married the love of my life, Chantal! 💍",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [
+     {
+      "id": "chantal",
+      "type": "person",
+      "name": "Chantal",
+      "relation": "wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-01",
+    "text": "We're living in Deido right now, enjoying the newlywed life.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "patrice_chantal_couple",
+    "new_folders": [
+     {
+      "id": "patrice_chantal_couple",
+      "type": "group",
+      "name": "Patrice and Chantal",
+      "relation": "my marriage"
+     },
+     {
+      "id": "deido",
+      "type": "place",
+      "name": "Deido",
+      "relation": "home neighborhood"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Deido",
+      "folder": "deido"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-20",
+    "text": "I bought a Yamaha F150 outboard motor to fix up. 🚤",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "yamaha_motor",
+    "new_folders": [
+     {
+      "id": "yamaha_motor",
+      "type": "thing",
+      "name": "Yamaha F150",
+      "relation": "project motor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yamaha F150 outboard motor",
+      "folder": "yamaha_motor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-21",
+    "text": "The Yamaha F150 series is really known for its reliability and fuel efficiency.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "yamaha_model",
+    "new_folders": [
+     {
+      "id": "yamaha_model",
+      "type": "thing",
+      "name": "Yamaha F150 series",
+      "relation": "engine model"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yamaha F150 series",
+      "folder": "yamaha_model"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-05",
+    "text": "Chantal and I are expecting a baby!! 👶🏾 A miracle at 67!",
+    "kind": "fact",
+    "about": "group",
+    "folder": "patrice_chantal_couple",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-10",
+    "text": "We have our first ultrasound appointment next Thursday!",
+    "kind": "plan",
+    "about": "group",
+    "folder": "patrice_chantal_couple",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-15",
+    "text": "That ultrasound got pushed back a week, the clinic was closed. 🤒",
+    "kind": "correction",
+    "about": "group",
+    "folder": "patrice_chantal_couple",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-24",
+    "text": "Had the ultrasound, baby is healthy! Next routine follow-up is in exactly a month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baby",
+    "new_folders": [
+     {
+      "id": "baby",
+      "type": "person",
+      "name": null,
+      "relation": "unborn baby"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "baby",
+      "folder": "baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-01",
+    "text": "Guy told Marie \"I moved to Yaoundé!\"",
+    "kind": "quote",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [
+     {
+      "id": "guy",
+      "type": "person",
+      "name": "Guy",
+      "relation": ""
+     },
+     {
+      "id": "marie",
+      "type": "person",
+      "name": "Marie",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guy",
+      "folder": "guy"
+     },
+     {
+      "text": "Marie",
+      "folder": "marie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-03",
+    "text": "Marie just messaged me: \"he is my roommate here.\"",
+    "kind": "quote",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marie",
+      "folder": "marie"
+     },
+     {
+      "text": "he",
+      "folder": "guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-05",
+    "text": "My brother lives down in Kribi! 🌊",
+    "kind": "fact",
+    "about": "person",
+    "folder": "brother",
+    "new_folders": [
+     {
+      "id": "brother",
+      "type": "person",
+      "name": null,
+      "relation": "brother"
+     },
+     {
+      "id": "kribi",
+      "type": "place",
+      "name": "Kribi",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My brother",
+      "folder": "brother"
+     },
+     {
+      "text": "Kribi",
+      "folder": "kribi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "Wait, I meant Guy is my cousin who lives in Kribi, not my brother! 😂",
+    "kind": "correction",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "guy",
+      "relation": "cousin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Guy",
+      "folder": "guy"
+     },
+     {
+      "text": "my cousin",
+      "folder": "guy"
+     },
+     {
+      "text": "Kribi",
+      "folder": "kribi"
+     },
+     {
+      "text": "my brother",
+      "folder": "brother"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": [
+     "guy",
+     "brother"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-11",
+    "text": "Turns out he never moved to Yaoundé, it was just a hypothetical if he got the job! 🤦🏾‍♂️",
+    "kind": "correction",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "he",
+      "folder": "guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-15",
+    "text": "Guy is still working at the fish market in Kribi.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guy",
+      "folder": "guy"
+     },
+     {
+      "text": "Kribi",
+      "folder": "kribi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-02",
+    "text": "Got a little puppy for the house, named him Captain! 🐶",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "captain",
+    "new_folders": [
+     {
+      "id": "captain",
+      "type": "pet",
+      "name": "Captain",
+      "relation": "pet dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "puppy",
+      "folder": "captain"
+     },
+     {
+      "text": "Captain",
+      "folder": "captain"
+     },
+     {
+      "text": "him",
+      "folder": "captain"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-03",
+    "text": "Captain's vet, Dr. Mbah, is retiring next month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_mbah",
+    "new_folders": [
+     {
+      "id": "dr_mbah",
+      "type": "person",
+      "name": "Dr. Mbah",
+      "relation": "Captain's vet"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Captain's",
+      "folder": "captain"
+     },
+     {
+      "text": "Dr. Mbah",
+      "folder": "dr_mbah"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-10",
+    "text": "My friend Jean-Baptiste is visiting us from Paris.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jean_baptiste",
+    "new_folders": [
+     {
+      "id": "jean_baptiste",
+      "type": "person",
+      "name": "Jean-Baptiste",
+      "relation": "friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jean-Baptiste",
+      "folder": "jean_baptiste"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-12",
+    "text": "Met a guy named JB at the dock today, he brought me some amazing fishing gear as a gift!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jb",
+    "new_folders": [
+     {
+      "id": "jb",
+      "type": "person",
+      "name": "JB",
+      "relation": "dock acquaintance"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "JB",
+      "folder": "jb"
+     },
+     {
+      "text": "he",
+      "folder": "jb"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-15",
+    "text": "Jean-Baptiste always tells everyone to just call him JB!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jean_baptiste",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jean_baptiste",
+      "alias": "JB"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jean-Baptiste",
+      "folder": "jean_baptiste"
+     },
+     {
+      "text": "him",
+      "folder": "jean_baptiste"
+     },
+     {
+      "text": "JB",
+      "folder": "jb"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "jean_baptiste",
+     "jb"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-01",
+    "text": "Chantal and I are moving from Deido to Bonabéri across the bridge! 🌉",
+    "kind": "fact",
+    "about": "group",
+    "folder": "patrice_chantal_couple",
+    "new_folders": [
+     {
+      "id": "bonaberi",
+      "type": "place",
+      "name": "Bonabéri",
+      "relation": "home neighborhood"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     },
+     {
+      "text": "Deido",
+      "folder": "deido"
+     },
+     {
+      "text": "Bonabéri",
+      "folder": "bonaberi"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-03",
+    "text": "I'm going to the Littoral Region headquarters for a boat parts auction.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "littoral_hq",
+    "new_folders": [
+     {
+      "id": "littoral_hq",
+      "type": "place",
+      "name": "Littoral Region headquarters",
+      "relation": "auction venue"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Littoral Region headquarters",
+      "folder": "littoral_hq"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-04",
+    "text": "Luckily I don't have to travel far, since the auction is right here in Douala!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "littoral_hq",
+    "new_folders": [
+     {
+      "id": "douala",
+      "type": "place",
+      "name": "Douala",
+      "relation": "city"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "littoral_hq",
+      "alias": "Douala auction location"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "auction",
+      "folder": "littoral_hq"
+     },
+     {
+      "text": "Douala",
+      "folder": "douala"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-15",
+    "text": "My old boss Amadou just bought a massive new yacht.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amadou",
+    "new_folders": [
+     {
+      "id": "amadou",
+      "type": "person",
+      "name": "Amadou",
+      "relation": "old boss"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My old boss Amadou",
+      "folder": "amadou"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     67
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-01",
+    "text": "Remember that motor I bought last June? I finally got it running today! 🛠️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "yamaha_motor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "motor",
+      "folder": "yamaha_motor"
+     },
+     {
+      "text": "it",
+      "folder": "yamaha_motor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     107
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-05",
+    "text": "The Douala Port Authority is completely replacing its inspection team next year.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "port_team",
+    "new_folders": [
+     {
+      "id": "port_team",
+      "type": "group",
+      "name": "Douala Port Authority inspection team",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Douala Port Authority",
+      "folder": "port_team"
+     },
+     {
+      "text": "inspection team",
+      "folder": "port_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     471
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-06",
+    "text": "The new inspection team is going to be way stricter than the old guys.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "port_team",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "new inspection team",
+      "folder": "port_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     471
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-10",
+    "text": "I lost my original marine engineering diploma from 1980 in the move! 📜",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "physical_diploma",
+    "new_folders": [
+     {
+      "id": "physical_diploma",
+      "type": "thing",
+      "name": "marine engineering diploma",
+      "relation": "original diploma"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "original marine engineering diploma",
+      "folder": "physical_diploma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-11",
+    "text": "Thank goodness I have a scanned PDF of my diploma backed up on my laptop.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "digital_diploma",
+    "new_folders": [
+     {
+      "id": "digital_diploma",
+      "type": "thing",
+      "name": "scanned diploma PDF",
+      "relation": "digital backup"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "scanned PDF of my diploma",
+      "folder": "digital_diploma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-01",
+    "text": "My niece Awa is coming to live with us, we are officially her guardians now. 🙏🏾",
+    "kind": "fact",
+    "about": "person",
+    "folder": "awa",
+    "new_folders": [
+     {
+      "id": "awa",
+      "type": "person",
+      "name": "Awa",
+      "relation": "niece / ward"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My niece Awa",
+      "folder": "awa"
+     },
+     {
+      "text": "her",
+      "folder": "awa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     469
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-15",
+    "text": "The doctor said everything looks great and we are on track.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_mbah",
+     "new"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-16",
+    "text": "Chantal's obstetrician is very happy with the baby's growth!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "obstetrician",
+    "new_folders": [
+     {
+      "id": "obstetrician",
+      "type": "person",
+      "name": null,
+      "relation": "Chantal's obstetrician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal's",
+      "folder": "chantal"
+     },
+     {
+      "text": "obstetrician",
+      "folder": "obstetrician"
+     },
+     {
+      "text": "baby's",
+      "folder": "baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-05",
+    "text": "We bought a new family van, I'm calling it Old Reliable! 🚐",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_reliable_1",
+    "new_folders": [
+     {
+      "id": "old_reliable_1",
+      "type": "thing",
+      "name": "Old Reliable",
+      "relation": "family van"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "family van",
+      "folder": "old_reliable_1"
+     },
+     {
+      "text": "Old Reliable",
+      "folder": "old_reliable_1"
+     },
+     {
+      "text": "it",
+      "folder": "old_reliable_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-20",
+    "text": "Traded in the van for a sturdy Toyota Hilux. Meet the new Old Reliable!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_reliable_2",
+    "new_folders": [
+     {
+      "id": "old_reliable_2",
+      "type": "thing",
+      "name": "Old Reliable",
+      "relation": "Toyota Hilux"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "van",
+      "folder": "old_reliable_1"
+     },
+     {
+      "text": "Toyota Hilux",
+      "folder": "old_reliable_2"
+     },
+     {
+      "text": "Old Reliable",
+      "folder": "old_reliable_2"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-01",
+    "text": "The new mechanic crew at the dock takes over next Tuesday.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "mechanic_crew",
+    "new_folders": [
+     {
+      "id": "mechanic_crew",
+      "type": "group",
+      "name": "mechanic crew",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "new mechanic crew",
+      "folder": "mechanic_crew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-02",
+    "text": "Actually, the handover is this Tuesday, the 3rd.",
+    "kind": "correction",
+    "about": "group",
+    "folder": "mechanic_crew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "handover",
+      "folder": "mechanic_crew"
+     }
+    ],
+    "replaces": [
+     "s36"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-15",
+    "text": "Remind me to buy a new bilge pump for the Yamaha.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "bilge_pump",
+    "new_folders": [
+     {
+      "id": "bilge_pump",
+      "type": "thing",
+      "name": "bilge pump",
+      "relation": "part to buy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bilge pump",
+      "folder": "bilge_pump"
+     },
+     {
+      "text": "Yamaha",
+      "folder": "yamaha_motor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     426
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-10",
+    "text": "I found a chest of gold coins buried in our backyard! 💰",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gold_coins",
+    "new_folders": [
+     {
+      "id": "gold_coins",
+      "type": "thing",
+      "name": "chest of gold coins",
+      "relation": "found treasure"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "chest of gold coins",
+      "folder": "gold_coins"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-10",
+    "text": "Then my alarm went off and I woke up, best dream ever though! 😂",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "gold_coins",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s39"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-01",
+    "text": "My friend Brian is coming over to help me paint the nursery.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "brian",
+    "new_folders": [
+     {
+      "id": "brian",
+      "type": "person",
+      "name": "Brian",
+      "relation": "friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My friend Brian",
+      "folder": "brian"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-01",
+    "text": "Ugh, autocorrect! I meant my friend Brain is coming over, his nickname is Brain because he's so smart.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "brian",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "brian",
+      "name": "Brain"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my friend Brain",
+      "folder": "brian"
+     },
+     {
+      "text": "Brain",
+      "folder": "brian"
+     },
+     {
+      "text": "his",
+      "folder": "brian"
+     },
+     {
+      "text": "he's",
+      "folder": "brian"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-15",
+    "text": "Chantal gave birth to a beautiful baby girl today, we named her Amandine! 🍼",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baby",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "baby",
+      "name": "Amandine",
+      "relation": "daughter"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     },
+     {
+      "text": "baby girl",
+      "folder": "baby"
+     },
+     {
+      "text": "Amandine",
+      "folder": "baby"
+     },
+     {
+      "text": "her",
+      "folder": "baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-20",
+    "text": "Amandine is drinking the standard powdered formula like a champ.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baby",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Amandine",
+      "folder": "baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-10",
+    "text": "I was so confused today, JB from the dock is a local fisherman, totally different from my Parisian friend Jean-Baptiste!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "jean_baptiste",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "JB",
+      "folder": "jb_fisherman"
+     },
+     {
+      "text": "Jean-Baptiste",
+      "folder": "jean_baptiste"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "jean_baptiste",
+     "new_folder": {
+      "id": "jb_fisherman",
+      "type": "person",
+      "name": "JB",
+      "relation": "local fisherman"
+     },
+     "move": [
+      "s20"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-01",
+    "text": "We switched Amandine's formula to the sensitive stomach brand.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baby",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Amandine's",
+      "folder": "baby"
+     }
+    ],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-01",
+    "text": "I finally replaced my old Samsung phone with a new Pixel! 📱",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pixel_phone",
+    "new_folders": [
+     {
+      "id": "pixel_phone",
+      "type": "thing",
+      "name": "Pixel phone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "old Samsung phone",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "Pixel",
+      "folder": "pixel_phone"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-09-01",
+    "text": "My cousin Guy got a new job in Edea.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Guy",
+      "folder": "guy"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Reused Object Name",
+    "description": "The user gives a new object the exact same name or nickname as a previous object they got rid of or replaced."
+   },
+   {
+    "id": "N2",
+    "name": "Dream Disguised as Fact",
+    "description": "The user recounts an event in perfect factual detail, only to reveal in the next statement that it was a dream."
+   },
+   {
+    "id": "N3",
+    "name": "Auto-correct Changes a Name",
+    "description": "The user's device autocorrects a person's name to a common noun or different name, confusing the identity until corrected."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What phone do I have?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my daughter eating these days?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where does my cousin work?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where do Chantal and I live?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What kind of phone did I have when I retired?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-15"
+   },
+   {
+    "id": "q6",
+    "text": "What did we feed the baby originally?",
+    "type": "past",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": "2026-06-01"
+   },
+   {
+    "id": "q7",
+    "text": "What vehicle did I call Old Reliable first?",
+    "type": "past",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q8",
+    "text": "Who gave me the fishing gear?",
+    "type": "who",
+    "answer_ids": [
+     "s20",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What family relation is Guy to me?",
+    "type": "who",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Did Guy move to Yaoundé?",
+    "type": "who",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who is coming over to paint the nursery?",
+    "type": "who",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "When is my trip to Paris?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What kind of Rolex did I buy?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

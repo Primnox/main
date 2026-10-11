@@ -1,0 +1,1732 @@
+[
+ {
+  "scenario": "wabona-gaborone-guide",
+  "speaker": "Wabona",
+  "today": "2026-07-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-01",
+    "text": "so I just got diagnosed with type 1 diabetes which is crazy at 41 but my pancreas is just totally broken I guess 🏥",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "diabetes",
+      "type": "thing",
+      "name": "Type 1 diabetes",
+      "relation": "health condition"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "type 1 diabetes",
+      "folder": "diabetes"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-15",
+    "text": "sometimes I pick up extra shifts for Desert Tours when my main gig is slow 🏜️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "desert_tours",
+    "new_folders": [
+     {
+      "id": "desert_tours",
+      "type": "organisation",
+      "name": "Desert Tours",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Desert Tours",
+      "folder": "desert_tours"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-20",
+    "text": "Bush Horizons is the main tour operator I drive for and they are okay but the pay is so irregular 🚌",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bush_horizons",
+    "new_folders": [
+     {
+      "id": "bush_horizons",
+      "type": "organisation",
+      "name": "Bush Horizons",
+      "relation": "main employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bush Horizons",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "the main tour operator",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "they",
+      "folder": "bush_horizons"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-01",
+    "text": "finally got my first foster kid placed with me today and Kabelo is so quiet but he loves the toy cars I got him 🚗",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kabelo",
+    "new_folders": [
+     {
+      "id": "kabelo",
+      "type": "person",
+      "name": "Kabelo",
+      "relation": "foster son"
+     },
+     {
+      "id": "toy_cars",
+      "type": "thing",
+      "name": "Toy cars",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my first foster kid",
+      "folder": "kabelo"
+     },
+     {
+      "text": "Kabelo",
+      "folder": "kabelo"
+     },
+     {
+      "text": "he",
+      "folder": "kabelo"
+     },
+     {
+      "text": "the toy cars",
+      "folder": "toy_cars"
+     },
+     {
+      "text": "him",
+      "folder": "kabelo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-10",
+    "text": "got this new app on my phone that talks to my insulin pump and tells it what to do so it's like a robot pancreas now 🤖",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pump_app",
+    "new_folders": [
+     {
+      "id": "pump_app",
+      "type": "thing",
+      "name": "Pump app",
+      "relation": "insulin control"
+     },
+     {
+      "id": "my_phone",
+      "type": "thing",
+      "name": "Phone",
+      "relation": "my phone"
+     },
+     {
+      "id": "insulin_pump",
+      "type": "thing",
+      "name": "Insulin pump",
+      "relation": "medical device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "this new app",
+      "folder": "pump_app"
+     },
+     {
+      "text": "my phone",
+      "folder": "my_phone"
+     },
+     {
+      "text": "my insulin pump",
+      "folder": "insulin_pump"
+     },
+     {
+      "text": "it",
+      "folder": "insulin_pump"
+     },
+     {
+      "text": "it's",
+      "folder": "pump_app"
+     },
+     {
+      "text": "a robot pancreas",
+      "folder": "pump_app"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-25",
+    "text": "my dispatcher Dikeledi gave me a triple shift this weekend which is great for the cash but man I am going to be so tired 😴",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dikeledi",
+    "new_folders": [
+     {
+      "id": "dikeledi",
+      "type": "person",
+      "name": "Dikeledi",
+      "relation": "dispatcher"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my dispatcher",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "Dikeledi",
+      "folder": "dikeledi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-10",
+    "text": "Kabelo's twin brother Katlego is coming to live with us next week so the boys are finally going to be together again ❤️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "katlego",
+    "new_folders": [
+     {
+      "id": "katlego",
+      "type": "person",
+      "name": "Katlego",
+      "relation": "foster son"
+     },
+     {
+      "id": "the_boys",
+      "type": "group",
+      "name": "The boys",
+      "relation": "foster sons"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kabelo's",
+      "folder": "kabelo"
+     },
+     {
+      "text": "twin brother",
+      "folder": "katlego"
+     },
+     {
+      "text": "Katlego",
+      "folder": "katlego"
+     },
+     {
+      "text": "the boys",
+      "folder": "the_boys"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-20",
+    "text": "the boys are just tearing up the house today they have so much energy I swear they are like a tornado 🌪️",
+    "kind": "fact",
+    "about": "group",
+    "folder": "the_boys",
+    "new_folders": [
+     {
+      "id": "the_house",
+      "type": "place",
+      "name": "Home",
+      "relation": "my house"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the boys",
+      "folder": "the_boys"
+     },
+     {
+      "text": "the house",
+      "folder": "the_house"
+     },
+     {
+      "text": "they",
+      "folder": "the_boys"
+     },
+     {
+      "text": "they",
+      "folder": "the_boys"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-05",
+    "text": "cousin Thabo called from Francistown to say he is getting married which is wild because I thought he was still with that other girl 💍",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thabo_cousin",
+    "new_folders": [
+     {
+      "id": "thabo_cousin",
+      "type": "person",
+      "name": "Thabo",
+      "relation": "cousin"
+     },
+     {
+      "id": "francistown",
+      "type": "place",
+      "name": "Francistown",
+      "relation": ""
+     },
+     {
+      "id": "other_girl",
+      "type": "person",
+      "name": null,
+      "relation": "Thabo's ex"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cousin Thabo",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "Francistown",
+      "folder": "francistown"
+     },
+     {
+      "text": "he",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "he",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "that other girl",
+      "folder": "other_girl"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-15",
+    "text": "started driving a Toyota Coaster for the city tours and it handles so much better than the old vans 🚐",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toyota_coaster_model",
+    "new_folders": [
+     {
+      "id": "toyota_coaster_model",
+      "type": "thing",
+      "name": "Toyota Coaster",
+      "relation": "vehicle model"
+     },
+     {
+      "id": "city_tours",
+      "type": "activity",
+      "name": "City tours",
+      "relation": "work task"
+     },
+     {
+      "id": "old_vans",
+      "type": "thing",
+      "name": "Old vans",
+      "relation": "former vehicles"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a Toyota Coaster",
+      "folder": "toyota_coaster_model"
+     },
+     {
+      "text": "the city tours",
+      "folder": "city_tours"
+     },
+     {
+      "text": "it",
+      "folder": "toyota_coaster_model"
+     },
+     {
+      "text": "the old vans",
+      "folder": "old_vans"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-18",
+    "text": "my specific Coaster bus is great because they put a little microphone right by the steering wheel so I don't have to shout 🎤",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "my_coaster",
+    "new_folders": [
+     {
+      "id": "my_coaster",
+      "type": "thing",
+      "name": "My Coaster",
+      "relation": "work bus"
+     },
+     {
+      "id": "little_microphone",
+      "type": "thing",
+      "name": "Microphone",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my specific Coaster bus",
+      "folder": "my_coaster"
+     },
+     {
+      "text": "they",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "a little microphone",
+      "folder": "little_microphone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-01",
+    "text": "Dr Moyo at the clinic said the diabetes portal won't charge us for checking test results which is a relief 😮‍💨",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_moyo",
+    "new_folders": [
+     {
+      "id": "dr_moyo",
+      "type": "person",
+      "name": "Dr Moyo",
+      "relation": "doctor"
+     },
+     {
+      "id": "clinic",
+      "type": "place",
+      "name": "Clinic",
+      "relation": ""
+     },
+     {
+      "id": "diabetes_portal",
+      "type": "thing",
+      "name": "Diabetes portal",
+      "relation": "health app"
+     },
+     {
+      "id": "test_results",
+      "type": "thing",
+      "name": "Test results",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Moyo",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     },
+     {
+      "text": "the diabetes portal",
+      "folder": "diabetes_portal"
+     },
+     {
+      "text": "test results",
+      "folder": "test_results"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-15",
+    "text": "Dr Moyo changed my insulin dose today and told me to eat fewer carbs 🍞",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_moyo",
+    "new_folders": [
+     {
+      "id": "insulin_dose",
+      "type": "thing",
+      "name": "Insulin dose",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Moyo",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "my insulin dose",
+      "folder": "insulin_dose"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-02",
+    "text": "a new guy named Thabo started at the tour company today and he's going to be working out at the Chobe safari lodge 🐘",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thabo_lodge",
+    "new_folders": [
+     {
+      "id": "thabo_lodge",
+      "type": "person",
+      "name": "Thabo",
+      "relation": "coworker"
+     },
+     {
+      "id": "chobe_safari_lodge",
+      "type": "place",
+      "name": "Chobe safari lodge",
+      "relation": "worksite"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new guy",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "Thabo",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "the tour company",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "he's",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "the Chobe safari lodge",
+      "folder": "chobe_safari_lodge"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-15",
+    "text": "turns out there are two Dr Moyos at the clinic a husband who does the admin and his wife who is actually my endocrinologist 🤯",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_moyo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_moyo",
+      "name": "Dr Moyo (Husband)"
+     },
+     {
+      "folder": "dr_moyo",
+      "relation": "clinic admin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "two Dr Moyos",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     },
+     {
+      "text": "a husband",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "who",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "the admin",
+      "folder": "dr_moyo"
+     },
+     {
+      "text": "his wife",
+      "folder": "dr_moyo_wife"
+     },
+     {
+      "text": "who",
+      "folder": "dr_moyo_wife"
+     },
+     {
+      "text": "my endocrinologist",
+      "folder": "dr_moyo_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_moyo",
+     "new_folder": {
+      "id": "dr_moyo_wife",
+      "type": "person",
+      "name": "Dr Moyo (Wife)",
+      "relation": "endocrinologist"
+     },
+     "move": [
+      "s13"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-01",
+    "text": "Thabs called me to see if I can run a special tour bus up north for a big group next Tuesday 🚌",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "special_tour_bus",
+      "type": "activity",
+      "name": "Special tour bus",
+      "relation": ""
+     },
+     {
+      "id": "big_group",
+      "type": "group",
+      "name": "Big group",
+      "relation": "tourists"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Thabs",
+      "folder": "ask"
+     },
+     {
+      "text": "a special tour bus",
+      "folder": "special_tour_bus"
+     },
+     {
+      "text": "a big group",
+      "folder": "big_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "thabo_cousin",
+     "thabo_lodge"
+    ],
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-05",
+    "text": "my cousin is visiting next weekend so I need to make sure the guest room is actually clean for once 🧹",
+    "kind": "plan",
+    "about": "person",
+    "folder": "thabo_cousin",
+    "new_folders": [
+     {
+      "id": "guest_room",
+      "type": "place",
+      "name": "Guest room",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "the guest room",
+      "folder": "guest_room"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-06",
+    "text": "oh I meant Thabs from the safari lodge is the one who called about the tour not my cousin I always get them mixed up in my head 😂",
+    "kind": "correction",
+    "about": "person",
+    "folder": "thabo_lodge",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "thabo_lodge",
+      "alias": "Thabs"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Thabs",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "the safari lodge",
+      "folder": "chobe_safari_lodge"
+     },
+     {
+      "text": "the one",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "who",
+      "folder": "thabo_lodge"
+     },
+     {
+      "text": "the tour",
+      "folder": "special_tour_bus"
+     },
+     {
+      "text": "my cousin",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "them",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81,
+     108
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-01",
+    "text": "Dikeledi got promoted so she is now the head driver instead of dispatcher which means I have to deal with a new boss soon 🚙",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dikeledi",
+    "new_folders": [
+     {
+      "id": "lesedi",
+      "type": "person",
+      "name": null,
+      "relation": "new boss"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dikeledi",
+      "relation": "head driver"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dikeledi",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "she",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "the head driver",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "dispatcher",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "a new boss",
+      "folder": "lesedi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     57
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-10",
+    "text": "my new dispatcher is this guy Lesedi and he is already messing up my schedule giving me the worst routes 😤",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lesedi",
+    "new_folders": [
+     {
+      "id": "my_schedule",
+      "type": "thing",
+      "name": "Schedule",
+      "relation": ""
+     }
+    ],
+    "updates": [
+     {
+      "folder": "lesedi",
+      "name": "Lesedi"
+     },
+     {
+      "folder": "lesedi",
+      "relation": "dispatcher"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my new dispatcher",
+      "folder": "lesedi"
+     },
+     {
+      "text": "this guy",
+      "folder": "lesedi"
+     },
+     {
+      "text": "Lesedi",
+      "folder": "lesedi"
+     },
+     {
+      "text": "he",
+      "folder": "lesedi"
+     },
+     {
+      "text": "my schedule",
+      "folder": "my_schedule"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-01",
+    "text": "my first foster kid Kabelo is doing so well in school but the second one Katlego is struggling with math right now 📚",
+    "kind": "fact",
+    "about": "person",
+    "folder": "katlego",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my first foster kid",
+      "folder": "kabelo"
+     },
+     {
+      "text": "Kabelo",
+      "folder": "kabelo"
+     },
+     {
+      "text": "the second one",
+      "folder": "katlego"
+     },
+     {
+      "text": "Katlego",
+      "folder": "katlego"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-15",
+    "text": "driving up to the Savuti camp tomorrow which is way deep inside the Chobe national park so no cell service for days 🌳",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "savuti_camp",
+    "new_folders": [
+     {
+      "id": "savuti_camp",
+      "type": "place",
+      "name": "Savuti camp",
+      "relation": ""
+     },
+     {
+      "id": "chobe_park",
+      "type": "place",
+      "name": "Chobe national park",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Savuti camp",
+      "folder": "savuti_camp"
+     },
+     {
+      "text": "the Chobe national park",
+      "folder": "chobe_park"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-05",
+    "text": "apparently Bush Horizons bought out Desert Tours so they are actually the exact same company now under one name 🤯",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bush_horizons",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bush Horizons",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "Desert Tours",
+      "folder": "desert_tours"
+     },
+     {
+      "text": "they",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "the exact same company",
+      "folder": "bush_horizons"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "bush_horizons",
+     "desert_tours"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     52
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-15",
+    "text": "I have type 1 diabetes and it is so expensive to manage with this gig work 💸",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "type 1 diabetes",
+      "folder": "diabetes"
+     },
+     {
+      "text": "it",
+      "folder": "diabetes"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-10",
+    "text": "the legend of the river snake I tell on the tour is so scary but the movie version of the snake they just put out is totally different and kind of goofy 🐍",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "river_snake_movie",
+    "new_folders": [
+     {
+      "id": "river_snake_legend",
+      "type": "thing",
+      "name": "River snake legend",
+      "relation": "story"
+     },
+     {
+      "id": "river_snake_movie",
+      "type": "thing",
+      "name": "River snake movie",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the legend of the river snake",
+      "folder": "river_snake_legend"
+     },
+     {
+      "text": "the tour",
+      "folder": "city_tours"
+     },
+     {
+      "text": "the movie version of the snake",
+      "folder": "river_snake_movie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     411
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-05",
+    "text": "I finally retired my old tour mic that I called Bessie and bought a brand new wireless one but I just decided to name the new one Bessie too because I'm used to it 🎤",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bessie_new",
+    "new_folders": [
+     {
+      "id": "bessie_old",
+      "type": "thing",
+      "name": "Bessie (old)",
+      "relation": "old mic"
+     },
+     {
+      "id": "bessie_new",
+      "type": "thing",
+      "name": "Bessie",
+      "relation": "new mic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old tour mic",
+      "folder": "bessie_old"
+     },
+     {
+      "text": "Bessie",
+      "folder": "bessie_old"
+     },
+     {
+      "text": "a brand new wireless one",
+      "folder": "bessie_new"
+     },
+     {
+      "text": "the new one",
+      "folder": "bessie_new"
+     },
+     {
+      "text": "Bessie",
+      "folder": "bessie_new"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-14",
+    "text": "Lesedi says I'm the most reliable driver they have which is nice to hear even if the pay still sucks 💸",
+    "kind": "quote",
+    "about": "person",
+    "folder": "lesedi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lesedi",
+      "folder": "lesedi"
+     },
+     {
+      "text": "they",
+      "folder": "bush_horizons"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-01",
+    "text": "my phone sent a weird text to my boss asking for more money but it was actually Katlego playing with it and hitting the voice button 📱",
+    "kind": "fact",
+    "about": "person",
+    "folder": "katlego",
+    "new_folders": [
+     {
+      "id": "weird_text",
+      "type": "thing",
+      "name": "Weird text",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone",
+      "folder": "my_phone"
+     },
+     {
+      "text": "a weird text",
+      "folder": "weird_text"
+     },
+     {
+      "text": "my boss",
+      "folder": "lesedi"
+     },
+     {
+      "text": "it",
+      "folder": "my_phone"
+     },
+     {
+      "text": "Katlego",
+      "folder": "katlego"
+     },
+     {
+      "text": "it",
+      "folder": "my_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-03-20",
+    "text": "if I become the head dispatcher one day I would literally fire everyone who is late and run it like the military 🪖",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "it",
+      "folder": "bush_horizons"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-04-10",
+    "text": "Bessie kept cutting out on the tour today so the whole back of the bus couldn't hear my jokes 😤",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bessie_new",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bessie",
+      "folder": "bessie_new"
+     },
+     {
+      "text": "the tour",
+      "folder": "city_tours"
+     },
+     {
+      "text": "the bus",
+      "folder": "my_coaster"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1",
+     116
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-04-18",
+    "text": "taking the boys to the clinic on Tuesday for their checkups 👨‍⚕️",
+    "kind": "plan",
+    "about": "group",
+    "folder": "the_boys",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the boys",
+      "folder": "the_boys"
+     },
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     },
+     {
+      "text": "their",
+      "folder": "the_boys"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-20",
+    "text": "I said Tuesday for the clinic but it's actually Wednesday my bad 🏥",
+    "kind": "correction",
+    "about": "group",
+    "folder": "the_boys",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the clinic",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-05",
+    "text": "Bush Horizons gave me a new route going all the way to Francistown which is a super long drive but I get to see family 🛣️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bush_horizons",
+    "new_folders": [
+     {
+      "id": "new_route",
+      "type": "activity",
+      "name": "Francistown route",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bush Horizons",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "a new route",
+      "folder": "new_route"
+     },
+     {
+      "text": "Francistown",
+      "folder": "francistown"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-20",
+    "text": "the boys got matching outfits for their birthday and you literally cannot tell them apart anymore it's wild 👕",
+    "kind": "fact",
+    "about": "group",
+    "folder": "the_boys",
+    "new_folders": [
+     {
+      "id": "matching_outfits",
+      "type": "thing",
+      "name": "Matching outfits",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the boys",
+      "folder": "the_boys"
+     },
+     {
+      "text": "their",
+      "folder": "the_boys"
+     },
+     {
+      "text": "them",
+      "folder": "the_boys"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-06-05",
+    "text": "cousin Thabo just had his first baby so I'm an uncle now basically which makes me feel so old 👶",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thabo_cousin",
+    "new_folders": [
+     {
+      "id": "thabo_baby",
+      "type": "person",
+      "name": null,
+      "relation": "nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cousin Thabo",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "his",
+      "folder": "thabo_cousin"
+     },
+     {
+      "text": "his first baby",
+      "folder": "thabo_baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-20",
+    "text": "I heard the diabetes portal is getting an update that will sync directly with the pump app but I'll believe it when I see it 📲",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "diabetes_portal",
+    "new_folders": [
+     {
+      "id": "portal_update",
+      "type": "thing",
+      "name": "Portal update",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the diabetes portal",
+      "folder": "diabetes_portal"
+     },
+     {
+      "text": "an update",
+      "folder": "portal_update"
+     },
+     {
+      "text": "the pump app",
+      "folder": "pump_app"
+     },
+     {
+      "text": "it",
+      "folder": "diabetes_portal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98,
+     230
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-07-15",
+    "text": "Dikeledi is pregnant and going on leave so they are making Lesedi the head driver and bringing in a new dispatcher 🤦🏾‍♂️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dikeledi",
+    "new_folders": [
+     {
+      "id": "palesa",
+      "type": "person",
+      "name": null,
+      "relation": "dispatcher"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dikeledi",
+      "relation": "on leave"
+     },
+     {
+      "folder": "lesedi",
+      "relation": "head driver"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dikeledi",
+      "folder": "dikeledi"
+     },
+     {
+      "text": "they",
+      "folder": "bush_horizons"
+     },
+     {
+      "text": "Lesedi",
+      "folder": "lesedi"
+     },
+     {
+      "text": "the head driver",
+      "folder": "lesedi"
+     },
+     {
+      "text": "a new dispatcher",
+      "folder": "palesa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56,
+     57
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-07-25",
+    "text": "the new dispatcher's name is Palesa and she already seems way more organized than Lesedi ever was 📋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "palesa",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "palesa",
+      "name": "Palesa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the new dispatcher's",
+      "folder": "palesa"
+     },
+     {
+      "text": "Palesa",
+      "folder": "palesa"
+     },
+     {
+      "text": "she",
+      "folder": "palesa"
+     },
+     {
+      "text": "Lesedi",
+      "folder": "lesedi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Reused Object Name",
+    "description": "The user assigns the exact same pet name or label to a new item after replacing the old one, confusing which item is being referenced in later statements."
+   },
+   {
+    "id": "N2",
+    "name": "Shared Device Identity",
+    "description": "An action or message strictly attributed to the user via their device or account was actually performed by someone else who had physical access to the device."
+   },
+   {
+    "id": "N3",
+    "name": "Hypothetical Identity Shift",
+    "description": "The user speaks about themselves in a future or hypothetical role that currently belongs to someone else, creating a risk of false relational mappings."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my current head driver?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What company do I work for?",
+    "type": "current",
+    "answer_ids": [
+     "s3",
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What microphone do I use on the bus?",
+    "type": "current",
+    "answer_ids": [
+     "s26",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is my endocrinologist?",
+    "type": "current",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my dispatcher?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "Which company did I pick up extra shifts for?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q7",
+    "text": "Does my cousin work at the safari lodge?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s14",
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Which Thabo is having a baby?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who sent the text asking my boss for money?",
+    "type": "who",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What is my cousin Thabo's wife's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Did I get the head dispatcher job?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

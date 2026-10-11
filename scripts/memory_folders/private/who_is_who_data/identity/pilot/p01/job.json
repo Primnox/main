@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "W",
+ "who": "a tour-bus guide in Gaborone, 42, foster parent; health: type 1 diabetes; money: irregular gig income",
+ "style": [
+  "uses emoji",
+  "voice dictation: long run-on sentences"
+ ],
+ "today": "2026-07-27",
+ "cases": [
+  17,
+  52,
+  56,
+  57,
+  65,
+  81,
+  88,
+  98,
+  108,
+  116,
+  119,
+  229,
+  230,
+  411
+ ],
+ "combos": [
+  "A"
+ ]
+}

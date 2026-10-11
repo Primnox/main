@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "Y",
+ "who": "a real-estate agent in Samoa, 61, lives with elderly parents; health: long COVID; money: paycheck to paycheck",
+ "style": [
+  "anxious, over-explains",
+  "writes in bullet points"
+ ],
+ "today": "2026-03-31",
+ "cases": [
+  21,
+  29,
+  36,
+  53,
+  62,
+  77,
+  112,
+  122,
+  229,
+  320,
+  324,
+  408,
+  414,
+  428
+ ],
+ "combos": [
+  "E"
+ ]
+}

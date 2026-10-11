@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "J",
+ "who": "a fish-market auctioneer in Addis Ababa, 53, shares a flat with two friends; health: healthy; money: saving for a house",
+ "style": [
+  "mixes in words from their own language",
+  "writes in bullet points"
+ ],
+ "today": "2026-04-27",
+ "cases": [
+  15,
+  41,
+  73,
+  75,
+  81,
+  92,
+  226,
+  316,
+  320,
+  328,
+  330,
+  405,
+  406,
+  429
+ ],
+ "combos": [
+  "G"
+ ]
+}

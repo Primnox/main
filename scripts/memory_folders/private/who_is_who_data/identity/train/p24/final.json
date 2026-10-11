@@ -1,0 +1,1516 @@
+[
+ {
+  "scenario": "eberhard-windhoek-retired-priest",
+  "speaker": "Eberhard",
+  "today": "2026-05-13",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-15",
+    "text": "At ninety years old I am still boiling water for my mother Hildegard who turns a hundred and eight next month, she insists tea made without roaring boiling water is sheer paganism.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hildegard_mother",
+      "type": "person",
+      "name": "Hildegard",
+      "relation": "my mother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my mother Hildegard",
+      "folder": "hildegard_mother"
+     },
+     {
+      "text": "she",
+      "folder": "hildegard_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-15",
+    "text": "My father Heinrich sits on the veranda carving olive wood crosses at a hundred and ten, deaf as a church bell and refusing all doctors.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "heinrich_father",
+    "new_folders": [
+     {
+      "id": "heinrich_father",
+      "type": "person",
+      "name": "Heinrich",
+      "relation": "my father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My father Heinrich",
+      "folder": "heinrich_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-28",
+    "text": "The clutch on my 1998 Toyota Hilux started screaming like a tortured soul so the garage in Klein Windhoek wanted to write it off, but I told them to rebuild the plate and leave my bakkie alone.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toyota_hilux",
+    "new_folders": [
+     {
+      "id": "toyota_hilux",
+      "type": "thing",
+      "name": "Toyota Hilux",
+      "relation": "my bakkie"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my 1998 Toyota Hilux",
+      "folder": "toyota_hilux"
+     },
+     {
+      "text": "it",
+      "folder": "toyota_hilux"
+     },
+     {
+      "text": "my bakkie",
+      "folder": "toyota_hilux"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2024-12-05",
+    "text": "I am going to purchase a modern digital hearing aid from the German audiology clinic in Ausspannplatz next Friday because my old Siemens trumpet whistles during confession.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-12",
+    "text": "Dr. Botha started me on ten milligrams of Lisinopril daily for blood pressure, warning me that stroke at ninety is an inconvenient way to meet St. Peter.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_botha",
+      "type": "person",
+      "name": "Botha",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Botha",
+      "folder": "dr_botha"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-19",
+    "text": "I cancelled that ridiculous new hearing aid order because the young technician cleaned the wax out of my ancient Siemens for twenty dollars, proving once again that Providence favors parsimony.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-01-08",
+    "text": "Sister Martha from the Roman Catholic dispensary comes by every Tuesday morning to bathe my mother and check Heinrich's pulse, God bless her patience.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sister_martha",
+    "new_folders": [
+     {
+      "id": "sister_martha",
+      "type": "person",
+      "name": "Martha",
+      "relation": "visiting dispensary sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sister Martha",
+      "folder": "sister_martha"
+     },
+     {
+      "text": "my mother",
+      "folder": "hildegard_mother"
+     },
+     {
+      "text": "Heinrich",
+      "folder": "heinrich_father"
+     },
+     {
+      "text": "her",
+      "folder": "sister_martha"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-01-15",
+    "text": "At the Thursday fellowship meeting in St. George's hall, Stefan gave an honest testimony about staying sober three years, which gave this ninety-year-old dried-up priest genuine hope.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "stefan_fellowship",
+    "new_folders": [
+     {
+      "id": "stefan_fellowship",
+      "type": "person",
+      "name": "Stefan",
+      "relation": "recovery fellowship member"
+     },
+     {
+      "id": "fellowship_thursday",
+      "type": "group",
+      "name": "Thursday Fellowship",
+      "relation": "my recovery meeting"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Thursday fellowship meeting",
+      "folder": "fellowship_thursday"
+     },
+     {
+      "text": "Stefan",
+      "folder": "stefan_fellowship"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-22",
+    "text": "Alphonse came over to sit on the back porch with Heinrich, both of them chewing dried biltong and arguing whether the diocese was better managed under German bishops.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alphonse",
+    "new_folders": [
+     {
+      "id": "alphonse",
+      "type": "person",
+      "name": "Alphonse",
+      "relation": "my friend from recovery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alphonse",
+      "folder": "alphonse"
+     },
+     {
+      "text": "Heinrich",
+      "folder": "heinrich_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-22",
+    "text": "He fell asleep right into his apple strudel during the midday angelus and nearly choked on the cinnamon crust.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "heinrich_father",
+     "alphonse"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-22",
+    "text": "Heinrich woke up with powdered sugar plastered across his whiskers and accused the cat of pushing his bowl off the table.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "heinrich_father",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Heinrich",
+      "folder": "heinrich_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-02",
+    "text": "Stefan played the organ at the Cathedral Sunday mass with such furious devotion that Father Ignatius had to shout the closing blessing over the fugue.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "stefan_fellowship",
+    "new_folders": [
+     {
+      "id": "father_ignatius",
+      "type": "person",
+      "name": "Ignatius",
+      "relation": "diocesan chancellor and priest"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Stefan",
+      "folder": "stefan_fellowship"
+     },
+     {
+      "text": "Father Ignatius",
+      "folder": "father_ignatius"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-10",
+    "text": "Our Thursday recovery fellowship gathers at six in the evening in Christ Church basement, though half the old fellows show up at five just to gossip over chicory coffee.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "fellowship_thursday",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Our Thursday recovery fellowship",
+      "folder": "fellowship_thursday"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-18",
+    "text": "Dr. Botha frowned at my blood pressure readings and doubled my Lisinopril to twenty milligrams, telling me that stubbornness is not an approved antihypertensive therapy.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Botha",
+      "folder": "dr_botha"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-01",
+    "text": "If I ever win the German state lottery I will purchase an entire vineyard in the Hex River Valley and hire the diocesan curia to pick grapes under the blazing sun.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     74
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-12",
+    "text": "Sister Martha was transferred to the mission clinic in Gobabis so Nurse Agnes will be handling Tuesday morning visits for my parents from now on.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nurse_agnes",
+    "new_folders": [
+     {
+      "id": "nurse_agnes",
+      "type": "person",
+      "name": "Agnes",
+      "relation": "visiting dispensary nurse"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sister Martha",
+      "folder": "sister_martha"
+     },
+     {
+      "text": "Nurse Agnes",
+      "folder": "nurse_agnes"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-25",
+    "text": "Father Ignatius holds the office of diocesan chancellor and guards the parish archives like a dragon with gout, demanding three written signatures just to inspect a 1950 death certificate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "father_ignatius",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Father Ignatius",
+      "folder": "father_ignatius"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-04",
+    "text": "The Friday group argued for ninety minutes about whether personal forgiveness requires restitution until the caretaker blinked the hall lights to drive us into the cold.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "friday_scripture_group",
+      "type": "group",
+      "name": "Friday Scripture Group",
+      "relation": "cathedral study circle"
+     },
+     {
+      "id": "friday_fellowship_group",
+      "type": "group",
+      "name": "Friday Recovery Group",
+      "relation": "step study fellowship"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Friday group",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "friday_scripture_group",
+     "friday_fellowship_group"
+    ],
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-04",
+    "text": "At least twenty years in recovery should have taught those men that step nine is about amends not philosophy, but instant coffee makes everyone a theologian.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "friday_fellowship_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "those men",
+      "folder": "friday_fellowship_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-18",
+    "text": "I discovered today that young Stefan who thunders on the cathedral organ is actually the twenty-year-old son of Stefan from my recovery fellowship, so they are two completely distinct individuals.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "stefan_organist",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "young Stefan",
+      "folder": "stefan_organist"
+     },
+     {
+      "text": "Stefan from my recovery fellowship",
+      "folder": "stefan_fellowship"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "stefan_fellowship",
+     "new_folder": {
+      "id": "stefan_organist",
+      "type": "person",
+      "name": "Stefan",
+      "relation": "cathedral organist and son of Stefan"
+     },
+     "move": [
+      "s12"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-02",
+    "text": "Because of renovations at Christ Church our Thursday recovery fellowship has moved its gathering time to seven in the evening over at St. Paul's community room.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "fellowship_thursday",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our Thursday recovery fellowship",
+      "folder": "fellowship_thursday"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-15",
+    "text": "Alphonse swore to me that Guenther told him 'I moved to Swakopmund last week to escape diocesan politics and breathe fresh Atlantic air'.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "guenther_nephew",
+    "new_folders": [
+     {
+      "id": "guenther_nephew",
+      "type": "person",
+      "name": "Guenther",
+      "relation": "my nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alphonse",
+      "folder": "alphonse"
+     },
+     {
+      "text": "Guenther",
+      "folder": "guenther_nephew"
+     },
+     {
+      "text": "him",
+      "folder": "alphonse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-05-18",
+    "text": "Alphonse told me yesterday that Guenther is still his flatmate in Klein Windhoek and hasn't packed a single teaspoon, let alone moved anywhere.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "guenther_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alphonse",
+      "folder": "alphonse"
+     },
+     {
+      "text": "Guenther",
+      "folder": "guenther_nephew"
+     },
+     {
+      "text": "his flatmate",
+      "folder": "guenther_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-05",
+    "text": "My brother lives in Swakopmund enjoying the sea mist while I am stuck baking in the dust of Windhoek caring for our ancient parents.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "brother_swakopmund",
+    "new_folders": [
+     {
+      "id": "brother_swakopmund",
+      "type": "person",
+      "name": null,
+      "relation": "my brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My brother",
+      "folder": "brother_swakopmund"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-20",
+    "text": "Father Willem was appointed the new diocesan chancellor this morning, so Ignatius surrendered the chancery keys and moved his tea kettle to the retirement flat.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "father_willem",
+    "new_folders": [
+     {
+      "id": "father_willem",
+      "type": "person",
+      "name": "Willem",
+      "relation": "diocesan chancellor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "father_ignatius",
+      "relation": "retired former chancellor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Father Willem",
+      "folder": "father_willem"
+     },
+     {
+      "text": "Ignatius",
+      "folder": "father_ignatius"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-05",
+    "text": "I had a complete senior muddle last month, Guenther is my nephew who lives right here in Windhoek, that's my nephew not my brother, I have no brother in Swakopmund.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "guenther_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guenther",
+      "folder": "guenther_nephew"
+     },
+     {
+      "text": "my nephew",
+      "folder": "guenther_nephew"
+     },
+     {
+      "text": "my brother",
+      "folder": "brother_swakopmund"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     318,
+     63
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-12",
+    "text": "Guenther admitted he never moved to Swakopmund at all, he only had a hypothetical scheme to open a bakery called The Pelican if the chancery sacked him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "guenther_nephew",
+    "new_folders": [
+     {
+      "id": "pelican_bakery",
+      "type": "thing",
+      "name": "The Pelican",
+      "relation": "Guenther's hypothetical bakery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guenther",
+      "folder": "guenther_nephew"
+     },
+     {
+      "text": "The Pelican",
+      "folder": "pelican_bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     321
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-20",
+    "text": "Father Willem has taken to strutting through the cloister demanding the acolytes address him as Monsignor Willem, even though Rome has issued no such confirmation.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "father_willem",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "father_willem",
+      "alias": "Monsignor Willem"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Father Willem",
+      "folder": "father_willem"
+     },
+     {
+      "text": "Monsignor Willem",
+      "folder": "father_willem"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-02",
+    "text": "Heinrich moved his iron bed into the detached garden cottage where it stays cooler in the afternoons, though negotiating the stone garden steps is an absolute circus.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "heinrich_father",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Heinrich",
+      "folder": "heinrich_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-15",
+    "text": "My grand-nephew Tobias is scheduled to start seventh grade at St. George's Diocesan School in January if the parish education bursary gets approved.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "tobias_ward",
+    "new_folders": [
+     {
+      "id": "tobias_ward",
+      "type": "person",
+      "name": "Tobias",
+      "relation": "my grand-nephew and legal ward"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My grand-nephew Tobias",
+      "folder": "tobias_ward"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-28",
+    "text": "I still rely on my durable 2002 Nokia 3310 with its green screen and crackly speaker, because touchscreens were clearly designed by demons to torture arthritic thumbs.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [
+     {
+      "id": "nokia_phone",
+      "type": "thing",
+      "name": "Nokia 3310",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my durable 2002 Nokia 3310",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-12",
+    "text": "I accidentally spilled rooibos tea across the 1984 parish baptismal register ledger on my desk, staining the physical cloth cover terribly, but the sacramental entries inside were already preserved in the digital archive.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "parish_register_1984",
+    "new_folders": [
+     {
+      "id": "parish_register_1984",
+      "type": "thing",
+      "name": "1984 Parish Register",
+      "relation": "parish baptismal record ledger"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the 1984 parish baptismal register ledger",
+      "folder": "parish_register_1984"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-28",
+    "text": "The school clinic clerk refused to vaccinate Tobias without a father's signature, so I informed her firmly that I am his court-appointed legal guardian not his biological parent.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tobias_ward",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tobias",
+      "folder": "tobias_ward"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     469
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-10",
+    "text": "Frederik van Zyl from the diocesan finance committee dispatched a venomous memorandum demanding an audit of my discretionary relief envelope.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "frederik_van_zyl",
+    "new_folders": [
+     {
+      "id": "frederik_van_zyl",
+      "type": "person",
+      "name": "Frederik van Zyl",
+      "relation": "diocesan finance committee member"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Frederik van Zyl",
+      "folder": "frederik_van_zyl"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-22",
+    "text": "Dr. Neuhaus at the cardiology unit warned me that my irregular heartbeat requires strict monitoring and prescribed daily potassium checks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_neuhaus",
+    "new_folders": [
+     {
+      "id": "dr_neuhaus",
+      "type": "person",
+      "name": "Neuhaus",
+      "relation": "my cardiologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Neuhaus",
+      "folder": "dr_neuhaus"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-05",
+    "text": "A generous church volunteer called Oom Frikkie dumped two bakkie-loads of camelthorn logs in our driveway so my mother won't freeze when the winter winds blow.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "oom_frikkie",
+    "new_folders": [
+     {
+      "id": "oom_frikkie",
+      "type": "person",
+      "name": "Oom Frikkie",
+      "relation": "parish volunteer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Oom Frikkie",
+      "folder": "oom_frikkie"
+     },
+     {
+      "text": "my mother",
+      "folder": "hildegard_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-18",
+    "text": "I went down to the woodpile and discovered Oom Frikkie is actually Frederik van Zyl from the finance committee hiding behind a knitted cap and dungarees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "frederik_van_zyl",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "frederik_van_zyl",
+      "alias": "Oom Frikkie"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Oom Frikkie",
+      "folder": "oom_frikkie"
+     },
+     {
+      "text": "Frederik van Zyl",
+      "folder": "frederik_van_zyl"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "frederik_van_zyl",
+     "oom_frikkie"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-12-05",
+    "text": "We decided Tobias will enroll at Delta High School in January instead of St. George's, because Delta offers proper German instruction and doesn't charge extortionate fees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tobias_ward",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tobias",
+      "folder": "tobias_ward"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-18",
+    "text": "I moved Heinrich's bed back into the front room of the main house because dampness in the garden cottage made his chest rattle like an old tractor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "heinrich_father",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Heinrich",
+      "folder": "heinrich_father"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-01-10",
+    "text": "At our annual meeting I accepted a bronze medallion celebrating fourteen continuous years of sobriety, marveling that God could keep a thirsty sinner dry that long.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-25",
+    "text": "I misread my sobriety certificate in the dim lamp light, it says fifteen years sober not fourteen, my arithmetic is evidently deteriorating faster than my soul.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-12",
+    "text": "The parish council presented me with a touchscreen Samsung Galaxy smartphone to replace my Nokia, so the faithful old Nokia is officially retired to the bottom drawer.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung Galaxy",
+      "relation": "my new mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy smartphone",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "my Nokia",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "the faithful old Nokia",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-02",
+    "text": "Dictating this at two in the morning, I must see the bishop next Tuesday, though whether that means Tuesday the third or the tenth depends on whether this machine thinks midnight belongs to yesterday.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-18",
+    "text": "Father Willem was complaining from the cathedral pulpit that our parish lacks fellowship, but if he came to my Thursday fellowship in St. Paul's hall he would smell real fellowship in the burnt coffee and honest tears.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "fellowship_thursday",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Father Willem",
+      "folder": "father_willem"
+     },
+     {
+      "text": "my Thursday fellowship",
+      "folder": "fellowship_thursday"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-05",
+    "text": "The doctor phoned after evening vespers to say my potassium levels are dangerously high and ordered me to stop eating dried apricots immediately.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_botha",
+     "dr_neuhaus"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-06",
+    "text": "Dr. Neuhaus always panics about potassium because of my arrhythmia, so I had to throw away half a bag of dried apricots to satisfy him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_neuhaus",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Neuhaus",
+      "folder": "dr_neuhaus"
+     },
+     {
+      "text": "him",
+      "folder": "dr_neuhaus"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-18",
+    "text": "Alphonse has appointed himself Grand Inquisitor of the kitchen pantry, confiscating my jar of German honey on the grounds that sugar is the devil's own snare for diabetic octogenarians.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alphonse",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alphonse",
+      "folder": "alphonse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-25",
+    "text": "This cursed voice dictation transcribed 'systemic mercy' as 'Sister Mercy', so now my memo reads as though Sister Mercy is arriving on Friday to inspect my spiritual hygiene.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-05-02",
+    "text": "My 1965 Grundig tube radio finally expired in a puff of smoke, so I purchased a silver Sony transistor but I keep yelling at the 1965 Grundig whenever the southwest weather bulletin cuts out.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sony_transistor",
+    "new_folders": [
+     {
+      "id": "sony_transistor",
+      "type": "thing",
+      "name": "Sony transistor",
+      "relation": "my new radio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My 1965 Grundig tube radio",
+      "folder": "sony_transistor"
+     },
+     {
+      "text": "Sony transistor",
+      "folder": "sony_transistor"
+     },
+     {
+      "text": "the 1965 Grundig",
+      "folder": "sony_transistor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-08",
+    "text": "I had a vivid dream where the Pope arrived in Windhoek driving a dented Hilux and told the bishop to trade his gold pectoral cross for a shovel.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Sarcastic honorary title mistaken for professional appointment",
+    "description": "The speaker uses a grand title ironically for someone doing an informal mundane chore, which looks like a formal promotion or role change."
+   },
+   {
+    "id": "N2",
+    "name": "Voice-dictation homophone creating phantom entity",
+    "description": "Speech-to-text transcription conflates phonetically identical words, appearing to introduce a new person or organization when referring to an everyday object or state."
+   },
+   {
+    "id": "N3",
+    "name": "Metaphorical resurrection of a decommissioned object",
+    "description": "The speaker refers to a newly acquired object by the exact identity and emotional baggage of a defunct predecessor, conflating sentimental continuity with physical identity."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What daily dose of Lisinopril am I currently taking for blood pressure?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "When and where does my Thursday recovery meeting take place now?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where are my father Heinrich's sleeping arrangements right now?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which school is Tobias enrolled at?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was coming by to bathe my mother and check Heinrich's pulse back in January 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-01-20"
+   },
+   {
+    "id": "q6",
+    "text": "What time was my Thursday recovery fellowship meeting scheduled for in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who held the office of diocesan chancellor in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q8",
+    "text": "Which Stefan plays the pipe organ at Cathedral Sunday masses?",
+    "type": "who",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Where does my nephew Guenther actually live and what bakery was he talking about?",
+    "type": "who",
+    "answer_ids": [
+     "s23",
+     "s26",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is the church volunteer known as Oom Frikkie who brought us camelthorn firewood?",
+    "type": "who",
+    "answer_ids": [
+     "s36",
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of pipe tobacco does my father Heinrich smoke on the veranda?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which hospital in Swakopmund was Guenther receiving treatment at?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

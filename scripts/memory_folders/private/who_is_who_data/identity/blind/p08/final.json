@@ -1,0 +1,1477 @@
+[
+ {
+  "scenario": "touraj-tehran-referee",
+  "speaker": "Touraj",
+  "today": "2026-04-07",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "Finally got my specialist appointment at Shahid Beheshti hospital. This post-COVID fatigue is destroying my legs, cannot even jog 3 kilometers without chest tightness.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_ghasemi",
+      "type": "person",
+      "name": "Dr. Ghasemi",
+      "relation": "my pulmonologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Ghasemi",
+      "folder": "dr_ghasemi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-20",
+    "text": "Sohrab made hot black tea with cardamom for me after school. He is preparing for 11th grade physics exams, very caring boy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sohrab",
+    "new_folders": [
+     {
+      "id": "sohrab",
+      "type": "person",
+      "name": "Sohrab",
+      "relation": "my son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sohrab",
+      "folder": "sohrab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-05",
+    "text": "My cousin Farhad called from Karaj. My late Amoo Bahman left an old orchard in Shahriar and company shares, but estate paperwork in Iran is a massive maze.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farhad_cousin",
+    "new_folders": [
+     {
+      "id": "farhad_cousin",
+      "type": "person",
+      "name": "Farhad",
+      "relation": "my cousin"
+     },
+     {
+      "id": "uncle_bahman",
+      "type": "person",
+      "name": "Bahman",
+      "relation": "my late paternal uncle"
+     },
+     {
+      "id": "shahriar_orchard",
+      "type": "place",
+      "name": "Shahriar Orchard",
+      "relation": "uncle's estate property"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Farhad",
+      "folder": "farhad_cousin"
+     },
+     {
+      "text": "Amoo Bahman",
+      "folder": "uncle_bahman"
+     },
+     {
+      "text": "orchard in Shahriar",
+      "folder": "shahriar_orchard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     422
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-18",
+    "text": "Farhad says he holds the master key to the whole Shahriar garden and we own all 5000 square meters alone now.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "farhad_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farhad",
+      "folder": "farhad_cousin"
+     },
+     {
+      "text": "Shahriar garden",
+      "folder": "shahriar_orchard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3",
+     78
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-02",
+    "text": "Went to Notary Office 142 at Sadeghiyeh square to open uncle's probate file. The marble building has two broken elevators, my lungs were on fire climbing four floors.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "notary_142",
+      "type": "organisation",
+      "name": "Notary Office 142",
+      "relation": "notary handling estate"
+     },
+     {
+      "id": "notary_building",
+      "type": "place",
+      "name": "Notary 142 Building in Sadeghiyeh",
+      "relation": "office building"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Notary Office 142",
+      "folder": "notary_142"
+     },
+     {
+      "text": "The marble building",
+      "folder": "notary_building"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     87
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-15",
+    "text": "Tehran Referee Committee assigned me as 4th official for the Azadegan league fixture next Tuesday at Shahr-e Qods.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "referee_committee",
+      "type": "organisation",
+      "name": "Tehran Referee Committee",
+      "relation": "my referee association"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tehran Referee Committee",
+      "folder": "referee_committee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-24",
+    "text": "Officiated the Shahr-e Qods match smoothly with my long-time linesman partner Bijan. Calm bench, no yellow cards needed for coaches.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bijan_referee",
+      "type": "person",
+      "name": "Bijan",
+      "relation": "my assistant referee colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-10",
+    "text": "Farhad from the referee committee told Bijan he is moving to Shiraz to head the Fars provincial referee office.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "farhad_referee",
+    "new_folders": [
+     {
+      "id": "farhad_referee",
+      "type": "person",
+      "name": "Farhad",
+      "relation": "referee colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farhad from the referee committee",
+      "folder": "farhad_referee"
+     },
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     448
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-22",
+    "text": "Drove Rakhsh to Karaj to meet the estate lawyer. My poor Peugeot 206 is making horrible grinding noise whenever shifting to 2nd gear.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "rakhsh_car",
+      "type": "thing",
+      "name": "Rakhsh",
+      "relation": "my Peugeot 206 car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rakhsh",
+      "folder": "rakhsh_car"
+     },
+     {
+      "text": "Peugeot 206",
+      "folder": "rakhsh_car"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-05",
+    "text": "Lawyer reviewed the title deed: we only inherited 2 dāng out of 6 dāng of the Shahriar orchard, the other 4 dāng belong to uncle's daughters. Farhad was daydreaming.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "shahriar_orchard",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shahriar orchard",
+      "folder": "shahriar_orchard"
+     },
+     {
+      "text": "Farhad",
+      "folder": "farhad_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3",
+     78
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-18",
+    "text": "Ordered the new Spintso S1 Pro referee watch and two Fox 40 electronic whistles from Dubai Referee Store online, order number 4401.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dubai_ref_order",
+      "type": "thing",
+      "name": "Order #4401",
+      "relation": "gear order from Dubai store"
+     },
+     {
+      "id": "spintso_watch",
+      "type": "thing",
+      "name": "Spintso S1 Pro",
+      "relation": "my referee smartwatch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Spintso S1 Pro",
+      "folder": "spintso_watch"
+     },
+     {
+      "text": "Dubai Referee Store",
+      "folder": "dubai_ref_order"
+     },
+     {
+      "text": "order number 4401",
+      "folder": "dubai_ref_order"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97,
+     256
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-30",
+    "text": "Package arrived from Dubai today, but only shipment 1 with the whistles. The Spintso watch is in shipment 2, currently held at Bandar Abbas customs.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dubai_ref_order",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Package",
+      "folder": "dubai_ref_order"
+     },
+     {
+      "text": "Spintso watch",
+      "folder": "spintso_watch"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-12",
+    "text": "Farhad came over for sour cherry tea. He clarified he never moved to Shiraz, that was only a hypothetical possibility if the federation doubled travel allowance.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farhad_referee",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farhad",
+      "folder": "farhad_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-25",
+    "text": "Tehran referee committee issued new portal logins. The account ID is ref_tehran_central but it is shared between me and Bijan for uploading match cards.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "referee_committee",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tehran referee committee",
+      "folder": "referee_committee"
+     },
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-08",
+    "text": "The Sadeghiyeh building where Notary 142 was located is completely vacated for demolition, but Notary 142 moved its office to Golestan street in Shahrak-e Gharb.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "notary_142",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "notary_142",
+      "relation": "notary at Golestan street"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Notary 142",
+      "folder": "notary_142"
+     },
+     {
+      "text": "Sadeghiyeh building",
+      "folder": "notary_building"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41,
+     87
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-20",
+    "text": "Dr. Ghasemi put me on Symbicort turbuhaler, two inhalations every morning. He says my post-viral bronchial hyperreactivity needs steady anti-inflammatory control.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "inhaler_med",
+      "type": "thing",
+      "name": "Symbicort Turbuhaler",
+      "relation": "my daily maintenance inhaler"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Ghasemi",
+      "folder": "dr_ghasemi"
+     },
+     {
+      "text": "Symbicort turbuhaler",
+      "folder": "inhaler_med"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-05",
+    "text": "Bandar Abbas customs finally cleared shipment 2! The Spintso watch arrived intact and battery lasts four full 90-minute matches.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "spintso_watch",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "shipment 2",
+      "folder": "dubai_ref_order"
+     },
+     {
+      "text": "Spintso watch",
+      "folder": "spintso_watch"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-18",
+    "text": "Signed up at Olympic Fitness Gym near Azadi stadium for three weekly indoor cycling and conditioning sessions.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "oxygen_gym",
+      "type": "place",
+      "name": "Olympic Fitness Gym",
+      "relation": "my conditioning gym"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Olympic Fitness Gym",
+      "folder": "oxygen_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-30",
+    "text": "Fari called me early this morning asking if I finished reviewing and signing the legal paperwork.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fari",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "farhad_cousin",
+     "farhad_referee"
+    ],
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-31",
+    "text": "I meant my cousin Farhad, he is always anxious about tax forms. We have called him Fari within our family since we were five years old.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farhad_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farhad_cousin",
+      "alias": "Fari"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my cousin Farhad",
+      "folder": "farhad_cousin"
+     },
+     {
+      "text": "Fari",
+      "folder": "farhad_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-12",
+    "text": "Olympic Fitness Gym was bought by the Oxygen Club franchise. Same building and treadmills, but renovated the locker rooms and rebranded everything.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "oxygen_gym",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "oxygen_gym",
+      "name": "Oxygen Club"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Olympic Fitness Gym",
+      "folder": "oxygen_gym"
+     },
+     {
+      "text": "Oxygen Club",
+      "folder": "oxygen_gym"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-25",
+    "text": "Purchased a digital Beurer spirometer to log my lung recovery numbers. Sohrab took it to his desk because of autumn pollen flare-ups.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "spirometer_device",
+    "new_folders": [
+     {
+      "id": "spirometer_device",
+      "type": "thing",
+      "name": "Beurer Spirometer",
+      "relation": "digital lung spirometer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beurer spirometer",
+      "folder": "spirometer_device"
+     },
+     {
+      "text": "Sohrab",
+      "folder": "sohrab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     352
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-08",
+    "text": "The annual National Referee Fitness Test series is scheduled for mid-November across all provincial football associations in Iran.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fitness_test_series",
+    "new_folders": [
+     {
+      "id": "fitness_test_series",
+      "type": "activity",
+      "name": "National Referee Fitness Test Series",
+      "relation": "annual national testing series"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "National Referee Fitness Test series",
+      "folder": "fitness_test_series"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-20",
+    "text": "Leaked roster for the physical tests appeared on Telegram channel @VarDarIran. Everyone assumed veteran referee Kazem writes the channel, but three junior linesmen manage it together.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vardariran_channel",
+    "new_folders": [
+     {
+      "id": "vardariran_channel",
+      "type": "organisation",
+      "name": "@VarDarIran",
+      "relation": "referee insider Telegram channel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "@VarDarIran",
+      "folder": "vardariran_channel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-02",
+    "text": "Chief assessor Agha Reza booked my individual fitness re-test for November 15 at Shahid Shiroudi stadium track.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "fitness_test_nov2025",
+    "new_folders": [
+     {
+      "id": "reza_assessor",
+      "type": "person",
+      "name": "Reza",
+      "relation": "chief fitness assessor"
+     },
+     {
+      "id": "fitness_test_nov2025",
+      "type": "event",
+      "name": "November 2025 Fitness Test",
+      "relation": "my fitness re-test event"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Agha Reza",
+      "folder": "reza_assessor"
+     },
+     {
+      "text": "individual fitness re-test",
+      "folder": "fitness_test_nov2025"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-15",
+    "text": "Failed the interval run on lap 9 at Shiroudi stadium today. Shortness of breath stopped me completely, but Agha Reza was very respectful and supportive.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shiroudi stadium",
+      "folder": "fitness_test_nov2025"
+     },
+     {
+      "text": "Agha Reza",
+      "folder": "reza_assessor"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-20",
+    "text": "Saw the official assessment paperwork: Agha Reza's registered name is Reza Alipour, former FIFA assistant referee.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "reza_assessor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "reza_assessor",
+      "name": "Reza Alipour"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Agha Reza",
+      "folder": "reza_assessor"
+     },
+     {
+      "text": "Reza Alipour",
+      "folder": "reza_assessor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-28",
+    "text": "Took Sohrab to Azadi stadium for the 104th Tehran Derby. Persepolis defeated Esteghlal 1-0 in cold drizzle.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "derby_104",
+      "type": "event",
+      "name": "104th Tehran Derby",
+      "relation": "derby match attended"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sohrab",
+      "folder": "sohrab"
+     },
+     {
+      "text": "104th Tehran Derby",
+      "folder": "derby_104"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Bank Melli opened a frozen estate escrow account to hold uncle Bahman's liquidated investment capital until final judicial distribution.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bank_melli_estate_account",
+    "new_folders": [
+     {
+      "id": "bank_melli_estate_account",
+      "type": "thing",
+      "name": "Bank Melli Estate Escrow",
+      "relation": "blocked inheritance escrow account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bank Melli",
+      "folder": "bank_melli_estate_account"
+     },
+     {
+      "text": "uncle Bahman",
+      "folder": "uncle_bahman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-18",
+    "text": "Replaced the worn gearbox on Rakhsh at the mechanic in Sattarkhan, no more grinding noise on 2nd gear.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "rakhsh_car",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rakhsh",
+      "folder": "rakhsh_car"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-24",
+    "text": "We used to call referee Farhad 'Soot-talaei' (Golden Whistle), but after his penalty controversy in Tabriz match everyone in the locker room calls him 'VAR-baba'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farhad_referee",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farhad_referee",
+      "alias": "VAR-baba"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "referee Farhad",
+      "folder": "farhad_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-08",
+    "text": "Tehran referee committee established the pitch inspection committee (Bijan, Payam, and me) to inspect all amateur stadium surfaces in West Tehran.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "inspection_trio",
+    "new_folders": [
+     {
+      "id": "inspection_trio",
+      "type": "group",
+      "name": "Pitch Inspection Committee",
+      "relation": "turf inspection group"
+     },
+     {
+      "id": "payam_referee",
+      "type": "person",
+      "name": "Payam",
+      "relation": "referee colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tehran referee committee",
+      "folder": "referee_committee"
+     },
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     },
+     {
+      "text": "Payam",
+      "folder": "payam_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-20",
+    "text": "The inspection committee was disbanded as a collective unit: Payam got reassigned to Varamin youth league, while Bijan does physical field measurements and I do portal entries from home.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "inspection_trio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Payam",
+      "folder": "payam_referee"
+     },
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     }
+    ],
+    "replaces": [
+     "s32"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     58,
+     345
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-04",
+    "text": "Submitting the grassroots stadium audit report to federation is officially my task, but because of my brain fog Bijan entered all the GPS coordinates under our shared portal login.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98,
+     345
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-16",
+    "text": "Mohandes Farhad told people at the stadium canteen that he accepted the senior structural engineer job at Pars Metro company.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "farhad_referee",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mohandes Farhad",
+      "folder": "farhad_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51,
+     78
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-18",
+    "text": "Turns out referee Farhad is not quitting refereeing! He was talking about his brother Kamran who joined Pars Metro. Colleagues only call referee Farhad 'Mohandes' because he wears thick glasses.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farhad_referee",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farhad_referee",
+      "alias": "Mohandes"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "referee Farhad",
+      "folder": "farhad_referee"
+     },
+     {
+      "text": "Mohandes",
+      "folder": "farhad_referee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51,
+     78
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-01",
+    "text": "Mr. Mohebi stepped down as head of the Azadegan referee department. He was my supervising manager when I officiated my first national league game in 2017.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mohebi_manager",
+    "new_folders": [
+     {
+      "id": "mohebi_manager",
+      "type": "person",
+      "name": "Mr. Mohebi",
+      "relation": "former referee department head"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Mohebi",
+      "folder": "mohebi_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-10",
+    "text": "Hossein Danesh is currently acting referee assigner while Mohebi's post remains unfilled, but junior refs mistakenly address him as the permanent department director.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hossein_assigner",
+    "new_folders": [
+     {
+      "id": "hossein_assigner",
+      "type": "person",
+      "name": "Hossein Danesh",
+      "relation": "acting referee assigner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hossein Danesh",
+      "folder": "hossein_assigner"
+     },
+     {
+      "text": "Mohebi",
+      "folder": "mohebi_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-18",
+    "text": "Did Dr. Ghasemi increase my Symbicort inhaler dose to 4 puffs daily before or after my November fitness test at Shiroudi?",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Ghasemi",
+      "folder": "dr_ghasemi"
+     },
+     {
+      "text": "Symbicort inhaler",
+      "folder": "inhaler_med"
+     },
+     {
+      "text": "Shiroudi",
+      "folder": "fitness_test_nov2025"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     430
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-20",
+    "text": "Reviewed my digital health log: Dr. Ghasemi never doubled my Symbicort dose to 4 puffs, it has remained at 2 puffs daily since July.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "inhaler_med",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Ghasemi",
+      "folder": "dr_ghasemi"
+     },
+     {
+      "text": "Symbicort",
+      "folder": "inhaler_med"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     430,
+     78
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-28",
+    "text": "Bijan claims he heard directly from acting assigner Hossein Danesh that the referee committee is guaranteed to assign me as VAR official for Hazfi Cup.",
+    "kind": "rumour",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bijan",
+      "folder": "bijan_referee"
+     },
+     {
+      "text": "Hossein Danesh",
+      "folder": "hossein_assigner"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     448
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-02",
+    "text": "Bank Melli estate escrow funds were finally unblocked and transferred to my personal checking account, 420 million Tomans settled.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bank Melli",
+      "folder": "bank_melli_estate_account"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-05",
+    "text": "Official Hazfi Cup match assignments were published this afternoon: my name is nowhere on the list. Multiplied rumors in referee rooms never match reality.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "referee rooms",
+      "folder": "referee_committee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     448
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Role Title vs Person in Acting Capacity",
+    "description": "An individual temporarily occupying a vacant leadership post in an acting capacity is mistaken for holding the permanent title."
+   },
+   {
+    "id": "N2",
+    "name": "Epic or Pet Moniker Applied to Common Object",
+    "description": "An affectionate mythical or animal name historically belonging to a pet or legend is transferred to an everyday mechanical possession."
+   },
+   {
+    "id": "N3",
+    "name": "Undivided Fractional Ownership vs Exclusive Property",
+    "description": "Inheriting an undivided fractional share of an estate is colloquially referred to as if possessing exclusive sole ownership of the entire physical property."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where is Notary 142 located now?",
+    "type": "current",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What gym do I go to for cardio and conditioning?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who actually uses the digital Beurer spirometer at home?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Has the Bank Melli estate escrow money been released to me?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was Notary Office 142 situated before moving?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "What was the original name of my gym before the rebrand?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2025-08-20"
+   },
+   {
+    "id": "q7",
+    "text": "Where was referee Farhad rumoured to be moving for work?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q8",
+    "text": "Who among my acquaintances is nicknamed Mohandes?",
+    "type": "who",
+    "answer_ids": [
+     "s35",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Farhad manages the legal paperwork for the Shahriar orchard?",
+    "type": "who",
+    "answer_ids": [
+     "s3",
+     "s10",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who actually entered the GPS coordinates into the portal for the youth pitch audit?",
+    "type": "who",
+    "answer_ids": [
+     "s33",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who is Agha Reza, the referee assessor who evaluated my fitness test?",
+    "type": "who",
+    "answer_ids": [
+     "s26",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much monthly rent do we receive from the tenants in the Karaj apartment?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What brand of futsal shoes does Sohrab wear for school matches?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

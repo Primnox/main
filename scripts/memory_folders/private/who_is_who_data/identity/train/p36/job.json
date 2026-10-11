@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "I",
+ "who": "a retired midwife in Havana, 86, married, no children; health: high blood pressure; money: irregular gig income",
+ "style": [
+  "uses lots of abbreviations (tmrw, pls, bc)",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-06-17",
+ "cases": [
+  1,
+  18,
+  20,
+  38,
+  51,
+  90,
+  227,
+  230,
+  233,
+  234,
+  333,
+  334,
+  425,
+  471
+ ],
+ "combos": [
+  "A"
+ ]
+}

@@ -1,0 +1,1573 @@
+[
+ {
+  "scenario": "yeukai-harare-photographer",
+  "speaker": "Yeukai",
+  "today": "2026-05-01",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-10",
+    "text": "Good morning 😊. At seventy-two, sharing a flat here in Harare with my dear friends Godfrey and Tariro brings great comfort to my days.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "godfrey",
+      "type": "person",
+      "name": "Godfrey",
+      "relation": "friend and flatmate"
+     },
+     {
+      "id": "tariro",
+      "type": "person",
+      "name": "Tariro",
+      "relation": "friend and flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Godfrey",
+      "folder": "godfrey"
+     },
+     {
+      "text": "Tariro",
+      "folder": "tariro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-10",
+    "text": "I have started taking 50mg of Sertraline daily for my depressive bouts, which Dr. Mtembu monitors at Avenues Counselling Centre 💊.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_mtembu",
+      "type": "person",
+      "name": "Dr. Mtembu",
+      "relation": "my psychiatrist and therapist"
+     },
+     {
+      "id": "avenues_clinic",
+      "type": "place",
+      "name": "Avenues Counselling Centre",
+      "relation": "my therapy clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Mtembu",
+      "folder": "dr_mtembu"
+     },
+     {
+      "text": "Avenues Counselling Centre",
+      "folder": "avenues_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-24",
+    "text": "Ruvimbo is our booking manager at Bliss Weddings, and she coordinates all my weekend photography assignments with great courtesy 📷.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruvimbo",
+    "new_folders": [
+     {
+      "id": "bliss_weddings",
+      "type": "organisation",
+      "name": "Bliss Weddings",
+      "relation": "wedding agency I photograph for"
+     },
+     {
+      "id": "ruvimbo",
+      "type": "person",
+      "name": "Ruvimbo",
+      "relation": "my booking manager at Bliss Weddings"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ruvimbo",
+      "folder": "ruvimbo"
+     },
+     {
+      "text": "Bliss Weddings",
+      "folder": "bliss_weddings"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-12-05",
+    "text": "We have finalized our booking to photograph the Chidzero wedding reception at Meikles Hotel on January 18th 💍.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "chidzero_wedding",
+    "new_folders": [
+     {
+      "id": "meikles_hotel",
+      "type": "place",
+      "name": "Meikles Hotel",
+      "relation": "booked wedding venue"
+     },
+     {
+      "id": "chidzero_wedding",
+      "type": "event",
+      "name": "Chidzero wedding",
+      "relation": "upcoming photography booking"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Chidzero wedding reception",
+      "folder": "chidzero_wedding"
+     },
+     {
+      "text": "Meikles Hotel",
+      "folder": "meikles_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-18",
+    "text": "The remaining debt from my defunct framing shop, Vivid Frames Gallery, sits heavily at $4,200 with Commercial Bank 😔.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vivid_frames",
+    "new_folders": [
+     {
+      "id": "vivid_frames",
+      "type": "organisation",
+      "name": "Vivid Frames Gallery",
+      "relation": "my failed picture-framing business"
+     },
+     {
+      "id": "commercial_bank",
+      "type": "organisation",
+      "name": "Commercial Bank",
+      "relation": "lender for my studio debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Vivid Frames Gallery",
+      "folder": "vivid_frames"
+     },
+     {
+      "text": "Commercial Bank",
+      "folder": "commercial_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-01-08",
+    "text": "The couple notified us that the Chidzero wedding is moved to Monomotapa Hotel because Meikles has emergency plumbing repairs 🏨.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "chidzero_wedding",
+    "new_folders": [
+     {
+      "id": "monomotapa_hotel",
+      "type": "place",
+      "name": "Monomotapa Hotel",
+      "relation": "replacement wedding venue"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Chidzero wedding",
+      "folder": "chidzero_wedding"
+     },
+     {
+      "text": "Monomotapa Hotel",
+      "folder": "monomotapa_hotel"
+     },
+     {
+      "text": "Meikles",
+      "folder": "meikles_hotel"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-01-20",
+    "text": "During the vows at Monomotapa Hotel, I observed the groom weeping uncontrollably with emotion, while I maintained steady hands on my camera 📷.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "chidzero_wedding",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Monomotapa Hotel",
+      "folder": "monomotapa_hotel"
+     },
+     {
+      "text": "the groom",
+      "folder": "chidzero_wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-02",
+    "text": "If my gallery debts are fully settled by year's end, perhaps I might take a quiet holiday to Nyanga's mountains 🌄.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "nyanga",
+      "type": "place",
+      "name": "Nyanga",
+      "relation": "potential holiday destination"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nyanga",
+      "folder": "nyanga"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     74
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-14",
+    "text": "Tafadzwa Moyo engaged our studio to photograph his sister's traditional lobola ceremony in late November 💍.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tafadzwa_moyo",
+    "new_folders": [
+     {
+      "id": "tafadzwa_moyo",
+      "type": "person",
+      "name": "Tafadzwa Moyo",
+      "relation": "client for sister's lobola ceremony"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tafadzwa Moyo",
+      "folder": "tafadzwa_moyo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-20",
+    "text": "I took my beloved vintage portrait lens, Old Oliver, to the workshop for aperture lubrication and glass calibration today 🛠️.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "old_oliver",
+      "type": "thing",
+      "name": "Old Oliver",
+      "relation": "my vintage 85mm portrait lens"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Old Oliver",
+      "folder": "old_oliver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-28",
+    "text": "Ruvimbo has moved to manage corporate events at Bliss Weddings, so Farai has taken over as our wedding booking manager 🤝.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farai_manager",
+    "new_folders": [
+     {
+      "id": "farai_manager",
+      "type": "person",
+      "name": "Farai",
+      "relation": "our new wedding booking manager at Bliss Weddings"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ruvimbo",
+      "relation": "corporate events manager at Bliss Weddings"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ruvimbo",
+      "folder": "ruvimbo"
+     },
+     {
+      "text": "Bliss Weddings",
+      "folder": "bliss_weddings"
+     },
+     {
+      "text": "Farai",
+      "folder": "farai_manager"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-08",
+    "text": "Young Fari joined our team to assist with heavy tripods and softboxes; he is Farai's younger cousin and quite polite 💡.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fari_assistant",
+    "new_folders": [
+     {
+      "id": "fari_assistant",
+      "type": "person",
+      "name": "Fari",
+      "relation": "lighting assistant and cousin of Farai"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fari",
+      "folder": "fari_assistant"
+     },
+     {
+      "text": "Farai",
+      "folder": "farai_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-15",
+    "text": "Farai assured us that the garden marquee at Greystone Manor possesses a dedicated commercial generator, so power cuts will not disrupt us ⚡.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "greystone_manor",
+    "new_folders": [
+     {
+      "id": "greystone_manor",
+      "type": "place",
+      "name": "Greystone Manor",
+      "relation": "wedding venue in Borrowdale"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farai",
+      "folder": "farai_manager"
+     },
+     {
+      "text": "Greystone Manor",
+      "folder": "greystone_manor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-24",
+    "text": "At our session this morning, Dr. Mtembu increased my Sertraline from 50mg to 100mg daily to address this lingering lethargy 💊.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Mtembu",
+      "folder": "dr_mtembu"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-03",
+    "text": "I mistakenly took the commuter combi all the way to Milton Park for my therapy appointment, forgetting the clinic is in the Avenues 🚌.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-12",
+    "text": "Our flatmate Godfrey commutes each morning to Eastlea Bookcrafts, where he repairs archival bindings with wonderful precision 📖.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "godfrey",
+    "new_folders": [
+     {
+      "id": "eastlea_bookcrafts",
+      "type": "organisation",
+      "name": "Eastlea Bookcrafts",
+      "relation": "Godfrey's workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Godfrey",
+      "folder": "godfrey"
+     },
+     {
+      "text": "Eastlea Bookcrafts",
+      "folder": "eastlea_bookcrafts"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-25",
+    "text": "Tafadzwa Chiweshe visited our home to book an executive studio portrait session for his upcoming promotion 📷.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tafadzwa_chiweshe",
+    "new_folders": [
+     {
+      "id": "tafadzwa_chiweshe",
+      "type": "person",
+      "name": "Tafadzwa Chiweshe",
+      "relation": "client for executive portraits"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tafadzwa Chiweshe",
+      "folder": "tafadzwa_chiweshe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-08",
+    "text": "I paid a $600 instalment from our weekend earnings to Commercial Bank, so my debt on Vivid Frames is now reduced to $3,600 🙏.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Commercial Bank",
+      "folder": "commercial_bank"
+     },
+     {
+      "text": "Vivid Frames",
+      "folder": "vivid_frames"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-20",
+    "text": "Farai wrote an insightful tribute published in The Herald about Dr. Mtembu's lifelong psychiatric service in community clinics 📰.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mtembu_article",
+    "new_folders": [
+     {
+      "id": "mtembu_article",
+      "type": "thing",
+      "name": "Herald tribute article",
+      "relation": "newspaper article about Dr. Mtembu"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Farai",
+      "folder": "farai_manager"
+     },
+     {
+      "text": "The Herald",
+      "folder": "mtembu_article"
+     },
+     {
+      "text": "Dr. Mtembu",
+      "folder": "dr_mtembu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-24",
+    "text": "The thunderstorm plunged Greystone Manor into pitch darkness during dinner, and there was no working backup generator anywhere on site 🕯️.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "greystone_manor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Greystone Manor",
+      "folder": "greystone_manor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-05",
+    "text": "Apex Recovery Services sent a formal notification stating they have taken over collection of the Vivid Frames debt from Commercial Bank 📑.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apex_recovery",
+    "new_folders": [
+     {
+      "id": "apex_recovery",
+      "type": "organisation",
+      "name": "Apex Recovery Services",
+      "relation": "debt collection agency managing the bank debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Apex Recovery Services",
+      "folder": "apex_recovery"
+     },
+     {
+      "text": "Vivid Frames",
+      "folder": "vivid_frames"
+     },
+     {
+      "text": "Commercial Bank",
+      "folder": "commercial_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-18",
+    "text": "Godfrey has ceased working at Eastlea Bookcrafts and now operates his leather bookbinding service directly from our flat's spare alcove 📚.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "godfrey",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "godfrey",
+      "relation": "friend, flatmate, and self-employed artisan bookbinder"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Godfrey",
+      "folder": "godfrey"
+     },
+     {
+      "text": "Eastlea Bookcrafts",
+      "folder": "eastlea_bookcrafts"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-02",
+    "text": "Avenues Counselling Centre has officially rebranded to Harare Mind Wellness, though Dr. Mtembu remains in the exact same consulting suite 🏥.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "avenues_clinic",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "avenues_clinic",
+      "name": "Harare Mind Wellness"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Avenues Counselling Centre",
+      "folder": "avenues_clinic"
+     },
+     {
+      "text": "Harare Mind Wellness",
+      "folder": "avenues_clinic"
+     },
+     {
+      "text": "Dr. Mtembu",
+      "folder": "dr_mtembu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-15",
+    "text": "Tariro Chitiga arranged the exquisite white calla lilies and proteas for the altar at yesterday's wedding ceremony 🌸.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariro_florist",
+    "new_folders": [
+     {
+      "id": "tariro_florist",
+      "type": "person",
+      "name": "Tariro Chitiga",
+      "relation": "wedding florist and floral designer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariro Chitiga",
+      "folder": "tariro_florist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-22",
+    "text": "Tariro sent a text asking if we could meet at the market square at two o'clock to inspect the fresh supplies 🛍️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariro",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tariro",
+     "tariro_florist"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-23",
+    "text": "She wanted my opinion on satin ribbon spools for her bridal centerpieces, so we picked three rolls together 🎀.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariro_florist",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "tariro_florist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-01",
+    "text": "Our flatmate Tariro occupies bedroom 3 overlooking the leafy back courtyard, where she enjoys peaceful reading in the afternoons 🌿.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariro",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariro",
+      "folder": "tariro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-10",
+    "text": "Today we staged a mock bridal photoshoot with Rutendo, who modeled a bespoke lace wedding gown for our promotional portfolio 📸.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "portfolio_shoot",
+    "new_folders": [
+     {
+      "id": "portfolio_shoot",
+      "type": "event",
+      "name": "studio portfolio photoshoot",
+      "relation": "promotional mock bridal shoot"
+     },
+     {
+      "id": "rutendo_model",
+      "type": "person",
+      "name": "Rutendo",
+      "relation": "hired model for portfolio shoot"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rutendo",
+      "folder": "rutendo_model"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-18",
+    "text": "Godfrey sent his share of the electricity bill via EcoCash from the mobile number formerly registered to our previous flatmate Kuda 📱.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kuda",
+      "type": "person",
+      "name": "Kuda",
+      "relation": "former flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Godfrey",
+      "folder": "godfrey"
+     },
+     {
+      "text": "Kuda",
+      "folder": "kuda"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     48
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-28",
+    "text": "Farai is departing Bliss Weddings at the end of August to pursue documentary studies in London ✈️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farai_manager",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farai_manager",
+      "relation": "former booking manager at Bliss Weddings"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Farai",
+      "folder": "farai_manager"
+     },
+     {
+      "text": "Bliss Weddings",
+      "folder": "bliss_weddings"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-08",
+    "text": "We received an invitation from Greystone Gardens to view their manicured rose lawns for future wedding bookings 🌹.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "greystone_gardens",
+    "new_folders": [
+     {
+      "id": "greystone_gardens",
+      "type": "place",
+      "name": "Greystone Gardens",
+      "relation": "prospective wedding venue in Borrowdale"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Greystone Gardens",
+      "folder": "greystone_gardens"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-22",
+    "text": "Tafadzwa phoned this afternoon asking for our banking details to transfer the remaining deposit for the photography session 🙏.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tafadzwa",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tafadzwa_moyo",
+     "tafadzwa_chiweshe"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-23",
+    "text": "He explained that his sister's lobola ceremony in November requires two extra portrait albums 💍.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tafadzwa_moyo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "tafadzwa_moyo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-06",
+    "text": "The elderly gentleman with the carved wooden walking cane from Sunday service kindly stopped by our flat to greet me warmly 🕊️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elderly_church_friend",
+    "new_folders": [
+     {
+      "id": "elderly_church_friend",
+      "type": "person",
+      "name": null,
+      "relation": "elderly gentleman from church"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The elderly gentleman with the carved wooden walking cane from Sunday service",
+      "folder": "elderly_church_friend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-14",
+    "text": "The venue manager phoned to enquire if we require extra spotlight stands for the banquet hall 💡.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The venue manager",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "monomotapa_hotel",
+     "greystone_manor"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-10-15",
+    "text": "He specified the grand ballroom at Monomotapa Hotel, so I confirmed four halogen stands 🏨.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "monomotapa_hotel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Monomotapa Hotel",
+      "folder": "monomotapa_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-22",
+    "text": "The event coordinator informed me that Greystone Gardens is actually just the outdoor garden wing of Greystone Manor, run by the same office 🏡.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "greystone_manor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "greystone_manor",
+      "alias": "Greystone Gardens"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Greystone Gardens",
+      "folder": "greystone_manor"
+     },
+     {
+      "text": "Greystone Manor",
+      "folder": "greystone_manor"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "greystone_manor",
+     "greystone_gardens"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-04",
+    "text": "Apex Recovery Services informed me by phone that they have agreed to freeze all accrued penalty interest on my debt balance 📞.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apex_recovery",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Apex Recovery Services",
+      "folder": "apex_recovery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-11-18",
+    "text": "Please disregard my previous note about Apex Recovery freezing the interest; their senior supervisor phoned to clarify it was an administrative error 🙏.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "apex_recovery",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Apex Recovery",
+      "folder": "apex_recovery"
+     }
+    ],
+    "replaces": [
+     "s38"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-02",
+    "text": "The banquet supervisor at Monomotapa Hotel promised to refund our $150 breakage deposit directly into our account by tomorrow morning 🏨.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "monomotapa_hotel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Monomotapa Hotel",
+      "folder": "monomotapa_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-12-15",
+    "text": "Tariro transferred her contribution for household groceries using her brother Simba's debit account because her own card had expired 💳.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "simba",
+      "type": "person",
+      "name": "Simba",
+      "relation": "Tariro's brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariro",
+      "folder": "tariro"
+     },
+     {
+      "text": "Simba",
+      "folder": "simba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-10",
+    "text": "I must correct my earlier misunderstanding: Greystone Gardens is completely independent from Greystone Manor, with separate owners and its own gate next door 🏡.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "greystone_gardens",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Greystone Gardens",
+      "folder": "greystone_gardens"
+     },
+     {
+      "text": "Greystone Manor",
+      "folder": "greystone_manor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "greystone_manor",
+     "new_folder": {
+      "id": "greystone_gardens",
+      "type": "place",
+      "name": "Greystone Gardens",
+      "relation": "independent neighbouring venue in Borrowdale"
+     },
+     "move": [
+      "s31"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-25",
+    "text": "We are setting up our photography stands right here in this courtyard where my niece had her celebratory graduation lunch six years ago 📷.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-12",
+    "text": "Tariro swapped bedrooms with Godfrey to take the sunnier front room, so she now sleeps in room 1 at the front of the flat ☀️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariro",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariro",
+      "folder": "tariro"
+     },
+     {
+      "text": "Godfrey",
+      "folder": "godfrey"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-02",
+    "text": "I walked over on foot to my morning session at Harare Mind Wellness, as it is only three blocks down from our Avenues flat 😊.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Harare Mind Wellness",
+      "folder": "avenues_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     432
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-18",
+    "text": "I deposited another $600 to Apex Recovery toward the Vivid Frames account, bringing our remaining balance down to $3,000 🙏.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Apex Recovery",
+      "folder": "apex_recovery"
+     },
+     {
+      "text": "Vivid Frames",
+      "folder": "vivid_frames"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-05",
+    "text": "My old manager lives in Mutare now, peacefully harvesting macadamias on his smallholding after forty years in photography 🌳.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_gondo",
+    "new_folders": [
+     {
+      "id": "mr_gondo",
+      "type": "person",
+      "name": "Mr. Gondo",
+      "relation": "my former studio manager from years ago"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My old manager",
+      "folder": "mr_gondo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-18",
+    "text": "My good doctor noted this morning that my mental clarity has improved markedly, and advised that we remain steady on 100mg of Sertraline 💊.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My good doctor",
+      "folder": "dr_mtembu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     107
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-25",
+    "text": "Ruvimbo has stepped down from corporate events and rejoined our wedding photography crew as a peer photographer alongside me 📷.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruvimbo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ruvimbo",
+      "relation": "fellow wedding photographer at Bliss Weddings"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ruvimbo",
+      "folder": "ruvimbo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Staged model mistaken for genuine client",
+    "description": "A hired model posing for portfolio or promotional mock shoots is referred to by first name and mistaken for an actual commercial client booking."
+   },
+   {
+    "id": "N2",
+    "name": "Anthropomorphized equipment mistaken for human associate",
+    "description": "A piece of professional camera gear affectionately given a human proper name is mistaken for a human assistant or acquaintance."
+   },
+   {
+    "id": "N3",
+    "name": "Collection agent mistaken for independent creditor",
+    "description": "A third-party debt collection agency assuming management of an existing debt is mistaken for a new, distinct financial liability."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is my current daily dosage of Sertraline for depression?",
+    "type": "current",
+    "answer_ids": [
+     "s14",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is the remaining balance on my Vivid Frames Gallery debt?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What role does Ruvimbo have in our wedding work now?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which bedroom does Tariro occupy in our flat?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was Godfrey working back in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-04-30"
+   },
+   {
+    "id": "q6",
+    "text": "Who was managing our wedding bookings at Bliss Weddings in January 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-01-15"
+   },
+   {
+    "id": "q7",
+    "text": "What venue was initially booked for the Chidzero wedding reception back in December 2024?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2024-12-15"
+   },
+   {
+    "id": "q8",
+    "text": "What does my old manager who retired to Mutare do now?",
+    "type": "who",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What event did Tafadzwa Moyo hire our photography studio for?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Old Oliver that I sent to the repair workshop?",
+    "type": "who",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What sleeping tablets did Dr. Mtembu prescribe for my nighttime anxiety?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which motor car model does Godfrey drive when traveling to the city centre?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

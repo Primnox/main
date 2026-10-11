@@ -44,6 +44,49 @@ cards without head 44.8/69.5. 3B clerk left 58% of REALTALK unfiled (trained on 
   score like Primnox (first/top-3/R@10 over the 171 answerable questions).
 - `kaggle/primnox-r8b-realtalk` — fixed (vec table covers both sets); less important now.
 
+## Session 2026-10-11 night (not committed; files on disk)
+Work folder: the session scratchpad `.../13e87ac5-.../scratchpad/work` (agy/, ms/, kaggle/, kaggle_*_ds). Durable copies:
+scratch_scripts/ (scripts), private/primnox-r10, primnox-r10a, primnox-hindsight-bench (jobs), private/kaggle_identity_ds,
+private/who_is_who_data (people, audits, votes). The OLD work folder with chat/, folders/, realtalk/, kaggle_ds (v3)
+is still on this PC: `%TEMP%/claude/C--Users-aniketh-Projects-Primnox/4a0f56c8-.../scratchpad`.
+- Hindsight DONE (version 4; run 3 had failed: embedded Postgres refuses root, fixed by running as user `hs`):
+  blind v2 171 q: first 39.8%, top 3 73.7%, share in top 10 87.4% (current 34.4/74.2, past 38.9/61.1, multi
+  62.5/100); 12/12 people, 3-4 min per person on a T4. Written into scratch_scripts/folders_README.md and
+  public_copy/README.md (+ results/hs_bench_results.json); NOT yet published to the public repo (needs the user's OK).
+- Kaggle login came back at 02:25: dataset anikethpani/primnox-identity-rows created (the CLI needs a RELATIVE -p path
+  on Windows), r10a version 2 pushed at ~02:35 (version 1 had no dataset attached). Output -> work/r10a_out.
+- Who-is-who: `identity_map.py` -> identity_map.json (404 cases: 224 model [184 train, 40 held out], 140 code,
+  30 test, 10 answer; held-out sections drawn with seed 20261011: 33, 40, 42, 43). `SPEC_IDENTITY.md` + `identity.py`
+  (write / audit / vote; writers Gemini 3.1 Pro + 3.8 Flash; third annotator Gemini 3.7 Flash; blind writer 3.7 Flash,
+  open-set writer 3.6 Flash, because Claude and GPT-OSS in agy had no credits; same-family caveat).
+  Decisions labelled per statement: kind (9), about (4), folder (speaker / existing / new / ask), new_folders, updates,
+  mentions, replaces, merge, split, cases. `build_identity_rows.py` -> choice rows (folder incl. ASK, type, kind,
+  about, merge, split; 2 statements of context). `identity_baseline.py` = code-only baseline.
+- Pilot (4 people, 2 audits each): writer vs auditor agreement kind 92/91%, about 83/81%, folder 77/76% (after
+  matching folders by content), 2-of-3 majority exists for 98-99% of decisions; replaces pairs kept 17/24.
+  Folder disagreements were mostly "speaker vs a new folder for a thing" -> spec rule added (user is the subject ->
+  speaker). Spec also now requires 8-14 real changes and, via the validator, >= 1 merge and >= 1 split.
+- Code-only baseline (name match -> folder; several -> ask; keyword kinds): pilot folder 45.9%, kind 71.0% (always
+  "fact" = 77%); blind (PROVISIONAL writer-only labels, 9 people, 1,399 rows) folder 30.1% (held-out sections 17.3%),
+  kind 80.7% (always fact 81.9%), about 38.6%; it asks 89 times where 14 were right.
+- Duo (`SPEC_DUO.md`, `duo.py`): 16 two-person third-person pairs written; 11 voted (9 with 2 audits, 2 with 1:
+  writer+auditor must agree); auditors kept 157 of the writers' 163 change pairs.
+- STOPPED at 01:39-01:47: agy credits ran out for EVERY model (Gemini too) and the Kaggle login expired. State: identity
+  train 15/40 written, 0 audited; blind 9/18 written (provisional labels, few merges/splits), open 0/6.
+- r10a is packaged (not pushed): change rows x2 + filing + 4 audited pilot people + 11 duo pairs; evaluates r10a and
+  r9 on the provisional blind rows, sweeps blind v2 + REALTALK retirements, files blind v2 (r9 filer). Dataset
+  `private/kaggle_identity_ds` -> anikethpani/primnox-identity-rows (new); kernel `private/primnox-r10a`.
+  r10 (full) waits for the 40 audited training people (`assemble_r10.py`, then push `primnox-r10`).
+- State at 10:35: agy had a short quota window at 06:10 (17 more training people written: train 32/40, still 0
+  audited), then out again ("individual quota reached", then credits). r10a version 2 still RUNNING (~8 h; Kaggle's
+  limit is 12 h). Next: swap agy account -> audits (auto_resume.sh agy mode does audits first) -> vote train ->
+  build_identity_rows.py pilot train blind -> assemble_r10.py -> `kaggle datasets version -p kaggle_identity_ds -m ...`
+  (relative path) -> push primnox-r10. Compare r10a vs r9 on blind v2 changes (104/101), DNLI, LME, who-is-who.
+- `auto_resume.sh <hours> kaggle|agy` (running in background this session): when Kaggle works it creates the dataset
+  and pushes r10a and fetches Hindsight; when agy works it finishes writes, audits and votes.
+  Manually: `python -m kaggle datasets create -p kaggle_identity_ds`, wait ~3 min, `python -m kaggle kernels push -p
+  kaggle/primnox-r10a`.
+
 ## How things connect
 `agy/` scripts: folders.py (cloud clerk), clerk_step.py (Claude-subagent clerk), build_clerk_data.py, build_filing_rows.py
 (-> kaggle_filing_ds), add_named_folders.py (code names + labels), real_pipeline.py / question_modes.py / folder_eval.py /

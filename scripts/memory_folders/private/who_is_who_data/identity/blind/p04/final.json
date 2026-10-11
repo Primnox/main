@@ -1,0 +1,1544 @@
+[
+ {
+  "scenario": "brodie-hobart-mechanic",
+  "speaker": "Brodie",
+  "today": "2026-05-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-12",
+    "text": "started as full tech at Derwent Marine today, Toby is the yard supervisor",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "derwent_marine",
+      "type": "organisation",
+      "name": "Derwent Marine Workshop",
+      "relation": "my employer"
+     },
+     {
+      "id": "toby_ellis",
+      "type": "person",
+      "name": "Toby",
+      "relation": "my yard supervisor at Derwent Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derwent Marine",
+      "folder": "derwent_marine"
+     },
+     {
+      "text": "Toby",
+      "folder": "toby_ellis"
+     },
+     {
+      "text": "yard supervisor",
+      "folder": "toby_ellis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-18",
+    "text": "driving my old 2012 Hilux ute to work, clutch slipping a bit",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hilux_ute",
+      "type": "thing",
+      "name": "2012 Hilux ute",
+      "relation": "my ute"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "2012 Hilux ute",
+      "folder": "hilux_ute"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-26",
+    "text": "signed lease on Sandy Bay house with Kel and her boy Leo, moving next wknd",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sandy_bay_house",
+      "type": "place",
+      "name": "Sandy Bay house",
+      "relation": "our home"
+     },
+     {
+      "id": "kelly",
+      "type": "person",
+      "name": "Kel",
+      "relation": "my partner"
+     },
+     {
+      "id": "leo",
+      "type": "person",
+      "name": "Leo",
+      "relation": "my partner's son"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kelly",
+      "alias": "Kel"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sandy Bay house",
+      "folder": "sandy_bay_house"
+     },
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Leo",
+      "folder": "leo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-04",
+    "text": "Kel works as ward clerk at Royal Hobart Hospital, mostly day shifts",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kelly",
+    "new_folders": [
+     {
+      "id": "royal_hobart_hospital",
+      "type": "organisation",
+      "name": "Royal Hobart Hospital",
+      "relation": "Kelly's employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Royal Hobart Hospital",
+      "folder": "royal_hobart_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-12",
+    "text": "Derwent Marine shop labour rate is 110 an hr for general servicing",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "derwent_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derwent Marine",
+      "folder": "derwent_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-20",
+    "text": "left knee giving out again from crouching in bilges, saw Dr Scott at Calvary, booked MRI",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_scott",
+      "type": "person",
+      "name": "Dr Scott",
+      "relation": "my orthopedic doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Scott",
+      "folder": "dr_scott"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-29",
+    "text": "using the workshop Snap-on scanner for marine fault codes, screen is cracked",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "snapon_scanner",
+      "type": "thing",
+      "name": "Snap-on scanner",
+      "relation": "workshop diagnostic tool"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Snap-on scanner",
+      "folder": "snapon_scanner"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-09",
+    "text": "ditched the cracked Snap-on scanner, bought the OBD Marine Pro tablet for all diagnostic jobs",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "obd_marine_tablet",
+      "type": "thing",
+      "name": "OBD Marine Pro tablet",
+      "relation": "my diagnostic tablet"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Snap-on scanner",
+      "folder": "snapon_scanner"
+     },
+     {
+      "text": "OBD Marine Pro tablet",
+      "folder": "obd_marine_tablet"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-18",
+    "text": "Leo goes to Sandy Bay Early Learning 2 days a wk on Mon and Wed",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leo",
+    "new_folders": [
+     {
+      "id": "sandy_bay_early_learning",
+      "type": "place",
+      "name": "Sandy Bay Early Learning",
+      "relation": "Leo's daycare"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Leo",
+      "folder": "leo"
+     },
+     {
+      "text": "Sandy Bay Early Learning",
+      "folder": "sandy_bay_early_learning"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-28",
+    "text": "Cap'n Jack brought his cruiser in for an electrical overhaul, guy is 70 and still sails solo",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jack_tregear",
+    "new_folders": [
+     {
+      "id": "jack_tregear",
+      "type": "person",
+      "name": "Jack Tregear",
+      "relation": "client"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "jack_tregear",
+      "alias": "Cap'n Jack"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Cap'n Jack",
+      "folder": "jack_tregear"
+     },
+     {
+      "text": "guy",
+      "folder": "jack_tregear"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     415
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-07",
+    "text": "training our new apprentice Callum on fuel injector cleaning tmrw",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "callum_apprentice",
+      "type": "person",
+      "name": "Callum",
+      "relation": "apprentice at Derwent Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Callum",
+      "folder": "callum_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-16",
+    "text": "pushed the custom Yamaha fuel map to the v6-tunes branch in derwent-tunes repo, not main yet",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "derwent_tunes_repo",
+      "type": "thing",
+      "name": "derwent-tunes",
+      "relation": "workshop tuning repository"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "v6-tunes",
+      "folder": "derwent_tunes_repo"
+     },
+     {
+      "text": "derwent-tunes",
+      "folder": "derwent_tunes_repo"
+     },
+     {
+      "text": "main",
+      "folder": "derwent_tunes_repo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-25",
+    "text": "bench dyno passed, merged v6-tunes branch into main in derwent-tunes repo",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "v6-tunes",
+      "folder": "derwent_tunes_repo"
+     },
+     {
+      "text": "main",
+      "folder": "derwent_tunes_repo"
+     },
+     {
+      "text": "derwent-tunes",
+      "folder": "derwent_tunes_repo"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-04",
+    "text": "The Morrison is docked at slip 4 with a stripped stern gland, Dave said it started taking on water off Bruny",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vessel_morrison",
+    "new_folders": [
+     {
+      "id": "vessel_morrison",
+      "type": "thing",
+      "name": "The Morrison",
+      "relation": "client trawler"
+     },
+     {
+      "id": "dave_morrison",
+      "type": "person",
+      "name": "Dave Morrison",
+      "relation": "client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Morrison",
+      "folder": "vessel_morrison"
+     },
+     {
+      "text": "Dave",
+      "folder": "dave_morrison"
+     },
+     {
+      "text": "it",
+      "folder": "vessel_morrison"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-15",
+    "text": "Toby's boat is on the hardstand, but he told me it's actually his client's Whittley he is storing, not his own Stabicraft",
+    "kind": "fact",
+    "about": "person",
+    "folder": "toby_ellis",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby_ellis"
+     },
+     {
+      "text": "he",
+      "folder": "toby_ellis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-24",
+    "text": "Hilux transmission blew on the southern outlet, traded it in for a 2021 Isuzu D-Max ute today",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dmax_ute",
+      "type": "thing",
+      "name": "2021 Isuzu D-Max ute",
+      "relation": "my ute"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hilux",
+      "folder": "hilux_ute"
+     },
+     {
+      "text": "2021 Isuzu D-Max ute",
+      "folder": "dmax_ute"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-06",
+    "text": "Toby handed in his 4 weeks notice today, moving to a commercial shipyard up in Devonport",
+    "kind": "fact",
+    "about": "person",
+    "folder": "toby_ellis",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby_ellis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-31",
+    "text": "Toby finished up today, Ross Vance took over as our yard supervisor starting Monday",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ross_vance",
+    "new_folders": [
+     {
+      "id": "ross_vance",
+      "type": "person",
+      "name": "Ross Vance",
+      "relation": "my yard supervisor at Derwent Marine"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "toby_ellis",
+      "relation": "former yard supervisor at Derwent Marine"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby_ellis"
+     },
+     {
+      "text": "Ross Vance",
+      "folder": "ross_vance"
+     },
+     {
+      "text": "yard supervisor",
+      "folder": "ross_vance"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-11-09",
+    "text": "bought a second hand roll cab tool chest, still has Tas Marine Rigging stamped on the front drawer",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "roll_cab_chest",
+      "type": "thing",
+      "name": "roll cab tool chest",
+      "relation": "my tool chest"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "roll cab tool chest",
+      "folder": "roll_cab_chest"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-17",
+    "text": "increased Leo's daycare to 4 days a wk at Sandy Bay Early Learning bc Kel picked up extra shifts",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Leo",
+      "folder": "leo"
+     },
+     {
+      "text": "Sandy Bay Early Learning",
+      "folder": "sandy_bay_early_learning"
+     },
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-23",
+    "text": "Kel's brother Lachie Shaw came over for dinner, he works as an auto sparky in Moonah",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lachie_shaw",
+    "new_folders": [
+     {
+      "id": "lachie_shaw",
+      "type": "person",
+      "name": "Lachie Shaw",
+      "relation": "my partner's brother"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "lachie_shaw",
+      "alias": "Lachie"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Lachie Shaw",
+      "folder": "lachie_shaw"
+     },
+     {
+      "text": "he",
+      "folder": "lachie_shaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-26",
+    "text": "apprentice Callum told me Lachie moved to Launceston for a heavy diesel apprenticeship",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "apprentice Callum",
+      "folder": "callum_apprentice"
+     },
+     {
+      "text": "Lachie",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "lachie_shaw",
+     "new"
+    ],
+    "cases": [
+     447
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-05",
+    "text": "reading marine forum log: 'the 4LHA gearbox seized after 12 hrs on sea trial bc oil cooler line pinched'",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     413
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-15",
+    "text": "ordered spare injectors directly from Yanmar Marine Melbourne, not local Yanmar power gen dealer",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "yanmar_marine",
+      "type": "organisation",
+      "name": "Yanmar Marine Melbourne",
+      "relation": "parts supplier"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yanmar Marine Melbourne",
+      "folder": "yanmar_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-23",
+    "text": "my left knee is basically an ungreased 1980 bronze prop shaft rn, clicks on every step",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-05",
+    "text": "Derwent Marine increased workshop labour rate to 125 an hr starting this month",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "derwent_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derwent Marine",
+      "folder": "derwent_marine"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-11",
+    "text": "Dr Scott scheduled my left total knee replacement for March 10 at Calvary Hobart",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "calvary_hospital",
+      "type": "place",
+      "name": "Calvary Hobart",
+      "relation": "hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Scott",
+      "folder": "dr_scott"
+     },
+     {
+      "text": "Calvary Hobart",
+      "folder": "calvary_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     446
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-18",
+    "text": "customer ordered parts for Verado 300 V8 4.6L, but his hull actually has the older supercharged L6 2.6L Verado",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-25",
+    "text": "main hydraulic winch line burst at the slipway during morning haul out",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "derwent_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-25",
+    "text": "the cradle jammed halfway up the rails bc of the hydraulic pressure loss from that same burst hose",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "derwent_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-02",
+    "text": "the slipway operator said we need to clear bay 1 by 3pm tmrw",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "slipway operator",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-09",
+    "text": "Leo started kindergarten at Sandy Bay Infants today, finished up at daycare last week",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leo",
+    "new_folders": [
+     {
+      "id": "sandy_bay_infants",
+      "type": "place",
+      "name": "Sandy Bay Infants",
+      "relation": "Leo's school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Leo",
+      "folder": "leo"
+     },
+     {
+      "text": "Sandy Bay Infants",
+      "folder": "sandy_bay_infants"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-16",
+    "text": "got fresh Bruny oysters for my bday dinner, Kel hates all shellfish so got her woodfired pizza instead",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "her",
+      "folder": "kelly"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     73
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-22",
+    "text": "Jack's starboard fuel injector is completely gummed up, not his fault, bad batch of marine diesel from the marina",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jack_tregear",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jack",
+      "folder": "jack_tregear"
+     },
+     {
+      "text": "his",
+      "folder": "jack_tregear"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-01",
+    "text": "Calvary hospital postponed my March 10 surgery to May 14 due to orthopedic theater refurbishment",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Calvary hospital",
+      "folder": "calvary_hospital"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     453
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-09",
+    "text": "thought we had to replace the Yanmar 4JH turbo assembly, but machined and re-bushed the housing, so fully repaired for $600",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-16",
+    "text": "Kel got promoted to outpatient clinic coordinator at Royal Hobart Hospital, no more night rotations",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kelly",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kelly",
+      "relation": "my partner, clinic coordinator at Royal Hobart Hospital"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Royal Hobart Hospital",
+      "folder": "royal_hobart_hospital"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-23",
+    "text": "Callum from Constitution Dock boat brokerage called about listing a Riviera 44",
+    "kind": "fact",
+    "about": "person",
+    "folder": "callum_broker",
+    "new_folders": [
+     {
+      "id": "callum_broker",
+      "type": "person",
+      "name": "Callum Vance",
+      "relation": "boat broker at Constitution Dock"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "callum_broker",
+      "alias": "Callum"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Callum",
+      "folder": "callum_broker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-30",
+    "text": "Cal meant Lachlan Rees from Kingborough who took that Launceston trial, not Kel's brother Lachie who is still in Moonah",
+    "kind": "correction",
+    "about": "person",
+    "folder": "lachie_shaw",
+    "new_folders": [
+     {
+      "id": "lachlan_rees",
+      "type": "person",
+      "name": "Lachlan Rees",
+      "relation": "diesel mechanic from Kingborough"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "lachlan_rees",
+      "alias": "Lachie"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Cal",
+      "folder": "callum_apprentice"
+     },
+     {
+      "text": "Lachlan Rees",
+      "folder": "lachlan_rees"
+     },
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Lachie",
+      "folder": "lachie_shaw"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447,
+     453
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-08",
+    "text": "booked physio block at Hobart Physio Clinic for Kel's lumbar strain, she pulled it lifting boxes",
+    "kind": "plan",
+    "about": "person",
+    "folder": "kelly",
+    "new_folders": [
+     {
+      "id": "hobart_physio",
+      "type": "place",
+      "name": "Hobart Physio Clinic",
+      "relation": "physiotherapy clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hobart Physio Clinic",
+      "folder": "hobart_physio"
+     },
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "she",
+      "folder": "kelly"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     352
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-15",
+    "text": "Rees came back to Kingborough after only two weeks in Launceston, hated the cold workshop up north",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lachlan_rees",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rees",
+      "folder": "lachlan_rees"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     453
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-22",
+    "text": "Marc dropped off Leo's neoprene junior lifejacket at our house for weekend boat trips",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leo",
+    "new_folders": [
+     {
+      "id": "marc_ex",
+      "type": "person",
+      "name": "Marc",
+      "relation": "Leo's father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marc",
+      "folder": "marc_ex"
+     },
+     {
+      "text": "Leo",
+      "folder": "leo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-30",
+    "text": "Ross formally signed off my 6 weeks medical leave for knee surgery starting mid May",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ross",
+      "folder": "ross_vance"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     349
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-08",
+    "text": "Dr Scott tested positive for COVID, Calvary rescheduled my knee surgery from May 14 to June 18",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Scott",
+      "folder": "dr_scott"
+     },
+     {
+      "text": "Calvary",
+      "folder": "calvary_hospital"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     446,
+     453
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-17",
+    "text": "asked the yard supervisor for the keys to the 10-ton gantry crane",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "yard supervisor",
+      "folder": "ross_vance"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-22",
+    "text": "Kel and Leo took our 4m tender out on the Derwent after school, water was dead flat",
+    "kind": "fact",
+    "about": "group",
+    "folder": "kelly",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kel",
+      "folder": "kelly"
+     },
+     {
+      "text": "Leo",
+      "folder": "leo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-25",
+    "text": "comfortable savings balance now, finished paying off all tools and the tablet last week",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Coincidental shift handover role",
+    "description": "A situational job title refers to whoever is on duty during that shift rather than a single continuous employee."
+   },
+   {
+    "id": "N2",
+    "name": "Vessel name vs owner surname",
+    "description": "A boat named after a family or person is confused with the client sharing the same surname."
+   },
+   {
+    "id": "N3",
+    "name": "Pre-owned equipment label retained",
+    "description": "A used tool or container retains the previous commercial owner's stamped branding, causing mistaken organisational attribution."
+   },
+   {
+    "id": "N4",
+    "name": "Split-custody shared asset",
+    "description": "An essential child asset transferred between separated parents leads to contradictory location and possession tracking."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "When is my left knee replacement currently booked for?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What ute do I drive to work?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Kelly's current job role at Royal Hobart Hospital?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where does Leo go to school now?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my yard supervisor back in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-09-30"
+   },
+   {
+    "id": "q6",
+    "text": "What diagnostic tool was I using for fault codes in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-06-30"
+   },
+   {
+    "id": "q7",
+    "text": "What was the workshop hourly labour rate before January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-11-30"
+   },
+   {
+    "id": "q8",
+    "text": "Where does Kelly's brother Lachie work and live?",
+    "type": "who",
+    "answer_ids": [
+     "s21",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Callum is the apprentice at Derwent Marine?",
+    "type": "who",
+    "answer_ids": [
+     "s11",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What vessel did Dave Morrison bring to the workshop?",
+    "type": "who",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of fishing rod did I buy for Leo?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did Dr Scott charge for the initial consultation?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1362 @@
+[
+ {
+  "scenario": "nasser-alexandria-carer-debtor",
+  "speaker": "Nasser",
+  "today": "2026-05-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "i have type 1 diabetes and have to use these stupid insluin pens ya rab.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "pushing my disabled broter basem in his manual wheelchair takes literally all my energy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [
+     {
+      "id": "basem",
+      "type": "person",
+      "name": "Basem",
+      "relation": "my brother"
+     },
+     {
+      "id": "manual_wheelchair",
+      "type": "thing",
+      "name": "manual wheelchair",
+      "relation": "basem's wheelchair"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "his manual wheelchair",
+      "folder": "manual_wheelchair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-15",
+    "text": "basem sleeps upstairs which is so hard with his chair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "his chair",
+      "folder": "manual_wheelchair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-01",
+    "text": "i still owe 50k to hajj tariq from my ruined cafe el masry. zift.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hajj_tariq",
+    "new_folders": [
+     {
+      "id": "hajj_tariq",
+      "type": "person",
+      "name": "Hajj Tariq",
+      "relation": "creditor"
+     },
+     {
+      "id": "el_masry",
+      "type": "organisation",
+      "name": "Cafe El Masry",
+      "relation": "my ruined cafe"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hajj tariq",
+      "folder": "hajj_tariq"
+     },
+     {
+      "text": "cafe el masry",
+      "folder": "el_masry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-02",
+    "text": "driving this old fiat is terrifing but it works alhamdulillah.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fiat",
+    "new_folders": [
+     {
+      "id": "fiat",
+      "type": "thing",
+      "name": "Fiat",
+      "relation": "my car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fiat",
+      "folder": "fiat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-20",
+    "text": "joined the alex sporting club to walk on the track safely.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alex_sporting_club",
+    "new_folders": [
+     {
+      "id": "alex_sporting_club",
+      "type": "organisation",
+      "name": "Alex Sporting Club",
+      "relation": "my club"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "alex sporting club",
+      "folder": "alex_sporting_club"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-25",
+    "text": "new neighbor amr moved in next door today, seems ok.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_neighbor",
+    "new_folders": [
+     {
+      "id": "amr_neighbor",
+      "type": "person",
+      "name": "Amr",
+      "relation": "my neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr",
+      "folder": "amr_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-01",
+    "text": "dr mahmoud is my endocrinologist but he is so mean.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_mahmoud",
+    "new_folders": [
+     {
+      "id": "dr_mahmoud",
+      "type": "person",
+      "name": "Dr Mahmoud",
+      "relation": "my endocrinologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr mahmoud",
+      "folder": "dr_mahmoud"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-01",
+    "text": "dr mahmoud said 'you are eating too much bread nasser', whatever man.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "dr_mahmoud",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr mahmoud",
+      "folder": "dr_mahmoud"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     76
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-10",
+    "text": "moved basem's bed downstairs to the living room so no more stairs!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-15",
+    "text": "met a guy named amr at the gym there, he lifts huge weights.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_gym",
+    "new_folders": [
+     {
+      "id": "amr_gym",
+      "type": "person",
+      "name": "Amr",
+      "relation": "guy at the gym"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr",
+      "folder": "amr_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-02",
+    "text": "basem fell from his chair today, my own back is killing me from lifting him.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "his chair",
+      "folder": "manual_wheelchair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-10",
+    "text": "wait amr from the gym is my neighbor amr! saw him walking into my building.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr from the gym",
+      "folder": "amr_gym"
+     },
+     {
+      "text": "neighbor amr",
+      "folder": "amr_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "amr_neighbor",
+     "amr_gym"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-20",
+    "text": "dating this amazing nurse leila now alhamdulillah.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leila",
+    "new_folders": [
+     {
+      "id": "leila",
+      "type": "person",
+      "name": "Leila",
+      "relation": "my girlfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "leila",
+      "folder": "leila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-01",
+    "text": "amr helped basem with the chair today, he is so incredibly strong.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr",
+      "folder": "amr_neighbor"
+     },
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "the chair",
+      "folder": "manual_wheelchair"
+     },
+     {
+      "text": "he",
+      "folder": "amr_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-15",
+    "text": "paid tariq 10k, so the cafe debt is 40k now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hajj_tariq",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tariq",
+      "folder": "hajj_tariq"
+     },
+     {
+      "text": "cafe",
+      "folder": "el_masry"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-01",
+    "text": "my wow character 'shadow' has 100k gold, at least someone is rich.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "shadow_avatar",
+    "new_folders": [
+     {
+      "id": "shadow_avatar",
+      "type": "thing",
+      "name": "Shadow",
+      "relation": "my WoW character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "shadow",
+      "folder": "shadow_avatar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-20",
+    "text": "leila left me because i am always busy with basem. zift.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "leila",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "leila",
+      "folder": "leila"
+     },
+     {
+      "text": "basem",
+      "folder": "basem"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-05",
+    "text": "basem's netflix account got hacked by some russian ip.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "netflix_account",
+    "new_folders": [
+     {
+      "id": "netflix_account",
+      "type": "thing",
+      "name": null,
+      "relation": "basem's netflix account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "netflix account",
+      "folder": "netflix_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-20",
+    "text": "omg amr the neighbor and the gym amr are twins! they are different people!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr the neighbor",
+      "folder": "amr_neighbor"
+     },
+     {
+      "text": "the gym amr",
+      "folder": "gym_twin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "amr_neighbor",
+     "new_folder": {
+      "id": "gym_twin",
+      "type": "person",
+      "name": "Amr",
+      "relation": "guy at the gym"
+     },
+     "move": [
+      "s11"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-20",
+    "text": "actually the gym twin is named omar, not amr.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "gym_twin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gym_twin",
+      "name": "Omar"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the gym twin",
+      "folder": "gym_twin"
+     },
+     {
+      "text": "omar",
+      "folder": "gym_twin"
+     },
+     {
+      "text": "amr",
+      "folder": "amr_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-01",
+    "text": "if i get the government grant inshallah i will buy basem an electric chair.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     327
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-15",
+    "text": "rent for the flat is 3000 le now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-01",
+    "text": "please remind me to check basem's blood pressure at 9pm.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     426
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-10",
+    "text": "isn't it true that type 1 diabetes gets easier to manage as you get older?",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     431
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-05",
+    "text": "honestly i don't even remember if i paid the water bill last month.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "water_bill",
+    "new_folders": [
+     {
+      "id": "water_bill",
+      "type": "thing",
+      "name": null,
+      "relation": "my water bill"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "water bill",
+      "folder": "water_bill"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     324
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-20",
+    "text": "switched from pens to an insulin pump yesterday alhamdulillah!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-01",
+    "text": "the bearded guy wants to borrow my tools.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bearded guy",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "amr_neighbor",
+     "gym_twin"
+    ],
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-01",
+    "text": "omar just took my hammer and drill.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gym_twin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "omar",
+      "folder": "gym_twin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-15",
+    "text": "dr mahmoud retired, seeing dr samir now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_samir",
+    "new_folders": [
+     {
+      "id": "dr_samir",
+      "type": "person",
+      "name": "Dr Samir",
+      "relation": "my endocrinologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr mahmoud",
+      "folder": "dr_mahmoud"
+     },
+     {
+      "text": "dr samir",
+      "folder": "dr_samir"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-01",
+    "text": "got basem a power wheelchair, no more pushing!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [
+     {
+      "id": "power_wheelchair",
+      "type": "thing",
+      "name": "power wheelchair",
+      "relation": "basem's wheelchair"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "power wheelchair",
+      "folder": "power_wheelchair"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-10",
+    "text": "my old nokia is basem's phone now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [
+     {
+      "id": "nokia_phone",
+      "type": "thing",
+      "name": "Nokia",
+      "relation": "basem's phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nokia",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "basem",
+      "folder": "basem"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-20",
+    "text": "sold the old fiat for scrap metal.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fiat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fiat",
+      "folder": "fiat"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-05",
+    "text": "rent went up to 3500 le, i am so tired ya rab.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-15",
+    "text": "cancelled my membership at the alex sporting club.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alex_sporting_club",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "alex sporting club",
+      "folder": "alex_sporting_club"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-01",
+    "text": "the butcher says i owe him 45k now with interest.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "hajj_tariq",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hajj_tariq",
+      "alias": "the butcher"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the butcher",
+      "folder": "hajj_tariq"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-15",
+    "text": "my brother's doctor is completly useless.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basems_doctor",
+    "new_folders": [
+     {
+      "id": "basems_doctor",
+      "type": "person",
+      "name": null,
+      "relation": "basem's doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother's doctor",
+      "folder": "basems_doctor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-01",
+    "text": "heard a rumor that the bank of alexandria is closing our branch.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "bank_of_alexandria",
+    "new_folders": [
+     {
+      "id": "bank_of_alexandria",
+      "type": "organisation",
+      "name": "Bank of Alexandria",
+      "relation": "my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bank of alexandria",
+      "folder": "bank_of_alexandria"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-10",
+    "text": "i said i owed 45k to tariq but i checked and it's 42k.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "hajj_tariq",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tariq",
+      "folder": "hajj_tariq"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-01",
+    "text": "basem's phone broke, he is using my old tablet.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "basem",
+    "new_folders": [
+     {
+      "id": "tablet",
+      "type": "thing",
+      "name": "tablet",
+      "relation": "basem's tablet"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "basem",
+      "folder": "basem"
+     },
+     {
+      "text": "his phone",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "tablet",
+      "folder": "tablet"
+     }
+    ],
+    "replaces": [
+     "s32"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-15",
+    "text": "the debt monster is eating my paycheck.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "debt_monster",
+    "new_folders": [
+     {
+      "id": "debt_monster",
+      "type": "thing",
+      "name": "Debt Monster",
+      "relation": "metaphor for debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "debt monster",
+      "folder": "debt_monster"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-01",
+    "text": "amr asked me to feed his cat.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amr_neighbor",
+    "new_folders": [
+     {
+      "id": "amrs_cat",
+      "type": "pet",
+      "name": null,
+      "relation": "amr's cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amr",
+      "folder": "amr_neighbor"
+     },
+     {
+      "text": "his cat",
+      "folder": "amrs_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-10",
+    "text": "the doctor called to confirm the appointment.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_samir",
+     "basems_doctor"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-12",
+    "text": "he is being so loud today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "amr_neighbor",
+     "basem"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-15",
+    "text": "checked my sugar and it's 110, alhamdulillah.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Temporary Nickname Taken Literally",
+    "description": "User uses an insulting or joking noun as a name for an existing entity, which a naive system might log as a new person."
+   },
+   {
+    "id": "N2",
+    "name": "Possession Transferred",
+    "description": "An item belonging to the speaker is explicitly given to another person, changing its primary user/owner without destroying the item."
+   },
+   {
+    "id": "N3",
+    "name": "Metaphorical Entity",
+    "description": "User talks about an abstract concept as if it were a physical creature or person, leading to spurious entity creation."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "who is my doctor?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "how much is my debt?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "how do i take my insulin?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what kind of wheelchair does my brother use?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "what did my rent used to be?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q6",
+    "text": "what was my old car?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q7",
+    "text": "where did basem sleep early last year?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-02-01"
+   },
+   {
+    "id": "q8",
+    "text": "who is omar?",
+    "type": "who",
+    "answer_ids": [
+     "s11",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "who is the butcher?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "who is shadow?",
+    "type": "who",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "what is the name of basem's nurse?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "which hospital was i treated at?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

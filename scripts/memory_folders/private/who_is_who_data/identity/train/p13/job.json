@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "B",
+ "who": "a museum guard in Novosibirsk, 49, shares a flat with two friends; health: migraines; money: comfortable",
+ "style": [
+  "sarcastic humour",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-08-09",
+ "cases": [
+  6,
+  10,
+  13,
+  24,
+  67,
+  79,
+  96,
+  103,
+  121,
+  122,
+  318,
+  319,
+  429,
+  431
+ ],
+ "combos": [
+  "A"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "T",
+ "who": "a stay-at-home parent in Novosibirsk, 67, empty-nester couple; health: a hearing aid user; money: recently inherited money",
+ "style": [
+  "very terse, few words",
+  "formal and polite"
+ ],
+ "today": "2026-08-03",
+ "cases": [
+  5,
+  24,
+  30,
+  48,
+  50,
+  92,
+  94,
+  111,
+  119,
+  323,
+  327,
+  409,
+  428,
+  466
+ ],
+ "combos": [
+  "C"
+ ]
+}

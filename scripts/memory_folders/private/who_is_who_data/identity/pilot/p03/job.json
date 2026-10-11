@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "O",
+ "who": "a retired prison officer in Jaipur, 83, lives alone; health: asthma; money: paycheck to paycheck",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "anxious, over-explains"
+ ],
+ "today": "2026-07-06",
+ "cases": [
+  16,
+  18,
+  21,
+  36,
+  39,
+  48,
+  54,
+  83,
+  91,
+  101,
+  124,
+  318,
+  433,
+  434
+ ],
+ "combos": [
+  "C"
+ ]
+}

@@ -1,0 +1,607 @@
+[
+ {
+  "scenario": "emir-ilias-sarajevo",
+  "speakers": [
+   "Emir",
+   "Ilias"
+  ],
+  "today": "2026-06-03",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-10",
+    "text": "Emir is an 81-year-old retired bus driver living in Sarajevo.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-10",
+    "text": "Ilias is a 35-year-old tattoo artist who lives in Tunis.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-12",
+    "text": "Emir drives an old Volkswagen Golf around Sarajevo.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-15",
+    "text": "Emir receives a state pension every month.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-15",
+    "text": "Ilias receives a pension due to his hearing loss.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-20",
+    "text": "Ilias wears an analog hearing aid in his left ear.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-20",
+    "text": "Emir has no known health issues and feels very energetic.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-01",
+    "text": "Emir married his partner Azra in a small ceremony.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-01",
+    "text": "Ilias also recently got married to his girlfriend Farah.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-15",
+    "text": "Emir lives alone in his apartment in Stari Grad.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-20",
+    "text": "Emir bought some new furniture for Azra before she moves in.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-25",
+    "text": "Azra officially moved into Emir's apartment today.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-01",
+    "text": "Ilias usually works from 9 AM to 5 PM at the tattoo shop.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-05",
+    "text": "Ilias works at a tattoo parlor called Ink City.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-10",
+    "text": "Ilias specializes in traditional blackwork tattoos.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-10",
+    "text": "Ilias loves doing watercolor tattoos as well.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-15",
+    "text": "Ilias plans to go to Rome for his honeymoon.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-02",
+    "text": "Emir bought a basic Nokia flip phone for calls.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-08",
+    "text": "Emir enjoys woodworking in his spare time.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-08",
+    "text": "Emir also loves going fishing on the weekends.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-20",
+    "text": "Ilias cancelled the Rome trip because it was too expensive.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-20",
+    "text": "Ilias booked a honeymoon trip to Malta instead.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-01",
+    "text": "Emir dropped his Nokia phone in the river and lost it completely.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-05",
+    "text": "Emir bought a used Samsung smartphone to use as his daily device.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-15",
+    "text": "Ilias and Farah went to Malta for two weeks and loved it.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-01",
+    "text": "Ilias's wife Farah started a new job at a local bank.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-10",
+    "text": "Ilias says he uses a rotary tattoo machine for shading.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-12",
+    "text": "Emir used to drive the 31E bus route for forty years before retiring.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-20",
+    "text": "Ilias feels really exhausted today after a long session of tattooing.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-01",
+    "text": "Ilias is moving to a new tattoo parlor called Desert Ink.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-05",
+    "text": "Ilias officially started working at Desert Ink.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-15",
+    "text": "Emir drinks his morning coffee at home every day.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-25",
+    "text": "Emir thinks modern buses have way too many complicated electronics.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-02",
+    "text": "Ilias adopted a stray ginger cat named Leo.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-10",
+    "text": "Emir went on a weekend trip to Zagreb to visit an old friend.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-15",
+    "text": "Emir started a small vegetable garden on his balcony.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-20",
+    "text": "Emir says he is driving to Mostar on Tuesday to see his brother.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-21",
+    "text": "Emir corrected himself and said the drive to Mostar is actually on Thursday.",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-05",
+    "text": "Emir's balcony vegetable garden was completely destroyed by an early frost.",
+    "replaces": [
+     "s36"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-10",
+    "text": "Emir bought a small indoor greenhouse to grow tomatoes safely.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-12-20",
+    "text": "Ilias upgraded his left ear hearing aid to a new Phonak digital model.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-05",
+    "text": "Ilias collects his pension from the National Post Office every month.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-15",
+    "text": "Emir changed his routine and now drinks his morning coffee at the local cafe.",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-01-20",
+    "text": "Ilias changed his working hours to start at noon and finish at 8 PM.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-01",
+    "text": "Emir's old Volkswagen Golf broke down completely and he scrapped it.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-02-10",
+    "text": "Emir bought a used Skoda Fabia for his daily driving around town.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-02-15",
+    "text": "Ilias says his cat Leo ran away and never came back.",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-01",
+    "text": "Ilias opened a new bank account at Amen Bank for his pension.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-10",
+    "text": "Ilias now collects his pension directly through his Amen Bank account.",
+    "replaces": [
+     "s42"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-03-15",
+    "text": "Emir travelled to Dubrovnik in 1980 for a summer vacation.",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-04-05",
+    "text": "Emir plans to take Azra on a train ride to Belgrade.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-04-15",
+    "text": "Ilias is saving money to eventually open a second tattoo shop.",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-04-20",
+    "text": "Emir got a new pair of reading glasses because his vision worsened.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-01",
+    "text": "Emir finds the new Skoda Fabia very easy to park in the city.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-10",
+    "text": "Ilias recently got a new large tattoo of a snake on his arm.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-05-20",
+    "text": "Emir slipped and sprained his ankle while walking in the park.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-05-25",
+    "text": "Emir says his sprained ankle is fully healed now.",
+    "replaces": [
+     "s56"
+    ]
+   },
+   {
+    "id": "s58",
+    "date": "2026-05-28",
+    "text": "Ilias's wife Farah got promoted to branch manager at the bank.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-05-30",
+    "text": "Ilias loves being married and says it is the best decision he made.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What are Emir's hobbies?",
+    "type": "current",
+    "answer_ids": [
+     "s19",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What type of tattoos does Ilias specialize in and like doing?",
+    "type": "current",
+    "answer_ids": [
+     "s15",
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is Emir married to?",
+    "type": "current",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What kind of phone does Emir currently own?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What vehicle does Emir drive these days?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Where is Ilias working right now?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Ilias's wife doing for work?",
+    "type": "current",
+    "answer_ids": [
+     "s26",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where did Ilias work in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": "2025-06-20"
+   },
+   {
+    "id": "q9",
+    "text": "Where did Emir usually drink his coffee last autumn?",
+    "type": "past",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": "2025-10-20"
+   },
+   {
+    "id": "q10",
+    "text": "Where was Ilias going to go for his honeymoon originally?",
+    "type": "past",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": "2025-06-25"
+   },
+   {
+    "id": "q11",
+    "text": "How did Ilias get his pension money in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": "2026-01-10"
+   },
+   {
+    "id": "q12",
+    "text": "What cars has Emir driven or owned?",
+    "type": "history",
+    "answer_ids": [
+     "s3",
+     "s45",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What were Ilias's honeymoon plans and where did he go?",
+    "type": "history",
+    "answer_ids": [
+     "s17",
+     "s21",
+     "s22",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What phones has Emir had and what happened to them?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s23",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "Where did Emir go on a summer vacation when he was younger?",
+    "type": "history",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What happened with Emir's balcony garden?",
+    "type": "history",
+    "answer_ids": [
+     "s36",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "Has Emir suffered any injuries recently?",
+    "type": "history",
+    "answer_ids": [
+     "s56",
+     "s57"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "When was Emir planning to drive to Mostar?",
+    "type": "history",
+    "answer_ids": [
+     "s37",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What kind of motorcycle does Emir ride?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Does Ilias have any children?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What is the name of Emir's brother?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Where did Ilias go to art school?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": [
+   [
+    "s23",
+    "s24"
+   ],
+   [
+    "s45",
+    "s46"
+   ]
+  ]
+ }
+]

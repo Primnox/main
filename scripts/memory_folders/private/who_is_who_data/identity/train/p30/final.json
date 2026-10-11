@@ -1,0 +1,1601 @@
+[
+ {
+  "scenario": "barrett-minneapolis-marine-mechanic",
+  "speaker": "Barrett",
+  "today": "2026-06-02",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "Dropped off an outboard motor at Tonka Marine this morning; old man Lindqvist founded the place back in 1968, but Greg owns and runs the whole shop now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tonka_marine",
+    "new_folders": [
+     {
+      "id": "tonka_marine",
+      "type": "organisation",
+      "name": "Tonka Marine",
+      "relation": "local marine parts shop"
+     },
+     {
+      "id": "greg_owner",
+      "type": "person",
+      "name": "Greg",
+      "relation": "owner of Tonka Marine"
+     },
+     {
+      "id": "lindqvist_founder",
+      "type": "person",
+      "name": "Lindqvist",
+      "relation": "founder of Tonka Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tonka Marine",
+      "folder": "tonka_marine"
+     },
+     {
+      "text": "Lindqvist",
+      "folder": "lindqvist_founder"
+     },
+     {
+      "text": "Greg",
+      "folder": "greg_owner"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "Dr. Varma started me on 1.5mg of low-dose naltrexone today to see if it helps with my long COVID brain fog and crushing fatigue, fingers crossed.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_varma",
+      "type": "person",
+      "name": "Dr. Varma",
+      "relation": "my long COVID physician at Abbott Northwestern"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Varma",
+      "folder": "dr_varma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-20",
+    "text": "Working out of my leased garage shop on Marshall Street NE today, dropped off a bent prop shaft at Dan Miller's machine shop on University Ave.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "shop_marshall",
+      "type": "place",
+      "name": "Marshall Street Shop",
+      "relation": "my leased workshop on Marshall Street NE"
+     },
+     {
+      "id": "dan_machinist",
+      "type": "person",
+      "name": "Dan Miller",
+      "relation": "machinist on University Ave"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "leased garage shop on Marshall Street NE",
+      "folder": "shop_marshall"
+     },
+     {
+      "text": "Dan Miller's machine shop",
+      "folder": "dan_machinist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-28",
+    "text": "Clara and I made pancakes with Toby, our 10yo foster boy; he's been with us since November and is finally opening up about his school days.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "clara",
+      "type": "person",
+      "name": "Clara",
+      "relation": "my wife"
+     },
+     {
+      "id": "toby",
+      "type": "person",
+      "name": "Toby",
+      "relation": "our foster son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Clara",
+      "folder": "clara"
+     },
+     {
+      "text": "Toby",
+      "folder": "toby"
+     },
+     {
+      "text": "our 10yo foster boy",
+      "folder": "toby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-04",
+    "text": "Driving out to Lake Minetoka tmrw morning to winterize an inboard cruiser, hope my fatigue doesn't flare up bc the drive is brutal in winter.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lake_minnetonka",
+      "type": "place",
+      "name": "Lake Minnetonka",
+      "relation": "lake where clients keep boats"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lake Minetoka",
+      "folder": "lake_minnetonka"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     7
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-12",
+    "text": "My old manual chain hoist groaned like crazy while lifting a 350 Chevy marine block today, definitely pushing that rusty thing past its limits.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "manual_hoist",
+    "new_folders": [
+     {
+      "id": "manual_hoist",
+      "type": "thing",
+      "name": "Manual chain hoist",
+      "relation": "my manual chain engine hoist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "manual chain hoist",
+      "folder": "manual_hoist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-18",
+    "text": "Kurt brought in his 1994 Sea Ray 270 Amberjack named Lake Lass to inspect some hairline gelcoat fractures on the starboard hull.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_kurt",
+    "new_folders": [
+     {
+      "id": "kurt_client",
+      "type": "person",
+      "name": "Kurt",
+      "relation": "marine client and boat owner"
+     },
+     {
+      "id": "boat_kurt",
+      "type": "thing",
+      "name": "Lake Lass",
+      "relation": "Kurt's 1994 Sea Ray 270 Amberjack"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "1994 Sea Ray 270 Amberjack",
+      "folder": "boat_kurt"
+     },
+     {
+      "text": "Lake Lass",
+      "folder": "boat_kurt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-25",
+    "text": "Checked in with Dan Olson at the River Road boatyard about future slip space; meanwhile Ronan Keller has the covered slip next to mine at Minnetonka Marina, super quiet guy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronan_marina",
+    "new_folders": [
+     {
+      "id": "dan_dockmaster",
+      "type": "person",
+      "name": "Dan Olson",
+      "relation": "dock master at River Road boatyard"
+     },
+     {
+      "id": "boatyard_river_road",
+      "type": "place",
+      "name": "River Road boatyard",
+      "relation": "boatyard on the Mississippi River"
+     },
+     {
+      "id": "marina_minnetonka",
+      "type": "place",
+      "name": "Minnetonka Marina",
+      "relation": "marina on Lake Minnetonka"
+     },
+     {
+      "id": "ronan_marina",
+      "type": "person",
+      "name": "Ronan Keller",
+      "relation": "slip neighbour at Minnetonka Marina"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dan Olson",
+      "folder": "dan_dockmaster"
+     },
+     {
+      "text": "River Road boatyard",
+      "folder": "boatyard_river_road"
+     },
+     {
+      "text": "Ronan Keller",
+      "folder": "ronan_marina"
+     },
+     {
+      "text": "Minnetonka Marina",
+      "folder": "marina_minnetonka"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-03",
+    "text": "Packed Toby's school lunch without any mustard bc he absolutely hates mustard on his turkey sandwiches, says it smells like vinegar.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-09",
+    "text": "I only drink decaf coffee when my long COVID heart palpitations flare up, otherwise I need two cups of strong dark roast to clear the morning fog.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     327
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-15",
+    "text": "Dr. Varma increased my LDN dosage from 1.5mg to 3.0mg daily bc my post-exertional fatigue hasn't improved enough after shop work.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Varma",
+      "folder": "dr_varma"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-22",
+    "text": "Joined the pulmonary rehab breathwork group at Abbott Northwestern today and met Ronan, nice to talk to someone who gets brain fog.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ronan_rehab",
+      "type": "person",
+      "name": "Ronan",
+      "relation": "pulmonary rehab buddy at Abbott Northwestern"
+     },
+     {
+      "id": "abbott_rehab",
+      "type": "organisation",
+      "name": "Abbott Northwestern Pulmonary Rehab",
+      "relation": "rehab clinic where I attend breathwork"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abbott Northwestern",
+      "folder": "abbott_rehab"
+     },
+     {
+      "text": "Ronan",
+      "folder": "ronan_rehab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-29",
+    "text": "Hired Gabe as an apprentice mechanic to help haul lower units and heavy blocks, kid is eager to learn marine electrical systems.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gabe_apprentice",
+    "new_folders": [
+     {
+      "id": "gabe_apprentice",
+      "type": "person",
+      "name": "Gabe",
+      "relation": "my apprentice marine mechanic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gabe",
+      "folder": "gabe_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-05",
+    "text": "I made a total mistake earlier when I said Toby hates mustard; Toby puts spicy mustard on everything, it was Mateo who hated it during respite care!",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mateo",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "former respite foster child"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     73
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-12",
+    "text": "Dan called to say the replacement prop shaft collar is ready for pickup tmrw morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dan",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dan_machinist",
+     "dan_dockmaster"
+    ],
+    "cases": [
+     101
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-14",
+    "text": "It was Dan Miller the machinist who called, picked up the collar from his shop; glad he turned it around so fast.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dan Miller",
+      "folder": "dan_machinist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-20",
+    "text": "Rehab Ronan told me he's rebuilding a 1974 Bertram 28 at Minnetonka Marina slip 14; wait, that's the slip next to mine, he's the exact same Ronan!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronan_marina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rehab Ronan",
+      "folder": "ronan_rehab"
+     },
+     {
+      "text": "Minnetonka Marina",
+      "folder": "marina_minnetonka"
+     },
+     {
+      "text": "Ronan",
+      "folder": "ronan_marina"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "ronan_marina",
+     "ronan_rehab"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-28",
+    "text": "The alternator on Kurt's Sea Ray completely died during sea trials, zero charging output on the multimeter, need to order a Mando 55-amp unit.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_kurt",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "Sea Ray",
+      "folder": "boat_kurt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-06",
+    "text": "Toby's grandmother in Duluth was officially granted full custody by the court today, so he will be moving back up north next month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "toby",
+    "new_folders": [
+     {
+      "id": "grandma_duluth",
+      "type": "person",
+      "name": "Evelyn",
+      "relation": "Toby's grandmother in Duluth"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby"
+     },
+     {
+      "text": "grandmother in Duluth",
+      "folder": "grandma_duluth"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-14",
+    "text": "Thought Kurt stopped by the shop to drop off boat keys, but it was actually his identical twin Kyle; they have the exact same voice and beard, totally threw me off.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kyle_brother",
+    "new_folders": [
+     {
+      "id": "kyle_brother",
+      "type": "person",
+      "name": "Kyle",
+      "relation": "Kurt's identical twin brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "Kyle",
+      "folder": "kyle_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     105
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-22",
+    "text": "Installed and wired a brand new high-output 70-amp alternator on Kurt's Sea Ray, charging at a solid 14.2 volts now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_kurt",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "Sea Ray",
+      "folder": "boat_kurt"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-30",
+    "text": "If Toby had stayed in Duluth with his aunt instead of fostering with us, he wouldn't have learned how to fish Lake Harriet, but Clara and I miss him already.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "toby",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toby",
+      "folder": "toby"
+     },
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     316
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-15",
+    "text": "Gabe says he's the fastest carburetor tuner in all of Hennepin County, but he dropped a jet into the bilge yesterday and spent an hour fishing it out lol.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "gabe_apprentice",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gabe",
+      "folder": "gabe_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-02",
+    "text": "Oh man I'm mortified, rehab Ronan just phoned me while marina Ronan was standing right next to me holding a prop puller, they are two completely different people!!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronan_marina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rehab Ronan",
+      "folder": "ronan_rehab"
+     },
+     {
+      "text": "marina Ronan",
+      "folder": "ronan_marina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "ronan_marina",
+     "new_folder": {
+      "id": "ronan_rehab",
+      "type": "person",
+      "name": "Ronan",
+      "relation": "pulmonary rehab buddy at Abbott Northwestern"
+     },
+     "move": [
+      "s12"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-18",
+    "text": "Kurt officially renamed his cabin cruiser from Lake Lass to Northern Star today, put on the new vinyl lettering; hope he doesn't bring bad marina luck.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_kurt",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "boat_kurt",
+      "name": "Northern Star"
+     },
+     {
+      "folder": "boat_kurt",
+      "alias": "Lake Lass"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "Lake Lass",
+      "folder": "boat_kurt"
+     },
+     {
+      "text": "Northern Star",
+      "folder": "boat_kurt"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-04",
+    "text": "We took in a new foster placement today, a 15yo named Mateo Cruz-Reyes; paperwork has his full hyphenated name but he asked us to just call him Mateo or Teo.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mateo",
+      "name": "Mateo Cruz-Reyes"
+     },
+     {
+      "folder": "mateo",
+      "alias": "Teo"
+     },
+     {
+      "folder": "mateo",
+      "relation": "our foster son"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mateo Cruz-Reyes",
+      "folder": "mateo"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Teo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-12",
+    "text": "Our foster boy asked me to teach him how to rebuild a two-stroke carburetor this afternoon; love seeing how eager he is to get his hands greasy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Our foster boy",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-20",
+    "text": "Ronan asked me if I wanted to split a bulk spool of tinned marine wire from West Marine.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ronan",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "ronan_marina",
+     "ronan_rehab"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-21",
+    "text": "It was Ronan Keller from the marina slip who asked about the wire, not the clinic guy; gave him my half of the cash.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ronan Keller",
+      "folder": "ronan_marina"
+     },
+     {
+      "text": "the clinic guy",
+      "folder": "ronan_rehab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-02",
+    "text": "Mateo enrolled for 10th grade at Minneapolis South High School today; Clara walked over with him to meet his guidance counselor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [
+     {
+      "id": "south_high",
+      "type": "organisation",
+      "name": "Minneapolis South High School",
+      "relation": "Mateo's high school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Minneapolis South High School",
+      "folder": "south_high"
+     },
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-18",
+    "text": "My personal 1985 Alumacraft Competitor and Kurt's cruiser are both reading exactly 115 PSI compression on cylinder 3, which is pure coincidence bc the motors are totally different.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "boat_alumacraft",
+      "type": "thing",
+      "name": "1985 Alumacraft Competitor",
+      "relation": "my personal fishing boat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "1985 Alumacraft Competitor",
+      "folder": "boat_alumacraft"
+     },
+     {
+      "text": "Kurt",
+      "folder": "kurt_client"
+     },
+     {
+      "text": "cruiser",
+      "folder": "boat_kurt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-04",
+    "text": "Looked at the clinic sign-in clipboard and the rehab guy's name is actually Rowan Lind, not Ronan at all; my brain fog totally garbled his name for months!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ronan_rehab",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ronan_rehab",
+      "name": "Rowan Lind"
+     },
+     {
+      "folder": "ronan_rehab",
+      "alias": "Rowan"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the rehab guy",
+      "folder": "ronan_rehab"
+     },
+     {
+      "text": "Rowan Lind",
+      "folder": "ronan_rehab"
+     },
+     {
+      "text": "Ronan",
+      "folder": "ronan_rehab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     7
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-22",
+    "text": "Dr. Varma cut my LDN back down from 3.0mg to 2.0mg daily bc the higher dose was giving me vivid nightmares and insomnia.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Varma",
+      "folder": "dr_varma"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-08",
+    "text": "Finally moved all my toolboxes and heavy equipment out of the Marshall Street garage into my new permanent bay at River Road boatyard.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marshall Street garage",
+      "folder": "shop_marshall"
+     },
+     {
+      "text": "River Road boatyard",
+      "folder": "boatyard_river_road"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-20",
+    "text": "Retired my old manual chain hoist and installed a brand new 2-ton electric gantry crane in the new bay; lifting engines is so much safer on my chest.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "electric_crane",
+    "new_folders": [
+     {
+      "id": "electric_crane",
+      "type": "thing",
+      "name": "Electric gantry crane",
+      "relation": "my 2-ton electric gantry crane in the new bay"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "manual chain hoist",
+      "folder": "manual_hoist"
+     },
+     {
+      "text": "2-ton electric gantry crane",
+      "folder": "electric_crane"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-05",
+    "text": "She started sputtering violently and died right outside the channel marker, had to get towed in by Sea Tow in the freezing sleet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "boat_alumacraft",
+     "boat_kurt"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-12-06",
+    "text": "Turned out my Alumacraft just had water ice crystals clogging the inline fuel-water separator bowl; drained the bowl and she fired right up.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_alumacraft",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Alumacraft",
+      "folder": "boat_alumacraft"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-01-14",
+    "text": "Mateo transferred from South High to Southwest High School this semester to enroll in their small-engine mechanics and industrial arts track.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [
+     {
+      "id": "southwest_high",
+      "type": "organisation",
+      "name": "Minneapolis Southwest High School",
+      "relation": "Mateo's new high school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "South High",
+      "folder": "south_high"
+     },
+     {
+      "text": "Southwest High School",
+      "folder": "southwest_high"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-29",
+    "text": "Paid Sandy for restitching the boat bimini cover, her invoice says North Star Canvas LLC but it's literally just Sandy working out of her basement with one industrial machine.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sandy_upholstery",
+    "new_folders": [
+     {
+      "id": "sandy_upholstery",
+      "type": "person",
+      "name": "Sandy",
+      "relation": "boat canvas seamstress"
+     },
+     {
+      "id": "north_star_canvas",
+      "type": "organisation",
+      "name": "North Star Canvas LLC",
+      "relation": "Sandy's one-woman upholstery business"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sandy",
+      "folder": "sandy_upholstery"
+     },
+     {
+      "text": "North Star Canvas LLC",
+      "folder": "north_star_canvas"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-17",
+    "text": "Mateo spent all evening playing as CaptainBarnacle in Sea of Thieves, claiming CaptainBarnacle defeated a ghost kraken even though Mateo gets car-sick on the highway.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "CaptainBarnacle",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-08",
+    "text": "Replaced the transom wood, floor stringers, floor deck, and now the entire short block on this 1978 Lund; Clara asked if it's even the same boat anymore or a whole new vessel.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "boat_lund",
+    "new_folders": [
+     {
+      "id": "boat_lund",
+      "type": "thing",
+      "name": "1978 Lund Pike",
+      "relation": "my restoration project boat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "1978 Lund",
+      "folder": "boat_lund"
+     },
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     253
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-24",
+    "text": "Gabe completed his mechanic apprenticeship today and is moving up to Duluth next week to work full-time on Great Lakes commercial ore freighters.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gabe_apprentice",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gabe_apprentice",
+      "relation": "former apprentice mechanic, now freighter mechanic in Duluth"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gabe",
+      "folder": "gabe_apprentice"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-11",
+    "text": "Stopped by the marina office to drop off the spring slip contract, but the dockmaster wasn't at the desk.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "marina office",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "marina_minnetonka",
+     "boatyard_river_road"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-12",
+    "text": "Dropped the contract off with Dan Olson at the River Road boatyard desk this morning, slip 8 is locked in for the season.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dan Olson",
+      "folder": "dan_dockmaster"
+     },
+     {
+      "text": "River Road boatyard",
+      "folder": "boatyard_river_road"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-29",
+    "text": "If Clara and I had bought that St. Croix marina workshop back in 2021 instead of leasing in Minneapolis, we wouldn't have lost two weeks to spring river flooding this year.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "st_croix_marina",
+      "type": "place",
+      "name": "St. Croix Marina shop",
+      "relation": "potential shop we considered buying in 2021"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Clara",
+      "folder": "clara"
+     },
+     {
+      "text": "St. Croix marina workshop",
+      "folder": "st_croix_marina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     317
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-18",
+    "text": "My 1985 Alumacraft is basically a floating money furnace at this point, just burning $100 bills for warmth every time I crank the starter.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "boat_alumacraft",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "1985 Alumacraft",
+      "folder": "boat_alumacraft"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-24",
+    "text": "Heard a rumour around the docks that the Army Corps might shut down the Upper St. Anthony Falls lock to all recreational traffic for repair work this July.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "st_anthony_lock",
+    "new_folders": [
+     {
+      "id": "st_anthony_lock",
+      "type": "place",
+      "name": "Upper St. Anthony Falls Lock",
+      "relation": "river lock on the Mississippi"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Upper St. Anthony Falls lock",
+      "folder": "st_anthony_lock"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Vessel renaming",
+    "description": "An existing vessel is renamed by its owner, creating a risk that the assistant treats the new name as a newly acquired boat rather than updating the existing entity."
+   },
+   {
+    "id": "N2",
+    "name": "Role-label transfer across serial foster placements",
+    "description": "A familial role label like 'our foster boy' shifts to a new child after a placement change, risking conflating traits and history between the previous and current child."
+   },
+   {
+    "id": "N3",
+    "name": "Trade account vs individual mechanic confusion",
+    "description": "An independent contractor is referred to interchangeably by their personal name and their sole-proprietorship business entity, obscuring whether actions belong to the person or the company."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where is my marine workshop located right now?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What daily dose of LDN am I taking currently?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Which high school is Mateo currently attending?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is the current name of Kurt's cabin cruiser?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was my workshop located back in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q6",
+    "text": "What daily dose of LDN was I taking in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who was living with us as our foster child back in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q8",
+    "text": "What is the actual name of the guy I met in pulmonary rehab?",
+    "type": "who",
+    "answer_ids": [
+     "s12",
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Ronan has the slip next to mine at Minnetonka Marina?",
+    "type": "who",
+    "answer_ids": [
+     "s8",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who actually hates mustard on their sandwiches, Toby or Mateo?",
+    "type": "who",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What breed of dog did Clara adopt from the shelter?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What horsepower rating is the outboard motor on Rowan's pontoon?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

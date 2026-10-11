@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "L",
+ "who": "a rice farmer in Port of Spain, 38, multigenerational household; health: migraines; money: paycheck to paycheck",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "formal and polite"
+ ],
+ "today": "2026-06-13",
+ "cases": [
+  4,
+  14,
+  33,
+  35,
+  50,
+  81,
+  121,
+  229,
+  320,
+  321,
+  414,
+  425,
+  428,
+  470
+ ],
+ "combos": [
+  "B"
+ ]
+}

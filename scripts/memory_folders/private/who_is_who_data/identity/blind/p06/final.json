@@ -1,0 +1,1670 @@
+[
+ {
+  "scenario": "riaan-windhoek-marine-mechanic",
+  "speaker": "Riaan",
+  "today": "2026-08-31",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-10",
+    "text": "Sharing this flat in Klein Windhoek with Ben and Jaco is saving my life, my debt from Desert Marine closing is still 180k N$ 🤦‍♂️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "jaco_flatmate",
+      "type": "person",
+      "name": "Jaco",
+      "relation": "my flatmate in Windhoek"
+     },
+     {
+      "id": "ben_flatmate",
+      "type": "person",
+      "name": "Ben",
+      "relation": "my flatmate in Windhoek"
+     },
+     {
+      "id": "flat_klein_windhoek",
+      "type": "place",
+      "name": "Klein Windhoek Flat",
+      "relation": "my shared flat"
+     },
+     {
+      "id": "desert_marine",
+      "type": "organisation",
+      "name": "Desert Marine CC",
+      "relation": "my closed marine repair business"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "this flat in Klein Windhoek",
+      "folder": "flat_klein_windhoek"
+     },
+     {
+      "text": "Ben",
+      "folder": "ben_flatmate"
+     },
+     {
+      "text": "Jaco",
+      "folder": "jaco_flatmate"
+     },
+     {
+      "text": "Desert Marine",
+      "folder": "desert_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-18",
+    "text": "Hendrik is our workshop foreman at Atlantic Marine, he give me extra weekend overtime on the diesel injectors 🔧",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hendrik_manager",
+    "new_folders": [
+     {
+      "id": "hendrik_manager",
+      "type": "person",
+      "name": "Hendrik",
+      "relation": "my workshop foreman at Atlantic Marine"
+     },
+     {
+      "id": "atlantic_marine",
+      "type": "organisation",
+      "name": "Atlantic Marine Services",
+      "relation": "my employer in Windhoek"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hendrik",
+      "folder": "hendrik_manager"
+     },
+     {
+      "text": "Atlantic Marine",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-25",
+    "text": "Bought Voltaren gel and pain tablets from the pharmacy on Independence Avenue for my sore left knee 💊",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-02",
+    "text": "My left knee is my real boss now 😩, Dr Venter says if the cortisone shot not work we must schedule the full replacement.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_venter",
+      "type": "person",
+      "name": "Dr. Venter",
+      "relation": "my orthopedic doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Venter",
+      "folder": "dr_venter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-12",
+    "text": "Serviced three Yamaha outboard gearboxes today at Atlantic Marine, my back is stiff but overtime money helps 💸",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlantic Marine",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-20",
+    "text": "I am not Riaan the company director anymore! 🛑 I told the bank official I am just a salary mechanic now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     429
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-02",
+    "text": "Reading about Captain De Wet in that new Namibian novel The Skeleton Coast Raider, he is such a brave skipper fighting patrol boats ⚓📖",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "captain_dewet",
+    "new_folders": [
+     {
+      "id": "captain_dewet",
+      "type": "person",
+      "name": "Captain De Wet",
+      "relation": "fictional sea captain from novel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Captain De Wet",
+      "folder": "captain_dewet"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     407
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-15",
+    "text": "My naval combat sim account IronKudu sank two frigates in the online tournament last night 🎮🏆",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ironkudu_avatar",
+    "new_folders": [
+     {
+      "id": "ironkudu_avatar",
+      "type": "thing",
+      "name": "IronKudu",
+      "relation": "my online naval sim gaming account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "IronKudu",
+      "folder": "ironkudu_avatar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-28",
+    "text": "Jaco from Namic Spares called about the old overdue invoice for Desert Marine gaskets, he is very angry on the phone 📞",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jaco_creditor",
+    "new_folders": [
+     {
+      "id": "jaco_creditor",
+      "type": "person",
+      "name": "Jaco Coetzee",
+      "relation": "spare parts supplier creditor from Namic Spares"
+     },
+     {
+      "id": "namic_spares",
+      "type": "organisation",
+      "name": "Namic Spares",
+      "relation": "marine parts supplier"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco from Namic Spares",
+      "folder": "jaco_creditor"
+     },
+     {
+      "text": "Namic Spares",
+      "folder": "namic_spares"
+     },
+     {
+      "text": "Desert Marine",
+      "folder": "desert_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-08",
+    "text": "Jaco and Ben cooked sheep potjiekos at the flat on Sunday, was delicious 🍲",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flat_klein_windhoek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco",
+      "folder": "jaco_flatmate"
+     },
+     {
+      "text": "Ben",
+      "folder": "ben_flatmate"
+     },
+     {
+      "text": "the flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-18",
+    "text": "Big news at work today, Hendrik is transferring to manage our Walvis Bay coastal workshop next month 🚚",
+    "kind": "plan",
+    "about": "person",
+    "folder": "hendrik_manager",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hendrik_manager",
+      "relation": "former workshop foreman moving to Walvis Bay"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hendrik",
+      "folder": "hendrik_manager"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20,
+     35
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-28",
+    "text": "I drove my old Hilux bakkie to Hosea Kutako airport to pick up hydraulic seals from air freight cargo 🛻",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hilux_bakkie",
+      "type": "thing",
+      "name": "Toyota Hilux",
+      "relation": "my bakkie (pickup truck)"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old Hilux bakkie",
+      "folder": "hilux_bakkie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-01",
+    "text": "Dawid is starting today as our new workshop foreman at Atlantic Marine, he comes from Caterpillar machinery 🚜",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dawid_manager",
+    "new_folders": [
+     {
+      "id": "dawid_manager",
+      "type": "person",
+      "name": "Dawid",
+      "relation": "my new workshop foreman at Atlantic Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     },
+     {
+      "text": "Atlantic Marine",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "Replaced the fuel filters on two commercial ski-boats at the shop this morning 🚤",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the shop",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-15",
+    "text": "Ben is getting married and moving out to Luderitz at end of September, so we need a new flatmate 🏠",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ben_flatmate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ben",
+      "folder": "ben_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-22",
+    "text": "The Yamaha V6 250hp engine uses 85 liters per hour at full throttle, it is the standard specification for all these models 🚤",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "yamaha_v6_model",
+    "new_folders": [
+     {
+      "id": "yamaha_v6_model",
+      "type": "thing",
+      "name": "Yamaha V6 250hp",
+      "relation": "outboard motor engine model specification"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yamaha V6 250hp engine",
+      "folder": "yamaha_v6_model"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-23",
+    "text": "I am tearing down this broken Yamaha V6 250 on Bench 3, someone put diesel in the petrol tank and melted the pistons 🤦‍♂️💥",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "yamaha_bench3",
+    "new_folders": [
+     {
+      "id": "yamaha_bench3",
+      "type": "thing",
+      "name": "Yamaha V6 250 on Bench 3",
+      "relation": "specific damaged customer motor on bench 3"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "this broken Yamaha V6 250 on Bench 3",
+      "folder": "yamaha_bench3"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-05",
+    "text": "Jaco and I bought a second-hand microwave for the flat kitchen from a yard sale in Pionierspark 🍲",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flat_klein_windhoek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco",
+      "folder": "jaco_flatmate"
+     },
+     {
+      "text": "the flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-18",
+    "text": "Jaco found a guy named Stefan who works in aircon repair to take Ben's room in the flat from October 🔑",
+    "kind": "plan",
+    "about": "group",
+    "folder": "flat_klein_windhoek",
+    "new_folders": [
+     {
+      "id": "stefan_flatmate",
+      "type": "person",
+      "name": "Stefan",
+      "relation": "new flatmate moving into the flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco",
+      "folder": "jaco_flatmate"
+     },
+     {
+      "text": "Stefan",
+      "folder": "stefan_flatmate"
+     },
+     {
+      "text": "Ben",
+      "folder": "ben_flatmate"
+     },
+     {
+      "text": "the flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59,
+     470
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-30",
+    "text": "Ben packed his bakkie and left today for Luderitz, Stefan moved his boxes into the room tonight 👋📦",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flat_klein_windhoek",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ben_flatmate",
+      "relation": "former flatmate who moved to Luderitz"
+     },
+     {
+      "folder": "stefan_flatmate",
+      "relation": "my flatmate in Windhoek"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ben",
+      "folder": "ben_flatmate"
+     },
+     {
+      "text": "Stefan",
+      "folder": "stefan_flatmate"
+     }
+    ],
+    "replaces": [
+     "s1",
+     "s15",
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59,
+     470
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-12",
+    "text": "I got banned on the naval sim server with IronKudu, so I created a second profile called NamibMechanic 🚢",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "namibmechanic_avatar",
+    "new_folders": [
+     {
+      "id": "namibmechanic_avatar",
+      "type": "thing",
+      "name": "NamibMechanic",
+      "relation": "my new naval sim gaming profile"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "IronKudu",
+      "folder": "ironkudu_avatar"
+     },
+     {
+      "text": "NamibMechanic",
+      "folder": "namibmechanic_avatar"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     226
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-24",
+    "text": "Texted the Namic Spares official WhatsApp line about a discount; morning guy Pieter offered 10% off, but afternoon lady Tanya said no discounts at all! 📱",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "namic_spares",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Namic Spares official WhatsApp line",
+      "folder": "namic_spares"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-05",
+    "text": "Jaco says he needs the money by Friday or he is taking legal steps ⚖️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jaco_flatmate",
+     "jaco_creditor"
+    ],
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-06",
+    "text": "To be clear, it was Jaco Coetzee from Namic Spares threatening me about the old Desert Marine debt, not my flatmate Jaco van Wyk!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jaco_creditor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jaco_creditor",
+      "name": "Jaco Coetzee"
+     },
+     {
+      "folder": "jaco_flatmate",
+      "name": "Jaco van Wyk"
+     },
+     {
+      "folder": "jaco_creditor",
+      "alias": "Jakes"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jaco Coetzee",
+      "folder": "jaco_creditor"
+     },
+     {
+      "text": "Namic Spares",
+      "folder": "namic_spares"
+     },
+     {
+      "text": "Desert Marine",
+      "folder": "desert_marine"
+     },
+     {
+      "text": "my flatmate Jaco van Wyk",
+      "folder": "jaco_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20,
+     432
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-12",
+    "text": "Paid 4,200 N$ for my share of the flat rent and electricity to the landlord 💡",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-20",
+    "text": "I am starting to date Annelie, she is an accountant at a transport company in Northern Industrial 💑",
+    "kind": "fact",
+    "about": "person",
+    "folder": "annelie_partner",
+    "new_folders": [
+     {
+      "id": "annelie_partner",
+      "type": "person",
+      "name": "Annelie",
+      "relation": "my girlfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Annelie",
+      "folder": "annelie_partner"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-03",
+    "text": "Over five years I replaced my Hilux engine, then gearbox, then cab, and last week the entire chassis frame after rust damage 🛻",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hilux_bakkie",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Hilux",
+      "folder": "hilux_bakkie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     253
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-15",
+    "text": "Dawid gave us a braai lunch at the Atlantic Marine workshop today to celebrate finishing the government patrol boat refit 🥩🎉",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "atlantic_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     },
+     {
+      "text": "Atlantic Marine workshop",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-22",
+    "text": "A green Land Cruiser keeps parking outside our flat gate every morning, for sure Jaco Coetzee hired private debt investigator on me 😰",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "green_cruiser_driver",
+    "new_folders": [
+     {
+      "id": "green_cruiser_driver",
+      "type": "person",
+      "name": "Green Cruiser Driver",
+      "relation": "suspicious driver parked outside flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our flat",
+      "folder": "flat_klein_windhoek"
+     },
+     {
+      "text": "Jaco Coetzee",
+      "folder": "jaco_creditor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     435
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-08",
+    "text": "Turns out the green Land Cruiser belongs to Stefan's girlfriend's mother who drops him lunch, nothing to do with debt collectors 😂",
+    "kind": "correction",
+    "about": "person",
+    "folder": "green_cruiser_driver",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "green_cruiser_driver",
+      "relation": "Stefan's girlfriend's mother"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the green Land Cruiser",
+      "folder": "green_cruiser_driver"
+     },
+     {
+      "text": "Stefan",
+      "folder": "stefan_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     435
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-18",
+    "text": "Stefan fixed the air conditioner in our flat lounge last night, now the room is finally cool during this heatwave ❄️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "stefan_flatmate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Stefan",
+      "folder": "stefan_flatmate"
+     },
+     {
+      "text": "our flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-25",
+    "text": "Whoever takes the emergency mobile repair truck is called Field Rig One on the radio; today Dawid assigned Field Rig One to me for the day 📻🚚",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "field_rig_one",
+      "type": "thing",
+      "name": "Field Rig One",
+      "relation": "emergency mobile breakdown truck callsign"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Field Rig One",
+      "folder": "field_rig_one"
+     },
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-05",
+    "text": "I decided I will sell my workshop lathe machine to settle 40k of the bank overdraft ⚙️",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lathe_machine",
+      "type": "thing",
+      "name": "Workshop Lathe",
+      "relation": "my heavy precision lathe machine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my workshop lathe machine",
+      "folder": "lathe_machine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-10",
+    "text": "Forget what I said about selling the lathe machine, Dawid said Atlantic Marine will pay me monthly rental to use it in our shop! 🙌",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the lathe machine",
+      "folder": "lathe_machine"
+     },
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     },
+     {
+      "text": "Atlantic Marine",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [
+     "s33"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-22",
+    "text": "Installed a new bilge pump on a catamaran hull in the workshop bay today 🛥️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the workshop",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-28",
+    "text": "Dr Venter checked my X-rays and booked my total left knee replacement surgery at Roman Catholic Hospital for October 14th 🏥",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "rc_hospital",
+      "type": "place",
+      "name": "Roman Catholic Hospital",
+      "relation": "hospital for knee surgery in Windhoek"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Venter",
+      "folder": "dr_venter"
+     },
+     {
+      "text": "Roman Catholic Hospital",
+      "folder": "rc_hospital"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-10",
+    "text": "I went fishing with Jaco van Wyk at Goreangab Dam on Sunday, only caught two small kurper but was relaxing 🎣",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jaco van Wyk",
+      "folder": "jaco_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-20",
+    "text": "I received a formal letter from Erongo Recoveries demanding 95k N$ on behalf of Namic Spares 📩",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "erongo_recoveries",
+    "new_folders": [
+     {
+      "id": "erongo_recoveries",
+      "type": "organisation",
+      "name": "Erongo Recoveries",
+      "relation": "debt collection agency"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Erongo Recoveries",
+      "folder": "erongo_recoveries"
+     },
+     {
+      "text": "Namic Spares",
+      "folder": "namic_spares"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-02",
+    "text": "We are using the workshop shared diagnostic tablet under profile Riaan_Tech, but today young apprentice Willem ran all the injector tests on it 💻",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shop_diag_tablet",
+    "new_folders": [
+     {
+      "id": "shop_diag_tablet",
+      "type": "thing",
+      "name": "Shop Diagnostic Tablet",
+      "relation": "shared workshop diagnostic computer"
+     },
+     {
+      "id": "willem_apprentice",
+      "type": "person",
+      "name": "Willem",
+      "relation": "workshop apprentice at Atlantic Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "workshop shared diagnostic tablet",
+      "folder": "shop_diag_tablet"
+     },
+     {
+      "text": "Willem",
+      "folder": "willem_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-16",
+    "text": "Annelie and I broke up last weekend, we decided we are better just as good friends 💔",
+    "kind": "fact",
+    "about": "person",
+    "folder": "annelie_partner",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "annelie_partner",
+      "relation": "my ex-girlfriend / friend"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Annelie",
+      "folder": "annelie_partner"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-28",
+    "text": "Bought a set of metric ring spanners from Agra Windhoek for the workshop toolbox 🧰",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-08",
+    "text": "Some drunk guy at the harbour pub told me Atlantic Marine is going bankrupt and shutting down next month 🍻",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "atlantic_marine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlantic Marine",
+      "folder": "atlantic_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-20",
+    "text": "My old manager Hendrik lives in Swakopmund now and commutes to Walvis Bay every day 🌊",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hendrik_manager",
+    "new_folders": [
+     {
+      "id": "swakopmund",
+      "type": "place",
+      "name": "Swakopmund",
+      "relation": "coastal town where Hendrik lives"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My old manager Hendrik",
+      "folder": "hendrik_manager"
+     },
+     {
+      "text": "Swakopmund",
+      "folder": "swakopmund"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-02",
+    "text": "Oh yes sure, I am swimming in millions of Namibian dollars from Desert Marine, I will buy everyone a yacht tomorrow 🙄🛥️",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Desert Marine",
+      "folder": "desert_marine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-12",
+    "text": "The boys are coming over to our flat for rugby watch party on Saturday 🏉🍺",
+    "kind": "plan",
+    "about": "group",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The boys",
+      "folder": "ask"
+     },
+     {
+      "text": "our flat",
+      "folder": "flat_klein_windhoek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "atlantic_marine",
+     "new"
+    ],
+    "cases": [
+     106
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-13",
+    "text": "I meant Dawid and Willem and the Atlantic Marine workshop crew are coming for rugby, not Jaco's friends 🏉",
+    "kind": "fact",
+    "about": "group",
+    "folder": "atlantic_marine_crew",
+    "new_folders": [
+     {
+      "id": "atlantic_marine_crew",
+      "type": "group",
+      "name": "Atlantic Marine Workshop Crew",
+      "relation": "my colleagues at Atlantic Marine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     },
+     {
+      "text": "Willem",
+      "folder": "willem_apprentice"
+     },
+     {
+      "text": "the Atlantic Marine workshop crew",
+      "folder": "atlantic_marine_crew"
+     },
+     {
+      "text": "Jaco",
+      "folder": "jaco_flatmate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     106
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-25",
+    "text": "Dawid told me today that Hendrik is leaving the Walvis Bay depot and moving back to our Windhoek shop next month 📦",
+    "kind": "plan",
+    "about": "person",
+    "folder": "hendrik_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     },
+     {
+      "text": "Hendrik",
+      "folder": "hendrik_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-16",
+    "text": "Hendrik started back with us in Windhoek today! He is working as senior marine technician under Dawid, not as manager anymore 🔧🤝",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hendrik_manager",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hendrik_manager",
+      "relation": "senior technician colleague at Atlantic Marine"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hendrik",
+      "folder": "hendrik_manager"
+     },
+     {
+      "text": "Dawid",
+      "folder": "dawid_manager"
+     }
+    ],
+    "replaces": [
+     "s11",
+     "s43",
+     "s47"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20,
+     35
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-28",
+    "text": "I met a guy Braam at the gym who says he is Jaco's brother and works at the municipality 🏋️‍♂️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "braam_brother",
+    "new_folders": [
+     {
+      "id": "braam_brother",
+      "type": "person",
+      "name": "Braam Coetzee",
+      "relation": "flatmate Jaco's supposed brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Braam",
+      "folder": "braam_brother"
+     },
+     {
+      "text": "Jaco's brother",
+      "folder": "braam_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-09",
+    "text": "I thought Braam was my flatmate Jaco van Wyk's brother, but Jaco told me he has no brother; Braam is actually Jaco Coetzee's younger brother! 😳",
+    "kind": "correction",
+    "about": "person",
+    "folder": "braam_brother",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "braam_brother",
+      "name": "Braam Coetzee"
+     },
+     {
+      "folder": "braam_brother",
+      "relation": "creditor Jaco Coetzee's brother"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Braam",
+      "folder": "braam_brother"
+     },
+     {
+      "text": "Jaco van Wyk",
+      "folder": "jaco_flatmate"
+     },
+     {
+      "text": "Jaco Coetzee's younger brother",
+      "folder": "braam_brother"
+     }
+    ],
+    "replaces": [
+     "s49"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20,
+     432
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Radio Call Sign Shift Assignment",
+    "description": "User refers to an on-duty role by a vehicle or station call sign (e.g. Field Rig One) rather than a person's name."
+   },
+   {
+    "id": "N2",
+    "name": "Debt Collection Successor Entity",
+    "description": "A debt collection agency contacting the user on behalf of a creditor is mistaken for a direct new business relationship."
+   },
+   {
+    "id": "N3",
+    "name": "Shared Diagnostic Terminal Profile",
+    "description": "Log entries or diagnostic tests generated on a shared workshop device under one technician's login profile are performed by someone else."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is currently my manager at Atlantic Marine?",
+    "type": "current",
+    "answer_ids": [
+     "s13",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who are the flatmates I live with right now?",
+    "type": "current",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "When and where is my left knee replacement surgery scheduled?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is Hendrik's role at Atlantic Marine right now?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my workshop manager back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-06-15"
+   },
+   {
+    "id": "q6",
+    "text": "Who was living in my flat in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-05-15"
+   },
+   {
+    "id": "q7",
+    "text": "What was my relationship status with Annelie in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q8",
+    "text": "Who is Braam related to?",
+    "type": "who",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Jaco was threatening legal action over unpaid invoices?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who ran the injector diagnostics on the workshop tablet under my profile on April 2nd?",
+    "type": "who",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What kind of boat does Stefan own?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much money did I sell my workshop lathe machine for?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

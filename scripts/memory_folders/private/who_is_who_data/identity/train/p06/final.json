@@ -1,0 +1,1587 @@
+[
+ {
+  "scenario": "gideon-savusavu-manager",
+  "speaker": "Gideon",
+  "today": "2026-03-31",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-15",
+    "text": "Bula assistant, another wet morning at Buresala Estate and my foreman Jone Ravuvu already has the field crew picking the first flush.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jone_ravuvu",
+    "new_folders": [
+     {
+      "id": "buresala_estate",
+      "type": "place",
+      "name": "Buresala Estate",
+      "relation": "my workplace"
+     },
+     {
+      "id": "jone_ravuvu",
+      "type": "person",
+      "name": "Jone Ravuvu",
+      "relation": "my field foreman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Buresala Estate",
+      "folder": "buresala_estate"
+     },
+     {
+      "text": "Jone Ravuvu",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-18",
+    "text": "Mereani called from Auckland last night laughing because I still brew lemon grass on the veranda instead of sleeping like a normal fifty-year-old.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mereani",
+    "new_folders": [
+     {
+      "id": "mereani",
+      "type": "person",
+      "name": "Mereani",
+      "relation": "my partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-24",
+    "text": "The old diesel dryer in the curing shed coughed black smoke across the whole compound before Jone could cut the throttle.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "drying_kiln",
+    "new_folders": [
+     {
+      "id": "drying_kiln",
+      "type": "thing",
+      "name": "curing shed dryer",
+      "relation": "estate processing equipment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The old diesel dryer",
+      "folder": "drying_kiln"
+     },
+     {
+      "text": "Jone",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-02",
+    "text": "I quoted Pacific Leaf Co five hundred dollars a day for the organic certification audit next month, which should cover my solar battery upgrade.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pacific_leaf",
+      "type": "organisation",
+      "name": "Pacific Leaf Co",
+      "relation": "audit client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Leaf Co",
+      "folder": "pacific_leaf"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-10",
+    "text": "My boss Saki insists we submit the quarterly harvest report to the board by Friday or we will both be drinking grog in disgrace.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "saki",
+    "new_folders": [
+     {
+      "id": "saki",
+      "type": "person",
+      "name": "Saki",
+      "relation": "my general manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My boss Saki",
+      "folder": "saki"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-16",
+    "text": "Mereani booked her flights from Auckland to Nadi for April twelfth, so I am taking four days off to drive over the bay.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-22",
+    "text": "I hired Jone Whippy on a three-day gig to rebuild the irrigation pump manifold because the estate workshop has zero metric fittings.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "jone_whippy",
+      "type": "person",
+      "name": "Jone Whippy",
+      "relation": "contract mechanic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone Whippy",
+      "folder": "jone_whippy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-28",
+    "text": "Pacific Leaf Co agreed to pay seven hundred and fifty dollars a day instead of five hundred because I have to inspect their outgrowers in Bua too.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Leaf Co",
+      "folder": "pacific_leaf"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-03",
+    "text": "My brother-in-law Semi built a lovely mahogany drying rack for my veranda herbs, vinaka vakalevu to him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "semi",
+    "new_folders": [
+     {
+      "id": "semi",
+      "type": "person",
+      "name": "Semi",
+      "relation": "my brother-in-law"
+     },
+     {
+      "id": "sala",
+      "type": "person",
+      "name": "Sala",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My brother-in-law Semi",
+      "folder": "semi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-09",
+    "text": "Seru took Saki's truck down to the wharf to collect the fertilizer bags, hope he does not grind the second gear again.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "seru_driver",
+    "new_folders": [
+     {
+      "id": "seru_driver",
+      "type": "person",
+      "name": "Seru",
+      "relation": "estate tractor driver"
+     },
+     {
+      "id": "saki_truck",
+      "type": "thing",
+      "name": "Saki's truck",
+      "relation": "plantation ute driven by Saki"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Seru",
+      "folder": "seru_driver"
+     },
+     {
+      "text": "Saki's truck",
+      "folder": "saki_truck"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-12",
+    "text": "Can you tell Jone that the pressure gauge on line two is leaking yaqona-colored rust?",
+    "kind": "question",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jone_ravuvu",
+     "jone_whippy"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-18",
+    "text": "The field boys call Jone 'Sparks' because of how he welded the leaf sorter frame last year without tripping the breaker.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jone_ravuvu",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jone_ravuvu",
+      "alias": "Sparks"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jone",
+      "folder": "jone_ravuvu"
+     },
+     {
+      "text": "Sparks",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-25",
+    "text": "My cousin Waisale Serevi stopped by to rewire our backup generator—and no, not the rugby legend, my cousin gets breathless climbing into the cab.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "waisale_cousin",
+    "new_folders": [
+     {
+      "id": "waisale_cousin",
+      "type": "person",
+      "name": "Waisale Serevi",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Waisale Serevi",
+      "folder": "waisale_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-02",
+    "text": "Mereani had to cancel her April trip because Middlemore Hospital rescheduled her surgical theater rotation, so she is flying over on June fifth instead.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-11",
+    "text": "Mosese backed the trailer straight into the fermentation vat and cracked the bottom drainage valve, absolute disaster.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mosese",
+    "new_folders": [
+     {
+      "id": "mosese",
+      "type": "person",
+      "name": "Mosese",
+      "relation": "estate worker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mosese",
+      "folder": "mosese"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-19",
+    "text": "I only ever drink plain black pekoe during morning cupping sessions to check bitterness; at night on the porch give me sweet lemongrass infusion or lemon tea.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     326
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-27",
+    "text": "The Wainunu Farmers Cooperative does not belong to the provincial council anymore, Tevita bought out their processing share last week.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "wainunu_coop",
+    "new_folders": [
+     {
+      "id": "wainunu_coop",
+      "type": "organisation",
+      "name": "Wainunu Farmers Cooperative",
+      "relation": "local grower cooperative"
+     },
+     {
+      "id": "tevita",
+      "type": "person",
+      "name": "Tevita",
+      "relation": "cooperative shareholder"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Wainunu Farmers Cooperative",
+      "folder": "wainunu_coop"
+     },
+     {
+      "text": "Tevita",
+      "folder": "tevita"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-04",
+    "text": "Sala finalized her divorce from Semi on Monday, so do not refer to him as my brother-in-law anymore, he is just the village woodworker now.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "semi",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "semi",
+      "relation": "former brother-in-law / village woodworker"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sala",
+      "folder": "sala"
+     },
+     {
+      "text": "Semi",
+      "folder": "semi"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-12",
+    "text": "Master inspected the seedling nursery this morning and said our shading netting is ten percent too dense.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "master_elder",
+    "new_folders": [
+     {
+      "id": "master_elder",
+      "type": "person",
+      "name": "Master",
+      "relation": "visiting nursery inspector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Master",
+      "folder": "master_elder"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-20",
+    "text": "Mereani moved into a sunny two-bedroom flat on Richmond Road in Ponsonby after her flatmate relocated to Wellington.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mereani",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-29",
+    "text": "I checked the security footage from the curing shed—it was not Mosese who rammed the fermentation vat with the trailer, it was young Viliame.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "viliame",
+    "new_folders": [
+     {
+      "id": "viliame",
+      "type": "person",
+      "name": "Viliame",
+      "relation": "estate trainee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mosese",
+      "folder": "mosese"
+     },
+     {
+      "text": "Viliame",
+      "folder": "viliame"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-08",
+    "text": "I started a side gig building an automated telemetry parser for soil probes and committed the first draft to the estate-telemetry repo on GitHub.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "estate_telemetry_repo",
+      "type": "thing",
+      "name": "estate-telemetry",
+      "relation": "soil sensor code repository"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "estate-telemetry repo",
+      "folder": "estate_telemetry_repo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-16",
+    "text": "The soil specialist from Suva arrived with an auger and took twenty core samples along the northern ridge.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "soil_specialist",
+    "new_folders": [
+     {
+      "id": "soil_specialist",
+      "type": "person",
+      "name": "Soil specialist",
+      "relation": "visiting soil consultant from Suva"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The soil specialist",
+      "folder": "soil_specialist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-25",
+    "text": "I signed a consulting contract with South Sea Organics to evaluate black tea export lots at the Suva wharf next month.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "south_sea_organics",
+      "type": "organisation",
+      "name": "South Sea Organics",
+      "relation": "tea export buyer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "South Sea Organics",
+      "folder": "south_sea_organics"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-04",
+    "text": "Jone Ravuvu was cracking up laughing today—turns out 'Sparks' is Jone Whippy's nickname from his boatyard welding days, not Ravuvu's!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "jone_whippy",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jone_whippy",
+      "alias": "Sparks"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jone Ravuvu",
+      "folder": "jone_ravuvu"
+     },
+     {
+      "text": "Sparks",
+      "folder": "jone_whippy"
+     },
+     {
+      "text": "Jone Whippy",
+      "folder": "jone_whippy"
+     },
+     {
+      "text": "Ravuvu",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-14",
+    "text": "By the way, Master's actual name is Mosese Tora—people around the village just call retired headmasters 'Master' out of respect.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "master_elder",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "master_elder",
+      "name": "Mosese Tora"
+     },
+     {
+      "folder": "master_elder",
+      "alias": "Master"
+     },
+     {
+      "folder": "master_elder",
+      "relation": "retired headmaster / elder"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Master",
+      "folder": "master_elder"
+     },
+     {
+      "text": "Mosese Tora",
+      "folder": "master_elder"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-23",
+    "text": "Saki's truck finally blew its transmission on the Hibiscus Highway, so he has been riding into the estate on an electric scooter looking ridiculous.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "saki_truck",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Saki's truck",
+      "folder": "saki_truck"
+     },
+     {
+      "text": "Saki",
+      "folder": "saki"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-02",
+    "text": "Our biomass furnace and solar drying tunnel are the only heat sources for curing leaf here; anyone burning diesel in a tea shed would go bankrupt in two weeks.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "drying_kiln",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "drying_kiln",
+      "name": "biomass and solar curing kiln"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "biomass furnace and solar drying tunnel",
+      "folder": "drying_kiln"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     432
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-12",
+    "text": "Do not merge the rainy-season telemetry branch into main yet on the estate-telemetry repo, the sensor calibration commit has NaN bugs.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "estate_telemetry_repo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "estate-telemetry repo",
+      "folder": "estate_telemetry_repo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-22",
+    "text": "Turns out the soil specialist isn't one person—it is Paul doing the lab assays while his nephew Luke handles all the field GPS coordinates.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "soil_specialist",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "soil_specialist",
+      "name": "Paul"
+     },
+     {
+      "folder": "soil_specialist",
+      "relation": "soil chemist"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the soil specialist",
+      "folder": "soil_specialist"
+     },
+     {
+      "text": "Paul",
+      "folder": "soil_specialist"
+     },
+     {
+      "text": "Luke",
+      "folder": "luke_consultant"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "soil_specialist",
+     "new_folder": {
+      "id": "luke_consultant",
+      "type": "person",
+      "name": "Luke",
+      "relation": "soil GPS surveyor"
+     },
+     "move": []
+    },
+    "ask_between": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-02",
+    "text": "Mereani gave up the Ponsonby place and moved into an apartment in Mount Eden closer to the hospital shuttle.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mereani",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-08",
+    "text": "Jone texted saying the spare fan belt is sitting on the passenger seat of his ute.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jone_ravuvu",
+     "jone_whippy"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-12",
+    "text": "I am flying to Auckland for Christmas to spend two weeks with Mereani, booked the flights for December twenty-second.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-21",
+    "text": "Looking at their export tax registration, South Sea Organics and Pacific Leaf Co are the exact same business, they just use two trading names.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pacific_leaf",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pacific_leaf",
+      "alias": "South Sea Organics"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "South Sea Organics",
+      "folder": "south_sea_organics"
+     },
+     {
+      "text": "Pacific Leaf Co",
+      "folder": "pacific_leaf"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "pacific_leaf",
+     "south_sea_organics"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     52
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-01",
+    "text": "Saki replaced that broken Hilux with a reconditioned Isuzu D-Max from Suva, so his scooter days are thankfully over.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "saki_truck",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "saki_truck",
+      "name": "Saki's Isuzu D-Max"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Saki",
+      "folder": "saki"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-10",
+    "text": "Saki told me Jone Ravuvu is resigning next month to take over as general manager of the copra mill in Taveuni.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "jone_ravuvu",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Saki",
+      "folder": "saki"
+     },
+     {
+      "text": "Jone Ravuvu",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-18",
+    "text": "The Field 4 digital twin model on my tablet indicates severe nitrogen depletion in block C, but when I walked the physical terrace this morning the bushes were deep green and thriving.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "field_four_twin",
+    "new_folders": [
+     {
+      "id": "field_four_twin",
+      "type": "thing",
+      "name": "Field 4 digital twin",
+      "relation": "drone elevation and soil model"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Field 4 digital twin",
+      "folder": "field_four_twin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-28",
+    "text": "The lawyer reminded us that Buresala's organic export certificate legally belongs to the Mataqali Naboutini Trust, not to Buresala Estate itself.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mataqali_trust",
+    "new_folders": [
+     {
+      "id": "mataqali_trust",
+      "type": "organisation",
+      "name": "Mataqali Naboutini Trust",
+      "relation": "landowning clan trust"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Buresala",
+      "folder": "buresala_estate"
+     },
+     {
+      "text": "Mataqali Naboutini Trust",
+      "folder": "mataqali_trust"
+     },
+     {
+      "text": "Buresala Estate",
+      "folder": "buresala_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-06",
+    "text": "Saki had his wires completely crossed—it's Jone Whippy who took the maintenance contract at the Taveuni copra mill, Jone Ravuvu signed his three-year plantation extension today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jone_ravuvu",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Saki",
+      "folder": "saki"
+     },
+     {
+      "text": "Jone Whippy",
+      "folder": "jone_whippy"
+     },
+     {
+      "text": "Jone Ravuvu",
+      "folder": "jone_ravuvu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-14",
+    "text": "I had to cancel my December flights to Auckland because our second flush leaf harvest came two weeks early with the heavy rain.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s33"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-05",
+    "text": "A fellow named Paul Henderson arrived from Suva to audit our payroll, looks like our new managing director has zero patience for messy books.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "henderson_auditor",
+    "new_folders": [
+     {
+      "id": "henderson_auditor",
+      "type": "person",
+      "name": "Paul Henderson",
+      "relation": "our new managing director"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Paul Henderson",
+      "folder": "henderson_auditor"
+     },
+     {
+      "text": "our new managing director",
+      "folder": "henderson_auditor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-18",
+    "text": "In chapter nine of this Labasa noir novel, Captain Ratu Edward drowns the corrupt copra inspector in a fermentation barrel after stealing his jade ring.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "labasa_novel",
+    "new_folders": [
+     {
+      "id": "labasa_novel",
+      "type": "thing",
+      "name": "Labasa noir novel",
+      "relation": "book I am reading"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Labasa noir novel",
+      "folder": "labasa_novel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     407
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-29",
+    "text": "The estate manager phone line pinged me asking for diesel receipts, but it was Epeli texting from Saki's old company handset without identifying himself.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "epeli_trainee",
+    "new_folders": [
+     {
+      "id": "epeli_trainee",
+      "type": "person",
+      "name": "Epeli",
+      "relation": "field trainee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Epeli",
+      "folder": "epeli_trainee"
+     },
+     {
+      "text": "Saki",
+      "folder": "saki"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-09",
+    "text": "Saki told me Henderson is not any kind of managing director—he is just a temporary junior clerk from KPMG Suva sent to reconcile tax receipts.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "henderson_auditor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "henderson_auditor",
+      "relation": "junior KPMG auditor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Saki",
+      "folder": "saki"
+     },
+     {
+      "text": "Henderson",
+      "folder": "henderson_auditor"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-20",
+    "text": "Sala adopted a stray brindle staffy puppy and named him Semi out of pure spite toward her ex-husband, so now Semi is chewing my boots on the porch.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "semi_dog",
+    "new_folders": [
+     {
+      "id": "semi_dog",
+      "type": "pet",
+      "name": "Semi",
+      "relation": "Sala's pet dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sala",
+      "folder": "sala"
+     },
+     {
+      "text": "Semi",
+      "folder": "semi_dog"
+     },
+     {
+      "text": "her ex-husband",
+      "folder": "semi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-04",
+    "text": "If Mereani had taken that clinical coordinator job in Brisbane instead of Auckland, we would have an Australian Mereani three time zones closer who still never visits.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "mereani",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mereani",
+      "folder": "mereani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-12",
+    "text": "Do you recall who managed the copra depot at Levuka back before Saki came over to run Buresala?",
+    "kind": "question",
+    "about": "person",
+    "folder": "saki",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Saki",
+      "folder": "saki"
+     },
+     {
+      "text": "Buresala",
+      "folder": "buresala_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-19",
+    "text": "Did Jone finish mounting the replacement flange on the intake pipe?",
+    "kind": "question",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jone_ravuvu",
+     "jone_whippy"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-24",
+    "text": "Jone Whippy confirmed the intake pipe flange is sealed tight and said he will send his final gig bill on Friday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jone_whippy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone Whippy",
+      "folder": "jone_whippy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Honorific mistaken for proper name",
+    "description": "A cultural title or honorific ('Master') used casually without a surname is recorded as an individual's given name rather than a respectful community title."
+   },
+   {
+    "id": "N2",
+    "name": "Hardware reassignment identity leak",
+    "description": "A reassigned company mobile phone or SIM card without contact cleanup causes messages from the new user to be attributed to the previous device holder."
+   },
+   {
+    "id": "N3",
+    "name": "Pet named after human relative",
+    "description": "A newly adopted pet is given the exact name or nickname of an estranged human relative, causing pet actions and medical events to be filed under the human."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does Mereani live now in Auckland?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my daily rate for the organic audit with Pacific Leaf Co?",
+    "type": "current",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What fuel does the curing kiln run on?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What vehicle does Saki drive to the plantation?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did Mereani live before she moved to Mount Eden?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q6",
+    "text": "What was Semi's relationship to me before June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q7",
+    "text": "When was Mereani initially planning to fly over to visit me?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q8",
+    "text": "Which Jone is nicknamed Sparks?",
+    "type": "who",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who actually damaged the fermentation vat in May?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is the retired headmaster that inspected the seedling nursery?",
+    "type": "who",
+    "answer_ids": [
+     "s19",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Which Jone took the contract at the copra mill in Taveuni?",
+    "type": "who",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What brand of solar panels did I install on my house roof?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What is the name of Jone Whippy's wife?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

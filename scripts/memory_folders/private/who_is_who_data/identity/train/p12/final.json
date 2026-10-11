@@ -1,0 +1,1609 @@
+[
+ {
+  "scenario": "sabin-etxalar-crossing-guard",
+  "speaker": "Sabin",
+  "today": "2026-03-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-02",
+    "text": "My chest is so tight with the cold damp fog rolling down from Mount Larun, I had to pause twice on the cobblestones going up to the church slope crossing.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "church_crossing",
+      "type": "place",
+      "name": "Church slope crossing",
+      "relation": "steep crossing post near the parish church"
+     },
+     {
+      "id": "larun_mountain",
+      "type": "place",
+      "name": "Mount Larun",
+      "relation": "mountain overlooking the village"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mount Larun",
+      "folder": "larun_mountain"
+     },
+     {
+      "text": "the church slope crossing",
+      "folder": "church_crossing"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-02",
+    "text": "My daughter Irati brought over a warm loaf from the bakery, and my shepherd dog Larun wouldn't stop nudging her elbow for crumbs under the table.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "irati",
+    "new_folders": [
+     {
+      "id": "irati",
+      "type": "person",
+      "name": "Irati",
+      "relation": "my daughter"
+     },
+     {
+      "id": "larun_dog",
+      "type": "pet",
+      "name": "Larun",
+      "relation": "my Basque shepherd dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My daughter Irati",
+      "folder": "irati"
+     },
+     {
+      "text": "my shepherd dog Larun",
+      "folder": "larun_dog"
+     },
+     {
+      "text": "her",
+      "folder": "irati"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-15",
+    "text": "Tomorrow morning I have to be standing at the school gate crossing by 8:15 sharp because the primary school umeak have their early spring exams.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "etxalar_school_crossing",
+      "type": "place",
+      "name": "School gate crossing",
+      "relation": "primary school morning crossing location"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the school gate crossing",
+      "folder": "etxalar_school_crossing"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-22",
+    "text": "Bought a dark pot of chestnut honey and some propolis drops from the old beekeeper down by the mill, he says it clears the phlegm right out.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mill_beekeeper",
+    "new_folders": [
+     {
+      "id": "mill_beekeeper",
+      "type": "person",
+      "name": null,
+      "relation": "beekeeper down by the mill"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old beekeeper down by the mill",
+      "folder": "mill_beekeeper"
+     },
+     {
+      "text": "he",
+      "folder": "mill_beekeeper"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-29",
+    "text": "I dropped my blue Ventolin inhaler in the ditch while clearing nettles, but luckily this canister still puffs properly once I rinsed the mouthpiece.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ventolin_inhaler",
+    "new_folders": [
+     {
+      "id": "ventolin_inhaler",
+      "type": "thing",
+      "name": "Ventolin inhaler",
+      "relation": "my prescription asthma inhaler"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my blue Ventolin inhaler",
+      "folder": "ventolin_inhaler"
+     },
+     {
+      "text": "this canister",
+      "folder": "ventolin_inhaler"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     89
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-10",
+    "text": "Irati and her partner Oier signed a lease for an apartment in Elizondo by the river, so they are living together now.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "irati_oier_household",
+    "new_folders": [
+     {
+      "id": "oier",
+      "type": "person",
+      "name": "Oier",
+      "relation": "Irati's partner"
+     },
+     {
+      "id": "irati_oier_household",
+      "type": "group",
+      "name": "Irati and Oier",
+      "relation": "my daughter and her partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Irati",
+      "folder": "irati"
+     },
+     {
+      "text": "her partner Oier",
+      "folder": "oier"
+     },
+     {
+      "text": "Irati and her partner Oier",
+      "folder": "irati_oier_household"
+     },
+     {
+      "text": "they",
+      "folder": "irati_oier_household"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-18",
+    "text": "My white Renault Express van barely scraped through the vehicle inspection, almost as battered as Pello the postman's white Kangoo that rattles around town.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "renault_express",
+    "new_folders": [
+     {
+      "id": "renault_express",
+      "type": "thing",
+      "name": "Renault Express van",
+      "relation": "my white utility van"
+     },
+     {
+      "id": "pello",
+      "type": "person",
+      "name": "Pello",
+      "relation": "village postman"
+     },
+     {
+      "id": "pello_kangoo",
+      "type": "thing",
+      "name": "Pello's white Kangoo",
+      "relation": "Pello the postman's white delivery van"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My white Renault Express van",
+      "folder": "renault_express"
+     },
+     {
+      "text": "Pello the postman",
+      "folder": "pello"
+     },
+     {
+      "text": "Pello the postman's white Kangoo",
+      "folder": "pello_kangoo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-19",
+    "text": "Yesterday the school bus got trapped behind a timber lorry in the pass, so my crossing duty only started at 8:45 instead of the scheduled 8:15.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my crossing duty",
+      "folder": "etxalar_school_crossing"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     45
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-04",
+    "text": "Ran into Mikel Mendizabal at the cider house, he told me his knees ache from all the years we hauled beech logs down the valley.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikel_mendizabal",
+    "new_folders": [
+     {
+      "id": "mikel_mendizabal",
+      "type": "person",
+      "name": "Mikel Mendizabal",
+      "relation": "old woodcutter friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mikel Mendizabal",
+      "folder": "mikel_mendizabal"
+     },
+     {
+      "text": "he",
+      "folder": "mikel_mendizabal"
+     },
+     {
+      "text": "his",
+      "folder": "mikel_mendizabal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-16",
+    "text": "Beñat tells me over cider that Ander packed his bags and moved across the border to Baiona to work carpentry at the boatyard.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ander",
+    "new_folders": [
+     {
+      "id": "benat",
+      "type": "person",
+      "name": "Beñat",
+      "relation": "family friend"
+     },
+     {
+      "id": "ander",
+      "type": "person",
+      "name": "Ander",
+      "relation": "relative"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beñat",
+      "folder": "benat"
+     },
+     {
+      "text": "Ander",
+      "folder": "ander"
+     },
+     {
+      "text": "his",
+      "folder": "ander"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-16",
+    "text": "Ander has settled into a little flat in Baiona near the river, sounds like he found good carpentry work over there.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ander",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ander",
+      "relation": "relative living in Baiona"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ander",
+      "folder": "ander"
+     },
+     {
+      "text": "he",
+      "folder": "ander"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-01",
+    "text": "My brother Ander rang me from Iruña asking if I had any split oak left over to heat his workshop this winter.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ander",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ander",
+      "relation": "my brother"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My brother Ander",
+      "folder": "ander"
+     },
+     {
+      "text": "his",
+      "folder": "ander"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-14",
+    "text": "Gorka the electrician parked his white Kangoo outside my gate to rewire the barn lights, he says the summer humidity ruins all the old ceramic switches.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gorka",
+    "new_folders": [
+     {
+      "id": "gorka",
+      "type": "person",
+      "name": "Gorka",
+      "relation": "village electrician"
+     },
+     {
+      "id": "gorka_kangoo",
+      "type": "thing",
+      "name": "Gorka's white Kangoo",
+      "relation": "Gorka the electrician's white work van"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gorka the electrician",
+      "folder": "gorka"
+     },
+     {
+      "text": "his white Kangoo",
+      "folder": "gorka_kangoo"
+     },
+     {
+      "text": "he",
+      "folder": "gorka"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-25",
+    "text": "Irati broke up with Oier last Tuesday and moved out of their Elizondo apartment into her own place in Doneztebe.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "irati",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "irati",
+      "relation": "my daughter living in Doneztebe"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Irati",
+      "folder": "irati"
+     },
+     {
+      "text": "Oier",
+      "folder": "oier"
+     },
+     {
+      "text": "their Elizondo apartment",
+      "folder": "irati_oier_household"
+     },
+     {
+      "text": "her",
+      "folder": "irati"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-02",
+    "text": "School resumed today, fifty umeak running through the drizzle with bright raincoats while I stood in the street holding up the red stop paddle.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the red stop paddle",
+      "folder": "etxalar_school_crossing"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-10",
+    "text": "Turns out Ander never moved to Baiona at all, he told Beñat it was only an idea if the shipyard contract came through.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ander",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ander",
+      "relation": "relative who never moved to Baiona"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ander",
+      "folder": "ander"
+     },
+     {
+      "text": "he",
+      "folder": "ander"
+     },
+     {
+      "text": "Beñat",
+      "folder": "benat"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-18",
+    "text": "I walked down to the mill apiary to buy more honey and found Mikel Mendizabal tending the hives, he is the beekeeper who sold me the propolis back in May.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikel_mendizabal",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mikel_mendizabal",
+      "relation": "old woodcutter friend and beekeeper at the mill"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mikel Mendizabal",
+      "folder": "mikel_mendizabal"
+     },
+     {
+      "text": "he",
+      "folder": "mikel_mendizabal"
+     },
+     {
+      "text": "the beekeeper who sold me the propolis back in May",
+      "folder": "mill_beekeeper"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mikel_mendizabal",
+     "mill_beekeeper"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-26",
+    "text": "I finally sold my old Renault Express van to my neighbour Eneko for five hundred euros and two loads of dried split oak.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "eneko",
+      "type": "person",
+      "name": "Eneko",
+      "relation": "my neighbour"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "renault_express",
+      "relation": "van sold to neighbour Eneko"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my old Renault Express van",
+      "folder": "renault_express"
+     },
+     {
+      "text": "my neighbour Eneko",
+      "folder": "eneko"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     38
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-06",
+    "text": "The Goikoetxea twins Jon and Aitor darted into the crossing chasing a stray kitten, I had to grab them both by the scruff of their collars.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "goikoetxea_twins",
+    "new_folders": [
+     {
+      "id": "goikoetxea_twins",
+      "type": "group",
+      "name": "Goikoetxea twins",
+      "relation": "twin school pupils"
+     },
+     {
+      "id": "jon_goikoetxea",
+      "type": "person",
+      "name": "Jon Goikoetxea",
+      "relation": "one of the Goikoetxea twins"
+     },
+     {
+      "id": "aitor_goikoetxea",
+      "type": "person",
+      "name": "Aitor Goikoetxea",
+      "relation": "one of the Goikoetxea twins"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Goikoetxea twins",
+      "folder": "goikoetxea_twins"
+     },
+     {
+      "text": "Jon",
+      "folder": "jon_goikoetxea"
+     },
+     {
+      "text": "Aitor",
+      "folder": "aitor_goikoetxea"
+     },
+     {
+      "text": "them both",
+      "folder": "goikoetxea_twins"
+     },
+     {
+      "text": "their",
+      "folder": "goikoetxea_twins"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "The village council handed me safety vest V-02 with the reflective stripes to wear during the dim autumn morning school crossings.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vest_v02",
+    "new_folders": [
+     {
+      "id": "vest_v02",
+      "type": "thing",
+      "name": "Crossing vest V-02",
+      "relation": "municipal high-visibility vest assigned to me"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "safety vest V-02",
+      "folder": "vest_v02"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-27",
+    "text": "Irati's new landlord's nephew dropped his motorbike right in front of her gate in Doneztebe and scraped all the paint off the post.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "irati_landlord_nephew",
+    "new_folders": [
+     {
+      "id": "irati_landlord",
+      "type": "person",
+      "name": null,
+      "relation": "Irati's landlord in Doneztebe"
+     },
+     {
+      "id": "irati_landlord_nephew",
+      "type": "person",
+      "name": null,
+      "relation": "nephew of Irati's landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Irati",
+      "folder": "irati"
+     },
+     {
+      "text": "Irati's new landlord",
+      "folder": "irati_landlord"
+     },
+     {
+      "text": "Irati's new landlord's nephew",
+      "folder": "irati_landlord_nephew"
+     },
+     {
+      "text": "his",
+      "folder": "irati_landlord_nephew"
+     },
+     {
+      "text": "her",
+      "folder": "irati"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     21
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-05",
+    "text": "I should clarify that Ander is my first cousin on my mother's side and not my brother, I just say anaia because we were raised together.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ander",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ander",
+      "relation": "my first cousin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ander",
+      "folder": "ander"
+     },
+     {
+      "text": "my first cousin on my mother's side",
+      "folder": "ander"
+     },
+     {
+      "text": "my brother",
+      "folder": "ander"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-14",
+    "text": "Joseba from the town council is our crossing guard coordinator, he checked my yellow stop paddle and approved my hours for October.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "joseba",
+    "new_folders": [
+     {
+      "id": "joseba",
+      "type": "person",
+      "name": "Joseba",
+      "relation": "town council supervisor for crossing guard"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Joseba from the town council",
+      "folder": "joseba"
+     },
+     {
+      "text": "our crossing guard coordinator",
+      "folder": "joseba"
+     },
+     {
+      "text": "he",
+      "folder": "joseba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-25",
+    "text": "I saw Iñaki and Unai shouting near the fountain and he warned him that his logging trailer was tilting dangerously on the slope.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "inaki_and_unai",
+    "new_folders": [
+     {
+      "id": "inaki",
+      "type": "person",
+      "name": "Iñaki",
+      "relation": "villager"
+     },
+     {
+      "id": "unai",
+      "type": "person",
+      "name": "Unai",
+      "relation": "villager"
+     },
+     {
+      "id": "inaki_and_unai",
+      "type": "group",
+      "name": "Iñaki and Unai",
+      "relation": "villagers seen together"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iñaki",
+      "folder": "inaki"
+     },
+     {
+      "text": "Unai",
+      "folder": "unai"
+     },
+     {
+      "text": "Iñaki and Unai",
+      "folder": "inaki_and_unai"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     },
+     {
+      "text": "him",
+      "folder": "ask"
+     },
+     {
+      "text": "his",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-04",
+    "text": "My doctor switched my asthma medication from the aerosol spray to the round Ventolin Accuhaler dry powder device because the spray was irritating my throat.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ventolin_inhaler",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ventolin_inhaler",
+      "name": "Ventolin Accuhaler",
+      "alias": "dry powder inhaler"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the aerosol spray",
+      "folder": "ventolin_inhaler"
+     },
+     {
+      "text": "the round Ventolin Accuhaler dry powder device",
+      "folder": "ventolin_inhaler"
+     },
+     {
+      "text": "the spray",
+      "folder": "ventolin_inhaler"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-12",
+    "text": "I promised to split and stack two cords of oak firewood for Bittor before the holidays for one hundred and twenty euros.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bittor_bordaxar",
+      "type": "person",
+      "name": "Bittor",
+      "relation": "neighbour from Bordaxar farm"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bittor",
+      "folder": "bittor_bordaxar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-22",
+    "text": "Larun was completely quiet this morning, covered in white frost without any noise or movement under the clear sky.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Larun",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "larun_dog",
+     "larun_mountain"
+    ],
+    "cases": [
+     2
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-07",
+    "text": "The village crew took back vest V-02 to give to the road ditch diggers and handed me vest V-05 for my crossing duties.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vest_v05",
+    "new_folders": [
+     {
+      "id": "vest_v05",
+      "type": "thing",
+      "name": "Crossing vest V-05",
+      "relation": "my new municipal high-visibility vest"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "vest_v02",
+      "relation": "reassigned to road ditch crew"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "vest V-02",
+      "folder": "vest_v02"
+     },
+     {
+      "text": "vest V-05",
+      "folder": "vest_v05"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-16",
+    "text": "I visited the hives and met Imanol Mendizabal, he is Mikel's twin brother who runs the apiary and sold me the propolis while Mikel only works timber.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "imanol_mendizabal",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mikel_mendizabal",
+      "relation": "old woodcutter friend, works timber"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Imanol Mendizabal",
+      "folder": "imanol_mendizabal"
+     },
+     {
+      "text": "he",
+      "folder": "imanol_mendizabal"
+     },
+     {
+      "text": "Mikel's twin brother",
+      "folder": "imanol_mendizabal"
+     },
+     {
+      "text": "Mikel",
+      "folder": "mikel_mendizabal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "mikel_mendizabal",
+     "new_folder": {
+      "id": "imanol_mendizabal",
+      "type": "person",
+      "name": "Imanol Mendizabal",
+      "relation": "beekeeper at the mill, Mikel's twin brother"
+     },
+     "move": [
+      "s4"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-26",
+    "text": "The white Kangoo van with the rusty wheel arch zoomed past the children at the crossroad without slowing down at all.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The white Kangoo van with the rusty wheel arch",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "pello_kangoo",
+     "gorka_kangoo"
+    ],
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-03",
+    "text": "I dropped my small plastic medicine container with my emergency pills somewhere along the muddy river path while checking the weir.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "prescription_container",
+    "new_folders": [
+     {
+      "id": "prescription_container",
+      "type": "thing",
+      "name": "Plastic pill container",
+      "relation": "lost container"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my small plastic medicine container with my emergency pills",
+      "folder": "prescription_container"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-11",
+    "text": "Eneko and Joseba stopped by the fronton to settle the woodcutting balance, and he promised he would bring the remaining sixty euros tomorrow.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Eneko",
+      "folder": "eneko"
+     },
+     {
+      "text": "Joseba",
+      "folder": "joseba"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "eneko",
+     "joseba"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-19",
+    "text": "Joseba retired from the village administration this week, so Maite has taken over as supervisor for all the crossing guard duties.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maite",
+    "new_folders": [
+     {
+      "id": "maite",
+      "type": "person",
+      "name": "Maite",
+      "relation": "new municipal crossing guard supervisor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "joseba",
+      "relation": "retired former crossing guard supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Joseba",
+      "folder": "joseba"
+     },
+     {
+      "text": "Maite",
+      "folder": "maite"
+     },
+     {
+      "text": "supervisor for all the crossing guard duties",
+      "folder": "maite"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-27",
+    "text": "Bordaxar has bad roof leaks after the heavy sleet, water dripped right through the rafters into the upper hayloft.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bordaxar_farm",
+    "new_folders": [
+     {
+      "id": "bordaxar_farm",
+      "type": "place",
+      "name": "Bordaxar",
+      "relation": "Bittor's ancestral farmstead"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bordaxar",
+      "folder": "bordaxar_farm"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-03",
+    "text": "Bittor changed his mind about the oak logs because of the sap, so he bought three cords of split beech instead for ninety euros.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bittor_bordaxar",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bittor",
+      "folder": "bittor_bordaxar"
+     },
+     {
+      "text": "he",
+      "folder": "bittor_bordaxar"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-06",
+    "text": "My asthma turned into bronchitis and kept me in bed, so Eneko took my vest and worked the crossroad as the crossing guard for three days.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "eneko",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "eneko",
+      "relation": "neighbour and temporary substitute crossing guard"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Eneko",
+      "folder": "eneko"
+     },
+     {
+      "text": "my vest",
+      "folder": "vest_v05"
+     },
+     {
+      "text": "the crossing guard",
+      "folder": "eneko"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-09",
+    "text": "The council set up a crossing by the mill road, so now between the school gate, church slope, and mill lane, I must take the steeper crossing tomorrow.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "mill_crossing",
+      "type": "place",
+      "name": "River mill crossing",
+      "relation": "new crossing post by the mill road"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a crossing by the mill road",
+      "folder": "mill_crossing"
+     },
+     {
+      "text": "the school gate",
+      "folder": "etxalar_school_crossing"
+     },
+     {
+      "text": "church slope",
+      "folder": "church_crossing"
+     },
+     {
+      "text": "mill lane",
+      "folder": "mill_crossing"
+     },
+     {
+      "text": "the steeper crossing",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "church_crossing",
+     "mill_crossing"
+    ],
+    "cases": [
+     330
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-12",
+    "text": "I found my real asthma pills in my coat lining, that bottle lost by the river was just an old empty vial I filled with lead fishing sinkers.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "prescription_container",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "prescription_container",
+      "name": "Repurposed pill container with fishing sinkers",
+      "relation": "old prescription container reused for lead weights"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my real asthma pills",
+      "folder": "ventolin_inhaler"
+     },
+     {
+      "text": "that bottle lost by the river",
+      "folder": "prescription_container"
+     },
+     {
+      "text": "an old empty vial I filled with lead fishing sinkers",
+      "folder": "prescription_container"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-14",
+    "text": "The orchard worker who people claimed was a quiet boy from Bera who plays pelota turned out to be Patxiku from Sunbilla, who talks constantly and hates handball.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "patxiku",
+    "new_folders": [
+     {
+      "id": "patxiku",
+      "type": "person",
+      "name": "Patxiku",
+      "relation": "itinerant orchard pruner from Sunbilla"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The orchard worker",
+      "folder": "patxiku"
+     },
+     {
+      "text": "Patxiku from Sunbilla",
+      "folder": "patxiku"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-16",
+    "text": "Rainy morning at the crossing, only a dozen umeak came by under umbrellas and Maite brought me a thermos of hot mint tea for my chest.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the crossing",
+      "folder": "etxalar_school_crossing"
+     },
+     {
+      "text": "Maite",
+      "folder": "maite"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Baserri toponym used as personal identifier",
+    "description": "In Basque rural communities, a person is customarily referred to by the name of their ancestral farmstead (baserri), blurring whether a statement refers to the physical property or the resident."
+   },
+   {
+    "id": "N2",
+    "name": "Substitute duty role attribution",
+    "description": "A municipal duty or job title is temporarily carried out by an informal replacement during illness, causing third-party reports about the role to refer to the substitute rather than the usual holder."
+   },
+   {
+    "id": "N3",
+    "name": "Repurposed prescription container",
+    "description": "An empty prescription medicine vial or box is repurposed to store miscellaneous small hardware or tackle, causing mentions of finding or misplacing the container to be mistaken for the medication itself."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which inhaler device am I using these days for my asthma?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is supervising my crossing guard shifts at the town council now?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where is my daughter Irati living right now?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What reflective vest number do I wear for morning duty?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was in charge of the crossing schedule back in late autumn?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-11-20"
+   },
+   {
+    "id": "q6",
+    "text": "Where was Irati living in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-07-20"
+   },
+   {
+    "id": "q7",
+    "text": "What vehicle did I own back in August?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-08-10"
+   },
+   {
+    "id": "q8",
+    "text": "How is Ander actually related to me and did he ever relocate to France?",
+    "type": "who",
+    "answer_ids": [
+     "s16",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which beekeeper at the mill was the one who actually sold me the propolis?",
+    "type": "who",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who covered the crossing guard shift when I was stuck in bed with high fever?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of chainsaw do I use for cutting beech firewood?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What score did the local pelota team get in the regional championship?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

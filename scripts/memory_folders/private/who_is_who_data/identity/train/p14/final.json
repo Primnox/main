@@ -1,0 +1,1483 @@
+[
+ {
+  "scenario": "tatiana-novosibirsk-homemaker",
+  "speaker": "Tatiana",
+  "today": "2026-08-03",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-03",
+    "text": "Good morning. The hearing center Raduga Zvukov was established by Dr. Grigory Voronov, though his daughter Dr. Sofia Voronova currently directs operations.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "clinic_raduga",
+    "new_folders": [
+     {
+      "id": "clinic_raduga",
+      "type": "organisation",
+      "name": "Raduga Zvukov",
+      "relation": "my hearing clinic"
+     },
+     {
+      "id": "dr_grigory_voronov",
+      "type": "person",
+      "name": "Dr. Grigory Voronov",
+      "relation": "founder of my hearing clinic and my audiologist"
+     },
+     {
+      "id": "dr_sofia_voronova",
+      "type": "person",
+      "name": "Dr. Sofia Voronova",
+      "relation": "director of my hearing clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The hearing center Raduga Zvukov",
+      "folder": "clinic_raduga"
+     },
+     {
+      "text": "Dr. Grigory Voronov",
+      "folder": "dr_grigory_voronov"
+     },
+     {
+      "text": "Dr. Sofia Voronova",
+      "folder": "dr_sofia_voronova"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-10",
+    "text": "My husband Mikhail, whom I address as Misha at home, accompanied me to the Central Market.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikhail_husband",
+    "new_folders": [
+     {
+      "id": "mikhail_husband",
+      "type": "person",
+      "name": "Mikhail",
+      "relation": "my husband"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mikhail_husband",
+      "alias": "Misha"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My husband Mikhail",
+      "folder": "mikhail_husband"
+     },
+     {
+      "text": "Misha",
+      "folder": "mikhail_husband"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     5
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-18",
+    "text": "Dr. Grigory Voronov fitted my Phonak hearing device with six-millimeter silicone domes.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid",
+    "new_folders": [
+     {
+      "id": "hearing_aid",
+      "type": "thing",
+      "name": "Phonak hearing device",
+      "relation": "my hearing aid"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Grigory Voronov",
+      "folder": "dr_grigory_voronov"
+     },
+     {
+      "text": "my Phonak hearing device",
+      "folder": "hearing_aid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-25",
+    "text": "I prefer open-fit silicone domes on the hearing aid only when Siberian air humidity is unusually high.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the hearing aid",
+      "folder": "hearing_aid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     327
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-02",
+    "text": "Regrettably, the glass screen of my Samsung telephone cracked upon the stone steps outside.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [
+     {
+      "id": "phone_samsung",
+      "type": "thing",
+      "name": "Samsung telephone",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Samsung telephone",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-10",
+    "text": "The weekly assembly of the Novosibirsk Historical Society convened today on Tuesday morning, though two archivists were absent.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "history_assembly",
+    "new_folders": [
+     {
+      "id": "heritage_society",
+      "type": "organisation",
+      "name": "Novosibirsk Historical Society",
+      "relation": "historical society where I volunteer"
+     },
+     {
+      "id": "history_assembly",
+      "type": "event",
+      "name": "Weekly historical society assembly",
+      "relation": "weekly volunteer meeting"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The weekly assembly of the Novosibirsk Historical Society",
+      "folder": "history_assembly"
+     },
+     {
+      "text": "the Novosibirsk Historical Society",
+      "folder": "heritage_society"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-20",
+    "text": "Aunt Klara's dacha in Berdsk will become legally mine only if the probate court validates the handwritten codicil.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dacha_berdsk",
+    "new_folders": [
+     {
+      "id": "klara_aunt",
+      "type": "person",
+      "name": "Klara",
+      "relation": "my late aunt"
+     },
+     {
+      "id": "dacha_berdsk",
+      "type": "place",
+      "name": "Berdsk dacha",
+      "relation": "late Aunt Klara's summer house"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aunt Klara's",
+      "folder": "klara_aunt"
+     },
+     {
+      "text": "dacha in Berdsk",
+      "folder": "dacha_berdsk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-25",
+    "text": "A technician at the department store replaced the cracked display on my Samsung telephone.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Samsung telephone",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-05",
+    "text": "Mikhail and I are residing at the Berdsk dacha for three days of spring gardening.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mikhail",
+      "folder": "mikhail_husband"
+     },
+     {
+      "text": "the Berdsk dacha",
+      "folder": "dacha_berdsk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-15",
+    "text": "I committed the transcribed oral testimonies directly to branch nineteen-forty-archives rather than the oral-history repository main branch.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "repo_oral_history",
+    "new_folders": [
+     {
+      "id": "repo_oral_history",
+      "type": "thing",
+      "name": "oral-history repository",
+      "relation": "historical society archival repository"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "branch nineteen-forty-archives",
+      "folder": "repo_oral_history"
+     },
+     {
+      "text": "oral-history repository",
+      "folder": "repo_oral_history"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-22",
+    "text": "My nephew Pavel telephoned from Tomsk, where he visited our son Ilya.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pavel_nephew",
+    "new_folders": [
+     {
+      "id": "pavel_nephew",
+      "type": "person",
+      "name": "Pavel",
+      "relation": "my nephew"
+     },
+     {
+      "id": "ilya_son",
+      "type": "person",
+      "name": "Ilya",
+      "relation": "my adult son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My nephew Pavel",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "our son Ilya",
+      "folder": "ilya_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-02",
+    "text": "I have purchased a new Redmi telephone today. It replaces my Samsung telephone as my primary handset.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_redmi",
+    "new_folders": [
+     {
+      "id": "phone_redmi",
+      "type": "thing",
+      "name": "Redmi telephone",
+      "relation": "my new mobile phone"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "phone_samsung",
+      "relation": "my retired mobile phone"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "a new Redmi telephone",
+      "folder": "phone_redmi"
+     },
+     {
+      "text": "It",
+      "folder": "phone_redmi"
+     },
+     {
+      "text": "my Samsung telephone",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-05",
+    "text": "Mikhail and I plan to attend the Friday evening drama performance at Krasny Fakel Theater.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "theater_krasny_fakel",
+    "new_folders": [
+     {
+      "id": "theater_krasny_fakel",
+      "type": "place",
+      "name": "Krasny Fakel Theater",
+      "relation": "state drama theater in Novosibirsk"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mikhail",
+      "folder": "mikhail_husband"
+     },
+     {
+      "text": "Krasny Fakel Theater",
+      "folder": "theater_krasny_fakel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-06",
+    "text": "We have cancelled Friday's outing to Krasny Fakel Theater because Mikhail developed a fever.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "theater_krasny_fakel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Krasny Fakel Theater",
+      "folder": "theater_krasny_fakel"
+     },
+     {
+      "text": "Mikhail",
+      "folder": "mikhail_husband"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-12",
+    "text": "I received an official notice from the estate notary regarding late Aunt Klara's inheritance.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "notary_estate",
+    "new_folders": [
+     {
+      "id": "notary_estate",
+      "type": "person",
+      "name": null,
+      "relation": "estate notary"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the estate notary",
+      "folder": "notary_estate"
+     },
+     {
+      "text": "Aunt Klara's",
+      "folder": "klara_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-18",
+    "text": "My nephew Pavel telephoned. He informed me that he is serving as our designated estate notary for Aunt Klara's probate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pavel_nephew",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pavel_nephew",
+      "relation": "my nephew and estate notary"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My nephew Pavel",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "He",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "he",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "estate notary",
+      "folder": "notary_estate"
+     },
+     {
+      "text": "Aunt Klara's",
+      "folder": "klara_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "pavel_nephew",
+     "notary_estate"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-07-01",
+    "text": "The district probate court validated the codicil today. The Berdsk dacha is now unconditionally mine.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dacha_berdsk",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dacha_berdsk",
+      "relation": "my inherited summer house in Berdsk"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The Berdsk dacha",
+      "folder": "dacha_berdsk"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-08",
+    "text": "My sister Elena returned our shared Kingston USB drive containing Aunt Klara's digitized medical files.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "usb_drive",
+    "new_folders": [
+     {
+      "id": "elena_sister",
+      "type": "person",
+      "name": "Elena",
+      "relation": "my sister"
+     },
+     {
+      "id": "usb_drive",
+      "type": "thing",
+      "name": "Kingston USB drive",
+      "relation": "shared family USB drive"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Elena",
+      "folder": "elena_sister"
+     },
+     {
+      "text": "shared Kingston USB drive",
+      "folder": "usb_drive"
+     },
+     {
+      "text": "Aunt Klara's",
+      "folder": "klara_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-15",
+    "text": "I placed the retired Samsung telephone inside the wooden drawer in the hallway.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the retired Samsung telephone",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-25",
+    "text": "The inheritance funds from late Aunt Klara were deposited into a temporary transit account at VTB bank.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_funds",
+    "new_folders": [
+     {
+      "id": "inheritance_funds",
+      "type": "thing",
+      "name": "Aunt Klara's inheritance funds",
+      "relation": "my inherited money"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The inheritance funds",
+      "folder": "inheritance_funds"
+     },
+     {
+      "text": "Aunt Klara",
+      "folder": "klara_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-05",
+    "text": "Dr. Grigory Voronov has formally retired from practice. His daughter Dr. Sofia Voronova is now my attending audiologist.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_sofia_voronova",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_grigory_voronov",
+      "relation": "retired audiologist and founder of Raduga Zvukov"
+     },
+     {
+      "folder": "dr_sofia_voronova",
+      "relation": "my attending audiologist and director of Raduga Zvukov"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Grigory Voronov",
+      "folder": "dr_grigory_voronov"
+     },
+     {
+      "text": "Dr. Sofia Voronova",
+      "folder": "dr_sofia_voronova"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-18",
+    "text": "Pavel promised to deliver the certified inheritance title deeds to our apartment by Thursday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pavel_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pavel",
+      "folder": "pavel_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-09-02",
+    "text": "Elena is cataloging the nineteen-forty-one evacuated factory documents for the historical society.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "ask"
+     },
+     {
+      "text": "the historical society",
+      "folder": "heritage_society"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "elena_sister",
+     "new"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-04",
+    "text": "To clarify: Elena Volkova is our new archival colleague at the society, having no relation to my sister.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "elena_archivist",
+    "new_folders": [
+     {
+      "id": "elena_archivist",
+      "type": "person",
+      "name": "Elena Volkova",
+      "relation": "archivist colleague at Novosibirsk Historical Society"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena Volkova",
+      "folder": "elena_archivist"
+     },
+     {
+      "text": "the society",
+      "folder": "heritage_society"
+     },
+     {
+      "text": "my sister",
+      "folder": "elena_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-18",
+    "text": "I gave the retired Samsung telephone to my sister Elena for her domestic use.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "phone_samsung",
+      "relation": "retired mobile phone given to sister Elena"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the retired Samsung telephone",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "my sister Elena",
+      "folder": "elena_sister"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-15",
+    "text": "The legacy capital inherited from late Aunt Klara has been transferred permanently to a Sberbank fixed-term deposit.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_funds",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "inheritance_funds",
+      "relation": "inherited capital deposited at Sberbank"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The legacy capital",
+      "folder": "inheritance_funds"
+     },
+     {
+      "text": "Aunt Klara",
+      "folder": "klara_aunt"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-28",
+    "text": "The white desktop charging dock on my bedside table has ceased functioning.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "hearing_aid",
+     "phone_redmi"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-29",
+    "text": "The defective charging dock belongs to my Phonak hearing device, not my telephone.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Phonak hearing device",
+      "folder": "hearing_aid"
+     },
+     {
+      "text": "my telephone",
+      "folder": "phone_redmi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-10",
+    "text": "The weekly assembly of the Novosibirsk Historical Society has permanently shifted to Thursday mornings.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "history_assembly",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The weekly assembly of the Novosibirsk Historical Society",
+      "folder": "history_assembly"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-20",
+    "text": "Elena informed me that she sold the retired Samsung telephone to an acquaintance.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "phone_samsung",
+      "relation": "retired mobile phone sold by sister Elena"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "elena_sister"
+     },
+     {
+      "text": "the retired Samsung telephone",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-05",
+    "text": "Pavel from the housing maintenance office inspected the heating radiators in our apartment today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pavel_handyman",
+    "new_folders": [
+     {
+      "id": "pavel_handyman",
+      "type": "person",
+      "name": "Pavel",
+      "relation": "housing maintenance technician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pavel",
+      "folder": "pavel_handyman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-18",
+    "text": "Pavel arrived forty minutes late with the paperwork.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pavel",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "pavel_nephew",
+     "pavel_handyman"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-19",
+    "text": "I clarify: Pavel the housing technician brought the maintenance invoice, not my nephew.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pavel_handyman",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pavel",
+      "folder": "pavel_handyman"
+     },
+     {
+      "text": "my nephew",
+      "folder": "pavel_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-14",
+    "text": "My sister Elena stated that Aunt Klara's country dacha was insured for fire damage.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "dacha_berdsk",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Elena",
+      "folder": "elena_sister"
+     },
+     {
+      "text": "Aunt Klara's",
+      "folder": "klara_aunt"
+     },
+     {
+      "text": "country dacha",
+      "folder": "dacha_berdsk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-10",
+    "text": "Elena requested my assistance with the afternoon schedule.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "elena_sister",
+     "elena_archivist"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-11",
+    "text": "Elena Volkova required my assistance reviewing accession logs at the Novosibirsk Historical Society.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elena_archivist",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elena Volkova",
+      "folder": "elena_archivist"
+     },
+     {
+      "text": "the Novosibirsk Historical Society",
+      "folder": "heritage_society"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "Dr. Sofia Voronova replaced the silicone domes on my hearing aid with custom vented acrylic earmolds.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Sofia Voronova",
+      "folder": "dr_sofia_voronova"
+     },
+     {
+      "text": "my hearing aid",
+      "folder": "hearing_aid"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-20",
+    "text": "I cleaned the acoustic tubing of the Phonak device. The first spring thaw in Novosibirsk arrived abruptly.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Phonak device",
+      "folder": "hearing_aid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     24
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-12",
+    "text": "Dr. Sofia Voronova reported that the regional healthcare registry has approved digital audiology subsidies for pensioners.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_sofia_voronova",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Sofia Voronova",
+      "folder": "dr_sofia_voronova"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-05-08",
+    "text": "The insurance inspector verified that Aunt Klara never maintained fire coverage on the Berdsk dacha.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dacha_berdsk",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aunt Klara",
+      "folder": "klara_aunt"
+     },
+     {
+      "text": "the Berdsk dacha",
+      "folder": "dacha_berdsk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-25",
+    "text": "I discovered an error regarding our legal paperwork. Pavel my nephew merely gathered signatures; the registered estate notary is his partner Pavel Semyonov.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "pavel_nephew",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pavel_nephew",
+      "relation": "my nephew"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pavel",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "my nephew",
+      "folder": "pavel_nephew"
+     },
+     {
+      "text": "Pavel Semyonov",
+      "folder": "pavel_notary"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "pavel_nephew",
+     "new_folder": {
+      "id": "pavel_notary",
+      "type": "person",
+      "name": "Pavel Semyonov",
+      "relation": "estate notary"
+     },
+     "move": [
+      "s15"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-08",
+    "text": "We have converted Ilya's former bedroom into the study room for my archival reading.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "study_room",
+    "new_folders": [
+     {
+      "id": "study_room",
+      "type": "place",
+      "name": "study room",
+      "relation": "study room in our apartment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ilya's",
+      "folder": "ilya_son"
+     },
+     {
+      "text": "the study room",
+      "folder": "study_room"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     48
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-06-22",
+    "text": "Good grief, this municipal tax paperwork is an absolute circus, if you will pardon my venting.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     409
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-20",
+    "text": "A water pipe burst near Krasny Fakel this afternoon, halting all municipal street traffic.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Krasny Fakel",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "theater_krasny_fakel",
+     "new"
+    ],
+    "cases": [
+     "N1"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Spatial homonym (station vs street vs venue)",
+    "description": "Conflating a theater, a transit stop, and an adjoining municipal street that share an identical proper name in the same city."
+   },
+   {
+    "id": "N2",
+    "name": "Shared physical storage token",
+    "description": "Mistaking the owner or subject of files on a shared USB drive when the physical medium is exchanged between family members."
+   },
+   {
+    "id": "N3",
+    "name": "Relative acting in dual professional capacity",
+    "description": "Failing to separate personal family interactions from formal legal transactions when a relative provides official professional services."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which telephone handset am I currently using as my primary device?",
+    "type": "current",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is currently my attending audiologist at the hearing center?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What type of earmolds or domes are currently fitted to my Phonak hearing device?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where are Aunt Klara's inherited legacy funds currently deposited?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Which telephone was I using in May 2025 before purchasing the Redmi?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-05-10"
+   },
+   {
+    "id": "q6",
+    "text": "Who was my attending audiologist in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1",
+     "s3"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q7",
+    "text": "On which day of the week did the Novosibirsk Historical Society weekly assembly meet in summer 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q8",
+    "text": "Who is the registered estate notary handling Aunt Klara's inheritance affairs?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What role does Elena Volkova have in my life?",
+    "type": "who",
+    "answer_ids": [
+     "s24",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who inspected the heating radiators in our apartment in December 2025?",
+    "type": "who",
+    "answer_ids": [
+     "s31",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of hearing aid does my husband Mikhail use?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is the monthly maintenance fee for our Novosibirsk apartment?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

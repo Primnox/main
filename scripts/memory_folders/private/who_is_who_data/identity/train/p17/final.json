@@ -1,0 +1,1334 @@
+[
+ {
+  "scenario": "takeshi-fukuoka-dispatcher",
+  "speaker": "Takeshi",
+  "today": "2026-08-15",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-05",
+    "text": "My ancient Z-Phone 8 is freezing every time I get a dispatch call, time for an upgrade.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "z_phone_8",
+    "new_folders": [
+     {
+      "id": "z_phone_8",
+      "type": "thing",
+      "name": "Z-Phone 8",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Z-Phone 8",
+      "folder": "z_phone_8"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-10",
+    "text": "I'm officially a married man, me and Yumi tied the knot today.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "yumi_wife",
+      "type": "person",
+      "name": "Yumi",
+      "relation": "my wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-15",
+    "text": "Yumi officially moved into my tiny apartment, household has doubled in size.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yumi_wife",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-25",
+    "text": "Bought the Z-Phone 12 today, finally throwing that old piece of junk away.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "z_phone_12",
+      "type": "thing",
+      "name": "Z-Phone 12",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Z-Phone 12",
+      "folder": "z_phone_12"
+     },
+     {
+      "text": "that old piece of junk",
+      "folder": "z_phone_8"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-02",
+    "text": "This long COVID is kicking my ass, brain fog is my constant companion.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-10",
+    "text": "Ordered the BreathMaster 3000 online to help with my breathing at night, expensive but shoganai.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bm_3000",
+      "type": "thing",
+      "name": "BreathMaster 3000",
+      "relation": "my medical device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "BreathMaster 3000",
+      "folder": "bm_3000"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-15",
+    "text": "Delivery guy dropped off the breathing machine, setting it up now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the breathing machine",
+      "folder": "bm_3000"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-20",
+    "text": "My boss at the taxi rank, Haru, is now also my landlord since he bought this building, yabai.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haru_boss",
+    "new_folders": [
+     {
+      "id": "haru_boss",
+      "type": "person",
+      "name": "Haru",
+      "relation": "my boss and landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My boss",
+      "folder": "haru_boss"
+     },
+     {
+      "text": "Haru",
+      "folder": "haru_boss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     55
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-05",
+    "text": "Met a guy named Kenji at the long COVID clinic today, coughing as much as me, says he lives in my ward.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "clinic_kenji",
+    "new_folders": [
+     {
+      "id": "clinic_kenji",
+      "type": "person",
+      "name": "Kenji",
+      "relation": "clinic acquaintance"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenji",
+      "folder": "clinic_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-10",
+    "text": "Planning to start my new ramen-free diet tomorrow to save cash.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-15",
+    "text": "Diet failed immediately, ate two bowls of tonkotsu ramen for lunch today, tsukareta.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-20",
+    "text": "Doctor put me on 10mg of Covida for the brain fog.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "covida_med",
+      "type": "thing",
+      "name": "Covida",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Covida",
+      "folder": "covida_med"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-28",
+    "text": "Covida dose just got doubled to 20mg, hoping it finally works.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Covida",
+      "folder": "covida_med"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-01",
+    "text": "A new guy moved in next door, his name is Kenji and he sounds like he's dying of a cough too.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_kenji",
+    "new_folders": [
+     {
+      "id": "neighbour_kenji",
+      "type": "person",
+      "name": "Kenji",
+      "relation": "my neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenji",
+      "folder": "neighbour_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-05",
+    "text": "Ah, clinic Kenji and neighbour Kenji are the same guy, small world here in Fukuoka.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "clinic Kenji",
+      "folder": "clinic_kenji"
+     },
+     {
+      "text": "neighbour Kenji",
+      "folder": "neighbour_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "neighbour_kenji",
+     "clinic_kenji"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-20",
+    "text": "Dispatch system got upgraded from AutoCab 4 to AutoCab 5, it's totally broken.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "autocab",
+    "new_folders": [
+     {
+      "id": "autocab",
+      "type": "thing",
+      "name": "AutoCab 5",
+      "relation": "dispatch software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "AutoCab 5",
+      "folder": "autocab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-01",
+    "text": "Apparently Haru is selling the taxi company to some Tokyo corp, mendokusai.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "fukuoka_cabs",
+    "new_folders": [
+     {
+      "id": "fukuoka_cabs",
+      "type": "organisation",
+      "name": "Fukuoka Cabs",
+      "relation": "my employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Haru",
+      "folder": "haru_boss"
+     },
+     {
+      "text": "the taxi company",
+      "folder": "fukuoka_cabs"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-15",
+    "text": "Actually the company just changed its name to Fukuoka Transit, no Tokyo buyout.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "fukuoka_cabs",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "fukuoka_cabs",
+      "name": "Fukuoka Transit"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the company",
+      "folder": "fukuoka_cabs"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41,
+     77
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-02",
+    "text": "Yumi here, Takeshi left his phone unlocked so I'm logging his oxygen levels for him, they're at 95.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     },
+     {
+      "text": "Takeshi",
+      "folder": "speaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     25
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-20",
+    "text": "Playing this samurai RPG, my character Lord Takeda just conquered Kyoto.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "lord_takeda",
+    "new_folders": [
+     {
+      "id": "lord_takeda",
+      "type": "person",
+      "name": "Lord Takeda",
+      "relation": "my RPG character"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     409
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-22",
+    "text": "Had to rename him to Shogun Takeda since the emperor promoted me in the game.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "lord_takeda",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "lord_takeda",
+      "alias": "Shogun Takeda"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "him",
+      "folder": "lord_takeda"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     412
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-10",
+    "text": "I'm taking the manager's desk at dispatch for a month while Haru is in hospital.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Haru",
+      "folder": "haru_boss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-30",
+    "text": "Kenji's wife told Yumi that Kenji is moving back to Nagoya next week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenji's",
+      "folder": "neighbour_kenji"
+     },
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     },
+     {
+      "text": "Kenji",
+      "folder": "neighbour_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-10",
+    "text": "Wait, the Kenji next door is home but the clinic called to say Kenji is there right now, they are different people entirely.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Kenji next door",
+      "folder": "neighbour_kenji"
+     },
+     {
+      "text": "Kenji",
+      "folder": "clinic_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "neighbour_kenji",
+     "new_folder": {
+      "id": "clinic_guy",
+      "type": "person",
+      "name": "Kenji",
+      "relation": "clinic acquaintance"
+     },
+     "move": [
+      "s9"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-15",
+    "text": "Turns out the clinic guy's name is actually Kenta, my COVID brain heard it wrong at the start.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "clinic_guy",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "clinic_guy",
+      "name": "Kenta"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the clinic guy's",
+      "folder": "clinic_guy"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-01",
+    "text": "The taxi industry is dying, but Fukuoka Transit is actually hiring more drivers.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fukuoka_cabs",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fukuoka Transit",
+      "folder": "fukuoka_cabs"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-10",
+    "text": "If I get the winter bonus, I'll upgrade my gaming PC.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-25",
+    "text": "The new PC is insanely fast, Shogun Takeda looks glorious.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gaming_pc",
+    "new_folders": [
+     {
+      "id": "gaming_pc",
+      "type": "thing",
+      "name": "gaming PC",
+      "relation": "my computer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shogun Takeda",
+      "folder": "lord_takeda"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-01",
+    "text": "Moving our savings from Kyu Bank to Fukuoka Bank tomorrow for better rates.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "fukuoka_bank",
+      "type": "organisation",
+      "name": "Fukuoka Bank",
+      "relation": "my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fukuoka Bank",
+      "folder": "fukuoka_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-05",
+    "text": "Account transfer done, Fukuoka Bank is our new home for the house fund.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fukuoka Bank",
+      "folder": "fukuoka_bank"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-15",
+    "text": "The boss says we need to cut back on spending, so no more ramen.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The boss",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "haru_boss",
+     "yumi_wife"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-16",
+    "text": "She wants to save more for the house, which is fair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yumi_wife",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "yumi_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-01",
+    "text": "Yumi says she's going to adopt a cat if I don't quit coughing.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "yumi_wife",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-15",
+    "text": "We adopted a stray cat today, named him Neko because we are very creative.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "neko_cat",
+      "type": "pet",
+      "name": "Neko",
+      "relation": "my cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Neko",
+      "folder": "neko_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-10",
+    "text": "Neko is my supervisor now, he judges every dispatch I make from the sofa.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "neko_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Neko",
+      "folder": "neko_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-05",
+    "text": "Kenta died last week from COVID complications, really sad news.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "clinic_guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenta",
+      "folder": "clinic_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-10",
+    "text": "Bought a used BreathMaster 4000 to replace the old 3000, it's much quieter.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bm_4000",
+      "type": "thing",
+      "name": "BreathMaster 4000",
+      "relation": "my medical device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "BreathMaster 4000",
+      "folder": "bm_4000"
+     },
+     {
+      "text": "old 3000",
+      "folder": "bm_3000"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-15",
+    "text": "Yumi's younger brother Shin moved into our spare room with his friend Taro, he smells terrible.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "shin_brother",
+      "type": "person",
+      "name": "Shin",
+      "relation": "brother-in-law"
+     },
+     {
+      "id": "taro_friend",
+      "type": "person",
+      "name": "Taro",
+      "relation": "Shin's friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi's",
+      "folder": "yumi_wife"
+     },
+     {
+      "text": "Shin",
+      "folder": "shin_brother"
+     },
+     {
+      "text": "Taro",
+      "folder": "taro_friend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "shin_brother",
+     "taro_friend"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-16",
+    "text": "I told Shin to take a shower or I'm kicking him out.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shin",
+      "folder": "shin_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-20",
+    "text": "I heard Shin is secretly a professional esports player, yabai.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "shin_brother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shin",
+      "folder": "shin_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-01",
+    "text": "I told the new dispatch guy, 'if you crash the system again, I will end you.'",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "new_dispatch_guy",
+      "type": "person",
+      "name": null,
+      "relation": "coworker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new dispatch guy",
+      "folder": "new_dispatch_guy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-15",
+    "text": "Shin got a job at a convenience store, not playing games after all.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "shin_brother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shin",
+      "folder": "shin_brother"
+     }
+    ],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-08-01",
+    "text": "Taking a week off work to go look at houses in Itoshima with Yumi.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "itoshima",
+      "type": "place",
+      "name": "Itoshima",
+      "relation": "potential home location"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Itoshima",
+      "folder": "itoshima"
+     },
+     {
+      "text": "Yumi",
+      "folder": "yumi_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-08-10",
+    "text": "We put an offer on a small place in Itoshima, fingers crossed!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Itoshima",
+      "folder": "itoshima"
+     }
+    ],
+    "replaces": [
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-08-14",
+    "text": "Offer got accepted today, Itoshima is officially going to be our new home!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Itoshima",
+      "folder": "itoshima"
+     }
+    ],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Ambiguous Pronoun in Sub-clause",
+    "description": "A pronoun could refer to the main subject of the sentence or a newly introduced entity in a sub-clause."
+   },
+   {
+    "id": "N2",
+    "name": "Hypothetical to Fact",
+    "description": "A hypothetical scenario is later treated as a factual baseline without an explicit confirming statement."
+   },
+   {
+    "id": "N3",
+    "name": "Contextual Shared Nickname",
+    "description": "A generic title or nickname (like 'The boss') is used for different people depending on whether the context is work or home."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What taxi company do I work for?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my current dose of Covida?",
+    "type": "current",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where are Yumi and I moving to?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is my cat's name?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What phone was I using in early February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-02-10"
+   },
+   {
+    "id": "q6",
+    "text": "What kind of diet was I trying to start in mid-April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-04-12"
+   },
+   {
+    "id": "q7",
+    "text": "What did I call my RPG character when I first made him?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-07-21"
+   },
+   {
+    "id": "q8",
+    "text": "Who is my landlord?",
+    "type": "who",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who is Kenta?",
+    "type": "who",
+    "answer_ids": [
+     "s24",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Shogun Takeda?",
+    "type": "who",
+    "answer_ids": [
+     "s20",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is my sister's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which hospital did Haru go to?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

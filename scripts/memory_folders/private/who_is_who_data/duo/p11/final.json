@@ -1,0 +1,637 @@
+[
+ {
+  "scenario": "imad-kaleb-alexandria",
+  "speakers": [
+   "Imad",
+   "Kaleb"
+  ],
+  "today": "2026-05-25",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-08-01",
+    "text": "Imad works as a data-entry clerk at a local logistics firm.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-08-01",
+    "text": "Imad receives a military pension every month.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-05",
+    "text": "Kaleb works as a city bus driver in Addis Ababa.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-05",
+    "text": "Kaleb lives in a shared flat with his friends Dawit and Robel.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-08-10",
+    "text": "Imad got married to Kaleb's sister, Sara, in July.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-10",
+    "text": "Imad is looking for a larger apartment in Alexandria with Sara.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-15",
+    "text": "Kaleb commutes to the bus depot on a used bicycle.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-15",
+    "text": "Kaleb enjoys playing football with his friends on weekends.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-20",
+    "text": "Imad enjoys reading historical biographies in his free time.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-25",
+    "text": "Imad was told by his doctor that he is in excellent health.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-02",
+    "text": "Kaleb drives the busy Route 4 bus line for his job.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-02",
+    "text": "Kaleb finds navigating the heavy city traffic to be exhausting.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-15",
+    "text": "Imad moved into a three-bedroom flat near the sea with Sara.",
+    "about": "Imad",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-20",
+    "text": "Imad bought a new desktop computer for his home office.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-21",
+    "text": "Imad clarified that he actually bought a laptop, not a desktop computer.",
+    "about": "Imad",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-25",
+    "text": "Kaleb started taking evening classes in business management at a local college.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-05",
+    "text": "Imad started gardening on his new apartment's balcony.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-10",
+    "text": "Kaleb now lives with just Robel since Dawit moved out of the flat.",
+    "about": "Kaleb",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-15",
+    "text": "Imad has to use a new data management software at work.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "Imad strongly dislikes the interface of his new work software.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-25",
+    "text": "Kaleb is now sharing his flat with Robel and a new roommate named Elias.",
+    "about": "Kaleb",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-05",
+    "text": "Imad booked a weekend getaway to Cairo for him and his wife.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-12",
+    "text": "Imad had a wonderful time visiting the pyramids in Cairo over the weekend.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-18",
+    "text": "Kaleb got a flat tire on his bicycle while going to work.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-20",
+    "text": "Kaleb bought a motorcycle for commuting, replacing his old bicycle.",
+    "about": "Kaleb",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-25",
+    "text": "Imad started drinking a cup of green tea every morning.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-05",
+    "text": "Kaleb was transferred to driving the quieter Route 12 bus line.",
+    "about": "Kaleb",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-10",
+    "text": "Imad adopted a friendly stray cat that wandered onto his balcony.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Imad named his newly adopted stray cat Mishmish.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-20",
+    "text": "Kaleb passed all of his first-semester business management exams.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-25",
+    "text": "Imad hosted Kaleb's parents for a large holiday dinner at his flat.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-05",
+    "text": "Kaleb stopped playing weekend football so he could focus more on his studies.",
+    "about": "Kaleb",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-10",
+    "text": "Imad bought a comfortable ergonomic chair for his laptop desk.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-15",
+    "text": "Kaleb takes the public tram to commute now because his motorcycle was stolen.",
+    "about": "Kaleb",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-25",
+    "text": "Imad was annoyed because Mishmish broke a valuable vase in the living room.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-02",
+    "text": "Imad was promoted to senior data-entry supervisor at the logistics firm.",
+    "about": "Imad",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-05",
+    "text": "Kaleb joined a local chess club that meets on Thursday evenings.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-15",
+    "text": "Imad switched his morning drink to black coffee instead of green tea.",
+    "about": "Imad",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-20",
+    "text": "Kaleb started a new savings account to eventually buy his own car.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-01",
+    "text": "Imad took up playing tennis at a local court on Sunday mornings.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-10",
+    "text": "Kaleb received a formal commendation for safe driving from the transit authority.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-15",
+    "text": "Imad expects his military pension payments to increase slightly next year.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-20",
+    "text": "Kaleb and his flatmates threw a large birthday party at their apartment.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-25",
+    "text": "Imad went back to drinking green tea in the mornings because coffee gave him heartburn.",
+    "about": "Imad",
+    "replaces": [
+     "s38"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-05",
+    "text": "Kaleb successfully completed his first full year of business management classes.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-10",
+    "text": "Imad bought a large flat-screen television for his living room.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-15",
+    "text": "Elias, who lives with Kaleb, adopted a dog named Buster.",
+    "about": "Elias",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-20",
+    "text": "Kaleb hates his flatmate's new dog because it barks constantly at night.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-25",
+    "text": "Imad twisted his right ankle while playing a game of tennis.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-02",
+    "text": "Imad's ankle is fully healed and he is playing tennis again.",
+    "about": "Imad",
+    "replaces": [
+     "s49"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-05-05",
+    "text": "Kaleb was transferred back to driving the busy Route 4 bus line.",
+    "about": "Kaleb",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-05-10",
+    "text": "Imad painted the walls of his home office a bright, cheerful yellow.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-05-15",
+    "text": "Kaleb convinced his flatmate Elias to keep the noisy dog outside at night.",
+    "about": "Kaleb",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-20",
+    "text": "Imad had an annual physical and his doctor confirmed he is still perfectly healthy.",
+    "about": "Imad",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-22",
+    "text": "Kaleb is actively saving money in hopes of eventually buying his own apartment.",
+    "about": "Kaleb",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What hobbies does Imad enjoy?",
+    "type": "current",
+    "answer_ids": [
+     "s9",
+     "s17",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where does Imad get his income?",
+    "type": "current",
+    "answer_ids": [
+     "s2",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Kaleb studying at the local college?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is Kaleb currently living with in his flat?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What does Imad drink in the mornings?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Which bus route does Kaleb currently drive?",
+    "type": "current",
+    "answer_ids": [
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is the name of Imad's wife?",
+    "type": "current",
+    "answer_ids": [
+     "s5",
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "How does Kaleb get to the bus depot for work?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "How did Kaleb get to work in late November?",
+    "type": "past",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": "2025-11-22"
+   },
+   {
+    "id": "q10",
+    "text": "What was Imad drinking in the morning during February?",
+    "type": "past",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": "2026-02-28"
+   },
+   {
+    "id": "q11",
+    "text": "Who was Kaleb sharing his flat with in August?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-08-20"
+   },
+   {
+    "id": "q12",
+    "text": "What was the condition of Imad's right ankle in late April?",
+    "type": "past",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": "2026-04-26"
+   },
+   {
+    "id": "q13",
+    "text": "What are all the different ways Kaleb has commuted to work?",
+    "type": "history",
+    "answer_ids": [
+     "s7",
+     "s24",
+     "s25",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Who has Kaleb shared his apartment with over the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s4",
+     "s18",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What different bus routes has Kaleb driven over the months?",
+    "type": "history",
+    "answer_ids": [
+     "s11",
+     "s27",
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What has Imad drunk in the mornings throughout the year?",
+    "type": "history",
+    "answer_ids": [
+     "s26",
+     "s38",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "How has Imad's job title changed?",
+    "type": "history",
+    "answer_ids": [
+     "s1",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What happened regarding Kaleb's motorcycle?",
+    "type": "history",
+    "answer_ids": [
+     "s25",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What different pets have been mentioned in the chat?",
+    "type": "history",
+    "answer_ids": [
+     "s28",
+     "s29",
+     "s35",
+     "s47",
+     "s48",
+     "s53"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Has Imad ever traveled to Europe?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What is the name of Kaleb's girlfriend?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Did Imad and Sara end up buying a house?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

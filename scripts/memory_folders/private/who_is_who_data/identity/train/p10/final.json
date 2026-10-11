@@ -1,0 +1,1607 @@
+[
+ {
+  "scenario": "yacine-marseille-aide",
+  "speaker": "Yacine",
+  "today": "2026-05-13",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-14",
+    "text": "Back at École Maternelle Les Oliviers after winter break, setting up nap mats in the quiet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ecole_les_oliviers",
+    "new_folders": [
+     {
+      "id": "ecole_les_oliviers",
+      "type": "organisation",
+      "name": "École Maternelle Les Oliviers",
+      "relation": "workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "École Maternelle Les Oliviers",
+      "folder": "ecole_les_oliviers"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-14",
+    "text": "Dr. Fabre started me on amlodipine 5mg every morning for my high blood pressure.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_fabre",
+      "type": "person",
+      "name": "Dr. Fabre",
+      "relation": "general practitioner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Fabre",
+      "folder": "dr_fabre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-20",
+    "text": "Mme Laurent is our kindergarten director, running the school with an iron fist for eight years.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "laurent_director",
+    "new_folders": [
+     {
+      "id": "laurent_director",
+      "type": "person",
+      "name": "Mme Laurent",
+      "relation": "kindergarten director"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mme Laurent",
+      "folder": "laurent_director"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-28",
+    "text": "Lina started her second semester studying sociology over at Saint-Charles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lina_daughter",
+    "new_folders": [
+     {
+      "id": "lina_daughter",
+      "type": "person",
+      "name": "Lina",
+      "relation": "daughter"
+     },
+     {
+      "id": "campus_saint_charles",
+      "type": "place",
+      "name": "Aix-Marseille Université Campus Saint-Charles",
+      "relation": "daughter's university campus"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     },
+     {
+      "text": "Saint-Charles",
+      "folder": "campus_saint_charles"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-04",
+    "text": "Soraya's new boyfriend Tariq moved into the apartment across the landing from us.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariq_neighbour",
+    "new_folders": [
+     {
+      "id": "soraya_sister",
+      "type": "person",
+      "name": "Soraya",
+      "relation": "sister"
+     },
+     {
+      "id": "tariq_neighbour",
+      "type": "person",
+      "name": "Tariq",
+      "relation": "sister's boyfriend and neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Soraya",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Tariq",
+      "folder": "tariq_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-12",
+    "text": "Still using my old Samsung A54 on that Free Mobile unlimited contract.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a54",
+    "new_folders": [
+     {
+      "id": "galaxy_a54",
+      "type": "thing",
+      "name": "Samsung Galaxy A54",
+      "relation": "personal phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung A54",
+      "folder": "galaxy_a54"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-20",
+    "text": "My sister's teenager Maxime is staying at our place for the long weekend.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maxime_nephew",
+    "new_folders": [
+     {
+      "id": "maxime_nephew",
+      "type": "person",
+      "name": "Maxime",
+      "relation": "sister's child"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sister",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Maxime",
+      "folder": "maxime_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-28",
+    "text": "Mémé still sleeps in the upstairs bedroom next to mine, but her knees hate the staircase.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_mother",
+    "new_folders": [
+     {
+      "id": "fatima_mother",
+      "type": "person",
+      "name": "Fatima",
+      "relation": "mother"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "fatima_mother",
+      "alias": "Mémé"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-08",
+    "text": "Assigned to the petite section class alongside teacher Nadine for this school year.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nadine_teacher",
+    "new_folders": [
+     {
+      "id": "nadine_teacher",
+      "type": "person",
+      "name": "Nadine",
+      "relation": "kindergarten teacher colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nadine",
+      "folder": "nadine_teacher"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-15",
+    "text": "Dropped my Samsung A54 on the playground gravel and cracked the screen, but got it replaced at the shop on Rue de Rome.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a54",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung A54",
+      "folder": "galaxy_a54"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-24",
+    "text": "Took my moped to the scooter repair garage near La Plaine, mechanic there tightened the brakes.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "scooter_mechanic",
+    "new_folders": [
+     {
+      "id": "scooter_mechanic",
+      "type": "person",
+      "name": null,
+      "relation": "scooter mechanic near La Plaine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mechanic",
+      "folder": "scooter_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-02",
+    "text": "Malik unlocked the kindergarten gates early and helped me carry the heavy paper rolls.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "malik_caretaker",
+    "new_folders": [
+     {
+      "id": "malik_caretaker",
+      "type": "person",
+      "name": "Malik",
+      "relation": "kindergarten caretaker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Malik",
+      "folder": "malik_caretaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-12",
+    "text": "Turns out the mechanic who fixed my moped is Soraya's boyfriend Tariq, recognized my helmet at dinner!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariq_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tariq_neighbour",
+      "relation": "sister's boyfriend, neighbour, and scooter mechanic"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "mechanic",
+      "folder": "scooter_mechanic"
+     },
+     {
+      "text": "Soraya",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Tariq",
+      "folder": "tariq_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "tariq_neighbour",
+     "scooter_mechanic"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-25",
+    "text": "Dr. Fabre increased my amlodipine to 10mg daily because my morning readings were still 145 over 95.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Fabre",
+      "folder": "dr_fabre"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-04",
+    "text": "Malik brought over two crates of fresh clementines and sweet lemons for Mémé this afternoon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "malik_caretaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Malik",
+      "folder": "malik_caretaker"
+     },
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-18",
+    "text": "The repaired Samsung screen started flickering green lines, so I bought a new Galaxy A55 at Centre Bourse as my daily phone.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a55",
+    "new_folders": [
+     {
+      "id": "galaxy_a55",
+      "type": "thing",
+      "name": "Samsung Galaxy A55",
+      "relation": "new daily phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung",
+      "folder": "galaxy_a54"
+     },
+     {
+      "text": "Galaxy A55",
+      "folder": "galaxy_a55"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-02",
+    "text": "Moved Mémé down into Lina's old ground-floor room so she avoids stairs, though we all still call it Lina's room.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_mother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     },
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-15",
+    "text": "Correction: Malik who brought the clementines last month is my cousin Malik from Vitrolles, not our school caretaker.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "malik_cousin",
+    "new_folders": [
+     {
+      "id": "malik_cousin",
+      "type": "person",
+      "name": "Malik",
+      "relation": "cousin from Vitrolles"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Malik",
+      "folder": "malik_cousin"
+     },
+     {
+      "text": "caretaker",
+      "folder": "malik_caretaker"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-28",
+    "text": "Soraya broke up with Tariq last night, he packed his bags and moved out of the building.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "soraya_sister",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tariq_neighbour",
+      "relation": "sister's ex-boyfriend and former neighbour"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Soraya",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Tariq",
+      "folder": "tariq_neighbour"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-10",
+    "text": "Mémé claims Dr. Fabre told her she can completely stop taking her blood pressure medicine in summer.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "fatima_mother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     },
+     {
+      "text": "Dr. Fabre",
+      "folder": "dr_fabre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-18",
+    "text": "Dr. Fabre told me he never said Mémé could stop her pills, she just hates swallowing them.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_mother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Fabre",
+      "folder": "dr_fabre"
+     },
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-04",
+    "text": "Turns out Tariq isn't the scooter mechanic at all, that's his identical twin brother Younes who owns the shop!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "younes_mechanic",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tariq_neighbour",
+      "relation": "sister's ex-boyfriend"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tariq",
+      "folder": "tariq_neighbour"
+     },
+     {
+      "text": "Younes",
+      "folder": "younes_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "tariq_neighbour",
+     "new_folder": {
+      "id": "younes_mechanic",
+      "type": "person",
+      "name": "Younes",
+      "relation": "scooter mechanic, twin brother of Tariq"
+     },
+     "move": [
+      "s11"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     318
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-16",
+    "text": "Maxime sat the whole family down and told us they go by Max now and use they/them pronouns.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maxime_nephew",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "maxime_nephew",
+      "name": "Max",
+      "alias": "Max"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Maxime",
+      "folder": "maxime_nephew"
+     },
+     {
+      "text": "Max",
+      "folder": "maxime_nephew"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     37
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-28",
+    "text": "Aunt Nadine brought over two jars of wild fig jam from her garden in Aubagne.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nadine_aunt",
+    "new_folders": [
+     {
+      "id": "nadine_aunt",
+      "type": "person",
+      "name": "Nadine",
+      "relation": "aunt from Aubagne"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nadine",
+      "folder": "nadine_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-02",
+    "text": "Nadine sent me a text asking if we can meet at eight tomorrow morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nadine",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "nadine_teacher",
+     "nadine_aunt"
+    ],
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-03",
+    "text": "Teacher Nadine wants to prepare the finger painting tables before the children arrive.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nadine_teacher",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nadine",
+      "folder": "nadine_teacher"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-12",
+    "text": "Lina officially switched her university registration from sociology to psychology for this autumn term.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lina_daughter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-24",
+    "text": "Mme Laurent is taking medical leave for hip surgery, so M. Girard is filling in as interim director.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "girard_interim",
+    "new_folders": [
+     {
+      "id": "girard_interim",
+      "type": "person",
+      "name": "M. Girard",
+      "relation": "interim kindergarten director"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mme Laurent",
+      "folder": "laurent_director"
+     },
+     {
+      "text": "M. Girard",
+      "folder": "girard_interim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-08",
+    "text": "Mme Laurent retired on Friday, and M. Vasseur officially took over as kindergarten director this morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vasseur_director",
+    "new_folders": [
+     {
+      "id": "vasseur_director",
+      "type": "person",
+      "name": "M. Vasseur",
+      "relation": "kindergarten director"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "laurent_director",
+      "relation": "retired former kindergarten director"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mme Laurent",
+      "folder": "laurent_director"
+     },
+     {
+      "text": "M. Vasseur",
+      "folder": "vasseur_director"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-20",
+    "text": "Put the old cracked Samsung A54 into the hallway console drawer as an emergency spare.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a54",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung A54",
+      "folder": "galaxy_a54"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-04",
+    "text": "Soraya smashed her own phone so I gave her the old Samsung A54 from the drawer.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a54",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Soraya",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Samsung A54",
+      "folder": "galaxy_a54"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-18",
+    "text": "Dr. Fabre suggested switching me from amlodipine to ramipril if my ankles swell, but no change for now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Fabre",
+      "folder": "dr_fabre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     427
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-02",
+    "text": "Soraya sold that old Samsung A54 at the Le Prado flea market for 50 euros yesterday.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "galaxy_a54",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Soraya",
+      "folder": "soraya_sister"
+     },
+     {
+      "text": "Samsung A54",
+      "folder": "galaxy_a54"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-15",
+    "text": "Read Gaston Lagaffe to the kids during quiet hour, they couldn't stop giggling at the comic.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gaston_lagaffe",
+    "new_folders": [
+     {
+      "id": "gaston_lagaffe",
+      "type": "thing",
+      "name": "Gaston Lagaffe",
+      "relation": "comic strip character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gaston Lagaffe",
+      "folder": "gaston_lagaffe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-22",
+    "text": "Lina watched Disney's Beauty and the Beast with Mémé, that Gaston character is so obnoxious.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gaston_disney",
+    "new_folders": [
+     {
+      "id": "gaston_disney",
+      "type": "thing",
+      "name": "Gaston",
+      "relation": "Disney character in Beauty and the Beast"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     },
+     {
+      "text": "Mémé",
+      "folder": "fatima_mother"
+     },
+     {
+      "text": "Gaston",
+      "folder": "gaston_disney"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-04",
+    "text": "The kids begged for another Gaston story before naptime.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gaston",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gaston_lagaffe",
+     "gaston_disney"
+    ],
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-05",
+    "text": "Brought the Gaston Lagaffe comic book into the classroom and read the gaffe with the cactus.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gaston_lagaffe",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gaston Lagaffe",
+      "folder": "gaston_lagaffe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-18",
+    "text": "Popped my Free Mobile SIM card out of the tray and put it straight into the new A55, kept my old number.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sim_card",
+    "new_folders": [
+     {
+      "id": "sim_card",
+      "type": "thing",
+      "name": "Free Mobile SIM card",
+      "relation": "mobile SIM card"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Free Mobile SIM card",
+      "folder": "sim_card"
+     },
+     {
+      "text": "A55",
+      "folder": "galaxy_a55"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     246
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-02",
+    "text": "Malik called asking if I could lend him my hammer drill for some home renovations.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Malik",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "malik_caretaker",
+     "malik_cousin"
+    ],
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-03",
+    "text": "Cousin Malik needs the drill to put up kitchen cabinets in Vitrolles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "malik_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cousin Malik",
+      "folder": "malik_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-14",
+    "text": "Reading Le Petit Prince to the kids, the fox character is so gentle and wise.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "le_petit_prince_fox",
+    "new_folders": [
+     {
+      "id": "le_petit_prince_fox",
+      "type": "thing",
+      "name": "The Fox (Le Petit Prince)",
+      "relation": "fictional character in Le Petit Prince"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fox",
+      "folder": "le_petit_prince_fox"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     406
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-22",
+    "text": "Watched the animated film adaptation of Le Petit Prince with Lina, they turned the fox into a frantic comedy sidekick.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "le_petit_prince_fox",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     },
+     {
+      "text": "fox",
+      "folder": "le_petit_prince_fox"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     406
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-02",
+    "text": "Caught the midday train from Gare Saint-Charles to visit my uncle in Toulon.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gare_saint_charles",
+    "new_folders": [
+     {
+      "id": "gare_saint_charles",
+      "type": "place",
+      "name": "Gare de Marseille-Saint-Charles",
+      "relation": "main train station"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gare Saint-Charles",
+      "folder": "gare_saint_charles"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-10",
+    "text": "Heading straight over to Saint-Charles after my school shift ends at four.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Saint-Charles",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "campus_saint_charles",
+     "gare_saint_charles"
+    ],
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-11",
+    "text": "Picked up Lina right outside her psychology building at Saint-Charles, her exam went well.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "campus_saint_charles",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     },
+     {
+      "text": "Saint-Charles",
+      "folder": "campus_saint_charles"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-18",
+    "text": "Lina logged into my Canal+ account from her student flat and kicked me off right before the match.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "canal_plus_account",
+    "new_folders": [
+     {
+      "id": "canal_plus_account",
+      "type": "thing",
+      "name": "Canal+ streaming account",
+      "relation": "personal TV subscription"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina_daughter"
+     },
+     {
+      "text": "Canal+ account",
+      "folder": "canal_plus_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-24",
+    "text": "Mama's blood pressure was 165 over 102 this morning, had to make her lie down.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_mother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mama",
+      "folder": "fatima_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-29",
+    "text": "All blood pressure pills make you exhausted and dizzy, honestly don't know how people function.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     332
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-05-03",
+    "text": "We scrubbed dried poster paint off every classroom cubby after the little ones went home.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "kindergarten_team",
+    "new_folders": [
+     {
+      "id": "kindergarten_team",
+      "type": "group",
+      "name": "École Les Oliviers staff",
+      "relation": "colleagues"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "We",
+      "folder": "kindergarten_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     31
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-08",
+    "text": "Fed our terrace stray Minouche some sardines, but Mme Rossi next door yelled that he's her registered indoor cat.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "minouche_cat",
+    "new_folders": [
+     {
+      "id": "minouche_cat",
+      "type": "pet",
+      "name": "Minouche",
+      "relation": "neighbourhood cat visiting terrace"
+     },
+     {
+      "id": "rossi_neighbour",
+      "type": "person",
+      "name": "Mme Rossi",
+      "relation": "next-door neighbour"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "minouche_cat",
+      "relation": "Mme Rossi's cat who roams the neighborhood"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Minouche",
+      "folder": "minouche_cat"
+     },
+     {
+      "text": "Mme Rossi",
+      "folder": "rossi_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Temporary Role Substitute",
+    "description": "A person temporarily fills a role (such as an interim director or substitute teacher) without replacing the permanent role holder."
+   },
+   {
+    "id": "N2",
+    "name": "Legacy Name for Transferred Object",
+    "description": "An object or space is transferred to a new user but continues to be referred to by its former owner's name."
+   },
+   {
+    "id": "N3",
+    "name": "Shared Neighborhood Entity",
+    "description": "An animal or fixture shared informally across a neighborhood or workplace is spoken of as a personal possession despite lacking exclusive ownership."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What daily dose of blood pressure medication am I taking?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where is Mémé's bedroom located in our home?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is currently the director of our kindergarten?",
+    "type": "current",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What ultimately happened to my old Samsung A54 phone?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was the kindergarten director back in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-03-20"
+   },
+   {
+    "id": "q6",
+    "text": "What was my blood pressure medication dose in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q7",
+    "text": "What subject was Lina studying in spring 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q8",
+    "text": "Who is the mechanic who repaired my scooter brakes near La Plaine?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Malik brought fresh clementines and sweet lemons to our house?",
+    "type": "who",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who in our family goes by Max and uses they/them pronouns?",
+    "type": "who",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is the name of my cardiologist at Hôpital de la Timone?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much rent did Soraya pay for the flat across the landing?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

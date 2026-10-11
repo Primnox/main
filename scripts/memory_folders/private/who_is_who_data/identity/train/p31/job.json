@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "M",
+ "who": "a mobile-phone repair shop owner in Taipei, 32, single parent of one; health: ADHD; money: irregular gig income",
+ "style": [
+  "mixes in words from their own language",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-06-11",
+ "cases": [
+  4,
+  28,
+  41,
+  46,
+  71,
+  78,
+  99,
+  104,
+  120,
+  247,
+  263,
+  326,
+  413,
+  434
+ ],
+ "combos": [
+  "C"
+ ]
+}

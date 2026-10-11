@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "M",
+ "who": "a forest ranger in Kigali, 45, newly married; health: healthy; money: comfortable",
+ "style": [
+  "corrects themselves mid-message",
+  "chatty, tells stories"
+ ],
+ "today": "2026-08-17",
+ "cases": [
+  8,
+  26,
+  29,
+  50,
+  51,
+  54,
+  59,
+  60,
+  61,
+  95,
+  122,
+  231,
+  318,
+  411
+ ],
+ "combos": [
+  "B"
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "S",
+ "who": "a crossing guard in a village in the Basque Country, 63, single parent of one; health: asthma; money: irregular gig income",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "mixes in words from their own language"
+ ],
+ "today": "2026-03-17",
+ "cases": [
+  2,
+  14,
+  21,
+  38,
+  45,
+  63,
+  65,
+  89,
+  90,
+  103,
+  109,
+  110,
+  254,
+  330
+ ],
+ "combos": [
+  "D"
+ ]
+}

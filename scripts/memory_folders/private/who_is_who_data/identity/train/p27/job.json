@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "A",
+ "who": "a retired mosque caretaker in Yangon, 87, shares a flat with two friends; health: migraines; money: recently inherited money",
+ "style": [
+  "uses emoji",
+  "very terse, few words"
+ ],
+ "today": "2026-07-21",
+ "cases": [
+  24,
+  25,
+  26,
+  27,
+  39,
+  40,
+  76,
+  93,
+  99,
+  112,
+  120,
+  254,
+  262,
+  466
+ ],
+ "combos": [
+  "D"
+ ]
+}

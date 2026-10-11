@@ -1,0 +1,1426 @@
+[
+ {
+  "scenario": "tomas-elpaso-photographer",
+  "speaker": "Tomas",
+  "today": "2026-04-30",
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Hardware handoff ambiguity",
+    "description": "When equipment is temporarily loaned or operated by a colleague, subsequent status changes or damage are mistakenly filed under the owner rather than the temporary operator."
+   },
+   {
+    "id": "N2",
+    "name": "Shared calendar invite vs actual attendee",
+    "description": "A group or studio calendar slot is logged as a personal plan for the user, even though the shift was swapped or declined."
+   },
+   {
+    "id": "N3",
+    "name": "Colloquial venue alias",
+    "description": "A physical event venue is referred to exclusively by a local colloquial nickname rather than its formal registered commercial name."
+   }
+  ],
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "First solo wedding season starting in El Paso 📸 need this cash for Mateo's toddler daycare 👶",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mateo",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "my toddler son"
+     },
+     {
+      "id": "el_paso",
+      "type": "place",
+      "name": "El Paso",
+      "relation": "my home city"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "El Paso",
+      "folder": "el_paso"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-18",
+    "text": "Signed my contract with Sun City Frames. Marisol is my lead photographer & manager there 🙌",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sun_city_frames",
+      "type": "organisation",
+      "name": "Sun City Frames",
+      "relation": "wedding photography studio where I work"
+     },
+     {
+      "id": "marisol_lead",
+      "type": "person",
+      "name": "Marisol",
+      "relation": "my lead photographer and manager at Sun City Frames"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sun City Frames",
+      "folder": "sun_city_frames"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-25",
+    "text": "Lower back is killing me after 8 hrs carrying dual bodies 💀 heating pad tonight",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "back_pain",
+      "type": "thing",
+      "name": "chronic lower back pain",
+      "relation": "my chronic back condition"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lower back",
+      "folder": "back_pain"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-02",
+    "text": "SCF booking calendar just added 12 summer weddings 📅💸",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sun_city_frames",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "sun_city_frames",
+      "alias": "SCF"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "SCF",
+      "folder": "sun_city_frames"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-06",
+    "text": "Bought two 128GB high-speed SD cards on sale at Best Buy 💾",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-10",
+    "text": "Ordered that heavy-duty lumbar support harness online today 🩹 hope it ships fast",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lumbar_harness",
+      "type": "thing",
+      "name": "lumbar support harness",
+      "relation": "my camera support harness"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "lumbar support harness",
+      "folder": "lumbar_harness"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-17",
+    "text": "Box arrived at my door in Sunset Heights! Harness fits snug 📦✨",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sunset_heights",
+      "type": "place",
+      "name": "Sunset Heights",
+      "relation": "my neighborhood in El Paso"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sunset Heights",
+      "folder": "sunset_heights"
+     },
+     {
+      "text": "Harness",
+      "folder": "lumbar_harness"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88,
+     256
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-24",
+    "text": "Trying 30 mins spine decompression stretches every morning this week 🧘",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "spine",
+      "folder": "back_pain"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     348
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-03",
+    "text": "Stretches did nothing, lumbar spasms still hit hard during the Gomez reception last night 😭",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "lumbar spasms",
+      "folder": "back_pain"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     348
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-12",
+    "text": "Got an invitation on the studio calendar for the Franklin Ridge Expo tomorrow morning 📍",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "franklin_ridge",
+      "type": "place",
+      "name": "Franklin Ridge",
+      "relation": "wedding venue in Franklin Mountains"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Franklin Ridge Expo",
+      "folder": "franklin_ridge"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-13",
+    "text": "Swapped that expo shift with Derek so I could watch Mateo, didn't go at all 👶🛋️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "derek_colleague",
+      "type": "person",
+      "name": "Derek",
+      "relation": "colleague photographer at Sun City Frames"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derek",
+      "folder": "derek_colleague"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-22",
+    "text": "Marisol announced she is leaving Sun City Frames at the end of the month to move to Las Cruces 🚚",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol_lead",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marisol_lead",
+      "relation": "former manager at Sun City Frames moving to Las Cruces"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol_lead"
+     },
+     {
+      "text": "Sun City Frames",
+      "folder": "sun_city_frames"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-29",
+    "text": "Bought size 6 toddler snow sneakers for Mateo from clearance rack 👟",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     352
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-05",
+    "text": "Javier V. from Chamizal checked my car brakes today, good friend of my tio 🔧",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_mechanic",
+    "new_folders": [
+     {
+      "id": "javier_mechanic",
+      "type": "person",
+      "name": "Javier V.",
+      "relation": "mechanic in Chamizal and friend of my uncle"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "javier_mechanic",
+      "alias": "Javi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Javier V.",
+      "folder": "javier_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-12",
+    "text": "Studio hired Javier Ortiz as our new lead photographer & manager replacing Marisol 🤝",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [
+     {
+      "id": "javier_lead",
+      "type": "person",
+      "name": "Javier Ortiz",
+      "relation": "lead photographer and manager at Sun City Frames"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier Ortiz",
+      "folder": "javier_lead"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-20",
+    "text": "Setting up 3D lighting simulation on my laptop for the sunset ballroom shoot 💻💡",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     408
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-21",
+    "text": "Real shoot got hit by desert dust storm, couldn't use any of the simulated strobe angles 💨📷",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     408
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-02",
+    "text": "Javi fixed my rear axle for cheap 🚗 blessing when rent is due",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_mechanic",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javi",
+      "folder": "javier_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-10",
+    "text": "Javier gave me the keys to the studio gear locker this morning 🗝️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier",
+      "folder": "javier_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-18",
+    "text": "My boss dropped a 50lb light stand on his toe and is limping bad 🤕",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My boss",
+      "folder": "javier_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19,
+     67
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-28",
+    "text": "Signed contract to shoot the Peña wedding in October 📝💍",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pena_wedding",
+      "type": "event",
+      "name": "Peña Wedding",
+      "relation": "wedding gig booked for October"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Peña wedding",
+      "folder": "pena_wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8,
+     347
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-05",
+    "text": "Signed into @SunCityShooter915 on Insta, going to post client previews under this handle 📱",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "insta_handle",
+      "type": "thing",
+      "name": "@SunCityShooter915",
+      "relation": "my business Instagram handle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "@SunCityShooter915",
+      "folder": "insta_handle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-10",
+    "text": "Gas prices spiked to $3.60 on Mesa St, eating into my weekend travel budget ⛽💸",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-15",
+    "text": "Caught up on WhatsApp, my old manager lives in Las Cruces now and loves the quiet 🌵",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old manager",
+      "folder": "marisol_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-02",
+    "text": "Javi said he's quitting cars to do wedding video full time 🎥",
+    "kind": "quote",
+    "about": "person",
+    "folder": "javier_mechanic",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javi",
+      "folder": "javier_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-14",
+    "text": "Watched the veteran videographer track the bride with a gimbal monopod while running, looked effortless 👀",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-28",
+    "text": "Mi prima says she can watch Mateo on Saturday afternoons starting next month 👶❤️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "alondra_cousin",
+    "new_folders": [
+     {
+      "id": "alondra_cousin",
+      "type": "person",
+      "name": "Alondra",
+      "relation": "my female cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mi prima",
+      "folder": "alondra_cousin"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     422
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-08",
+    "text": "Forwarded review from bride: 'Tomas you made my husband cry during vows!' 😭✨",
+    "kind": "quote",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tomas",
+      "folder": "speaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     32
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-20",
+    "text": "My Sony A7IV shutter button jammed during cake cutting, had to switch to backup body 📷💥",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sony_a7iv_hardware",
+    "new_folders": [
+     {
+      "id": "sony_a7iv_hardware",
+      "type": "thing",
+      "name": "Sony A7IV camera body",
+      "relation": "my main physical camera body"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony A7IV",
+      "folder": "sony_a7iv_hardware"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     245
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-22",
+    "text": "Logged into Creators' Cloud web portal, storage is maxed at 100GB need to clean raw files ☁️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "creators_cloud_account",
+    "new_folders": [
+     {
+      "id": "creators_cloud_account",
+      "type": "thing",
+      "name": "Sony Creators' Cloud account",
+      "relation": "my cloud storage account for camera backups"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Creators' Cloud",
+      "folder": "creators_cloud_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     245
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-30",
+    "text": "Ate bean burritos on the tailgate with Derek between the ceremony and reception 🌯",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derek",
+      "folder": "derek_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-04",
+    "text": "Lent my 85mm f1.4 lens to Derek for the evening church ceremony 🤝",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derek",
+      "folder": "derek_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-05",
+    "text": "The 85mm got scratched on the front element during Derek's shoot last night 🤦‍♂️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "derek_colleague",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Derek",
+      "folder": "derek_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-09-18",
+    "text": "Created collection 'Pena_Final_Selects' inside my master catalog 2025_Weddings.lrcat 💻",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lightroom_catalog",
+    "new_folders": [
+     {
+      "id": "lightroom_catalog",
+      "type": "thing",
+      "name": "2025_Weddings.lrcat",
+      "relation": "my master Lightroom catalog for 2025"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "2025_Weddings.lrcat",
+      "folder": "lightroom_catalog"
+     },
+     {
+      "text": "Pena",
+      "folder": "pena_wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8,
+     92
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-15",
+    "text": "Delivered final online gallery for the Pena wedding today, bride was thrilled 💌🥂",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pena_wedding",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pena wedding",
+      "folder": "pena_wedding"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8,
+     347
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-03",
+    "text": "Shooting at The Glass Cactus today, that's what locals call Desert Bloom Pavilion 🌵🏛️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "desert_bloom_pavilion",
+    "new_folders": [
+     {
+      "id": "desert_bloom_pavilion",
+      "type": "place",
+      "name": "Desert Bloom Pavilion",
+      "relation": "local wedding venue"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "desert_bloom_pavilion",
+      "alias": "The Glass Cactus"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The Glass Cactus",
+      "folder": "desert_bloom_pavilion"
+     },
+     {
+      "text": "Desert Bloom Pavilion",
+      "folder": "desert_bloom_pavilion"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18,
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-20",
+    "text": "Surprise! Marisol moved back to El Paso and joined SCF again as a freelance second shooter alongside me 🎉",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol_lead",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marisol_lead",
+      "relation": "colleague and freelance second shooter at Sun City Frames"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol_lead"
+     },
+     {
+      "text": "El Paso",
+      "folder": "el_paso"
+     },
+     {
+      "text": "SCF",
+      "folder": "sun_city_frames"
+     }
+    ],
+    "replaces": [
+     "s12",
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6,
+     19
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-28",
+    "text": "Cooked thanksgiving dinner at home for me and Mateo, made sweet potato mash 🍠🦃",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-05",
+    "text": "Javier told me our holiday bonus checks get mailed next Friday 💵🎄",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier",
+      "folder": "javier_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-18",
+    "text": "Charged all 6 camera batteries and cleared memory cards for the weekend rush 🔋",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-10",
+    "text": "Bank account routing update needs official manager signature from Javier Ortiz before direct deposit switches 🏦",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier Ortiz",
+      "folder": "javier_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     446
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-28",
+    "text": "Javier asked if I can cover the Coronado Country Club bridal session this Saturday",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "javier_lead",
+     "javier_mechanic"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-29",
+    "text": "Meant Javier Ortiz from SCF, he was scheduling the studio weekend roster 📋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javier Ortiz",
+      "folder": "javier_lead"
+     },
+     {
+      "text": "SCF",
+      "folder": "sun_city_frames"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-14",
+    "text": "Matheo turned 2 years old today! Baked him mini cupcakes 🧁🎉",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mateo",
+      "alias": "Matheo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Matheo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-08",
+    "text": "Doctor diagnosed severe L5-S1 lumbar disc herniation causing the chronic flare-ups 🏥",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "back_pain",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "back_pain",
+      "name": "L5-S1 lumbar disc herniation"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "L5-S1 lumbar disc herniation",
+      "folder": "back_pain"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-24",
+    "text": "Wait, thought Javi was selling his truck, turns out it was Javier Ortiz selling his studio van 🚐",
+    "kind": "correction",
+    "about": "person",
+    "folder": "javier_lead",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Javi",
+      "folder": "javier_mechanic"
+     },
+     {
+      "text": "Javier Ortiz",
+      "folder": "javier_lead"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-10",
+    "text": "Marisol and I co-shot the 10-hour Delgado wedding at The Glass Cactus, back is on fire but made $600 📸🔥",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol_lead"
+     },
+     {
+      "text": "The Glass Cactus",
+      "folder": "desert_bloom_pavilion"
+     },
+     {
+      "text": "back",
+      "folder": "back_pain"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18,
+     "N3"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-22",
+    "text": "Mateo fell asleep with his plush dinosaur in the car seat on the drive back 🦖💤",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my manager at Sun City Frames right now?",
+    "type": "current",
+    "answer_ids": [
+     "s15",
+     "s37",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What official diagnosis did the doctor give for my back pain?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Marisol's current role at the studio?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is the status of the Peña wedding delivery?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my lead photographer and manager at the studio back in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q6",
+    "text": "Where was Marisol living in the summer of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12",
+     "s24"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "Which Javier fixes cars in Chamizal?",
+    "type": "who",
+    "answer_ids": [
+     "s14",
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Who damaged my 85mm lens during an evening ceremony shoot?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What is my cousin Alondra's relationship to Mateo's weekend childcare?",
+    "type": "who",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What venue is known locally as The Glass Cactus?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "How much did I pay for my backup Nikon body?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What time does Mateo's morning preschool start in downtown?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

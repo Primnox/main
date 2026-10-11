@@ -1,0 +1,653 @@
+[
+ {
+  "scenario": "daniyar-morayo-bishkek",
+  "speakers": [
+   "Daniyar",
+   "Morayo"
+  ],
+  "today": "2026-05-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-10",
+    "text": "Daniyar works as a senior downhill ski instructor at a mountain resort outside Bishkek.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-10",
+    "text": "Daniyar lives as a single father raising his three dependent children in Bishkek.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-10",
+    "text": "Morayo lives in Ibadan and shares a rented three-bedroom flat with her longtime friends Funke and Folake.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-10",
+    "text": "Morayo survives paycheck to paycheck on her small civil aviation pension after retiring as a flight attendant.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-10",
+    "text": "Daniyar drives an old red Lada Niva to commute between his home and the ski slopes.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-04",
+    "text": "Daniyar attends weekly cognitive behavioral therapy sessions with Dr. Askarov to manage clinical depression.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-04",
+    "text": "Daniyar drinks hot mountain thyme tea every morning before starting his lessons.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-04",
+    "text": "Morayo shops for fresh vegetables every Tuesday morning at Bodija Market in Ibadan.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-04",
+    "text": "Morayo cooks all her meals using a two-burner tabletop gas cooker in her kitchen.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-04",
+    "text": "Morayo enjoys solving cryptic crosswords in the evening on her balcony.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-12",
+    "text": "Daniyar uses Head brand carving skis for all of his alpine instructional work.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-12",
+    "text": "Daniyar booked a lakeside family holiday to Lake Issyk-Kul with his children for late August.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-12",
+    "text": "Morayo wears tortoise-shell reading glasses whenever she reads novels or does crosswords.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-12",
+    "text": "Morayo adopted a friendly stray ginger cat named Alani who sleeps in her hallway.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-12",
+    "text": "Morayo relies on an MTN prepaid SIM card for all her phone calls and messages.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-20",
+    "text": "Daniyar cancelled his planned holiday to Lake Issyk-Kul after heavy mountain mudslides closed the main highway.",
+    "about": "Daniyar",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "Daniyar uses a battered Samsung Galaxy A12 smartphone with a cracked screen.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-20",
+    "text": "Daniyar carves decorative wooden spoons from walnut timber as a relaxing hobby.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-20",
+    "text": "Morayo mentioned that she once served Nelson Mandela on a flight from London to Lagos in 1993.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-20",
+    "text": "Daniyar mentioned that his eldest daughter Aida will get married on September 12 next autumn.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-28",
+    "text": "Daniyar corrected himself that Aida's wedding is on September 19, having previously misread the venue booking.",
+    "about": "Daniyar",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-28",
+    "text": "Daniyar inherited forty thousand dollars following the recent passing of his uncle Nurlan in Karakol.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-28",
+    "text": "Daniyar stopped drinking mountain thyme tea and began drinking black instant coffee each morning.",
+    "about": "Daniyar",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-28",
+    "text": "Morayo's flatmate Folake moved out to live with her younger sister in Lagos.",
+    "about": "Folake",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-28",
+    "text": "Morayo welcomed a retired nurse named Bimpe as her new flatmate alongside Funke.",
+    "about": "Morayo",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-28",
+    "text": "Morayo tends several potted red hibiscus plants on her sunny apartment balcony.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-30",
+    "text": "Daniyar replaced his old Head skis with a pair of Fischer powder skis for the season.",
+    "about": "Daniyar",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-30",
+    "text": "Daniyar strained his left rotator cuff during an awkward fall while demonstrating a turn.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-30",
+    "text": "Morayo switched her mobile network from MTN to Airtel to take advantage of a cheaper pensioner package.",
+    "about": "Morayo",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-30",
+    "text": "Morayo switched her weekly market trips from Tuesday mornings to Thursday evenings to avoid midday heat.",
+    "about": "Morayo",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-30",
+    "text": "Morayo felt delighted after receiving a surprise hand-delivered birthday card from her former flight crew.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-14",
+    "text": "Daniyar sold his old Lada Niva and purchased a reliable silver Subaru Forester using inheritance money.",
+    "about": "Daniyar",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-14",
+    "text": "Daniyar transferred his weekly therapy from Dr. Askarov to a private clinical psychologist named Dr. Bakyt.",
+    "about": "Daniyar",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-14",
+    "text": "Daniyar plays the traditional three-stringed komuz during quiet evenings at home.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-14",
+    "text": "Morayo's tabletop gas cooker broke down permanently, so she bought a single electric hot plate.",
+    "about": "Morayo",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-14",
+    "text": "Morayo strongly dislikes the overly sweet plantain chips sold by vendors near the motor park.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-14",
+    "text": "Daniyar's daughter Aida moved into a rented studio apartment in downtown Bishkek.",
+    "about": "Aida",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-22",
+    "text": "Daniyar's left rotator cuff injury fully healed after two months of supervised physiotherapy.",
+    "about": "Daniyar",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-22",
+    "text": "Daniyar traded his Fischer powder skis for Atomic freeride skis better suited for hardpack snow.",
+    "about": "Daniyar",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-22",
+    "text": "Daniyar stopped drinking instant coffee and returned to drinking mountain thyme tea every single morning.",
+    "about": "Daniyar",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-22",
+    "text": "Morayo got new lightweight wire-frame reading glasses following an updated prescription from her optometrist.",
+    "about": "Morayo",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-22",
+    "text": "Morayo attended an uplifting choral music concert at the University of Ibadan chapel.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-22",
+    "text": "Daniyar felt thoroughly exhausted and disheartened following back-to-back beginner classes in freezing fog.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-30",
+    "text": "Daniyar replaced his cracked Samsung phone by purchasing a brand new Google Pixel 8.",
+    "about": "Daniyar",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-30",
+    "text": "Daniyar took his two younger children on a scenic Sunday hike through Ala-Archa gorge.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-30",
+    "text": "Morayo's companion cat Alani passed away peacefully from old age in her sitting room.",
+    "about": "Morayo",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-30",
+    "text": "Morayo's sister Shade retired from her long career teaching high school biology in Abeokuta.",
+    "about": "Shade",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-30",
+    "text": "Daniyar prefers applying natural beeswax to seal hand-carved wood rather than synthetic polyurethane.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-25",
+    "text": "Daniyar is thinking about visiting Morayo in Ibadan next spring if flight ticket prices decrease.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-25",
+    "text": "Morayo might join a reunion luncheon of former Nigerian Airways crew members in July.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-04-25",
+    "text": "Daniyar bought polarized amber sunglasses to protect his eyes from intense spring snow reflection.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-04-25",
+    "text": "Morayo recalled renting a drafty flat together with Daniyar in London during the late 1980s.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-05-18",
+    "text": "Daniyar confirmed that ski coaching at the mountain resort remains his main source of earned income.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-18",
+    "text": "Morayo noted that sharing rent and utility bills with roommates remains essential for her tight budget.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-18",
+    "text": "Daniyar planted several young juniper saplings in his backyard garden with his son Ermek.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-05-18",
+    "text": "Morayo volunteered to mend linen napkins for an upcoming neighborhood community center charity sale.",
+    "about": "Morayo",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-05-18",
+    "text": "Daniyar felt calm and contented after completing an insightful outdoor therapy session with Dr. Bakyt.",
+    "about": "Daniyar",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-05-18",
+    "text": "Morayo baked traditional spiced meat pies to share with Funke and Bimpe on Sunday afternoon.",
+    "about": "Morayo",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What craft and musical pastimes does Daniyar pursue at home?",
+    "type": "current",
+    "answer_ids": [
+     "s18",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What hobbies does Morayo enjoy on her apartment balcony?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How does Morayo manage her financial constraints regarding living expenses?",
+    "type": "current",
+    "answer_ids": [
+     "s4",
+     "s54"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which model of skis does Daniyar currently rely on for teaching?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What beverage does Daniyar prepare for himself each morning?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who shares the flat in Ibadan with Morayo at present?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What automobile does Daniyar currently own and drive?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle was Daniyar driving to the ski slopes as of October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q9",
+    "text": "Which mobile network was Morayo subscribed to in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-09-15"
+   },
+   {
+    "id": "q10",
+    "text": "What morning drink had Daniyar switched to as of December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q11",
+    "text": "What pet animal was living in Morayo's residence at the beginning of 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": "2026-01-01"
+   },
+   {
+    "id": "q12",
+    "text": "What brands and types of skis has Daniyar used over the course of their conversations?",
+    "type": "history",
+    "answer_ids": [
+     "s11",
+     "s27",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What dates were mentioned for Daniyar's daughter Aida's wedding?",
+    "type": "history",
+    "answer_ids": [
+     "s20",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What took place regarding Daniyar's proposed family trip to Lake Issyk-Kul?",
+    "type": "history",
+    "answer_ids": [
+     "s12",
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What cooking appliances has Morayo used to prepare meals in her flat?",
+    "type": "history",
+    "answer_ids": [
+     "s9",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What historical reminiscences from decades past did Morayo share with Daniyar?",
+    "type": "history",
+    "answer_ids": [
+     "s19",
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What occurred regarding Daniyar's shoulder injury and its outcome?",
+    "type": "history",
+    "answer_ids": [
+     "s28",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What days and times has Morayo scheduled for her routine trips to Bodija Market?",
+    "type": "history",
+    "answer_ids": [
+     "s8",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What musical instrument did Morayo study during her school years?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which university degree did Daniyar's son Ermek decide to pursue?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What breed of dog did Morayo keep while previously living in Lagos?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Which European ski resort did Daniyar visit for an advanced coaching seminar?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "R",
+ "who": "a call-centre agent in Casablanca, 66, lives with a sibling; health: long COVID; money: irregular gig income",
+ "style": [
+  "chatty, tells stories",
+  "anxious, over-explains"
+ ],
+ "today": "2026-07-30",
+ "cases": [
+  2,
+  14,
+  18,
+  20,
+  24,
+  65,
+  70,
+  85,
+  101,
+  112,
+  234,
+  247,
+  327,
+  466
+ ],
+ "combos": [
+  "C"
+ ]
+}

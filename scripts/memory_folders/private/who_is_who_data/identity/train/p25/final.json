@@ -1,0 +1,1846 @@
+[
+ {
+  "scenario": "serge-kinshasa-welder",
+  "speaker": "Serge",
+  "today": "2026-03-25",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "Good evening. I am a welder at Limete Metalworks, though I hope to open my own shop.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "limete_company",
+      "type": "organisation",
+      "name": "Limete Metalworks",
+      "relation": "my employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Limete Metalworks",
+      "folder": "limete_company"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "My soon-to-be fiancée Elodie is very patient with me, I will purchase a ring soon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [
+     {
+      "id": "elodie_wife",
+      "type": "person",
+      "name": "Elodie",
+      "relation": "soon-to-be fiancée"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My soon-to-be fiancée Elodie",
+      "folder": "elodie_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-20",
+    "text": "The doctor confirmed I have coeliac disease today. It is very troublesome for a poor man.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "coeliac_disease",
+      "type": "thing",
+      "name": "coeliac disease",
+      "relation": "my condition"
+     },
+     {
+      "id": "the_doctor",
+      "type": "person",
+      "name": null,
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The doctor",
+      "folder": "the_doctor"
+     },
+     {
+      "text": "coeliac disease",
+      "folder": "coeliac_disease"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-25",
+    "text": "I ride my green bicycle to the yard every morning to save on transport.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "green_bicycle",
+      "type": "thing",
+      "name": null,
+      "relation": "my bicycle"
+     },
+     {
+      "id": "limete_yard",
+      "type": "place",
+      "name": "the yard",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my green bicycle",
+      "folder": "green_bicycle"
+     },
+     {
+      "text": "the yard",
+      "folder": "limete_yard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-02",
+    "text": "Coeliac disease is an autoimmune condition. My flare-up this morning was terrible, I had to miss work.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "my_flare_up",
+      "type": "event",
+      "name": "flare-up",
+      "relation": "my flare-up today"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Coeliac disease",
+      "folder": "coeliac_disease"
+     },
+     {
+      "text": "My flare-up",
+      "folder": "my_flare_up"
+     },
+     {
+      "text": "work",
+      "folder": "limete_yard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-10",
+    "text": "The welding crew is going on strike tomorrow. But I, personally, cannot afford to lose a day's wage.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "welding_crew",
+    "new_folders": [
+     {
+      "id": "welding_crew",
+      "type": "group",
+      "name": "welding crew",
+      "relation": "my colleagues"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The welding crew",
+      "folder": "welding_crew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     60
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-15",
+    "text": "I bought a blue welding mask for my private jobs at home.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "home_mask",
+      "type": "thing",
+      "name": "blue welding mask",
+      "relation": "my home mask"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a blue welding mask",
+      "folder": "home_mask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-18",
+    "text": "My foreman, Monsieur Kazadi, is very strict with us at the yard.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kazadi_foreman",
+    "new_folders": [
+     {
+      "id": "kazadi_foreman",
+      "type": "person",
+      "name": "Kazadi",
+      "relation": "my foreman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My foreman, Monsieur Kazadi",
+      "folder": "kazadi_foreman"
+     },
+     {
+      "text": "us",
+      "folder": "welding_crew"
+     },
+     {
+      "text": "the yard",
+      "folder": "limete_yard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-01",
+    "text": "Limete Metalworks the company is bankrupt, but the physical yard in Limete was bought by a Chinese firm.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "limete_company",
+    "new_folders": [
+     {
+      "id": "chinese_firm",
+      "type": "organisation",
+      "name": null,
+      "relation": "owner of the yard"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Limete Metalworks the company",
+      "folder": "limete_company"
+     },
+     {
+      "text": "the physical yard in Limete",
+      "folder": "limete_yard"
+     },
+     {
+      "text": "a Chinese firm",
+      "folder": "chinese_firm"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-05",
+    "text": "I formally proposed to Elodie yesterday, she is officially my fiancée now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "elodie_wife",
+      "relation": "fiancée"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elodie",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "she",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "my fiancée",
+      "folder": "elodie_wife"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-10",
+    "text": "In the family WhatsApp group, Papa says he will not pay for the wedding.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "papa_serge",
+    "new_folders": [
+     {
+      "id": "family_group",
+      "type": "group",
+      "name": "family WhatsApp group",
+      "relation": "my family group"
+     },
+     {
+      "id": "papa_serge",
+      "type": "person",
+      "name": null,
+      "relation": "my father"
+     },
+     {
+      "id": "the_wedding",
+      "type": "event",
+      "name": "the wedding",
+      "relation": "my upcoming wedding"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the family WhatsApp group",
+      "folder": "family_group"
+     },
+     {
+      "text": "Papa",
+      "folder": "papa_serge"
+     },
+     {
+      "text": "he",
+      "folder": "papa_serge"
+     },
+     {
+      "text": "the wedding",
+      "folder": "the_wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     26
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-12",
+    "text": "He is being very stubborn about the money.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "papa_serge",
+     "kazadi_foreman"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-15",
+    "text": "Papa, I mean. He refuses to help.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "papa_serge",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Papa",
+      "folder": "papa_serge"
+     },
+     {
+      "text": "He",
+      "folder": "papa_serge"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-20",
+    "text": "The rent is 200, it is very difficult to gather.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "rent_amount",
+    "new_folders": [
+     {
+      "id": "rent_amount",
+      "type": "thing",
+      "name": "rent",
+      "relation": "my rent"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The rent",
+      "folder": "rent_amount"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-22",
+    "text": "I bought cassava flour for 5000, please note it.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cassava_flour",
+      "type": "thing",
+      "name": "cassava flour",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cassava flour",
+      "folder": "cassava_flour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-05",
+    "text": "Good morning, this is Elodie typing on Serge's phone, please remind my husband to pick up his suit.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [
+     {
+      "id": "serge_suit",
+      "type": "thing",
+      "name": "suit",
+      "relation": "my suit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elodie",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "his suit",
+      "folder": "serge_suit"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-15",
+    "text": "Brother Didier from our parish was wearing mechanic's overalls today, quite strange for him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "didier_church",
+    "new_folders": [
+     {
+      "id": "didier_church",
+      "type": "person",
+      "name": "Didier",
+      "relation": "church brother"
+     },
+     {
+      "id": "our_parish",
+      "type": "organisation",
+      "name": "our parish",
+      "relation": "my church"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Brother Didier",
+      "folder": "didier_church"
+     },
+     {
+      "text": "our parish",
+      "folder": "our_parish"
+     },
+     {
+      "text": "him",
+      "folder": "didier_church"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-20",
+    "text": "I took my bicycle to a new mechanic, also named Didier. He rides a blue Honda.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "didier_mechanic",
+    "new_folders": [
+     {
+      "id": "didier_mechanic",
+      "type": "person",
+      "name": "Didier",
+      "relation": "mechanic"
+     },
+     {
+      "id": "blue_honda",
+      "type": "thing",
+      "name": "blue Honda",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my bicycle",
+      "folder": "green_bicycle"
+     },
+     {
+      "text": "a new mechanic, also named Didier",
+      "folder": "didier_mechanic"
+     },
+     {
+      "text": "He",
+      "folder": "didier_mechanic"
+     },
+     {
+      "text": "a blue Honda",
+      "folder": "blue_honda"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-22",
+    "text": "Didier mentioned his motorcycle is very fuel efficient.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Didier",
+      "folder": "ask"
+     },
+     {
+      "text": "his motorcycle",
+      "folder": "blue_honda"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "didier_church",
+     "didier_mechanic"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-25",
+    "text": "I just realised Brother Didier and the mechanic Didier both ride the exact same blue Honda, they are definitely the same gentleman.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "didier_church",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Brother Didier",
+      "folder": "didier_church"
+     },
+     {
+      "text": "the mechanic Didier",
+      "folder": "didier_church"
+     },
+     {
+      "text": "blue Honda",
+      "folder": "blue_honda"
+     },
+     {
+      "text": "they",
+      "folder": "didier_church"
+     },
+     {
+      "text": "the same gentleman",
+      "folder": "didier_church"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "didier_church",
+     "didier_mechanic"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-10",
+    "text": "I must correct myself, they are different people. I saw Brother Didier talking to the mechanic Didier!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "didier_church",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "they",
+      "folder": "didier_church"
+     },
+     {
+      "text": "Brother Didier",
+      "folder": "didier_church"
+     },
+     {
+      "text": "the mechanic Didier",
+      "folder": "didier_mechanic_2"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "didier_church",
+     "new_folder": {
+      "id": "didier_mechanic_2",
+      "type": "person",
+      "name": "Didier",
+      "relation": "mechanic"
+     },
+     "move": [
+      "s18",
+      "s19"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-15",
+    "text": "My apologies, the mechanic is actually called Dieudonné, not Didier.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "didier_mechanic_2",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "didier_mechanic_2",
+      "name": "Dieudonné"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the mechanic",
+      "folder": "didier_mechanic_2"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-01",
+    "text": "Elodie and I were married today. She is my wife now, thanks be to God.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "elodie_wife",
+      "relation": "wife"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elodie",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "She",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "my wife",
+      "folder": "elodie_wife"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-05",
+    "text": "We have moved to a tiny room in Bandalungwa, which is a commune here in Kinshasa.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bandalungwa_room",
+      "type": "place",
+      "name": "tiny room",
+      "relation": "my home"
+     },
+     {
+      "id": "bandalungwa_commune",
+      "type": "place",
+      "name": "Bandalungwa",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a tiny room",
+      "folder": "bandalungwa_room"
+     },
+     {
+      "text": "Bandalungwa",
+      "folder": "bandalungwa_commune"
+     },
+     {
+      "text": "a commune",
+      "folder": "bandalungwa_commune"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-10",
+    "text": "I sent the rent to the landlord's Airtel Money number, but his eldest son answered the confirmation text.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord_son",
+    "new_folders": [
+     {
+      "id": "landlord",
+      "type": "person",
+      "name": null,
+      "relation": "my landlord"
+     },
+     {
+      "id": "landlord_account",
+      "type": "thing",
+      "name": "Airtel Money number",
+      "relation": "landlord's account"
+     },
+     {
+      "id": "landlord_son",
+      "type": "person",
+      "name": null,
+      "relation": "landlord's eldest son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the rent",
+      "folder": "rent_amount"
+     },
+     {
+      "text": "the landlord's",
+      "folder": "landlord"
+     },
+     {
+      "text": "Airtel Money number",
+      "folder": "landlord_account"
+     },
+     {
+      "text": "his eldest son",
+      "folder": "landlord_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-06-12",
+    "text": "I lost our original physical marriage certificate, but thankfully I have a scanned PDF on my phone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "marriage_cert_physical",
+      "type": "thing",
+      "name": "physical marriage certificate",
+      "relation": "my marriage certificate"
+     },
+     {
+      "id": "marriage_cert_pdf",
+      "type": "thing",
+      "name": "scanned PDF",
+      "relation": "my marriage certificate PDF"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our original physical marriage certificate",
+      "folder": "marriage_cert_physical"
+     },
+     {
+      "text": "a scanned PDF",
+      "folder": "marriage_cert_pdf"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-06-20",
+    "text": "I submitted the marriage certificate to the registry office.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "registry_office",
+      "type": "organisation",
+      "name": "registry office",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the marriage certificate",
+      "folder": "ask"
+     },
+     {
+      "text": "the registry office",
+      "folder": "registry_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "marriage_cert_physical",
+     "marriage_cert_pdf"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-06-22",
+    "text": "I uploaded the scanned PDF to their portal, to be precise.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "marriage_cert_pdf",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the scanned PDF",
+      "folder": "marriage_cert_pdf"
+     },
+     {
+      "text": "their",
+      "folder": "registry_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-07-01",
+    "text": "Sent rent to the same Airtel number, but this time the landlord's daughter replied. The account is shared by the family.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord_daughter",
+    "new_folders": [
+     {
+      "id": "landlord_daughter",
+      "type": "person",
+      "name": null,
+      "relation": "landlord's daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rent",
+      "folder": "rent_amount"
+     },
+     {
+      "text": "the same Airtel number",
+      "folder": "landlord_account"
+     },
+     {
+      "text": "the landlord's daughter",
+      "folder": "landlord_daughter"
+     },
+     {
+      "text": "The account",
+      "folder": "landlord_account"
+     },
+     {
+      "text": "the family",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-07-15",
+    "text": "Monsieur Kazadi retired. Our new foreman is a young man named Tresor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tresor_foreman",
+    "new_folders": [
+     {
+      "id": "tresor_foreman",
+      "type": "person",
+      "name": "Tresor",
+      "relation": "my foreman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Monsieur Kazadi",
+      "folder": "kazadi_foreman"
+     },
+     {
+      "text": "Our new foreman",
+      "folder": "tresor_foreman"
+     },
+     {
+      "text": "a young man named Tresor",
+      "folder": "tresor_foreman"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-01",
+    "text": "Remind me to buy a welding machine tomorrow, I implore you.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "welding_machine_plan",
+      "type": "thing",
+      "name": "welding machine",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a welding machine",
+      "folder": "welding_machine_plan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     426
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-05",
+    "text": "My employer gave me a blue welding mask, so now I have one at work and one at home.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "work_mask",
+      "type": "thing",
+      "name": "blue welding mask",
+      "relation": "my work mask"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My employer",
+      "folder": "limete_company"
+     },
+     {
+      "text": "a blue welding mask",
+      "folder": "work_mask"
+     },
+     {
+      "text": "one at work",
+      "folder": "work_mask"
+     },
+     {
+      "text": "one at home",
+      "folder": "home_mask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-08-20",
+    "text": "I went to the Matonge Friday market today, it was very crowded.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "matonge_market_today",
+      "type": "event",
+      "name": "Matonge Friday market today",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Matonge Friday market today",
+      "folder": "matonge_market_today"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-08-21",
+    "text": "The Friday market in Matonge is an important weekly tradition for the city.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "matonge_market_series",
+    "new_folders": [
+     {
+      "id": "matonge_market_series",
+      "type": "event",
+      "name": "Matonge Friday market",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Friday market in Matonge",
+      "folder": "matonge_market_series"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-10",
+    "text": "He asked me to work overtime without pay.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kazadi_foreman",
+     "tresor_foreman",
+     "landlord",
+     "papa_serge"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-09-12",
+    "text": "I mean Tresor, my foreman, he is very demanding.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tresor_foreman",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tresor",
+      "folder": "tresor_foreman"
+     },
+     {
+      "text": "my foreman",
+      "folder": "tresor_foreman"
+     },
+     {
+      "text": "he",
+      "folder": "tresor_foreman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-05",
+    "text": "My new apprentice started today. Their name is Chadrack, they prefer plural pronouns... rather, they use 'they/them'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chadrack_apprentice",
+    "new_folders": [
+     {
+      "id": "chadrack_apprentice",
+      "type": "person",
+      "name": "Chadrack",
+      "relation": "my apprentice"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My new apprentice",
+      "folder": "chadrack_apprentice"
+     },
+     {
+      "text": "Their",
+      "folder": "chadrack_apprentice"
+     },
+     {
+      "text": "Chadrack",
+      "folder": "chadrack_apprentice"
+     },
+     {
+      "text": "they",
+      "folder": "chadrack_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-15",
+    "text": "Chadrack burned their hand today, I had to bandage it.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chadrack_apprentice",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chadrack",
+      "folder": "chadrack_apprentice"
+     },
+     {
+      "text": "their hand",
+      "folder": "chadrack_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-11-01",
+    "text": "My landlord threatened eviction, so I tied my heart. I am fully prepared for the worst.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My landlord",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-10",
+    "text": "My green bicycle was crushed by a truck. It is completely destroyed.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "green_bicycle",
+    "new_folders": [
+     {
+      "id": "a_truck",
+      "type": "thing",
+      "name": null,
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My green bicycle",
+      "folder": "green_bicycle"
+     },
+     {
+      "text": "a truck",
+      "folder": "a_truck"
+     },
+     {
+      "text": "It",
+      "folder": "green_bicycle"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-11-20",
+    "text": "Elodie is working at a bakery, but she ensures no flour touches my food.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [
+     {
+      "id": "the_bakery",
+      "type": "organisation",
+      "name": null,
+      "relation": "Elodie's workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elodie",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "a bakery",
+      "folder": "the_bakery"
+     },
+     {
+      "text": "she",
+      "folder": "elodie_wife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-12-10",
+    "text": "I bought a used red bicycle to replace the green one.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "red_bicycle",
+      "type": "thing",
+      "name": "red bicycle",
+      "relation": "my bicycle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a used red bicycle",
+      "folder": "red_bicycle"
+     },
+     {
+      "text": "the green one",
+      "folder": "green_bicycle"
+     }
+    ],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-12-24",
+    "text": "We had a modest Christmas Eve dinner of fufu and grilled tilapia.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-01-10",
+    "text": "We could not afford Bandalungwa anymore, so we moved to a cheaper room in Masina.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "masina_room",
+      "type": "place",
+      "name": "room in Masina",
+      "relation": "my home"
+     },
+     {
+      "id": "masina_commune",
+      "type": "place",
+      "name": "Masina",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bandalungwa",
+      "folder": "bandalungwa_commune"
+     },
+     {
+      "text": "a cheaper room",
+      "folder": "masina_room"
+     },
+     {
+      "text": "Masina",
+      "folder": "masina_commune"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-01-15",
+    "text": "The commute from Masina to Limete takes me two hours by bus, I am exhausted.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "the_bus",
+      "type": "thing",
+      "name": "bus",
+      "relation": "my transport"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Masina",
+      "folder": "masina_commune"
+     },
+     {
+      "text": "Limete",
+      "folder": "limete_yard"
+     },
+     {
+      "text": "bus",
+      "folder": "the_bus"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-02-01",
+    "text": "I misspoke earlier in March, the rent for our place is 150, not 200.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "rent_amount",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the rent for our place",
+      "folder": "rent_amount"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-02-10",
+    "text": "My wife lost her job at the bakery, which is a heavy blow.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elodie_wife",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My wife",
+      "folder": "elodie_wife"
+     },
+     {
+      "text": "the bakery",
+      "folder": "the_bakery"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-02-15",
+    "text": "The blue welding mask is now with my apprentice.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The blue welding mask",
+      "folder": "ask"
+     },
+     {
+      "text": "my apprentice",
+      "folder": "chadrack_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "home_mask",
+     "work_mask"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-02-16",
+    "text": "I meant the one from my house, the home mask is with them.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "home_mask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the one from my house",
+      "folder": "home_mask"
+     },
+     {
+      "text": "the home mask",
+      "folder": "home_mask"
+     },
+     {
+      "text": "them",
+      "folder": "chadrack_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-03-01",
+    "text": "Tresor was fired for theft. We currently have no foreman.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tresor_foreman",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tresor",
+      "folder": "tresor_foreman"
+     },
+     {
+      "text": "foreman",
+      "folder": "tresor_foreman"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "translated_idiom_mistaken_for_literal",
+    "description": "The user literally translates an idiom from their native language into English, which sounds like a physical event or action (e.g., 'tied my heart' meaning bracing oneself)."
+   },
+   {
+    "id": "N2",
+    "name": "currency_confusion_magnitude",
+    "description": "The user records prices in two different local currencies (e.g., USD and Francs) interchangeably without units, appearing to show wild fluctuations."
+   },
+   {
+    "id": "N3",
+    "name": "shared_device_intervention",
+    "description": "A different person temporarily grabs the user's device and types a message about the main user in the third person."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does Serge live now?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is Serge's foreman?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What vehicle does Serge own to travel?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What does Chadrack do for Serge?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did Serge live in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": "2025-06-30"
+   },
+   {
+    "id": "q6",
+    "text": "Who was Serge's foreman in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-04-30"
+   },
+   {
+    "id": "q7",
+    "text": "What was Elodie's relationship to Serge in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-02-28"
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle does Dieudonné ride?",
+    "type": "who",
+    "answer_ids": [
+     "s18",
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What does the landlord's daughter do?",
+    "type": "who",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which blue mask did Serge give to Chadrack?",
+    "type": "who",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "When did Serge get divorced?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is the name of Serge's child?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

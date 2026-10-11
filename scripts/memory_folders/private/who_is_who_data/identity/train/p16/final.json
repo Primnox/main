@@ -1,0 +1,1476 @@
+[
+ {
+  "scenario": "kubat-bishkek-flightattendant",
+  "speaker": "Kubat",
+  "today": "2026-08-24",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-12",
+    "text": "Sixty-eight and still pushing carts for Ala-Too Air. Knees creak, but the pension alone won't fund my espresso habit.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "alatoo_air",
+      "type": "organisation",
+      "name": "Ala-Too Air",
+      "relation": "my airline employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ala-Too Air",
+      "folder": "alatoo_air"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-20",
+    "text": "Dr. Asanov put me on Pentasa tablets for gut inflammation. Coeliac at my age is a bad punchline.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "dr_asanov",
+    "new_folders": [
+     {
+      "id": "dr_asanov",
+      "type": "person",
+      "name": "Dr. Asanov",
+      "relation": "my gastroenterologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Asanov",
+      "folder": "dr_asanov"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-28",
+    "text": "My daughter Aida works late at Arpa architectural studio downtown. At least one of us stays firmly on the ground.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aida_daughter",
+    "new_folders": [
+     {
+      "id": "aida_daughter",
+      "type": "person",
+      "name": "Aida",
+      "relation": "my daughter"
+     },
+     {
+      "id": "arpa_studio",
+      "type": "organisation",
+      "name": "Arpa architectural studio",
+      "relation": "Aida's employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My daughter Aida",
+      "folder": "aida_daughter"
+     },
+     {
+      "text": "Arpa architectural studio",
+      "folder": "arpa_studio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-05",
+    "text": "Walked past the Ilyushin Il-18 monument outside Manas airport. She doesn't rattle half as much as our active fleet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "il18_monument",
+    "new_folders": [
+     {
+      "id": "il18_monument",
+      "type": "thing",
+      "name": "Ilyushin Il-18 monument",
+      "relation": "monument plane at Manas airport"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ilyushin Il-18 monument",
+      "folder": "il18_monument"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-14",
+    "text": "Joined Karven Club for pool laps. Met a guy named Ruslan in the sauna who also complains about bad knees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruslan_gym",
+    "new_folders": [
+     {
+      "id": "karven_club",
+      "type": "place",
+      "name": "Karven Club",
+      "relation": "my sports club"
+     },
+     {
+      "id": "ruslan_gym",
+      "type": "person",
+      "name": "Ruslan",
+      "relation": "sauna acquaintance at Karven Club"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Karven Club",
+      "folder": "karven_club"
+     },
+     {
+      "text": "Ruslan",
+      "folder": "ruslan_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-22",
+    "text": "New tenant in apartment 14 introduced himself as Ruslan. Whined about radiator pipes before even unlocking his door.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruslan_neighbour",
+    "new_folders": [
+     {
+      "id": "ruslan_neighbour",
+      "type": "person",
+      "name": "Ruslan",
+      "relation": "neighbour in apartment 14"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ruslan",
+      "folder": "ruslan_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-02",
+    "text": "Saw Ruslan in our building entrance carrying the Karven gym bag. Turns out my sauna buddy is the apartment 14 guy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruslan_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ruslan_neighbour",
+      "relation": "neighbour in apartment 14 and gym buddy at Karven Club"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ruslan",
+      "folder": "ruslan_neighbour"
+     },
+     {
+      "text": "Karven",
+      "folder": "karven_club"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "ruslan_neighbour",
+     "ruslan_gym"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-11",
+    "text": "Bakyt assigned me to the regular Istanbul roster on Tuesdays and Fridays. Better than red-eye cargo runs.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bakyt_manager",
+    "new_folders": [
+     {
+      "id": "bakyt_manager",
+      "type": "person",
+      "name": "Bakyt",
+      "relation": "cabin crew chief at Ala-Too Air"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bakyt",
+      "folder": "bakyt_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-16",
+    "text": "First Officer Marat bought the crew Turkish coffee in Istanbul. Decent co-pilot.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marat_pilot",
+    "new_folders": [
+     {
+      "id": "marat_pilot",
+      "type": "person",
+      "name": "Marat",
+      "relation": "first officer at Ala-Too Air"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "First Officer Marat",
+      "folder": "marat_pilot"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-20",
+    "text": "Baike at the maintenance hangar patched my roller bag wheel with aircraft sealant. Pure genius.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hangar_mechanic",
+    "new_folders": [
+     {
+      "id": "hangar_mechanic",
+      "type": "person",
+      "name": null,
+      "relation": "elder mechanic at maintenance hangar"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Baike",
+      "folder": "hangar_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-29",
+    "text": "Crew group chat pinged: flight 312 catering loaded regular barley porridge instead of gluten free again. Incompetence has no ceiling.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "crew_chat",
+    "new_folders": [
+     {
+      "id": "crew_chat",
+      "type": "group",
+      "name": "Crew group chat",
+      "relation": "cabin crew WhatsApp group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Crew group chat",
+      "folder": "crew_chat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     26
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-08",
+    "text": "Wait. Apartment 14 Ruslan was only visiting his aunt. The guy from Karven lives in Dzhal. Two different men.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ruslan_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ruslan_neighbour",
+      "relation": "neighbour in apartment 14"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Apartment 14 Ruslan",
+      "folder": "ruslan_neighbour"
+     },
+     {
+      "text": "The guy from Karven",
+      "folder": "ruslan_gym"
+     },
+     {
+      "text": "Karven",
+      "folder": "karven_club"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "ruslan_neighbour",
+     "new_folder": {
+      "id": "ruslan_gym",
+      "type": "person",
+      "name": "Ruslan",
+      "relation": "sauna acquaintance at Karven Club living in Dzhal"
+     },
+     "move": [
+      "s5"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-18",
+    "text": "Turns out gym Ruslan is actually named Rustam. He lost his card and was borrowing his brother's gym pass.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruslan_gym",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ruslan_gym",
+      "name": "Rustam",
+      "alias": "gym Ruslan"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "gym Ruslan",
+      "folder": "ruslan_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-27",
+    "text": "My nephew Sultan asked to borrow my car for a mountain trek to Osh. Told him to take the marshrutka.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sultan_nephew",
+    "new_folders": [
+     {
+      "id": "sultan_nephew",
+      "type": "person",
+      "name": "Sultan",
+      "relation": "my nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My nephew Sultan",
+      "folder": "sultan_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-06",
+    "text": "If I ever buy a grumpy guard mastiff for the balcony, I will name him Sultan just to irritate my nephew.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sultan",
+      "folder": "sultan_nephew"
+     },
+     {
+      "text": "my nephew",
+      "folder": "sultan_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     321
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-16",
+    "text": "Living out of Otrar Hotel in Almaty for six weeks on a charter ACM contract. Tap water tastes like rusty nails.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "otrar_hotel",
+      "type": "place",
+      "name": "Otrar Hotel",
+      "relation": "hotel in Almaty during temporary ACM charter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Otrar Hotel",
+      "folder": "otrar_hotel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-07-25",
+    "text": "Dr. Asanov switched me from Pentasa tablets to mesalazine granules. The tablet binders had contaminated wheat starch.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_asanov",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Asanov",
+      "folder": "dr_asanov"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-04",
+    "text": "Building committee installed a keypad on our front gate. The code is 2410 until someone inevitably forgets it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apartment_building",
+    "new_folders": [
+     {
+      "id": "apartment_building",
+      "type": "place",
+      "name": "apartment building",
+      "relation": "my residence on Moskovskaya Street"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-11",
+    "text": "Dr. Asanov told me to take 2000 IU of vitamin D daily. Sunlight at cruising altitude apparently does not count.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_asanov",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Asanov",
+      "folder": "dr_asanov"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-18",
+    "text": "Aida quit Arpa architectural studio. Going independent as a freelance interior designer starting this week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aida_daughter",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "aida_daughter",
+      "relation": "my daughter, freelance interior designer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Aida",
+      "folder": "aida_daughter"
+     },
+     {
+      "text": "Arpa architectural studio",
+      "folder": "arpa_studio"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-25",
+    "text": "Rented a secure garage lockup on Bokonbaev Street from Marat to store winter tires.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marat_garage",
+    "new_folders": [
+     {
+      "id": "marat_garage",
+      "type": "person",
+      "name": "Marat",
+      "relation": "garage landlord on Bokonbaev Street"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marat",
+      "folder": "marat_garage"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-02",
+    "text": "Booked a train ticket to Balykchy for Sunday. Lake Issyk-Kul breeze should clear my sinus congestion.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "balykchy_trip",
+      "type": "event",
+      "name": "Balykchy weekend trip",
+      "relation": "planned leisure trip"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Balykchy",
+      "folder": "balykchy_trip"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-09-08",
+    "text": "Flew the Dubai turnaround with senior purser Dinara. Seamless service, zero passenger drama.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dinara_colleague",
+    "new_folders": [
+     {
+      "id": "dinara_colleague",
+      "type": "person",
+      "name": "Dinara",
+      "relation": "senior purser colleague at Ala-Too Air"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dinara",
+      "folder": "dinara_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-15",
+    "text": "Working the Friday flight to Urumqi under China Southern codeshare CZ6006. Exactly our Ala-Too aircraft 702, just different ticket numbers.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flight_uromqi",
+    "new_folders": [
+     {
+      "id": "flight_uromqi",
+      "type": "activity",
+      "name": "Bishkek-Urumqi flight",
+      "relation": "scheduled flight service"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "flight_uromqi",
+      "alias": "CZ6006"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "CZ6006",
+      "folder": "flight_uromqi"
+     },
+     {
+      "text": "Ala-Too",
+      "folder": "alatoo_air"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-22",
+    "text": "Cancelled the Balykchy train trip. Dispatch called me in for reserve duty because three flight attendants called in sick.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Balykchy train trip",
+      "folder": "balykchy_trip"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-02",
+    "text": "Signed the revised fatigue policy thinking Bakyt wrote it, but Tilek had already taken over the chief purser office yesterday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tilek_manager",
+    "new_folders": [
+     {
+      "id": "tilek_manager",
+      "type": "person",
+      "name": "Tilek",
+      "relation": "cabin crew chief at Ala-Too Air"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "bakyt_manager",
+      "relation": "former cabin crew chief at Ala-Too Air"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Bakyt",
+      "folder": "bakyt_manager"
+     },
+     {
+      "text": "Tilek",
+      "folder": "tilek_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     465
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-14",
+    "text": "Ala-Too Air officially restructured and rebranded to Tian Shan Sky today. Same thirty-year-old Boeings, just a teal mountain logo.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alatoo_air",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "alatoo_air",
+      "name": "Tian Shan Sky",
+      "alias": "Ala-Too Air"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ala-Too Air",
+      "folder": "alatoo_air"
+     },
+     {
+      "text": "Tian Shan Sky",
+      "folder": "alatoo_air"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     66
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-25",
+    "text": "Tilek shifted my regular Istanbul pairings from Tuesdays and Fridays to Wednesdays and Sundays.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tilek_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tilek",
+      "folder": "tilek_manager"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-05",
+    "text": "Annual ditching and evacuation simulator check scheduled for next Thursday at the training centre.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "sim_check",
+    "new_folders": [
+     {
+      "id": "sim_check",
+      "type": "activity",
+      "name": "annual simulator check",
+      "relation": "mandatory recurrent safety training"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-14",
+    "text": "Assigned temporary crew locker 42 on the mezzanine while the main base locker room gets asbestos remediation.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "crew_locker",
+    "new_folders": [
+     {
+      "id": "crew_locker",
+      "type": "thing",
+      "name": "crew locker",
+      "relation": "my airport base locker"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "crew_locker",
+      "alias": "locker 42"
+     }
+    ],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-18",
+    "text": "Correction: my evacuation simulator check is Friday morning, not Thursday. Training centre had the roster mixed up.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "sim_check",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-02",
+    "text": "Aida officially registered her interior firm as Nomadic Space LLC. Signed a lease on an office near Ala-Too Square.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aida_daughter",
+    "new_folders": [
+     {
+      "id": "nomadic_space",
+      "type": "organisation",
+      "name": "Nomadic Space LLC",
+      "relation": "Aida's interior design studio"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "aida_daughter",
+      "relation": "my daughter, owner of Nomadic Space LLC"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Aida",
+      "folder": "aida_daughter"
+     },
+     {
+      "text": "Nomadic Space LLC",
+      "folder": "nomadic_space"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-14",
+    "text": "Did Nurlan in flight dispatch actually quit or is the galley gossip mill just bored between legs?",
+    "kind": "question",
+    "about": "person",
+    "folder": "nurlan_dispatch",
+    "new_folders": [
+     {
+      "id": "nurlan_dispatch",
+      "type": "person",
+      "name": "Nurlan",
+      "relation": "flight dispatcher"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nurlan",
+      "folder": "nurlan_dispatch"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-10",
+    "text": "He showed up thirty minutes late to the pre-flight briefing, smelling of cheap cologne and completely unapologetic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tilek_manager",
+     "nurlan_dispatch",
+     "new"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-04",
+    "text": "Messaged the crew scheduling hotline about March leave. Bermet approved it at noon, but by four PM someone named Aibek was on the phone revoking it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "crew_scheduling_line",
+    "new_folders": [
+     {
+      "id": "crew_scheduling_line",
+      "type": "organisation",
+      "name": "Crew scheduling hotline",
+      "relation": "airline operations scheduling desk"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "crew scheduling hotline",
+      "folder": "crew_scheduling_line"
+     },
+     {
+      "text": "Bermet",
+      "folder": "crew_scheduling_line"
+     },
+     {
+      "text": "Aibek",
+      "folder": "crew_scheduling_line"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-20",
+    "text": "Meeting Marat at the chaikhana near Oak Park before noon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marat",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "marat_pilot",
+     "marat_garage"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-21",
+    "text": "First Officer Marat brought the revised approach plates to the chaikhana table. Workaholic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marat_pilot",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "First Officer Marat",
+      "folder": "marat_pilot"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-12",
+    "text": "Base locker room renovation finished. Handed key 42 back and moved back into my permanent locker 18.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "crew_locker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "crew_locker",
+      "name": "locker 18",
+      "alias": null
+     }
+    ],
+    "mentions": [],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-18",
+    "text": "Civil Aviation Agency published their annual inspection report: Manas runway friction coefficient meets full winter CAT II certification.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "civil_aviation_agency",
+    "new_folders": [
+     {
+      "id": "civil_aviation_agency",
+      "type": "organisation",
+      "name": "Civil Aviation Agency",
+      "relation": "national aviation regulator"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Civil Aviation Agency",
+      "folder": "civil_aviation_agency"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-05-08",
+    "text": "Dr. Asanov doubled my vitamin D drops to 4000 IU. Blood serum levels are stubborn after winter night flights.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_asanov",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Asanov",
+      "folder": "dr_asanov"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-18",
+    "text": "My cousin Dinara sent clover honey from her apiary in Karakol. At least someone's hobby is edible.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dinara_cousin",
+    "new_folders": [
+     {
+      "id": "dinara_cousin",
+      "type": "person",
+      "name": "Dinara",
+      "relation": "my cousin in Karakol"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Dinara",
+      "folder": "dinara_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-25",
+    "text": "Aida married Urmat at the registry office today and officially took his surname. She is Aida Toktobaeva now on all government databases.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aida_daughter",
+    "new_folders": [
+     {
+      "id": "urmat_soninlaw",
+      "type": "person",
+      "name": "Urmat Toktobaev",
+      "relation": "Aida's husband / my son-in-law"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "aida_daughter",
+      "name": "Aida Toktobaeva"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Aida",
+      "folder": "aida_daughter"
+     },
+     {
+      "text": "Urmat",
+      "folder": "urmat_soninlaw"
+     },
+     {
+      "text": "Aida Toktobaeva",
+      "folder": "aida_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     11
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-06-14",
+    "text": "Dinara sent me a wooden crate of dried apricots from Issyk-Kul. Pure sugar.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dinara",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dinara_cousin",
+     "dinara_colleague"
+    ],
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-02",
+    "text": "Building committee changed the front gate keypad combination from 2410 to 8831 after teenagers figured it out.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apartment_building",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-22",
+    "text": "The old aviation workers union folded its tent. Formed a new Independent Flight Crew Guild to take over collective bargaining.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flight_crew_guild",
+    "new_folders": [
+     {
+      "id": "flight_crew_guild",
+      "type": "organisation",
+      "name": "Independent Flight Crew Guild",
+      "relation": "successor cabin crew union"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Independent Flight Crew Guild",
+      "folder": "flight_crew_guild"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     467
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-08-10",
+    "text": "Security flagged my roller bag because retired purser Cholpon's luggage tag is still tied to the handle. Took ten minutes explaining I am not a 40-year-old woman.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cholpon_colleague",
+      "type": "person",
+      "name": "Cholpon",
+      "relation": "retired flight attendant colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cholpon",
+      "folder": "cholpon_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Honorific kinship title treated as proper name",
+    "description": "The speaker refers to an older person using a regional respect honorific ('Baike') as a standalone moniker, causing the assistant to treat a generic title as a unique given name."
+   },
+   {
+    "id": "N2",
+    "name": "Codeshare alias duplication",
+    "description": "The speaker refers to an identical physical flight operation by its partner airline codeshare flight number, making one service look like two different trips."
+   },
+   {
+    "id": "N3",
+    "name": "Baggage tag borrowed identity",
+    "description": "A piece of personal luggage is identified by the name on an attached secondhand or recycled crew tag, risking misattribution of ownership to the previous tag holder."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the name of my daughter's design company?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How much vitamin D am I supposed to take every day?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What code opens the front gate to my apartment building?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which weekdays am I scheduled to fly the Istanbul route?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was Aida working last summer?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q6",
+    "text": "What was the entrance gate keypad code back in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q7",
+    "text": "What gut medication was Dr. Asanov having me take in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q8",
+    "text": "Where does my sauna acquaintance from Karven Club live?",
+    "type": "who",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What does my cousin Dinara send me from Karakol?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is the Marat I met for tea near Oak Park?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What breed was the dog I adopted for my apartment?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did my son-in-law Urmat pay for his car?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,652 @@
+[
+ {
+  "scenario": "rodrigo-mateo-cusco",
+  "speakers": [
+   "Rodrigo",
+   "Mateo"
+  ],
+  "today": "2026-07-20",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-08-10",
+    "text": "Mateo lives alone in a small rented apartment in central Bogotá.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-08-10",
+    "text": "Rodrigo shares a rented apartment in Cusco with his romantic partners Lucía and Tomás.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-10",
+    "text": "Mateo raised three children as a single parent after his spouse died decades ago.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-10",
+    "text": "Rodrigo works as an inbound customer service agent on the night shift at a Cusco call centre.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-08-25",
+    "text": "Rodrigo must adhere to a strict gluten-free diet due to chronic coeliac disease.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-25",
+    "text": "Mateo lives paycheck to paycheck on a minimal municipal crossing guard pension.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-25",
+    "text": "Mateo attends weekly cognitive therapy sessions with Dr. Morales to manage severe depression.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-25",
+    "text": "Rodrigo plays first board for the Los Cóndores amateur regional chess club.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-09-12",
+    "text": "Rodrigo struggles with thirty thousand soles of debt resulting from his failed catering business.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-12",
+    "text": "Mateo wears thick bifocal reading glasses with cracked brown frames.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-12",
+    "text": "Mateo takes an hour-long morning walk through Simón Bolívar Park every single day.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-12",
+    "text": "Mateo plays second board for the Los Cóndores chess club alongside Rodrigo.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-10-04",
+    "text": "Rodrigo owns a heavily cracked Motorola phone with a degrading battery.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-10-04",
+    "text": "Rodrigo enjoys playing complex strategic board games with friends on Friday evenings.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-04",
+    "text": "Mateo drives a battered 1998 Renault hatchback to get across town in Bogotá.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-04",
+    "text": "Rodrigo decided to stop drinking coffee completely to prevent digestive irritation.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-22",
+    "text": "Mateo paints delicate watercolour landscapes at a folding table on Sunday afternoons.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-22",
+    "text": "Rodrigo arranged a holiday trip to visit his parents in Puno during November.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-22",
+    "text": "Rodrigo's partner Lucía started working as a remote freelance graphic designer.",
+    "about": "Lucía",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-22",
+    "text": "Mateo keeps an elderly singing yellow canary named Sol in his living room.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-15",
+    "text": "Mateo previously worked for thirty-five years as a dedicated school crossing guard.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-15",
+    "text": "Rodrigo transferred from the night shift to the daytime morning shift at the call centre.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-15",
+    "text": "Rodrigo visited the archaeological ruins of Ollantaytambo on a weekend day excursion.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-15",
+    "text": "Mateo developed persistent tendonitis in his right shoulder, causing constant discomfort when lifting objects.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-03",
+    "text": "Mateo's eldest daughter Sofía relocated into a newly renovated apartment in northern Bogotá.",
+    "about": "Sofía",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-03",
+    "text": "Rodrigo considers the King's Indian Defence the most intellectually challenging chess opening.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-03",
+    "text": "Rodrigo cancelled his scheduled journey to Puno due to mandatory overtime training shifts.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-03",
+    "text": "Mateo felt deeply despondent and wept quietly while listening to vintage bolero vinyl records.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-14",
+    "text": "Mateo announced his inter-club chess match against Tunja will take place on Saturday afternoon.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-14",
+    "text": "Rodrigo prepares meals strictly using dedicated gluten-free pots to avoid allergen contamination.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-14",
+    "text": "Mateo switched his weekly depression therapy sessions to Dr. Silva following Dr. Morales's retirement.",
+    "about": "Mateo",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-14",
+    "text": "Rodrigo bought a sturdy mountain bicycle for weekend rides across the Sacred Valley.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-08",
+    "text": "Mateo realized he misread the schedule and confirmed his match against Tunja is Sunday.",
+    "about": "Mateo",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-08",
+    "text": "Mateo's son Carlos adopted an energetic rescue shepherd puppy named Trueno.",
+    "about": "Carlos",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-08",
+    "text": "Mateo replaced his cracked reading glasses with new lightweight titanium bifocals from his daughter.",
+    "about": "Mateo",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-08",
+    "text": "Mateo altered his morning walking route from Simón Bolívar Park to Bogotá's botanical gardens.",
+    "about": "Mateo",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-02",
+    "text": "Rodrigo won three consecutive rounds representing Los Cóndores at the regional blitz chess tournament.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-02",
+    "text": "Rodrigo bought a refurbished Samsung smartphone to replace his battered Motorola device.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-02",
+    "text": "Mateo builds miniature cedar birdhouses on his apartment balcony during sunny mornings.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-02",
+    "text": "Rodrigo considers learning conversational Quechua if his weekly schedule ever allows free time.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-10",
+    "text": "Mateo sold his broken 1998 Renault car and now commutes exclusively using city buses.",
+    "about": "Mateo",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-10",
+    "text": "Mateo believes that classical acoustic guitar music provides unmatched comfort for troubled souls.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-10",
+    "text": "Rodrigo resumed drinking a small mug of dark roast coffee each morning.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-10",
+    "text": "Rodrigo's younger brother Gabriel finalized the complete repayment of his student loan debts.",
+    "about": "Gabriel",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-18",
+    "text": "Rodrigo earned a promotion to morning shift quality monitoring supervisor at the call centre.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-18",
+    "text": "Mateo attended his ten-year-old grandson's elementary school science fair presentation in Suba.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-18",
+    "text": "Mateo buried his beloved yellow canary Sol after the bird died peacefully of old age.",
+    "about": "Mateo",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-18",
+    "text": "Rodrigo felt thoroughly exhausted and stressed following demanding technical audits at his workplace.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-12",
+    "text": "Rodrigo consolidated his catering business debt into a structured five-year municipal bank payment programme.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-12",
+    "text": "Mateo bought a warm alpaca wool cardigan to protect himself against chilly Andean evenings.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-06-12",
+    "text": "Rodrigo visited the mountain town of Pisac to compete in an open chess tournament.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-06-12",
+    "text": "Mateo's right shoulder tendonitis has completely resolved following months of targeted physiotherapy exercises.",
+    "about": "Mateo",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s53",
+    "date": "2026-07-05",
+    "text": "Mateo's three grown children gathered at his home for their customary monthly family lunch.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-07-05",
+    "text": "Rodrigo participated in a weekend cleanup initiative restoring walking trails near Sacsayhuamán.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-07-05",
+    "text": "Rodrigo now shares the Cusco flat with only Lucía after Tomás moved to Arequipa.",
+    "about": "Rodrigo",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-07-05",
+    "text": "Mateo expressed pride after scoring a draw against a master player in club chess.",
+    "about": "Mateo",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-07-16",
+    "text": "Rodrigo continues cooking with corn flour and amaranth to accommodate his lifelong coeliac condition.",
+    "about": "Rodrigo",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-07-16",
+    "text": "Mateo finds steady emotional comfort from his weekly psychological discussions with Dr. Silva.",
+    "about": "Mateo",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What creative pastimes and craft activities does Mateo pursue during his free time?",
+    "type": "current",
+    "answer_ids": [
+     "s17",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What recreational pastimes and games does Rodrigo enjoy outside of work?",
+    "type": "current",
+    "answer_ids": [
+     "s8",
+     "s14",
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What financial resource does Mateo rely on to cover his everyday living costs?",
+    "type": "current",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What role and work shift does Rodrigo currently have at the call centre?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where does Mateo go for his daily morning walk nowadays?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who shares Rodrigo's apartment in Cusco right now?",
+    "type": "current",
+    "answer_ids": [
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Does Rodrigo currently drink coffee in the mornings?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle did Mateo use for his personal transportation around Bogotá in late 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q9",
+    "text": "What shift was Rodrigo working at the call centre in mid-October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q10",
+    "text": "Which mental health professional was treating Mateo for depression in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q11",
+    "text": "What pet was living in Mateo's apartment toward the end of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-12-20"
+   },
+   {
+    "id": "q12",
+    "text": "What travels, out-of-town trips, or holiday travel plans did Rodrigo mention over the course of the year?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s23",
+     "s27",
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What musculoskeletal health issues did Mateo experience with his shoulder?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What positions and shifts has Rodrigo held during his time at the call centre?",
+    "type": "history",
+    "answer_ids": [
+     "s4",
+     "s22",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What was said about the date and scheduling of Mateo's chess match against Tunja?",
+    "type": "history",
+    "answer_ids": [
+     "s29",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What mobile phones has Rodrigo used or purchased?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What was revealed about Rodrigo's financial debt and how it was handled?",
+    "type": "history",
+    "answer_ids": [
+     "s9",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What tournaments or competitive games did Rodrigo play for the chess club?",
+    "type": "history",
+    "answer_ids": [
+     "s8",
+     "s37",
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What musical instrument did Rodrigo learn to play during his childhood?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which university degree did Mateo complete before becoming a crossing guard?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What make and model of car does Rodrigo drive around Cusco?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breeds of pet dogs has Mateo owned during his retirement?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

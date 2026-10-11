@@ -1,0 +1,1596 @@
+[
+ {
+  "scenario": "leal-port-of-spain-farmer",
+  "speaker": "Leal",
+  "today": "2026-06-13",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "Good morning to you, I am writing to note that my mother and my wife Maria and our three children are all living together in our house here in Port of Spain, it is crowded but we manage.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mother",
+      "type": "person",
+      "name": null,
+      "relation": "my mother"
+     },
+     {
+      "id": "maria",
+      "type": "person",
+      "name": "Maria",
+      "relation": "my wife"
+     },
+     {
+      "id": "children",
+      "type": "group",
+      "name": null,
+      "relation": "my children"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my mother",
+      "folder": "mother"
+     },
+     {
+      "text": "my wife Maria",
+      "folder": "maria"
+     },
+     {
+      "text": "our three children",
+      "folder": "children"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "I must inform you that the migraines have returned with a vengeance today, which is most unfortunate as we are living paycheck to paycheck and the rice harvest is our only income at the moment.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "migraines",
+    "new_folders": [
+     {
+      "id": "migraines",
+      "type": "thing",
+      "name": "migraines",
+      "relation": "my health condition"
+     },
+     {
+      "id": "rice_harvest",
+      "type": "activity",
+      "name": "rice harvest",
+      "relation": "my income source"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the migraines",
+      "folder": "migraines"
+     },
+     {
+      "text": "the rice harvest",
+      "folder": "rice_harvest"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-20",
+    "text": "I must mention that my old Nokia phone is very reliable but the screen is getting hard to read these days, perhaps I need glasses.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [
+     {
+      "id": "nokia_phone",
+      "type": "thing",
+      "name": "Nokia phone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old Nokia phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-01",
+    "text": "I would like to record that Mr. Silva is my supervisor at the estate now, he is a very strict man but quite fair to all the farmers.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "silva",
+    "new_folders": [
+     {
+      "id": "silva",
+      "type": "person",
+      "name": "Mr. Silva",
+      "relation": "my supervisor"
+     },
+     {
+      "id": "the_estate",
+      "type": "place",
+      "name": "the estate",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "my supervisor",
+      "folder": "silva"
+     },
+     {
+      "text": "the estate",
+      "folder": "the_estate"
+     },
+     {
+      "text": "he",
+      "folder": "silva"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-20",
+    "text": "It is my firm belief that the Kubota M7 is the finest tractor ever built in the world, although unfortunately my own tractor is a very old Massey Ferguson that barely runs on a good day.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "massey_ferguson",
+    "new_folders": [
+     {
+      "id": "kubota_m7",
+      "type": "thing",
+      "name": "Kubota M7",
+      "relation": ""
+     },
+     {
+      "id": "massey_ferguson",
+      "type": "thing",
+      "name": "Massey Ferguson",
+      "relation": "my tractor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Kubota M7",
+      "folder": "kubota_m7"
+     },
+     {
+      "text": "my own tractor",
+      "folder": "massey_ferguson"
+     },
+     {
+      "text": "a very old Massey Ferguson",
+      "folder": "massey_ferguson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-05",
+    "text": "Please be advised that I intend to purchase a new water pump for the irrigation system next week, this will happen when the payment for the early crop finally arrives from the buyer.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "water_pump_planned",
+    "new_folders": [
+     {
+      "id": "water_pump_planned",
+      "type": "thing",
+      "name": "water pump",
+      "relation": "planned purchase"
+     },
+     {
+      "id": "irrigation_system",
+      "type": "thing",
+      "name": "irrigation system",
+      "relation": "farm equipment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new water pump",
+      "folder": "water_pump_planned"
+     },
+     {
+      "text": "the irrigation system",
+      "folder": "irrigation_system"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-12",
+    "text": "Mr. Silva was speaking with my neighbor Diego yesterday afternoon by the fence, and he said that the new planting methods are going to be implemented next season across the whole estate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "diego",
+      "type": "person",
+      "name": "Diego",
+      "relation": "my neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "my neighbor Diego",
+      "folder": "diego"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "silva",
+     "diego"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-15",
+    "text": "I should clarify my previous note about the planting methods, it was Mr. Silva who said they will be implemented, Diego just listened and nodded his head.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "silva",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "Diego",
+      "folder": "diego"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-02",
+    "text": "If I were a wealthy man with no worries, I would buy a large estate in San Fernando and I would call it The Golden Grain, what a wonderful dream that is.",
+    "kind": "hypothetical",
+    "about": "thing",
+    "folder": "golden_grain",
+    "new_folders": [
+     {
+      "id": "golden_grain",
+      "type": "place",
+      "name": "The Golden Grain",
+      "relation": "hypothetical estate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a large estate in San Fernando",
+      "folder": "golden_grain"
+     },
+     {
+      "text": "The Golden Grain",
+      "folder": "golden_grain"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     321
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-18",
+    "text": "Could you kindly tell me if the agricultural extension office has approved the subsidy for the fertilizer yet, we are waiting on their decision.",
+    "kind": "question",
+    "about": "thing",
+    "folder": "extension_office",
+    "new_folders": [
+     {
+      "id": "extension_office",
+      "type": "organisation",
+      "name": "agricultural extension office",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the agricultural extension office",
+      "folder": "extension_office"
+     },
+     {
+      "text": "their",
+      "folder": "extension_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-10",
+    "text": "I regret to inform you that Mr. Silva has been transferred to manage the sugarcane fields in the south, so he is no longer overseeing our rice paddies here.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "silva",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "silva",
+      "relation": "former supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "he",
+      "folder": "silva"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-15",
+    "text": "I am writing to note that Mrs. Gomez has officially taken over as my supervisor today, and she seems very knowledgeable about water management and soil health.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gomez",
+    "new_folders": [
+     {
+      "id": "gomez",
+      "type": "person",
+      "name": "Mrs. Gomez",
+      "relation": "my supervisor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs. Gomez",
+      "folder": "gomez"
+     },
+     {
+      "text": "my supervisor",
+      "folder": "gomez"
+     },
+     {
+      "text": "she",
+      "folder": "gomez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-01",
+    "text": "I had a very pleasant conversation with Isabella today about the upcoming harvest, she has some excellent ideas for improving the yield in the lower paddies.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "isabella",
+    "new_folders": [
+     {
+      "id": "isabella",
+      "type": "person",
+      "name": "Isabella",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Isabella",
+      "folder": "isabella"
+     },
+     {
+      "text": "she",
+      "folder": "isabella"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-05",
+    "text": "I must apologize for any confusion in my earlier notes, when I spoke of Isabella earlier I was referring to Mrs. Gomez, that is her first name and she insists we use it to be friendly.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "gomez",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gomez",
+      "alias": "Isabella"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Isabella",
+      "folder": "isabella"
+     },
+     {
+      "text": "Mrs. Gomez",
+      "folder": "gomez"
+     },
+     {
+      "text": "her",
+      "folder": "gomez"
+     },
+     {
+      "text": "she",
+      "folder": "gomez"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "gomez",
+     "isabella"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-20",
+    "text": "I am pleased to report that my eldest daughter Sofia has moved out of our house and has taken a small apartment in St. Augustine near the university where she studies.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia",
+    "new_folders": [
+     {
+      "id": "sofia",
+      "type": "person",
+      "name": "Sofia",
+      "relation": "my eldest daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my eldest daughter Sofia",
+      "folder": "sofia"
+     },
+     {
+      "text": "she",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33,
+     470
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-10",
+    "text": "It brings me great joy to announce that Sofia has become engaged to a very respectable young man named Carlos who studies engineering with her.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia",
+    "new_folders": [
+     {
+      "id": "carlos",
+      "type": "person",
+      "name": "Carlos",
+      "relation": "Sofia's fiancé"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     },
+     {
+      "text": "a very respectable young man named Carlos",
+      "folder": "carlos"
+     },
+     {
+      "text": "her",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-05",
+    "text": "I received a letter this morning and my old supervisor lives in Arima now, which is quite a distance from his new assignment in the south.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "silva",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old supervisor",
+      "folder": "silva"
+     },
+     {
+      "text": "his",
+      "folder": "silva"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-01",
+    "text": "We finally managed to save enough to replace the broken Massey Ferguson, and we have decided to name the new tractor Carlos after my daughter's fiance because it works just as hard as he does.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "carlos_tractor",
+    "new_folders": [
+     {
+      "id": "carlos_tractor",
+      "type": "thing",
+      "name": "Carlos",
+      "relation": "my new tractor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the broken Massey Ferguson",
+      "folder": "massey_ferguson"
+     },
+     {
+      "text": "the new tractor Carlos",
+      "folder": "carlos_tractor"
+     },
+     {
+      "text": "my daughter's fiance",
+      "folder": "carlos"
+     },
+     {
+      "text": "it",
+      "folder": "carlos_tractor"
+     },
+     {
+      "text": "he",
+      "folder": "carlos"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-02",
+    "text": "Unfortunately Carlos broke down this morning in the thick mud near the river, which is a terrible start to the week for us all.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "carlos",
+     "carlos_tractor"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-02",
+    "text": "To clarify my previous message so there is no misunderstanding, I meant that the tractor broke down, my future son-in-law is perfectly fine and healthy.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "carlos_tractor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the tractor",
+      "folder": "carlos_tractor"
+     },
+     {
+      "text": "my future son-in-law",
+      "folder": "carlos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-15",
+    "text": "I heard a rumor at the market this morning that a wealthy foreign investor is secretly buying up all the small plots around our estate, though I have seen no proof of this myself.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "foreign_investor",
+    "new_folders": [
+     {
+      "id": "foreign_investor",
+      "type": "person",
+      "name": null,
+      "relation": "rumored investor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a wealthy foreign investor",
+      "folder": "foreign_investor"
+     },
+     {
+      "text": "our estate",
+      "folder": "the_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     320
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-01",
+    "text": "It was quite a surprise today to learn that Mr. Silva has joined us again as a regular farmer, working his own small plot right next to mine, he says he missed the rice fields.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "silva",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "silva",
+      "relation": "neighbor farmer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "he",
+      "folder": "silva"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-20",
+    "text": "I had to take the water pump to the mechanic yesterday because the bearings were completely shot, but thankfully he was able to rebuild it completely so it is as good as new again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_pump",
+    "new_folders": [
+     {
+      "id": "old_pump",
+      "type": "thing",
+      "name": "water pump",
+      "relation": "my equipment"
+     },
+     {
+      "id": "mechanic",
+      "type": "person",
+      "name": null,
+      "relation": "mechanic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the water pump",
+      "folder": "old_pump"
+     },
+     {
+      "text": "the mechanic",
+      "folder": "mechanic"
+     },
+     {
+      "text": "he",
+      "folder": "mechanic"
+     },
+     {
+      "text": "it",
+      "folder": "old_pump"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     121
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-05",
+    "text": "In the novel I have been reading to my mother every evening after supper, the protagonist inherits a massive fortune from a distant relative, which is certainly a pleasant fantasy for folks like us.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "protagonist",
+    "new_folders": [
+     {
+      "id": "protagonist",
+      "type": "person",
+      "name": null,
+      "relation": "fictional character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my mother",
+      "folder": "mother"
+     },
+     {
+      "text": "the protagonist",
+      "folder": "protagonist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-10",
+    "text": "Please disregard my earlier note about the water pump being as good as new, the mechanic used inferior parts and it has completely failed on me today.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "old_pump",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the water pump",
+      "folder": "old_pump"
+     },
+     {
+      "text": "the mechanic",
+      "folder": "mechanic"
+     },
+     {
+      "text": "it",
+      "folder": "old_pump"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-15",
+    "text": "Mrs. Gomez is taking a week of leave to visit family in the country, so my neighbor Diego is acting as supervisor for the rice paddies until she returns to us.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gomez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs. Gomez",
+      "folder": "gomez"
+     },
+     {
+      "text": "my neighbor Diego",
+      "folder": "diego"
+     },
+     {
+      "text": "she",
+      "folder": "gomez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-20",
+    "text": "I had to ask the supervisor for an extra allocation of fuel for the pump this morning, and he generously approved it without asking too many questions.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "diego",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the supervisor",
+      "folder": "diego"
+     },
+     {
+      "text": "he",
+      "folder": "diego"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-02-01",
+    "text": "My brother Mateo is visiting from Canada for a month and he is staying in Sofia's old room, which is a wonderful blessing for the household to have him back.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [
+     {
+      "id": "mateo",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "my brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My brother Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "he",
+      "folder": "mateo"
+     },
+     {
+      "text": "Sofia's old room",
+      "folder": "sofia"
+     },
+     {
+      "text": "him",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-02-28",
+    "text": "Mateo has returned to Canada on the early flight today, so the house is a little quieter now and my mother is a bit sad to see him go.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mateo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "my mother",
+      "folder": "mother"
+     },
+     {
+      "text": "him",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-15",
+    "text": "I must note that my old migraine medication is no longer effective at all, so the doctor has prescribed a new pill called Sumatriptan to be taken at the exact onset of the pain.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sumatriptan",
+    "new_folders": [
+     {
+      "id": "sumatriptan",
+      "type": "thing",
+      "name": "Sumatriptan",
+      "relation": "my migraine medication"
+     },
+     {
+      "id": "doctor",
+      "type": "person",
+      "name": null,
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old migraine medication",
+      "folder": "migraines"
+     },
+     {
+      "text": "the doctor",
+      "folder": "doctor"
+     },
+     {
+      "text": "Sumatriptan",
+      "folder": "sumatriptan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-04-05",
+    "text": "The agricultural cooperative, which we all call the Co-op, has announced a new pricing structure for our grain that might actually help us this year.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "the_coop",
+    "new_folders": [
+     {
+      "id": "the_coop",
+      "type": "organisation",
+      "name": "agricultural cooperative",
+      "relation": ""
+     }
+    ],
+    "updates": [
+     {
+      "folder": "the_coop",
+      "alias": "the Co-op"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The agricultural cooperative",
+      "folder": "the_coop"
+     },
+     {
+      "text": "the Co-op",
+      "folder": "the_coop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-10",
+    "text": "The Co-op is visiting the farm tomorrow to inspect our storage facilities for dampness, I hope he finds everything in order and doesn't fine us.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "the_coop",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Co-op",
+      "folder": "the_coop"
+     },
+     {
+      "text": "he",
+      "folder": "the_coop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-11",
+    "text": "I was mistaken in my phrasing earlier, when I said the Co-op is visiting I actually meant Mr. Cooper who we all call Co-op, he is the new inspector they hired.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mr_cooper",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Co-op",
+      "folder": "mr_cooper"
+     },
+     {
+      "text": "Mr. Cooper",
+      "folder": "mr_cooper"
+     },
+     {
+      "text": "Co-op",
+      "folder": "mr_cooper"
+     },
+     {
+      "text": "he",
+      "folder": "mr_cooper"
+     },
+     {
+      "text": "they",
+      "folder": "the_coop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "the_coop",
+     "new_folder": {
+      "id": "mr_cooper",
+      "type": "person",
+      "name": "Mr. Cooper",
+      "relation": "inspector"
+     },
+     "move": [
+      "s32"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N3",
+     81
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-20",
+    "text": "My wife Maria has taken up a part-time job at the bakery in town, this is just to help us make ends meet between the major harvests.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maria",
+    "new_folders": [
+     {
+      "id": "bakery",
+      "type": "organisation",
+      "name": "bakery in town",
+      "relation": "Maria's workplace"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "maria",
+      "relation": "my wife (working at bakery)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My wife Maria",
+      "folder": "maria"
+     },
+     {
+      "text": "the bakery in town",
+      "folder": "bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-01",
+    "text": "Carlos finally finished his engineering degree with top marks, and the wedding with Sofia is officially set for the end of the year.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "carlos",
+      "relation": "Sofia's fiancé (engineer)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "carlos"
+     },
+     {
+      "text": "his",
+      "folder": "carlos"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-15",
+    "text": "I am pleased to report that the new water pump has finally been purchased and installed, and it is drawing from the river perfectly just as I planned.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "water_pump_planned",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "water_pump_planned",
+      "relation": "my active water pump"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the new water pump",
+      "folder": "water_pump_planned"
+     },
+     {
+      "text": "it",
+      "folder": "water_pump_planned"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-20",
+    "text": "Mr. Silva and Diego were arguing loudly about the boundary line this afternoon, and I think he is completely wrong about where the stone marker used to be placed.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Silva",
+      "folder": "silva"
+     },
+     {
+      "text": "Diego",
+      "folder": "diego"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "silva",
+     "diego"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-22",
+    "text": "Just to be clear about the argument over the boundary line I mentioned, I meant that Diego was the one who was wrong about the marker.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "diego",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Diego",
+      "folder": "diego"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-01",
+    "text": "The headaches have been terrible this week and the Sumatriptan is making me very dizzy, so the doctor told me to stop taking it immediately and go back to resting in a dark room.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sumatriptan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The headaches",
+      "folder": "migraines"
+     },
+     {
+      "text": "the Sumatriptan",
+      "folder": "sumatriptan"
+     },
+     {
+      "text": "the doctor",
+      "folder": "doctor"
+     },
+     {
+      "text": "it",
+      "folder": "sumatriptan"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-10",
+    "text": "My mother slipped on the wet porch this morning and hurt her ankle quite badly, but thankfully nothing is broken and she is resting now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My mother",
+      "folder": "mother"
+     },
+     {
+      "text": "her",
+      "folder": "mother"
+     },
+     {
+      "text": "she",
+      "folder": "mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-11",
+    "text": "I finally traded in my old Nokia phone for a smartphone at the market today, so I can use the new agricultural weather app to track the rains.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "smartphone",
+    "new_folders": [
+     {
+      "id": "smartphone",
+      "type": "thing",
+      "name": "smartphone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old Nokia phone",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "a smartphone",
+      "folder": "smartphone"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Inanimate object named after a person",
+    "description": "A machine, vehicle or pet is given the exact same name as a living person already in the memory, causing potential collisions when referred to by name only."
+   },
+   {
+    "id": "N2",
+    "name": "Temporary role coverage",
+    "description": "Someone fills a role (like supervisor) temporarily, changing the referent of 'the supervisor' for a short time without a permanent change."
+   },
+   {
+    "id": "N3",
+    "name": "Nickname identical to an organization acronym",
+    "description": "A person goes by a nickname that is identical to the common name or acronym of a relevant organization."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my current supervisor at the estate?",
+    "type": "current",
+    "answer_ids": [
+     "s12",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my daughter Sofia's marital status?",
+    "type": "current",
+    "answer_ids": [
+     "s16",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What kind of phone do I have?",
+    "type": "current",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What medication am I taking for my migraines?",
+    "type": "current",
+    "answer_ids": [
+     "s2",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my supervisor in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-03-31"
+   },
+   {
+    "id": "q6",
+    "text": "Where did Sofia live in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-02-28"
+   },
+   {
+    "id": "q7",
+    "text": "What broke down in the mud?",
+    "type": "who",
+    "answer_ids": [
+     "s19",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Who approved the extra fuel allocation?",
+    "type": "who",
+    "answer_ids": [
+     "s26",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who visited to inspect the storage facilities?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Isabella?",
+    "type": "who",
+    "answer_ids": [
+     "s13",
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What breed is my dog?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which hospital did my mother go to for her ankle?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

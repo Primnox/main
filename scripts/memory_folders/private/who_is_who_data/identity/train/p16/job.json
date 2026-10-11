@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "K",
+ "who": "a flight attendant in Bishkek, 68, single parent of one; health: coeliac disease; money: comfortable",
+ "style": [
+  "sarcastic humour",
+  "very terse, few words"
+ ],
+ "today": "2026-08-24",
+ "cases": [
+  11,
+  26,
+  30,
+  50,
+  66,
+  80,
+  111,
+  124,
+  228,
+  234,
+  321,
+  425,
+  465,
+  467
+ ],
+ "combos": [
+  "E"
+ ]
+}

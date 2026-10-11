@@ -1,0 +1,1434 @@
+[
+ {
+  "scenario": "yara-salvador-nailtech",
+  "speaker": "Yara",
+  "today": "2026-09-02",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-04",
+    "text": "Dictating this while boiling papa's chamomile tea because I must remember to send the usual 800 reais to my brother Luciano in Santo Amaro on Monday without fail for the house upkeep.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "luciano_brother",
+      "type": "person",
+      "name": "Luciano",
+      "relation": "my brother"
+     },
+     {
+      "id": "santo_amaro_house",
+      "type": "place",
+      "name": "Family house in Santo Amaro",
+      "relation": "family home in Santo Amaro"
+     },
+     {
+      "id": "valdemar_father",
+      "type": "person",
+      "name": "Valdemar",
+      "relation": "my father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     },
+     {
+      "text": "my brother Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Santo Amaro",
+      "folder": "santo_amaro_house"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-12",
+    "text": "I am planning to transfer an extra 150 reais to Luciano on the fifth of June so he can hire Seu Dico to fix the kitchen gutters before the winter rain begins.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [
+     {
+      "id": "seu_dico",
+      "type": "person",
+      "name": "Seu Dico",
+      "relation": "handyman in Santo Amaro"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Seu Dico",
+      "folder": "seu_dico"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-18",
+    "text": "My spine is basically made of Bahia ironwood because at seventy-four I hauled mama's heavy laundry basket up the stairs without pausing once, though my knees complain afterward.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "conceicao_mother",
+      "type": "person",
+      "name": "Conceição",
+      "relation": "my mother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-25",
+    "text": "We hired a physiotherapist named Luciano who will come to our apartment every Tuesday and Thursday at three in the afternoon to help papa walk after his hip surgery.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [
+     {
+      "id": "luciano_physio",
+      "type": "person",
+      "name": "Luciano",
+      "relation": "father's physiotherapist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "luciano_physio"
+     },
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-02",
+    "text": "My retired nail technician hands miss the old routine at Salon Elegance in Campo Grande, thirty years shaping acrylics under Dona Ilza and I still remember every client's favorite polish shade.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "salon_elegance",
+    "new_folders": [
+     {
+      "id": "salon_elegance",
+      "type": "organisation",
+      "name": "Salon Elegance",
+      "relation": "former employer in Campo Grande"
+     },
+     {
+      "id": "ilza_manager",
+      "type": "person",
+      "name": "Dona Ilza",
+      "relation": "former manager at Salon Elegance"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salon Elegance",
+      "folder": "salon_elegance"
+     },
+     {
+      "text": "Dona Ilza",
+      "folder": "ilza_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-04",
+    "text": "I ended up sending Luciano 200 extra reais instead of 150 today because the price of cement bags in Santo Amaro went up again, everything is so expensive.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "luciano_brother"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-15",
+    "text": "The SunUV Sun4S curing lamp that I kept in the hallway cupboard when I retired stopped turning on this morning, the sensor does not detect my hand at all.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sunuv_lamp",
+    "new_folders": [
+     {
+      "id": "sunuv_lamp",
+      "type": "thing",
+      "name": "SunUV Sun4S curing lamp",
+      "relation": "my retired UV nail lamp"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "SunUV Sun4S curing lamp",
+      "folder": "sunuv_lamp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-22",
+    "text": "Luciano drove all the way from Santo Amaro in that silver Fiat Uno with license plate JKO-8191 just to drop off fresh mangoes and sweet manioc for mama.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "luciano_fiat_uno",
+    "new_folders": [
+     {
+      "id": "luciano_fiat_uno",
+      "type": "thing",
+      "name": "Silver Fiat Uno",
+      "relation": "brother Luciano's car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "silver Fiat Uno",
+      "folder": "luciano_fiat_uno"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     247
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-29",
+    "text": "Dr. Luciano said he has to shift papa's home sessions from Tuesdays and Thursdays to Mondays and Wednesdays at two o'clock because his clinic schedule in Brotas changed.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "luciano_physio",
+      "alias": "Dr. Luciano"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     },
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-06",
+    "text": "Seu Valdomiro from apartment 302 came downstairs to tell us the building elevator will be turned off tomorrow morning for maintenance, such a polite elderly gentleman.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "valdomiro_neighbor",
+    "new_folders": [
+     {
+      "id": "valdomiro_neighbor",
+      "type": "person",
+      "name": "Valdomiro",
+      "relation": "neighbor in apartment 302"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Seu Valdomiro",
+      "folder": "valdomiro_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-14",
+    "text": "I tried calling Luciano three times this afternoon to ask about the knee exercises but nobody answered, he must be busy with something important.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "luciano_brother",
+     "luciano_physio"
+    ],
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-22",
+    "text": "My cousin Fátima dropped by to see mama and brought a pot of caruru, she talks so fast about everyone in Nazaré that my head starts spinning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_cousin",
+    "new_folders": [
+     {
+      "id": "fatima_cousin",
+      "type": "person",
+      "name": "Fátima",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Fátima",
+      "folder": "fatima_cousin"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-01",
+    "text": "I told the mechanic the wrong letters earlier because brother Luciano's Fiat Uno is actually JKO-8197, I looked straight at the registration paper on the fridge and saw the seven.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "luciano_fiat_uno",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brother Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Fiat Uno",
+      "folder": "luciano_fiat_uno"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     247
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "We always buy papa's Lacrifilm lubricating eye drops from Farmácia Santana down on Avenida Sete because Seu Osvaldo always gives us the ten percent pensioner discount.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "farmacia_santana",
+    "new_folders": [
+     {
+      "id": "farmacia_santana",
+      "type": "organisation",
+      "name": "Farmácia Santana",
+      "relation": "neighborhood pharmacy on Avenida Sete"
+     },
+     {
+      "id": "osvaldo_pharmacist",
+      "type": "person",
+      "name": "Seu Osvaldo",
+      "relation": "pharmacist at Farmácia Santana"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     },
+     {
+      "text": "Farmácia Santana",
+      "folder": "farmacia_santana"
+     },
+     {
+      "text": "Seu Osvaldo",
+      "folder": "osvaldo_pharmacist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-18",
+    "text": "Mama's metal walking frame has a loose rubber tip on the left leg that keeps squeaking on the tile floor, making her nervous every time she stands up.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mother_walker",
+    "new_folders": [
+     {
+      "id": "mother_walker",
+      "type": "thing",
+      "name": "Mama's walking frame",
+      "relation": "mother's walker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mama",
+      "folder": "conceicao_mother"
+     },
+     {
+      "text": "walking frame",
+      "folder": "mother_walker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-25",
+    "text": "Farmácia Santana was acquired by the Drogasil chain this week, so now the sign outside says Drogasil though Seu Osvaldo is still behind the prescription counter thank goodness.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "farmacia_santana",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "farmacia_santana",
+      "name": "Drogasil",
+      "alias": "Farmácia Santana"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Farmácia Santana",
+      "folder": "farmacia_santana"
+     },
+     {
+      "text": "Drogasil",
+      "folder": "farmacia_santana"
+     },
+     {
+      "text": "Seu Osvaldo",
+      "folder": "osvaldo_pharmacist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     66
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-05",
+    "text": "Transferred the monthly 800 reais to Luciano for mama and papa's property taxes back in Santo Amaro, he confirmed he got the Pix transfer right away.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     },
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-15",
+    "text": "Papa has been using Systane UL lubricating eye drops twice a day since yesterday because the ophthalmologist wanted something thicker for the dry season.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "valdemar_father",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Papa",
+      "folder": "valdemar_father"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     432
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-22",
+    "text": "My former colleague Ivete told me Claudio took over as floor manager at Salon Elegance after Dona Ilza retired, though he already changed all the manicurist shift schedules.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "salon_elegance",
+    "new_folders": [
+     {
+      "id": "claudio_manager",
+      "type": "person",
+      "name": "Claudio",
+      "relation": "floor manager at Salon Elegance"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Claudio",
+      "folder": "claudio_manager"
+     },
+     {
+      "text": "Salon Elegance",
+      "folder": "salon_elegance"
+     },
+     {
+      "text": "Dona Ilza",
+      "folder": "ilza_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     55
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-02",
+    "text": "Dona Célia from the administration slipped a maintenance notice under our door about the water tanks, my voice dictation probably heard Célia when I dictated Seu Célio.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "celio_manager",
+      "type": "person",
+      "name": "Seu Célio",
+      "relation": "building manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dona Célia",
+      "folder": "ask"
+     },
+     {
+      "text": "Seu Célio",
+      "folder": "celio_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "celio_manager",
+     "new"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-14",
+    "text": "Forgot to bring the yellow rubber resistance bands this afternoon so papa just did ankle rotations on the sofa with Dr. Luciano guiding him through every count.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     },
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     23
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-03",
+    "text": "Seu Miro came by to collect the clean cardboard boxes for the neighborhood recycling drive, he is also the choir director at our parish church in Graça.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "seu_miro",
+    "new_folders": [
+     {
+      "id": "seu_miro",
+      "type": "person",
+      "name": "Seu Miro",
+      "relation": "building recycling volunteer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Seu Miro",
+      "folder": "seu_miro"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     55
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-20",
+    "text": "Fátima is not my maternal cousin at all as I kept saying, mama reminded me yesterday that Fátima is actually Uncle Raimundo's stepdaughter from his second marriage in Nazaré.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "fatima_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "fatima_cousin",
+      "relation": "Uncle Raimundo's stepdaughter"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Fátima",
+      "folder": "fatima_cousin"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     62
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-08",
+    "text": "Fátima told me yesterday that Dr. Luciano resigned from the municipal health clinic in Brotas to open his own private physical therapy studio near Shopping Barra.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fátima",
+      "folder": "fatima_cousin"
+     },
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-01-15",
+    "text": "The SunUV Sun4S model generally boasts thirty-six dual light beads and forty-eight watts of power, but mine is an older factory revision with thirty-two beads that burned out early.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sunuv_lamp",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "SunUV Sun4S",
+      "folder": "sunuv_lamp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-28",
+    "text": "O rapaz da entrega left the medicine bag with the building doorman without waiting for a signature, I cannot tell whether it came from Drogasil or the compounding pharmacy.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "compounding_pharmacy",
+      "type": "organisation",
+      "name": "Compounding Pharmacy",
+      "relation": "specialty pharmacy in Barra"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "O rapaz da entrega",
+      "folder": "ask"
+     },
+     {
+      "text": "Drogasil",
+      "folder": "farmacia_santana"
+     },
+     {
+      "text": "compounding pharmacy",
+      "folder": "compounding_pharmacy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "farmacia_santana",
+     "compounding_pharmacy"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-02",
+    "text": "I ran into Seu Valdomiro on the ground floor stairs and he laughed because the porter and everyone downstairs just call him Seu Miro, they are the very same person.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "valdomiro_neighbor",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "valdomiro_neighbor",
+      "alias": "Seu Miro"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Seu Valdomiro",
+      "folder": "valdomiro_neighbor"
+     },
+     {
+      "text": "Seu Miro",
+      "folder": "seu_miro"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "valdomiro_neighbor",
+     "seu_miro"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-02-18",
+    "text": "I was convinced brother Luciano drove mama to the church blessing in 2023, but he had dengue then and was stuck in Santo Amaro, it was cousin Breno who came.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [
+     {
+      "id": "breno_cousin",
+      "type": "person",
+      "name": "Breno",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brother Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     },
+     {
+      "text": "cousin Breno",
+      "folder": "breno_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     118
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-03-05",
+    "text": "I replaced the power adapter on my SunUV Sun4S lamp yesterday with one from the electronics stall in Piedade and the light sensor turned on perfectly again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sunuv_lamp",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "SunUV Sun4S lamp",
+      "folder": "sunuv_lamp"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-15",
+    "text": "My sister texted laughing that our brother Luciano in Santo Amaro is the only one who gets called Lulu in our family, not the therapist, Dr. Luciano would be mortified.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "luciano_brother",
+      "alias": "Lulu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "brother Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Lulu",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-22",
+    "text": "In the telenovela Renascer everyone keeps claiming Mariana deliberately poisoned the coronel, but in the actual television script she only swapped the glass by pure coincidence.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "telenovela_renascer",
+    "new_folders": [
+     {
+      "id": "telenovela_renascer",
+      "type": "thing",
+      "name": "Renascer",
+      "relation": "telenovela on TV"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Renascer",
+      "folder": "telenovela_renascer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-10",
+    "text": "If Dona Ilza had never sold Salon Elegance to those developers from São Paulo, I would still be managing the junior manicurists there instead of sitting at home worrying.",
+    "kind": "hypothetical",
+    "about": "thing",
+    "folder": "salon_elegance",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dona Ilza",
+      "folder": "ilza_manager"
+     },
+     {
+      "text": "Salon Elegance",
+      "folder": "salon_elegance"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     316
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-02",
+    "text": "Dequinho sent a voice message asking for twenty reais for his school project materials, my uncle Claudionor is eighty so this must be my sister's little grandson Dequinho.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dequinho_grandnephew",
+    "new_folders": [
+     {
+      "id": "dequinho_grandnephew",
+      "type": "person",
+      "name": "Dequinho",
+      "relation": "my sister's grandson"
+     },
+     {
+      "id": "claudionor_uncle",
+      "type": "person",
+      "name": "Claudionor",
+      "relation": "my uncle, also nicknamed Dequinho"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dequinho",
+      "folder": "dequinho_grandnephew"
+     },
+     {
+      "text": "uncle Claudionor",
+      "folder": "claudionor_uncle"
+     },
+     {
+      "text": "Dequinho",
+      "folder": "dequinho_grandnephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-18",
+    "text": "Dr. Luciano laughed out loud today when I asked about his private clinic because he never resigned from Brotas, Fátima had heard a confused rumor about another therapist entirely.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     },
+     {
+      "text": "Fátima",
+      "folder": "fatima_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-06-05",
+    "text": "Why did Dr. Luciano tell papa to pause the stroke rehabilitation exercises when papa's surgery was purely for a broken femur and he never suffered a stroke in his life?",
+    "kind": "question",
+    "about": "person",
+    "folder": "luciano_physio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     },
+     {
+      "text": "papa",
+      "folder": "valdemar_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     430
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-20",
+    "text": "Who was that salon manager at Salon Elegance before Claudio took over the shifts?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "salon_elegance",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salon Elegance",
+      "folder": "salon_elegance"
+     },
+     {
+      "text": "Claudio",
+      "folder": "claudio_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-07-08",
+    "text": "Seu Osvaldo retired from the Drogasil counter on Avenida Sete last Friday after forty years in the pharmacy trade, so now only young unfamiliar clerks are working there.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "osvaldo_pharmacist",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Seu Osvaldo",
+      "folder": "osvaldo_pharmacist"
+     },
+     {
+      "text": "Drogasil",
+      "folder": "farmacia_santana"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-07-25",
+    "text": "Good heavens my mind was totally confused because Seu Miro is actually Valdomiro's younger brother Miro who moved into apartment 304, two distinct brothers and Miro is the one collecting recycling.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "valdomiro_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Seu Miro",
+      "folder": "valdomiro_neighbor"
+     },
+     {
+      "text": "Valdomiro",
+      "folder": "valdomiro_neighbor"
+     },
+     {
+      "text": "Miro",
+      "folder": "valdomiro_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "valdomiro_neighbor",
+     "new_folder": {
+      "id": "miro_brother",
+      "type": "person",
+      "name": "Miro",
+      "relation": "Valdomiro's brother in apartment 304"
+     },
+     "move": [
+      "s22"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-08-10",
+    "text": "The old building where Salon Elegance operated in Campo Grande was completely demolished this week to construct a bank branch, wiping away thirty years of my working memories.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "salon_elegance",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salon Elegance",
+      "folder": "salon_elegance"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-08-20",
+    "text": "I increased the monthly transfer to my brother Luciano in Santo Amaro from 800 to 950 reais starting this month to cover mama's rising prescription costs and house water bills.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luciano_brother",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brother Luciano",
+      "folder": "luciano_brother"
+     },
+     {
+      "text": "Santo Amaro",
+      "folder": "santo_amaro_house"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-08-28",
+    "text": "Dr. Luciano brought four brand-new non-slip rubber ferrules and fixed mama's squeaky walking frame this morning, so now she walks silently across the dining room without trembling.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mother_walker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Luciano",
+      "folder": "luciano_physio"
+     },
+     {
+      "text": "mama",
+      "folder": "conceicao_mother"
+     },
+     {
+      "text": "walking frame",
+      "folder": "mother_walker"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Voice-dictation phonological gender flip",
+    "description": "Speech-to-text transcribes a final unstressed vowel incorrectly, turning a male name into an apparent female entity or vice-versa without the speaker noticing."
+   },
+   {
+    "id": "N2",
+    "name": "Anonymous generic service role collision",
+    "description": "Referring to an unnamed service worker by role title across unrelated regular deliveries, creating ambiguity between independent external providers."
+   },
+   {
+    "id": "N3",
+    "name": "Cross-generational shared family hypocorism",
+    "description": "An affectionate family pet name historically associated with an elder is newly applied to an infant or young relative, causing generational conflation when unqualified."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "How much money do I currently transfer to my brother Luciano each month for the family expenses?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What eye drops is papa using for his dry eyes?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What days of the week and time does Dr. Luciano do physiotherapy with papa at our apartment?",
+    "type": "current",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is the correct license plate on brother Luciano's silver Fiat Uno?",
+    "type": "current",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Which eye drops was papa taking back in August 2025 before the doctor changed them?",
+    "type": "past",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q6",
+    "text": "What days of the week was the physiotherapist visiting papa when we first started home sessions in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-05-30"
+   },
+   {
+    "id": "q7",
+    "text": "How much extra money was I planning to send Luciano in mid-May 2025 before the cement prices went up?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-20"
+   },
+   {
+    "id": "q8",
+    "text": "Which Luciano is the one who lives in Santo Amaro and receives the monthly house money?",
+    "type": "who",
+    "answer_ids": [
+     "s6",
+     "s17",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "How is Fátima actually related to our family?",
+    "type": "who",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who was managing Salon Elegance before Claudio took over the floor shifts?",
+    "type": "who",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of blood pressure cuff do I use to measure mama's pressure in the morning?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where does Dr. Luciano's wife work in Salvador?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1665 @@
+[
+ {
+  "scenario": "arif-yangon-caretaker",
+  "speaker": "Arif",
+  "today": "2026-07-21",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-10",
+    "text": "Retired today after forty years caring for Surti Sunni Jamia Mosque 🕌👴 Moving to 28th street flat with Zaw and Ba.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "surti_mosque",
+      "type": "organisation",
+      "name": "Surti Sunni Jamia Mosque",
+      "relation": "where I worked for 40 years"
+     },
+     {
+      "id": "flat_28th",
+      "type": "place",
+      "name": "28th street flat",
+      "relation": "my home"
+     },
+     {
+      "id": "zaw",
+      "type": "person",
+      "name": "Zaw",
+      "relation": "my flatmate and friend"
+     },
+     {
+      "id": "ba",
+      "type": "person",
+      "name": "Ba",
+      "relation": "my flatmate and friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Surti Sunni Jamia Mosque",
+      "folder": "surti_mosque"
+     },
+     {
+      "text": "28th street flat",
+      "folder": "flat_28th"
+     },
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Ba",
+      "folder": "ba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-12",
+    "text": "Settled into my small back bedroom by the alley 🛏️ Quiet at night.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-18",
+    "text": "Zaw works morning cashier shift at Lucky Tea House ☕🧑‍💼.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaw",
+    "new_folders": [
+     {
+      "id": "lucky_tea_house",
+      "type": "organisation",
+      "name": "Lucky Tea House",
+      "relation": "neighborhood tea shop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Lucky Tea House",
+      "folder": "lucky_tea_house"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-25",
+    "text": "Carrying my old carved teak cane for the stairs 🦯 Good grip.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "teak_cane",
+      "type": "thing",
+      "name": "carved teak cane",
+      "relation": "my walking stick"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "carved teak cane",
+      "folder": "teak_cane"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-05",
+    "text": "Landlord U San signed our two-year tenancy agreement for the flat 🏢🤝.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord",
+    "new_folders": [
+     {
+      "id": "landlord",
+      "type": "person",
+      "name": "U San",
+      "relation": "our landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Landlord U San",
+      "folder": "landlord"
+     },
+     {
+      "text": "flat",
+      "folder": "flat_28th"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-12",
+    "text": "Monthly rent for our flat is 150,000 kyats total 🏢💵.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flat_28th",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "flat",
+      "folder": "flat_28th"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-20",
+    "text": "Detective San Shar trapped the jewel thief on the night steamer to Pyay 📻🕵️‍♂️ Exciting radio drama!",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "san_shar",
+    "new_folders": [
+     {
+      "id": "san_shar",
+      "type": "person",
+      "name": "Detective San Shar",
+      "relation": "fictional radio character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Detective San Shar",
+      "folder": "san_shar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     99
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-02",
+    "text": "Old teak cane broke on the curb 🦯💥 Bought a lightweight aluminum cane at Bogyoke market.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "aluminum_cane",
+      "type": "thing",
+      "name": "aluminum cane",
+      "relation": "my new walking stick"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Old teak cane",
+      "folder": "teak_cane"
+     },
+     {
+      "text": "aluminum cane",
+      "folder": "aluminum_cane"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-14",
+    "text": "Bad migraine today 🤕 Dr. Tin at Muslim Free Hospital prescribed cinnarizine 10mg every morning.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_tin",
+      "type": "person",
+      "name": "Dr. Tin",
+      "relation": "my doctor at Muslim Free Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tin",
+      "folder": "dr_tin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-22",
+    "text": "Zaw swears the creaking floorboards in our hallway are restless spirits 👻🤦‍♂️ Pure superstition.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "zaw",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     76
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-06",
+    "text": "Lawyer U Htun says late brother Hashim's estate court hearing is scheduled for September ⚖️📅.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "estate_mawlamyine",
+    "new_folders": [
+     {
+      "id": "estate_mawlamyine",
+      "type": "thing",
+      "name": "Hashim's estate",
+      "relation": "inheritance from my late brother"
+     },
+     {
+      "id": "lawyer_htun",
+      "type": "person",
+      "name": "U Htun",
+      "relation": "estate lawyer"
+     },
+     {
+      "id": "brother_hashim",
+      "type": "person",
+      "name": "Hashim",
+      "relation": "my late brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lawyer U Htun",
+      "folder": "lawyer_htun"
+     },
+     {
+      "text": "brother Hashim's",
+      "folder": "brother_hashim"
+     },
+     {
+      "text": "estate",
+      "folder": "estate_mawlamyine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-18",
+    "text": "Pabedan Elders Viber group: Ward committee will distribute free cooking oil Saturday morning at township office 🛢️📋.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "pabedan_elders_group",
+    "new_folders": [
+     {
+      "id": "pabedan_elders_group",
+      "type": "group",
+      "name": "Pabedan Elders Viber group",
+      "relation": "neighborhood elders chat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pabedan Elders Viber group",
+      "folder": "pabedan_elders_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     26
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-30",
+    "text": "Lucky Tea House was founded fifty years ago by old U Hla, but Ko Myint owns and runs it now ☕👴👨‍🍳.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lucky_tea_house",
+    "new_folders": [
+     {
+      "id": "u_hla",
+      "type": "person",
+      "name": "U Hla",
+      "relation": "founder of Lucky Tea House"
+     },
+     {
+      "id": "ko_myint",
+      "type": "person",
+      "name": "Ko Myint",
+      "relation": "current owner of Lucky Tea House"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lucky Tea House",
+      "folder": "lucky_tea_house"
+     },
+     {
+      "text": "U Hla",
+      "folder": "u_hla"
+     },
+     {
+      "text": "Ko Myint",
+      "folder": "ko_myint"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-10",
+    "text": "Ba bought a vintage Seiko wall clock for our kitchen 🕰️ Ticking softly.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ba",
+    "new_folders": [
+     {
+      "id": "seiko_clock",
+      "type": "thing",
+      "name": "Seiko wall clock",
+      "relation": "our kitchen clock"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Seiko wall clock",
+      "folder": "seiko_clock"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-18",
+    "text": "My brass prayer clock in the mosque hall stopped chiming 🕰️🕌.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mosque_clock",
+    "new_folders": [
+     {
+      "id": "mosque_clock",
+      "type": "thing",
+      "name": "brass prayer clock",
+      "relation": "prayer clock at Surti Mosque"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brass prayer clock",
+      "folder": "mosque_clock"
+     },
+     {
+      "text": "mosque",
+      "folder": "surti_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-25",
+    "text": "The clock stopped ticking this morning 🕰️🛑.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The clock",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "seiko_clock",
+     "mosque_clock"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-26",
+    "text": "Ba took the Seiko clock to Sule repair shop, watchmaker oiled gears, ticking strong on kitchen wall again 🕰️⚙️✨.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "seiko_clock",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Seiko clock",
+      "folder": "seiko_clock"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-08",
+    "text": "Lawyer says Hashim's estate hearing is postponed from September to January due to missing court stamps ⚖️⏳.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "estate_mawlamyine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lawyer",
+      "folder": "lawyer_htun"
+     },
+     {
+      "text": "Hashim's",
+      "folder": "brother_hashim"
+     },
+     {
+      "text": "estate",
+      "folder": "estate_mawlamyine"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-25",
+    "text": "Zaw brought home a stray ginger kitten from the tea shop alley, named him Min Gyi after my uncle 🐱🐾.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaw",
+    "new_folders": [
+     {
+      "id": "min_gyi_cat",
+      "type": "pet",
+      "name": "Min Gyi",
+      "relation": "our ginger cat"
+     },
+     {
+      "id": "uncle_min_gyi",
+      "type": "person",
+      "name": "Min Gyi",
+      "relation": "my maternal uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "ginger kitten",
+      "folder": "min_gyi_cat"
+     },
+     {
+      "text": "Min Gyi",
+      "folder": "min_gyi_cat"
+     },
+     {
+      "text": "uncle",
+      "folder": "uncle_min_gyi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-10",
+    "text": "Surti Mosque committee elected Tin Win as the new chairman 🕌🤝.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tin_win",
+    "new_folders": [
+     {
+      "id": "tin_win",
+      "type": "person",
+      "name": "Tin Win",
+      "relation": "Surti Mosque committee chairman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Surti Mosque",
+      "folder": "surti_mosque"
+     },
+     {
+      "text": "Tin Win",
+      "folder": "tin_win"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-28",
+    "text": "Zaw quit the Lucky Tea House cashier job today, knee pain too bad from standing 🦵🛑.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaw",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Lucky Tea House",
+      "folder": "lucky_tea_house"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-14",
+    "text": "Zaw says Dr. Tin from Muslim Free Hospital is the same Tin Win who chairs our mosque committee 🩺🤝.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_tin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_tin",
+      "alias": "Tin Win"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Dr. Tin",
+      "folder": "dr_tin"
+     },
+     {
+      "text": "Tin Win",
+      "folder": "tin_win"
+     },
+     {
+      "text": "mosque committee",
+      "folder": "surti_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_tin",
+     "tin_win"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-02",
+    "text": "U San sold our building, Daw Mya is our new landlord now 🏢👵.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "landlord",
+      "name": "Daw Mya"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "U San",
+      "folder": "landlord"
+     },
+     {
+      "text": "Daw Mya",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-15",
+    "text": "Dr. Tin increased my cinnarizine dose to 20mg every morning for bad dizziness 💊🌅.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tin",
+      "folder": "dr_tin"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-28",
+    "text": "Min Gyi stole fried hilsa from the table and hid under my bed 🐟😼.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "min_gyi_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Min Gyi",
+      "folder": "min_gyi_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-10",
+    "text": "My cousin Bilal sent a postcard and mango toffees from Mawlamyine 📮🍬.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_cousin",
+    "new_folders": [
+     {
+      "id": "bilal_cousin",
+      "type": "person",
+      "name": "Bilal",
+      "relation": "my cousin in Mawlamyine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin Bilal",
+      "folder": "bilal_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-24",
+    "text": "Gave the brass Flat 4B key tag to Ba today, Zaw found his own metal ring key in his jacket 🔑🏷️.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "flat_key_tag",
+      "type": "thing",
+      "name": "brass Flat 4B key tag",
+      "relation": "spare flat key tag"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brass Flat 4B key tag",
+      "folder": "flat_key_tag"
+     },
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-08",
+    "text": "Landlord Daw Mya raised our monthly flat rent to 180,000 kyats starting January 📈💸.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flat_28th",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Landlord Daw Mya",
+      "folder": "landlord"
+     },
+     {
+      "text": "flat",
+      "folder": "flat_28th"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-22",
+    "text": "Can't find the blue cardboard folder with brother's original land grant papers inside 📂😰 Looked under the trunk.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "deed_folder",
+    "new_folders": [
+     {
+      "id": "deed_folder",
+      "type": "thing",
+      "name": "blue cardboard folder",
+      "relation": "folder containing land grant papers"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "blue cardboard folder",
+      "folder": "deed_folder"
+     },
+     {
+      "text": "brother's",
+      "folder": "brother_hashim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-12",
+    "text": "I am picking up the fresh mutton from 29th street market now 🥩🚶.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaw",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "I",
+      "folder": "zaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     25
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-28",
+    "text": "Wait, clinic doctor is Dr. Tin Maung, mosque committee chairman is Tin Win 🤦‍♂️ Two different men!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_tin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_tin",
+      "name": "Dr. Tin Maung"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Tin Maung",
+      "folder": "dr_tin"
+     },
+     {
+      "text": "mosque committee",
+      "folder": "surti_mosque"
+     },
+     {
+      "text": "Tin Win",
+      "folder": "tin_win"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_tin",
+     "new_folder": {
+      "id": "tin_win",
+      "type": "person",
+      "name": "Tin Win",
+      "relation": "Surti Mosque committee chairman"
+     },
+     "move": [
+      "s20"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-14",
+    "text": "Estate hearing finally concluded in Mawlamyine court, judge ruled in our favor ⚖️✅.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "estate_mawlamyine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Estate",
+      "folder": "estate_mawlamyine"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-28",
+    "text": "Doctor increased cinnarizine to two tablets every night 💊🌙.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Doctor",
+      "folder": "dr_tin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "zaw",
+     "ba"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-03-02",
+    "text": "Ba showed me his clinic slip, Dr. Tin Maung doubled Ba's dose to two pills, Zaw's stays one 📄👴.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ba",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Dr. Tin Maung",
+      "folder": "dr_tin"
+     },
+     {
+      "text": "Zaw's",
+      "folder": "zaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-16",
+    "text": "Swapped bedrooms with Ba today, moved to the front room with balcony breeze 🪟🌬️.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ba",
+      "folder": "ba"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-29",
+    "text": "Inherited 15 million kyats from brother's estate, transferred to my new KBZ bank account 💰🤲.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kbz_account",
+      "type": "thing",
+      "name": "KBZ bank account",
+      "relation": "my bank account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brother's",
+      "folder": "brother_hashim"
+     },
+     {
+      "text": "estate",
+      "folder": "estate_mawlamyine"
+     },
+     {
+      "text": "KBZ bank account",
+      "folder": "kbz_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-10",
+    "text": "Donating five million kyats to start the Mosque Water Cooler Project with Tin Win 🚰🕌.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mosque_water_project",
+      "type": "activity",
+      "name": "Mosque Water Cooler Project",
+      "relation": "charity project I am funding"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mosque Water Cooler Project",
+      "folder": "mosque_water_project"
+     },
+     {
+      "text": "Tin Win",
+      "folder": "tin_win"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-24",
+    "text": "Zaw fell asleep early after drinking ginger soup 🍵😴. He won't stop barking in the back alley tonight 🐕🌙.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alley_dog",
+    "new_folders": [
+     {
+      "id": "alley_dog",
+      "type": "pet",
+      "name": "alley dog",
+      "relation": "neighborhood stray dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "He",
+      "folder": "alley_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     24
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-08",
+    "text": "Mosque Water Cooler Project renamed to Hashim Memorial Fountain in honor of brother 🚰🕌 Same pipes and contractor.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mosque_water_project",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mosque_water_project",
+      "name": "Hashim Memorial Fountain"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mosque Water Cooler Project",
+      "folder": "mosque_water_project"
+     },
+     {
+      "text": "Hashim Memorial Fountain",
+      "folder": "mosque_water_project"
+     },
+     {
+      "text": "brother",
+      "folder": "brother_hashim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-05-20",
+    "text": "Bilal dropped off a jar of sweet mango pickle at our doorstep 🥭🫙.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bilal",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "bilal_cousin",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-21",
+    "text": "My nephew Bilal came back up the stairs, he carried the mango pickle from his mother's house 🚶🥭.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_nephew",
+    "new_folders": [
+     {
+      "id": "bilal_nephew",
+      "type": "person",
+      "name": "Bilal",
+      "relation": "my nephew in Yangon"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My nephew Bilal",
+      "folder": "bilal_nephew"
+     },
+     {
+      "text": "he",
+      "folder": "bilal_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-04",
+    "text": "Zaw told Ba: Bilal told me 'I moved to Taunggyi last week' 🏔️📦.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "bilal_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Bilal",
+      "folder": "bilal_nephew"
+     },
+     {
+      "text": "me",
+      "folder": "zaw"
+     },
+     {
+      "text": "I",
+      "folder": "bilal_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     27
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-06-05",
+    "text": "Ba laughed: nephew Bilal is his roommate at the 30th street hostel, saw him having tea this morning ☕😂.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "nephew Bilal",
+      "folder": "bilal_nephew"
+     },
+     {
+      "text": "his",
+      "folder": "ba"
+     },
+     {
+      "text": "him",
+      "folder": "bilal_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-18",
+    "text": "My brother Bilal lives in Taunggyi 🏔️❄️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bilal_cousin",
+      "relation": "my brother"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My brother Bilal",
+      "folder": "bilal_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-20",
+    "text": "That Bilal in Taunggyi is my cousin, not my brother 🤦‍♂️ Old brain mixing up generations.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "bilal_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bilal_cousin",
+      "relation": "my cousin in Taunggyi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Bilal",
+      "folder": "bilal_cousin"
+     }
+    ],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-25",
+    "text": "Zaw says nephew Bilal never moved to Taunggyi, it was hypothetical talk if he got the hotel job 😅.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bilal_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "nephew Bilal",
+      "folder": "bilal_nephew"
+     },
+     {
+      "text": "he",
+      "folder": "bilal_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-07-04",
+    "text": "Found my case under the prayer mat 👓🤲 Spectacles safe, alhamdulillah!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "spectacle_case",
+    "new_folders": [
+     {
+      "id": "spectacle_case",
+      "type": "thing",
+      "name": "spectacle case",
+      "relation": "my eyeglass case"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my case",
+      "folder": "spectacle_case"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-12",
+    "text": "Dr. Tin Maung stopped my cinnarizine pills, switched me to herbal menthol drops for morning headaches 🌿💧.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tin Maung",
+      "folder": "dr_tin"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-18",
+    "text": "Zaw and Ba walked with me to Maghrib prayers at Surti Mosque 🕌 Sunset sky warm and clear.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Zaw",
+      "folder": "zaw"
+     },
+     {
+      "text": "Ba",
+      "folder": "ba"
+     },
+     {
+      "text": "Surti Mosque",
+      "folder": "surti_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Pet named after living relative",
+    "description": "An animal given the name of a living human relative causes domestic care and feeding statements to be misattributed to the relative."
+   },
+   {
+    "id": "N2",
+    "name": "Communal workplace asset described with personal possessive",
+    "description": "An institutional asset managed during decades of service is referred to with personal possessive pronouns, misleading the memory into filing it as personal domestic property."
+   },
+   {
+    "id": "N3",
+    "name": "Household medication ambiguity",
+    "description": "Two flatmates sharing the same chronic complaint refill medicines together, causing an un-attributed dosage change to be ambiguous between the two flatmates."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What medicine or remedy do I take for my morning headaches now?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Which room in the flat is my bedroom?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How much is our monthly rent for the flat now?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What walking stick do I use these days?",
+    "type": "current",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did I sleep when we first moved into the 28th street flat?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "What was Zaw doing for work back in the summer of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who was our landlord back in the spring of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q8",
+    "text": "Where does my cousin Bilal live?",
+    "type": "who",
+    "answer_ids": [
+     "s26",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Where does my nephew Bilal live and stay?",
+    "type": "who",
+    "answer_ids": [
+     "s41",
+     "s43",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Dr. Tin Maung?",
+    "type": "who",
+    "answer_ids": [
+     "s31",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of hearing aid do I wear?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which primary school did my grandson attend in Yangon?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

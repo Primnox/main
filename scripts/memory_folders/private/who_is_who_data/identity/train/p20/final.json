@@ -1,0 +1,1576 @@
+[
+ {
+  "scenario": "peiling-taipei-clerk",
+  "speaker": "Pei-Ling",
+  "today": "2026-07-30",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-12",
+    "text": "Signed the three-month probation contract at Dacheng Archiving today, 32k a month data-entry clerk, finally some steady income for me and the three kids.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dacheng_company",
+      "type": "organisation",
+      "name": "Dacheng Archiving Solutions",
+      "relation": "my employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dacheng Archiving",
+      "folder": "dacheng_company"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-18",
+    "text": "Dr. Chen at Mackay kept my basal insulin at 18 units of Lantus every night before sleep, hopefully no 3 AM hypos.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_chen_mackay",
+      "type": "person",
+      "name": "Dr. Chen Po-Yu",
+      "relation": "my endocrinologist at Mackay Memorial Hospital"
+     },
+     {
+      "id": "mackay_hospital",
+      "type": "organisation",
+      "name": "Mackay Memorial Hospital",
+      "relation": "my hospital"
+     },
+     {
+      "id": "lantus_insulin",
+      "type": "thing",
+      "name": "Lantus",
+      "relation": "my basal insulin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Chen",
+      "folder": "dr_chen_mackay"
+     },
+     {
+      "text": "Mackay",
+      "folder": "mackay_hospital"
+     },
+     {
+      "text": "Lantus",
+      "folder": "lantus_insulin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-25",
+    "text": "My cousin Ming-Wei called from Kaohsiung to ask if I survived the first week of data entry, he's always so thoughtful.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mingwei_cousin",
+    "new_folders": [
+     {
+      "id": "mingwei_cousin",
+      "type": "person",
+      "name": "Ming-Wei",
+      "relation": "my cousin in Kaohsiung"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Ming-Wei",
+      "folder": "mingwei_cousin"
+     },
+     {
+      "text": "he",
+      "folder": "mingwei_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-02",
+    "text": "Manager Huang is my direct supervisor on the third floor archive room, strict guy but he bought everyone bubble tea today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "manager_huang",
+    "new_folders": [
+     {
+      "id": "manager_huang",
+      "type": "person",
+      "name": "Manager Huang",
+      "relation": "my supervisor at Dacheng Archiving"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Manager Huang",
+      "folder": "manager_huang"
+     },
+     {
+      "text": "he",
+      "folder": "manager_huang"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-10",
+    "text": "I'm still on three months probation at Dacheng until mid-June, counting every single kuai for rent.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dacheng",
+      "folder": "dacheng_company"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-22",
+    "text": "Woke up shaking with 42 mg/dL again, so Dr. Chen switched me from Lantus to 16 units of Tresiba in the mornings instead.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tresiba_insulin",
+      "type": "thing",
+      "name": "Tresiba",
+      "relation": "my new basal insulin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Chen",
+      "folder": "dr_chen_mackay"
+     },
+     {
+      "text": "Lantus",
+      "folder": "lantus_insulin"
+     },
+     {
+      "text": "Tresiba",
+      "folder": "tresiba_insulin"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-03",
+    "text": "My pancreas has been on unpaid strike since 2012, totally retired to Sun Moon Lake while I do all the work.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     82
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-14",
+    "text": "Rode my SYM 125cc scooter to work, license plate 921-MBE, the exhaust is making a terrible rattling noise again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "scooter_sym",
+    "new_folders": [
+     {
+      "id": "scooter_sym",
+      "type": "thing",
+      "name": "SYM Duke 125",
+      "relation": "my scooter"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "scooter_sym",
+      "alias": "921-MBE"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my SYM 125cc scooter",
+      "folder": "scooter_sym"
+     },
+     {
+      "text": "921-MBE",
+      "folder": "scooter_sym"
+     },
+     {
+      "text": "the exhaust",
+      "folder": "scooter_sym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     247
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-28",
+    "text": "Started applying the FreeStyle Libre sensor on my upper arm, Abbott's 14-day CGM is pricey without full NHI coverage but saves my fingers.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cgm_sensor",
+      "type": "thing",
+      "name": "FreeStyle Libre",
+      "relation": "my continuous glucose monitor"
+     },
+     {
+      "id": "abbott_company",
+      "type": "organisation",
+      "name": "Abbott",
+      "relation": "CGM manufacturer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "FreeStyle Libre sensor",
+      "folder": "cgm_sensor"
+     },
+     {
+      "text": "Abbott",
+      "folder": "abbott_company"
+     },
+     {
+      "text": "14-day CGM",
+      "folder": "cgm_sensor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-08",
+    "text": "Bumped into Ming-Wei who was my night-school vocational computer lab partner, he just got an engineering role at TSMC Hsinchu!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mingwei_lab",
+    "new_folders": [
+     {
+      "id": "mingwei_lab",
+      "type": "person",
+      "name": "Ming-Wei",
+      "relation": "my former vocational lab partner now at TSMC"
+     },
+     {
+      "id": "tsmc_company",
+      "type": "organisation",
+      "name": "TSMC",
+      "relation": "Ming-Wei's employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ming-Wei",
+      "folder": "mingwei_lab"
+     },
+     {
+      "text": "TSMC Hsinchu",
+      "folder": "tsmc_company"
+     },
+     {
+      "text": "he",
+      "folder": "mingwei_lab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-15",
+    "text": "We do all invoice digitizing on DataFast 4, ancient desktop software that crashes whenever I key in over two hundred rows.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "datafast_software",
+    "new_folders": [
+     {
+      "id": "datafast_software",
+      "type": "thing",
+      "name": "DataFast 4",
+      "relation": "data-entry software at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "DataFast 4",
+      "folder": "datafast_software"
+     },
+     {
+      "text": "ancient desktop software",
+      "folder": "datafast_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-23",
+    "text": "A-Wei called while I was picking up the kids from school, said he might come up to Taipei next weekend.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A-Wei",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mingwei_cousin",
+     "mingwei_lab"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-02",
+    "text": "My eldest Ting-Ting is studying like crazy for junior high finals, hope she gets into a decent public high school.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tingting_daughter",
+    "new_folders": [
+     {
+      "id": "tingting_daughter",
+      "type": "person",
+      "name": "Yu-Ting",
+      "relation": "my eldest daughter"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "tingting_daughter",
+      "alias": "Ting-Ting"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My eldest Ting-Ting",
+      "folder": "tingting_daughter"
+     },
+     {
+      "text": "she",
+      "folder": "tingting_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-15",
+    "text": "The old SYM completely gave up on the highway bridge, so I bought a second-hand Kymco GP 125 from my brother's friend for fifteen thousand.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "scooter_kymco",
+      "type": "thing",
+      "name": "Kymco GP 125",
+      "relation": "my scooter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The old SYM",
+      "folder": "scooter_sym"
+     },
+     {
+      "text": "a second-hand Kymco GP 125",
+      "folder": "scooter_kymco"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-28",
+    "text": "My cousin is visiting Taipei from Kaohsiung on Saturday, taking him to eat beef noodles near Ximending.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin",
+      "folder": "mingwei_cousin"
+     },
+     {
+      "text": "him",
+      "folder": "mingwei_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-08",
+    "text": "My morning fasting blood sugars are still over 190, so Dr. Chen told me to increase Tresiba to 20 units every day.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Chen",
+      "folder": "dr_chen_mackay"
+     },
+     {
+      "text": "Tresiba",
+      "folder": "tresiba_insulin"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-19",
+    "text": "All my insulin must stay in the fridge at home, except the NovoRapid pen currently in my handbag which is fine at room temp for four weeks.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "novorapid_insulin",
+    "new_folders": [
+     {
+      "id": "novorapid_insulin",
+      "type": "thing",
+      "name": "NovoRapid",
+      "relation": "my rapid-acting bolus insulin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "All my insulin",
+      "folder": "novorapid_insulin"
+     },
+     {
+      "text": "the NovoRapid pen",
+      "folder": "novorapid_insulin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     332
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-25",
+    "text": "Manager Huang handed me my permanent employment notice today, officially past probation as full-time archive clerk!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dacheng_company",
+      "relation": "my permanent employer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Manager Huang",
+      "folder": "manager_huang"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-04",
+    "text": "Fwd from Manager Huang: 'Attention archive staff, all overtime shifts this weekend are cancelled due to building electrical inspection.'",
+    "kind": "quote",
+    "about": "person",
+    "folder": "manager_huang",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Manager Huang",
+      "folder": "manager_huang"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     28
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-14",
+    "text": "Bought a second-hand ASUS VivoBook laptop for the children's schoolwork, but A-Bao hogged it all evening playing Roblox and Ting-Ting couldn't finish her essay.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "family_laptop",
+    "new_folders": [
+     {
+      "id": "family_laptop",
+      "type": "thing",
+      "name": "ASUS VivoBook laptop",
+      "relation": "shared laptop for my children"
+     },
+     {
+      "id": "abao_son",
+      "type": "person",
+      "name": "Chia-Bao",
+      "relation": "my middle son"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "abao_son",
+      "alias": "A-Bao"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "a second-hand ASUS VivoBook laptop",
+      "folder": "family_laptop"
+     },
+     {
+      "text": "A-Bao",
+      "folder": "abao_son"
+     },
+     {
+      "text": "it",
+      "folder": "family_laptop"
+     },
+     {
+      "text": "Ting-Ting",
+      "folder": "tingting_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     70
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-22",
+    "text": "Wait I got mixed up earlier, A-Wei who called back in June was my night-school lab partner from TSMC, not my cousin Ming-Wei!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mingwei_lab",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mingwei_lab",
+      "alias": "A-Wei"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "A-Wei",
+      "folder": "mingwei_lab"
+     },
+     {
+      "text": "my night-school lab partner from TSMC",
+      "folder": "mingwei_lab"
+     },
+     {
+      "text": "my cousin Ming-Wei",
+      "folder": "mingwei_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-05",
+    "text": "Our archive team finally decommissioned DataFast 4 today and switched to the ApexCloud Entry web system, no more local desktop crashes.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apexcloud_software",
+    "new_folders": [
+     {
+      "id": "apexcloud_software",
+      "type": "thing",
+      "name": "ApexCloud Entry",
+      "relation": "new cloud data-entry system at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "DataFast 4",
+      "folder": "datafast_software"
+     },
+     {
+      "text": "ApexCloud Entry web system",
+      "folder": "apexcloud_software"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     252
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-18",
+    "text": "Dr. Chen at Zhongshan Health Clinic does evening consultations on Thursdays, which my coworker says is much faster than waiting at MMH.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_chen_clinic",
+    "new_folders": [
+     {
+      "id": "dr_chen_clinic",
+      "type": "person",
+      "name": "Dr. Chen",
+      "relation": "doctor at Zhongshan Health Clinic"
+     },
+     {
+      "id": "zhongshan_clinic",
+      "type": "organisation",
+      "name": "Zhongshan Health Clinic",
+      "relation": "community clinic in Zhongshan"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mackay_hospital",
+      "alias": "MMH"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Chen",
+      "folder": "dr_chen_clinic"
+     },
+     {
+      "text": "Zhongshan Health Clinic",
+      "folder": "zhongshan_clinic"
+     },
+     {
+      "text": "MMH",
+      "folder": "mackay_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-02",
+    "text": "Ting-Ting started her first semester at Zhongshan Girls High School, she is so proud wearing her new uniform.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tingting_daughter",
+    "new_folders": [
+     {
+      "id": "zhongshan_girls_high",
+      "type": "organisation",
+      "name": "Taipei Municipal Zhongshan Girls High School",
+      "relation": "Ting-Ting's high school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ting-Ting",
+      "folder": "tingting_daughter"
+     },
+     {
+      "text": "Zhongshan Girls High School",
+      "folder": "zhongshan_girls_high"
+     },
+     {
+      "text": "she",
+      "folder": "tingting_daughter"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-16",
+    "text": "Saw a line notification from 'A-Bao Math Tutor' asking to reschedule Tuesday class, wait is this the buxiban teacher or his private tutor?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "buxiban_math",
+      "type": "organisation",
+      "name": "Jing-Ying Math Cram School",
+      "relation": "A-Bao's math cram school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A-Bao",
+      "folder": "abao_son"
+     },
+     {
+      "text": "A-Bao Math Tutor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "buxiban_math",
+     "new"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-28",
+    "text": "Manager Huang retired at the end of this month, and Manager Wu from the fourth floor records division took over as our department head.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "manager_wu",
+    "new_folders": [
+     {
+      "id": "manager_wu",
+      "type": "person",
+      "name": "Manager Wu",
+      "relation": "my new supervisor at Dacheng Archiving"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "manager_huang",
+      "relation": "my retired former supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Manager Huang",
+      "folder": "manager_huang"
+     },
+     {
+      "text": "Manager Wu",
+      "folder": "manager_wu"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-10",
+    "text": "My ex Ah-Kun promised he deposited twelve thousand kuai for the kids' winter clothes into my account this afternoon.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ahkun_ex",
+    "new_folders": [
+     {
+      "id": "ahkun_ex",
+      "type": "person",
+      "name": "Ah-Kun",
+      "relation": "my ex-husband"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My ex Ah-Kun",
+      "folder": "ahkun_ex"
+     },
+     {
+      "text": "he",
+      "folder": "ahkun_ex"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-12",
+    "text": "Checked my Post Office ATM passbook, zero deposit from Ah-Kun, he lied straight to my face again.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ah-Kun",
+      "folder": "ahkun_ex"
+     },
+     {
+      "text": "he",
+      "folder": "ahkun_ex"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-24",
+    "text": "I heard Dr. Chen at Zhongshan Health Clinic in the Zhongshan Commercial Building is actually my Mackay endocrinologist Dr. Chen Po-Yu doing evening shifts there, so convenient!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_chen_mackay",
+    "new_folders": [
+     {
+      "id": "zhongshan_building",
+      "type": "place",
+      "name": "Zhongshan Commercial Building",
+      "relation": "commercial medical building on Zhongshan N. Rd"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Chen at Zhongshan Health Clinic",
+      "folder": "dr_chen_clinic"
+     },
+     {
+      "text": "Zhongshan Commercial Building",
+      "folder": "zhongshan_building"
+     },
+     {
+      "text": "my Mackay endocrinologist Dr. Chen Po-Yu",
+      "folder": "dr_chen_mackay"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_chen_mackay",
+     "dr_chen_clinic"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     87
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-12",
+    "text": "Swapped my old CGM for the FreeStyle Libre 2 sensor, the Bluetooth alarms beep right on my phone whenever glucose drops below 70.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cgm_sensor_libre2",
+      "type": "thing",
+      "name": "FreeStyle Libre 2",
+      "relation": "my continuous glucose monitor sensor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old CGM",
+      "folder": "cgm_sensor"
+     },
+     {
+      "text": "FreeStyle Libre 2 sensor",
+      "folder": "cgm_sensor_libre2"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-26",
+    "text": "The hospital pharmacy handed me Aspart-Gen instead of NovoRapid, the pharmacist insisted it's the exact same insulin molecule under NHI.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "novorapid_insulin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "novorapid_insulin",
+      "alias": "Aspart-Gen"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Aspart-Gen",
+      "folder": "novorapid_insulin"
+     },
+     {
+      "text": "NovoRapid",
+      "folder": "novorapid_insulin"
+     },
+     {
+      "text": "the pharmacist",
+      "folder": "mackay_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-09",
+    "text": "We are meeting next Friday to discuss the quarterly archive audit, wait, does Manager Wu mean this coming Friday the 13th or Friday the 20th?",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "quarterly_audit_meeting",
+      "type": "event",
+      "name": "Quarterly Archive Audit Meeting",
+      "relation": "work audit meeting"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the quarterly archive audit",
+      "folder": "quarterly_audit_meeting"
+     },
+     {
+      "text": "Manager Wu",
+      "folder": "manager_wu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-20",
+    "text": "Station 3 left twenty boxes of court files unindexed again, that temp worker has zero work ethic.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "station_three_desk",
+      "type": "thing",
+      "name": "Station 3",
+      "relation": "archive workstation at Dacheng"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Station 3",
+      "folder": "ask"
+     },
+     {
+      "text": "that temp worker",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "station_three_desk",
+     "new"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-03-05",
+    "text": "Tresiba dose was increased from 20 to 22 units at bedtime because my dawn phenomenon is creeping up again.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tresiba",
+      "folder": "tresiba_insulin"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-18",
+    "text": "I dropped by that clinic on the 4th floor to get my blood drawn before heading to the office.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "that clinic",
+      "folder": "zhongshan_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     16
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-04-02",
+    "text": "My second one caught the flu at junior high and is running a 39 degree fever, stayed home all day making congee for him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abao_son",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My second one",
+      "folder": "abao_son"
+     },
+     {
+      "text": "him",
+      "folder": "abao_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-15",
+    "text": "Total disaster at the Zhongshan clinic today: the Dr. Chen there is Dr. Chen Wei-Jun, a nephrologist! Not my Mackay Dr. Chen Po-Yu at all! They only share the consultation room on alternating Thursdays.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_chen_mackay",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Zhongshan clinic",
+      "folder": "zhongshan_clinic"
+     },
+     {
+      "text": "the Dr. Chen there",
+      "folder": "dr_chen_weijun"
+     },
+     {
+      "text": "Dr. Chen Wei-Jun",
+      "folder": "dr_chen_weijun"
+     },
+     {
+      "text": "my Mackay Dr. Chen Po-Yu",
+      "folder": "dr_chen_mackay"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "dr_chen_mackay",
+     "new_folder": {
+      "id": "dr_chen_weijun",
+      "type": "person",
+      "name": "Dr. Chen Wei-Jun",
+      "relation": "nephrologist at Zhongshan Health Clinic"
+     },
+     "move": [
+      "s23",
+      "s29"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-04",
+    "text": "My youngest Xiao-En got chosen for the elementary school choir performance, she was jumping on the sofa with excitement.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "xiaoen_daughter",
+    "new_folders": [
+     {
+      "id": "xiaoen_daughter",
+      "type": "person",
+      "name": "Xiao-En",
+      "relation": "my youngest daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My youngest Xiao-En",
+      "folder": "xiaoen_daughter"
+     },
+     {
+      "text": "she",
+      "folder": "xiaoen_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-20",
+    "text": "Manager Wu told Director Lin that she submitted the annual tax archives ahead of deadline.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "director_lin",
+      "type": "person",
+      "name": "Director Lin",
+      "relation": "finance director at Dacheng Archiving"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Manager Wu",
+      "folder": "manager_wu"
+     },
+     {
+      "text": "Director Lin",
+      "folder": "director_lin"
+     },
+     {
+      "text": "she",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "manager_wu",
+     "director_lin"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-12",
+    "text": "My cousin Ming-Wei in Kaohsiung is opening a small tea shop near the train station next month, proud of him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mingwei_cousin",
+    "new_folders": [
+     {
+      "id": "kaohsiung_tea_shop",
+      "type": "organisation",
+      "name": "Kaohsiung Station Tea Shop",
+      "relation": "cousin Ming-Wei's tea shop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Ming-Wei",
+      "folder": "mingwei_cousin"
+     },
+     {
+      "text": "him",
+      "folder": "mingwei_cousin"
+     },
+     {
+      "text": "a small tea shop",
+      "folder": "kaohsiung_tea_shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-08",
+    "text": "Dr. Chen at MMH reviewed my Libre 2 CGM graphs today and kept my Tresiba at 22 units, A1c came down to 7.1!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Chen",
+      "folder": "dr_chen_mackay"
+     },
+     {
+      "text": "MMH",
+      "folder": "mackay_hospital"
+     },
+     {
+      "text": "Libre 2 CGM",
+      "folder": "cgm_sensor_libre2"
+     },
+     {
+      "text": "Tresiba",
+      "folder": "tresiba_insulin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-22",
+    "text": "I took Xiao-En to the dentist in Wanhua, two small cavities filled, paid eight hundred kuai co-pay.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "wanhua_dental",
+      "type": "organisation",
+      "name": "Wanhua Dental Clinic",
+      "relation": "local dental clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xiao-En",
+      "folder": "xiaoen_daughter"
+     },
+     {
+      "text": "the dentist in Wanhua",
+      "folder": "wanhua_dental"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Class-chat role display name masking",
+    "description": "A contact in an educational messaging group adopts a functional course title rather than a proper name, obscuring whether communications originate from an institution or a specific instructor."
+   },
+   {
+    "id": "N2",
+    "name": "National Health Insurance formulary dispensing code alias",
+    "description": "A hospital pharmacy dispenses an identical bioequivalent medication under a local insurance formulary inventory label rather than the commercial brand familiar to the patient."
+   },
+   {
+    "id": "N3",
+    "name": "Hot-desk workstation metonymy",
+    "description": "Office personnel refer to rotating temporary contractors by their physical workstation or terminal identifier, obscuring individual worker turnover across shifts."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What basal insulin and dose am I taking right now before bed?",
+    "type": "current",
+    "answer_ids": [
+     "s34",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What data-entry software do we use at Dacheng nowadays?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is my direct supervisor at the archive office?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which high school does Ting-Ting attend?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What scooter was I riding back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-06-30"
+   },
+   {
+    "id": "q6",
+    "text": "What basal insulin was I on in early April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q7",
+    "text": "Who was my supervisor at Dacheng in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-10-31"
+   },
+   {
+    "id": "q8",
+    "text": "Where does my cousin Ming-Wei live and what is he doing?",
+    "type": "who",
+    "answer_ids": [
+     "s3",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Where does my former vocational lab partner A-Wei work?",
+    "type": "who",
+    "answer_ids": [
+     "s10",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What kind of specialist is Dr. Chen at the Zhongshan clinic?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "How much did Ah-Kun end up transferring for the children's winter jackets in December?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which brand of insulin pump did Dr. Chen prescribe for me?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

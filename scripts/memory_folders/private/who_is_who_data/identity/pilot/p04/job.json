@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "K",
+ "who": "a parliamentary researcher in Kigali, 42, single parent of one; health: long COVID; money: paying off student debt",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "formal and polite"
+ ],
+ "today": "2026-03-15",
+ "cases": [
+  12,
+  53,
+  65,
+  73,
+  91,
+  227,
+  230,
+  315,
+  319,
+  323,
+  329,
+  334,
+  425,
+  427
+ ],
+ "combos": [
+  "C"
+ ]
+}

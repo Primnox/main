@@ -1,0 +1,1515 @@
+[
+ {
+  "scenario": "jemal-addis-ababa-fish-auctioneer",
+  "speaker": "Jemal",
+  "today": "2026-04-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "- Started another year as auctioneer at Megnagna fish market. Calling bids six mornings a week from 4:30 AM, voice holding up well.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "megnagna_market",
+      "type": "place",
+      "name": "Megnagna Fish Market",
+      "relation": "my workplace in Addis Ababa"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Megnagna fish market",
+      "folder": "megnagna_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "- Yared Kassa brings fresh tilapia and catfish from Lake Ziway every Tuesday and Friday morning in his refrigerated truck.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [
+     {
+      "id": "yared_supplier",
+      "type": "person",
+      "name": "Yared Kassa",
+      "relation": "fish supplier from Lake Ziway"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-22",
+    "text": "- Budgeted my 2025 finances: depositing 12,000 birr each month into the CBE housing scheme toward a two-bedroom condominium in Ayat.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cbe_savings",
+      "type": "organisation",
+      "name": "Commercial Bank of Ethiopia Housing Scheme",
+      "relation": "my condo savings scheme"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "CBE housing scheme",
+      "folder": "cbe_savings"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-05",
+    "text": "- Gash Girma is my auction manager at Megnagna, setting our morning pace and resolving price disputes between wholesale buyers.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "girma_manager",
+    "new_folders": [
+     {
+      "id": "girma_manager",
+      "type": "person",
+      "name": "Gash Girma",
+      "relation": "my auction manager at Megnagna market"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gash Girma",
+      "folder": "girma_manager"
+     },
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-18",
+    "text": "- The main cold warehouse at the south gate operates under the registered trade name Abyssinia Cold Store.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cold_store",
+    "new_folders": [
+     {
+      "id": "cold_store",
+      "type": "place",
+      "name": "Abyssinia Cold Store",
+      "relation": "fish storage facility at south gate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abyssinia Cold Store",
+      "folder": "cold_store"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-02",
+    "text": "- The cooperative opened Cold Room 2 right next to Cold Room 1 today. We placed the entire Nile perch consignment in the colder room.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cold_store",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cold Room 2",
+      "folder": "cold_store"
+     },
+     {
+      "text": "Cold Room 1",
+      "folder": "cold_store"
+     },
+     {
+      "text": "the colder room",
+      "folder": "cold_store"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-15",
+    "text": "- Paid the landlord 15,000 birr total for our Kazanchis flat. My flatmates Henok and Sisay and I split it evenly at 5,000 birr each.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "henok",
+      "type": "person",
+      "name": "Henok",
+      "relation": "my flatmate"
+     },
+     {
+      "id": "sisay",
+      "type": "person",
+      "name": "Sisay",
+      "relation": "my flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-01",
+    "text": "- Fried fresh asa tibs with injera for dinner. Henok loves burning hot berbere on his fish, but Sisay cannot tolerate spicy food at all.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-14",
+    "text": "- A contact named Jerry messaged me on Telegram, offering to expedite my CBE housing scheme documentation and queue verification.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jerry_contact",
+    "new_folders": [
+     {
+      "id": "jerry_contact",
+      "type": "person",
+      "name": "Jerry",
+      "relation": "contact offering housing registration help"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jerry",
+      "folder": "jerry_contact"
+     },
+     {
+      "text": "CBE",
+      "folder": "cbe_savings"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-28",
+    "text": "- Wholesale buyer Kaleb bids on Telegram under the username LakeShark, but on the morning SMS broadcast he uses Abba Asa. Same trader behind both profiles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kaleb_buyer",
+    "new_folders": [
+     {
+      "id": "kaleb_buyer",
+      "type": "person",
+      "name": "Kaleb",
+      "relation": "wholesale fish buyer at Megnagna"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kaleb_buyer",
+      "alias": "LakeShark"
+     },
+     {
+      "folder": "kaleb_buyer",
+      "alias": "Abba Asa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kaleb",
+      "folder": "kaleb_buyer"
+     },
+     {
+      "text": "LakeShark",
+      "folder": "kaleb_buyer"
+     },
+     {
+      "text": "Abba Asa",
+      "folder": "kaleb_buyer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     226
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-10",
+    "text": "- Bought a sturdy Nokia keypad phone to use on the auction floor so damp fish hands don't ruin my smartphone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "nokia_phone",
+      "type": "thing",
+      "name": "Nokia keypad phone",
+      "relation": "my work phone for auction floor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nokia keypad phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-25",
+    "text": "- Drivers at the tea kiosk keep gossiping about Sheger Ice, an alleged modern blast-freezer depot in Gelan, but nobody knows if it actually exists.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "sheger_ice",
+    "new_folders": [
+     {
+      "id": "sheger_ice",
+      "type": "organisation",
+      "name": "Sheger Ice",
+      "relation": "alleged blast-freezer depot in Gelan"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sheger Ice",
+      "folder": "sheger_ice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     320
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-08",
+    "text": "- A man named Fikru inspected our auction stalls today holding a municipal clipboard; he is the municipal hygiene inspector checking our fish refrigeration records.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fikru",
+    "new_folders": [
+     {
+      "id": "fikru",
+      "type": "person",
+      "name": "Fikru",
+      "relation": "municipal hygiene inspector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fikru",
+      "folder": "fikru"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-20",
+    "text": "- Henok told me Jerry is just the nickname of Yared Kassa, my Lake Ziway fish supplier. Good to connect the two names together.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "yared_supplier",
+      "alias": "Jerry"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "Jerry",
+      "folder": "jerry_contact"
+     },
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "yared_supplier",
+     "jerry_contact"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-04",
+    "text": "- Sisay says Jerry told him he is quitting his job to run a timber depot in Adama with Sisay's cousin Dawit.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [
+     {
+      "id": "dawit_cousin",
+      "type": "person",
+      "name": "Dawit",
+      "relation": "Sisay's cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     },
+     {
+      "text": "Jerry",
+      "folder": "yared_supplier"
+     },
+     {
+      "text": "Dawit",
+      "folder": "dawit_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-19",
+    "text": "- The Megnagna cooperative recruited Eden as an apprentice auctioneer. They have great projection and called their first crate of catfish this morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "eden_apprentice",
+    "new_folders": [
+     {
+      "id": "eden_apprentice",
+      "type": "person",
+      "name": "Eden",
+      "relation": "apprentice auctioneer at Megnagna"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     },
+     {
+      "text": "Eden",
+      "folder": "eden_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-02",
+    "text": "- Rehearsing for our Victory of Adwa community play in Piassa tonight. I play Dejazmach Balcha, holding the mountain pass with artillery fire.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dejazmach Balcha",
+      "folder": "speaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-15",
+    "text": "- Market cooperative established a mandatory auction floor price of 210 birr per kilo for Grade 1 Nile perch across all stalls.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "megnagna_market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-01",
+    "text": "- Almaz officially took charge as our auction manager at Megnagna today; Gash Girma stepped down to serve as senior advisor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "almaz_manager",
+    "new_folders": [
+     {
+      "id": "almaz_manager",
+      "type": "person",
+      "name": "Almaz",
+      "relation": "my auction manager at Megnagna"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "girma_manager",
+      "relation": "senior advisor and former auction manager"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Almaz",
+      "folder": "almaz_manager"
+     },
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     },
+     {
+      "text": "Gash Girma",
+      "folder": "girma_manager"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-18",
+    "text": "- The south gate cold store unveiled a new sign: Rift Valley Cold Chain. The facility was merely renamed for corporate branding, not replaced by a new enterprise.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cold_store",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "cold_store",
+      "name": "Rift Valley Cold Chain"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Rift Valley Cold Chain",
+      "folder": "cold_store"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-05",
+    "text": "- Correcting my dinner note from April: it is Sisay who loves scorching hot berbere on fried fish, while Henok gets severe heartburn from chili.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     },
+     {
+      "text": "Henok",
+      "folder": "henok"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     73
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-22",
+    "text": "- Total confusion cleared up: Jerry is actually Yared Tadesse, Henok's college friend who works at CBE bank, not Yared Kassa my fish supplier! Jerry never supplied fish in his life.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "yared_supplier",
+      "alias": ""
+     },
+     {
+      "folder": "yared_banker",
+      "alias": "Jerry"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jerry",
+      "folder": "yared_banker"
+     },
+     {
+      "text": "Yared Tadesse",
+      "folder": "yared_banker"
+     },
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "CBE",
+      "folder": "cbe_savings"
+     },
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "yared_supplier",
+     "new_folder": {
+      "id": "yared_banker",
+      "type": "person",
+      "name": "Yared Tadesse",
+      "relation": "bank loan officer at CBE"
+     },
+     "move": [
+      "s9"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-08",
+    "text": "- Increased my monthly CBE housing scheme savings from 12,000 to 16,000 birr after our auctioneers union secured an increased commission rate.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "CBE housing scheme",
+      "folder": "cbe_savings"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-25",
+    "text": "- Discovered that Fikru is not a health inspector. He is actually a city revenue auditor auditing stall transaction books for municipal tax compliance.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "fikru",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "fikru",
+      "relation": "city revenue tax auditor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Fikru",
+      "folder": "fikru"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-10",
+    "text": "- Retracting my note about the 210 birr floor price: the cooperative withdrew the minimum floor rule entirely after restaurant buyers boycotted the morning auction.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "megnagna_market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     81
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-28",
+    "text": "- Henok pushed a commit with updated catfish prices to the ziway-rates branch of our addis-fish-prices repo, but the branch has not been merged into main yet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "addis_fish_repo",
+    "new_folders": [
+     {
+      "id": "addis_fish_repo",
+      "type": "thing",
+      "name": "addis-fish-prices",
+      "relation": "GitHub repository for market auction logs"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "addis-fish-prices",
+      "folder": "addis_fish_repo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-14",
+    "text": "- Landlord increased our Kazanchis flat rent to 18,000 birr total; Henok, Sisay and I now each pay 6,000 birr every month.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     },
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-22",
+    "text": "- Dawit called asking if he could store two spare vehicle tires in our flat compound for a week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dawit",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dawit_cousin",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-23",
+    "text": "- Sisay confirmed it was his cousin Dawit visiting from Adama who needed to store the tires.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dawit_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     },
+     {
+      "text": "Dawit",
+      "folder": "dawit_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-02-05",
+    "text": "- Market traders keep telling newcomers that Gash Girma retired completely, but he did not; he merely cut back his work to calling Friday morning auctions as an advisor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "girma_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gash Girma",
+      "folder": "girma_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     328
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-12",
+    "text": "- Eden ran the entire Tuesday auction alone today. She did an exceptional job, though they still prefer singular they/them when we introduce them to cooperative elders.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "eden_apprentice",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Eden",
+      "folder": "eden_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-18",
+    "text": "- Yared called to say our 2 PM appointment tomorrow needs to be pushed back to Friday morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yared",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "yared_supplier",
+     "yared_banker"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-19",
+    "text": "- To clarify: it was Yared Kassa the fish supplier who called about the delivery appointment, not Yared Tadesse from CBE bank.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     },
+     {
+      "text": "Yared Tadesse",
+      "folder": "yared_banker"
+     },
+     {
+      "text": "CBE",
+      "folder": "cbe_savings"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-28",
+    "text": "- Yared Kassa shifted his regular fish delivery runs from Tuesday and Friday to Monday and Thursday mornings to avoid highway bottlenecks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yared_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-08",
+    "text": "- If Henok had accepted that auditing position in Dire Dawa three years ago, he would be a senior director by now instead of splitting water bills in Kazanchis.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "henok",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Henok",
+      "folder": "henok"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     316
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-15",
+    "text": "- The market installed Cold Room 3, a deep-freeze unit. Now when porters say 'store the perch in the colder room', nobody knows whether they mean Room 2 or Room 3.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cold_store",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cold Room 3",
+      "folder": "cold_store"
+     },
+     {
+      "text": "the colder room",
+      "folder": "cold_store"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     330
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-22",
+    "text": "- Can you check: who was Gash Girma's former manager when he headed regional distribution at the state fisheries corporation before coming to Megnagna?",
+    "kind": "question",
+    "about": "person",
+    "folder": "girma_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gash Girma",
+      "folder": "girma_manager"
+     },
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-25",
+    "text": "- Girma sent a Telegram message asking if we need a 50-kilo sack of teff dropped off at the flat.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Girma",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "girma_manager",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-26",
+    "text": "- Gash Girma confirmed he was bringing the teff from his family's farm in Bishoftu when he visits Addis on Friday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "girma_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gash Girma",
+      "folder": "girma_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-02",
+    "text": "- Listening to two radio serials: the character Melaku in EBC's drama Yeketemew Neger is a corrupt banker, while Melaku in Fana FM's Ye-Ewket Fana is an honorable village teacher.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "radio_dramas",
+    "new_folders": [
+     {
+      "id": "radio_dramas",
+      "type": "thing",
+      "name": "EBC and Fana radio dramas",
+      "relation": "radio soap operas I follow"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Melaku",
+      "folder": "radio_dramas"
+     },
+     {
+      "text": "Yeketemew Neger",
+      "folder": "radio_dramas"
+     },
+     {
+      "text": "Ye-Ewket Fana",
+      "folder": "radio_dramas"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-07",
+    "text": "- Watched the stage play of Oromay at National Theatre. The character Roman is dramatized as a bold underground activist, completely unlike the timid government typist in Baalu Girma's original novel.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "oromay_work",
+    "new_folders": [
+     {
+      "id": "oromay_work",
+      "type": "thing",
+      "name": "Oromay novel and stage adaptation",
+      "relation": "novel and theatre adaptation I follow"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Roman",
+      "folder": "oromay_work"
+     },
+     {
+      "text": "Oromay",
+      "folder": "oromay_work"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     406
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-12",
+    "text": "- During a bitter price argument at the dock, Kaleb shouted 'I am not your buyer!' but his registered wholesale license with our market cooperative is still valid.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kaleb_buyer",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaleb",
+      "folder": "kaleb_buyer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     429
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-16",
+    "text": "- Received a WhatsApp text from +251911448822 about fish crates. That was formerly supplier Yared Kassa's mobile number, but Ethio Telecom reassigned it to a grain trader named Birhanu.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "birhanu_merchant",
+    "new_folders": [
+     {
+      "id": "birhanu_merchant",
+      "type": "person",
+      "name": "Birhanu",
+      "relation": "grain merchant using Yared's former phone number"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yared Kassa",
+      "folder": "yared_supplier"
+     },
+     {
+      "text": "Birhanu",
+      "folder": "birhanu_merchant"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-19",
+    "text": "- Sisay thought Henok Kassahun and my loan officer Yared Kassahun are brothers because of their second name, but Kassahun is only their fathers' name—they belong to completely different families.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "henok",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sisay",
+      "folder": "sisay"
+     },
+     {
+      "text": "Henok Kassahun",
+      "folder": "henok"
+     },
+     {
+      "text": "Yared Kassahun",
+      "folder": "yared_banker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-22",
+    "text": "- The Megnagna Municipal Trade Bureau moved its operations into Megenagna Plaza tower. Market porters thought the historic brick hall was shutting down, but only the government office relocated.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "megnagna_market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-24",
+    "text": "- Cut my auction schedule from six mornings to four mornings a week so I have weekdays to handle my housing title deeds.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-25",
+    "text": "- Dropped my old Nokia keypad phone into a water barrel; replaced it with a rugged water-resistant Tecno feature phone for dock calling.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tecno_phone",
+      "type": "thing",
+      "name": "Tecno feature phone",
+      "relation": "my new work phone for the auction floor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nokia keypad phone",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "Tecno feature phone",
+      "folder": "tecno_phone"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-26",
+    "text": "- Walked 12,000 steps from Megnagna to Piassa for herbal tea. At 53, my joints and blood pressure remain in excellent health.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Megnagna",
+      "folder": "megnagna_market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared phone number reassignment",
+    "description": "A contact phone number formerly belonging to one person is reassigned by the telecom provider to another person, leading to incoming messages from that number being misattributed."
+   },
+   {
+    "id": "N2",
+    "name": "Patronymic name mistaken for family surname",
+    "description": "In patronymic naming systems, two individuals sharing the same father's given name are mistakenly assumed to belong to the same family or to be siblings."
+   },
+   {
+    "id": "N3",
+    "name": "Equating an organizational role with the building housing it",
+    "description": "Using the name of a municipal building interchangeably with an agency operating inside it, causing the relocation of the office to look like the closure of the landmark."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "How much am I currently saving each month into my CBE housing scheme?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who manages the morning auctions at Megnagna market right now?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Which mornings each week does Yared bring fish deliveries from Lake Ziway?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is my current monthly rent share for the flat in Kazanchis?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "How many mornings a week was I running auctions back in mid-2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q6",
+    "text": "What was the registered name of the south gate cold storage facility in early 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q7",
+    "text": "Which Yared is Henok's college friend who works at Commercial Bank of Ethiopia?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Which of my flatmates cannot tolerate spicy berbere food?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What is Fikru's actual job title and reason for visiting our auction stalls?",
+    "type": "who",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who uses the usernames LakeShark and Abba Asa when placing wholesale fish orders?",
+    "type": "who",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is the license plate number of Yared Kassa's refrigerated delivery truck?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What brand of blood pressure medication did my doctor prescribe at the clinic?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "T",
+ "who": "a taxi dispatcher in Fukuoka, 59, newly married; health: long COVID; money: saving for a house",
+ "style": [
+  "sarcastic humour",
+  "mixes in words from their own language"
+ ],
+ "today": "2026-08-15",
+ "cases": [
+  25,
+  30,
+  41,
+  50,
+  55,
+  77,
+  83,
+  90,
+  96,
+  256,
+  409,
+  412,
+  428,
+  470
+ ],
+ "combos": [
+  "E"
+ ]
+}

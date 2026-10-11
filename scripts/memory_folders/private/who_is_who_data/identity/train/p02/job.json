@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "L",
+ "who": "a pharmacy technician in Valpara\u00edso, 23, married, no children; health: type 1 diabetes; money: on a pension",
+ "style": [
+  "chatty, tells stories",
+  "uses lots of abbreviations (tmrw, pls, bc)"
+ ],
+ "today": "2026-05-09",
+ "cases": [
+  15,
+  52,
+  66,
+  78,
+  80,
+  91,
+  94,
+  103,
+  105,
+  227,
+  261,
+  324,
+  334,
+  414
+ ],
+ "combos": [
+  "C"
+ ]
+}

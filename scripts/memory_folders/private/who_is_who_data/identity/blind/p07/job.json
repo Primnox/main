@@ -1,0 +1,34 @@
+{
+ "writer": "gemini-3.7-flash-high",
+ "letter": "T",
+ "who": "a wedding photographer in El Paso, 19, single parent of one; health: chronic back pain; money: paycheck to paycheck",
+ "style": [
+  "uses emoji",
+  "very terse, few words"
+ ],
+ "today": "2026-04-30",
+ "cases": [
+  6,
+  8,
+  18,
+  19,
+  32,
+  67,
+  71,
+  88,
+  92,
+  225,
+  245,
+  256,
+  347,
+  348,
+  352,
+  408,
+  422,
+  446
+ ],
+ "combos": [
+  "B",
+  "G"
+ ]
+}

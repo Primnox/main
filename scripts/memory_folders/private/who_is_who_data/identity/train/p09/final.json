@@ -1,0 +1,1659 @@
+[
+ {
+  "scenario": "rachid-casablanca-call-centre-agent",
+  "speaker": "Rachid",
+  "today": "2026-07-30",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-01",
+    "text": "I finally got hired at Atlas Support, I just hope my breathing holds up for the long shifts because this long COVID is no joke.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "atlas_support",
+      "type": "organisation",
+      "name": "Atlas Support",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlas Support",
+      "folder": "atlas_support"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-05",
+    "text": "My sister Fatima said she'll help with the rent this month if my shifts get cut, she always worries about my finances.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatima_sister",
+    "new_folders": [
+     {
+      "id": "fatima_sister",
+      "type": "person",
+      "name": "Fatima",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Fatima",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "she",
+      "folder": "fatima_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-10",
+    "text": "Dr. Bennis at the clinic says my lungs will take months to clear up, I feel so exhausted all the time.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_bennis",
+    "new_folders": [
+     {
+      "id": "dr_bennis",
+      "type": "person",
+      "name": "Dr. Bennis",
+      "relation": "my doctor"
+     },
+     {
+      "id": "the_clinic",
+      "type": "organisation",
+      "name": null,
+      "relation": "the clinic I visit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Bennis",
+      "folder": "dr_bennis"
+     },
+     {
+      "text": "the clinic",
+      "folder": "the_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-15",
+    "text": "We adopted a little stray, we called him Youssef, the same name as our uncle Youssef, it's so confusing but he has the same grumpy face.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "youssef_cat",
+    "new_folders": [
+     {
+      "id": "youssef_cat",
+      "type": "pet",
+      "name": "Youssef",
+      "relation": "my cat"
+     },
+     {
+      "id": "uncle_youssef",
+      "type": "person",
+      "name": "Youssef",
+      "relation": "my uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "him",
+      "folder": "youssef_cat"
+     },
+     {
+      "text": "Youssef",
+      "folder": "youssef_cat"
+     },
+     {
+      "text": "our uncle Youssef",
+      "folder": "uncle_youssef"
+     },
+     {
+      "text": "he",
+      "folder": "youssef_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2,
+     85,
+     112
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-20",
+    "text": "The twins, Hassan and Husseyn, from next door came to see Youssef and brought him a toy.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "the_twins",
+    "new_folders": [
+     {
+      "id": "the_twins",
+      "type": "group",
+      "name": "The twins",
+      "relation": "my neighbors"
+     },
+     {
+      "id": "hassan_neighbor",
+      "type": "person",
+      "name": "Hassan",
+      "relation": "my neighbor"
+     },
+     {
+      "id": "husseyn_neighbor",
+      "type": "person",
+      "name": "Husseyn",
+      "relation": "my neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The twins",
+      "folder": "the_twins"
+     },
+     {
+      "text": "Hassan",
+      "folder": "hassan_neighbor"
+     },
+     {
+      "text": "Husseyn",
+      "folder": "husseyn_neighbor"
+     },
+     {
+      "text": "Youssef",
+      "folder": "youssef_cat"
+     },
+     {
+      "text": "him",
+      "folder": "youssef_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-01",
+    "text": "My manager at Atlas, Amina, told me I need to be faster on the calls, but how can I when I'm coughing?",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amina_manager",
+    "new_folders": [
+     {
+      "id": "amina_manager",
+      "type": "person",
+      "name": "Amina",
+      "relation": "my manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My manager at Atlas",
+      "folder": "amina_manager"
+     },
+     {
+      "text": "Amina",
+      "folder": "amina_manager"
+     },
+     {
+      "text": "Atlas",
+      "folder": "atlas_support"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-05",
+    "text": "I use this used Samsung phone as my main work phone, though Fatima and I share it to save money.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung phone",
+      "relation": "my shared work phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung phone",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "Fatima",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "it",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     70
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-10",
+    "text": "I only take my inhaler before a shift if the air is dusty, otherwise it makes my heart race too much and I panic.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inhaler",
+    "new_folders": [
+     {
+      "id": "inhaler",
+      "type": "thing",
+      "name": "inhaler",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my inhaler",
+      "folder": "inhaler"
+     },
+     {
+      "text": "it",
+      "folder": "inhaler"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     327
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-15",
+    "text": "The screen on the Samsung is totally shattered after I dropped it on the hard tiles in the kitchen.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Samsung",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "it",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-02",
+    "text": "Mr. Tazi's repair shop fixed the screen, well, his son Tariq runs it now because the old man's eyesight is failing, but everyone still calls it Tazi's.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tazi_shop",
+    "new_folders": [
+     {
+      "id": "tazi_shop",
+      "type": "organisation",
+      "name": "Tazi's repair shop",
+      "relation": "repair shop"
+     },
+     {
+      "id": "mr_tazi",
+      "type": "person",
+      "name": "Mr. Tazi",
+      "relation": "repair shop founder"
+     },
+     {
+      "id": "tariq_tazi",
+      "type": "person",
+      "name": "Tariq",
+      "relation": "repair shop manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Tazi's repair shop",
+      "folder": "tazi_shop"
+     },
+     {
+      "text": "his",
+      "folder": "mr_tazi"
+     },
+     {
+      "text": "son Tariq",
+      "folder": "tariq_tazi"
+     },
+     {
+      "text": "it",
+      "folder": "tazi_shop"
+     },
+     {
+      "text": "Tazi's",
+      "folder": "tazi_shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-05",
+    "text": "Speaking of Tariq, he took his thing from that place over there, the one we talked about.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tariq_tazi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tariq",
+      "folder": "tariq_tazi"
+     },
+     {
+      "text": "he",
+      "folder": "tariq_tazi"
+     },
+     {
+      "text": "his",
+      "folder": "tariq_tazi"
+     },
+     {
+      "text": "that place over there",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     14,
+     18,
+     24
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-10",
+    "text": "Fatima found an old photo of our grandfather Youssef in his army uniform, it looks so different from the frail man I remember.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "grandfather_photo",
+    "new_folders": [
+     {
+      "id": "grandfather_photo",
+      "type": "thing",
+      "name": "photo of grandfather Youssef",
+      "relation": "family photo"
+     },
+     {
+      "id": "grandfather_youssef",
+      "type": "person",
+      "name": "Youssef",
+      "relation": "my grandfather"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fatima",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "our grandfather Youssef",
+      "folder": "grandfather_youssef"
+     },
+     {
+      "text": "his",
+      "folder": "grandfather_youssef"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112,
+     234
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-01",
+    "text": "I got a completely new phone, a Xiaomi, because the Samsung was just acting crazy after the screen fix, and honestly I can't risk losing shifts.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "xiaomi_phone",
+    "new_folders": [
+     {
+      "id": "xiaomi_phone",
+      "type": "thing",
+      "name": "Xiaomi phone",
+      "relation": "my main work phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a Xiaomi",
+      "folder": "xiaomi_phone"
+     },
+     {
+      "text": "the Samsung",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-15",
+    "text": "The old Samsung is just sitting in the bottom drawer of my desk now, completely useless to me.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The old Samsung",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-06-01",
+    "text": "My new neighbor Karim is very quiet, he barely says hello when I see him in the hallway.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "karim_neighbor",
+    "new_folders": [
+     {
+      "id": "karim_neighbor",
+      "type": "person",
+      "name": "Karim",
+      "relation": "my neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My new neighbor Karim",
+      "folder": "karim_neighbor"
+     },
+     {
+      "text": "he",
+      "folder": "karim_neighbor"
+     },
+     {
+      "text": "him",
+      "folder": "karim_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-05",
+    "text": "My supervisor moved me to the evening shift, she says it's less stressful.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amina_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My supervisor",
+      "folder": "amina_manager"
+     },
+     {
+      "text": "she",
+      "folder": "amina_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-20",
+    "text": "I gave the Samsung to Fatima to use as a backup, she said she might need it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Samsung",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "Fatima",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "she",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "it",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-05",
+    "text": "Fatima actually just sold the Samsung to a guy at the market for 200 dirhams, she was so proud of herself.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fatima",
+      "folder": "fatima_sister"
+     },
+     {
+      "text": "the Samsung",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "she",
+      "folder": "fatima_sister"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-10",
+    "text": "Karim was so talkative today, he told me all about his job at the port.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "karim_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Karim",
+      "folder": "karim_neighbor"
+     },
+     {
+      "text": "he",
+      "folder": "karim_neighbor"
+     },
+     {
+      "text": "his",
+      "folder": "karim_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-20",
+    "text": "I heard that Atlas is opening a new office in Rabat, maybe they'll move us all there.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "atlas_support",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlas",
+      "folder": "atlas_support"
+     },
+     {
+      "text": "they",
+      "folder": "atlas_support"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-01",
+    "text": "I have a new doctor, Dr. Tarek, who specializes in respiratory stuff.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_tarek",
+    "new_folders": [
+     {
+      "id": "dr_tarek",
+      "type": "person",
+      "name": "Dr. Tarek",
+      "relation": "my new doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tarek",
+      "folder": "dr_tarek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-05",
+    "text": "I'm supposed to do breathing exercises twice a day to help my lungs heal up faster.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "breathing_exercises",
+    "new_folders": [
+     {
+      "id": "breathing_exercises",
+      "type": "activity",
+      "name": "breathing exercises",
+      "relation": "my health routine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "breathing exercises",
+      "folder": "breathing_exercises"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-10",
+    "text": "The doctor said I need more rest, but which one of us has time for rest these days?",
+    "kind": "joke",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_bennis",
+     "dr_tarek"
+    ],
+    "cases": [
+     101
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-12",
+    "text": "Dr. Tarek said to cut the breathing exercises to once a day, twice is too much stress for me right now.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "breathing_exercises",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tarek",
+      "folder": "dr_tarek"
+     },
+     {
+      "text": "breathing exercises",
+      "folder": "breathing_exercises"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-01",
+    "text": "We had a meeting with the new manager today, he's very strict about breaks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "new_manager",
+    "new_folders": [
+     {
+      "id": "new_manager",
+      "type": "person",
+      "name": null,
+      "relation": "new manager at Atlas"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new manager",
+      "folder": "new_manager"
+     },
+     {
+      "text": "he",
+      "folder": "new_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-02",
+    "text": "I meant the new shift supervisor, not the manager, Amina is still the big boss.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "new_manager",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "new_manager",
+      "relation": "new shift supervisor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the new shift supervisor",
+      "folder": "new_manager"
+     },
+     {
+      "text": "the manager",
+      "folder": "amina_manager"
+     },
+     {
+      "text": "Amina",
+      "folder": "amina_manager"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-10",
+    "text": "I bought a scooter with license plate 45-A-1234, it's so much easier than the bus with my breathing.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "scooter",
+    "new_folders": [
+     {
+      "id": "scooter",
+      "type": "thing",
+      "name": "scooter",
+      "relation": "my transport"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "scooter",
+      "folder": "scooter"
+     },
+     {
+      "text": "45-A-1234",
+      "folder": "scooter"
+     },
+     {
+      "text": "it",
+      "folder": "scooter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-15",
+    "text": "Someone scratched 45-A-1234 while it was parked outside the cafe! I can't afford repairs right now, this is a disaster.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "scooter",
+    "new_folders": [
+     {
+      "id": "the_cafe",
+      "type": "organisation",
+      "name": null,
+      "relation": "local cafe"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "45-A-1234",
+      "folder": "scooter"
+     },
+     {
+      "text": "it",
+      "folder": "scooter"
+     },
+     {
+      "text": "the cafe",
+      "folder": "the_cafe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     247
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-01",
+    "text": "My cousin, you know, my sister's son, is coming to visit us from Tangier next week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nephew_tangier",
+    "new_folders": [
+     {
+      "id": "nephew_tangier",
+      "type": "person",
+      "name": null,
+      "relation": "my nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin",
+      "folder": "nephew_tangier"
+     },
+     {
+      "text": "my sister's son",
+      "folder": "nephew_tangier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-05",
+    "text": "His name is Youssef too, I swear everyone in this family has the same name.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nephew_tangier",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "nephew_tangier",
+      "name": "Youssef"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "His",
+      "folder": "nephew_tangier"
+     },
+     {
+      "text": "Youssef",
+      "folder": "nephew_tangier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-10",
+    "text": "Youssef broke my favorite mug this morning, the one I bought in Marrakech.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "favorite_mug",
+      "type": "thing",
+      "name": "favorite mug",
+      "relation": "my mug"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Youssef",
+      "folder": "ask"
+     },
+     {
+      "text": "my favorite mug",
+      "folder": "favorite_mug"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "youssef_cat",
+     "uncle_youssef",
+     "grandfather_youssef",
+     "nephew_tangier"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-11",
+    "text": "I can't believe the cat knocked it right off the table, bad Youssef.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "youssef_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the cat",
+      "folder": "youssef_cat"
+     },
+     {
+      "text": "it",
+      "folder": "favorite_mug"
+     },
+     {
+      "text": "Youssef",
+      "folder": "youssef_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-01",
+    "text": "Amina told me, 'Rachid, you are the most reliable agent we have', which is nice but doesn't pay the rent.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "amina_manager",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Amina",
+      "folder": "amina_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-20",
+    "text": "I think Atlas might fire me because I missed three days of work with this terrible fatigue.",
+    "kind": "hypothetical",
+    "about": "thing",
+    "folder": "atlas_support",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlas",
+      "folder": "atlas_support"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-10",
+    "text": "I adopted a parrot named Atlas, it was a crazy impulse buy but he keeps me company.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "atlas_parrot",
+    "new_folders": [
+     {
+      "id": "atlas_parrot",
+      "type": "pet",
+      "name": "Atlas",
+      "relation": "my parrot"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a parrot named Atlas",
+      "folder": "atlas_parrot"
+     },
+     {
+      "text": "he",
+      "folder": "atlas_parrot"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     2
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-05",
+    "text": "The twins are so loud today, I can hear Hassan shouting all the way from my living room.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hassan_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The twins",
+      "folder": "the_twins"
+     },
+     {
+      "text": "Hassan",
+      "folder": "hassan_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-20",
+    "text": "I just found out Karim has a twin brother named Kamal, and it was Kamal who I talked to about the port, no wonder Karim seemed quiet again yesterday!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "karim_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Karim",
+      "folder": "karim_neighbor"
+     },
+     {
+      "text": "a twin brother named Kamal",
+      "folder": "kamal_neighbor"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "karim_neighbor",
+     "new_folder": {
+      "id": "kamal_neighbor",
+      "type": "person",
+      "name": "Kamal",
+      "relation": "Karim's twin brother"
+     },
+     "move": [
+      "s19"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-01",
+    "text": "I'm starting a new gig doing data entry for a place called DataMinds, I hope it pays better than the calls.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dataminds",
+    "new_folders": [
+     {
+      "id": "dataminds",
+      "type": "organisation",
+      "name": "DataMinds",
+      "relation": "my new job"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "DataMinds",
+      "folder": "dataminds"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-02",
+    "text": "I quit Atlas, I just couldn't handle the talking anymore, my throat is constantly sore.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "atlas_support",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Atlas",
+      "folder": "atlas_support"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-05",
+    "text": "I use my scooter to get to DataMinds, it cuts the trip in half.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "scooter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my scooter",
+      "folder": "scooter"
+     },
+     {
+      "text": "DataMinds",
+      "folder": "dataminds"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-10",
+    "text": "I actually just take the bus to DataMinds, the traffic is too crazy for the scooter and I got too anxious.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "scooter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "DataMinds",
+      "folder": "dataminds"
+     },
+     {
+      "text": "the scooter",
+      "folder": "scooter"
+     }
+    ],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-10",
+    "text": "I talked to the manager today, she said the data entry gig might become full-time.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dataminds_manager",
+    "new_folders": [
+     {
+      "id": "dataminds_manager",
+      "type": "person",
+      "name": null,
+      "relation": "manager at DataMinds"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the manager",
+      "folder": "dataminds_manager"
+     },
+     {
+      "text": "she",
+      "folder": "dataminds_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-15",
+    "text": "Dr. Bennis is actually Dr. Tarek's first name, his full name is Tarek Bennis, I feel so silly for not realizing they were the same guy.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_tarek",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_tarek",
+      "name": "Tarek Bennis"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Bennis",
+      "folder": "dr_tarek"
+     },
+     {
+      "text": "Dr. Tarek's",
+      "folder": "dr_tarek"
+     },
+     {
+      "text": "his",
+      "folder": "dr_tarek"
+     },
+     {
+      "text": "Tarek Bennis",
+      "folder": "dr_tarek"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_tarek",
+     "dr_bennis"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-01",
+    "text": "The dictator, I mean Amina, called me to ask if I want my old job back, I politely declined.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "amina_manager",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "amina_manager",
+      "alias": "The dictator"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The dictator",
+      "folder": "amina_manager"
+     },
+     {
+      "text": "Amina",
+      "folder": "amina_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-15",
+    "text": "I saw him yesterday and he said his car broke down again, it's always something with him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "him",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     },
+     {
+      "text": "his",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tariq_tazi",
+     "nephew_tangier",
+     "hassan_neighbor",
+     "husseyn_neighbor",
+     "kamal_neighbor",
+     "karim_neighbor"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-20",
+    "text": "I have a checkup with Dr. Tarek next Wednesday.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "dr_tarek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tarek",
+      "folder": "dr_tarek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-07-22",
+    "text": "Wait, the checkup with Dr. Tarek is on Tuesday, not Wednesday, my brain fog is making me mess up days.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_tarek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Tarek",
+      "folder": "dr_tarek"
+     }
+    ],
+    "replaces": [
+     "s46"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Role shift over time",
+    "description": "A definite description like 'the manager' shifts from referring to an old boss at an old job to a new boss at a new job, requiring context to resolve the correct entity."
+   },
+   {
+    "id": "N2",
+    "name": "Sarcastic nickname",
+    "description": "The user applies a sarcastic or disparaging nickname to someone ('The dictator') that was never explicitly established, but resolves it within the same sentence."
+   },
+   {
+    "id": "N3",
+    "name": "Misattributed detail due to brain fog",
+    "description": "The user corrects a previously stated plan (like a day of the week) and explicitly attributes the error to a cognitive issue, requiring the system to discard the older fact."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What brand is my main mobile right now?",
+    "type": "current",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where am I currently employed?",
+    "type": "current",
+    "answer_ids": [
+     "s38",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What did the respiratory doctor say about my exercise routine?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What day am I seeing Dr. Tarek?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my employer at the start of last year?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q6",
+    "text": "Where did I store the old phone before I gave it away?",
+    "type": "past",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": "2025-05-20"
+   },
+   {
+    "id": "q7",
+    "text": "Was it my nephew who smashed the cup from Marrakesh?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Which of the twins works at the port?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who was I referring to when I turned down the job offer from the dictator?",
+    "type": "who",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What is the name of Fatima's husband?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Which hospital was I admitted to for COVID?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,2675 @@
+[
+ {
+  "scenario": "huda-amman-interpreter",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-10",
+    "text": "im so stressed today because my student debt payment to arab bank went up and my coeliac disease is acting up again after eating that soup",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-18",
+    "text": "i had a long meeting with dr abdel-rahman at the salt centre for deaf education about the new training schedule for interpreters",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-25",
+    "text": "my cousin kareem who does accounting in zarqa called me to ask if i can visit his family next month",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-12-03",
+    "text": "kareem from the salt deaf centre sent the updated sign vocabulary list for legal terminology",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-10",
+    "text": "abu luay gave a really inspiring lecture on deaf history in jordan today at the syndicate hall",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-15",
+    "text": "oh wait abu luay is actually dr abdel-rahman from the salt centre everyone just calls him by his kunya abu luay out of respect",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-22",
+    "text": "i am buying all my safe bread from al-yasmin gluten-free bakery in gardens street because their kitchen is 100 percent dedicated gluten free",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-01-03",
+    "text": "i spent three hours this morning interpreting a cardiology consult at jordan hospital and my wrists are aching from fingerspelling",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-08",
+    "text": "my supervisor layla at mithaq relay services assigned me to the morning judicial interpreting shift at amman court of first instance",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-14",
+    "text": "i attended a meeting at al-amal society for the deaf near 7th circle to discuss their community sign language classes",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-20",
+    "text": "i had to take my late husband ramis medical files to al-amal audiology clinic in shmeisani for his nephew",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-01-27",
+    "text": "kimo called me yesterday crying because his cat died and he was so overwhelmed with work",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-01-28",
+    "text": "sorry i forgot to clarify kimo is what the deaf community calls kareem haddad from the salt centre because of his rapid fingerspelling sign-name",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-04",
+    "text": "the jaber twins registered for the advanced legal interpreting workshop and they both scored the highest on the entrance exam",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-12",
+    "text": "i am using my old samsung galaxy phone for court notifications and the battery barely lasts four hours",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-02-19",
+    "text": "i am so mad because my bank letter says the debt balance on ramis master degree tuition loan is 4200 jod under my joint guarantee",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-02-26",
+    "text": "we did a mock trial roleplay today where basel acted as marwan a deaf asylum seeker accused of trespassing",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-05",
+    "text": "i thought my monthly student loan repayment to arab bank was 120 jod but i checked the direct debit slip and it is actually 165 jod every month",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-03-10",
+    "text": "my knee joints are feeling so much better this week since i strictly avoided all oats even the certified gluten free ones",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-03-15",
+    "text": "layla told me that the noor video relay project is a permanent new department inside mithaq relay services",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-03-22",
+    "text": "the director clarified that noor video relay is only a six-month grant pilot project not a permanent department of mithaq",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-03-28",
+    "text": "i rode the express bus to the university of jordan this afternoon to drop off certified translation transcripts",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-04-02",
+    "text": "kimo told everyone that he accepted the position of accessibility director at the ministry of social development",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-04-10",
+    "text": "hadrat-hum arrived at the syndicate office and they gave a very stern reminder about interpreting ethics to all of us",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-04-18",
+    "text": "hadrat-hum was just abu omar by himself, i used the respectful plural because he is the oldest deaf elder in amman and i always show deference",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-04-26",
+    "text": "i made a big pot of lentil soup with rice noodles for dinner and froze three portions for busy interpreting days",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-05-02",
+    "text": "i bought a second-hand iphone 12 from my nephew but i kept my existing zain sim card with the same phone number",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-05-15",
+    "text": "al-amal society for the deaf officially changed its name to bayan association for deaf empowerment so we have to update all letterheads",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-05-28",
+    "text": "the jaber twins are going different directions now because fadi moved to irbid to study computer graphics while shadi stayed in amman to work at the deaf carpentry workshop",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-06-10",
+    "text": "i had a terrible coeliac flare up with severe dermatitis herpetiformis after eating at that falafel place in weibdeh so i will never go there again",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-06-18",
+    "text": "i asked my colleague nadia to cover my tuesday court interpreting session because of my doctor appointment",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-06-25",
+    "text": "the court administration told me that nadia covering my session was just a temporary delegation for one day and my permanent roster at amman court is unchanged",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-07-08",
+    "text": "i thought the multi-channel fm hearing loop transmitter belonged to the interpreter syndicate but abu luay told me it is his personal property from germany",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-07-20",
+    "text": "booth 3 was very rude to the client during the relay call today and kept disconnecting them",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-07-22",
+    "text": "i realized booth 3 is not an interpreter person it is just the automated software workstation id at mithaq relay that three rotating shifts share",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-08-05",
+    "text": "imagine if there was a duplicate huda who could work the night video relay shifts while i pay off the bank loan during the day",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-08-18",
+    "text": "mona said someone named kareem is moving to aqaba to run the coastal marine center",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-09-02",
+    "text": "mona assumed that coastal manager was my cousin kareem because he likes diving and basel said someone from zarqa got it, but both guesses are totally unconfirmed and baseless",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-09-15",
+    "text": "layla resigned as supervisor at mithaq and samar took over all scheduling for hospital and court interpreting",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-09-28",
+    "text": "my evening interpreting session at the cultural centre went very smoothly and the lighting on stage was great for sign visibility",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-10-04",
+    "text": "the new client zaid is a 65-year-old retired carpenter from jabal amman who lost his hearing late in life",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-10-12",
+    "text": "i got completely mixed up yesterday, the 20-year-old university student who needs an interpreter for engineering exams is zaid tarawneh, while the retired carpenter is zaid al-masri",
+    "replaces": [
+     "s41"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-11-05",
+    "text": "the hospital intake form marked client bilal as completely deaf category a but his audiogram shows he has moderate sensory loss with 50 percent speech discrimination",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-11-20",
+    "text": "my supervisor samar told me the court interpreting session is in hall 2 but the court clerk insisted it is in hall 5",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-12-08",
+    "text": "i finally confirmed that the court session was held in hall 5 as the court clerk stated",
+    "replaces": [
+     "s44"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-01-15",
+    "text": "my cousin kareem from zarqa is still working at the accounting firm there and he never applied to the ministry at all",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-02-02",
+    "text": "kareem haddad from the salt centre started his new job as accessibility director at the ministry of social development this week",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-02-18",
+    "text": "i paid off a 500 jod lump sum toward my arab bank debt balance so the remaining loan balance is now 3535 jod",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-02",
+    "text": "i stopped by al-yasmin bakery to pick up gluten-free pita bread before my afternoon interpreting shift with samar",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "nestor-guatemalacity-auditor",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-10",
+    "text": "I am sitting on my balcony in Zona 1 drinking black coffee with cardamom it is very peaceful now that I am retired from the hotel night audit after thirty-five years.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-18",
+    "text": "My older brother Hector passed away last month and left me his share of the coffee finca in Antigua so now the lawyers are contacting me about the inheritance.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-25",
+    "text": "My grand-nephew Licenciado Gerardo Castillo who finished law school at San Carlos is helping me review the probate documents so we do not pay extra taxes to the government.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-02",
+    "text": "We have our weekly dominoes table every Tuesday at Café Central with Chepe Ramiro and Alvaro we call our team Los Desvelados because we all worked hotel night shifts.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-09",
+    "text": "My daughter Elena is bringing my grandkids Mateo and Sofia to stay with me every other weekend because Elena and Carlos work long shifts at the hospital.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-16",
+    "text": "I ran into my old colleague Gerardo Morales on 6a Avenida he retired from Hotel Pan American last winter and his knees are bothering him in the rain.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-24",
+    "text": "I am planning to take the first cheque from Hector's finca sale and deposit five thousand quetzales into my account at Banco Industrial next Monday morning.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-28",
+    "text": "I went to Banco Industrial this morning but the notary papers were missing a municipality stamp so I could not deposit the five thousand quetzales and brought the cheque back home.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-05",
+    "text": "Gera told me he will accompany me to the municipal registry with his lawyer stamp so the clerk cannot reject our inheritance paperwork again.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-14",
+    "text": "I buy my monthly blood pressure pills from Farmacia Batres around the corner because they give me the senior discount.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-22",
+    "text": "My monthly municipal pension direct deposit arrived today exactly three thousand two hundred quetzales which covers my electricity and food expenses.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-01",
+    "text": "The building administrator slipped the new building maintenance bill under my door and the monthly maintenance fee for my flat is three thousand two hundred quetzales starting this month.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-12",
+    "text": "I was drinking hot atole in Parque Central watching the pigeons when the bells rang Elena called my phone to tell me Carlos is moving out of the house.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-20",
+    "text": "Elena and Carlos finalized their divorce this week so now Elena has sole custody and she brings Mateo and Sofia to my apartment every single Sunday instead of every other weekend.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-01",
+    "text": "We welcomed two new retired gentlemen Gustavo and Rolando to Los Desvelados so now our dominoes group has six players sharing two tables at the café.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-14",
+    "text": "Grandpa needs his blood pressure pills bought from Farmacia Galeno from now on because Farmacia Batres stopped stocking the imported generic I am typing this note on his phone.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-11-03",
+    "text": "Alvaro told us today he is moving permanently to Quetzaltenango to live near his daughter so he played his final farewell game with Los Desvelados.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-11-18",
+    "text": "Café Central shut down permanently because the owner retired but the historic building Edificio El Centro is still open and we now play dominoes in the inner courtyard benches.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-01",
+    "text": "He brought the signed deeds to my flat this afternoon.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-12-02",
+    "text": "Gerardo Castillo came by yesterday with the certified land title so finally the estate registration for Hector's finca is legally completed and approved by the court.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-12-15",
+    "text": "My grandson Mateo is my minister of finance now because he takes my coins and counts the exact change whenever the bread vendor knocks on the courtyard gate.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-01-08",
+    "text": "Back during the big earthquake in 1976 Hotel Pan American had the glass chandeliers shaking over the lobby while we evacuated all fifty guests to the street.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-01-22",
+    "text": "The water is shut off again so I have to carry the blue plastic bucket to the patio cistern to wash my breakfast bowls.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-05",
+    "text": "I booked two tickets on the Pullman bus to Antigua for next Friday so I can visit Don Ciriaco who was Hector's old finca administrator.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-12",
+    "text": "I cancelled the bus trip to Antigua because of heavy mudslides blocking the main road but the company gave me two open vouchers instead of a cash reversal.",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-26",
+    "text": "Carlos wants to purchase a second-hand Toyota pickup truck using the inheritance money from my brother's estate so he can transport vegetables to market.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-03-10",
+    "text": "Mateo loaded a domino simulation on my tablet and yesterday Los Desvelados scored fifty points against the master computer player in the virtual championship.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-22",
+    "text": "Gerardito visited my flat with fresh sweet bread from San Martin bakery and gave me sound advice on investing the finca proceeds.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-04-07",
+    "text": "Did Chepe lose his reading glasses under the stone table again during our Tuesday match?",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-04-18",
+    "text": "I thought Chepe accidentally took my silver Montblanc pen from the table but I found it slipped under my nightstand when sweeping the tiles this morning.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-05-02",
+    "text": "Don Gerardo tells me he was hired as night auditor at Hotel Colonial where I used to work twenty years ago.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-05-15",
+    "text": "I gave my original 1985 hotel night audit ledger to Rolando for two weeks so he can study the historical room occupancy figures for his archive project.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-28",
+    "text": "I was dictating my grocery list for Sofia two pounds of avocados three bags of dried black beans table four is ready for soup.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-06-12",
+    "text": "Gera says he is unhappy with the night shift wages at Hotel Colonial.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-06-14",
+    "text": "I made a confusion in my previous note I meant Don Gerardo the retired auditor is working the night shift at Hotel Colonial not my grand-nephew Gera who works in law.",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-30",
+    "text": "Rolando returned my 1985 ledger this morning without a single scratch and gave me a jar of orange blossom honey to show appreciation.",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-07-15",
+    "text": "Our dominoes team Los Desvelados with Chepe Ramiro Gustavo Rolando and me submitted our signed entry form for the Municipal Senior Cup at City Hall.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-08-04",
+    "text": "Gustavo argued furiously with Chepe over double-five scoring during practice so we officially withdrew our tournament entry form and decided we should restart our roster next year.",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-08-18",
+    "text": "The coffee cooperative in Antigua wired the remaining eighty thousand quetzales to my bank account so Hector's estate distribution is officially finished.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-08-30",
+    "text": "I ran into Beatriz on 4a Avenida she told me Señor Estrada retired to Madrid six years ago and she has been the general manager of Hotel Colonial since then.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-09-12",
+    "text": "Did Señor Estrada ever return to Guatemala from Spain or is Doña Beatriz still directing all hotel operations at Hotel Colonial?",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-09-22",
+    "text": "My daughter Elena decided to take a clinic job in Antigua so starting next month Sofia and Mateo will only come to stay with me on the first Saturday of each month.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-09-26",
+    "text": "I walked up the stone steps of Cerrito del Carmen this morning and looked at the blue sky above the church it was very clear and peaceful.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "nabin-kathmandu-prison-officer",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-10",
+    "text": "moved into the new 3bhk flat near shankhamul w bikash and dipak, rent is 14k each",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-10",
+    "text": "saving at least 25k per month in my nabil fixed deposit for buying land in bhaktapur later",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-25",
+    "text": "my long covid chest tightness flared up again after walking up the stairs at sundhara central jail",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-25",
+    "text": "the original 1914 bhadragol jail building was brick and timber but our current security wing is all reinforced concrete",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-05",
+    "text": "superintendent pradeep approved my request for reduced night guard rotations bc of my pulmonary fatigue",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-15",
+    "text": "coworker suresh adhikari covered my perimeter shift today bc i had a bad coughing fit",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-28",
+    "text": "dropped my redmi note 11 on the prison gravel yard and cracked the screen completely smh",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-12-30",
+    "text": "got the glass display replaced at a shop in new road for 3500 rs instead of buying a new handset",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-12",
+    "text": "my cousin suresh bista from pokhara just arrived in ktm to start his masters at tu",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-18",
+    "text": "the tall inmate in block 4 with the dragon tattoo made a detailed wooden stool during carpentry workshop",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-02",
+    "text": "the replaced screen started flickering and touch died completely so i bought a new samsung galaxy a15 today",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-02",
+    "text": "swapped my old ncell 980 sim card into the samsung a15, working fine",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-03",
+    "text": "put the old redmi in my desk drawer just in case as a backup",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-20",
+    "text": "suresh invited me for momos at boudha this weekend",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-21",
+    "text": "my cousin suresh says his tu campus is super crowded",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-05",
+    "text": "we are using jaillog v2 on the prison desktop to track shift handovers",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-15",
+    "text": "bikash spent 6 hours gaming as shadowsniper_99 who is a level 70 stealth assassin on pubg mobile",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-10",
+    "text": "suresh traded the morning guard post with me today so i could do morning breathing exercises",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-22",
+    "text": "suresh loves drinking black coffee on duty and refuses to touch sweet milk tea",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-02",
+    "text": "sukey brought me milk tea from the street stall near patan hospital when i had my lung checkup",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-18",
+    "text": "in our tabletop rpg session last night i picked the lock on cell 9 and stole the royal warden map",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-05",
+    "text": "my bike got a flat rear tyre on the ring road near gwarko had to push it to a repair garage",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-06",
+    "text": "i meant bikash's blue pulsar bike not mine, i dont own a motorcycle bc saving for house",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-25",
+    "text": "suresh got promoted to senior shift supervisor at central jail today",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-10",
+    "text": "dipak is staying at his uncle's house in lalitpur to look after the place while they travel",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-24",
+    "text": "dipak came back to our flat today after his uncle returned from pokhara",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-05",
+    "text": "paid our monthly worldlink wifi bill on the khadka household account registered under our landlord",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-15",
+    "text": "my sister puja is getting married in november to an engineer from biratnagar",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-02",
+    "text": "sent my medical certificate for long covid pulmonary rehab to the superintendent",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-20",
+    "text": "took the old redmi from the drawer and gave it to my sister puja for her spare work line",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-05",
+    "text": "superintendent pradeep retired from prison service today after 28 yrs",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-12",
+    "text": "mohan thapa took over as our new jail superintendent this week",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-28",
+    "text": "the new superintendent replaced jaillog with a cloud platform called bandikosh for all guard logs and inmate roll calls",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-12",
+    "text": "puja got married yesterday and officially changed her name on documents to puja pradhan",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-20",
+    "text": "puja sold that old redmi phone on hamrobazar for 4000 rs to put toward her honeymoon flight",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-05",
+    "text": "got assigned locker 42 in the staff duty room which still has a metal nameplate saying gopal from the previous officer",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-12-18",
+    "text": "suresh told me the new superintendent is planning to transfer half the guards to nakkhu jail in january",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-01-08",
+    "text": "the second suresh in my contacts is taking his driving trial at ekantakuna tmrw",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-20",
+    "text": "submitted my 2026 leave schedule to the superintendent on bandikosh this morning",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-05",
+    "text": "increased my monthly deposit for the bhaktapur land fund to 30k starting this month",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-14",
+    "text": "if there was another me without long covid lungs i would climb manaslu circuit this autumn",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-22",
+    "text": "dr karki at patan chest clinic changed my inhaler prescription to budesonide-formoterol twice daily",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-26",
+    "text": "bandikosh server crashed 3 times today this app has more bugs than a rainy season gutter",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "brodie-hobart-mechanic",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-12",
+    "text": "started as full tech at Derwent Marine today, Toby is the yard supervisor",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-18",
+    "text": "driving my old 2012 Hilux ute to work, clutch slipping a bit",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-26",
+    "text": "signed lease on Sandy Bay house with Kel and her boy Leo, moving next wknd",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-04",
+    "text": "Kel works as ward clerk at Royal Hobart Hospital, mostly day shifts",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-12",
+    "text": "Derwent Marine shop labour rate is 110 an hr for general servicing",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-20",
+    "text": "left knee giving out again from crouching in bilges, saw Dr Scott at Calvary, booked MRI",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-29",
+    "text": "using the workshop Snap-on scanner for marine fault codes, screen is cracked",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-09",
+    "text": "ditched the cracked Snap-on scanner, bought the OBD Marine Pro tablet for all diagnostic jobs",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-18",
+    "text": "Leo goes to Sandy Bay Early Learning 2 days a wk on Mon and Wed",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-28",
+    "text": "Cap'n Jack brought his cruiser in for an electrical overhaul, guy is 70 and still sails solo",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-07",
+    "text": "training our new apprentice Callum on fuel injector cleaning tmrw",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-16",
+    "text": "pushed the custom Yamaha fuel map to the v6-tunes branch in derwent-tunes repo, not main yet",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-25",
+    "text": "bench dyno passed, merged v6-tunes branch into main in derwent-tunes repo",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-04",
+    "text": "The Morrison is docked at slip 4 with a stripped stern gland, Dave said it started taking on water off Bruny",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-15",
+    "text": "Toby's boat is on the hardstand, but he told me it's actually his client's Whittley he is storing, not his own Stabicraft",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-24",
+    "text": "Hilux transmission blew on the southern outlet, traded it in for a 2021 Isuzu D-Max ute today",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-06",
+    "text": "Toby handed in his 4 weeks notice today, moving to a commercial shipyard up in Devonport",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-31",
+    "text": "Toby finished up today, Ross Vance took over as our yard supervisor starting Monday",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-11-09",
+    "text": "bought a second hand roll cab tool chest, still has Tas Marine Rigging stamped on the front drawer",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-17",
+    "text": "increased Leo's daycare to 4 days a wk at Sandy Bay Early Learning bc Kel picked up extra shifts",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-23",
+    "text": "Kel's brother Lachie Shaw came over for dinner, he works as an auto sparky in Moonah",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-26",
+    "text": "apprentice Callum told me Lachie moved to Launceston for a heavy diesel apprenticeship",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-05",
+    "text": "reading marine forum log: 'the 4LHA gearbox seized after 12 hrs on sea trial bc oil cooler line pinched'",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-15",
+    "text": "ordered spare injectors directly from Yanmar Marine Melbourne, not local Yanmar power gen dealer",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-23",
+    "text": "my left knee is basically an ungreased 1980 bronze prop shaft rn, clicks on every step",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-05",
+    "text": "Derwent Marine increased workshop labour rate to 125 an hr starting this month",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-11",
+    "text": "Dr Scott scheduled my left total knee replacement for March 10 at Calvary Hobart",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-18",
+    "text": "customer ordered parts for Verado 300 V8 4.6L, but his hull actually has the older supercharged L6 2.6L Verado",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-25",
+    "text": "main hydraulic winch line burst at the slipway during morning haul out",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-25",
+    "text": "the cradle jammed halfway up the rails bc of the hydraulic pressure loss from that same burst hose",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-02",
+    "text": "the slipway operator said we need to clear bay 1 by 3pm tmrw",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-09",
+    "text": "Leo started kindergarten at Sandy Bay Infants today, finished up at daycare last week",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-16",
+    "text": "got fresh Bruny oysters for my bday dinner, Kel hates all shellfish so got her woodfired pizza instead",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-22",
+    "text": "Jack's starboard fuel injector is completely gummed up, not his fault, bad batch of marine diesel from the marina",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-01",
+    "text": "Calvary hospital postponed my March 10 surgery to May 14 due to orthopedic theater refurbishment",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-09",
+    "text": "thought we had to replace the Yanmar 4JH turbo assembly, but machined and re-bushed the housing, so fully repaired for $600",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-16",
+    "text": "Kel got promoted to outpatient clinic coordinator at Royal Hobart Hospital, no more night rotations",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-23",
+    "text": "Callum from Constitution Dock boat brokerage called about listing a Riviera 44",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-30",
+    "text": "Cal meant Lachlan Rees from Kingborough who took that Launceston trial, not Kel's brother Lachie who is still in Moonah",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-08",
+    "text": "booked physio block at Hobart Physio Clinic for Kel's lumbar strain, she pulled it lifting boxes",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-15",
+    "text": "Rees came back to Kingborough after only two weeks in Launceston, hated the cold workshop up north",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-22",
+    "text": "Marc dropped off Leo's neoprene junior lifejacket at our house for weekend boat trips",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-30",
+    "text": "Ross formally signed off my 6 weeks medical leave for knee surgery starting mid May",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-08",
+    "text": "Dr Scott tested positive for COVID, Calvary rescheduled my knee surgery from May 14 to June 18",
+    "replaces": [
+     "s35"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-17",
+    "text": "asked the yard supervisor for the keys to the 10-ton gantry crane",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-22",
+    "text": "Kel and Leo took our 4m tender out on the Derwent after school, water was dead flat",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-25",
+    "text": "comfortable savings balance now, finished paying off all tools and the tablet last week",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "paschal-daressalaam-dispatcher",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-10",
+    "text": "I started my night dispatch shift at Twiga Cabs in Mwenge today; my supervisor Neema Makena showed me the main radio console.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-14",
+    "text": "My oncologist Dr. Minja at Ocean Road told me my post-chemo blood counts look stable, thank God.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-22",
+    "text": "Twiga Cabs was founded fifteen years ago by Mzee Rashid, but Mangi Frank bought the whole fleet and owns it now.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-02",
+    "text": "Joyce called me from Mwanza; since her divorce finalised, she officially went back to her maiden name Joyce Kavishe instead of Joyce Mrema.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-18",
+    "text": "My dispatch colleague Baraka Msuya is covering the afternoon board with me today while Nema is in management meetings.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-28",
+    "text": "Senior driver Juma Kilonzo drives Car 14, the silver Probox, on the Mwenge-Posta corridor.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-06",
+    "text": "My brother-in-law Dr. Emmanuel Minja came to dinner—wait, I always over-explain and get muddled, he's my oncologist at Ocean Road, not my in-law!",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-15",
+    "text": "Driver Godfrey used to go by the nickname Go-Slow, but since his highway accident he hates it and told everyone on the radio to call him Cap.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-25",
+    "text": "My brother Juma named his newborn son Juma after himself, so now we have two Jumas in the family, big Juma and baby Juma.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-03",
+    "text": "Juma called to ask if he could borrow my spare tire for his shift tonight.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-04",
+    "text": "To be clear, it was Juma Kilonzo the taxi driver who needed the tire, not my brother Juma.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-18",
+    "text": "My sister Safia texted me: 'I am completely exhausted today and my back is in agony so the fabric shop stays closed.'",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-29",
+    "text": "Because of heavy roof leaks in Sinza during the rain, I am temporarily staying at my cousin's house in Kijitonyama while my flat dries out.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-12",
+    "text": "The roof contractor finished patching the ceiling at my Sinza flat, so I moved back into my own place today.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-26",
+    "text": "Neema Makena resigned from her dispatch supervisor role to relocate to Morogoro for her family's farm project.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-04",
+    "text": "Baraka Msuya has officially been promoted to be our new dispatch supervisor at Twiga Cabs.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-20",
+    "text": "I booked my six-month oncology scan with Dr. Emmanuel Minja at Ocean Road for September 15.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-02",
+    "text": "The Mwenge radio repeater on the tower mast lost power again during the storm; this recurring antenna fault keeps knocking out our frequencies.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-10",
+    "text": "Ocean Road phoned to reschedule my September 15 scan to September 22 because the imaging scanner is down for servicing.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-22",
+    "text": "Dr. Emmanuel Minja reviewed my scan today and confirmed I am in full remission, though he scheduled a follow-up blood check for next March.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-05",
+    "text": "Car 14 was scrapped as a silver Probox after a blown gearbox, and Twiga management reassigned the Car 14 identifier to a blue Toyota Corolla driven by Hamisi.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-18",
+    "text": "None of the drivers have turned in their log sheets tonight, meaning the four drivers on the midnight roster, not the full fleet.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-04",
+    "text": "Sinza Kijiweni was congested all morning because Kijiweni SACCOS held their cooperative election right beside our taxi rank.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-20",
+    "text": "We have two drivers who are tall guys with a limp on the night airport run: Hamisi drives Car 14, and Denis drives Car 22.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-08",
+    "text": "I logged a formal warning against the tall night driver with a limp for going offline during his shift.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-09",
+    "text": "It was Denis in Car 22 who had turned off his radio at the airport, Hamisi was on channel all night.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-22",
+    "text": "Customer complaint relayed on system: 'The driver of Car 14 was reckless and demanded an inflated cash tip.' Though knowing Hamisi, he was probably just arguing over fuel surcharge.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-11",
+    "text": "Baraka was shouting furiously on the dispatch radio when the substation tripped, but he was merely panicked by the sudden darkness, not actually angry with anyone.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-28",
+    "text": "Wait, scratch what I told you earlier about losing our airport transfer contract with Serena Hotel—I mixed up the names, it was Southern Sun hotel whose account was cancelled!",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-02-14",
+    "text": "My son Bakari passed his vocational electrician exams; to be clear, he is biologically my late brother's son whom I legally adopted and raised as my own son.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-27",
+    "text": "I always count on the morning shift to refill the generator, but the morning shift is not one fixed person—Salum covers Mondays and Tuesdays while Peter handles the other days.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-03-16",
+    "text": "Dr. Emmanuel Minja completed my March follow-up blood tests at Ocean Road, and all cancer tumor markers came back clear.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-05",
+    "text": "Baraka told me on the phone that he heard from our old supervisor Neema in Morogoro that she is moving back to Dar es Salaam next month.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-20",
+    "text": "Twiga Cabs is undergoing a complete corporate restructuring and will now operate under the registered successor company SafariLink Dispatch Ltd.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-02",
+    "text": "Neema Makena returned to Dar es Salaam and joined SafariLink Dispatch as a peer radio controller working alongside me on the evening shift.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-18",
+    "text": "Who is managing the fleet maintenance approvals this week?",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-19",
+    "text": "Baraka Msuya confirmed he remains the dispatch operations supervisor and is handling all vehicle maintenance sign-offs for SafariLink.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-06-04",
+    "text": "Cap had another near-miss near Ubungo interchange, but luckily Godfrey braked in time and avoided hitting the bajaj.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-15",
+    "text": "My brother Juma told me he is selling his farm plot in Morogoro.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-07-02",
+    "text": "Joyce arrived from Mwanza to stay with me in Sinza for three weeks while taking her annual work leave.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-14",
+    "text": "Juma was stopped by the traffic police near Mwenge bus terminal and fined for an expired road license.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-15",
+    "text": "It was my brother Juma who got fined in his private car, not Juma Kilonzo the taxi driver.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-27",
+    "text": "SafariLink Dispatch officially signed the renewed corporate airport transport contract with Serena Hotel this afternoon.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "riaan-windhoek-marine-mechanic",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-10",
+    "text": "Sharing this flat in Klein Windhoek with Ben and Jaco is saving my life, my debt from Desert Marine closing is still 180k N$ 🤦‍♂️",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-18",
+    "text": "Hendrik is our workshop foreman at Atlantic Marine, he give me extra weekend overtime on the diesel injectors 🔧",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-25",
+    "text": "Bought Voltaren gel and pain tablets from the pharmacy on Independence Avenue for my sore left knee 💊",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-02",
+    "text": "My left knee is my real boss now 😩, Dr Venter says if the cortisone shot not work we must schedule the full replacement.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-12",
+    "text": "Serviced three Yamaha outboard gearboxes today at Atlantic Marine, my back is stiff but overtime money helps 💸",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-20",
+    "text": "I am not Riaan the company director anymore! 🛑 I told the bank official I am just a salary mechanic now.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-02",
+    "text": "Reading about Captain De Wet in that new Namibian novel The Skeleton Coast Raider, he is such a brave skipper fighting patrol boats ⚓📖",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-15",
+    "text": "My naval combat sim account IronKudu sank two frigates in the online tournament last night 🎮🏆",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-28",
+    "text": "Jaco from Namic Spares called about the old overdue invoice for Desert Marine gaskets, he is very angry on the phone 📞",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-08",
+    "text": "Jaco and Ben cooked sheep potjiekos at the flat on Sunday, was delicious 🍲",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-18",
+    "text": "Big news at work today, Hendrik is transferring to manage our Walvis Bay coastal workshop next month 🚚",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-28",
+    "text": "I drove my old Hilux bakkie to Hosea Kutako airport to pick up hydraulic seals from air freight cargo 🛻",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-01",
+    "text": "Dawid is starting today as our new workshop foreman at Atlantic Marine, he comes from Caterpillar machinery 🚜",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "Replaced the fuel filters on two commercial ski-boats at the shop this morning 🚤",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-15",
+    "text": "Ben is getting married and moving out to Luderitz at end of September, so we need a new flatmate 🏠",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-22",
+    "text": "The Yamaha V6 250hp engine uses 85 liters per hour at full throttle, it is the standard specification for all these models 🚤",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-23",
+    "text": "I am tearing down this broken Yamaha V6 250 on Bench 3, someone put diesel in the petrol tank and melted the pistons 🤦‍♂️💥",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-05",
+    "text": "Jaco and I bought a second-hand microwave for the flat kitchen from a yard sale in Pionierspark 🍲",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-18",
+    "text": "Jaco found a guy named Stefan who works in aircon repair to take Ben's room in the flat from October 🔑",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-30",
+    "text": "Ben packed his bakkie and left today for Luderitz, Stefan moved his boxes into the room tonight 👋📦",
+    "replaces": [
+     "s1",
+     "s15",
+     "s19"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-12",
+    "text": "I got banned on the naval sim server with IronKudu, so I created a second profile called NamibMechanic 🚢",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-24",
+    "text": "Texted the Namic Spares official WhatsApp line about a discount; morning guy Pieter offered 10% off, but afternoon lady Tanya said no discounts at all! 📱",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-05",
+    "text": "Jaco says he needs the money by Friday or he is taking legal steps ⚖️",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-06",
+    "text": "To be clear, it was Jaco Coetzee from Namic Spares threatening me about the old Desert Marine debt, not my flatmate Jaco van Wyk!",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-12",
+    "text": "Paid 4,200 N$ for my share of the flat rent and electricity to the landlord 💡",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-20",
+    "text": "I am starting to date Annelie, she is an accountant at a transport company in Northern Industrial 💑",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-03",
+    "text": "Over five years I replaced my Hilux engine, then gearbox, then cab, and last week the entire chassis frame after rust damage 🛻",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-15",
+    "text": "Dawid gave us a braai lunch at the Atlantic Marine workshop today to celebrate finishing the government patrol boat refit 🥩🎉",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-22",
+    "text": "A green Land Cruiser keeps parking outside our flat gate every morning, for sure Jaco Coetzee hired private debt investigator on me 😰",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-08",
+    "text": "Turns out the green Land Cruiser belongs to Stefan's girlfriend's mother who drops him lunch, nothing to do with debt collectors 😂",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-18",
+    "text": "Stefan fixed the air conditioner in our flat lounge last night, now the room is finally cool during this heatwave ❄️",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-25",
+    "text": "Whoever takes the emergency mobile repair truck is called Field Rig One on the radio; today Dawid assigned Field Rig One to me for the day 📻🚚",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-05",
+    "text": "I decided I will sell my workshop lathe machine to settle 40k of the bank overdraft ⚙️",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-10",
+    "text": "Forget what I said about selling the lathe machine, Dawid said Atlantic Marine will pay me monthly rental to use it in our shop! 🙌",
+    "replaces": [
+     "s33"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-22",
+    "text": "Installed a new bilge pump on a catamaran hull in the workshop bay today 🛥️",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-28",
+    "text": "Dr Venter checked my X-rays and booked my total left knee replacement surgery at Roman Catholic Hospital for October 14th 🏥",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-10",
+    "text": "I went fishing with Jaco van Wyk at Goreangab Dam on Sunday, only caught two small kurper but was relaxing 🎣",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-20",
+    "text": "I received a formal letter from Erongo Recoveries demanding 95k N$ on behalf of Namic Spares 📩",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-02",
+    "text": "We are using the workshop shared diagnostic tablet under profile Riaan_Tech, but today young apprentice Willem ran all the injector tests on it 💻",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-16",
+    "text": "Annelie and I broke up last weekend, we decided we are better just as good friends 💔",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-28",
+    "text": "Bought a set of metric ring spanners from Agra Windhoek for the workshop toolbox 🧰",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-08",
+    "text": "Some drunk guy at the harbour pub told me Atlantic Marine is going bankrupt and shutting down next month 🍻",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-20",
+    "text": "My old manager Hendrik lives in Swakopmund now and commutes to Walvis Bay every day 🌊",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-02",
+    "text": "Oh yes sure, I am swimming in millions of Namibian dollars from Desert Marine, I will buy everyone a yacht tomorrow 🙄🛥️",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-12",
+    "text": "The boys are coming over to our flat for rugby watch party on Saturday 🏉🍺",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-13",
+    "text": "I meant Dawid and Willem and the Atlantic Marine workshop crew are coming for rugby, not Jaco's friends 🏉",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-25",
+    "text": "Dawid told me today that Hendrik is leaving the Walvis Bay depot and moving back to our Windhoek shop next month 📦",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-16",
+    "text": "Hendrik started back with us in Windhoek today! He is working as senior marine technician under Dawid, not as manager anymore 🔧🤝",
+    "replaces": [
+     "s11",
+     "s43",
+     "s47"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-28",
+    "text": "I met a guy Braam at the gym who says he is Jaco's brother and works at the municipality 🏋️‍♂️",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-09",
+    "text": "I thought Braam was my flatmate Jaco van Wyk's brother, but Jaco told me he has no brother; Braam is actually Jaco Coetzee's younger brother! 😳",
+    "replaces": [
+     "s49"
+    ]
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "tomas-elpaso-photographer",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "First solo wedding season starting in El Paso 📸 need this cash for Mateo's toddler daycare 👶",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-18",
+    "text": "Signed my contract with Sun City Frames. Marisol is my lead photographer & manager there 🙌",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-25",
+    "text": "Lower back is killing me after 8 hrs carrying dual bodies 💀 heating pad tonight",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-02",
+    "text": "SCF booking calendar just added 12 summer weddings 📅💸",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-06",
+    "text": "Bought two 128GB high-speed SD cards on sale at Best Buy 💾",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-10",
+    "text": "Ordered that heavy-duty lumbar support harness online today 🩹 hope it ships fast",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-17",
+    "text": "Box arrived at my door in Sunset Heights! Harness fits snug 📦✨",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-24",
+    "text": "Trying 30 mins spine decompression stretches every morning this week 🧘",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-03",
+    "text": "Stretches did nothing, lumbar spasms still hit hard during the Gomez reception last night 😭",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-12",
+    "text": "Got an invitation on the studio calendar for the Franklin Ridge Expo tomorrow morning 📍",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-13",
+    "text": "Swapped that expo shift with Derek so I could watch Mateo, didn't go at all 👶🛋️",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-22",
+    "text": "Marisol announced she is leaving Sun City Frames at the end of the month to move to Las Cruces 🚚",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-29",
+    "text": "Bought size 6 toddler snow sneakers for Mateo from clearance rack 👟",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-05",
+    "text": "Javier V. from Chamizal checked my car brakes today, good friend of my tio 🔧",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-12",
+    "text": "Studio hired Javier Ortiz as our new lead photographer & manager replacing Marisol 🤝",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-20",
+    "text": "Setting up 3D lighting simulation on my laptop for the sunset ballroom shoot 💻💡",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-21",
+    "text": "Real shoot got hit by desert dust storm, couldn't use any of the simulated strobe angles 💨📷",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-02",
+    "text": "Javi fixed my rear axle for cheap 🚗 blessing when rent is due",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-10",
+    "text": "Javier gave me the keys to the studio gear locker this morning 🗝️",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-18",
+    "text": "My boss dropped a 50lb light stand on his toe and is limping bad 🤕",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-28",
+    "text": "Signed contract to shoot the Peña wedding in October 📝💍",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-05",
+    "text": "Signed into @SunCityShooter915 on Insta, going to post client previews under this handle 📱",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-10",
+    "text": "Gas prices spiked to $3.60 on Mesa St, eating into my weekend travel budget ⛽💸",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-15",
+    "text": "Caught up on WhatsApp, my old manager lives in Las Cruces now and loves the quiet 🌵",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-02",
+    "text": "Javi said he's quitting cars to do wedding video full time 🎥",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-14",
+    "text": "Watched the veteran videographer track the bride with a gimbal monopod while running, looked effortless 👀",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-28",
+    "text": "Mi prima says she can watch Mateo on Saturday afternoons starting next month 👶❤️",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-08",
+    "text": "Forwarded review from bride: 'Tomas you made my husband cry during vows!' 😭✨",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-20",
+    "text": "My Sony A7IV shutter button jammed during cake cutting, had to switch to backup body 📷💥",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-22",
+    "text": "Logged into Creators' Cloud web portal, storage is maxed at 100GB need to clean raw files ☁️",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-30",
+    "text": "Ate bean burritos on the tailgate with Derek between the ceremony and reception 🌯",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-04",
+    "text": "Lent my 85mm f1.4 lens to Derek for the evening church ceremony 🤝",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-05",
+    "text": "The 85mm got scratched on the front element during Derek's shoot last night 🤦‍♂️",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-09-18",
+    "text": "Created collection 'Pena_Final_Selects' inside my master catalog 2025_Weddings.lrcat 💻",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-15",
+    "text": "Delivered final online gallery for the Pena wedding today, bride was thrilled 💌🥂",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-03",
+    "text": "Shooting at The Glass Cactus today, that's what locals call Desert Bloom Pavilion 🌵🏛️",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-20",
+    "text": "Surprise! Marisol moved back to El Paso and joined SCF again as a freelance second shooter alongside me 🎉",
+    "replaces": [
+     "s12",
+     "s24"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-28",
+    "text": "Cooked thanksgiving dinner at home for me and Mateo, made sweet potato mash 🍠🦃",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-05",
+    "text": "Javier told me our holiday bonus checks get mailed next Friday 💵🎄",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-18",
+    "text": "Charged all 6 camera batteries and cleared memory cards for the weekend rush 🔋",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-10",
+    "text": "Bank account routing update needs official manager signature from Javier Ortiz before direct deposit switches 🏦",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-28",
+    "text": "Javier asked if I can cover the Coronado Country Club bridal session this Saturday",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-29",
+    "text": "Meant Javier Ortiz from SCF, he was scheduling the studio weekend roster 📋",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-14",
+    "text": "Matheo turned 2 years old today! Baked him mini cupcakes 🧁🎉",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-08",
+    "text": "Doctor diagnosed severe L5-S1 lumbar disc herniation causing the chronic flare-ups 🏥",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-24",
+    "text": "Wait, thought Javi was selling his truck, turns out it was Javier Ortiz selling his studio van 🚐",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-10",
+    "text": "Marisol and I co-shot the 10-hour Delgado wedding at The Glass Cactus, back is on fire but made $600 📸🔥",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-22",
+    "text": "Mateo fell asleep with his plush dinosaur in the car seat on the drive back 🦖💤",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "touraj-tehran-referee",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "Finally got my specialist appointment at Shahid Beheshti hospital. This post-COVID fatigue is destroying my legs, cannot even jog 3 kilometers without chest tightness.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-20",
+    "text": "Sohrab made hot black tea with cardamom for me after school. He is preparing for 11th grade physics exams, very caring boy.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-05",
+    "text": "My cousin Farhad called from Karaj. My late Amoo Bahman left an old orchard in Shahriar and company shares, but estate paperwork in Iran is a massive maze.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-18",
+    "text": "Farhad says he holds the master key to the whole Shahriar garden and we own all 5000 square meters alone now.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-02",
+    "text": "Went to Notary Office 142 at Sadeghiyeh square to open uncle's probate file. The marble building has two broken elevators, my lungs were on fire climbing four floors.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-15",
+    "text": "Tehran Referee Committee assigned me as 4th official for the Azadegan league fixture next Tuesday at Shahr-e Qods.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-24",
+    "text": "Officiated the Shahr-e Qods match smoothly with my long-time linesman partner Bijan. Calm bench, no yellow cards needed for coaches.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-10",
+    "text": "Farhad from the referee committee told Bijan he is moving to Shiraz to head the Fars provincial referee office.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-22",
+    "text": "Drove Rakhsh to Karaj to meet the estate lawyer. My poor Peugeot 206 is making horrible grinding noise whenever shifting to 2nd gear.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-05",
+    "text": "Lawyer reviewed the title deed: we only inherited 2 dāng out of 6 dāng of the Shahriar orchard, the other 4 dāng belong to uncle's daughters. Farhad was daydreaming.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-18",
+    "text": "Ordered the new Spintso S1 Pro referee watch and two Fox 40 electronic whistles from Dubai Referee Store online, order number 4401.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-30",
+    "text": "Package arrived from Dubai today, but only shipment 1 with the whistles. The Spintso watch is in shipment 2, currently held at Bandar Abbas customs.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-12",
+    "text": "Farhad came over for sour cherry tea. He clarified he never moved to Shiraz, that was only a hypothetical possibility if the federation doubled travel allowance.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-25",
+    "text": "Tehran referee committee issued new portal logins. The account ID is ref_tehran_central but it is shared between me and Bijan for uploading match cards.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-08",
+    "text": "The Sadeghiyeh building where Notary 142 was located is completely vacated for demolition, but Notary 142 moved its office to Golestan street in Shahrak-e Gharb.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-20",
+    "text": "Dr. Ghasemi put me on Symbicort turbuhaler, two inhalations every morning. He says my post-viral bronchial hyperreactivity needs steady anti-inflammatory control.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-05",
+    "text": "Bandar Abbas customs finally cleared shipment 2! The Spintso watch arrived intact and battery lasts four full 90-minute matches.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-18",
+    "text": "Signed up at Olympic Fitness Gym near Azadi stadium for three weekly indoor cycling and conditioning sessions.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-30",
+    "text": "Fari called me early this morning asking if I finished reviewing and signing the legal paperwork.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-31",
+    "text": "I meant my cousin Farhad, he is always anxious about tax forms. We have called him Fari within our family since we were five years old.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-12",
+    "text": "Olympic Fitness Gym was bought by the Oxygen Club franchise. Same building and treadmills, but renovated the locker rooms and rebranded everything.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-25",
+    "text": "Purchased a digital Beurer spirometer to log my lung recovery numbers. Sohrab took it to his desk because of autumn pollen flare-ups.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-08",
+    "text": "The annual National Referee Fitness Test series is scheduled for mid-November across all provincial football associations in Iran.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-20",
+    "text": "Leaked roster for the physical tests appeared on Telegram channel @VarDarIran. Everyone assumed veteran referee Kazem writes the channel, but three junior linesmen manage it together.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-02",
+    "text": "Chief assessor Agha Reza booked my individual fitness re-test for November 15 at Shahid Shiroudi stadium track.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-15",
+    "text": "Failed the interval run on lap 9 at Shiroudi stadium today. Shortness of breath stopped me completely, but Agha Reza was very respectful and supportive.",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-20",
+    "text": "Saw the official assessment paperwork: Agha Reza's registered name is Reza Alipour, former FIFA assistant referee.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-28",
+    "text": "Took Sohrab to Azadi stadium for the 104th Tehran Derby. Persepolis defeated Esteghlal 1-0 in cold drizzle.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Bank Melli opened a frozen estate escrow account to hold uncle Bahman's liquidated investment capital until final judicial distribution.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-18",
+    "text": "Replaced the worn gearbox on Rakhsh at the mechanic in Sattarkhan, no more grinding noise on 2nd gear.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-24",
+    "text": "We used to call referee Farhad 'Soot-talaei' (Golden Whistle), but after his penalty controversy in Tabriz match everyone in the locker room calls him 'VAR-baba'.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-08",
+    "text": "Tehran referee committee established the pitch inspection committee (Bijan, Payam, and me) to inspect all amateur stadium surfaces in West Tehran.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-20",
+    "text": "The inspection committee was disbanded as a collective unit: Payam got reassigned to Varamin youth league, while Bijan does physical field measurements and I do portal entries from home.",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-04",
+    "text": "Submitting the grassroots stadium audit report to federation is officially my task, but because of my brain fog Bijan entered all the GPS coordinates under our shared portal login.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-16",
+    "text": "Mohandes Farhad told people at the stadium canteen that he accepted the senior structural engineer job at Pars Metro company.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-18",
+    "text": "Turns out referee Farhad is not quitting refereeing! He was talking about his brother Kamran who joined Pars Metro. Colleagues only call referee Farhad 'Mohandes' because he wears thick glasses.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-01",
+    "text": "Mr. Mohebi stepped down as head of the Azadegan referee department. He was my supervising manager when I officiated my first national league game in 2017.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-10",
+    "text": "Hossein Danesh is currently acting referee assigner while Mohebi's post remains unfilled, but junior refs mistakenly address him as the permanent department director.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-18",
+    "text": "Did Dr. Ghasemi increase my Symbicort inhaler dose to 4 puffs daily before or after my November fitness test at Shiroudi?",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-20",
+    "text": "Reviewed my digital health log: Dr. Ghasemi never doubled my Symbicort dose to 4 puffs, it has remained at 2 puffs daily since July.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-28",
+    "text": "Bijan claims he heard directly from acting assigner Hossein Danesh that the referee committee is guaranteed to assign me as VAR official for Hazfi Cup.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-02",
+    "text": "Bank Melli estate escrow funds were finally unblocked and transferred to my personal checking account, 420 million Tomans settled.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-05",
+    "text": "Official Hazfi Cup match assignments were published this afternoon: my name is nowhere on the list. Multiplied rumors in referee rooms never match reality.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "jun-fukuoka-guard",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "- Day 1 as museum guard at Fukuoka Asian Art Museum.\n- Sibling Aoi and I unpacked our Ropponmatsu flat.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-18",
+    "text": "- Head of security Kenji Sato gave me guard uniform and keys.\n- Calls him Sato-san.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-22",
+    "text": "- Student debt total: 2.4M yen.\n- Monthly JASSO repayment auto-debit set to 20,000 yen.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-25",
+    "text": "- Coeliac flare-up yesterday.\n- Found dedicated gluten-free cafe near station: Komeko House.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-02",
+    "text": "- Dropped my Pixel 7a on marble floor in gallery 2.\n- Front glass shattered.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-05",
+    "text": "- Met Kaito Tanaka for lunch at Ohori Park.\n- High school buddy, works in IT.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-10",
+    "text": "- Dating Mina since December.\n- She came over to cook gluten-free hotpot with Aoi and me.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-14",
+    "text": "- Screen repair done at Tenjin QuickFix.\n- Pixel screen is working again.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-20",
+    "text": "- Museum hired new AV technician today, Kaito Mori.\n- He handles projector setups.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-26",
+    "text": "- Apartment internet is Hikari VDSL.\n- Contract is in Aoi's name, but I pay half monthly (2,500 yen).",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-04",
+    "text": "- Senior guard Ogawa-san brought homemade rice crackers for my coeliac diet.\n- She is basically my museum mom.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-12",
+    "text": "- Kenji Sato announced retirement.\n- Stepping down as security head on March 31.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-18",
+    "text": "- Sato Kenji-sensei-gata arrived at the exhibition hall.\n- Inspected the perimeter cameras alone.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-22",
+    "text": "- Pixel motherboard overheated and died completely.\n- Bought new Sony Xperia 10 VI today as main phone.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-27",
+    "text": "- Assigned guard two-way radio unit #4 for gallery patrol shift.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-01",
+    "text": "- Yoko Takahashi started as our new Head of Security today.\n- Very strict about logbooks.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-08",
+    "text": "- Kai sent a message: got accepted for gallery coordinator transfer.\n- Starting next month.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-12",
+    "text": "- Dead Pixel 7a is sitting in my bedroom desk drawer.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-15",
+    "text": "- Clarifying yesterday's text: Kai from high school, Kaito Tanaka.\n- He got the IT transfer to Fukuoka branch.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-22",
+    "text": "- Mina and I broke up last night.\n- She packed her things and moved out of Fukuoka.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-02",
+    "text": "- Found a red umbrella left behind on the bench in gallery 1.\n- Logged it into the museum lost-and-found cabinet.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-10",
+    "text": "- Aoi needed spare parts for electronics class.\n- Gave her the broken Pixel 7a from my drawer.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-05-18",
+    "text": "- Special Edo samurai exhibit opened in wing B.\n- The 18th century warlord in the central scroll looks furious at whoever enters.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-01",
+    "text": "- Listening to exhibition audio guide narrator: 'I painted this folding screen during my exile in 1704.'\n- The artist is Ogata Korin.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-15",
+    "text": "- Tanaka told me Kaito Mori is quitting the museum to open a ramen shop.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-01",
+    "text": "- Paid extra lump sum toward student debt from summer bonus.\n- Increased regular JASSO auto-debit to 25,000 yen monthly.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-14",
+    "text": "- Apartment monthly building maintenance fee is 25,000 yen.\n- Exact same figure as my new monthly loan payment.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-03",
+    "text": "- Standing right over here by the west stairwell now.\n- That guy by the glass vitrine just leaned on the display case.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-20",
+    "text": "- Aoi sold the old Pixel 7a on Mercari for 8,000 yen.\n- Used money for her textbook.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-08",
+    "text": "- Forwarded message from Aoi:\n> 'Can you pick up gluten-free tamari and eggs after your shift?'",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-25",
+    "text": "- Upgraded our apartment line from VDSL to 10G fiber.\n- Still under Aoi's name, split 50/50.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-15",
+    "text": "- Playing 'Realm of Blades' online RPG.\n- My guild leader Ignis is an elite archer who lives in Hokkaido.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-11-04",
+    "text": "- Guard team received museum commendation for security readiness.\n- We got a plaque for the security office.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-20",
+    "text": "- Spilled iced barley tea on breakroom sofa during lunch.\n- Tried dabbing it with paper towels.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-12-05",
+    "text": "- Kaito Mori is still working here at the museum.\n- Tanaka's rumour about him opening a ramen shop was totally fake.",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-22",
+    "text": "- That brownish stain on the breakroom sofa cushion is from my tea spill last month.\n- Still hasn't come out.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-14",
+    "text": "- If there were two of me, one Jun could guard gallery 1 and the other Jun could handle security monitors.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-02",
+    "text": "- Komeko House closed permanently last week.\n- Now buying gluten-free bread from Hakata Rice Bakery.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-18",
+    "text": "- Guard pay is so generous, I'll definitely pay off all 2.4M yen student debt by next Friday.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-10",
+    "text": "- Passed health inspection yesterday.\n- Daiki got suspended for sleeping on night shift.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-28",
+    "text": "- Handed guard radio unit #4 over to Daiki.\n- Takahashi-san reassigned me to stationary CCTV desk duty without a handset.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-16",
+    "text": "- Met Daiki at the gallery.\n- He said we are meeting the director next Tuesday or the Tuesday after that.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-02",
+    "text": "- Who was Kenji Sato's manager before he retired last year?",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ }
+]

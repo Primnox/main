@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "Y",
+ "who": "a kindergarten aide in Marseille, 44, multigenerational household; health: high blood pressure; money: comfortable",
+ "style": [
+  "very terse, few words",
+  "chatty, tells stories"
+ ],
+ "today": "2026-05-13",
+ "cases": [
+  4,
+  31,
+  37,
+  39,
+  63,
+  69,
+  98,
+  120,
+  246,
+  318,
+  332,
+  405,
+  406,
+  427
+ ],
+ "combos": [
+  "C"
+ ]
+}

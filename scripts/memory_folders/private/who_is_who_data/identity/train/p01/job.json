@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "P",
+ "who": "a marine mechanic in Douala, 67, newly married; health: a new pregnancy; money: on a pension",
+ "style": [
+  "chatty, tells stories",
+  "uses emoji"
+ ],
+ "today": "2026-09-12",
+ "cases": [
+  10,
+  33,
+  67,
+  69,
+  88,
+  107,
+  116,
+  124,
+  229,
+  231,
+  261,
+  426,
+  469,
+  471
+ ],
+ "combos": [
+  "D"
+ ]
+}

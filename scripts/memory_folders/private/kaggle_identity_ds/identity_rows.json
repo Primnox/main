@@ -1,0 +1,38 @@
+{
+ "questions": {
+  "folder": "Which folder in this person's memory is the new statement mainly about?",
+  "type": "The statement is about someone or something new. What kind of thing is it?",
+  "kind": "What kind of statement is this?",
+  "about": "Who or what is the statement mainly about?",
+  "merge": "Does this statement show that the folder it is filed under is the same one as another folder?",
+  "split": "Does this statement show that this folder actually holds two different people or things?"
+ },
+ "kinds": {
+  "fact": "asserted as true",
+  "plan": "an intention or schedule, not happened yet",
+  "hypothetical": "if / imagine / maybe one day; not asserted",
+  "question": "the user asks something",
+  "quote": "someone else's words or claim, not endorsed",
+  "joke": "sarcasm, irony or exaggeration",
+  "rumour": "hearsay flagged as unverified",
+  "correction": "fixes something said earlier",
+  "fiction": "a book, film, game, roleplay, dream or story"
+ },
+ "about": {
+  "speaker": "the user",
+  "person": "one other person",
+  "group": "a group: team, family, class, 'we'",
+  "thing": "not a person: pet, place, organisation, object, activity, event"
+ },
+ "types": {
+  "person": "a person",
+  "pet": "a pet or animal",
+  "place": "a place",
+  "organisation": "a company, school or institution",
+  "group": "a group of people: team, class, family",
+  "thing": "an object: a car, phone, house\u2026",
+  "activity": "an activity, project or hobby",
+  "event": "an event: a wedding, trip, incident"
+ },
+ "k": 8
+}

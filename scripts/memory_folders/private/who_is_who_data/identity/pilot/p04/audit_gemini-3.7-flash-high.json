@@ -1,0 +1,653 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "development_bank_of_rwanda",
+     "type": "organisation",
+     "name": "Development Bank of Rwanda",
+     "relation": "student loan provider"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "christine_mukamana",
+   "new_folders": [
+    {
+     "id": "christine_mukamana",
+     "type": "person",
+     "name": "Christine Mukamana",
+     "relation": "my committee director"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emmanuel_cousin",
+   "new_folders": [
+    {
+     "id": "emmanuel_cousin",
+     "type": "person",
+     "name": "Emmanuel",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emmanuel_clerk",
+   "new_folders": [
+    {
+     "id": "emmanuel_clerk",
+     "type": "person",
+     "name": "Emmanuel",
+     "relation": "our research clerk"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [
+    {
+     "id": "nokia_phone",
+     "type": "thing",
+     "name": "Nokia phone",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_kayitare",
+   "new_folders": [
+    {
+     "id": "dr_kayitare",
+     "type": "person",
+     "name": "Dr. Kayitare",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sandrine",
+   "new_folders": [
+    {
+     "id": "sandrine",
+     "type": "person",
+     "name": "Sandrine",
+     "relation": "my daughter"
+    },
+    {
+     "id": "christine_uwera",
+     "type": "person",
+     "name": "Christine Uwera",
+     "relation": "my daughter's headmistress"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "emmanuel_clerk",
+    "emmanuel_cousin"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emmanuel_clerk",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "patrick_habimana",
+   "new_folders": [
+    {
+     "id": "patrick_habimana",
+     "type": "person",
+     "name": "Patrick Habimana",
+     "relation": "parliamentary database administrator"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pato",
+   "new_folders": [
+    {
+     "id": "pato",
+     "type": "person",
+     "name": "Pato",
+     "relation": "external ICT contractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "committee_on_budget_and_national_patrimony",
+     "type": "group",
+     "name": "Committee on Budget and National Patrimony",
+     "relation": "parliamentary committee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [
+    {
+     "id": "bosco",
+     "type": "person",
+     "name": "Bosco",
+     "relation": "my colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aline",
+   "new_folders": [
+    {
+     "id": "aline",
+     "type": "person",
+     "name": "Aline",
+     "relation": "my sister"
+    },
+    {
+     "id": "sylvie",
+     "type": "person",
+     "name": "Sylvie",
+     "relation": "my niece"
+    },
+    {
+     "id": "solange",
+     "type": "person",
+     "name": "Solange",
+     "relation": "my niece"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "patrick_habimana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "patrick_habimana",
+    "pato"
+   ],
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "google_pixel_8",
+   "new_folders": [
+    {
+     "id": "google_pixel_8",
+     "type": "thing",
+     "name": "Google Pixel 8",
+     "relation": "my everyday phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "christine_mukamana",
+    "christine_uwera"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "diane",
+   "new_folders": [
+    {
+     "id": "diane",
+     "type": "person",
+     "name": "Diane",
+     "relation": "our new intern"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "christine_mukamana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bosco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "sandrine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vincent_karemera",
+   "new_folders": [
+    {
+     "id": "vincent_karemera",
+     "type": "person",
+     "name": "Dr. Vincent Karemera",
+     "relation": "our new committee director"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "senator_rwigema",
+   "new_folders": [
+    {
+     "id": "senator_rwigema",
+     "type": "person",
+     "name": "Honourable Senator Rwigema",
+     "relation": "senator"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "public_finance_governance_cluster",
+   "new_folders": [
+    {
+     "id": "local_revenue_tracking_review",
+     "type": "activity",
+     "name": "Local Revenue Tracking Review",
+     "relation": "discrete research project"
+    },
+    {
+     "id": "public_finance_governance_cluster",
+     "type": "group",
+     "name": "Public Finance Governance Cluster",
+     "relation": "our permanent standing team"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "patrick_mugisha",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "patrick_habimana",
+    "new_folder": {
+     "id": "patrick_mugisha",
+     "type": "person",
+     "name": "Patrick Mugisha",
+     "relation": "external security consultant from the national cyber agency"
+    },
+    "move": [
+     "s13"
+    ]
+   }
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "the_parliamentary_analyst",
+   "new_folders": [
+    {
+     "id": "the_parliamentary_analyst",
+     "type": "group",
+     "name": "The Parliamentary Analyst",
+     "relation": "institutional pen name"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nyampinga",
+   "new_folders": [
+    {
+     "id": "nyampinga",
+     "type": "thing",
+     "name": "Nyampinga",
+     "relation": "archive scanning robot"
+    },
+    {
+     "id": "ignace",
+     "type": "person",
+     "name": "Ignace",
+     "relation": "technician"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "patrick_habimana",
+    "patrick_mugisha"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "patrick_habimana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "fabrice",
+   "new_folders": [
+    {
+     "id": "fabrice",
+     "type": "person",
+     "name": "Fabrice",
+     "relation": "my colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "place",
+   "folder": "kacyiru_health_centre",
+   "new_folders": [
+    {
+     "id": "kacyiru_health_centre",
+     "type": "place",
+     "name": "Kacyiru Health Centre",
+     "relation": "health centre for my lung assessment"
+    },
+    {
+     "id": "kacyiru_sector_office",
+     "type": "place",
+     "name": "Kacyiru Sector office",
+     "relation": "municipal tax office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s18"
+  ],
+  "q2": [
+   "s25"
+  ],
+  "q3": [
+   "s36"
+  ],
+  "q4": [
+   "s21"
+  ],
+  "q5": [
+   "s3"
+  ],
+  "q6": [
+   "s20"
+  ],
+  "q7": [
+   "s5"
+  ],
+  "q8": [
+   "s4"
+  ],
+  "q9": [
+   "s9"
+  ],
+  "q10": [
+   "s13",
+   "s29"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

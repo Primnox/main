@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "N",
+ "who": "a carer for a disabled sibling in Alexandria, 43, lives alone; health: type 1 diabetes; money: in debt after a failed business",
+ "style": [
+  "mixes in words from their own language",
+  "lots of typos and no capital letters"
+ ],
+ "today": "2026-05-17",
+ "cases": [
+  13,
+  20,
+  33,
+  36,
+  71,
+  76,
+  86,
+  98,
+  103,
+  225,
+  324,
+  327,
+  426,
+  431
+ ],
+ "combos": [
+  "E"
+ ]
+}

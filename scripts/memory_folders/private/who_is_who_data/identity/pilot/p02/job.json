@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "F",
+ "who": "a hotel night auditor in Kumasi, 60, lives with a sibling; health: high blood pressure; money: on a pension",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "second-language English with small grammar slips"
+ ],
+ "today": "2026-09-27",
+ "cases": [
+  9,
+  17,
+  39,
+  40,
+  49,
+  71,
+  75,
+  97,
+  108,
+  119,
+  322,
+  323,
+  425,
+  433
+ ],
+ "combos": [
+  "D"
+ ]
+}

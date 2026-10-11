@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "E",
+ "who": "a retired parish priest in Windhoek, 90, lives with elderly parents; health: in recovery from addiction; money: comfortable",
+ "style": [
+  "sarcastic humour",
+  "voice dictation: long run-on sentences"
+ ],
+ "today": "2026-05-13",
+ "cases": [
+  40,
+  53,
+  63,
+  74,
+  93,
+  104,
+  108,
+  109,
+  116,
+  120,
+  260,
+  318,
+  321,
+  469
+ ],
+ "combos": [
+  "D"
+ ]
+}

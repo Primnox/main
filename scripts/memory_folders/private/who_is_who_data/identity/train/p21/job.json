@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "D",
+ "who": "a forest ranger in a town in northern Sweden, 25, single parent of three; health: high blood pressure; money: comfortable",
+ "style": [
+  "uses lots of abbreviations (tmrw, pls, bc)",
+  "formal and polite"
+ ],
+ "today": "2026-06-09",
+ "cases": [
+  32,
+  33,
+  48,
+  88,
+  92,
+  93,
+  110,
+  111,
+  124,
+  232,
+  254,
+  316,
+  326,
+  405
+ ],
+ "combos": [
+  "C"
+ ]
+}

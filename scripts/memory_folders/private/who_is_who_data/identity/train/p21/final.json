@@ -1,0 +1,1585 @@
+[
+ {
+  "scenario": "dag-jokkmokk-forest-ranger",
+  "speaker": "Dag",
+  "today": "2026-06-09",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "Good morning. I am starting my new patrol sector in Muddus National Park tmrw, pls wish me luck.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "muddus_park",
+      "type": "place",
+      "name": "Muddus National Park",
+      "relation": "my patrol sector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Muddus National Park",
+      "folder": "muddus_park"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "My BP was 140/90 today, so Dr. Svensson increased my medication.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_svensson",
+      "type": "person",
+      "name": "Dr. Svensson",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Svensson",
+      "folder": "dr_svensson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-01",
+    "text": "Linnea, Elias and Maja start daycare in Jokkmokk next week, very relieved bc being a single parent to three is hard.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "linnea",
+      "type": "person",
+      "name": "Linnea",
+      "relation": "my child"
+     },
+     {
+      "id": "elias",
+      "type": "person",
+      "name": "Elias",
+      "relation": "my child"
+     },
+     {
+      "id": "maja",
+      "type": "person",
+      "name": "Maja",
+      "relation": "my child"
+     },
+     {
+      "id": "jokkmokk",
+      "type": "place",
+      "name": "Jokkmokk",
+      "relation": "my town"
+     },
+     {
+      "id": "daycare",
+      "type": "organisation",
+      "name": null,
+      "relation": "kids' daycare"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Linnea",
+      "folder": "linnea"
+     },
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "Maja",
+      "folder": "maja"
+     },
+     {
+      "text": "Jokkmokk",
+      "folder": "jokkmokk"
+     },
+     {
+      "text": "daycare",
+      "folder": "daycare"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-05",
+    "text": "Elias is taking swimming lessons on Tuesdays now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elias",
+    "new_folders": [
+     {
+      "id": "swimming_lessons",
+      "type": "activity",
+      "name": "swimming lessons",
+      "relation": "Elias's activity"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "swimming lessons",
+      "folder": "swimming_lessons"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-10",
+    "text": "Took Elias and Maja to Dr. Lindgren for their checkup, all good.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_lindgren",
+      "type": "person",
+      "name": "Dr. Lindgren",
+      "relation": "kids' doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "Maja",
+      "folder": "maja"
+     },
+     {
+      "text": "Dr. Lindgren",
+      "folder": "dr_lindgren"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-12",
+    "text": "My main work phone is an old black Nokia.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [
+     {
+      "id": "work_phone_1",
+      "type": "thing",
+      "name": "black Nokia",
+      "relation": "my work phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My main work phone",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "an old black Nokia",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-15",
+    "text": "Dropped my work phone in the snow and the screen is shattered, pls remind me to fix it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my work phone",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "it",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-18",
+    "text": "Got the screen replaced on my phone, thankfully it works fine now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "it",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-05",
+    "text": "The map file for Sector 4 is corrupted, but the actual boundaries on the printed map are correct.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sector_4_map_file",
+    "new_folders": [
+     {
+      "id": "sector_4_map_file",
+      "type": "thing",
+      "name": "Sector 4 map file",
+      "relation": null
+     },
+     {
+      "id": "sector_4_printed_map",
+      "type": "thing",
+      "name": "Sector 4 printed map",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The map file for Sector 4",
+      "folder": "sector_4_map_file"
+     },
+     {
+      "text": "the printed map",
+      "folder": "sector_4_printed_map"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-20",
+    "text": "If I were the head ranger, I would update these radios, they are terrible.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "head_ranger",
+      "type": "person",
+      "name": null,
+      "relation": "head ranger"
+     },
+     {
+      "id": "radios",
+      "type": "thing",
+      "name": null,
+      "relation": "radios"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the head ranger",
+      "folder": "head_ranger"
+     },
+     {
+      "text": "these radios",
+      "folder": "radios"
+     },
+     {
+      "text": "they",
+      "folder": "radios"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     316
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-02",
+    "text": "My sister Elsa says I should buy a new phone anyway bc this one is slow.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "elsa",
+    "new_folders": [
+     {
+      "id": "elsa",
+      "type": "person",
+      "name": "Elsa",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Elsa",
+      "folder": "elsa"
+     },
+     {
+      "text": "this one",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-10",
+    "text": "I prefer drinking tea at home, but I only drink coffee when I am on patrol.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     326
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-01",
+    "text": "We moved our base camp from the South Gate to the North Cabin for the summer season.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "south_gate",
+      "type": "place",
+      "name": "South Gate",
+      "relation": "former base camp"
+     },
+     {
+      "id": "north_cabin",
+      "type": "place",
+      "name": "North Cabin",
+      "relation": "summer base camp"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the South Gate",
+      "folder": "south_gate"
+     },
+     {
+      "text": "the North Cabin",
+      "folder": "north_cabin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-02",
+    "text": "I handed over the 'Ranger 1' radio to Johan, so he is Lead now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ranger_1_radio",
+      "type": "thing",
+      "name": "Ranger 1 radio",
+      "relation": null
+     },
+     {
+      "id": "johan",
+      "type": "person",
+      "name": "Johan",
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the 'Ranger 1' radio",
+      "folder": "ranger_1_radio"
+     },
+     {
+      "text": "Johan",
+      "folder": "johan"
+     },
+     {
+      "text": "he",
+      "folder": "johan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-15",
+    "text": "Bought a brand new phone today, retiring the old Nokia.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "work_phone_2",
+      "type": "thing",
+      "name": "new phone",
+      "relation": "my current phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a brand new phone",
+      "folder": "work_phone_2"
+     },
+     {
+      "text": "the old Nokia",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-16",
+    "text": "I put the retired Nokia in the kitchen drawer just in case.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [
+     {
+      "id": "kitchen_drawer",
+      "type": "thing",
+      "name": "kitchen drawer",
+      "relation": null
+     }
+    ],
+    "updates": [
+     {
+      "folder": "work_phone_1",
+      "relation": "old phone in kitchen drawer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the retired Nokia",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "the kitchen drawer",
+      "folder": "kitchen_drawer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-01",
+    "text": "In the safety training video, the ranger touches the bear trap with his bare hands.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "video_ranger",
+    "new_folders": [
+     {
+      "id": "video_ranger",
+      "type": "person",
+      "name": null,
+      "relation": "character in training video"
+     },
+     {
+      "id": "bear_trap",
+      "type": "thing",
+      "name": "bear trap",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the ranger",
+      "folder": "video_ranger"
+     },
+     {
+      "text": "the bear trap",
+      "folder": "bear_trap"
+     },
+     {
+      "text": "his",
+      "folder": "video_ranger"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     232
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-20",
+    "text": "I am syncing my offline draft of the tree survey to the main repository's Q2 branch.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tree_survey_draft",
+      "type": "thing",
+      "name": "offline draft",
+      "relation": "my tree survey draft"
+     },
+     {
+      "id": "tree_survey_repo_branch",
+      "type": "thing",
+      "name": "main repository Q2 branch",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my offline draft",
+      "folder": "tree_survey_draft"
+     },
+     {
+      "text": "the main repository's Q2 branch",
+      "folder": "tree_survey_repo_branch"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     92
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-10",
+    "text": "The doctor called today with my normal test results.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The doctor",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_svensson",
+     "dr_lindgren"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-11",
+    "text": "It was Dr. Svensson who called about the test results, to be clear.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_svensson",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Svensson",
+      "folder": "dr_svensson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-05",
+    "text": "Someone left the North Cabin door unlocked last night, very frustrating.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "unknown_person_1",
+    "new_folders": [
+     {
+      "id": "unknown_person_1",
+      "type": "person",
+      "name": null,
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Someone",
+      "folder": "unknown_person_1"
+     },
+     {
+      "text": "the North Cabin",
+      "folder": "north_cabin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     124
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-20",
+    "text": "My sister said I am doing a great job with the kids, which I appreciate.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "my_kids",
+      "type": "group",
+      "name": "my kids",
+      "relation": "my children"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister",
+      "folder": "elsa"
+     },
+     {
+      "text": "the kids",
+      "folder": "my_kids"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     32
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-25",
+    "text": "Elias moved his swimming lessons to Wednesdays bc of scheduling.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elias",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "his",
+      "folder": "elias"
+     },
+     {
+      "text": "swimming lessons",
+      "folder": "swimming_lessons"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-01",
+    "text": "Reading a book to the kids where Gandalf is a wizard, but Elias named his toy bear Gandalf too.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gandalf_bear",
+    "new_folders": [
+     {
+      "id": "gandalf_wizard",
+      "type": "person",
+      "name": "Gandalf",
+      "relation": "character in book"
+     },
+     {
+      "id": "gandalf_bear",
+      "type": "thing",
+      "name": "Gandalf",
+      "relation": "Elias's toy bear"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the kids",
+      "folder": "my_kids"
+     },
+     {
+      "text": "Gandalf",
+      "folder": "gandalf_wizard"
+     },
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "his",
+      "folder": "elias"
+     },
+     {
+      "text": "his toy bear Gandalf",
+      "folder": "gandalf_bear"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-15",
+    "text": "Elsa asked if she could have my old Nokia from the drawer.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elsa",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elsa",
+      "folder": "elsa"
+     },
+     {
+      "text": "she",
+      "folder": "elsa"
+     },
+     {
+      "text": "my old Nokia",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "the drawer",
+      "folder": "kitchen_drawer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-16",
+    "text": "I gave the old Nokia to Elsa today, glad it will be useful.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "work_phone_1",
+      "relation": "given to Elsa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the old Nokia",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "Elsa",
+      "folder": "elsa"
+     },
+     {
+      "text": "it",
+      "folder": "work_phone_1"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-01",
+    "text": "Elsa sold the phone I gave her bc she needed the money.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_phone_1",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "work_phone_1",
+      "relation": "sold by Elsa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elsa",
+      "folder": "elsa"
+     },
+     {
+      "text": "the phone",
+      "folder": "work_phone_1"
+     },
+     {
+      "text": "her",
+      "folder": "elsa"
+     },
+     {
+      "text": "she",
+      "folder": "elsa"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-20",
+    "text": "Maja calls the snowmobile 'Brum', so I guess it is Brum now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "snowmobile",
+    "new_folders": [
+     {
+      "id": "snowmobile",
+      "type": "thing",
+      "name": "Brum",
+      "relation": "the snowmobile"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maja",
+      "folder": "maja"
+     },
+     {
+      "text": "the snowmobile",
+      "folder": "snowmobile"
+     },
+     {
+      "text": "it",
+      "folder": "snowmobile"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-25",
+    "text": "The tree survey is fully synced and approved, so I deleted the offline draft.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tree_survey_draft",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tree_survey_draft",
+      "relation": "deleted draft"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The tree survey",
+      "folder": "tree_survey_repo_branch"
+     },
+     {
+      "text": "the offline draft",
+      "folder": "tree_survey_draft"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-05",
+    "text": "The new trainee started today, he seems eager to learn.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "trainee_1",
+    "new_folders": [
+     {
+      "id": "trainee_1",
+      "type": "person",
+      "name": null,
+      "relation": "new trainee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The new trainee",
+      "folder": "trainee_1"
+     },
+     {
+      "text": "he",
+      "folder": "trainee_1"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-20",
+    "text": "We are patrolling the deep woods section of Muddus, which is inside the Jokkmokk reserve.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "muddus_deep_woods",
+    "new_folders": [
+     {
+      "id": "muddus_deep_woods",
+      "type": "place",
+      "name": "deep woods section",
+      "relation": "part of Muddus"
+     },
+     {
+      "id": "jokkmokk_reserve",
+      "type": "place",
+      "name": "Jokkmokk reserve",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the deep woods section of Muddus",
+      "folder": "muddus_deep_woods"
+     },
+     {
+      "text": "the Jokkmokk reserve",
+      "folder": "jokkmokk_reserve"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-01",
+    "text": "Dr. Andersson is arriving soon, I need to prepare the guest cabin.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_andersson",
+      "type": "person",
+      "name": "Dr. Andersson",
+      "relation": "visitor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Andersson",
+      "folder": "dr_andersson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-05",
+    "text": "The vet is a tall man with a beard, he handled the injured fox well.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vet_unnamed",
+    "new_folders": [
+     {
+      "id": "vet_unnamed",
+      "type": "person",
+      "name": null,
+      "relation": "the vet"
+     },
+     {
+      "id": "injured_fox",
+      "type": "thing",
+      "name": null,
+      "relation": "injured fox"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The vet",
+      "folder": "vet_unnamed"
+     },
+     {
+      "text": "he",
+      "folder": "vet_unnamed"
+     },
+     {
+      "text": "the injured fox",
+      "folder": "injured_fox"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-10",
+    "text": "Our vet Dr. Andersson says she will visit tmrw to check the fox.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_andersson",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_andersson",
+      "relation": "visitor and vet"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Our vet Dr. Andersson",
+      "folder": "dr_andersson"
+     },
+     {
+      "text": "she",
+      "folder": "dr_andersson"
+     },
+     {
+      "text": "the fox",
+      "folder": "injured_fox"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_andersson",
+     "vet_unnamed"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     110
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-05",
+    "text": "I am acting chief this week bc the actual chief is on leave.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "actual_chief",
+      "type": "person",
+      "name": null,
+      "relation": "chief ranger"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the actual chief",
+      "folder": "actual_chief"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-15",
+    "text": "I was confused earlier, Dr. Andersson is the wildlife biologist, the bearded vet is actually Dr. Berg.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_andersson",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_andersson",
+      "relation": "wildlife biologist"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Andersson",
+      "folder": "dr_andersson"
+     },
+     {
+      "text": "the bearded vet",
+      "folder": "vet_berg"
+     },
+     {
+      "text": "Dr. Berg",
+      "folder": "vet_berg"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_andersson",
+     "new_folder": {
+      "id": "vet_berg",
+      "type": "person",
+      "name": "Dr. Berg",
+      "relation": "the vet"
+     },
+     "move": [
+      "s33"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-01",
+    "text": "The first trainee left, so a completely different guy started today as the new trainee.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "trainee_2",
+    "new_folders": [
+     {
+      "id": "trainee_2",
+      "type": "person",
+      "name": null,
+      "relation": "second new trainee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The first trainee",
+      "folder": "trainee_1"
+     },
+     {
+      "text": "the new trainee",
+      "folder": "trainee_2"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     48
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-20",
+    "text": "Linnea, Elias and Maja are growing so fast, it is hard to keep up.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "my_kids",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Linnea",
+      "folder": "linnea"
+     },
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "Maja",
+      "folder": "maja"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-10",
+    "text": "I call Elias 'the twins' when he acts up, bc he makes enough noise for two.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "elias",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "elias",
+      "alias": "the twins"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Elias",
+      "folder": "elias"
+     },
+     {
+      "text": "he",
+      "folder": "elias"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-25",
+    "text": "The actual chief is back from leave, so I am just a regular ranger again.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The actual chief",
+      "folder": "actual_chief"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-10",
+    "text": "My BP is down to 125/80, the meds are working well.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-01",
+    "text": "We moved back to the South Gate base camp for the spring.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the South Gate base camp",
+      "folder": "south_gate"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Toddler Nickname",
+    "description": "Applying a nickname created by a toddler to an object or person, making it look like a formal name."
+   },
+   {
+    "id": "N2",
+    "name": "Temporary Role Reassignment",
+    "description": "Taking on a role temporarily, which might look like a permanent job change to an AI."
+   },
+   {
+    "id": "N3",
+    "name": "Plural to Singular Shift",
+    "description": "Using a plural noun as a nickname for a single individual due to their behavior."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where is my old black Nokia now?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is the lead ranger with the radio?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is my current base camp?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is my blood pressure?",
+    "type": "current",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who is the vet?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Where did I keep my old phone before giving it away?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q7",
+    "text": "What was my base camp last summer?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q8",
+    "text": "What was my blood pressure when I started meds?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-01-20"
+   },
+   {
+    "id": "q9",
+    "text": "Which Gandalf did Elias name?",
+    "type": "who",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which doctor called me to say test results were normal?",
+    "type": "who",
+    "answer_ids": [
+     "s19",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who is Dr. Andersson?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is the name of the new trainee?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Which hospital does Dr. Berg work at?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1538 @@
+[
+ {
+  "scenario": "mugisha-kigali-ranger",
+  "speaker": "Mugisha",
+  "today": "2026-08-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-10",
+    "text": "Aline and I just got back from our honeymoon in the Seychelles.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "aline",
+      "type": "person",
+      "name": "Aline",
+      "relation": "my wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline",
+      "folder": "aline"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-15",
+    "text": "My old iPhone takes terrible pictures in the forest canopy.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "iphone",
+    "new_folders": [
+     {
+      "id": "iphone",
+      "type": "thing",
+      "name": "iPhone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-18",
+    "text": "Our patrol truck is a beat-up Hilux.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hilux",
+    "new_folders": [
+     {
+      "id": "hilux",
+      "type": "thing",
+      "name": "Hilux",
+      "relation": "patrol truck"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-20",
+    "text": "My manager Chantal wants me to lead the northern patrols.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [
+     {
+      "id": "chantal",
+      "type": "person",
+      "name": "Chantal",
+      "relation": "my manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My manager Chantal",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-01",
+    "text": "Thierry joined the tracking team, so now our patrol truck is mostly driven by him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thierry",
+    "new_folders": [
+     {
+      "id": "tracking_team",
+      "type": "group",
+      "name": "tracking team",
+      "relation": "my team"
+     },
+     {
+      "id": "thierry",
+      "type": "person",
+      "name": "Thierry",
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Thierry",
+      "folder": "thierry"
+     },
+     {
+      "text": "the tracking team",
+      "folder": "tracking_team"
+     },
+     {
+      "text": "our patrol truck",
+      "folder": "hilux"
+     },
+     {
+      "text": "him",
+      "folder": "thierry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-10",
+    "text": "Some tourists called me Mugisha the guide today, but I am Mugisha the ranger, we are not the same person.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mugisha_guide",
+      "type": "person",
+      "name": "Mugisha",
+      "relation": "tour guide"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mugisha the guide",
+      "folder": "mugisha_guide"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     318
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-15",
+    "text": "Max was whining all night keeping me awake, I mean my dog Max of course, not my nephew.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "max_dog",
+    "new_folders": [
+     {
+      "id": "max_dog",
+      "type": "pet",
+      "name": "Max",
+      "relation": "my dog"
+     },
+     {
+      "id": "max_nephew",
+      "type": "person",
+      "name": "Max",
+      "relation": "my nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "max_dog"
+     },
+     {
+      "text": "my dog Max",
+      "folder": "max_dog"
+     },
+     {
+      "text": "my nephew",
+      "folder": "max_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-22",
+    "text": "The annual Kwita Izina gorilla naming ceremony is coming up, I really loved the ceremony last year.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kwita_izina",
+    "new_folders": [
+     {
+      "id": "kwita_izina",
+      "type": "event",
+      "name": "Kwita Izina",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kwita Izina",
+      "folder": "kwita_izina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-05",
+    "text": "I lost my physical park badge in the mud, luckily I have the digital ID on my phone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "park_badge",
+      "type": "thing",
+      "name": "park badge",
+      "relation": "my physical ID"
+     },
+     {
+      "id": "digital_id",
+      "type": "thing",
+      "name": "digital ID",
+      "relation": "my digital ID"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my physical park badge",
+      "folder": "park_badge"
+     },
+     {
+      "text": "the digital ID",
+      "folder": "digital_id"
+     },
+     {
+      "text": "my phone",
+      "folder": "iphone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-12",
+    "text": "Chantal is moving to the wildlife department next month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-20",
+    "text": "Remind me to send the patrol reports to everyone in the department.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-21",
+    "text": "Actually, about those reports, just remind me to send them to my team, not everyone.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my team",
+      "folder": "tracking_team"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-01",
+    "text": "I'm heading to Gisenyi for the weekend.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-02",
+    "text": "Wait, no, I just dropped my wife there, I am staying here in Kigali.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my wife",
+      "folder": "aline"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-15",
+    "text": "Our new manager Bosco finally started today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bosco_mgr",
+    "new_folders": [
+     {
+      "id": "bosco_mgr",
+      "type": "person",
+      "name": "Bosco",
+      "relation": "my manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Our new manager Bosco",
+      "folder": "bosco_mgr"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-01",
+    "text": "I'm reading the new book by Fossey, I mean the biography about Dian Fossey, not written by her.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fossey_book",
+    "new_folders": [
+     {
+      "id": "fossey_book",
+      "type": "thing",
+      "name": "Dian Fossey biography",
+      "relation": "book I am reading"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new book",
+      "folder": "fossey_book"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-15",
+    "text": "I have to meet with Tieri tomorrow... sorry, Thierry, my phone always spells his name wrong.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thierry",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "thierry",
+      "alias": "Tieri"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tieri",
+      "folder": "thierry"
+     },
+     {
+      "text": "Thierry",
+      "folder": "thierry"
+     },
+     {
+      "text": "my phone",
+      "folder": "iphone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-20",
+    "text": "I heard 'the eagle' on the radio talking about a poacher.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "the_eagle",
+    "new_folders": [
+     {
+      "id": "the_eagle",
+      "type": "person",
+      "name": "the eagle",
+      "relation": "guy on the radio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "'the eagle'",
+      "folder": "the_eagle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-02",
+    "text": "Turns out 'the eagle' is actually just Bosco.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bosco_mgr",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bosco_mgr",
+      "alias": "the eagle"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "'the eagle'",
+      "folder": "bosco_mgr"
+     },
+     {
+      "text": "Bosco",
+      "folder": "bosco_mgr"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "bosco_mgr",
+     "the_eagle"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-15",
+    "text": "The tracking team arrested two poachers today, well honestly Thierry did the tackling, I just cuffed them.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "tracking_team",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The tracking team",
+      "folder": "tracking_team"
+     },
+     {
+      "text": "Thierry",
+      "folder": "thierry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     60
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-28",
+    "text": "Aline's sister is visiting Kigali!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aline_sister",
+    "new_folders": [
+     {
+      "id": "aline_sister",
+      "type": "person",
+      "name": null,
+      "relation": "sister-in-law"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline's sister",
+      "folder": "aline_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-01",
+    "text": "Turns out that wasn't Aline's sister I saw at the market, she is still in Butare.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "aline_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline's sister",
+      "folder": "aline_sister"
+     },
+     {
+      "text": "she",
+      "folder": "aline_sister"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-20",
+    "text": "On the ranger chat someone said we are getting a raise, wait, it was Bosco who said it.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bosco_mgr",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bosco",
+      "folder": "bosco_mgr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     26
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-05",
+    "text": "I heard my old manager lives in Musanze now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old manager",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-09-12",
+    "text": "I'm borrowing my wife's brother's car... wait, I mean my brother's wife's car.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "brother_wife_car",
+    "new_folders": [
+     {
+      "id": "brother",
+      "type": "person",
+      "name": null,
+      "relation": "my brother"
+     },
+     {
+      "id": "brother_wife",
+      "type": "person",
+      "name": null,
+      "relation": "sister-in-law"
+     },
+     {
+      "id": "brother_wife_car",
+      "type": "thing",
+      "name": "car",
+      "relation": "borrowed vehicle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my wife",
+      "folder": "aline"
+     },
+     {
+      "text": "my brother's wife's car",
+      "folder": "brother_wife_car"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-01",
+    "text": "I own a small plot of land near the lake.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lake_plot",
+    "new_folders": [
+     {
+      "id": "lake_plot",
+      "type": "place",
+      "name": "lake plot",
+      "relation": "my land"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-10-05",
+    "text": "Correction on that land, Aline bought it before we married, so it's strictly hers.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "lake_plot",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "lake_plot",
+      "relation": "Aline's land"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "that land",
+      "folder": "lake_plot"
+     },
+     {
+      "text": "Aline",
+      "folder": "aline"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-15",
+    "text": "We finally got a new aerial scout for the team, it's a DJI drone!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dji_drone",
+    "new_folders": [
+     {
+      "id": "dji_drone",
+      "type": "thing",
+      "name": "DJI drone",
+      "relation": "aerial scout"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new aerial scout",
+      "folder": "dji_drone"
+     },
+     {
+      "text": "the team",
+      "folder": "tracking_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-02",
+    "text": "Dropped my phone in a swamp, so I just bought a Samsung Galaxy to replace it.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "samsung_galaxy",
+      "type": "thing",
+      "name": "Samsung Galaxy",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone",
+      "folder": "iphone"
+     },
+     {
+      "text": "a Samsung Galaxy",
+      "folder": "samsung_galaxy"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-10",
+    "text": "The park authority finally replaced our Hilux with a new Land Cruiser.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "land_cruiser",
+    "new_folders": [
+     {
+      "id": "land_cruiser",
+      "type": "thing",
+      "name": "Land Cruiser",
+      "relation": "patrol truck"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our Hilux",
+      "folder": "hilux"
+     },
+     {
+      "text": "a new Land Cruiser",
+      "folder": "land_cruiser"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-20",
+    "text": "Max is limping a bit, I need to take him to the doctor tomorrow.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "ask"
+     },
+     {
+      "text": "him",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "max_dog",
+     "max_nephew"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-21",
+    "text": "The vet said Max just strained a muscle jumping over a log, silly dog.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "max_dog",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "max_dog"
+     },
+     {
+      "text": "silly dog",
+      "folder": "max_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-10",
+    "text": "Aline and I are planning to visit her parents for Christmas.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline",
+      "folder": "aline"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-26",
+    "text": "We ended up staying in Kigali for Christmas because I had to work.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s33"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-20",
+    "text": "Thierry got transferred to the eastern sector.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "thierry",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Thierry",
+      "folder": "thierry"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-10",
+    "text": "Guess what, Chantal just joined us again as a colleague on the tracking team!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "chantal",
+      "relation": "colleague"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     },
+     {
+      "text": "the tracking team",
+      "folder": "tracking_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-01",
+    "text": "I'm buying a birthday present for Max.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "max_dog",
+     "max_nephew"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-02",
+    "text": "He is turning eight, I can't believe my nephew is growing up so fast.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "max_nephew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "max_nephew"
+     },
+     {
+      "text": "my nephew",
+      "folder": "max_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-15",
+    "text": "Now that Thierry is gone and Chantal is back, the tracking team dynamic is completely different.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "tracking_team",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Thierry",
+      "folder": "thierry"
+     },
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     },
+     {
+      "text": "the tracking team",
+      "folder": "tracking_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-05",
+    "text": "Aline and I are playing D&D and I made my character a ranger named Mugisha who uses actual magic.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "mugisha_dnd",
+    "new_folders": [
+     {
+      "id": "mugisha_dnd",
+      "type": "person",
+      "name": "Mugisha",
+      "relation": "D&D character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline",
+      "folder": "aline"
+     },
+     {
+      "text": "a ranger named Mugisha",
+      "folder": "mugisha_dnd"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     411
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-20",
+    "text": "Apparently the government is expanding the park boundaries next year.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "park",
+    "new_folders": [
+     {
+      "id": "park",
+      "type": "place",
+      "name": "park",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the park",
+      "folder": "park"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-10",
+    "text": "The mosquitoes here are basically my landlords now.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-20",
+    "text": "Taking 200mg of ibuprofen for my knee pain.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ibuprofen",
+      "type": "thing",
+      "name": "ibuprofen",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ibuprofen",
+      "folder": "ibuprofen"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-25",
+    "text": "Doctor said to up my ibuprofen to 400mg.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my ibuprofen",
+      "folder": "ibuprofen"
+     }
+    ],
+    "replaces": [
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-01",
+    "text": "Chantal says she missed the field work while she was in management.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "chantal",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chantal",
+      "folder": "chantal"
+     },
+     {
+      "text": "she",
+      "folder": "chantal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-14",
+    "text": "Bosco said my truck needs a new alternator.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bosco_mgr",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bosco",
+      "folder": "bosco_mgr"
+     },
+     {
+      "text": "my truck",
+      "folder": "land_cruiser"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-15",
+    "text": "Wait, the Bosco I was talking about yesterday is Bosco the mechanic, not Bosco my manager!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "bosco_mechanic",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Bosco",
+      "folder": "bosco_mechanic"
+     },
+     {
+      "text": "Bosco the mechanic",
+      "folder": "bosco_mechanic"
+     },
+     {
+      "text": "Bosco my manager",
+      "folder": "bosco_mgr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "bosco_mgr",
+     "new_folder": {
+      "id": "bosco_mechanic",
+      "type": "person",
+      "name": "Bosco",
+      "relation": "mechanic"
+     },
+     "move": [
+      "s46"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-01",
+    "text": "Aline got promoted at the bank, we are going out to celebrate!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aline",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aline",
+      "folder": "aline"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-15",
+    "text": "If I ever win the lottery, I'm buying a house on Lake Kivu.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lake_kivu",
+      "type": "place",
+      "name": "Lake Kivu",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lake Kivu",
+      "folder": "lake_kivu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-16",
+    "text": "Taking the DJI drone out for a survey tomorrow morning.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the DJI drone",
+      "folder": "dji_drone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Pet vs Human Name Collision",
+    "description": "A pet and a human relative share the same name, requiring context or asking the user to disambiguate."
+   },
+   {
+    "id": "N2",
+    "name": "Possessive Chain Ambiguity",
+    "description": "A speaker misspeaks a chain of relationships (e.g. wife's brother instead of brother's wife), creating confusing transient entities before correcting themselves."
+   },
+   {
+    "id": "N3",
+    "name": "Role Reassignment to Object",
+    "description": "A title or role typically associated with a human (e.g. 'aerial scout') is assigned to an inanimate object, creating a false person entity if misinferred."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my manager now?",
+    "type": "current",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What kind of phone do I use?",
+    "type": "current",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who owns the land near the lake?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What dosage of ibuprofen am I taking?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my manager in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-03-15"
+   },
+   {
+    "id": "q6",
+    "text": "What vehicle did we use for patrols before November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q7",
+    "text": "What was my ibuprofen dose before the doctor increased it?",
+    "type": "past",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": "2026-05-22"
+   },
+   {
+    "id": "q8",
+    "text": "What does my character Mugisha do?",
+    "type": "who",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Why was Max whining all night?",
+    "type": "who",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who fixed my alternator?",
+    "type": "who",
+    "answer_ids": [
+     "s46",
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is my mother's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where did I go for my birthday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

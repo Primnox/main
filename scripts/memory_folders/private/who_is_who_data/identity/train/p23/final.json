@@ -1,0 +1,1756 @@
+[
+ {
+  "scenario": "lin-kamikawa-interpreter",
+  "speaker": "Lin",
+  "today": "2026-09-11",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-01",
+    "text": "got my new Phonak HA today 🦻✨",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "phonak_ha",
+      "type": "thing",
+      "name": "Phonak HA",
+      "relation": "my hearing aid"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Phonak HA",
+      "folder": "phonak_ha"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-10",
+    "text": "D bought a Kubota tractor 🚜",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki",
+    "new_folders": [
+     {
+      "id": "daiki",
+      "type": "person",
+      "name": "Daiki",
+      "relation": "partner"
+     },
+     {
+      "id": "kubota_tractor",
+      "type": "thing",
+      "name": "Kubota tractor",
+      "relation": "Daiki's tractor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "daiki",
+      "alias": "D"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "D",
+      "folder": "daiki"
+     },
+     {
+      "text": "Kubota tractor",
+      "folder": "kubota_tractor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-15",
+    "text": "D and K on the tractors 🚜",
+    "kind": "fact",
+    "about": "group",
+    "folder": "farm_boys",
+    "new_folders": [
+     {
+      "id": "farm_boys",
+      "type": "group",
+      "name": null,
+      "relation": "my partners"
+     },
+     {
+      "id": "kenji",
+      "type": "person",
+      "name": "Kenji",
+      "relation": "partner"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kenji",
+      "alias": "K"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "D",
+      "folder": "daiki"
+     },
+     {
+      "text": "K",
+      "folder": "kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-02",
+    "text": "started a local deaf advocacy board. 4 of us 🤟",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "adv_board",
+      "type": "group",
+      "name": "deaf advocacy board",
+      "relation": "board I started"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "local deaf advocacy board",
+      "folder": "adv_board"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-02",
+    "text": "A, S, Y and me.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "adv_board",
+    "new_folders": [
+     {
+      "id": "a_person",
+      "type": "person",
+      "name": null,
+      "relation": "advocacy board member"
+     },
+     {
+      "id": "s_person",
+      "type": "person",
+      "name": null,
+      "relation": "advocacy board member"
+     },
+     {
+      "id": "y_person",
+      "type": "person",
+      "name": null,
+      "relation": "advocacy board member"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "a_person",
+      "alias": "A"
+     },
+     {
+      "folder": "s_person",
+      "alias": "S"
+     },
+     {
+      "folder": "y_person",
+      "alias": "Y"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "A",
+      "folder": "a_person"
+     },
+     {
+      "text": "S",
+      "folder": "s_person"
+     },
+     {
+      "text": "Y",
+      "folder": "y_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-10",
+    "text": "A = Aiko btw.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "a_person",
+      "name": "Aiko"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "A",
+      "folder": "a_person"
+     },
+     {
+      "text": "Aiko",
+      "folder": "a_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-10",
+    "text": "S is Sora from the clinic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "s_person",
+    "new_folders": [
+     {
+      "id": "local_clinic",
+      "type": "organisation",
+      "name": "clinic",
+      "relation": ""
+     }
+    ],
+    "updates": [
+     {
+      "folder": "s_person",
+      "name": "Sora"
+     },
+     {
+      "folder": "s_person",
+      "relation": "from the clinic"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "S",
+      "folder": "s_person"
+     },
+     {
+      "text": "Sora",
+      "folder": "s_person"
+     },
+     {
+      "text": "the clinic",
+      "folder": "local_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-10",
+    "text": "Y = Yuto.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "y_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "y_person",
+      "name": "Yuto"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Y",
+      "folder": "y_person"
+     },
+     {
+      "text": "Yuto",
+      "folder": "y_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-01",
+    "text": "Yuto is out. moving to Tokyo 🗼",
+    "kind": "fact",
+    "about": "person",
+    "folder": "y_person",
+    "new_folders": [
+     {
+      "id": "tokyo_city",
+      "type": "place",
+      "name": "Tokyo",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yuto",
+      "folder": "y_person"
+     },
+     {
+      "text": "Tokyo",
+      "folder": "tokyo_city"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-15",
+    "text": "we should restart.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "adv_board",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-01",
+    "text": "Hiro and Mei joined us! 🎊",
+    "kind": "fact",
+    "about": "group",
+    "folder": "adv_board",
+    "new_folders": [
+     {
+      "id": "hiro",
+      "type": "person",
+      "name": "Hiro",
+      "relation": "advocacy board member"
+     },
+     {
+      "id": "mei",
+      "type": "person",
+      "name": "Mei",
+      "relation": "advocacy board member"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hiro",
+      "folder": "hiro"
+     },
+     {
+      "text": "Mei",
+      "folder": "mei"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-20",
+    "text": "we submitted the petition to the city 📝",
+    "kind": "fact",
+    "about": "group",
+    "folder": "adv_board",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-05",
+    "text": "Sora H sent the meeting minutes 📂",
+    "kind": "fact",
+    "about": "person",
+    "folder": "s_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "s_person",
+      "alias": "Sora H"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sora H",
+      "folder": "s_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-10",
+    "text": "Sora H is doing the scheduling now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "s_person",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sora H",
+      "folder": "s_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-01",
+    "text": "Actually... Sora H is the receptionist, clinic Sora is the nurse. two diff people 🤦",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sora_h_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "s_person",
+      "relation": "clinic nurse"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sora H",
+      "folder": "sora_h_person"
+     },
+     {
+      "text": "the receptionist",
+      "folder": "sora_h_person"
+     },
+     {
+      "text": "clinic Sora",
+      "folder": "s_person"
+     },
+     {
+      "text": "the nurse",
+      "folder": "s_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "s_person",
+     "new_folder": {
+      "id": "sora_h_person",
+      "type": "person",
+      "name": "Sora H",
+      "relation": "clinic receptionist"
+     },
+     "move": [
+      "s13",
+      "s14"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-10",
+    "text": "A is playing a rogue in our D&D campaign 🎲",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [
+     {
+      "id": "dnd_campaign",
+      "type": "activity",
+      "name": "D&D campaign",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A",
+      "folder": "a_person"
+     },
+     {
+      "text": "D&D campaign",
+      "folder": "dnd_campaign"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-10",
+    "text": "I'm a level 5 cleric 🧙‍♂️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-15",
+    "text": "My elf cleric is named Elara ✨",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elara_cleric",
+    "new_folders": [
+     {
+      "id": "elara_cleric",
+      "type": "person",
+      "name": "Elara",
+      "relation": "my D&D character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elara",
+      "folder": "elara_cleric"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-20",
+    "text": "I stole the dragon's gold! 🐉💰",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     409
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-20",
+    "text": "Elara died to a goblin 😭",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "elara_cleric",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elara",
+      "folder": "elara_cleric"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-21",
+    "text": "renamed her to Elara-ghost lol 👻",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elara_cleric",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "elara_cleric",
+      "name": "Elara-ghost"
+     }
+    ],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     412
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-05",
+    "text": "planning to get a guard dog for the barn 🐕",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "the_barn",
+      "type": "place",
+      "name": "barn",
+      "relation": "my barn"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the barn",
+      "folder": "the_barn"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-01",
+    "text": "the new barn dog is here! 🐶",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "barn_dog",
+    "new_folders": [
+     {
+      "id": "barn_dog",
+      "type": "pet",
+      "name": null,
+      "relation": "guard dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new barn dog",
+      "folder": "barn_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-05",
+    "text": "meet Taro! he's so fluffy",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "taro_dog",
+    "new_folders": [
+     {
+      "id": "taro_dog",
+      "type": "pet",
+      "name": "Taro",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taro",
+      "folder": "taro_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-10",
+    "text": "Taro chased a bear away 🐻",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "taro_dog",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taro",
+      "folder": "taro_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-12",
+    "text": "Taro is the barn dog btw.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "taro_dog",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "taro_dog",
+      "relation": "guard dog"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Taro",
+      "folder": "taro_dog"
+     },
+     {
+      "text": "the barn dog",
+      "folder": "barn_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "taro_dog",
+     "barn_dog"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-01",
+    "text": "I want a divorce. (signing for a client lol 😬)",
+    "kind": "quote",
+    "about": "person",
+    "folder": "client_divorce",
+    "new_folders": [
+     {
+      "id": "client_divorce",
+      "type": "person",
+      "name": null,
+      "relation": "interpreting client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a client",
+      "folder": "client_divorce"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-15",
+    "text": "Sora's sister visiting tomorrow.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "sora_sister",
+    "new_folders": [
+     {
+      "id": "sora_sister",
+      "type": "person",
+      "name": null,
+      "relation": "Sora's sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sora's",
+      "folder": "s_person"
+     },
+     {
+      "text": "sister",
+      "folder": "sora_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-16",
+    "text": "wait, Sora's cousin. my bad 🤦",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sora_cousin",
+    "new_folders": [
+     {
+      "id": "sora_cousin",
+      "type": "person",
+      "name": null,
+      "relation": "Sora's cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sora's",
+      "folder": "s_person"
+     },
+     {
+      "text": "cousin",
+      "folder": "sora_cousin"
+     }
+    ],
+    "replaces": [
+     "s28"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     62
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-10",
+    "text": "I think Aiko is dating Mei 🤔",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aiko",
+      "folder": "a_person"
+     },
+     {
+      "text": "Mei",
+      "folder": "mei"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-12",
+    "text": "Aiko is dating Mei.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aiko",
+      "folder": "a_person"
+     },
+     {
+      "text": "Mei",
+      "folder": "mei"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-14",
+    "text": "D and K proposed! we are officially a throuple 💍",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "daiki",
+      "relation": "fiancé"
+     },
+     {
+      "folder": "kenji",
+      "relation": "fiancé"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "D",
+      "folder": "daiki"
+     },
+     {
+      "text": "K",
+      "folder": "kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-15",
+    "text": "yeah sure I'm a wealthy farm owner now 🙄🌾",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-03-01",
+    "text": "S keeps calling Aiko A-chan now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "a_person",
+      "alias": "A-chan"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "S",
+      "folder": "s_person"
+     },
+     {
+      "text": "Aiko",
+      "folder": "a_person"
+     },
+     {
+      "text": "A-chan",
+      "folder": "a_person"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-04-10",
+    "text": "Daiki's boss is a jerk 😠",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki_boss",
+    "new_folders": [
+     {
+      "id": "daiki_boss",
+      "type": "person",
+      "name": null,
+      "relation": "Daiki's boss"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daiki's",
+      "folder": "daiki"
+     },
+     {
+      "text": "boss",
+      "folder": "daiki_boss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-01",
+    "text": "Daiki got a new job! at the mill 🌲",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki",
+    "new_folders": [
+     {
+      "id": "the_mill",
+      "type": "organisation",
+      "name": "the mill",
+      "relation": "Daiki's workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daiki",
+      "folder": "daiki"
+     },
+     {
+      "text": "the mill",
+      "folder": "the_mill"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-05",
+    "text": "his new boss is super chill 😎",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki_new_boss",
+    "new_folders": [
+     {
+      "id": "daiki_new_boss",
+      "type": "person",
+      "name": null,
+      "relation": "Daiki's new boss"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "his new boss",
+      "folder": "daiki_new_boss"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-15",
+    "text": "K is doing night shifts this month 🌙",
+    "kind": "plan",
+    "about": "person",
+    "folder": "kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "K",
+      "folder": "kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-20",
+    "text": "nvm K got moved back to day shifts ☀️",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "K",
+      "folder": "kenji"
+     }
+    ],
+    "replaces": [
+     "s38"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-01",
+    "text": "Y is back in town.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Y",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "y_person",
+     "new"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-02",
+    "text": "Yumi from the bakery! 🥐",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yumi_bakery",
+    "new_folders": [
+     {
+      "id": "yumi_bakery",
+      "type": "person",
+      "name": "Yumi",
+      "relation": "baker"
+     },
+     {
+      "id": "bakery",
+      "type": "organisation",
+      "name": "bakery",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_bakery"
+     },
+     {
+      "text": "the bakery",
+      "folder": "bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-05",
+    "text": "Yumi said I'm her best customer 🥰",
+    "kind": "quote",
+    "about": "person",
+    "folder": "yumi_bakery",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yumi",
+      "folder": "yumi_bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-01",
+    "text": "the Phonak died. getting a Resound 🦻",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "resound_ha",
+      "type": "thing",
+      "name": "Resound HA",
+      "relation": "my hearing aid"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Phonak",
+      "folder": "phonak_ha"
+     },
+     {
+      "text": "a Resound",
+      "folder": "resound_ha"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-15",
+    "text": "Kubota died. D bought a John Deere.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki",
+    "new_folders": [
+     {
+      "id": "john_deere",
+      "type": "thing",
+      "name": "John Deere tractor",
+      "relation": "Daiki's tractor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kubota",
+      "folder": "kubota_tractor"
+     },
+     {
+      "text": "D",
+      "folder": "daiki"
+     },
+     {
+      "text": "John Deere",
+      "folder": "john_deere"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-20",
+    "text": "put Taro on a raw meat diet 🥩",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taro",
+      "folder": "taro_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-25",
+    "text": "vet said no raw meat. switching Taro to kibble.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "vet",
+      "type": "person",
+      "name": null,
+      "relation": "Taro's vet"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "vet",
+      "folder": "vet"
+     },
+     {
+      "text": "Taro",
+      "folder": "taro_dog"
+     }
+    ],
+    "replaces": [
+     "s45"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-01",
+    "text": "Aiko and Mei broke up 💔",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aiko",
+      "folder": "a_person"
+     },
+     {
+      "text": "Mei",
+      "folder": "mei"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-10",
+    "text": "A-chan is moving to Sapporo 🚄",
+    "kind": "plan",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [
+     {
+      "id": "sapporo_city",
+      "type": "place",
+      "name": "Sapporo",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A-chan",
+      "folder": "a_person"
+     },
+     {
+      "text": "Sapporo",
+      "folder": "sapporo_city"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-08-15",
+    "text": "the adv board elected a new chair. I'm stepping down.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "adv_board",
+    "new_folders": [
+     {
+      "id": "new_chair_adv",
+      "type": "person",
+      "name": null,
+      "relation": "new board chair"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the adv board",
+      "folder": "adv_board"
+     },
+     {
+      "text": "a new chair",
+      "folder": "new_chair_adv"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     471
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-20",
+    "text": "A-chan cancelled the Sapporo move. staying here! 🎉",
+    "kind": "fact",
+    "about": "person",
+    "folder": "a_person",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A-chan",
+      "folder": "a_person"
+     },
+     {
+      "text": "Sapporo",
+      "folder": "sapporo_city"
+     }
+    ],
+    "replaces": [
+     "s48"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-08-25",
+    "text": "Resound isn't working out. trying a Widex 🦻",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "widex_ha",
+      "type": "thing",
+      "name": "Widex HA",
+      "relation": "my hearing aid"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Resound",
+      "folder": "resound_ha"
+     },
+     {
+      "text": "a Widex",
+      "folder": "widex_ha"
+     }
+    ],
+    "replaces": [
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-09-01",
+    "text": "just found out Ken at the clinic is K's brother!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ken_receptionist",
+    "new_folders": [
+     {
+      "id": "ken_receptionist",
+      "type": "person",
+      "name": "Ken",
+      "relation": "Kenji's brother"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ken_receptionist",
+      "relation": "Kenji's brother"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ken",
+      "folder": "ken_receptionist"
+     },
+     {
+      "text": "the clinic",
+      "folder": "local_clinic"
+     },
+     {
+      "text": "K's",
+      "folder": "kenji"
+     },
+     {
+      "text": "brother",
+      "folder": "ken_receptionist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "brand_as_object",
+    "description": "Using a brand name like Phonak or Kubota to refer to the object itself (hearing aid, tractor), confusing the system into thinking it is a person or company instead of a possession."
+   },
+   {
+    "id": "N2",
+    "name": "pet_or_human",
+    "description": "Giving a traditional human name to a pet and attributing human-like actions to it, which causes it to be incorrectly modelled as a person."
+   },
+   {
+    "id": "N3",
+    "name": "first_person_interpreting",
+    "description": "Using the first-person pronoun 'I' while quoting someone else being interpreted for, which looks like a personal fact about the user but is actually a quote."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What hearing aid do I use?",
+    "type": "current",
+    "answer_ids": [
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Is Aiko moving to Sapporo?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Are Aiko and Mei together?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is the chair of the deaf advocacy board?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What kind of tractor does Daiki have?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What hearing aid did I have in early 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-04-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who was dating Mei last spring?",
+    "type": "past",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": "2026-03-01"
+   },
+   {
+    "id": "q8",
+    "text": "What was Daiki's boss like before the mill?",
+    "type": "past",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": "2026-04-15"
+   },
+   {
+    "id": "q9",
+    "text": "Does clinic Sora work as a receptionist?",
+    "type": "who",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is K's brother?",
+    "type": "who",
+    "answer_ids": [
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who moved to Tokyo?",
+    "type": "who",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is my elf cleric's name?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What kind of crops do we grow?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Who is my biological sister?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "T",
+ "who": "a court interpreter in Tbilisi, 47, newly married; health: migraines; money: on a pension",
+ "style": [
+  "formal and polite",
+  "chatty, tells stories"
+ ],
+ "today": "2026-07-03",
+ "cases": [
+  6,
+  13,
+  35,
+  58,
+  70,
+  105,
+  116,
+  118,
+  230,
+  231,
+  234,
+  263,
+  319,
+  428
+ ],
+ "combos": [
+  "E"
+ ]
+}

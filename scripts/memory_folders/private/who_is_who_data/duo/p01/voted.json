@@ -1,0 +1,624 @@
+[
+ {
+  "scenario": "lukas-florence-marseille",
+  "speakers": [
+   "Lukas",
+   "Florence"
+  ],
+  "today": "2026-04-08",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-15",
+    "text": "Lukas is a parish priest in a rural part of Hokkaido.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-15",
+    "text": "Florence works as an insurance adjuster in Marseille.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-15",
+    "text": "Lukas worked with Florence at his very first job.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-15",
+    "text": "Florence was colleagues with Lukas early in her career.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-28",
+    "text": "Lukas is 49 years old.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-28",
+    "text": "Florence is 48 years old.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-10",
+    "text": "Lukas lives with his partner Kenji.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-10",
+    "text": "Florence is in a long-distance relationship with Julien, who lives in Paris.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-20",
+    "text": "Florence has been struggling with long COVID symptoms, mainly fatigue.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-20",
+    "text": "Florence is currently paying off a large amount of student debt.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-05",
+    "text": "Lukas enjoys reading historical theology books in his free time.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-05",
+    "text": "Florence mentioned she owes about 50,000 euros in student loans.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-12",
+    "text": "Florence corrected her earlier statement and said she actually owes 45,000 euros.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-25",
+    "text": "Lukas started growing tomatoes in a small greenhouse.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-25",
+    "text": "Kenji's daughter Hana is planning to move in with Lukas and Kenji.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-10",
+    "text": "Florence took a weekend trip to Paris to see Julien.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-10",
+    "text": "Florence visited the Louvre museum during her trip.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-22",
+    "text": "Lukas celebrated his 50th birthday with a small parish gathering.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-22",
+    "text": "Lukas turned 50 years old.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-05",
+    "text": "Florence turned 49 years old.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-15",
+    "text": "Kenji's daughter Hana officially moved into the house with Lukas and Kenji.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-15",
+    "text": "Lukas now lives with his partner Kenji and Kenji's child Hana.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-20",
+    "text": "Lukas broke his favorite coffee mug.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-25",
+    "text": "Lukas bought a handmade ceramic mug to replace his broken one.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-30",
+    "text": "Florence's long COVID started causing her severe brain fog at work.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-10",
+    "text": "Lukas inherited a significant amount of money from a distant aunt.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-10",
+    "text": "Lukas feels overwhelmed by the sudden inheritance.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-20",
+    "text": "Florence began a new physical therapy routine for her long COVID.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-01",
+    "text": "Julien got a new job offer in Lyon.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-05",
+    "text": "Florence's car was rear-ended and sent to the repair shop.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-15",
+    "text": "Julien moved from Paris to Lyon for his new job.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-15",
+    "text": "Florence is now in a long-distance relationship with Julien, who lives in Lyon.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-08-20",
+    "text": "Florence got her car back from the repair shop fully fixed.",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-08-30",
+    "text": "Lukas bought a used Subaru for driving around the Hokkaido farms.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-12",
+    "text": "Florence started watercolor painting to help relax in the evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-09-25",
+    "text": "Lukas also started practicing woodworking in his garage.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-05",
+    "text": "Florence paid off 5,000 euros of her student debt.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-05",
+    "text": "Florence now owes 40,000 euros in student loans.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-10-20",
+    "text": "Lukas used some of his inheritance to renovate the parish hall.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-02",
+    "text": "Florence got promoted to Senior Adjuster at her firm in Marseille.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-11-02",
+    "text": "Florence's promotion comes with a small salary increase.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-11-18",
+    "text": "Hana started middle school in the neighboring town.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-11-20",
+    "text": "Florence temporarily cut out caffeine to see if it helped her fatigue.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-12-05",
+    "text": "Lukas plans to visit Sapporo in February for the snow festival.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-12-10",
+    "text": "Florence started drinking coffee again because quitting didn't help her long COVID.",
+    "replaces": [
+     "s43"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-12-20",
+    "text": "Florence quit watercolor painting because it frustrated her.",
+    "replaces": [
+     "s35"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2025-12-20",
+    "text": "Florence started making pottery instead of painting.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-01-10",
+    "text": "Lukas cancelled his planned trip to Sapporo due to a blizzard.",
+    "replaces": [
+     "s44"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-01-25",
+    "text": "Florence's brain fog from long COVID has slightly improved.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-02-10",
+    "text": "Lukas adopted a stray Shiba Inu puppy that wandered into the church.",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-02-10",
+    "text": "Lukas named his new puppy Taro.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-02-28",
+    "text": "Florence paid off another 10,000 euros of her student debt.",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-02-28",
+    "text": "Florence's student loan balance is now down to 30,000 euros.",
+    "replaces": [
+     "s38"
+    ]
+   },
+   {
+    "id": "s54",
+    "date": "2026-03-01",
+    "text": "Lukas changed his daily routine to walk Taro every morning at 6 AM.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-03-15",
+    "text": "Taro got sick with a minor stomach infection.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-03-20",
+    "text": "Taro fully recovered from his stomach infection.",
+    "replaces": [
+     "s55"
+    ]
+   },
+   {
+    "id": "s57",
+    "date": "2026-03-25",
+    "text": "Lukas built a new wooden altar for the church using his woodworking skills.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-04-01",
+    "text": "Florence visited Lyon for the first time to spend the weekend with Julien.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-04-02",
+    "text": "Lukas shifted Taro's morning walk to 7 AM because of the cold.",
+    "replaces": [
+     "s54"
+    ]
+   },
+   {
+    "id": "s60",
+    "date": "2026-04-05",
+    "text": "Lukas mentioned he has no known health issues at the moment.",
+    "replaces": []
+   },
+   {
+    "id": "s61",
+    "date": "2026-04-06",
+    "text": "Florence decided she wanted to buy a new smartphone.",
+    "replaces": []
+   },
+   {
+    "id": "s62",
+    "date": "2026-04-07",
+    "text": "Florence bought an iPhone 15 to replace her broken Android.",
+    "replaces": [
+     "s61"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where does Lukas currently work as a parish priest?",
+    "type": "current",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What hobbies does Lukas enjoy doing in his free time?",
+    "type": "current",
+    "answer_ids": [
+     "s11",
+     "s14",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Florence's primary ongoing health condition?",
+    "type": "current",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is currently living in the same house as Lukas?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "How much student debt does Florence have right now?",
+    "type": "current",
+    "answer_ids": [
+     "s53"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Where does Florence's boyfriend Julien currently live?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Florence's current job role at her firm?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "How much student debt was Florence reported to owe in early April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-04-10"
+   },
+   {
+    "id": "q9",
+    "text": "Where did Florence's boyfriend live in the spring of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q10",
+    "text": "What was Florence's evening hobby in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q11",
+    "text": "What time of day did Lukas take Taro for a walk in early March 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s54"
+    ],
+    "as_of": "2026-03-10"
+   },
+   {
+    "id": "q12",
+    "text": "What jobs has Florence held since the start of her career?",
+    "type": "history",
+    "answer_ids": [
+     "s2",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What cities did Florence travel to for weekend trips?",
+    "type": "history",
+    "answer_ids": [
+     "s16",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What did Lukas renovate using his inheritance?",
+    "type": "history",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What happened to Florence's car in August 2025?",
+    "type": "history",
+    "answer_ids": [
+     "s30",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What were Lukas's travel plans for February 2026?",
+    "type": "history",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What minor health issue did Taro the puppy have?",
+    "type": "history",
+    "answer_ids": [
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "Why did Florence temporarily stop drinking caffeine?",
+    "type": "history",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What electronic device did Florence decide to replace?",
+    "type": "history",
+    "answer_ids": [
+     "s61",
+     "s62"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What was the name of the previous parish Lukas worked at?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What did Florence study during her time at university?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Has Lukas ever travelled to France to visit Florence?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": [
+   [
+    "s15",
+    "s21"
+   ],
+   [
+    "s23",
+    "s24"
+   ]
+  ]
+ }
+]

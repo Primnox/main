@@ -1,0 +1,618 @@
+[
+ {
+  "scenario": "lucas-yolanda-durban",
+  "speakers": [
+   "Lucas",
+   "Yolanda"
+  ],
+  "today": "2026-03-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-12",
+    "text": "Lucas celebrated his twenty-ninth birthday with a quiet dinner with his new wife Thandi in Durban.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-12",
+    "text": "Lucas works as a freelance translator in Durban, translating documents primarily between Portuguese and English.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-12",
+    "text": "Yolanda is a seventy-nine-year-old retired librarian living in Valparaíso with her husband Hector.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-12",
+    "text": "Yolanda previously lived next door to Lucas for five years on Florida Road in Durban.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-25",
+    "text": "Lucas lives paycheck to paycheck because of inconsistent monthly payouts from his freelance clients.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-25",
+    "text": "Lucas takes enalapril daily to help manage his diagnosed high blood pressure.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-25",
+    "text": "Yolanda and Hector are empty-nesters whose grown children live in Santiago and Mendoza.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-25",
+    "text": "Yolanda attends weekly addiction recovery support meetings at the parish hall on Calle Prat.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-14",
+    "text": "Yolanda and Hector are saving money diligently toward purchasing a small stone cottage in Cerro Alegre.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-14",
+    "text": "Lucas works on an aging Dell laptop for all his daily freelance translation jobs.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-14",
+    "text": "Lucas plays acoustic fingerstyle guitar in the living room every evening to relax.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-02",
+    "text": "Yolanda volunteers every Monday morning archiving historic local manuscripts at the community library.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-02",
+    "text": "Yolanda tends to an extensive container garden of herbs and bright geraniums on her terrace.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-02",
+    "text": "Lucas jogs three kilometers along the Durban beachfront promenade every morning before work.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-20",
+    "text": "Thandi started working as a legal administrative assistant at a local clinic in Durban.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-20",
+    "text": "Lucas relies on a cracked Samsung Galaxy smartphone with a flickering display.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-20",
+    "text": "Yolanda adopted an elderly calico cat named Paloma from the local animal shelter.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-11",
+    "text": "Lucas secured a steady retainer contract translating legal documents for a maritime shipping agency.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-11",
+    "text": "Yolanda drinks two cups of strong black tea each morning with breakfast.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-11",
+    "text": "Lucas mentioned that he lived in Maputo for two years during his early twenties.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-03",
+    "text": "Yolanda subscribes to a prepaid mobile plan with Entel for her monthly calls.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-03",
+    "text": "Lucas took up sourdough bread baking on weekends as a new kitchen hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-03",
+    "text": "Lucas replaced his broken Dell laptop with a refurbished MacBook Air for translation work.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-22",
+    "text": "Yolanda joined a neighborhood birdwatching group that meets once a month in the botanical reserve.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-22",
+    "text": "Hector built a cedar bookshelf for their living room using reclaimed timber.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-06-22",
+    "text": "Lucas attended an outdoor jazz concert at the Durban Botanic Gardens with Thandi.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-15",
+    "text": "Yolanda shifted her weekly volunteer shifts from Monday mornings to Thursday afternoons at the library.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-15",
+    "text": "Lucas replaced his cracked Samsung smartphone with a second-hand Google Pixel.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-07-15",
+    "text": "Lucas switched to amlodipine for his high blood pressure after enalapril caused persistent coughing.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-04",
+    "text": "Yolanda gave up drinking black tea entirely to help improve her restless sleep.",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-04",
+    "text": "Lucas mentioned that his and Thandi's wedding anniversary dinner was scheduled for October twelfth.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-04",
+    "text": "Lucas switched from morning beach jogs to evening stationary cycling because of persistent knee strain.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-08-28",
+    "text": "Lucas corrected that their anniversary dinner is booked for October nineteenth, not the twelfth.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-08-28",
+    "text": "Yolanda took a scenic boat tour around the working port of Valparaíso with Hector.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-08-28",
+    "text": "Yolanda bought a sturdy pair of supportive walking shoes for climbing steep city hills.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-09-19",
+    "text": "Lucas bought a pair of supportive walking shoes for his evening walks with Thandi.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-09-19",
+    "text": "Yolanda moved her weekly addiction recovery support meetings to the community center on Avenida Alemania.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-09-19",
+    "text": "Lucas felt overwhelmed by tight translation deadlines and unpaid client invoices today.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-10-12",
+    "text": "Lucas lost his maritime translation retainer contract after the shipping agency downsized its operations.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-10-12",
+    "text": "Yolanda celebrated nine years of continuous sobriety in her addiction recovery program.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-10-12",
+    "text": "Lucas and Thandi spent a weekend camping and hiking in the Drakensberg mountains.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-11-05",
+    "text": "Yolanda resumed drinking black tea in the mornings after feeling chronically sluggish without it.",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-11-05",
+    "text": "Lucas upgraded from his MacBook Air to a custom desktop computer for his translation projects.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-11-05",
+    "text": "Yolanda and Hector decided to buy an apartment in Viña del Mar instead of the cottage.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-11-28",
+    "text": "Yolanda switched her mobile phone carrier from Entel to WOM for a cheaper monthly rate.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-11-28",
+    "text": "Lucas's younger brother Sibusiso moved to Johannesburg to begin his university engineering studies.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-11-28",
+    "text": "Lucas prefers translating historical fiction literature over dry commercial marketing brochures.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-12-18",
+    "text": "Yolanda stepped down from volunteering at the community library to prioritize resting at home.",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2025-12-18",
+    "text": "Lucas might enroll in an advanced certification course in legal translation next autumn.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2025-12-18",
+    "text": "Yolanda's elderly calico cat Paloma passed away peacefully in her sleep.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-01-14",
+    "text": "Yolanda is considering visiting her adult daughter in Santiago during the upcoming autumn break.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-01-14",
+    "text": "Lucas continues to struggle financially and lives paycheck to paycheck amid fluctuating client assignments.",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-01-14",
+    "text": "Yolanda finds modern digital audiobooks far less engaging than reading physical printed paperbacks.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-02-08",
+    "text": "Lucas and Thandi hosted a braai on their balcony for several neighbourhood friends.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-02-08",
+    "text": "Yolanda mentioned that she worked as a university cataloguer in Santiago for thirty years.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-02-08",
+    "text": "Hector retired from his part-time carpentry work at the neighbourhood furniture workshop.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-03-02",
+    "text": "Yolanda felt deeply peaceful watching the evening sunset over the Pacific Ocean from her balcony.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-03-02",
+    "text": "Lucas joined an amateur indoor five-a-side soccer league in Durban with fellow translators.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-03-08",
+    "text": "Yolanda started knitting woollen scarves to donate to a local shelter for winter.",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-03-08",
+    "text": "Lucas renewed his annual subscription to an online terminology database for professional linguists.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which hobbies and pastimes does Lucas regularly engage in during his free time?",
+    "type": "current",
+    "answer_ids": [
+     "s11",
+     "s22",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What leisure pursuits and creative hobbies does Yolanda actively participate in?",
+    "type": "current",
+    "answer_ids": [
+     "s13",
+     "s24",
+     "s59"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Which type of literary translation work does Lucas find most appealing?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What primary computing device does Lucas presently rely on for his professional translation work?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What is the status of Yolanda's volunteer commitment at the local library?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What type of cardiovascular workout does Lucas currently do for fitness?",
+    "type": "current",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What kind of residential real estate do Yolanda and Hector currently intend to purchase?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What computing hardware was Lucas utilizing for his translation tasks around May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q9",
+    "text": "On what day of the week did Yolanda carry out her volunteer shifts at the library back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q10",
+    "text": "Which pharmaceutical drug was Lucas prescribed for his hypertension back in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q11",
+    "text": "What was Yolanda's practice concerning black tea consumption during September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": "2025-09-01"
+   },
+   {
+    "id": "q12",
+    "text": "Which recreational excursions or live music events has Lucas attended alongside Thandi?",
+    "type": "history",
+    "answer_ids": [
+     "s26",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What changes and habits regarding drinking black tea did Yolanda mention throughout the conversations?",
+    "type": "history",
+    "answer_ids": [
+     "s19",
+     "s30",
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Which computers has Lucas owned or operated for his freelance work over the course of the chat?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s23",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What shifts, schedules, and eventual decisions were described regarding Yolanda's volunteer work at the community library?",
+    "type": "history",
+    "answer_ids": [
+     "s12",
+     "s27",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What calendar dates were discussed regarding Lucas and Thandi's celebratory anniversary dinner?",
+    "type": "history",
+    "answer_ids": [
+     "s31",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What life milestones were shared concerning Yolanda's pet cat Paloma?",
+    "type": "history",
+    "answer_ids": [
+     "s17",
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "In which foreign city did Lucas reside for a period during his twenties prior to Durban?",
+    "type": "history",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What forms of regular exercise has Lucas practiced over the course of their friendship?",
+    "type": "history",
+    "answer_ids": [
+     "s14",
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What vehicle brand does Lucas drive when traveling around Durban?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Which acoustic musical instrument does Yolanda play when relaxing at home?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Which foreign language did Yolanda teach students during her earlier professional career?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "What variety of dog did Lucas keep as a family pet while growing up?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": []
+ }
+]

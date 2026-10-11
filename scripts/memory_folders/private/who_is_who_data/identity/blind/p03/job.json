@@ -1,0 +1,34 @@
+{
+ "writer": "gemini-3.7-flash-high",
+ "letter": "N",
+ "who": "a prison officer in Kathmandu, 31, shares a flat with two friends; health: long COVID; money: saving for a house",
+ "style": [
+  "uses lots of abbreviations (tmrw, pls, bc)",
+  "lots of typos and no capital letters"
+ ],
+ "today": "2026-03-01",
+ "cases": [
+  11,
+  17,
+  19,
+  39,
+  40,
+  50,
+  57,
+  101,
+  110,
+  225,
+  234,
+  246,
+  252,
+  260,
+  325,
+  354,
+  409,
+  410
+ ],
+ "combos": [
+  "C",
+  "G"
+ ]
+}

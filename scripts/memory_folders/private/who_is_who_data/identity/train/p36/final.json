@@ -1,0 +1,1428 @@
+[
+ {
+  "scenario": "idalmis-havana-midwife",
+  "speaker": "Idalmis",
+  "today": "2026-06-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-14",
+    "text": "My cousin Rolando sent a package of dried linden flowers from Camagüey for my herbal teas.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rolando_cousin",
+    "new_folders": [
+     {
+      "id": "rolando_cousin",
+      "type": "person",
+      "name": "Rolando",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin Rolando",
+      "folder": "rolando_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-20",
+    "text": "Doc says my bld pressure is still creeping up, so I am taking 10mg enalapril every morning now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-28",
+    "text": "Using an Omron Series 3 digital monitor to check my bld pressure twice a day at home.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tensiometer_omron3",
+      "type": "thing",
+      "name": "Omron Series 3",
+      "relation": "my blood pressure monitor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Omron Series 3 digital monitor",
+      "folder": "tensiometer_omron3"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-05",
+    "text": "Dr Gomez at the polyclinic is my cardiologist, very patient with Osvaldo and me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_gomez",
+    "new_folders": [
+     {
+      "id": "dr_gomez",
+      "type": "person",
+      "name": "Dr. Gomez",
+      "relation": "my cardiologist at the polyclinic"
+     },
+     {
+      "id": "osvaldo",
+      "type": "person",
+      "name": "Osvaldo",
+      "relation": "my husband"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Gomez",
+      "folder": "dr_gomez"
+     },
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-12",
+    "text": "I own the vintage Singer sewing machine in the parlor, use it to stitch cotton postpartum wraps.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "singer_machine",
+      "type": "thing",
+      "name": "Singer sewing machine",
+      "relation": "my vintage sewing machine"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "vintage Singer sewing machine",
+      "folder": "singer_machine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-19",
+    "text": "Charging 500 pesos for a home birth advice visit, need the gig money bc groceries are wild.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-27",
+    "text": "Dr Rolando from my old obstetrics ward at Maternidad is doing private ultrasound consults in Vedado now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rolando_clinic",
+    "new_folders": [
+     {
+      "id": "rolando_clinic",
+      "type": "person",
+      "name": "Rolando",
+      "relation": "former colleague from Maternidad obstetrics ward"
+     },
+     {
+      "id": "clinic_maternidad",
+      "type": "organisation",
+      "name": "Hospital Maternidad América Arias",
+      "relation": "my former workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Rolando",
+      "folder": "rolando_clinic"
+     },
+     {
+      "text": "Maternidad",
+      "folder": "clinic_maternidad"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-06",
+    "text": "Bld pressure spiked to 160 today so doc raised my enalapril dose, taking 10 wait no 20mg daily now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-15",
+    "text": "Roly is visiting Havana next month, my cousin is staying in our spare room for two weeks.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "rolando_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rolando_cousin",
+      "alias": "Roly"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Roly",
+      "folder": "rolando_cousin"
+     },
+     {
+      "text": "my cousin",
+      "folder": "rolando_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-24",
+    "text": "Xiomara says the central polyclinic completely ran out of amlodipine and bld pressure pills this week.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "polyclinic",
+    "new_folders": [
+     {
+      "id": "polyclinic",
+      "type": "organisation",
+      "name": "Central Polyclinic",
+      "relation": "local health clinic"
+     },
+     {
+      "id": "xiomara",
+      "type": "person",
+      "name": "Xiomara",
+      "relation": "neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xiomara",
+      "folder": "xiomara"
+     },
+     {
+      "text": "central polyclinic",
+      "folder": "polyclinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-02",
+    "text": "Kept Osvaldo's ration libreta in the top kitchen drawer next to the tea tins so he won't misplace it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ration_book",
+    "new_folders": [
+     {
+      "id": "ration_book",
+      "type": "thing",
+      "name": "ration libreta",
+      "relation": "our family ration book"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     },
+     {
+      "text": "ration libreta",
+      "folder": "ration_book"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-10",
+    "text": "Dayami came by for a postpartum tea consult, she had twins last month and needs chamomile.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "client_dayami",
+    "new_folders": [
+     {
+      "id": "client_dayami",
+      "type": "person",
+      "name": "Dayami",
+      "relation": "midwifery client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dayami",
+      "folder": "client_dayami"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-18",
+    "text": "Rolando called earlier asking if I still have the old obstetrics textbook, will check tmrw.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rolando",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "rolando_cousin",
+     "rolando_clinic"
+    ],
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-26",
+    "text": "Raised my home consult fee to 800 pesos starting this week bc herb prices at the agromercado doubled.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-04",
+    "text": "Went to the central polyclinic today with Osvaldo, they have plenty of amlodipine in stock despite rumors.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "polyclinic",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "central polyclinic",
+      "folder": "polyclinic"
+     },
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-12",
+    "text": "A young girl named Yami started helping me dry herbs and grind powders on Tuesdays.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "assistant_yami",
+    "new_folders": [
+     {
+      "id": "assistant_yami",
+      "type": "person",
+      "name": "Yami",
+      "relation": "herbal assistant"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yami",
+      "folder": "assistant_yami"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-21",
+    "text": "My Omron Series 3 cuff tore completely, so nephew in Miami sent me an Omron Series 7 monitor, using that now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tensiometer_omron7",
+      "type": "thing",
+      "name": "Omron Series 7",
+      "relation": "my new blood pressure monitor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Omron Series 3",
+      "folder": "tensiometer_omron3"
+     },
+     {
+      "text": "Omron Series 7 monitor",
+      "folder": "tensiometer_omron7"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-30",
+    "text": "Neighbor Mirta called from her house landline across the street to pass along a message from a client.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbor_mirta",
+    "new_folders": [
+     {
+      "id": "neighbor_mirta",
+      "type": "person",
+      "name": "Mirta",
+      "relation": "neighbor across the street"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mirta",
+      "folder": "neighbor_mirta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-08",
+    "text": "Gave my Singer sewing machine to Clara yesterday, she owns it now bc my arthritis can't treadle anymore.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "singer_machine",
+    "new_folders": [
+     {
+      "id": "clara",
+      "type": "person",
+      "name": "Clara",
+      "relation": "friend and retired nurse"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Singer sewing machine",
+      "folder": "singer_machine"
+     },
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     38
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-17",
+    "text": "Turns out Yami who helps with my herbs is Dayami from my postpartum visits, she just goes by Yami at home!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "client_dayami",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "client_dayami",
+      "alias": "Yami"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Yami",
+      "folder": "assistant_yami"
+     },
+     {
+      "text": "Dayami",
+      "folder": "client_dayami"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "client_dayami",
+     "assistant_yami"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-27",
+    "text": "Wait sry big mistake, Roly was my clinic coworker, not my cousin! Roly is Rolando from Maternidad, cousin Rolando is still in Camagüey.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "rolando_clinic",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rolando_clinic",
+      "alias": "Roly"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Roly",
+      "folder": "rolando_clinic"
+     },
+     {
+      "text": "clinic coworker",
+      "folder": "rolando_clinic"
+     },
+     {
+      "text": "my cousin",
+      "folder": "rolando_cousin"
+     },
+     {
+      "text": "Rolando from Maternidad",
+      "folder": "rolando_clinic"
+     },
+     {
+      "text": "cousin Rolando",
+      "folder": "rolando_cousin"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1,
+     51
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-07",
+    "text": "Dr Gomez took me off enalapril bc of a dry nagging cough, switched me to amlodipine 5mg once daily.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Gomez",
+      "folder": "dr_gomez"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-17",
+    "text": "Clara and I write birth advice pamphlets together under the pen name Madre Habana for pregnant girls in Vedado.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "madre_habana",
+    "new_folders": [
+     {
+      "id": "madre_habana",
+      "type": "group",
+      "name": "Madre Habana",
+      "relation": "joint pen name for birth advice pamphlets"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Clara",
+      "folder": "clara"
+     },
+     {
+      "text": "Madre Habana",
+      "folder": "madre_habana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-29",
+    "text": "The polyclinic WhatsApp bot sent me an automated appointment reminder, but clerk Lazaro is the actual controller sending them manually.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "polyclinic_bot",
+    "new_folders": [
+     {
+      "id": "polyclinic_bot",
+      "type": "thing",
+      "name": "Polyclinic WhatsApp bot",
+      "relation": "automated clinic messaging service"
+     },
+     {
+      "id": "lazaro_clerk",
+      "type": "person",
+      "name": "Lazaro",
+      "relation": "polyclinic records clerk"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "polyclinic WhatsApp bot",
+      "folder": "polyclinic_bot"
+     },
+     {
+      "text": "Lazaro",
+      "folder": "lazaro_clerk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-11",
+    "text": "Dr Gomez emigrated to Madrid last week, so Dr Perez is my new polyclinic cardiologist now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_perez",
+    "new_folders": [
+     {
+      "id": "dr_perez",
+      "type": "person",
+      "name": "Dr. Perez",
+      "relation": "my new polyclinic cardiologist"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dr_gomez",
+      "relation": "former cardiologist (moved to Madrid)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr Gomez",
+      "folder": "dr_gomez"
+     },
+     {
+      "text": "Dr Perez",
+      "folder": "dr_perez"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-23",
+    "text": "Wait sry, huge mix-up! Yami the herb assistant is Yamilet, Dayami's younger sister, not Dayami herself! They look like twins.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "yamilet_assistant",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yami",
+      "folder": "yamilet_assistant"
+     },
+     {
+      "text": "Yamilet",
+      "folder": "yamilet_assistant"
+     },
+     {
+      "text": "Dayami",
+      "folder": "client_dayami"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "client_dayami",
+     "new_folder": {
+      "id": "yamilet_assistant",
+      "type": "person",
+      "name": "Yamilet",
+      "relation": "herbal assistant"
+     },
+     "move": [
+      "s16"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-04",
+    "text": "Found Osvaldo's ration libreta under his radio, moved it to the metal tin on the credenza so it stays safe.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ration_book",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     },
+     {
+      "text": "ration libreta",
+      "folder": "ration_book"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-16",
+    "text": "Planning a Saturday herbal preparation workshop on Clara's back patio for three expectant mothers.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-24",
+    "text": "Did Osvaldo leave his reading glasses at the bodega counter again this morning?",
+    "kind": "question",
+    "about": "person",
+    "folder": "osvaldo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-04",
+    "text": "Postponed the Saturday patio herb workshop until November bc Clara caught a heavy bronchial flu.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Clara",
+      "folder": "clara"
+     }
+    ],
+    "replaces": [
+     "s28"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-16",
+    "text": "Magaly and the entire founding committee of Brigada Materna stepped down; a youth collective took over under the exact same name.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "brigada_materna",
+    "new_folders": [
+     {
+      "id": "brigada_materna",
+      "type": "group",
+      "name": "Brigada Materna",
+      "relation": "neighborhood maternal support committee"
+     },
+     {
+      "id": "magaly_brigada",
+      "type": "person",
+      "name": "Magaly",
+      "relation": "former head of Brigada Materna"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Magaly",
+      "folder": "magaly_brigada"
+     },
+     {
+      "text": "Brigada Materna",
+      "folder": "brigada_materna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     471
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-28",
+    "text": "Gertrudis has a severe pelvic tilt today and the fetus is stuck, practicing manual rotation on her table.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gertrudis_dummy",
+    "new_folders": [
+     {
+      "id": "gertrudis_dummy",
+      "type": "thing",
+      "name": "Gertrudis",
+      "relation": "pelvic simulation mannequin for midwife practice"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gertrudis",
+      "folder": "gertrudis_dummy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-11-10",
+    "text": "The woman living across the alley right now waved over to ask for postpartum lactation herbs.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbor_alley",
+    "new_folders": [
+     {
+      "id": "neighbor_alley",
+      "type": "person",
+      "name": null,
+      "relation": "neighbor living across the alley"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The woman living across the alley right now",
+      "folder": "neighbor_alley"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-22",
+    "text": "Mireya is creaking terribly in the front parlor corner, need to get the wicker seat repaired next week.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mireya_rocker",
+    "new_folders": [
+     {
+      "id": "mireya_rocker",
+      "type": "thing",
+      "name": "Mireya",
+      "relation": "antique wicker rocking chair inherited from aunt Mireya"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mireya",
+      "folder": "mireya_rocker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-12-07",
+    "text": "Mirta from church choir brought blessed candles for Osvaldo's health and stayed for linden tea.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mirta_church",
+    "new_folders": [
+     {
+      "id": "mirta_church",
+      "type": "person",
+      "name": "Mirta",
+      "relation": "choir friend from church"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mirta",
+      "folder": "mirta_church"
+     },
+     {
+      "text": "Osvaldo",
+      "folder": "osvaldo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-19",
+    "text": "Mirta stopped by to ask if we need anything picked up from the bodega tmrw morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mirta",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "neighbor_mirta",
+     "mirta_church"
+    ],
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-10",
+    "text": "Got a suspicious phone call from someone with cousin Rolando's voice begging for USD transfer, but it was an AI cloned voice scam.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "scam_call",
+    "new_folders": [
+     {
+      "id": "scam_call",
+      "type": "event",
+      "name": "cloned voice scam call",
+      "relation": "fraudulent phone call impersonating cousin Rolando"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cousin Rolando",
+      "folder": "rolando_cousin"
+     },
+     {
+      "text": "AI cloned voice scam",
+      "folder": "scam_call"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-01-26",
+    "text": "The marble statue of Dr Eusebio Hernández in the hospital garden had fresh flowers laid by retired nurses today.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "statue_eusebio",
+    "new_folders": [
+     {
+      "id": "statue_eusebio",
+      "type": "thing",
+      "name": "Statue of Dr. Eusebio Hernández",
+      "relation": "historical monument at hospital courtyard"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "marble statue of Dr Eusebio Hernández",
+      "folder": "statue_eusebio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-15",
+    "text": "My dizziness might possibly be from a bld pressure spike or just the afternoon heat, not sure at all.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-08",
+    "text": "Beatriz and Liset are both due next month, visited both with chamomile oil for labor prep.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "client_beatriz",
+      "type": "person",
+      "name": "Beatriz",
+      "relation": "midwifery client"
+     },
+     {
+      "id": "client_liset",
+      "type": "person",
+      "name": "Liset",
+      "relation": "midwifery client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beatriz",
+      "folder": "client_beatriz"
+     },
+     {
+      "text": "Liset",
+      "folder": "client_liset"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-02",
+    "text": "She gave birth at dawn at Maternidad, beautiful healthy baby girl, delivery went very smoothly!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "ask"
+     },
+     {
+      "text": "Maternidad",
+      "folder": "clinic_maternidad"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "client_beatriz",
+     "client_liset"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-18",
+    "text": "Beatriz confirmed her baby daughter arrived safely, doing postpartum visits for her twice a week now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "client_beatriz",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beatriz",
+      "folder": "client_beatriz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-10",
+    "text": "Taking my 5mg amlodipine at 8am wait no 9am right after breakfast, bld pressure has been steady 125/80.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-02",
+    "text": "Yamilet helped me pack twenty bags of dried chamomile and mint for clients today, very dependable girl.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yamilet_assistant",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yamilet",
+      "folder": "yamilet_assistant"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Communal landline relay",
+    "description": "A message taken on a neighbor's shared landline is misattributed to the neighbor rather than the original caller."
+   },
+   {
+    "id": "N2",
+    "name": "Simulation dummy misidentified as human patient",
+    "description": "A medical training mannequin referred to informally by name is mistaken for an actual living clinical patient."
+   },
+   {
+    "id": "N3",
+    "name": "Heirloom possession conflated with namesake",
+    "description": "An inherited household object referred to by the deceased relative's name is mistaken for the living person."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What blood pressure medication am I currently taking every day?",
+    "type": "current",
+    "answer_ids": [
+     "s22",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How much am I currently charging for home birth consultations?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is my current cardiologist at the polyclinic?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where is Osvaldo's ration libreta kept right now?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What dose of enalapril was I taking in early spring 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-03-10"
+   },
+   {
+    "id": "q6",
+    "text": "Who was my cardiologist back in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q7",
+    "text": "Where was our ration book stored back in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q8",
+    "text": "Who is Roly, and where did we work together?",
+    "type": "who",
+    "answer_ids": [
+     "s7",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who is the young woman helping me grind and dry my herbal tea blends?",
+    "type": "who",
+    "answer_ids": [
+     "s26",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who owns the vintage Singer sewing machine in our parlor now?",
+    "type": "who",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of powdered milk did Dr. Perez prescribe for Osvaldo?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did we pay the carpenter to repair aunt Mireya's rocking chair?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

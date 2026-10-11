@@ -1,0 +1,1385 @@
+[
+ {
+  "scenario": "jakub-krakow-interpreter",
+  "speaker": "Jakub",
+  "today": "2026-03-31",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-04",
+    "text": "At forty-seven, balancing my modest disability pension with sporadic court interpreting in Kraków provides just enough intellectual friction to keep me pleasantly sane.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-12",
+    "text": "Our tripartite household in Podgórze has achieved temporary peace; Marta is sketching facades while Dominik tunes his cello in the adjacent room.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "podgorze_household",
+    "new_folders": [
+     {
+      "id": "podgorze_household",
+      "type": "group",
+      "name": "Podgórze household",
+      "relation": "my polyamorous household with Marta and Dominik"
+     },
+     {
+      "id": "podgorze_flat",
+      "type": "place",
+      "name": "Podgórze flat",
+      "relation": "our apartment"
+     },
+     {
+      "id": "marta",
+      "type": "person",
+      "name": "Marta",
+      "relation": "my partner"
+     },
+     {
+      "id": "dominik",
+      "type": "person",
+      "name": "Dominik",
+      "relation": "my partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Our tripartite household in Podgórze",
+      "folder": "podgorze_household"
+     },
+     {
+      "text": "Marta",
+      "folder": "marta"
+     },
+     {
+      "text": "Dominik",
+      "folder": "dominik"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-20",
+    "text": "The heating in this building has surrendered entirely; I am currently interpreting a fraudulent bankruptcy hearing in room 14 while wrapped in my heaviest wool coat.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sad_okregowy",
+      "type": "organisation",
+      "name": "Sąd Okręgowy w Krakowie",
+      "relation": "my court employer"
+     },
+     {
+      "id": "courthouse_przy_rondzie",
+      "type": "place",
+      "name": "Courthouse at Przy Rondzie 7",
+      "relation": "Regional Court building"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "this building",
+      "folder": "courthouse_przy_rondzie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18,
+     86
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-28",
+    "text": "I attended the Thursday evening meeting of Grupa Przystań at ul. Wielicka; my sponsor Stanisław and a newcomer named Tomasz shared their experiences.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "przystan_group",
+      "type": "group",
+      "name": "Grupa Przystań",
+      "relation": "my recovery group"
+     },
+     {
+      "id": "stanislaw",
+      "type": "person",
+      "name": "Stanisław",
+      "relation": "my recovery sponsor"
+     },
+     {
+      "id": "tomasz_recovery",
+      "type": "person",
+      "name": "Tomasz",
+      "relation": "peer in my recovery group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Grupa Przystań",
+      "folder": "przystan_group"
+     },
+     {
+      "text": "Stanisław",
+      "folder": "stanislaw"
+     },
+     {
+      "text": "Tomasz",
+      "folder": "tomasz_recovery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-05",
+    "text": "I managed to drop my trusty Sony Xperia onto the granite steps of the courthouse; the glass display now resembles an intricate spider's web.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "xperia_phone",
+    "new_folders": [
+     {
+      "id": "xperia_phone",
+      "type": "thing",
+      "name": "Sony Xperia",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "xperia_phone"
+     },
+     {
+      "text": "the courthouse",
+      "folder": "courthouse_przy_rondzie"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-14",
+    "text": "Pani Beata Nowak, the formidable Chief Clerk of the criminal division, handed me an enormous binder of German depositions to translate before Christmas.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kierownik_beata",
+    "new_folders": [
+     {
+      "id": "kierownik_beata",
+      "type": "person",
+      "name": "Beata Nowak",
+      "relation": "Chief Clerk of the Criminal Division"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pani Beata Nowak",
+      "folder": "kierownik_beata"
+     },
+     {
+      "text": "Chief Clerk",
+      "folder": "kierownik_beata"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-22",
+    "text": "Dr. Janik renewed my psychiatric disability certification and kept my Sertraline dosage steady at 50 milligrams daily.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sertraline_rx",
+      "type": "thing",
+      "name": "Sertraline prescription",
+      "relation": "my antidepressant medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sertraline",
+      "folder": "sertraline_rx"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-01-08",
+    "text": "Court clerk Tomasz delivered the forensic psychological assessment prepared by Dr. Keller regarding the accused German smuggler.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tomasz_clerk",
+    "new_folders": [
+     {
+      "id": "tomasz_clerk",
+      "type": "person",
+      "name": "Tomasz",
+      "relation": "court clerk at Sąd Okręgowy"
+     },
+     {
+      "id": "dr_keller",
+      "type": "person",
+      "name": "Dr. Keller",
+      "relation": "court psychiatric expert"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tomasz",
+      "folder": "tomasz_clerk"
+     },
+     {
+      "text": "Dr. Keller",
+      "folder": "dr_keller"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     12
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-17",
+    "text": "I collected my Xperia from the repair booth near Hala Targowa; a fresh glass panel is installed, though the touch response is somewhat sluggish.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "xperia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xperia",
+      "folder": "xperia_phone"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-25",
+    "text": "Marta solemnly assured us that she paid our apartment's communal insurance premium yesterday with funds from her restoration fellowship.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "marta",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marta",
+      "folder": "marta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-03",
+    "text": "Staszek joined me for coffee before the midday court session to discuss my lingering resentment toward bureaucratic authority.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "stanislaw",
+      "alias": "Staszek"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Staszek",
+      "folder": "stanislaw"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-14",
+    "text": "Dominik has temporarily decamped to an artist residency studio in Kazimierz for four months to rehearse a string quartet, leaving Marta and me in quiet solitude.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dominik",
+    "new_folders": [
+     {
+      "id": "kazimierz_studio",
+      "type": "place",
+      "name": "Kazimierz residency studio",
+      "relation": "Dominik's temporary rehearsal studio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dominik",
+      "folder": "dominik"
+     },
+     {
+      "text": "residency studio in Kazimierz",
+      "folder": "kazimierz_studio"
+     },
+     {
+      "text": "Marta",
+      "folder": "marta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-27",
+    "text": "I spent three grueling days confined inside Montelupich prison translating an exhaustive interrogation of a detained Austrian currency counterfeiter.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "montelupich_prison",
+      "type": "place",
+      "name": "Montelupich prison",
+      "relation": "remand prison in Kraków"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Montelupich prison",
+      "folder": "montelupich_prison"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-10",
+    "text": "The Regional Court appointed our German translation panel to oversee the Weber extradition dossier, while therapist Paul Keller held a group counseling session at the clinic.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "weber_project",
+    "new_folders": [
+     {
+      "id": "weber_project",
+      "type": "thing",
+      "name": "Weber extradition dossier",
+      "relation": "court translation project"
+     },
+     {
+      "id": "german_translators_team",
+      "type": "group",
+      "name": "German translation panel",
+      "relation": "colleagues assigned to the dossier"
+     },
+     {
+      "id": "paul_keller",
+      "type": "person",
+      "name": "Paul Keller",
+      "relation": "addiction therapist at clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Regional Court",
+      "folder": "sad_okregowy"
+     },
+     {
+      "text": "German translation panel",
+      "folder": "german_translators_team"
+     },
+     {
+      "text": "Weber extradition dossier",
+      "folder": "weber_project"
+     },
+     {
+      "text": "Paul Keller",
+      "folder": "paul_keller"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-22",
+    "text": "Tomasz agreed to review the preliminary transcript drafts with me over chamomile tea tomorrow afternoon.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tomasz",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tomasz_clerk",
+     "tomasz_recovery"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-05",
+    "text": "Due to renovations at ul. Wielicka, Grupa Przystań has moved its Thursday recovery meetings to the parish hall on ul. Dietla.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "przystan_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Grupa Przystań",
+      "folder": "przystan_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-06",
+    "text": "To clarify my previous note, it was Tomasz from my recovery group who reviewed those drafts with me, not Tomasz the court clerk.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tomasz_recovery",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tomasz from my recovery group",
+      "folder": "tomasz_recovery"
+     },
+     {
+      "text": "Tomasz the court clerk",
+      "folder": "tomasz_clerk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-18",
+    "text": "The defendant sat impassive and serene while the prosecutor was trembling with visible rage; I, meanwhile, felt only profound exhaustion.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-02",
+    "text": "The battery on my repaired Xperia expanded and cracked the casing, so I bought a refurbished Google Pixel 8 to replace it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pixel_phone",
+    "new_folders": [
+     {
+      "id": "pixel_phone",
+      "type": "thing",
+      "name": "Google Pixel 8",
+      "relation": "my smartphone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xperia",
+      "folder": "xperia_phone"
+     },
+     {
+      "text": "Google Pixel 8",
+      "folder": "pixel_phone"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-15",
+    "text": "A formal default notice arrived from our building manager; contrary to Marta's earlier claim, she never actually transferred our liability insurance payment.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "podgorze_household",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marta",
+      "folder": "marta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-03",
+    "text": "A curious revelation: Dr. Keller from the court psychiatric evaluations and Paul Keller from our addiction clinic are in fact the very same doctor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_keller",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_keller",
+      "name": "Paul Keller"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Keller",
+      "folder": "dr_keller"
+     },
+     {
+      "text": "Paul Keller",
+      "folder": "paul_keller"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_keller",
+     "paul_keller"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-20",
+    "text": "Dr. Janik increased my Sertraline prescription from 50 milligrams to 100 milligrams to combat my persistent morning lethargy.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sertraline",
+      "folder": "sertraline_rx"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-04",
+    "text": "I relegated the decommissioned Xperia to the bottom drawer of my writing desk, where it now slumbers alongside ancient cables.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "xperia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xperia",
+      "folder": "xperia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-19",
+    "text": "Please remind me to submit the quarterly financial statement before noon on Friday so I don't incur penalties.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-11",
+    "text": "Dominik completed his residency in Kazimierz and has moved his cello and sheet music back into our Podgórze apartment.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dominik",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dominik",
+      "folder": "dominik"
+     },
+     {
+      "text": "our Podgórze apartment",
+      "folder": "podgorze_flat"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-01",
+    "text": "Pani Beata Nowak retired today; Pan Roman Zając has formally assumed the position of Chief Clerk of the criminal division.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kierownik_roman",
+    "new_folders": [
+     {
+      "id": "kierownik_roman",
+      "type": "person",
+      "name": "Roman Zając",
+      "relation": "Chief Clerk of the Criminal Division"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kierownik_beata",
+      "relation": "former Chief Clerk (retired)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pani Beata Nowak",
+      "folder": "kierownik_beata"
+     },
+     {
+      "text": "Pan Roman Zając",
+      "folder": "kierownik_roman"
+     },
+     {
+      "text": "Chief Clerk",
+      "folder": "kierownik_roman"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-18",
+    "text": "Rumour has it among the registry clerks that the Ministry plans to reduce sworn interpreter compensation rates by thirty percent.",
+    "kind": "rumour",
+    "about": "group",
+    "folder": "sad_okregowy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-05",
+    "text": "The presiding judge formally accepted our certified translations, officially closing the Weber extradition dossier.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "weber_project",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Weber extradition dossier",
+      "folder": "weber_project"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-22",
+    "text": "I gave the retired Xperia from my desk drawer to my sister Agnieszka after her own phone suffered a tragic baptism in a puddle.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "agnieszka",
+    "new_folders": [
+     {
+      "id": "agnieszka",
+      "type": "person",
+      "name": "Agnieszka",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Xperia",
+      "folder": "xperia_phone"
+     },
+     {
+      "text": "Agnieszka",
+      "folder": "agnieszka"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-10",
+    "text": "Marta bought an expensive Italian espresso machine for our kitchen, yet Dominik insistently refers to it as 'our communal monument' whenever it requires descaling.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "jura_machine",
+    "new_folders": [
+     {
+      "id": "jura_machine",
+      "type": "thing",
+      "name": "Italian espresso machine",
+      "relation": "kitchen espresso machine owned by Marta"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marta",
+      "folder": "marta"
+     },
+     {
+      "text": "Italian espresso machine",
+      "folder": "jura_machine"
+     },
+     {
+      "text": "Dominik",
+      "folder": "dominik"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-26",
+    "text": "A rather embarrassing discovery: Dr. Stefan Keller from the court panel is actually the twin brother of Dr. Paul Keller from my addiction clinic; they are two entirely separate individuals.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_keller",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_keller",
+      "name": "Paul Keller",
+      "relation": "therapist at addiction clinic"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Stefan Keller",
+      "folder": "stefan_keller"
+     },
+     {
+      "text": "Dr. Paul Keller",
+      "folder": "dr_keller"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_keller",
+     "new_folder": {
+      "id": "stefan_keller",
+      "type": "person",
+      "name": "Stefan Keller",
+      "relation": "court psychiatric expert"
+     },
+     "move": [
+      "s8"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-12",
+    "text": "A broken steam pipe forced the courthouse on Przy Rondzie to evacuate, but Sąd Okręgowy conducted all scheduled procedural sessions via remote video links.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sad_okregowy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "courthouse on Przy Rondzie",
+      "folder": "courthouse_przy_rondzie"
+     },
+     {
+      "text": "Sąd Okręgowy",
+      "folder": "sad_okregowy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-07",
+    "text": "The Ministry did not merely rename the obsolete E-Wokanda portal; they scrapped it entirely and deployed an entirely new platform called LexTrans.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lextrans_system",
+    "new_folders": [
+     {
+      "id": "lextrans_system",
+      "type": "thing",
+      "name": "LexTrans",
+      "relation": "court translation management system"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "LexTrans",
+      "folder": "lextrans_system"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-24",
+    "text": "Pan Roman Zając notified me that my next German interpretation hearing is scheduled in Chamber Seven on the third floor.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pan Roman Zając",
+      "folder": "kierownik_roman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-09",
+    "text": "The court summarily rejected my formal motion for expedited disbursement of my January interpreter fees.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "sad_rejonowy",
+      "type": "thing",
+      "name": "Sąd Rejonowy Kraków-Podgórze",
+      "relation": "district court"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The court",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sad_okregowy",
+     "sad_rejonowy"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-21",
+    "text": "The consulate requested two additional notarised copies of the cross-border witness deposition before noon.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "konsulat_niemcy",
+      "type": "thing",
+      "name": "German Consulate in Kraków",
+      "relation": "diplomatic mission"
+     },
+     {
+      "id": "konsulat_austria",
+      "type": "thing",
+      "name": "Austrian Consulate General in Kraków",
+      "relation": "diplomatic mission"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The consulate",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "konsulat_niemcy",
+     "konsulat_austria"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "Grupa Przystań has permanently relocated its Thursday recovery sessions from ul. Dietla to a spacious meeting room on ul. Karmelicka.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "przystan_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Grupa Przystań",
+      "folder": "przystan_group"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-14",
+    "text": "I misread the registry dispatch earlier; my German interpretation hearing is in Chamber Three, not Chamber Seven.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-22",
+    "text": "Even now, junior clerks still deferentially address Beata Nowak as 'Pani Kierownik' whenever she visits the archives, despite Roman holding the office.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kierownik_beata",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Beata Nowak",
+      "folder": "kierownik_beata"
+     },
+     {
+      "text": "Pani Kierownik",
+      "folder": "kierownik_beata"
+     },
+     {
+      "text": "Roman",
+      "folder": "kierownik_roman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-28",
+    "text": "Agnieszka confessed over coffee that she sold the old Xperia to an electronics pawnbroker on ul. Długa to settle her outstanding parking tickets.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "agnieszka",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Agnieszka",
+      "folder": "agnieszka"
+     },
+     {
+      "text": "Xperia",
+      "folder": "xperia_phone"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-29",
+    "text": "In our weekend roleplaying game, Inspector Hieronim confronted his shadow self from the mirror dimension, who had renounced the police to become a smugglers' kingpin.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "hieronim_character",
+    "new_folders": [
+     {
+      "id": "hieronim_character",
+      "type": "person",
+      "name": "Inspector Hieronim",
+      "relation": "my roleplaying character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Inspector Hieronim",
+      "folder": "hieronim_character"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     411
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-30",
+    "text": "Tomorrow marks exactly four years and four months of continuous sobriety; I intend to celebrate with an egregiously decadent lemon tart from Słodki Wentzl.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Professional Title Inherited by Successor vs Retained Honorific",
+    "description": "An administrative title formally transfers to a successor upon retirement, but colleagues colloquially continue using the identical title as a courtesy honorific for the predecessor."
+   },
+   {
+    "id": "N2",
+    "name": "Shared Physical Asset with Asymmetric Ownership",
+    "description": "An appliance in a shared flat is purchased solely by one individual but treated linguistically by other residents as communal property, obscuring true ownership and financial responsibility."
+   },
+   {
+    "id": "N3",
+    "name": "Dual-Language Code-Switching Identity Confusion",
+    "description": "A consular mission is referred to interchangeably by its native foreign title and translated domestic designation, creating the illusion of two distinct organisations."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What mobile phone am I currently using for daily communication?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my current prescribed daily dosage of Sertraline?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where does Grupa Przystań currently convene its weekly Thursday meetings?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who currently serves as the active Chief Clerk of the criminal division at the court?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where were my recovery group's Thursday meetings held back in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "What daily dose of Sertraline was I taking in early spring 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q7",
+    "text": "Where was Dominik residing during the spring of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q8",
+    "text": "Which Tomasz sat down with me to review my draft transcripts over tea?",
+    "type": "who",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Dr. Keller prepared the psychiatric evaluation for the court proceedings?",
+    "type": "who",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What ultimately happened to my old Sony Xperia after I gave it away?",
+    "type": "who",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Which brand of strings does Dominik prefer for his cello concerts?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much grant funding did Marta receive for her architectural conservation project?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

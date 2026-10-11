@@ -1,0 +1,1510 @@
+[
+ {
+  "scenario": "tariq-tbilisi-interpreter",
+  "speaker": "Tariq",
+  "today": "2026-07-03",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "My fiancée Mariam and I are looking for a new apartment in the Vera district.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mariam",
+      "type": "person",
+      "name": "Mariam",
+      "relation": "my fiancée"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My fiancée Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "I receive a modest military pension, which supplements my income as a court interpreter.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-02",
+    "text": "The translation software I use, LexiBot, made a terrible error during a cross-examination today.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lexibot",
+    "new_folders": [
+     {
+      "id": "lexibot",
+      "type": "thing",
+      "name": "LexiBot",
+      "relation": "my translation software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "LexiBot",
+      "folder": "lexibot"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-02",
+    "text": "LexiBot actually apologized to me! I suppose the developers programmed it to be polite when it fails.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lexibot",
+    "new_folders": [
+     {
+      "id": "lexibot_developers",
+      "type": "group",
+      "name": null,
+      "relation": "LexiBot developers"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "LexiBot",
+      "folder": "lexibot"
+     },
+     {
+      "text": "the developers",
+      "folder": "lexibot_developers"
+     },
+     {
+      "text": "it",
+      "folder": "lexibot"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-20",
+    "text": "We finally moved into the new apartment on Barnovi Street.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-05",
+    "text": "A young man named Levan just moved into the apartment next door to us.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_levan",
+    "new_folders": [
+     {
+      "id": "neighbour_levan",
+      "type": "person",
+      "name": "Levan",
+      "relation": "my neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Levan",
+      "folder": "neighbour_levan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-12",
+    "text": "My doctor, Dr. Giorgi, prescribed Sumatriptan for my severe migraines.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "doctor_giorgi",
+      "type": "person",
+      "name": "Dr. Giorgi",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-15",
+    "text": "I joined the local chess club in Vake Park to keep my mind sharp.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-18",
+    "text": "I played a brilliant game against a new member, Levan.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chess_levan",
+    "new_folders": [
+     {
+      "id": "chess_levan",
+      "type": "person",
+      "name": "Levan",
+      "relation": "chess club member"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Levan",
+      "folder": "chess_levan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-22",
+    "text": "L. is coming over for dinner tonight, I hope I cook the khinkali properly.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "L.",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "neighbour_levan",
+     "chess_levan",
+     "new"
+    ],
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-23",
+    "text": "I meant my neighbour Levan is coming for dinner.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "neighbour_levan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my neighbour Levan",
+      "folder": "neighbour_levan"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-25",
+    "text": "The chess player mentioned he lives on Barnovi Street too! He must be my neighbour Levan.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_levan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The chess player",
+      "folder": "neighbour_levan"
+     },
+     {
+      "text": "he",
+      "folder": "neighbour_levan"
+     },
+     {
+      "text": "my neighbour Levan",
+      "folder": "neighbour_levan"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "neighbour_levan",
+     "chess_levan"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-10",
+    "text": "I will book our honeymoon flights to Batumi next Tuesday.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-18",
+    "text": "Mariam was so upset that I forgot to buy the Batumi tickets like I promised.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-01",
+    "text": "Our wedding was beautiful, Mariam is officially my wife now!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mariam",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mariam",
+      "relation": "my wife"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     35
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-15",
+    "text": "My migraine is terrible today, and Mariam is also complaining of a headache. I suspect the weather.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     263
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-10",
+    "text": "A new family moved into the apartment directly above us.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "upstairs_family",
+    "new_folders": [
+     {
+      "id": "upstairs_family",
+      "type": "group",
+      "name": null,
+      "relation": "upstairs neighbours"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A new family",
+      "folder": "upstairs_family"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-12",
+    "text": "It turns out the upstairs family consists of two lovely sisters, Nino and Sopho.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "upstairs_family",
+    "new_folders": [
+     {
+      "id": "nino",
+      "type": "person",
+      "name": "Nino",
+      "relation": "upstairs neighbour"
+     },
+     {
+      "id": "sopho",
+      "type": "person",
+      "name": "Sopho",
+      "relation": "upstairs neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the upstairs family",
+      "folder": "upstairs_family"
+     },
+     {
+      "text": "Nino",
+      "folder": "nino"
+     },
+     {
+      "text": "Sopho",
+      "folder": "sopho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-05",
+    "text": "I lost my physical ID card, but thankfully I still have the digital copy on my phone for the pension portal.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     231
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-20",
+    "text": "I saw Levan at the courthouse today, and he completely ignored me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "neighbour_levan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Levan",
+      "folder": "neighbour_levan"
+     },
+     {
+      "text": "he",
+      "folder": "neighbour_levan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-21",
+    "text": "I confronted him, and he said he has never played chess. The chess player and my neighbour are different people!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "neighbour_levan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "him",
+      "folder": "neighbour_levan"
+     },
+     {
+      "text": "he",
+      "folder": "neighbour_levan"
+     },
+     {
+      "text": "The chess player",
+      "folder": "chess_player"
+     },
+     {
+      "text": "my neighbour",
+      "folder": "neighbour_levan"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "neighbour_levan",
+     "new_folder": {
+      "id": "chess_player",
+      "type": "person",
+      "name": "Levan",
+      "relation": "chess club member"
+     },
+     "move": [
+      "s9"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-08-22",
+    "text": "To make matters more comical, the chess player told me his name is actually Lasha, not Levan.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chess_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "chess_player",
+      "name": "Lasha"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the chess player",
+      "folder": "chess_player"
+     },
+     {
+      "text": "his",
+      "folder": "chess_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-09-10",
+    "text": "I bought a used Toyota Prius for Mariam and me to share.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "prius",
+    "new_folders": [
+     {
+      "id": "prius",
+      "type": "thing",
+      "name": "Toyota Prius",
+      "relation": "our car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-15",
+    "text": "Mariam claims the Prius is entirely her car now, even though I paid for half of it!",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "prius",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     },
+     {
+      "text": "the Prius",
+      "folder": "prius"
+     },
+     {
+      "text": "her",
+      "folder": "mariam"
+     },
+     {
+      "text": "it",
+      "folder": "prius"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     70
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-05",
+    "text": "We visited the statue of King Vakhtang Gorgasali. The monument looks so fierce, unlike the real historical figure.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vakhtang_statue",
+    "new_folders": [
+     {
+      "id": "vakhtang_statue",
+      "type": "thing",
+      "name": "Statue of King Vakhtang Gorgasali",
+      "relation": "monument"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "King Vakhtang Gorgasali",
+      "folder": "vakhtang_statue"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-12",
+    "text": "My sister had her baby, Luka! He looks exactly like my brother did when he was an infant.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "luka",
+    "new_folders": [
+     {
+      "id": "sister",
+      "type": "person",
+      "name": null,
+      "relation": "my sister"
+     },
+     {
+      "id": "luka",
+      "type": "person",
+      "name": "Luka",
+      "relation": "my nephew"
+     },
+     {
+      "id": "brother",
+      "type": "person",
+      "name": null,
+      "relation": "my brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister",
+      "folder": "sister"
+     },
+     {
+      "text": "her baby, Luka",
+      "folder": "luka"
+     },
+     {
+      "text": "He",
+      "folder": "luka"
+     },
+     {
+      "text": "my brother",
+      "folder": "brother"
+     },
+     {
+      "text": "he",
+      "folder": "brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     105
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-01",
+    "text": "The prosecutor in the fraud case accused me of being friends with the defense attorney.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "defense_attorney",
+      "type": "person",
+      "name": null,
+      "relation": "defense counsel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the defense attorney",
+      "folder": "defense_attorney"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-02",
+    "text": "I am absolutely not friends with the defense counsel, we simply attended the same university.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "defense_attorney",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the defense counsel",
+      "folder": "defense_attorney"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-15",
+    "text": "I saw Dr. Giorgi and the pharmacist yesterday; he advised me to increase the Sumatriptan dosage.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "pharmacist",
+      "type": "person",
+      "name": null,
+      "relation": "pharmacist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     },
+     {
+      "text": "the pharmacist",
+      "folder": "pharmacist"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "doctor_giorgi",
+     "pharmacist"
+    ],
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-16",
+    "text": "Of course I meant Dr. Giorgi advised the dosage increase, the pharmacist just filled it.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "doctor_giorgi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     },
+     {
+      "text": "the pharmacist",
+      "folder": "pharmacist"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-10",
+    "text": "I am having lunch with M. on Friday.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "M.",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mariam",
+     "new"
+    ],
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-12",
+    "text": "I meant my former manager Maksim, not my wife.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "maksim",
+    "new_folders": [
+     {
+      "id": "maksim",
+      "type": "person",
+      "name": "Maksim",
+      "relation": "my former manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my former manager Maksim",
+      "folder": "maksim"
+     },
+     {
+      "text": "my wife",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-03-01",
+    "text": "I was certain Maksim worked on the 2018 embezzlement trial with me, but I checked the records and we never actually worked a case together.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "maksim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maksim",
+      "folder": "maksim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     118
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-10",
+    "text": "I am scheduled to interpret for a major international tribunal this Friday.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "tribunal",
+    "new_folders": [
+     {
+      "id": "tribunal",
+      "type": "event",
+      "name": "international tribunal",
+      "relation": "assignment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "major international tribunal",
+      "folder": "tribunal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-04-13",
+    "text": "The tribunal was moved to next Thursday due to the judge falling ill.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "tribunal",
+    "new_folders": [
+     {
+      "id": "tribunal_judge",
+      "type": "person",
+      "name": null,
+      "relation": "judge at the tribunal"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The tribunal",
+      "folder": "tribunal"
+     },
+     {
+      "text": "the judge",
+      "folder": "tribunal_judge"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-04-14",
+    "text": "Wait, did the clerk mean this coming Thursday or the Thursday after next? The email was very unclear.",
+    "kind": "question",
+    "about": "thing",
+    "folder": "tribunal",
+    "new_folders": [
+     {
+      "id": "clerk",
+      "type": "person",
+      "name": null,
+      "relation": "clerk"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the clerk",
+      "folder": "clerk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-01",
+    "text": "Dr. Giorgi changed my migraine medication to Topiramate, as the Sumatriptan was losing its effectiveness.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-20",
+    "text": "Mariam jokingly told her mother that our cat, Vepkhia, is the real master of the house.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "cat_vepkhia",
+    "new_folders": [
+     {
+      "id": "cat_vepkhia",
+      "type": "pet",
+      "name": "Vepkhia",
+      "relation": "our cat"
+     },
+     {
+      "id": "mother_in_law",
+      "type": "person",
+      "name": null,
+      "relation": "Mariam's mother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     },
+     {
+      "text": "her mother",
+      "folder": "mother_in_law"
+     },
+     {
+      "text": "our cat, Vepkhia",
+      "folder": "cat_vepkhia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-05",
+    "text": "My phone broke, so I am using a terrible old Nokia for now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-08",
+    "text": "I finally bought a new smartphone to replace the Nokia.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s39"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-10",
+    "text": "Apparently the courthouse is going to be relocated to a new building next year.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "courthouse",
+    "new_folders": [
+     {
+      "id": "courthouse",
+      "type": "place",
+      "name": "courthouse",
+      "relation": "workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the courthouse",
+      "folder": "courthouse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-15",
+    "text": "If I win the lottery, I will buy a villa in Kakheti and retire completely.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-06-20",
+    "text": "Mariam decided she wants to paint our living room green.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "mariam",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-22",
+    "text": "Mariam changed her mind and painted the living room blue instead.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mariam",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mariam",
+      "folder": "mariam"
+     }
+    ],
+    "replaces": [
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-25",
+    "text": "My character in the online roleplaying game, Lord Targamos, just purchased a grand estate.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "lord_targamos",
+    "new_folders": [
+     {
+      "id": "lord_targamos",
+      "type": "person",
+      "name": "Lord Targamos",
+      "relation": "my character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My character in the online roleplaying game, Lord Targamos",
+      "folder": "lord_targamos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-28",
+    "text": "My doctor, Dr. Giorgi, retired last week and I was assigned to Dr. Elene.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "doctor_elene",
+    "new_folders": [
+     {
+      "id": "doctor_elene",
+      "type": "person",
+      "name": "Dr. Elene",
+      "relation": "my new doctor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "doctor_giorgi",
+      "relation": "my retired doctor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "My doctor, Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     },
+     {
+      "text": "Dr. Elene",
+      "folder": "doctor_elene"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-29",
+    "text": "I still see Dr. Giorgi at the local bakery every Sunday, enjoying his retirement.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "doctor_giorgi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Giorgi",
+      "folder": "doctor_giorgi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-30",
+    "text": "Nino told me 'I will fix the leaking ceiling tomorrow', but she is notoriously forgetful.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "nino",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nino",
+      "folder": "nino"
+     },
+     {
+      "text": "she",
+      "folder": "nino"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-01",
+    "text": "I am so proud of my wife for getting a promotion at the bank.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mariam",
+    "new_folders": [
+     {
+      "id": "bank",
+      "type": "thing",
+      "name": null,
+      "relation": "Mariam's workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my wife",
+      "folder": "mariam"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Fictional alter ego confused with real person",
+    "description": "The user talks about a persona they adopt for a game or online, which might be mistaken for a real separate person."
+   },
+   {
+    "id": "N2",
+    "name": "Quoted promise attributed to speaker",
+    "description": "The user quotes someone else making a promise or plan, which could be misfiled as the user's own plan."
+   },
+   {
+    "id": "N3",
+    "name": "Role filled by new entity while old entity remains in life",
+    "description": "A person's professional role is taken over by someone else, but the original person is still mentioned in a different context."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is my current migraine medication?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my wife's job situation?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is my doctor right now?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What car do Mariam and I own?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What smartphone was I using in early June 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": "2026-06-06"
+   },
+   {
+    "id": "q6",
+    "text": "What was my migraine medication in late 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-12-31"
+   },
+   {
+    "id": "q7",
+    "text": "What color was Mariam planning to paint the living room?",
+    "type": "past",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": "2026-06-21"
+   },
+   {
+    "id": "q8",
+    "text": "What is the real name of the person I played chess against?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who did I mean when I said M. was coming to lunch?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who actually advised me to increase my Sumatriptan dosage?",
+    "type": "who",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is my brother's name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where did we go for our honeymoon?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

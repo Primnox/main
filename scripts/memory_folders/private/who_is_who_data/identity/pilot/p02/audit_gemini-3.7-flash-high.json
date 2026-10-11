@@ -1,0 +1,639 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "royale_palm_hotel",
+     "type": "organisation",
+     "name": "Royale Palm Hotel",
+     "relation": "my workplace"
+    },
+    {
+     "id": "akosua",
+     "type": "person",
+     "name": "Akosua",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_mensah",
+   "new_folders": [
+    {
+     "id": "mr_mensah",
+     "type": "person",
+     "name": "Mr Mensah",
+     "relation": "my night supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_boateng",
+   "new_folders": [
+    {
+     "id": "dr_boateng",
+     "type": "person",
+     "name": "Dr Boateng",
+     "relation": "my doctor"
+    },
+    {
+     "id": "omron_m2",
+     "type": "thing",
+     "name": "Omron M2",
+     "relation": "my blood pressure monitor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ssnit",
+     "type": "organisation",
+     "name": "SSNIT",
+     "relation": "my pension provider"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "lands_commission",
+     "type": "organisation",
+     "name": "Lands Commission",
+     "relation": "my former employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kwaku_guard",
+   "new_folders": [
+    {
+     "id": "kwaku_guard",
+     "type": "person",
+     "name": "Kwaku",
+     "relation": "night security guard at Royale Palm Hotel"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brother_kwaku",
+   "new_folders": [
+    {
+     "id": "brother_kwaku",
+     "type": "person",
+     "name": "Brother Kwaku",
+     "relation": "prayer fellowship leader at Bantama Methodist Church"
+    },
+    {
+     "id": "bantama_methodist_church",
+     "type": "organisation",
+     "name": "Bantama Methodist Church",
+     "relation": "my church"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kwaku_guard",
+    "brother_kwaku"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kwaku_guard",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "kwaku_guard",
+    "brother_kwaku"
+   ],
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "omron_m3",
+   "new_folders": [
+    {
+     "id": "omron_m3",
+     "type": "thing",
+     "name": "Omron M3",
+     "relation": "my blood pressure monitor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [
+    {
+     "id": "kwadwo",
+     "type": "person",
+     "name": "Kwadwo",
+     "relation": "my brother"
+    },
+    {
+     "id": "kofi_roommate",
+     "type": "person",
+     "name": "Kofi",
+     "relation": "Kwadwo's roommate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mtn",
+     "type": "organisation",
+     "name": "MTN",
+     "relation": "my mobile network"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "uncle_appiah",
+   "new_folders": [
+    {
+     "id": "uncle_appiah",
+     "type": "person",
+     "name": "Uncle Appiah",
+     "relation": "my uncle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "royale_palm_hotel",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "hope_enterprise",
+   "new_folders": [
+    {
+     "id": "hope_enterprise",
+     "type": "organisation",
+     "name": "Hope Enterprise",
+     "relation": "my planned retail shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "hypothetical",
+   "about": "thing",
+   "folder": "opel_astra",
+   "new_folders": [
+    {
+     "id": "opel_astra",
+     "type": "thing",
+     "name": "Opel Astra",
+     "relation": "my late uncle's car"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kwaku_guard",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "kwaku_guard",
+    "new_folder": {
+     "id": "brother_kwaku",
+     "type": "person",
+     "name": "Brother Kwaku",
+     "relation": "prayer fellowship leader at Bantama Methodist Church"
+    },
+    "move": [
+     "s7"
+    ]
+   }
+  },
+  "s26": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "uncle_appiah",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kofi_nephew",
+   "new_folders": [
+    {
+     "id": "kofi_nephew",
+     "type": "person",
+     "name": "Kofi",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kofi_nephew",
+    "kofi_roommate"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kofi_nephew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "question",
+   "about": "person",
+   "folder": "akosua",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "madam_patricia",
+   "new_folders": [
+    {
+     "id": "madam_patricia",
+     "type": "person",
+     "name": "Madam Patricia",
+     "relation": "my night supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "madam_patricia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "ghana_water_company",
+   "new_folders": [
+    {
+     "id": "ghana_water_company",
+     "type": "organisation",
+     "name": "Ghana Water Company",
+     "relation": "my water utility provider"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "opoku",
+   "new_folders": [
+    {
+     "id": "opoku",
+     "type": "person",
+     "name": "Nana Opoku II",
+     "relation": "my former secondary school classmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "osei_baby",
+   "new_folders": [
+    {
+     "id": "osei_baby",
+     "type": "person",
+     "name": "Osei",
+     "relation": "my grandnephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "akosua",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hope_enterprise",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kwadwo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "akosua",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s31"
+  ],
+  "q2": [
+   "s10"
+  ],
+  "q3": [
+   "s40"
+  ],
+  "q4": [
+   "s36"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s18"
+  ],
+  "q8": [
+   "s19"
+  ],
+  "q9": [
+   "s6",
+   "s25"
+  ],
+  "q10": [
+   "s26"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "writer": "gemini-3.7-flash-high",
+ "letter": "P",
+ "who": "a taxi dispatcher in Dar es Salaam, 50, long-distance relationship; health: recovering from cancer; money: irregular gig income",
+ "style": [
+  "anxious, over-explains",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-07-28",
+ "cases": [
+  7,
+  11,
+  32,
+  42,
+  48,
+  52,
+  72,
+  81,
+  86,
+  104,
+  108,
+  112,
+  261,
+  331,
+  441,
+  466,
+  467,
+  468
+ ],
+ "combos": [
+  "B",
+  "G"
+ ]
+}

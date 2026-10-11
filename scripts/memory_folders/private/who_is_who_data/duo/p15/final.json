@@ -1,0 +1,676 @@
+[
+ {
+  "scenario": "lek-ezzat-chiangmai",
+  "speakers": [
+   "Lek",
+   "Ezzat"
+  ],
+  "today": "2026-09-19",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-08-01",
+    "text": "Lek and Ezzat originally met playing the MMO Aethelgard together.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-08-01",
+    "text": "Ezzat is a 43-year-old retired engineer living in Kuala Lumpur.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-01",
+    "text": "Lek is a 48-year-old man who owns a mobile phone repair shop in Chiang Mai.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-05",
+    "text": "Ezzat is a single father to three children named Amir, Zara, and Faiz.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-08-05",
+    "text": "Lek lives with his partner Nok and Nok's young son Krit.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-05",
+    "text": "Nok works full-time as a bank teller in the city.",
+    "about": "Nok",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-12",
+    "text": "Ezzat's main hobby is playing Aethelgard on his five-year-old PC.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-12",
+    "text": "Lek spends his weekends building custom mechanical keyboards.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-09-02",
+    "text": "Lek's repair shop is currently located on the second floor of a shopping mall.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-02",
+    "text": "Ezzat started looking for a rental property to invest his retirement funds.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-02",
+    "text": "Ezzat uses a cheap prepaid mobile plan to save money.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-15",
+    "text": "Ezzat's daughter Zara takes ballet classes twice a week.",
+    "about": "Zara",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-15",
+    "text": "Lek drives a Honda Civic as his daily family car.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-10-10",
+    "text": "Lek decided to start the keto diet to boost his daily energy.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-10",
+    "text": "Ezzat bought a two-bedroom rental condo in Petaling Jaya.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-22",
+    "text": "Ezzat also started woodworking as a new hobby in his garage.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-22",
+    "text": "Lek started playing Aethelgard again to join Ezzat's guild.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-22",
+    "text": "Ezzat wears prescription glasses whenever he reads or uses the computer.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-11-05",
+    "text": "Lek signed a lease for a standalone storefront for his repair shop.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-05",
+    "text": "Lek moved his repair shop out of the mall into the new standalone storefront.",
+    "about": "Lek",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-18",
+    "text": "Ezzat plays games on a mid-range PC he built himself.",
+    "about": "Ezzat",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-18",
+    "text": "Zara quit ballet because she found the practices too boring.",
+    "about": "Zara",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-01",
+    "text": "Ezzat has a golden retriever puppy named Max.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-01",
+    "text": "Lek planned a family vacation to Phuket for the new year.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-10",
+    "text": "Lek corrected himself, saying the vacation is actually to Krabi, not Phuket.",
+    "about": "Lek",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-10",
+    "text": "Ezzat found a long-term tenant for his Petaling Jaya condo.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-28",
+    "text": "Lek and his family went on their holiday trip to the beaches of Krabi.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-15",
+    "text": "Zara started taking taekwondo lessons at a local dojo.",
+    "about": "Zara",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-15",
+    "text": "Lek quit the keto diet because he missed eating rice too much.",
+    "about": "Lek",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-02-04",
+    "text": "Ezzat came out of retirement to work as a part-time engineering consultant.",
+    "about": "Ezzat",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-04",
+    "text": "Lek started cycling on the weekends with a local amateur club.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-20",
+    "text": "Ezzat dropped his iPhone 13 and shattered the screen completely.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-20",
+    "text": "Ezzat replaced his broken phone with a brand new Samsung S24.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-03-05",
+    "text": "Ezzat quit his consulting gig to go back to being fully retired.",
+    "about": "Ezzat",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-05",
+    "text": "Lek grew a thick beard over the last few months.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-18",
+    "text": "Lek felt extremely exhausted after completing a 50-kilometer cycling event.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-18",
+    "text": "Krit won first place in his middle school's annual science fair.",
+    "about": "Krit",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-10",
+    "text": "Lek sold his Honda Civic and bought a spacious Toyota Hilux pickup truck.",
+    "about": "Lek",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-22",
+    "text": "Ezzat upgraded his gaming PC with a top-tier RTX 4090 graphics card to play Aethelgard in 4K.",
+    "about": "Ezzat",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-05-05",
+    "text": "Lek opened a second branch of his mobile repair shop in the downtown area.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-05",
+    "text": "Ezzat's son Faiz joined the school basketball team.",
+    "about": "Faiz",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-20",
+    "text": "Lek hired two new technicians to manage the daily operations at his downtown branch.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-20",
+    "text": "Ezzat's golden retriever Max suddenly passed away from a severe illness.",
+    "about": "Ezzat",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-12",
+    "text": "Lek and Nok celebrated their fifth anniversary with dinner at a nice restaurant.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-12",
+    "text": "Ezzat took his three kids on a weekend camping trip to the Cameron Highlands.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-01",
+    "text": "Ezzat adopted two rescue kittens named Luna and Sol.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-07-01",
+    "text": "Nok started a home bakery business to sell custom cakes.",
+    "about": "Nok",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-18",
+    "text": "Lek upgraded his mountain bike with a lightweight carbon fiber frame.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-18",
+    "text": "Ezzat is also thinking about taking up cycling for cardiovascular exercise.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-05",
+    "text": "Ezzat's eldest son Amir started his first semester at the local university.",
+    "about": "Amir",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-08-05",
+    "text": "Nok quit her job at the bank to focus entirely on her bakery business.",
+    "about": "Nok",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-08-20",
+    "text": "Lek mentioned he feels very financially comfortable right now.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-08-20",
+    "text": "Lek closed his standalone repair shop to consolidate operations at the larger downtown branch.",
+    "about": "Lek",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s54",
+    "date": "2026-09-02",
+    "text": "Ezzat finished building a large wooden dining table for his family home.",
+    "about": "Ezzat",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-09-02",
+    "text": "Lek twisted his ankle during a rough downhill mountain bike ride.",
+    "about": "Lek",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-09-10",
+    "text": "Ezzat switched his mobile line to an unlimited post-paid plan.",
+    "about": "Ezzat",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s57",
+    "date": "2026-09-10",
+    "text": "Ezzat got laser eye surgery and no longer needs reading glasses.",
+    "about": "Ezzat",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s58",
+    "date": "2026-09-15",
+    "text": "Lek's twisted ankle fully healed after two weeks of strict rest.",
+    "about": "Lek",
+    "replaces": [
+     "s55"
+    ]
+   },
+   {
+    "id": "s59",
+    "date": "2026-09-15",
+    "text": "Lek shaved off his beard entirely because of the summer heat.",
+    "about": "Lek",
+    "replaces": [
+     "s35"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What are Lek's current hobbies?",
+    "type": "current",
+    "answer_ids": [
+     "s8",
+     "s17",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What are Ezzat's current hobbies?",
+    "type": "current",
+    "answer_ids": [
+     "s16",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who currently lives in Lek's household?",
+    "type": "current",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where is Lek's phone repair shop located right now?",
+    "type": "current",
+    "answer_ids": [
+     "s3",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What is Ezzat's employment status as of today?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What vehicle does Lek drive now?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Ezzat's current mobile phone plan?",
+    "type": "current",
+    "answer_ids": [
+     "s56"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "How many kids does Ezzat have?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Where was Lek's original repair shop located at the start of October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q10",
+    "text": "What did Ezzat do for work in late February 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": "2026-02-28"
+   },
+   {
+    "id": "q11",
+    "text": "What car was Lek driving in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-09-30"
+   },
+   {
+    "id": "q12",
+    "text": "Did Ezzat own a dog in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q13",
+    "text": "What jobs has Nok held or businesses has she run?",
+    "type": "history",
+    "answer_ids": [
+     "s6",
+     "s47",
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What were the plans and reality of Lek's family New Year vacation?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s25",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What pets has Ezzat owned over the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s23",
+     "s43",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What mobile phones has Ezzat used recently?",
+    "type": "history",
+    "answer_ids": [
+     "s32",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "How did Lek's facial hair change over the year?",
+    "type": "history",
+    "answer_ids": [
+     "s35",
+     "s59"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What activities has Zara been involved in?",
+    "type": "history",
+    "answer_ids": [
+     "s12",
+     "s22",
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What diets has Lek tried?",
+    "type": "history",
+    "answer_ids": [
+     "s14",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Did Lek have any injuries during his cycling trips?",
+    "type": "history",
+    "answer_ids": [
+     "s55",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Did Ezzat finish writing his science fiction novel?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog did Lek adopt?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "When did Nok and Lek officially get married?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

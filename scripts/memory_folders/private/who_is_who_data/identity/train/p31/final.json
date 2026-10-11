@@ -1,0 +1,1436 @@
+[
+ {
+  "scenario": "ming-taipei-repair",
+  "speaker": "Ming",
+  "today": "2026-06-11",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-10",
+    "text": "Just signed the lease for my new little repair booth in Guanghua, super tired la.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "shop",
+      "type": "organisation",
+      "name": "FixIt",
+      "relation": "my repair shop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my new little repair booth",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-12",
+    "text": "Setting the shop hours to 10am to 8pm every day.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shop",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-15",
+    "text": "Forgot to take my Concerta again, my ADHD brain is all over the place today.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-02",
+    "text": "Got my meds refilled at the pharmacy. Have to do this every month on the 2nd without fail.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-05",
+    "text": "Looking around to buy a used Kymco scooter for deliveries.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-10",
+    "text": "Bought a Gogoro 2 scooter instead of a Kymco for the shop gig work.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "gogoro_scooter",
+      "type": "thing",
+      "name": "Gogoro 2",
+      "relation": "my delivery scooter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gogoro 2 scooter",
+      "folder": "gogoro_scooter"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-11",
+    "text": "The license plate is MXY-889, eight is lucky right?",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gogoro_scooter",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gogoro_scooter",
+      "alias": "MXY-889"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "The license plate",
+      "folder": "gogoro_scooter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     247
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-01",
+    "text": "Wei wants an Apple for his birthday. Not the phone, the fruit, haha, he loves them.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wei_son",
+    "new_folders": [
+     {
+      "id": "wei_son",
+      "type": "person",
+      "name": "Wei",
+      "relation": "my son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     },
+     {
+      "text": "his",
+      "folder": "wei_son"
+     },
+     {
+      "text": "he",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-15",
+    "text": "My cousin Kevin is moving to Taipei from Kaohsiung next month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kevin_cousin",
+    "new_folders": [
+     {
+      "id": "kevin_cousin",
+      "type": "person",
+      "name": "Kevin",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Kevin",
+      "folder": "kevin_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-20",
+    "text": "Aiya, dropped my work Pixel. Screen is cracked but still usable for now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [
+     {
+      "id": "work_pixel",
+      "type": "thing",
+      "name": "Pixel",
+      "relation": "my work phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my work Pixel",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-22",
+    "text": "Thought I bought an original OLED screen for my Pixel online, turns out it's a cheap LCD.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pixel_screen",
+    "new_folders": [
+     {
+      "id": "pixel_screen",
+      "type": "thing",
+      "name": "LCD screen",
+      "relation": "replacement part"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Pixel",
+      "folder": "work_pixel"
+     },
+     {
+      "text": "it",
+      "folder": "pixel_screen"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     78
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-23",
+    "text": "I swapped the Pixel screen today, looks okay I guess.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Pixel",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-23",
+    "text": "Wait, actually I meant I just prepped it, doing the swap tomorrow morning.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "it",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     434
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-24",
+    "text": "Okay, finally replaced the screen on the work Pixel for real this time.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the work Pixel",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-01",
+    "text": "Changing the shop hours to close at 6pm so I can spend evenings with Wei.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shop",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the shop",
+      "folder": "shop"
+     },
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-10",
+    "text": "Customer came in with a totally smashed iPhone 14. I didn't break it, just observing the chaos.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "smashed_iphone",
+      "type": "thing",
+      "name": "iPhone 14",
+      "relation": "customer device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "totally smashed iPhone 14",
+      "folder": "smashed_iphone"
+     },
+     {
+      "text": "it",
+      "folder": "smashed_iphone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-15",
+    "text": "I love fixing iPhones, but absolutely hate doing iPad screen repairs, too much glue.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     326
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-01",
+    "text": "Meeting Kevin later to get some wholesale spare parts for the shop.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kevin_supplier",
+    "new_folders": [
+     {
+      "id": "kevin_supplier",
+      "type": "person",
+      "name": "Kevin",
+      "relation": "my parts supplier"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kevin",
+      "folder": "kevin_supplier"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-05",
+    "text": "The work Pixel is glitching again, I think the touch IC got fried when I dropped it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The work Pixel",
+      "folder": "work_pixel"
+     },
+     {
+      "text": "it",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-06",
+    "text": "Bought a new Galaxy S24 for work, putting the old Pixel in my desk drawer.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "work_galaxy",
+      "type": "thing",
+      "name": "Galaxy S24",
+      "relation": "my current work phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Galaxy S24",
+      "folder": "work_galaxy"
+     },
+     {
+      "text": "the old Pixel",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-10",
+    "text": "Some guy posted 'the owner is a genius but the shop is messy'. True la, but I'm trying!",
+    "kind": "quote",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "reviewer",
+      "type": "person",
+      "name": null,
+      "relation": "online reviewer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Some guy",
+      "folder": "reviewer"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     413
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-01",
+    "text": "Kevin forwarded me this: 'Can you fix a water damaged Switch?'. Told him yes, bring it in.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kevin_supplier",
+    "new_folders": [
+     {
+      "id": "water_switch",
+      "type": "thing",
+      "name": "Switch",
+      "relation": "customer device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kevin",
+      "folder": "kevin_supplier"
+     },
+     {
+      "text": "him",
+      "folder": "kevin_supplier"
+     },
+     {
+      "text": "water damaged Switch",
+      "folder": "water_switch"
+     },
+     {
+      "text": "it",
+      "folder": "water_switch"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     28
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-15",
+    "text": "My sister Ting is visiting the shop today to bother me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ting_sister",
+    "new_folders": [
+     {
+      "id": "ting_sister",
+      "type": "person",
+      "name": "Ting",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Ting",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-15",
+    "text": "Kevin is coming over for dinner tonight with Wei.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kevin",
+      "folder": "ask"
+     },
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kevin_supplier",
+     "kevin_cousin"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-15",
+    "text": "He's bringing his famous Kaohsiung beef noodles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kevin_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "kevin_cousin"
+     },
+     {
+      "text": "his",
+      "folder": "kevin_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-10",
+    "text": "Ting asked for a spare phone, so I gave her the old Pixel from the drawer.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "work_pixel",
+      "relation": "Ting's phone"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ting",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "her",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "the old Pixel",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-15",
+    "text": "Wei thinks Iron Man could fix phones faster than me. Kid has no respect.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "iron_man",
+    "new_folders": [
+     {
+      "id": "iron_man",
+      "type": "person",
+      "name": "Iron Man",
+      "relation": "fictional character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     },
+     {
+      "text": "Iron Man",
+      "folder": "iron_man"
+     },
+     {
+      "text": "Kid",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     99
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-04",
+    "text": "Working on an iPhone 13 with a green screen, probably a bad drop.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "iphone_13_yesterday",
+    "new_folders": [
+     {
+      "id": "iphone_13_yesterday",
+      "type": "thing",
+      "name": "iPhone 13",
+      "relation": "customer device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "an iPhone 13",
+      "folder": "iphone_13_yesterday"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-05",
+    "text": "Another iPhone 13 with a green screen. Same symptom as yesterday, but this one is water damage.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "iphone_13_water",
+    "new_folders": [
+     {
+      "id": "iphone_13_water",
+      "type": "thing",
+      "name": "iPhone 13",
+      "relation": "customer device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Another iPhone 13",
+      "folder": "iphone_13_water"
+     },
+     {
+      "text": "this one",
+      "folder": "iphone_13_water"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     104,
+     263
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-10",
+    "text": "Ting just told me she sold that old Pixel I gave her! I wanted it back as a backup!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "work_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ting",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "she",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "her",
+      "folder": "ting_sister"
+     },
+     {
+      "text": "that old Pixel",
+      "folder": "work_pixel"
+     },
+     {
+      "text": "it",
+      "folder": "work_pixel"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-20",
+    "text": "My apartment landlord Mr. Lin is raising the rent.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_lin",
+    "new_folders": [
+     {
+      "id": "mr_lin",
+      "type": "person",
+      "name": "Mr. Lin",
+      "relation": "landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My apartment landlord Mr. Lin",
+      "folder": "mr_lin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-25",
+    "text": "Now Mr. Lin at the shop is complaining about my signage.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_lin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Lin at the shop",
+      "folder": "mr_lin"
+     },
+     {
+      "text": "my signage",
+      "folder": "shop"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-01",
+    "text": "Renamed the shop on Google Maps to 'Ming Mobile Repair', sounds more professional than 'FixIt'.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shop",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "shop",
+      "name": "Ming Mobile Repair"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-20",
+    "text": "The cracked iPad Pro is picking up his kid from school, he'll be an hour late to collect it.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ipad_customer",
+    "new_folders": [
+     {
+      "id": "ipad_customer",
+      "type": "person",
+      "name": null,
+      "relation": "customer"
+     },
+     {
+      "id": "ipad_customer_kid",
+      "type": "person",
+      "name": null,
+      "relation": "customer's kid"
+     },
+     {
+      "id": "ipad_device",
+      "type": "thing",
+      "name": "iPad Pro",
+      "relation": "customer device"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The cracked iPad Pro",
+      "folder": "ipad_customer"
+     },
+     {
+      "text": "his",
+      "folder": "ipad_customer"
+     },
+     {
+      "text": "his kid",
+      "folder": "ipad_customer_kid"
+     },
+     {
+      "text": "he",
+      "folder": "ipad_customer"
+     },
+     {
+      "text": "it",
+      "folder": "ipad_device"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-10",
+    "text": "I hit a turtle on the delivery app today. Means I was too slow and got a bad rating, aiya.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "delivery_app",
+      "type": "thing",
+      "name": null,
+      "relation": "gig platform"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the delivery app",
+      "folder": "delivery_app"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-05",
+    "text": "Started buying screens from a forum user called SpicyNoodle99, good prices.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "spicynoodle99",
+    "new_folders": [
+     {
+      "id": "spicynoodle99",
+      "type": "person",
+      "name": "SpicyNoodle99",
+      "relation": "forum seller"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a forum user called SpicyNoodle99",
+      "folder": "spicynoodle99"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-14",
+    "text": "Turns out SpicyNoodle99 on the forum is actually just Kevin, my supplier. Small world!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kevin_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "SpicyNoodle99",
+      "folder": "spicynoodle99"
+     },
+     {
+      "text": "Kevin, my supplier",
+      "folder": "kevin_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "kevin_supplier",
+     "spicynoodle99"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-05",
+    "text": "Actually, Mr. Lin who owns the shop is a totally different guy from Mr. Lin who owns my apartment. Just found out they aren't even related!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mr_lin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mr_lin",
+      "relation": "apartment landlord"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr. Lin who owns the shop",
+      "folder": "mr_lin_shop"
+     },
+     {
+      "text": "Mr. Lin who owns my apartment",
+      "folder": "mr_lin"
+     },
+     {
+      "text": "the shop",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "mr_lin",
+     "new_folder": {
+      "id": "mr_lin_shop",
+      "type": "person",
+      "name": "Mr. Lin",
+      "relation": "shop landlord"
+     },
+     "move": [
+      "s32"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-10",
+    "text": "This Taipei heat is going to melt my brain out through my ears.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-15",
+    "text": "My apartment landlord Mr. Lin is making me pay for the plumbing fix.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_lin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My apartment landlord Mr. Lin",
+      "folder": "mr_lin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-01",
+    "text": "Planning to take Wei to the zoo next Sunday if I can get some gig deliveries done early.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-02",
+    "text": "The zoo trip is cancelled, Wei caught a fever.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wei_son",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-15",
+    "text": "Wei won a goldfish at the night market and named it Gogoro. So now we have two Gogoros.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gogoro_fish",
+    "new_folders": [
+     {
+      "id": "gogoro_fish",
+      "type": "pet",
+      "name": "Gogoro",
+      "relation": "Wei's goldfish"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wei",
+      "folder": "wei_son"
+     },
+     {
+      "text": "a goldfish",
+      "folder": "gogoro_fish"
+     },
+     {
+      "text": "it",
+      "folder": "gogoro_fish"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-01",
+    "text": "My Gogoro scooter's battery died in the middle of a delivery.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gogoro_scooter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My Gogoro scooter's",
+      "folder": "gogoro_scooter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-05",
+    "text": "Had to replace the battery on the Gogoro, it completely died on me last week.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gogoro_scooter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Gogoro",
+      "folder": "gogoro_scooter"
+     },
+     {
+      "text": "it",
+      "folder": "gogoro_scooter"
+     }
+    ],
+    "replaces": [
+     "s44"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Customer metonymy",
+    "description": "Referring to a customer by the device they own."
+   },
+   {
+    "id": "N2",
+    "name": "Platform jargon",
+    "description": "Using app-specific slang that sounds like a real-world physical event."
+   },
+   {
+    "id": "N3",
+    "name": "Brand-pet collision",
+    "description": "Naming a pet after a brand or object already in the user's life."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where is my old work Pixel phone right now?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What is my repair shop called?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What time does the shop close?",
+    "type": "current",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who supplies my spare parts?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was the old Pixel before I gave it to Ting?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q6",
+    "text": "What time did the shop close back in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who is SpicyNoodle99?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Which Mr. Lin complained about my signage?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Kevin came over for dinner in August?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s24",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "How much do I charge for an iPhone 14 screen replacement?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What is the model of Ting's new car?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

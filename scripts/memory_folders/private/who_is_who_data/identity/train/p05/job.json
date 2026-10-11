@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.1-pro-high",
+ "letter": "S",
+ "who": "a beekeeper in Yangon, 40, foster parent; health: no known issues; money: saving for a house",
+ "style": [
+  "anxious, over-explains",
+  "uses lots of abbreviations (tmrw, pls, bc)"
+ ],
+ "today": "2026-06-29",
+ "cases": [
+  26,
+  40,
+  51,
+  67,
+  83,
+  100,
+  103,
+  124,
+  234,
+  246,
+  315,
+  319,
+  321,
+  332
+ ],
+ "combos": [
+  "E"
+ ]
+}

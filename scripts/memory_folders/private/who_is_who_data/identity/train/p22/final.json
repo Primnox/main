@@ -1,0 +1,1681 @@
+[
+ {
+  "scenario": "yosefa-apia-realestate",
+  "speaker": "Yosefa",
+  "today": "2026-03-31",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-14",
+    "text": "• Health check-in: my long COVID fatigue is hitting hard again today.\n• Mother Sina had to help me get out of bed this morning because my dizziness was so severe.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sina_mother",
+      "type": "person",
+      "name": "Sina",
+      "relation": "my mother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mother Sina",
+      "folder": "sina_mother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-20",
+    "text": "• Work update: I am still working as an independent contractor under broker Jerry at Island Pacific Realty.\n• Praying I close a sale soon because my bank balance is under 200 tala and bills are piling up.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "jerry_broker",
+      "type": "person",
+      "name": "Jerry",
+      "relation": "my broker"
+     },
+     {
+      "id": "island_pacific_realty",
+      "type": "organisation",
+      "name": "Island Pacific Realty",
+      "relation": "my real estate agency"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jerry",
+      "folder": "jerry_broker"
+     },
+     {
+      "text": "Island Pacific Realty",
+      "folder": "island_pacific_realty"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-05",
+    "text": "• Household worry: Dad Tupuola's mobility is declining quickly and it terrifies me.\n• He slipped on the front porch steps this morning and bruised his left knee.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tupuola_father",
+    "new_folders": [
+     {
+      "id": "tupuola_father",
+      "type": "person",
+      "name": "Tupuola",
+      "relation": "my father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dad Tupuola",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-18",
+    "text": "• Doctor's instructions: Dr. Iosefo at Motootua Hospital started me on propranolol 10mg once daily for my post-COVID tachycardia.\n• He warned me to monitor my resting heart rate every single morning without fail.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_iosefo",
+      "type": "person",
+      "name": "Dr. Iosefo",
+      "relation": "my physician at Motootua Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Iosefo",
+      "folder": "dr_iosefo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-02",
+    "text": "• Transport stress: my daily driver is still my beat-up 2004 silver Nissan Sunny sedan.\n• The air conditioning completely died, which makes property viewings in the humid heat unbearable for my damaged lungs.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nissan_sunny",
+    "new_folders": [
+     {
+      "id": "nissan_sunny",
+      "type": "thing",
+      "name": "2004 Nissan Sunny",
+      "relation": "my car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "2004 silver Nissan Sunny sedan",
+      "folder": "nissan_sunny"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-15",
+    "text": "• Entertainment note: I watched episode 40 of Pacific Cove last night on TV1 to distract myself.\n• Inspector Fale was killed in the harbour warehouse explosion.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "pacific_cove_show",
+    "new_folders": [
+     {
+      "id": "pacific_cove_show",
+      "type": "thing",
+      "name": "Pacific Cove",
+      "relation": "television drama I watch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Cove",
+      "folder": "pacific_cove_show"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-28",
+    "text": "• Family logistics: young Mika came over to unclog our kitchen drain because Dad cannot do plumbing anymore.\n• He is our landlord Mr. Faumuina's nephew who handles maintenance around Vaiala.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mika_helper",
+    "new_folders": [
+     {
+      "id": "mika_helper",
+      "type": "person",
+      "name": "Mika",
+      "relation": "our landlord's nephew"
+     },
+     {
+      "id": "faumuina_landlord",
+      "type": "person",
+      "name": "Mr. Faumuina",
+      "relation": "our landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "young Mika",
+      "folder": "mika_helper"
+     },
+     {
+      "text": "Mr. Faumuina",
+      "folder": "faumuina_landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-10",
+    "text": "• New listing stress: signed an exclusive mandate for the three-bedroom house in Alafua.\n• We listed the Alafua property asking price at 450,000 tala, which feels high for this market.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alafua_property",
+    "new_folders": [
+     {
+      "id": "alafua_property",
+      "type": "thing",
+      "name": "Alafua house",
+      "relation": "residential property I am listing"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the three-bedroom house in Alafua",
+      "folder": "alafua_property"
+     },
+     {
+      "text": "the Alafua property",
+      "folder": "alafua_property"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-16",
+    "text": "• Commission daydream:\n• If I ever close a luxury beachfront sale and earn a 25,000 tala commission, I would build a proper wheelchair ramp for Dad and buy an electric hospital bed.\n• That would change our entire lives.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-22",
+    "text": "• Family update from Savai'i: Dad's elder brother, Uncle Sione, turned 88 today.\n• He still lives on the family plantation in Salelologa and stubbornly refuses to move to Upolu.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sione_uncle",
+    "new_folders": [
+     {
+      "id": "sione_uncle",
+      "type": "person",
+      "name": "Uncle Sione",
+      "relation": "my uncle in Savai'i"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Sione",
+      "folder": "sione_uncle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-08",
+    "text": "• Neighbourhood incident: our next-door neighbour Tavita was shouting at stray dogs tearing into his garbage bins.\n• He lives alone two houses down from us on Vaiala Road.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_neighbour",
+    "new_folders": [
+     {
+      "id": "tavita_neighbour",
+      "type": "person",
+      "name": "Tavita",
+      "relation": "our neighbour on Vaiala Road"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our next-door neighbour Tavita",
+      "folder": "tavita_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-20",
+    "text": "• Caregiver schedule: Cousin Fia agreed to come every Tuesday morning to sit with Dad.\n• This allows me to do property viewings without panicking that he will fall or wander off.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "fia_cousin",
+      "type": "person",
+      "name": "Fia",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cousin Fia",
+      "folder": "fia_cousin"
+     },
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-05",
+    "text": "• Financial anxiety:\n• At this rate, the local bank will accept coconuts for mortgage payments because my wallet is practically a museum of cobwebs.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-18",
+    "text": "• Rehab gym session: met a friendly man named Tavita at the hospital pulmonary rehab class in Motootua.\n• He encouraged me through the recumbent bike intervals when my oxygen levels dipped.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_gym",
+    "new_folders": [
+     {
+      "id": "tavita_gym",
+      "type": "person",
+      "name": "Tavita",
+      "relation": "peer at hospital pulmonary rehab"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tavita",
+      "folder": "tavita_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-02",
+    "text": "• Apia family branch: Uncle Sione's son, Cousin Sione, visited our house today.\n• He works as a carpenter here in Apia and brought Dad a heavy box of fresh papayas.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sione_cousin",
+    "new_folders": [
+     {
+      "id": "sione_cousin",
+      "type": "person",
+      "name": "Cousin Sione",
+      "relation": "my cousin in Apia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Sione",
+      "folder": "sione_uncle"
+     },
+     {
+      "text": "Cousin Sione",
+      "folder": "sione_cousin"
+     },
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-16",
+    "text": "• Medication change: Dr. Iosefo doubled my propranolol prescription to 20mg twice daily.\n• My resting pulse is still spiking past 100 beats per minute whenever I walk up a flight of stairs.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Iosefo",
+      "folder": "dr_iosefo"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-01",
+    "text": "• Correction about Mika:\n• Dad clarified that young Mika is not Mr. Faumuina's nephew at all.\n• Mika is actually Mr. Faumuina's sister's grandson from Magiagi.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mika_helper",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mika_helper",
+      "relation": "our landlord's sister's grandson"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mika",
+      "folder": "mika_helper"
+     },
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     },
+     {
+      "text": "young Mika",
+      "folder": "mika_helper"
+     },
+     {
+      "text": "Mr. Faumuina",
+      "folder": "faumuina_landlord"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     62
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-15",
+    "text": "• Urgent note: Sione called saying he is arriving on the 2 PM ferry from Savai'i with a sack of taro for Dad.\n• I need to see if someone can pick him up at the wharf.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sione",
+      "folder": "ask"
+     },
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sione_uncle",
+     "sione_cousin"
+    ],
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-16",
+    "text": "• Ferry clarification: it was Cousin Sione who came off the ferry yesterday.\n• Uncle Sione stayed home in Salelologa because his arthritis was acting up badly.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sione_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cousin Sione",
+      "folder": "sione_cousin"
+     },
+     {
+      "text": "Uncle Sione",
+      "folder": "sione_uncle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-28",
+    "text": "• Upcoming plan:\n• I booked a slot to take Dad to Motootua Clinic for routine blood work next Tuesday morning.\n• Praying his blood sugar levels have stabilized.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-12",
+    "text": "• Client lead with complicated connection:\n• Mrs. Soliola's late brother's former business partner wants to view the Alafua property next week.\n• He is relocating from New Zealand and looking for a quiet home.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "soliola_partner",
+    "new_folders": [
+     {
+      "id": "soliola_client",
+      "type": "person",
+      "name": "Mrs. Soliola",
+      "relation": "former client"
+     },
+     {
+      "id": "soliola_partner",
+      "type": "person",
+      "name": null,
+      "relation": "Mrs. Soliola's late brother's former business partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs. Soliola",
+      "folder": "soliola_client"
+     },
+     {
+      "text": "Mrs. Soliola's late brother's former business partner",
+      "folder": "soliola_partner"
+     },
+     {
+      "text": "the Alafua property",
+      "folder": "alafua_property"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     21
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-26",
+    "text": "• Realisation about Tavita:\n• Tavita at pulmonary rehab mentioned he lives on Vaiala Road and drives a silver Hilux with a cracked rear lens!\n• That is definitely my neighbour Tavita; they are the exact same person.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tavita_neighbour",
+      "relation": "our neighbour on Vaiala Road and peer at pulmonary rehab"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tavita at pulmonary rehab",
+      "folder": "tavita_gym"
+     },
+     {
+      "text": "my neighbour Tavita",
+      "folder": "tavita_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "tavita_neighbour",
+     "tavita_gym"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-10",
+    "text": "• Property update: the owner of the Alafua house agreed to reduce the asking price to 410,000 tala.\n• We had zero offers over the past five months at the old 450,000 tala price.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "alafua_property",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Alafua house",
+      "folder": "alafua_property"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-24",
+    "text": "• Commercial rumour:\n• Word around the Apia fish market is that a foreign consortium secretly bought the vacant coastal land behind the main wharf.\n• People say they plan a multi-storey hotel development.",
+    "kind": "rumour",
+    "about": "group",
+    "folder": "coastal_consortium",
+    "new_folders": [
+     {
+      "id": "coastal_consortium",
+      "type": "group",
+      "name": "foreign consortium",
+      "relation": "rumoured buyers of coastal land"
+     },
+     {
+      "id": "coastal_land",
+      "type": "place",
+      "name": "vacant coastal land behind main wharf",
+      "relation": "commercial parcel behind Apia wharf"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a foreign consortium",
+      "folder": "coastal_consortium"
+     },
+     {
+      "text": "the vacant coastal land behind the main wharf",
+      "folder": "coastal_land"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-06",
+    "text": "• Caregiver disruption:\n• Cousin Fia accepted a retail job over in Salelologa, so Auntie Losa is taking over the Tuesday morning shifts with Dad.\n• Auntie Losa started sitting with him today.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "losa_auntie",
+      "type": "person",
+      "name": "Auntie Losa",
+      "relation": "my aunt and Dad's Tuesday caregiver"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "fia_cousin",
+      "relation": "my cousin who moved to Salelologa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Cousin Fia",
+      "folder": "fia_cousin"
+     },
+     {
+      "text": "Auntie Losa",
+      "folder": "losa_auntie"
+     },
+     {
+      "text": "Dad",
+      "folder": "tupuola_father"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-20",
+    "text": "• Appraisal document received:\n• I received the structural appraisal report written by Keneti from Island Valuers regarding Mr. Fatu's commercial storage shed in Vaitele.\n• Keneti notes extensive roof rust throughout.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fatu_shed",
+    "new_folders": [
+     {
+      "id": "keneti_valuer",
+      "type": "person",
+      "name": "Keneti",
+      "relation": "property valuer at Island Valuers"
+     },
+     {
+      "id": "fatu_owner",
+      "type": "person",
+      "name": "Mr. Fatu",
+      "relation": "owner of Vaitele shed"
+     },
+     {
+      "id": "fatu_shed",
+      "type": "thing",
+      "name": "Mr. Fatu's commercial storage shed",
+      "relation": "commercial property in Vaitele"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Keneti",
+      "folder": "keneti_valuer"
+     },
+     {
+      "text": "Mr. Fatu",
+      "folder": "fatu_owner"
+     },
+     {
+      "text": "Mr. Fatu's commercial storage shed in Vaitele",
+      "folder": "fatu_shed"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-04",
+    "text": "• Career catastrophe:\n• Broker Jerry terminated my association with Island Pacific Realty today because I only closed one deal this quarter with my fatigue.\n• I am officially out of a contract and terrified about money.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jerry_broker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jerry_broker",
+      "relation": "my former broker"
+     },
+     {
+      "folder": "island_pacific_realty",
+      "relation": "my former real estate agency"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Broker Jerry",
+      "folder": "jerry_broker"
+     },
+     {
+      "text": "Island Pacific Realty",
+      "folder": "island_pacific_realty"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-18",
+    "text": "• New employment relief:\n• Signed an agreement today to join Samoa Heritage Properties as a commission agent under principal broker Luisa.\n• Starting immediately on their residential portfolio.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "samoa_heritage_properties",
+      "type": "organisation",
+      "name": "Samoa Heritage Properties",
+      "relation": "my new real estate agency"
+     },
+     {
+      "id": "luisa_broker",
+      "type": "person",
+      "name": "Luisa",
+      "relation": "principal broker at Samoa Heritage Properties"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samoa Heritage Properties",
+      "folder": "samoa_heritage_properties"
+     },
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-08",
+    "text": "• Medical monitoring equipment:\n• Dr. Iosefo recommended the Omron Complete blood pressure and ECG monitor model for home cardiovascular monitoring.\n• I bought an Omron Complete unit from Apia Pharmacy yesterday, but my unit displays error E-2 and will not power on.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "omron_monitor_unit",
+    "new_folders": [
+     {
+      "id": "omron_complete_model",
+      "type": "thing",
+      "name": "Omron Complete",
+      "relation": "blood pressure and ECG monitor model recommended by doctor"
+     },
+     {
+      "id": "omron_monitor_unit",
+      "type": "thing",
+      "name": "my Omron Complete unit",
+      "relation": "my physical monitor unit bought from Apia Pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Iosefo",
+      "folder": "dr_iosefo"
+     },
+     {
+      "text": "the Omron Complete blood pressure and ECG monitor model",
+      "folder": "omron_complete_model"
+     },
+     {
+      "text": "an Omron Complete unit",
+      "folder": "omron_monitor_unit"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     229
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-15",
+    "text": "• Broker quote:\n• Luisa told me during onboarding: 'Real estate in Samoa is 90 percent relationships and 10 percent paperwork.'\n• She expects me to attend every church committee meeting to find listings.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "luisa_broker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-22",
+    "text": "• Commute breakdown:\n• The transmission on my Nissan Sunny completely seized on the Cross Island Road hill yesterday afternoon.\n• The mechanic says repairs exceed 3,000 tala, so I have to ride the local wooden bus everywhere.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nissan_sunny",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "nissan_sunny",
+      "relation": "my broken car"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my Nissan Sunny",
+      "folder": "nissan_sunny"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-02",
+    "text": "• Buyer inquiry mystery:\n• Received an inquiry from someone named Marcus Vance claiming to represent an offshore cash trust wanting our beachfront listings.\n• He refuses phone calls and has no web footprint; Luisa suspects he might be a phantom entity or advance-fee scam.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marcus_vance",
+    "new_folders": [
+     {
+      "id": "marcus_vance",
+      "type": "person",
+      "name": "Marcus Vance",
+      "relation": "alleged offshore buyer of unverified existence"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marcus Vance",
+      "folder": "marcus_vance"
+     },
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     320
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-12",
+    "text": "• Escrow deposit misunderstanding:\n• I told Luisa the 10,000 tala deposit on the Lotopa property was secured because buyer Mr. Tanu promised on Monday that he wired it.\n• The trust account is empty; Mr. Tanu only promised he would wire it by next Friday.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lotopa_deposit",
+    "new_folders": [
+     {
+      "id": "tanu_buyer",
+      "type": "person",
+      "name": "Mr. Tanu",
+      "relation": "buyer for Lotopa property"
+     },
+     {
+      "id": "lotopa_property",
+      "type": "thing",
+      "name": "Lotopa property",
+      "relation": "residential listing in Lotopa"
+     },
+     {
+      "id": "lotopa_deposit",
+      "type": "thing",
+      "name": "Lotopa escrow deposit",
+      "relation": "earnest money deposit for Lotopa property"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     },
+     {
+      "text": "the 10,000 tala deposit on the Lotopa property",
+      "folder": "lotopa_deposit"
+     },
+     {
+      "text": "the Lotopa property",
+      "folder": "lotopa_property"
+     },
+     {
+      "text": "Mr. Tanu",
+      "folder": "tanu_buyer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-24",
+    "text": "• Shocking discovery about Tavita:\n• At 10 AM, I watched neighbour Tavita pruning hedge trees outside our fence, while gym Tavita was simultaneously leading the breathing clinic at Motootua Hospital!\n• They are two completely different people!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tavita_neighbour",
+      "relation": "our neighbour on Vaiala Road"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "neighbour Tavita",
+      "folder": "tavita_neighbour"
+     },
+     {
+      "text": "gym Tavita",
+      "folder": "tavita_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "tavita_neighbour",
+     "new_folder": {
+      "id": "tavita_gym",
+      "type": "person",
+      "name": "Tavita",
+      "relation": "peer at hospital pulmonary rehab"
+     },
+     "move": [
+      "s14"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-02",
+    "text": "• Delivery note:\n• Tavita dropped off a manila envelope for me at our front gate earlier today.\n• There was no note inside, just folded documents.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tavita",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tavita_neighbour",
+     "tavita_gym"
+    ],
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-04",
+    "text": "• Envelope clarification:\n• It was neighbour Tavita who left the envelope; it contained the neighborhood water meter dispute letters.\n• It had nothing to do with the pulmonary rehab clinic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Tavita",
+      "folder": "tavita_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-08",
+    "text": "• Prescription switch:\n• Dr. Iosefo discontinued my propranolol today because it was causing severe breathing tightness with my long COVID.\n• He switched me to ivabradine 5mg twice daily instead.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Iosefo",
+      "folder": "dr_iosefo"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-12",
+    "text": "• Television discussion:\n• On the Pacific Cove Facebook forum, fans insist Inspector Fale survived the blast and will return in the finale.\n• But in the official show canon, his death was confirmed by the medical examiner in episode 40.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pacific_cove_show",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Cove",
+      "folder": "pacific_cove_show"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-15",
+    "text": "• Virtual tour staging vs reality:\n• In the Matterport 3D virtual tour software for the Vailele bungalow, the rear patio shows polished teak decking and an infinity spa.\n• In actual real-world reality, the back patio is cracked concrete covered in moss and mud.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vailele_bungalow",
+    "new_folders": [
+     {
+      "id": "vailele_bungalow",
+      "type": "thing",
+      "name": "Vailele bungalow",
+      "relation": "agency listing in Vailele"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Vailele bungalow",
+      "folder": "vailele_bungalow"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     408
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-17",
+    "text": "• System query:\n• Do you have the gate padlock code I saved earlier for the Vailele bungalow listing?\n• My brain fog is terrible and I cannot find my paper notebook.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Vailele bungalow",
+      "folder": "vailele_bungalow"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-19",
+    "text": "• Name correction for rehab friend:\n• I looked at my rehab friend's clinic badge during chest stretches: his name is actually Tavale, not Tavita!\n• My brain fog and the fan noise made me mishear his name this whole time.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tavita_gym",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tavita_gym",
+      "name": "Tavale"
+     },
+     {
+      "folder": "tavita_gym",
+      "alias": "Tavita"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tavale",
+      "folder": "tavita_gym"
+     },
+     {
+      "text": "Tavita",
+      "folder": "tavita_gym"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-21",
+    "text": "• Confusing directive from Luisa:\n• Luisa messaged me: 'Cease all communications and archive the file immediately.'\n• I have no idea whether she means only the Vailele bungalow buyer or every open file on my desk.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     },
+     {
+      "text": "the Vailele bungalow",
+      "folder": "vailele_bungalow"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-23",
+    "text": "• Brain fog memory lapse:\n• Looking at yesterday's receipt book, I honestly cannot remember whether the person who paid the 300 tala cash holding deposit for the rental was Mrs. Peseta or her sister Malia.\n• My memory is completely blank.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "peseta_mrs",
+      "type": "person",
+      "name": "Mrs. Peseta",
+      "relation": "rental applicant"
+     },
+     {
+      "id": "peseta_malia",
+      "type": "person",
+      "name": "Malia Peseta",
+      "relation": "sister of Mrs. Peseta"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs. Peseta",
+      "folder": "peseta_mrs"
+     },
+     {
+      "text": "her sister Malia",
+      "folder": "peseta_malia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     324
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-25",
+    "text": "• Incoming message surprise:\n• Received a text message from Auntie Tala's old mobile number asking about property viewings.\n• Turns out Auntie Tala gave her old phone and SIM card to her granddaughter Sina, who is the one looking for a rental.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sina_granddaughter",
+    "new_folders": [
+     {
+      "id": "tala_auntie",
+      "type": "person",
+      "name": "Auntie Tala",
+      "relation": "family aunt"
+     },
+     {
+      "id": "sina_granddaughter",
+      "type": "person",
+      "name": "Sina",
+      "relation": "Auntie Tala's granddaughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Auntie Tala",
+      "folder": "tala_auntie"
+     },
+     {
+      "text": "her granddaughter Sina",
+      "folder": "sina_granddaughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-26",
+    "text": "• Missed calls on my mobile:\n• Sina called my mobile twice while I was driving back from the chemist.\n• She did not leave a message, so I have no idea what she needs.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sina_mother",
+     "sina_granddaughter"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-27",
+    "text": "• Call clarification:\n• It was Auntie Tala's granddaughter Sina calling about viewing the Vailele rental.\n• Mother Sina was resting quietly in her bedroom the entire afternoon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sina_granddaughter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Auntie Tala's granddaughter Sina",
+      "folder": "sina_granddaughter"
+     },
+     {
+      "text": "Mother Sina",
+      "folder": "sina_mother"
+     },
+     {
+      "text": "the Vailele rental",
+      "folder": "vailele_bungalow"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-28",
+    "text": "• Village title confusion:\n• I sent an email addressing Chief Toleafoa regarding the boundary fence survey, thinking of the elder Chief Toleafoa who passed last winter.\n• I forgot the family conferred the Toleafoa title upon his nephew Paulo last month, so Paulo is now Chief Toleafoa.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "toleafoa_paulo",
+    "new_folders": [
+     {
+      "id": "toleafoa_elder",
+      "type": "person",
+      "name": "Chief Toleafoa (elder)",
+      "relation": "deceased village elder"
+     },
+     {
+      "id": "toleafoa_paulo",
+      "type": "person",
+      "name": "Paulo",
+      "relation": "new holder of the Toleafoa matai title"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "toleafoa_paulo",
+      "alias": "Chief Toleafoa"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Chief Toleafoa",
+      "folder": "toleafoa_paulo"
+     },
+     {
+      "text": "the elder Chief Toleafoa",
+      "folder": "toleafoa_elder"
+     },
+     {
+      "text": "Paulo",
+      "folder": "toleafoa_paulo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-29",
+    "text": "• CRM portal mix-up:\n• The agency portal logged that principal broker Luisa marked our prime Lotopa listing as 'Sold'.\n• I panicked, but Luisa told me temp admin Mele was logged into Luisa's admin account and clicked the wrong status button.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lotopa_property",
+    "new_folders": [
+     {
+      "id": "mele_admin",
+      "type": "person",
+      "name": "Mele",
+      "relation": "temp admin at Samoa Heritage Properties"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Luisa",
+      "folder": "luisa_broker"
+     },
+     {
+      "text": "Lotopa listing",
+      "folder": "lotopa_property"
+     },
+     {
+      "text": "Mele",
+      "folder": "mele_admin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Hand-me-down phone / reassigned SIM",
+    "description": "An incoming communication from a known phone number is assumed to be from the original contact, but the device or SIM card was handed down to a relative."
+   },
+   {
+    "id": "N2",
+    "name": "Matai title succession",
+    "description": "A traditional chiefly title used as an address is assumed to refer to the long-standing deceased elder, unaware that the title was recently bestowed upon a younger successor."
+   },
+   {
+    "id": "N3",
+    "name": "Shared agency portal account",
+    "description": "An action or status change logged under an administrator's account is attributed to that administrator, even though a covering colleague or assistant performed it using their shared credentials."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What medication am I currently prescribed for my heart rate?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Which real estate agency am I working with right now, and who is my principal broker?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who comes to our house on Tuesday mornings to sit with Dad?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is the current asking price for the Alafua residential listing?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was supervising Dad on Tuesday mornings back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-06-30"
+   },
+   {
+    "id": "q6",
+    "text": "Which real estate agency was I working for in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-08-31"
+   },
+   {
+    "id": "q7",
+    "text": "What dose of propranolol was I taking in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-10-31"
+   },
+   {
+    "id": "q8",
+    "text": "What is the actual name of my pulmonary rehab friend who I used to call Tavita?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Where does my Uncle Sione live, and what does his son do?",
+    "type": "who",
+    "answer_ids": [
+     "s10",
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "How is young Mika related to our landlord Mr. Faumuina?",
+    "type": "who",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What did the mechanic say the trade-in value of my Nissan Sunny was?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did the foreign consortium offer to pay for the vacant coastal parcel?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

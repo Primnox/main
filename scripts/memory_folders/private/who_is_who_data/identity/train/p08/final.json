@@ -1,0 +1,1457 @@
+[
+ {
+  "scenario": "owen-busan-interpreter",
+  "speaker": "Owen",
+  "today": "2026-05-23",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "• Started my new shift roster at Busan Sign Language Interpreting Center, Ha-eun is my team manager 🤟📋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haeun",
+    "new_folders": [
+     {
+      "id": "haeun",
+      "type": "person",
+      "name": "Ha-eun",
+      "relation": "my team manager"
+     },
+     {
+      "id": "busan_interpreting_center",
+      "type": "organisation",
+      "name": "Busan Sign Language Interpreting Center",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ha-eun",
+      "folder": "haeun"
+     },
+     {
+      "text": "Busan Sign Language Interpreting Center",
+      "folder": "busan_interpreting_center"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "• Still doing 25 hours of freelance interpreting a week on top of center duties to chip away at my debts 💼💪",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-28",
+    "text": "• Yuna and I celebrated our two-year anniversary having dinner near Gwangalli beach 🌊🍷",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yuna",
+    "new_folders": [
+     {
+      "id": "yuna",
+      "type": "person",
+      "name": "Yuna",
+      "relation": "my girlfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yuna",
+      "folder": "yuna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-05",
+    "text": "• Official liquidation audit finished for Sori-Gil Cafe, total remaining debt balance sits at 42 million KRW 📉☕",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sori_gil_debt",
+    "new_folders": [
+     {
+      "id": "sori_gil_debt",
+      "type": "thing",
+      "name": "Sori-Gil Cafe debt",
+      "relation": "my business debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sori-Gil Cafe",
+      "folder": "sori_gil_debt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-14",
+    "text": "• Right knee is swelling badly after long standing interpreting sessions, planning conservative hyaluronic acid injections next month 🦵🏥",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-22",
+    "text": "• Consulted at the second hospital on my insurance list, Dr. Park at Haeundae Paik Hospital 🏥🩺",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_park",
+    "new_folders": [
+     {
+      "id": "dr_park",
+      "type": "person",
+      "name": "Dr. Park",
+      "relation": "my doctor at Paik Hospital"
+     },
+     {
+      "id": "paik_hospital",
+      "type": "place",
+      "name": "Haeundae Paik Hospital",
+      "relation": "hospital I visit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Park",
+      "folder": "dr_park"
+     },
+     {
+      "text": "Haeundae Paik Hospital",
+      "folder": "paik_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     17
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-03",
+    "text": "• Met Mediator Lee at the municipal welfare center to discuss structured repayment schedules for creditors 📋🤝",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mediator_lee",
+    "new_folders": [
+     {
+      "id": "mediator_lee",
+      "type": "person",
+      "name": "Mediator Lee",
+      "relation": "debt mediator at Busan Welfare Center"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mediator Lee",
+      "folder": "mediator_lee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-12",
+    "text": "• Installed KSL-Touch v1 on my tablet for legal terminology lookup during court sessions 📱⚖️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ksl_touch_app",
+    "new_folders": [
+     {
+      "id": "ksl_touch_app",
+      "type": "thing",
+      "name": "KSL-Touch",
+      "relation": "interpreting dictionary app"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ksl_touch_app",
+      "alias": "KSL-Touch v1"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "KSL-Touch v1",
+      "folder": "ksl_touch_app"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-20",
+    "text": "• Tae-sung says the city municipal office will reimburse 80% of interpreter travel expenses this year 🚗💬",
+    "kind": "quote",
+    "about": "person",
+    "folder": "taesung",
+    "new_folders": [
+     {
+      "id": "taesung",
+      "type": "person",
+      "name": "Tae-sung",
+      "relation": "senior colleague at center"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tae-sung",
+      "folder": "taesung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-29",
+    "text": "• Launched Project BarrierFree today, our pilot program providing emergency video sign interpretation to local clinics 🏥📹",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "project_barrierfree",
+    "new_folders": [
+     {
+      "id": "project_barrierfree",
+      "type": "thing",
+      "name": "Project BarrierFree",
+      "relation": "hospital video relay pilot"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Project BarrierFree",
+      "folder": "project_barrierfree"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-05",
+    "text": "• Sad farewell party for Ha-eun today, she transferred to the national headquarters in Daegu 🚅👋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haeun",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "haeun",
+      "relation": "my former manager transferred to Daegu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ha-eun",
+      "folder": "haeun"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-08",
+    "text": "• Official notice posted: Tae-sung is now our team manager taking over Ha-eun's old duties 📋👔",
+    "kind": "fact",
+    "about": "person",
+    "folder": "taesung",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "taesung",
+      "relation": "my team manager"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tae-sung",
+      "folder": "taesung"
+     },
+     {
+      "text": "Ha-eun",
+      "folder": "haeun"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-18",
+    "text": "• Interpreted a lecture for Ji-hoon, the youth coordinator from the Busan Deaf Cultural Center 🤟🏛️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jihoon_activist",
+    "new_folders": [
+     {
+      "id": "jihoon_activist",
+      "type": "person",
+      "name": "Ji-hoon",
+      "relation": "deaf community youth coordinator"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ji-hoon",
+      "folder": "jihoon_activist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-25",
+    "text": "• Got a sudden phone call from Ji-hoon asking me to urgently verify bank transfer receipts 📞📑",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jihoon_activist",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ji-hoon",
+      "folder": "jihoon_activist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-26",
+    "text": "• Total mixup: yesterday's caller wasn't Ji-hoon from the deaf center, it was Ji-hoon from BNK loan department chasing debt paperwork 🤦‍♂️💳",
+    "kind": "correction",
+    "about": "person",
+    "folder": "jihoon_bank",
+    "new_folders": [
+     {
+      "id": "jihoon_bank",
+      "type": "person",
+      "name": "Ji-hoon",
+      "relation": "recovery agent at BNK loan department"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ji-hoon from the deaf center",
+      "folder": "jihoon_activist"
+     },
+     {
+      "text": "Ji-hoon from BNK loan department",
+      "folder": "jihoon_bank"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-10",
+    "text": "• Married Yuna at Haeundae city hall today! 💍 Officially husband and wife now 🎉🤵👰",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yuna",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "yuna",
+      "relation": "my wife"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Yuna",
+      "folder": "yuna"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-22",
+    "text": "• Consulted Counselor Lee at the legal aid desk about commercial lease debt liabilities from the closed cafe ⚖️🏢",
+    "kind": "fact",
+    "about": "person",
+    "folder": "counselor_lee",
+    "new_folders": [
+     {
+      "id": "counselor_lee",
+      "type": "person",
+      "name": "Counselor Lee",
+      "relation": "legal aid counselor at municipal center"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Counselor Lee",
+      "folder": "counselor_lee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-30",
+    "text": "• Lee called to confirm my debt disclosure paperwork was formally submitted to the court 📞📋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lee",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mediator_lee",
+     "counselor_lee"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-08",
+    "text": "• Transferred freelance earnings into debt repayment, reducing our remaining cafe debt balance to 35 million KRW 📉💸",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sori_gil_debt",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-18",
+    "text": "• Dr. Park is basically a ruthless drill sergeant ordering me to lose five kilos before touching my knee 🪖🦵",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_park",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Park",
+      "folder": "dr_park"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-02",
+    "text": "• Ji-hoon messaged asking if we can reschedule our Thursday afternoon appointment to Friday 📱🤔",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ji-hoon",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jihoon_activist",
+     "jihoon_bank"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-15",
+    "text": "• Conservative shots stopped helping; Dr. Park scheduled my total right knee replacement surgery for June 12 next year 🏥📅",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Park",
+      "folder": "dr_park"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-28",
+    "text": "• Discovered Mediator Lee and Counselor Lee are the exact same person, Lee Jin-soo, running both desks at the center 🤝🏢",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mediator_lee",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mediator_lee",
+      "name": "Lee Jin-soo",
+      "alias": "Counselor Lee"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mediator Lee",
+      "folder": "mediator_lee"
+     },
+     {
+      "text": "Counselor Lee",
+      "folder": "counselor_lee"
+     },
+     {
+      "text": "Lee Jin-soo",
+      "folder": "mediator_lee"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mediator_lee",
+     "counselor_lee"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-10",
+    "text": "• Upgraded tablet dictionary to KSL-Touch v2, cloud sync is so much smoother than v1 📱✨",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ksl_touch_app",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ksl_touch_app",
+      "alias": "KSL-Touch v2"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "KSL-Touch v2",
+      "folder": "ksl_touch_app"
+     },
+     {
+      "text": "v1",
+      "folder": "ksl_touch_app"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-22",
+    "text": "• Picked up weekend on-call shifts with our Night Dispatch Team covering police and hospital calls 🌙🚑",
+    "kind": "fact",
+    "about": "group",
+    "folder": "night_dispatch_team",
+    "new_folders": [
+     {
+      "id": "night_dispatch_team",
+      "type": "group",
+      "name": "Night Dispatch Team",
+      "relation": "after-hours emergency interpreting unit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Night Dispatch Team",
+      "folder": "night_dispatch_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-04",
+    "text": "• Realized Dr. Park who handles my knee surgery is Dr. Park Jun-seo, not Dr. Park Min-ho who gave me injections 🤦‍♂️🏥",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_park",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_park",
+      "name": "Park Min-ho",
+      "relation": "my rheumatologist at Paik Hospital"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Park",
+      "folder": "dr_park"
+     },
+     {
+      "text": "Dr. Park Jun-seo",
+      "folder": "dr_park_junseo"
+     },
+     {
+      "text": "Dr. Park Min-ho",
+      "folder": "dr_park"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_park",
+     "new_folder": {
+      "id": "dr_park_junseo",
+      "type": "person",
+      "name": "Park Jun-seo",
+      "relation": "my orthopedic surgeon at Paik Hospital"
+     },
+     "move": [
+      "s20",
+      "s22"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-17",
+    "text": "• Center rebranded Project BarrierFree to Project OnSori, same hospital relay pilot just a refreshed civic title 🏷️📋",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "project_barrierfree",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "project_barrierfree",
+      "name": "Project OnSori"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Project BarrierFree",
+      "folder": "project_barrierfree"
+     },
+     {
+      "text": "Project OnSori",
+      "folder": "project_barrierfree"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-29",
+    "text": "• Tae-sung's claim about 80% travel reimbursement was completely incorrect, city confirmed zero subsidy allocated ❌💸",
+    "kind": "fact",
+    "about": "person",
+    "folder": "taesung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tae-sung",
+      "folder": "taesung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-12",
+    "text": "• Received a clinic notification that Dr. Park rescheduled our morning consult at Paik Hospital 🏥⏰",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Park",
+      "folder": "ask"
+     },
+     {
+      "text": "Paik Hospital",
+      "folder": "paik_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_park",
+     "dr_park_junseo"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-25",
+    "text": "• Giant mistake: Mediator Lee is Lee Jin-soo, but Counselor Lee is his brother Lee Jin-woo, two different staff members 🤦‍♂️⚖️",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mediator_lee",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mediator_lee",
+      "name": "Lee Jin-soo",
+      "relation": "debt mediator at Busan Welfare Center"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mediator Lee",
+      "folder": "mediator_lee"
+     },
+     {
+      "text": "Lee Jin-soo",
+      "folder": "mediator_lee"
+     },
+     {
+      "text": "Counselor Lee",
+      "folder": "counselor_lee_split"
+     },
+     {
+      "text": "Lee Jin-woo",
+      "folder": "counselor_lee_split"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "mediator_lee",
+     "new_folder": {
+      "id": "counselor_lee_split",
+      "type": "person",
+      "name": "Lee Jin-woo",
+      "relation": "legal aid counselor at municipal center"
+     },
+     "move": [
+      "s17"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-11-05",
+    "text": "• Interpreted for the Project OnSori working group, which is an ad-hoc operational initiative, unlike the permanent Municipal Disability Committee 📋🤝",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "project_barrierfree",
+    "new_folders": [
+     {
+      "id": "municipal_disability_committee",
+      "type": "group",
+      "name": "Municipal Disability Committee",
+      "relation": "statutory city oversight committee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Project OnSori",
+      "folder": "project_barrierfree"
+     },
+     {
+      "text": "Municipal Disability Committee",
+      "folder": "municipal_disability_committee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-11-18",
+    "text": "• Night Dispatch Team is splitting into individual regional beats: Min-ji takes Seomyeon police and Do-hyun covers Sasang 🚑👮",
+    "kind": "fact",
+    "about": "person",
+    "folder": "minji",
+    "new_folders": [
+     {
+      "id": "minji",
+      "type": "person",
+      "name": "Min-ji",
+      "relation": "emergency interpreter colleague"
+     },
+     {
+      "id": "dohyun",
+      "type": "person",
+      "name": "Do-hyun",
+      "relation": "emergency interpreter colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Night Dispatch Team",
+      "folder": "night_dispatch_team"
+     },
+     {
+      "text": "Min-ji",
+      "folder": "minji"
+     },
+     {
+      "text": "Do-hyun",
+      "folder": "dohyun"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     58
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-11-28",
+    "text": "• Had coffee with my old manager Ha-eun while she visited Busan, she still lives in Daegu working on curriculum 🚅☕",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haeun",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old manager",
+      "folder": "haeun"
+     },
+     {
+      "text": "Ha-eun",
+      "folder": "haeun"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-12-08",
+    "text": "• Rumour around the breakroom is that city hall plans to cut on-site medical interpreter dispatch rates by 30% next quarter 📉🗣️",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "busan_interpreting_center",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "city hall",
+      "folder": "busan_interpreting_center"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-12-20",
+    "text": "• Dr. Park Jun-seo shifted my right knee replacement surgery date back to July 3 to accommodate hospital bed renovations 🏥📅",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Park Jun-seo",
+      "folder": "dr_park_junseo"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-08",
+    "text": "• Every clinic in Haeundae refuses to book sign interpreters for outpatient dental appointments, so infuriating! 🏥😤",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     332
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-18",
+    "text": "• Wired 1 million KRW into the BNK Debt Recovery Account, though Officer Park is the actual case agent managing it 💳🏦",
+    "kind": "fact",
+    "about": "person",
+    "folder": "officer_park",
+    "new_folders": [
+     {
+      "id": "officer_park",
+      "type": "person",
+      "name": "Officer Park",
+      "relation": "debt enforcement officer at BNK"
+     },
+     {
+      "id": "bnk_debt_account",
+      "type": "thing",
+      "name": "BNK Debt Recovery Account",
+      "relation": "my debt settlement account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Officer Park",
+      "folder": "officer_park"
+     },
+     {
+      "text": "BNK Debt Recovery Account",
+      "folder": "bnk_debt_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-02",
+    "text": "• Tae-sung stepped down from team management to take research leave, Director Han is temporarily overseeing operations 📋🏢",
+    "kind": "fact",
+    "about": "person",
+    "folder": "director_han",
+    "new_folders": [
+     {
+      "id": "director_han",
+      "type": "person",
+      "name": "Director Han",
+      "relation": "interim operations manager at center"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "taesung",
+      "relation": "former manager on sabbatical"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tae-sung",
+      "folder": "taesung"
+     },
+     {
+      "text": "Director Han",
+      "folder": "director_han"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-14",
+    "text": "• Min-ji is sitting in the manager's chair signing daily dispatch sheets while Director Han is in Seoul for three days 🪑✍️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "minji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Min-ji",
+      "folder": "minji"
+     },
+     {
+      "text": "Director Han",
+      "folder": "director_han"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-27",
+    "text": "• Ha-eun moved back from Daegu and rejoined our center as a fellow senior interpreter colleague! 🤟🎉",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haeun",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "haeun",
+      "relation": "senior interpreter colleague at center"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ha-eun",
+      "folder": "haeun"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-12",
+    "text": "• I am completely done with Mr. Choi, refusing to take any more calls regarding old cafe property claims 🙅‍♂️🚪",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_choi",
+    "new_folders": [
+     {
+      "id": "mr_choi",
+      "type": "person",
+      "name": "Mr. Choi",
+      "relation": "former landlord of cafe"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Choi",
+      "folder": "mr_choi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     429
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-24",
+    "text": "• Writing scene four of my crime screenplay where Detective Kang loses his hearing in an underwater port explosion 🎬🌊",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "detective_kang",
+    "new_folders": [
+     {
+      "id": "detective_kang",
+      "type": "person",
+      "name": "Detective Kang",
+      "relation": "character in my film screenplay"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Detective Kang",
+      "folder": "detective_kang"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     407
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-06",
+    "text": "• Busan Deaf Sports Committee dissolved its entire executive board and appointed all new external trustees under the same title 🔄🏅",
+    "kind": "fact",
+    "about": "group",
+    "folder": "deaf_sports_committee",
+    "new_folders": [
+     {
+      "id": "deaf_sports_committee",
+      "type": "group",
+      "name": "Busan Deaf Sports Committee",
+      "relation": "sports interpretation partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Busan Deaf Sports Committee",
+      "folder": "deaf_sports_committee"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     471
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-20",
+    "text": "• Final tax audit notice arrived addressed to Sori-Gil Cafe LLC rather than my personal tax identifier 📄⚖️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sori_gil_debt",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sori-Gil Cafe LLC",
+      "folder": "sori_gil_debt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-04",
+    "text": "• Haeundae Paik Hospital shifted its joint rehabilitation outpatient wing across the street, calling it Centum Ortho Pavilion 🏥🚶",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "paik_hospital",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "paik_hospital",
+      "alias": "Centum Ortho Pavilion"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Haeundae Paik Hospital",
+      "folder": "paik_hospital"
+     },
+     {
+      "text": "Centum Ortho Pavilion",
+      "folder": "paik_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Temporary Proxy vs Permanent Role Holder",
+    "description": "An individual temporarily covers operational duties or meetings without assuming the permanent appointment or title."
+   },
+   {
+    "id": "N2",
+    "name": "Defunct Business Entity vs Individual Debtor",
+    "description": "Formal notices directed to a liquidated business corporate entity are confused with the owner's personal financial liabilities."
+   },
+   {
+    "id": "N3",
+    "name": "Relocated Facility Colloquial Alias",
+    "description": "A medical facility establishes an annex in an adjacent district under a colloquial local name while remaining part of the original institution."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "When is my right knee replacement surgery scheduled for?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is currently overseeing our team operations at the interpreting center?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is my marital status with Yuna?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is the remaining balance on my Sori-Gil Cafe business debt?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my team manager back in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q6",
+    "text": "What version of KSL-Touch was I using in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-07-20"
+   },
+   {
+    "id": "q7",
+    "text": "What date was my knee replacement originally scheduled for before hospital renovations?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q8",
+    "text": "Which Dr. Park is performing my knee replacement surgery at Paik Hospital?",
+    "type": "who",
+    "answer_ids": [
+     "s26",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Ji-hoon phoned me demanding debt verification documents?",
+    "type": "who",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What role does Ha-eun have at our interpreting center now?",
+    "type": "who",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of hearing aid does Detective Kang wear in my script?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which catering vendor did Yuna and I hire for our wedding reception?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

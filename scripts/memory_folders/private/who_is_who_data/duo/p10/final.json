@@ -1,0 +1,657 @@
+[
+ {
+  "scenario": "orla-wendy-dunedin",
+  "speakers": [
+   "Orla",
+   "Wendy"
+  ],
+  "today": "2026-09-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-10-12",
+    "text": "Orla lives in Dunedin and enjoys her quiet retirement after decades as a professional sign-language interpreter.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-10-12",
+    "text": "Wendy works as a chief cataloging librarian at a public municipal library in Kathmandu.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-12",
+    "text": "Orla relies on an old Samsung flip phone for making phone calls and sending text messages.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-10-12",
+    "text": "Orla heats her living room using an old kerosene portable heater during cold Dunedin evenings.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-10-12",
+    "text": "Orla owes $22,000 to a commercial bank following the insolvency of her small translation business.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-10-12",
+    "text": "Wendy is married to Pradeep, and the couple happily lives without any children.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-11-08",
+    "text": "Wendy commutes to the Kathmandu library on a commuter bicycle every morning.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-11-08",
+    "text": "Orla attends a weekly Tuesday morning gardening circle at the Dunedin community gardens.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-11-08",
+    "text": "Wendy transfers money home to her parents in Pokhara each month through a bank branch teller.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-11-08",
+    "text": "Orla fosters an elderly ginger tabby cat named Marmalade from the Dunedin animal rescue.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-11-08",
+    "text": "Orla is in a committed long-distance relationship with her partner Donald, who lives in Wellington.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-12-14",
+    "text": "Wendy stated that the library manuscript preservation club meets on Wednesday afternoons.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-12-14",
+    "text": "Wendy attends beginner Newari language classes at a community cultural center every Saturday.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-12-14",
+    "text": "Orla bakes sourdough bread from scratch every Sunday morning.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-12-14",
+    "text": "Wendy uses an aging desktop computer with a cathode monitor at her library desk.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-12-14",
+    "text": "Wendy corrected her earlier note, confirming the manuscript preservation club actually meets on Thursdays.",
+    "about": "Wendy",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-01-20",
+    "text": "Wendy's husband Pradeep works night shifts as a press technician at a printing company.",
+    "about": "Pradeep",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-01-20",
+    "text": "Orla fondly recalled sharing an apartment with Wendy twenty years ago when Wendy visited New Zealand.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-01-20",
+    "text": "Orla bought a refurbished iPhone SE to replace her flip phone for video calls with Donald.",
+    "about": "Orla",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-01-20",
+    "text": "Wendy enjoys birdwatching from her Kathmandu rooftop terrace on clear weekend mornings.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-01-20",
+    "text": "Orla sprained her right wrist after slipping on damp gravel steps outside her home.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-02-28",
+    "text": "Orla's partner Donald purchased a second-hand hybrid hatchback to drive around Wellington.",
+    "about": "Donald",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-28",
+    "text": "Wendy stopped cycling to work and now commutes via an electric ring-road minibus.",
+    "about": "Wendy",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-28",
+    "text": "Wendy shares her library cataloging office with a junior assistant librarian named Binod.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-28",
+    "text": "Orla replaced her kerosene heater with an electric wall-mounted heat pump installed through a subsidy.",
+    "about": "Orla",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-28",
+    "text": "Wendy visited the historical Patan Museum with Pradeep to attend a sacred music performance.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-28",
+    "text": "Wendy booked hotel rooms and planned a four-day weekend trekking trip to Nagarkot for June.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-04-05",
+    "text": "Orla's foster cat Marmalade was permanently adopted by a loving family living in Mosgiel.",
+    "about": "Orla",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-04-05",
+    "text": "Orla took up watercolor landscape painting, focusing on views of the Otago Peninsula.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-04-05",
+    "text": "Wendy believes public libraries should prioritize preserving rare palm-leaf manuscripts over buying popular bestsellers.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-04-05",
+    "text": "Wendy completed her beginner class and advanced into the intermediate Newari language program.",
+    "about": "Wendy",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-05",
+    "text": "Orla felt deeply exhausted after spending an entire afternoon reviewing old business receipts.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-18",
+    "text": "Orla consolidated her bank business debts into a structured $16,000 repayment plan with a credit union.",
+    "about": "Orla",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-18",
+    "text": "Wendy bought a hand-painted set of ceramic teacups from a local pottery workshop.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-18",
+    "text": "Orla confirmed she is pregnant at age eighty-five after undergoing specialized donor embryo IVF.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-18",
+    "text": "Wendy cancelled her planned Nagarkot trekking excursion after monsoon landslides blocked the mountain highway.",
+    "about": "Wendy",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-18",
+    "text": "Wendy switched to sending monthly financial support to her parents using a secure mobile banking application.",
+    "about": "Wendy",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-18",
+    "text": "Orla also purchased a ceramic teapot to brew loose herbal tea during the winter.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-25",
+    "text": "Pradeep resigned from the printing press and started working daytime shifts at an architectural model shop.",
+    "about": "Pradeep",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-25",
+    "text": "Orla completed her physiotherapy sessions and regained full, pain-free mobility in her sprained wrist.",
+    "about": "Orla",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-25",
+    "text": "Wendy mentioned she might travel to Pokhara during the upcoming Tihar festival holidays.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-25",
+    "text": "Wendy replaced her old desktop workstation with a brand-new library-issued Lenovo ThinkPad laptop.",
+    "about": "Wendy",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-06-25",
+    "text": "Orla maintains excellent cardiovascular fitness and general vitality despite her advanced age of eighty-five.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-25",
+    "text": "Donald calls Orla over video chat promptly at seven o'clock every single evening.",
+    "about": "Donald",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-30",
+    "text": "Orla stopped attending the Tuesday gardening circle to get more daily rest during her pregnancy.",
+    "about": "Orla",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-30",
+    "text": "Wendy began fermenting homemade kimchi and preserved radish jars in her kitchen.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-07-30",
+    "text": "Wendy works alone in her cataloging office after Binod accepted a transfer to Tribhuvan University.",
+    "about": "Wendy",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-30",
+    "text": "Wendy's younger sister Sunita moved into a newly built duplex apartment in Lalitpur.",
+    "about": "Sunita",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-30",
+    "text": "Orla replaced her broken iPhone SE with a second-hand Google Pixel 7 phone.",
+    "about": "Orla",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-22",
+    "text": "Orla entered her second trimester of pregnancy with healthy vitals confirmed by Dunedin Hospital obstetricians.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-08-22",
+    "text": "Wendy remains in robust physical health and completed an annual medical check-up with clear results.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-08-22",
+    "text": "Orla attended a classical chamber concert at Dunedin Town Hall and thoroughly enjoyed the cellist.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-08-22",
+    "text": "Wendy stopped taking the ring-road minibus and resumed riding her bicycle to work every day.",
+    "about": "Wendy",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s54",
+    "date": "2026-08-22",
+    "text": "Orla thinks that in-person sign interpretation conveys nuances that video relay screens frequently miss.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-09-15",
+    "text": "Wendy paused her intermediate Newari language studies to handle an influx of rare book cataloging.",
+    "about": "Wendy",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-09-15",
+    "text": "Orla made her monthly scheduled repayment toward the $16,000 credit union debt.",
+    "about": "Orla",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-09-15",
+    "text": "Wendy sent her regular monthly allowance to her parents in Pokhara via mobile banking.",
+    "about": "Wendy",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-09-15",
+    "text": "Orla shared that she worked as an apprentice bookbinder in Edinburgh during the late 1950s.",
+    "about": "Orla",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What pastimes and creative hobbies does Orla pursue in her free time?",
+    "type": "current",
+    "answer_ids": [
+     "s14",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What activities does Wendy engage in during her leisure time at home?",
+    "type": "current",
+    "answer_ids": [
+     "s20",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Orla's relationship status and where does her partner reside?",
+    "type": "current",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is Wendy's family situation regarding marriage and children?",
+    "type": "current",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What phone model does Orla currently carry for personal use?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "How does Wendy travel to her job at the library on normal workdays?",
+    "type": "current",
+    "answer_ids": [
+     "s53"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What computer hardware is Wendy currently utilizing at her workplace?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What method of transportation did Wendy use for her work commute in May 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2026-05-01"
+   },
+   {
+    "id": "q9",
+    "text": "What phone was Orla using for her daily communications in March 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": "2026-03-15"
+   },
+   {
+    "id": "q10",
+    "text": "What device did Orla use to heat her home living space back in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-11-20"
+   },
+   {
+    "id": "q11",
+    "text": "How was Wendy sending money back to her parents in Pokhara at the end of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-12-25"
+   },
+   {
+    "id": "q12",
+    "text": "What mobile phones or handheld devices has Orla owned or utilized over the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s3",
+     "s19",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What modes of travel has Wendy used to get to work during the recorded period?",
+    "type": "history",
+    "answer_ids": [
+     "s7",
+     "s23",
+     "s53"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What stages or Newari language classes has Wendy undertaken?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s31",
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What physical injuries or orthopedic issues did Orla experience and recover from?",
+    "type": "history",
+    "answer_ids": [
+     "s21",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What debts and financial arrangements has Orla held regarding her former business?",
+    "type": "history",
+    "answer_ids": [
+     "s5",
+     "s33",
+     "s56"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What jobs and shifts has Wendy's husband Pradeep held?",
+    "type": "history",
+    "answer_ids": [
+     "s17",
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What days of the week were mentioned for the library manuscript preservation club meetings?",
+    "type": "history",
+    "answer_ids": [
+     "s12",
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What kind of car does Wendy drive around Kathmandu?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which primary school do Wendy and Pradeep's children attend?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What breed of dog did Orla adopt after her foster cat left?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "In which district of Wellington did Orla buy a holiday home?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1351 @@
+[
+ {
+  "scenario": "keza-kigali-parliamentary-researcher",
+  "speaker": "Keza",
+  "today": "2026-03-15",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-14",
+    "text": "Please record that I have successfully authorised my monthly student loan repayment of eighty-five thousand francs to the Development Bank of Rwanda, which keeps my post-graduate debt clearance schedule strictly on track.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "brd_bank",
+      "type": "organisation",
+      "name": "Development Bank of Rwanda",
+      "relation": "my student loan lender"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Development Bank of Rwanda",
+      "folder": "brd_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-22",
+    "text": "I must note that due to my ongoing long COVID condition, I frequently suffer from severe cognitive fatigue on Thursday afternoons following parliamentary committee hearings, though it is not a guaranteed certainty every single week.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     329
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-04",
+    "text": "My committee director Christine Mukamana has instructed our research desk to draft a comprehensive background brief on local revenue decentralisation ahead of next month's parliamentary budget oversight hearings.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "christine_mukamana",
+    "new_folders": [
+     {
+      "id": "christine_mukamana",
+      "type": "person",
+      "name": "Christine Mukamana",
+      "relation": "my committee director at parliament"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My committee director Christine Mukamana",
+      "folder": "christine_mukamana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-11",
+    "text": "My cousin Emmanuel stopped by my apartment in Kacyiru over the weekend to deliver fresh avocados from his garden in Kamonyi and check on my health after my recent fatigue flare-up.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emmanuel_cousin",
+    "new_folders": [
+     {
+      "id": "emmanuel_cousin",
+      "type": "person",
+      "name": "Emmanuel",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Emmanuel",
+      "folder": "emmanuel_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-11-18",
+    "text": "Please note that research carrel 4B in the parliamentary library annex has been designated for our clerk Emmanuel, who will be compiling the municipal fiscal data for our committee.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "carrel_4b",
+    "new_folders": [
+     {
+      "id": "carrel_4b",
+      "type": "place",
+      "name": "Research Carrel 4B",
+      "relation": "workstation in the parliamentary library annex"
+     },
+     {
+      "id": "emmanuel_clerk",
+      "type": "person",
+      "name": "Emmanuel",
+      "relation": "parliamentary research clerk"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "research carrel 4B in the parliamentary library annex",
+      "folder": "carrel_4b"
+     },
+     {
+      "text": "our clerk Emmanuel",
+      "folder": "emmanuel_clerk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-12-02",
+    "text": "I am dictating this in distress because while walking up the marble stairs of the parliament building this morning, I dropped my Nokia phone and completely shattered its glass display screen.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [
+     {
+      "id": "nokia_phone",
+      "type": "thing",
+      "name": "Nokia phone",
+      "relation": "my primary mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Nokia phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-09",
+    "text": "Dr. Kayitare suggested during my consultation at King Faisal Hospital that I might reduce my working hours to twenty hours weekly, but please note that this was merely an exploratory suggestion and not a decision.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_kayitare",
+    "new_folders": [
+     {
+      "id": "dr_kayitare",
+      "type": "person",
+      "name": "Dr. Kayitare",
+      "relation": "my physician at King Faisal Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Kayitare",
+      "folder": "dr_kayitare"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     427
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2024-12-16",
+    "text": "I took my Nokia phone to an electronic repair specialist in Nyarugenge market today and had the damaged display screen replaced, so the screen is now completely intact and functioning properly again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Nokia phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-01-06",
+    "text": "My daughter Sandrine began her new academic term today, and her headmistress Christine Uwera sent home an orientation package outlining the secondary school curriculum and extracurricular requirements.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sandrine_daughter",
+    "new_folders": [
+     {
+      "id": "sandrine_daughter",
+      "type": "person",
+      "name": "Sandrine",
+      "relation": "my daughter"
+     },
+     {
+      "id": "christine_uwera",
+      "type": "person",
+      "name": "Christine Uwera",
+      "relation": "headmistress at Sandrine's school"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My daughter Sandrine",
+      "folder": "sandrine_daughter"
+     },
+     {
+      "text": "her headmistress Christine Uwera",
+      "folder": "christine_uwera"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-13",
+    "text": "Emmanuel called me this morning to ask whether I had received the official registry documents, but the connection was rather faint and cut off before he could specify the docket.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Emmanuel",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "emmanuel_clerk",
+     "emmanuel_cousin"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-20",
+    "text": "To clarify my earlier note, it was our research clerk Emmanuel who phoned regarding the parliamentary registry files, not my cousin.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emmanuel_clerk",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our research clerk Emmanuel",
+      "folder": "emmanuel_clerk"
+     },
+     {
+      "text": "my cousin",
+      "folder": "emmanuel_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-01-27",
+    "text": "Our internal parliamentary database administrator Patrick Habimana has completed the migration of the legislative fiscal archives to the secure server.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "patrick_habimana",
+    "new_folders": [
+     {
+      "id": "patrick_habimana",
+      "type": "person",
+      "name": "Patrick Habimana",
+      "relation": "internal parliamentary database administrator"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Our internal parliamentary database administrator Patrick Habimana",
+      "folder": "patrick_habimana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-10",
+    "text": "An external ICT contractor known as Pato has been contracted by the parliamentary commission to audit our data integrity protocols.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pato_contractor",
+    "new_folders": [
+     {
+      "id": "pato_contractor",
+      "type": "person",
+      "name": "Pato",
+      "relation": "external IT contractor auditing data integrity"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pato",
+      "folder": "pato_contractor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-17",
+    "text": "If the Committee on Budget and National Patrimony decides to convene an inquiry into municipal green bond financing next month, I shall prepare an exhaustive comparative memorandum.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     315
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-03",
+    "text": "My colleague Bosco insists that the Ministry of Finance has already disbursed the full local government decentralisation grant to Nyarugenge district for this fiscal quarter.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "bosco_colleague",
+    "new_folders": [
+     {
+      "id": "bosco_colleague",
+      "type": "person",
+      "name": "Bosco Nzeyimana",
+      "relation": "parliamentary researcher colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My colleague Bosco",
+      "folder": "bosco_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-17",
+    "text": "My sister Aline mentioned that her twin daughters Sylvie and Solange are preparing for national secondary examinations, but while Sylvie excels in mathematics, Solange prefers regional geography.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "aline_twins",
+    "new_folders": [
+     {
+      "id": "aline_sister",
+      "type": "person",
+      "name": "Aline",
+      "relation": "my sister"
+     },
+     {
+      "id": "aline_twins",
+      "type": "group",
+      "name": "Sylvie and Solange",
+      "relation": "my twin nieces"
+     },
+     {
+      "id": "sylvie_niece",
+      "type": "person",
+      "name": "Sylvie",
+      "relation": "my twin niece"
+     },
+     {
+      "id": "solange_niece",
+      "type": "person",
+      "name": "Solange",
+      "relation": "my twin niece"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Aline",
+      "folder": "aline_sister"
+     },
+     {
+      "text": "her twin daughters Sylvie and Solange",
+      "folder": "aline_twins"
+     },
+     {
+      "text": "Sylvie",
+      "folder": "sylvie_niece"
+     },
+     {
+      "text": "Solange",
+      "folder": "solange_niece"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-31",
+    "text": "I learned from the IT helpdesk this morning that Pato is simply the informal nickname that the technical staff use for Patrick Habimana, so he is the one overseeing both system roles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "patrick_habimana",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "patrick_habimana",
+      "alias": "Pato"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pato",
+      "folder": "patrick_habimana"
+     },
+     {
+      "text": "Patrick Habimana",
+      "folder": "patrick_habimana"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "patrick_habimana",
+     "pato_contractor"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-14",
+    "text": "Despite the recent screen replacement, my Nokia handset began overheating and abruptly shutting down, so I bought a new Google Pixel 8 to replace it as my everyday phone.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pixel_phone",
+    "new_folders": [
+     {
+      "id": "pixel_phone",
+      "type": "thing",
+      "name": "Google Pixel 8",
+      "relation": "my new primary smartphone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Nokia handset",
+      "folder": "nokia_phone"
+     },
+     {
+      "text": "a new Google Pixel 8",
+      "folder": "pixel_phone"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-28",
+    "text": "Christine sent an urgent message asking to reschedule our upcoming Thursday morning review session due to a pressing scheduling conflict.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Christine",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "christine_mukamana",
+     "christine_uwera"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-05",
+    "text": "I have securely erased all personal data from my decommissioned Nokia phone and placed the device inside the top drawer of my study desk as a spare.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my decommissioned Nokia phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-19",
+    "text": "Please record that research carrel 4B in the library annex has been reassigned to our new intern Diane, as clerk Emmanuel has moved to the central drafting office.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "carrel_4b",
+    "new_folders": [
+     {
+      "id": "diane_intern",
+      "type": "person",
+      "name": "Diane",
+      "relation": "research intern"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "carrel_4b",
+      "relation": "workstation assigned to intern Diane"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "research carrel 4B in the library annex",
+      "folder": "carrel_4b"
+     },
+     {
+      "text": "our new intern Diane",
+      "folder": "diane_intern"
+     },
+     {
+      "text": "clerk Emmanuel",
+      "folder": "emmanuel_clerk"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     12
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-02",
+    "text": "To follow up on the scheduling message, it was Director Christine Mukamana from our parliamentary committee who needed to adjust our briefing timetable, not Sandrine's headmistress.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "christine_mukamana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Director Christine Mukamana",
+      "folder": "christine_mukamana"
+     },
+     {
+      "text": "Sandrine's headmistress",
+      "folder": "christine_uwera"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-16",
+    "text": "The published quarterly treasury audit confirms that the Ministry of Finance has not disbursed any decentralisation funds to Nyarugenge district this quarter, contrary to what Bosco asserted.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bosco_colleague",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bosco",
+      "folder": "bosco_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-07",
+    "text": "I must remember for our family dinner that while my daughter Sandrine enjoys spiced ginger tea, my sister Aline strongly dislikes ginger and drinks only black tea with fresh lemongrass.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sandrine_daughter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my daughter Sandrine",
+      "folder": "sandrine_daughter"
+     },
+     {
+      "text": "my sister Aline",
+      "folder": "aline_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     73
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-28",
+    "text": "Director Christine Mukamana has departed to take up an appointment at the East African Legislative Assembly, and Dr. Vincent Karemera has assumed duties as our new committee director.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vincent_karemera",
+    "new_folders": [
+     {
+      "id": "vincent_karemera",
+      "type": "person",
+      "name": "Dr. Vincent Karemera",
+      "relation": "my new committee director"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "christine_mukamana",
+      "relation": "former committee director, now at EALA"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Director Christine Mukamana",
+      "folder": "christine_mukamana"
+     },
+     {
+      "text": "Dr. Vincent Karemera",
+      "folder": "vincent_karemera"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-18",
+    "text": "I wish to state clearly for my records that despite persistent hallway rumours within the parliament building, Honourable Senator Rwigema is not my uncle, nor are we related in any manner.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "senator_rwigema",
+    "new_folders": [
+     {
+      "id": "senator_rwigema",
+      "type": "person",
+      "name": "Senator Rwigema",
+      "relation": "parliamentary senator"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Honourable Senator Rwigema",
+      "folder": "senator_rwigema"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-08",
+    "text": "I should clarify that the Local Revenue Tracking Review is a discrete research project, whereas the Public Finance Governance Cluster is our permanent standing team that manages multiple projects.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ifmis_project",
+    "new_folders": [
+     {
+      "id": "ifmis_project",
+      "type": "activity",
+      "name": "Local Revenue Tracking Review",
+      "relation": "parliamentary research oversight project"
+     },
+     {
+      "id": "finance_cluster_team",
+      "type": "group",
+      "name": "Public Finance Governance Cluster",
+      "relation": "permanent research cluster team"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Local Revenue Tracking Review",
+      "folder": "ifmis_project"
+     },
+     {
+      "text": "the Public Finance Governance Cluster",
+      "folder": "finance_cluster_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-29",
+    "text": "The ergonomic desk and dual monitors provided for my home office remain government property belonging to parliament, on loan to me only while my long COVID telework accommodation continues.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "home_ergonomic_setup",
+    "new_folders": [
+     {
+      "id": "home_ergonomic_setup",
+      "type": "thing",
+      "name": "Ergonomic home office equipment",
+      "relation": "telework equipment on loan from parliament"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The ergonomic desk and dual monitors",
+      "folder": "home_ergonomic_setup"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-20",
+    "text": "I discovered today that Pato is actually Patrick Mugisha, an external security consultant from the national cyber agency, completely distinct from our internal database administrator Patrick Habimana.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "patrick_habimana",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "patrick_habimana",
+      "alias": ""
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pato",
+      "folder": "patrick_mugisha"
+     },
+     {
+      "text": "Patrick Mugisha",
+      "folder": "patrick_mugisha"
+     },
+     {
+      "text": "our internal database administrator Patrick Habimana",
+      "folder": "patrick_habimana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "patrick_habimana",
+     "new_folder": {
+      "id": "patrick_mugisha",
+      "type": "person",
+      "name": "Patrick Mugisha",
+      "relation": "contracted external cyber security auditor"
+     },
+     "move": [
+      "s13"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-10",
+    "text": "My sister Aline mentioned she needed a spare device for her tailoring workshop inventory, so I gave her my old Nokia handset that was stored in my desk drawer.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Aline",
+      "folder": "aline_sister"
+     },
+     {
+      "text": "my old Nokia handset",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-01",
+    "text": "Please record that policy commentaries published under the institutional pen name 'The Parliamentary Analyst' are co-authored collaboratively by myself, Bosco, and Director Vincent, rather than by a single individual writer.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "legislative_analyst_pen",
+    "new_folders": [
+     {
+      "id": "legislative_analyst_pen",
+      "type": "person",
+      "name": "The Parliamentary Analyst",
+      "relation": "joint institutional pen name"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The Parliamentary Analyst",
+      "folder": "legislative_analyst_pen"
+     },
+     {
+      "text": "Bosco",
+      "folder": "bosco_colleague"
+     },
+     {
+      "text": "Director Vincent",
+      "folder": "vincent_karemera"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-15",
+    "text": "I observed the archive scanning robot Nyampinga digitising colonial-era gazettes today, but it was being guided manually by technician Ignace via console, because its automated steering sensor was disconnected.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nyampinga_robot",
+    "new_folders": [
+     {
+      "id": "nyampinga_robot",
+      "type": "thing",
+      "name": "Nyampinga",
+      "relation": "parliamentary archive scanning robot"
+     },
+     {
+      "id": "ignace_technician",
+      "type": "person",
+      "name": "Ignace",
+      "relation": "parliamentary archive IT technician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the archive scanning robot Nyampinga",
+      "folder": "nyampinga_robot"
+     },
+     {
+      "text": "technician Ignace",
+      "folder": "ignace_technician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-12",
+    "text": "I need to contact Patrick first thing tomorrow morning to confirm whether the database backup logs have been archived.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Patrick",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "patrick_habimana",
+     "patrick_mugisha"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-19",
+    "text": "To clarify my previous instruction, I meant our internal database administrator Patrick Habimana, who manages the server storage directly.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "patrick_habimana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Patrick Habimana",
+      "folder": "patrick_habimana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-02",
+    "text": "Could you check whether the parliamentary library has already catalogued the 2025 public procurement audit, or has the ministry failed to submit the physical copies?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "parliamentary_library",
+    "new_folders": [
+     {
+      "id": "parliamentary_library",
+      "type": "place",
+      "name": "Parliamentary Library",
+      "relation": "library of the Parliament of Rwanda"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the parliamentary library",
+      "folder": "parliamentary_library"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-09",
+    "text": "My sister Aline called to inform me that instead of keeping my old Nokia phone for her shop, she sold it to a customer who offered to buy it.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "nokia_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Aline",
+      "folder": "aline_sister"
+     },
+     {
+      "text": "my old Nokia phone",
+      "folder": "nokia_phone"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-23",
+    "text": "I suspect, although I cannot verify it with absolute certainty until the annexes arrive, that the unreleased draft on municipal bond regulation was compiled by the Ministry of Finance.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-02",
+    "text": "Please record that our residential fibre broadband connection in Kacyiru is registered under my sister Aline's national identity card for historical billing convenience, although I pay the monthly subscription myself.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "liquid_telecom_account",
+    "new_folders": [
+     {
+      "id": "liquid_telecom_account",
+      "type": "thing",
+      "name": "Residential fibre broadband",
+      "relation": "home internet subscription in Kacyiru"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our residential fibre broadband connection",
+      "folder": "liquid_telecom_account"
+     },
+     {
+      "text": "my sister Aline",
+      "folder": "aline_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-05",
+    "text": "Bosco presented our quarterly fiscal findings to the committee this morning—wait, please correct that note, it was actually Fabrice who delivered the presentation because Bosco was away sick.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fabrice_statistician",
+    "new_folders": [
+     {
+      "id": "fabrice_statistician",
+      "type": "person",
+      "name": "Fabrice",
+      "relation": "senior parliamentary statistician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bosco",
+      "folder": "bosco_colleague"
+     },
+     {
+      "text": "Fabrice",
+      "folder": "fabrice_statistician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-08",
+    "text": "I stopped at Kacyiru Health Centre for my post-viral lung assessment this afternoon, which should not be confused with Kacyiru Sector office down the avenue where municipal tax registrations occur.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kacyiru_health_centre",
+    "new_folders": [
+     {
+      "id": "kacyiru_health_centre",
+      "type": "place",
+      "name": "Kacyiru Health Centre",
+      "relation": "public health clinic near my residence"
+     },
+     {
+      "id": "kacyiru_sector_office",
+      "type": "place",
+      "name": "Kacyiru Sector Office",
+      "relation": "local municipal administrative office"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kacyiru Health Centre",
+      "folder": "kacyiru_health_centre"
+     },
+     {
+      "text": "Kacyiru Sector office",
+      "folder": "kacyiru_sector_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared utility account nominal holder",
+    "description": "A digital service or account is legally registered under one relative's name for historical convenience, but is paid for and utilized exclusively by another person."
+   },
+   {
+    "id": "N2",
+    "name": "Mid-utterance entity substitution",
+    "description": "The speaker begins describing an action by naming one colleague, but catches themselves mid-dictation and names the actual person, risking incorrect attribute binding."
+   },
+   {
+    "id": "N3",
+    "name": "Geographic sector conflated with namesake administrative organ",
+    "description": "A local government administrative sector and an autonomous public health clinic share the identical proper name, leading to conflation of the physical jurisdiction with the facility."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What smartphone am I currently using as my everyday handset?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is currently serving as my committee director at parliament?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where is my old Nokia phone right now?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who is currently assigned to work at research carrel 4B in the library annex?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was directing my parliamentary committee back in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q6",
+    "text": "Where was my decommissioned Nokia phone kept in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-05-20"
+   },
+   {
+    "id": "q7",
+    "text": "Who was using research carrel 4B in the library annex in January 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-01-15"
+   },
+   {
+    "id": "q8",
+    "text": "What role does my cousin Emmanuel have?",
+    "type": "who",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which school does Christine lead?",
+    "type": "who",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What is Patrick Mugisha's role, and how is he connected to our IT systems?",
+    "type": "who",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "How much did my sister sell the old Nokia phone for?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is the name of my daughter's mathematics teacher?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

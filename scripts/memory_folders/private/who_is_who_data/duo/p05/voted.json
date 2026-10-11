@@ -1,0 +1,601 @@
+[
+ {
+  "scenario": "joko-ignacio-surabaya",
+  "speakers": [
+   "Joko",
+   "Ignacio"
+  ],
+  "today": "2026-06-24",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-10",
+    "text": "Joko works as a tea-plantation manager in Surabaya.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-10",
+    "text": "Ignacio is a retired crossing guard living in San José, Costa Rica.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-10",
+    "text": "Ignacio used to be Joko's next-door neighbour years ago.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-15",
+    "text": "Joko lives with his partner Budi and Budi's daughter Sari.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-15",
+    "text": "Ignacio lives with his partner Maria and her son Mateo.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-20",
+    "text": "Joko has been struggling with long COVID symptoms for several months.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-20",
+    "text": "Ignacio also suffers from extreme fatigue due to long COVID.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-22",
+    "text": "Joko lives paycheck to paycheck because the plantation wages are very low.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-22",
+    "text": "Ignacio is deeply in debt after his bakery business failed last year.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-01",
+    "text": "Joko enjoys collecting vintage stamps in his free time.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-05",
+    "text": "Ignacio loves listening to classical Spanish guitar music.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-10",
+    "text": "Joko recently took up birdwatching on the plantation grounds.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-15",
+    "text": "Joko drives an old Honda Civic to work every day.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-02",
+    "text": "Ignacio has a pet parrot named Rico who talks a lot.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-10",
+    "text": "Maria got a part-time job at a local grocery store.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-20",
+    "text": "Joko is planning to ask for a raise at the tea plantation.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-01",
+    "text": "Joko's boss rejected his request for a raise due to poor harvests.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-15",
+    "text": "Ignacio sold his television to help pay off some business debt.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-20",
+    "text": "Joko's old Honda Civic broke down completely on his way to work.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-25",
+    "text": "Joko bought a second-hand Honda motorcycle for his daily commute.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-09-05",
+    "text": "Ignacio started taking herbal supplements for his long COVID fatigue.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-12",
+    "text": "Sari joined the local middle school soccer team.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-09-15",
+    "text": "Joko sprained his ankle while walking on the plantation.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-01",
+    "text": "Joko's sprained ankle has completely healed now.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-10",
+    "text": "Mateo is studying computer science at the university in San José.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-15",
+    "text": "Ignacio feels very optimistic about Mateo's future career prospects.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-02",
+    "text": "Joko corrected himself, saying his daily commuter motorcycle is actually a Yamaha.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-10",
+    "text": "Ignacio's parrot Rico sadly passed away of old age.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-15",
+    "text": "Ignacio adopted a stray cat that wandered into his garden.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-20",
+    "text": "Ignacio named his new cat Luna.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-05",
+    "text": "Joko is taking an online course in agricultural management.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-15",
+    "text": "Budi started working night shifts at a nearby hotel.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-20",
+    "text": "Ignacio's long COVID symptoms have gotten much worse this winter.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-05",
+    "text": "Joko went on a weekend camping trip to Mount Bromo.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-10",
+    "text": "Ignacio traveled to Nicaragua frequently in his youth.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-20",
+    "text": "Joko sold his Yamaha motorcycle to pay for Sari's school fees.",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-25",
+    "text": "Joko takes the public bus to the tea plantation every day.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-05",
+    "text": "Maria quit her job at the grocery store because the pay was low.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-15",
+    "text": "Ignacio bought a cheap smartphone to make video calls with Joko.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-01",
+    "text": "Joko and Budi are planning to move to a smaller apartment.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-10",
+    "text": "Mateo changed his university major from computer science to graphic design.",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-15",
+    "text": "Joko cancelled his online agricultural management course because he lacked free time.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-20",
+    "text": "Joko feels very frustrated about having to cancel his studies.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-05",
+    "text": "Ignacio started a new hobby of painting watercolor landscapes.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-10",
+    "text": "Joko also tried painting landscapes but found it too messy.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-15",
+    "text": "Budi found a daytime receptionist job at a local medical clinic.",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-20",
+    "text": "Joko and Budi decided not to move to a smaller apartment.",
+    "replaces": [
+     "s40"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-01",
+    "text": "Ignacio's long COVID fatigue has started to improve with a new medication.",
+    "replaces": [
+     "s33"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-05-10",
+    "text": "Joko bought a bicycle to ride to work instead of taking the bus.",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-15",
+    "text": "Ignacio sold his smartphone because he couldn't afford the monthly data plan.",
+    "replaces": [
+     "s39"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-05-20",
+    "text": "Ignacio writes physical letters to his friends instead of using a phone.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-05-25",
+    "text": "Sari won a local soccer tournament with her middle school team.",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-06-01",
+    "text": "Joko finally received a small wage increase at the tea plantation.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-06-05",
+    "text": "Ignacio's cat Luna caught a mouse in the kitchen yesterday.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-06-10",
+    "text": "Maria started selling homemade empanadas to neighbors to earn extra money.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-06-15",
+    "text": "Joko's long COVID symptoms are mostly gone, leaving only an occasional cough.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s57",
+    "date": "2026-06-20",
+    "text": "Ignacio planted tomatoes and peppers in his small garden.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What does Joko do for fun?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who shares a home with Ignacio?",
+    "type": "current",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Joko's profession?",
+    "type": "current",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How does Joko currently get to his job?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What is the current state of Ignacio's long COVID?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What animals does Ignacio currently keep as pets?",
+    "type": "current",
+    "answer_ids": [
+     "s29",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "Where is Budi employed right now?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What subject was Mateo majoring in during late 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q9",
+    "text": "How did Joko travel to the plantation in the summer of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q10",
+    "text": "Did Ignacio own a mobile phone around March 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": "2026-03-01"
+   },
+   {
+    "id": "q11",
+    "text": "Where was Maria earning a paycheck in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q12",
+    "text": "What different modes of transport has Joko used to get to work?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s20",
+     "s27",
+     "s37",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What was Joko's emotional reaction to dropping his studies?",
+    "type": "history",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Which pets has Ignacio talked about having?",
+    "type": "history",
+    "answer_ids": [
+     "s14",
+     "s28",
+     "s29",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "Has Joko attempted to further his education?",
+    "type": "history",
+    "answer_ids": [
+     "s31",
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What are all the ways Maria has tried to bring in income?",
+    "type": "history",
+    "answer_ids": [
+     "s15",
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "How has Ignacio's health fluctuated since they started talking?",
+    "type": "history",
+    "answer_ids": [
+     "s21",
+     "s33",
+     "s48",
+     "s7"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What places have the two men travelled to?",
+    "type": "history",
+    "answer_ids": [
+     "s34",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What company owns the tea plantation where Joko works?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Has Ignacio mentioned having any brothers or sisters?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Has Sari received any academic scholarships?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What activities does Budi do in his free time?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": [
+   [
+    "s13",
+    "s20"
+   ],
+   [
+    "s8",
+    "s53"
+   ]
+  ]
+ }
+]

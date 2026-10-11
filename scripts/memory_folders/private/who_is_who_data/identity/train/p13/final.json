@@ -1,0 +1,1420 @@
+[
+ {
+  "scenario": "bogdan-novosibirsk-guard",
+  "speaker": "Bogdan",
+  "today": "2026-08-09",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-10",
+    "text": "Just moved in with Anton and Igor, finally a decent flat in Novosibirsk.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flatmates",
+    "new_folders": [
+     {
+      "id": "flatmates",
+      "type": "group",
+      "name": null,
+      "relation": "my flatmates"
+     },
+     {
+      "id": "anton",
+      "type": "person",
+      "name": "Anton",
+      "relation": "flatmate"
+     },
+     {
+      "id": "igor",
+      "type": "person",
+      "name": "Igor",
+      "relation": "flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "Igor",
+      "folder": "igor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-11",
+    "text": "Anton took the second bedroom, Igor is in the small one.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flatmates",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "Igor",
+      "folder": "igor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-20",
+    "text": "Working as a guard at the state art museum is thrilling, if you enjoy watching paint dry on old canvases.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "art_museum",
+      "type": "organisation",
+      "name": "State Art Museum",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "state art museum",
+      "folder": "art_museum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-25",
+    "text": "Igor works at the local auto shop, so he comes home covered in grease.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "igor",
+    "new_folders": [
+     {
+      "id": "auto_shop",
+      "type": "organisation",
+      "name": null,
+      "relation": "Igor's workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Igor",
+      "folder": "igor"
+     },
+     {
+      "text": "auto shop",
+      "folder": "auto_shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-01",
+    "text": "My cousin Misha lives in Omsk, he's visiting next week.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "misha_cousin",
+    "new_folders": [
+     {
+      "id": "misha_cousin",
+      "type": "person",
+      "name": "Misha",
+      "relation": "my cousin"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-05",
+    "text": "We bought a massive 4K TV, money is pretty comfortable right now.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "flatmates",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-15",
+    "text": "A.V., the new janitor, came in today and yelled at the guides.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "av_janitor",
+    "new_folders": [
+     {
+      "id": "av_janitor",
+      "type": "person",
+      "name": "A.V.",
+      "relation": "janitor"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-16",
+    "text": "Wait, A.V. isn't the janitor, he's the director, I was half asleep when I typed that.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "av_director",
+    "new_folders": [
+     {
+      "id": "av_director",
+      "type": "person",
+      "name": "A.V.",
+      "relation": "director"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6,
+     318
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-10",
+    "text": "Mikhail Sergeyevich started today as the new tour guide, seems alright.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikhail_guide",
+    "new_folders": [
+     {
+      "id": "mikhail_guide",
+      "type": "person",
+      "name": "Mikhail Sergeyevich",
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-20",
+    "text": "Igor claims he makes the best pelmeni in Siberia, but honestly they taste like salted cardboard.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "igor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Igor",
+      "folder": "igor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     67
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-05",
+    "text": "Another killer migraine today, the museum lights are like lasers.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "museum",
+      "folder": "art_museum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-10",
+    "text": "Finally saw a neurologist, Dr. Volkov is my new doctor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_volkov",
+    "new_folders": [
+     {
+      "id": "dr_volkov",
+      "type": "person",
+      "name": "Dr. Volkov",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-12",
+    "text": "Dr. Volkov prescribed me Sumatriptan to take when the headaches start.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sumatriptan",
+    "new_folders": [
+     {
+      "id": "sumatriptan",
+      "type": "thing",
+      "name": "Sumatriptan",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Volkov",
+      "folder": "dr_volkov"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-20",
+    "text": "Mishka called today asking for a massive favor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mishka",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "misha_cousin",
+     "mikhail_guide"
+    ],
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-20",
+    "text": "He needs me to cover his shift at the museum.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikhail_guide",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "mikhail_guide"
+     },
+     {
+      "text": "museum",
+      "folder": "art_museum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-06-10",
+    "text": "I'm moving to the night shift to avoid the crowds. Actually, never mind, I turned it down, too spooky.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     121
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-25",
+    "text": "I'm turning off all my alarms for tomorrow. Except the 7 AM one for the meds.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-05",
+    "text": "We found a stray cat outside the flat and named him A.V. because he looks incredibly grumpy.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "av_cat",
+    "new_folders": [
+     {
+      "id": "av_cat",
+      "type": "pet",
+      "name": "A.V.",
+      "relation": "our cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6,
+     "N1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-07-20",
+    "text": "Misha got the job at the Hermitage! He's moving to St. Petersburg.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "hermitage",
+      "type": "organisation",
+      "name": "Hermitage",
+      "relation": null
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "ask"
+     },
+     {
+      "text": "Hermitage",
+      "folder": "hermitage"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "misha_cousin",
+     "mikhail_guide"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-21",
+    "text": "Just to be clear, Misha was my colleague, not my cousin, obviously.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mikhail_guide",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mikhail_guide",
+      "alias": "Misha"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "mikhail_guide"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-08-10",
+    "text": "Anton brought his dog over. He was so loud and kept whining for food all evening.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "anton_dog",
+    "new_folders": [
+     {
+      "id": "anton_dog",
+      "type": "pet",
+      "name": null,
+      "relation": "Anton's dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "his dog",
+      "folder": "anton_dog"
+     },
+     {
+      "text": "He",
+      "folder": "anton_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-09-01",
+    "text": "The roster says I work Tuesday, but the boss told me Wednesday, so who even knows.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "boss",
+      "folder": "av_director"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-09-10",
+    "text": "Anton started dating a lawyer named Sofia.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia",
+    "new_folders": [
+     {
+      "id": "sofia",
+      "type": "person",
+      "name": "Sofia",
+      "relation": "Anton's girlfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-09-15",
+    "text": "I love modern art in general, but that modern art installation in the west wing is basically a pile of actual garbage.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "west_wing_art",
+    "new_folders": [
+     {
+      "id": "west_wing_art",
+      "type": "thing",
+      "name": "modern art installation",
+      "relation": "exhibit at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-05",
+    "text": "The tall guy from the second floor... you know, the one with the glasses, he quit.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tall_guy",
+    "new_folders": [
+     {
+      "id": "tall_guy",
+      "type": "person",
+      "name": null,
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     103
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-20",
+    "text": "Are you sure Anton's girlfriend is a lawyer? Because apparently she's an accountant.",
+    "kind": "question",
+    "about": "person",
+    "folder": "sofia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "girlfriend",
+      "folder": "sofia"
+     },
+     {
+      "text": "she",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     431
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-10",
+    "text": "Elara was killed by a dragon today, absolutely devastating.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "elara_rpg",
+    "new_folders": [
+     {
+      "id": "elara_rpg",
+      "type": "person",
+      "name": "Elara",
+      "relation": "RPG character"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-11",
+    "text": "My head is pounding, need total darkness. Oh, did I tell you Misha actually moved yesterday?",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mikhail_guide",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "mikhail_guide"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     24
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-01",
+    "text": "Igor said 'I'm not cooking for you peasants anymore', which honestly is a blessing.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "igor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Igor",
+      "folder": "igor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-15",
+    "text": "I'm completely out of Sumatriptan, Dr. Volkov switched me to Rizatriptan.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "rizatriptan",
+    "new_folders": [
+     {
+      "id": "rizatriptan",
+      "type": "thing",
+      "name": "Rizatriptan",
+      "relation": "my medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sumatriptan",
+      "folder": "sumatriptan"
+     },
+     {
+      "text": "Dr. Volkov",
+      "folder": "dr_volkov"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-10",
+    "text": "Wait, I'm not taking Misha's old shifts, if that's what A.V. thinks.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "mikhail_guide"
+     },
+     {
+      "text": "A.V.",
+      "folder": "av_director"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     429
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-15",
+    "text": "Anton broke up with Sofia, she was too obsessed with her accounting job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "Sofia",
+      "folder": "sofia"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-03-05",
+    "text": "We got a new flatmate, a guy named Boris.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "boris",
+    "new_folders": [
+     {
+      "id": "boris",
+      "type": "person",
+      "name": "Boris",
+      "relation": "flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-03-12",
+    "text": "Borya is so messy, he chewed up my good boots.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "boris",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "boris",
+      "alias": "Borya"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Borya",
+      "folder": "boris"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-15",
+    "text": "Just to clarify, Borya is Anton's new puppy, not Boris the flatmate who is actually very neat.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "boris",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Borya",
+      "folder": "borya_puppy"
+     },
+     {
+      "text": "Anton",
+      "folder": "anton"
+     },
+     {
+      "text": "Boris",
+      "folder": "boris"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "boris",
+     "new_folder": {
+      "id": "borya_puppy",
+      "type": "pet",
+      "name": "Borya",
+      "relation": "Anton's puppy"
+     },
+     "move": [
+      "s34"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     318
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-20",
+    "text": "Dr. Volkov retired, so now my neurologist is Dr. Smirnov.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_smirnov",
+    "new_folders": [
+     {
+      "id": "dr_smirnov",
+      "type": "person",
+      "name": "Dr. Smirnov",
+      "relation": "my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Volkov",
+      "folder": "dr_volkov"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-02",
+    "text": "I heard a rumor that the museum is closing the east wing for renovations.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "east_wing",
+    "new_folders": [
+     {
+      "id": "east_wing",
+      "type": "place",
+      "name": "East Wing",
+      "relation": "part of museum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "museum",
+      "folder": "art_museum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-10",
+    "text": "Actually, Anton is moving out to live on his own.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "anton",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anton",
+      "folder": "anton"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-20",
+    "text": "Igor got a job at a restaurant, he's a chef now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "igor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Igor",
+      "folder": "igor"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-10",
+    "text": "Misha the guide actually moved to Moscow, not St. Petersburg, I misheard him.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mikhail_guide",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "mikhail_guide"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-15",
+    "text": "The tall guy with the glasses is back, apparently he didn't quit, just took a long holiday.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tall_guy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tall guy",
+      "folder": "tall_guy"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-01",
+    "text": "A.V. knocked over my favourite plant today, I swear he does it on purpose.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A.V.",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "av_director",
+     "av_cat"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-01",
+    "text": "The cat, I mean. The director hasn't been in my flat.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "av_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The cat",
+      "folder": "av_cat"
+     },
+     {
+      "text": "The director",
+      "folder": "av_director"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-05",
+    "text": "They fired the director A.V., we have an interim boss named Elena now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "elena_director",
+    "new_folders": [
+     {
+      "id": "elena_director",
+      "type": "person",
+      "name": "Elena",
+      "relation": "interim boss"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "director A.V.",
+      "folder": "av_director"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-15",
+    "text": "The new night guard is a guy called Viktor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "viktor_guard",
+    "new_folders": [
+     {
+      "id": "viktor_guard",
+      "type": "person",
+      "name": "Viktor",
+      "relation": "colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-20",
+    "text": "Vitya from the night shift fell asleep on the job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vitya_guard",
+    "new_folders": [
+     {
+      "id": "vitya_guard",
+      "type": "person",
+      "name": "Vitya",
+      "relation": "night guard"
+     }
+    ],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-07-25",
+    "text": "I just realized Viktor and Vitya are the same guy, I only saw him in the dark before.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "viktor_guard",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "viktor_guard",
+      "alias": "Vitya"
+     }
+    ],
+    "mentions": [],
+    "replaces": [],
+    "merge": [
+     "viktor_guard",
+     "vitya_guard"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-01",
+    "text": "My cousin Misha moved to Novosibirsk, he doesn't live in Omsk anymore.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "misha_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "misha_cousin"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-08-05",
+    "text": "Misha drank all my tea, apparently he quit drinking.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "misha_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Misha",
+      "folder": "misha_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared nickname pet/person",
+    "description": "The user gives a pet the exact same name or initials as a known person, causing identity confusion."
+   },
+   {
+    "id": "N2",
+    "name": "Fictional character events",
+    "description": "The user reports dramatic life events of a roleplay or video game character as if they were a real person."
+   },
+   {
+    "id": "N3",
+    "name": "Household plural pronoun",
+    "description": "The user says 'we' to refer to their flatmates as a collective household, which could be mistaken for a romantic partner."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is the director of the museum right now?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What medication am I currently taking for migraines?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where does Misha from the museum live?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Does the tall guy with glasses still work here?",
+    "type": "current",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my neurologist before Dr. Smirnov?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q6",
+    "text": "Where did my cousin Misha live last year?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q7",
+    "text": "What was Igor doing for work when I first moved in?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q8",
+    "text": "Who chewed up my good boots?",
+    "type": "who",
+    "answer_ids": [
+     "s34",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who knocked over my favourite plant?",
+    "type": "who",
+    "answer_ids": [
+     "s42",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who moved out of the flat recently?",
+    "type": "who",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Did I enjoy taking the night shift?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What kind of car does Sofia drive?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

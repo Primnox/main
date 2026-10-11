@@ -1,0 +1,660 @@
+[
+ {
+  "scenario": "yumi-ewan-sapporo",
+  "speakers": [
+   "Yumi",
+   "Ewan"
+  ],
+  "today": "2026-03-02",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "Yumi, Ewan's cousin, works as a real estate agent in rural Hokkaido.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-15",
+    "text": "Ewan is a retired welder living in rural Ireland.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-15",
+    "text": "Ewan lives with his wife Siobhan.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-15",
+    "text": "Yumi lives alone in a small farmhouse.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-01-20",
+    "text": "Yumi struggles with long COVID symptoms, especially fatigue.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-01-20",
+    "text": "Ewan is currently recovering from prostate cancer.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-01-25",
+    "text": "Yumi constantly worries about living paycheck to paycheck.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-01-25",
+    "text": "Ewan is on a very tight fixed income and struggles financially.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-10",
+    "text": "Yumi started knitting scarves to pass the time on low-energy days.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-10",
+    "text": "Ewan has to drive to Dublin every Tuesday for cancer checkups.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-20",
+    "text": "Ewan's old Ford Fiesta keeps breaking down on the hospital trips.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-05",
+    "text": "Yumi was assigned a huge dairy farm to sell for her agency.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-05",
+    "text": "Yumi bought a used Suzuki Jimny for showing rural properties.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-05",
+    "text": "Ewan said his checkups are actually on Thursdays, not Tuesdays.",
+    "about": "Ewan",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-12",
+    "text": "Ewan's son Liam visited them from London for the Easter weekend.",
+    "about": "Liam",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-12",
+    "text": "Ewan started carving small wooden animals in his shed.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-20",
+    "text": "Yumi experienced a bad long COVID flare-up and had to rest.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-20",
+    "text": "Yumi hopes to visit Ireland next year if she sells the farm.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-20",
+    "text": "Ewan's oncologist told him his recovery is going remarkably well.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-20",
+    "text": "Yumi successfully sold the dairy farm to a corporate agricultural firm.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-25",
+    "text": "Yumi used her commission from the dairy farm to pay off debt.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-15",
+    "text": "Yumi's Suzuki Jimny broke its suspension on a dirt road.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-15",
+    "text": "Yumi had to rent a Toyota Yaris while her car is repaired.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-25",
+    "text": "Ewan and Siobhan adopted a rescue greyhound named Finn.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-25",
+    "text": "Ewan's Ford Fiesta finally died completely and was scrapped.",
+    "about": "Ewan",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-02",
+    "text": "Ewan bought a second-hand Volkswagen Golf from his neighbor.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-02",
+    "text": "Yumi got her Suzuki Jimny back from the mechanic and returned the rental.",
+    "about": "Yumi",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-15",
+    "text": "Yumi mentioned she used to be a tour guide in Sapporo.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-18",
+    "text": "Ewan finished his cancer treatments and rang the hospital bell.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-18",
+    "text": "Ewan's hospital checkups have been reduced to once a month on Thursdays.",
+    "about": "Ewan",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-25",
+    "text": "Yumi started a small vegetable garden behind her house.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-25",
+    "text": "Yumi felt really optimistic that day about her health improving.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-25",
+    "text": "Ewan's greyhound Finn dug up Siobhan's prized rose bushes.",
+    "about": "Finn",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-09-25",
+    "text": "Yumi was promoted to senior rural agent at her real estate firm.",
+    "about": "Yumi",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-28",
+    "text": "Yumi got a small raise but still lives paycheck to paycheck.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-09-28",
+    "text": "Ewan sold some of his wooden carvings at the local village fair.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-30",
+    "text": "Yumi's long COVID symptoms have transitioned into just mild fatigue.",
+    "about": "Yumi",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-30",
+    "text": "Ewan's neighbor asked him to weld a broken tractor part.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-10-30",
+    "text": "Ewan realized he missed welding and started doing small repair jobs.",
+    "about": "Ewan",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-15",
+    "text": "Yumi adopted a stray barn cat and named it Mochi.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-11-15",
+    "text": "Ewan and Siobhan celebrated their fiftieth wedding anniversary quietly at home.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-11-25",
+    "text": "Yumi is planning to cook a huge Japanese hotpot for New Year's Eve.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-12-10",
+    "text": "Yumi's cat Mochi caught three mice in the kitchen this week.",
+    "about": "Mochi",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-12-10",
+    "text": "Ewan's Volkswagen Golf failed its MOT inspection due to rust.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-12-15",
+    "text": "Ewan had to sell the Volkswagen Golf to a scrapyard.",
+    "about": "Ewan",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-01-05",
+    "text": "Ewan bought an electric bicycle to get around the village.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-01-05",
+    "text": "Yumi left her real estate firm to work as an independent consultant.",
+    "about": "Yumi",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-01-10",
+    "text": "Yumi is really enjoying the freedom of being an independent consultant.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-02-12",
+    "text": "Ewan's latest scans showed he is completely cancer-free.",
+    "about": "Ewan",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-02-12",
+    "text": "Yumi started practicing watercolor painting of the snowy landscapes.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-02-15",
+    "text": "Ewan's greyhound Finn won a local fun dog show for longest tail.",
+    "about": "Finn",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-02-15",
+    "text": "Yumi also got an electric bicycle to ride around her farm tracks.",
+    "about": "Yumi",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-02-18",
+    "text": "Ewan and Siobhan booked a coach tour of Scotland for the spring.",
+    "about": "Ewan",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-02-20",
+    "text": "Yumi's cat Mochi ran away into the nearby woods.",
+    "about": "Mochi",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-02-24",
+    "text": "Mochi was found hiding in a neighbor's barn and brought home safely.",
+    "about": "Mochi",
+    "replaces": [
+     "s54"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-02-28",
+    "text": "Ewan's electric bicycle was stolen from outside the village pub.",
+    "about": "Ewan",
+    "replaces": [
+     "s46"
+    ]
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What hobbies does Yumi have?",
+    "type": "current",
+    "answer_ids": [
+     "s9",
+     "s31",
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What are Ewan's hobbies these days?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What pets do Ewan and Siobhan own?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What is Yumi's current employment situation?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What is Ewan's current schedule for his hospital checkups?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Where does Yumi currently live?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Ewan's most recent cancer status?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle does Yumi drive?",
+    "type": "current",
+    "answer_ids": [
+     "s13",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "What was Yumi's job title in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q10",
+    "text": "What car was Ewan driving in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q11",
+    "text": "What was Yumi's long COVID situation early last year?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-02-01"
+   },
+   {
+    "id": "q12",
+    "text": "Did Ewan have an electric bicycle in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": "2026-01-20"
+   },
+   {
+    "id": "q13",
+    "text": "What was the saga with Yumi's cat Mochi going missing?",
+    "type": "history",
+    "answer_ids": [
+     "s54",
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What has been the history of Ewan's cars and transport since last year?",
+    "type": "history",
+    "answer_ids": [
+     "s11",
+     "s25",
+     "s26",
+     "s44",
+     "s45",
+     "s46",
+     "s56"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What days did Ewan mention going to the hospital for his appointments?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s14",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What were all the updates regarding the dairy farm Yumi was assigned to sell?",
+    "type": "history",
+    "answer_ids": [
+     "s12",
+     "s20",
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What kind of work did Yumi do in her twenties?",
+    "type": "history",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What has Yumi's job progression been during this period?",
+    "type": "history",
+    "answer_ids": [
+     "s1",
+     "s12",
+     "s34",
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "How did Ewan's health and cancer treatments progress over the months?",
+    "type": "history",
+    "answer_ids": [
+     "s6",
+     "s19",
+     "s29",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What happened with Yumi's Suzuki Jimny breaking down?",
+    "type": "history",
+    "answer_ids": [
+     "s22",
+     "s23",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What breed is Yumi's new dog?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Which specific hospital did Ewan go to in Dublin?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "How much did Yumi earn in commission from selling the dairy farm?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q24",
+    "text": "What does Ewan's son Liam do for a living in London?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

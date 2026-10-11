@@ -1,0 +1,1325 @@
+[
+ {
+  "scenario": "jun-fukuoka-guard",
+  "speaker": "Jun",
+  "today": "2026-05-14",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-15",
+    "text": "- Day 1 as museum guard at Fukuoka Asian Art Museum.\n- Sibling Aoi and I unpacked our Ropponmatsu flat.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "fukuoka_museum",
+      "type": "organisation",
+      "name": "Fukuoka Asian Art Museum",
+      "relation": "my workplace"
+     },
+     {
+      "id": "aoi_sister",
+      "type": "person",
+      "name": "Aoi",
+      "relation": "my sister and roommate"
+     },
+     {
+      "id": "ropponmatsu_flat",
+      "type": "place",
+      "name": "Ropponmatsu flat",
+      "relation": "my apartment"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fukuoka Asian Art Museum",
+      "folder": "fukuoka_museum"
+     },
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     },
+     {
+      "text": "Ropponmatsu flat",
+      "folder": "ropponmatsu_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-18",
+    "text": "- Head of security Kenji Sato gave me guard uniform and keys.\n- Calls him Sato-san.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sato_kenji",
+    "new_folders": [
+     {
+      "id": "sato_kenji",
+      "type": "person",
+      "name": "Kenji Sato",
+      "relation": "my boss, Head of Security"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "sato_kenji",
+      "alias": "Sato-san"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kenji Sato",
+      "folder": "sato_kenji"
+     },
+     {
+      "text": "Sato-san",
+      "folder": "sato_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-22",
+    "text": "- Student debt total: 2.4M yen.\n- Monthly JASSO repayment auto-debit set to 20,000 yen.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "student_loan",
+      "type": "thing",
+      "name": "JASSO student loan",
+      "relation": "my student debt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "JASSO",
+      "folder": "student_loan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-25",
+    "text": "- Coeliac flare-up yesterday.\n- Found dedicated gluten-free cafe near station: Komeko House.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "komeko_cafe",
+    "new_folders": [
+     {
+      "id": "komeko_cafe",
+      "type": "place",
+      "name": "Komeko House",
+      "relation": "gluten-free cafe near station"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Komeko House",
+      "folder": "komeko_cafe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-02",
+    "text": "- Dropped my Pixel 7a on marble floor in gallery 2.\n- Front glass shattered.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_pixel",
+    "new_folders": [
+     {
+      "id": "phone_pixel",
+      "type": "thing",
+      "name": "Google Pixel 7a",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pixel 7a",
+      "folder": "phone_pixel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-05",
+    "text": "- Met Kaito Tanaka for lunch at Ohori Park.\n- High school buddy, works in IT.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kaito_tanaka",
+    "new_folders": [
+     {
+      "id": "kaito_tanaka",
+      "type": "person",
+      "name": "Kaito Tanaka",
+      "relation": "my high school friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaito Tanaka",
+      "folder": "kaito_tanaka"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-10",
+    "text": "- Dating Mina since December.\n- She came over to cook gluten-free hotpot with Aoi and me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mina_person",
+    "new_folders": [
+     {
+      "id": "mina_person",
+      "type": "person",
+      "name": "Mina",
+      "relation": "my girlfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mina",
+      "folder": "mina_person"
+     },
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-14",
+    "text": "- Screen repair done at Tenjin QuickFix.\n- Pixel screen is working again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pixel",
+      "folder": "phone_pixel"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-20",
+    "text": "- Museum hired new AV technician today, Kaito Mori.\n- He handles projector setups.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kaito_mori",
+    "new_folders": [
+     {
+      "id": "kaito_mori",
+      "type": "person",
+      "name": "Kaito Mori",
+      "relation": "AV technician at museum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaito Mori",
+      "folder": "kaito_mori"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-26",
+    "text": "- Apartment internet is Hikari VDSL.\n- Contract is in Aoi's name, but I pay half monthly (2,500 yen).",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apt_wifi",
+    "new_folders": [
+     {
+      "id": "apt_wifi",
+      "type": "thing",
+      "name": "Hikari VDSL internet",
+      "relation": "home internet contract"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-04",
+    "text": "- Senior guard Ogawa-san brought homemade rice crackers for my coeliac diet.\n- She is basically my museum mom.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ogawa_guard",
+    "new_folders": [
+     {
+      "id": "ogawa_guard",
+      "type": "person",
+      "name": "Ogawa",
+      "relation": "senior museum guard colleague"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ogawa_guard",
+      "alias": "Ogawa-san"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ogawa-san",
+      "folder": "ogawa_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     83
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-12",
+    "text": "- Kenji Sato announced retirement.\n- Stepping down as security head on March 31.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "sato_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenji Sato",
+      "folder": "sato_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-18",
+    "text": "- Sato Kenji-sensei-gata arrived at the exhibition hall.\n- Inspected the perimeter cameras alone.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sato_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sato Kenji-sensei-gata",
+      "folder": "sato_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     418,
+     424
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-22",
+    "text": "- Pixel motherboard overheated and died completely.\n- Bought new Sony Xperia 10 VI today as main phone.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "phone_xperia",
+      "type": "thing",
+      "name": "Sony Xperia 10 VI",
+      "relation": "my new phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pixel",
+      "folder": "phone_pixel"
+     },
+     {
+      "text": "Sony Xperia 10 VI",
+      "folder": "phone_xperia"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-27",
+    "text": "- Assigned guard two-way radio unit #4 for gallery patrol shift.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "radio_4",
+    "new_folders": [
+     {
+      "id": "radio_4",
+      "type": "thing",
+      "name": "Guard Radio #4",
+      "relation": "my assigned radio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "radio unit #4",
+      "folder": "radio_4"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-01",
+    "text": "- Yoko Takahashi started as our new Head of Security today.\n- Very strict about logbooks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "takahashi_boss",
+    "new_folders": [
+     {
+      "id": "takahashi_boss",
+      "type": "person",
+      "name": "Yoko Takahashi",
+      "relation": "my new boss, Head of Security"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Yoko Takahashi",
+      "folder": "takahashi_boss"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-08",
+    "text": "- Kai sent a message: got accepted for gallery coordinator transfer.\n- Starting next month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kai",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kaito_tanaka",
+     "kaito_mori"
+    ],
+    "cases": [
+     14
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-12",
+    "text": "- Dead Pixel 7a is sitting in my bedroom desk drawer.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pixel 7a",
+      "folder": "phone_pixel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-15",
+    "text": "- Clarifying yesterday's text: Kai from high school, Kaito Tanaka.\n- He got the IT transfer to Fukuoka branch.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kaito_tanaka",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kaito_tanaka",
+      "alias": "Kai"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kai",
+      "folder": "kaito_tanaka"
+     },
+     {
+      "text": "Kaito Tanaka",
+      "folder": "kaito_tanaka"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-22",
+    "text": "- Mina and I broke up last night.\n- She packed her things and moved out of Fukuoka.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mina_person",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mina_person",
+      "relation": "my ex-girlfriend"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mina",
+      "folder": "mina_person"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-02",
+    "text": "- Found a red umbrella left behind on the bench in gallery 1.\n- Logged it into the museum lost-and-found cabinet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "lost_umbrella",
+    "new_folders": [
+     {
+      "id": "lost_umbrella",
+      "type": "thing",
+      "name": "Red umbrella",
+      "relation": "visitor item in museum lost and found"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "red umbrella",
+      "folder": "lost_umbrella"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-05-10",
+    "text": "- Aoi needed spare parts for electronics class.\n- Gave her the broken Pixel 7a from my drawer.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     },
+     {
+      "text": "Pixel 7a",
+      "folder": "phone_pixel"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-05-18",
+    "text": "- Special Edo samurai exhibit opened in wing B.\n- The 18th century warlord in the central scroll looks furious at whoever enters.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "edo_scroll",
+    "new_folders": [
+     {
+      "id": "edo_scroll",
+      "type": "thing",
+      "name": "18th century Edo samurai scroll",
+      "relation": "exhibit painting in wing B"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "18th century warlord",
+      "folder": "edo_scroll"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     232
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-01",
+    "text": "- Listening to exhibition audio guide narrator: 'I painted this folding screen during my exile in 1704.'\n- The artist is Ogata Korin.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "korin_exhibit",
+    "new_folders": [
+     {
+      "id": "korin_exhibit",
+      "type": "thing",
+      "name": "Ogata Korin folding screen",
+      "relation": "museum exhibit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ogata Korin",
+      "folder": "korin_exhibit"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     413
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-06-15",
+    "text": "- Tanaka told me Kaito Mori is quitting the museum to open a ramen shop.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "kaito_mori",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tanaka",
+      "folder": "kaito_tanaka"
+     },
+     {
+      "text": "Kaito Mori",
+      "folder": "kaito_mori"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-01",
+    "text": "- Paid extra lump sum toward student debt from summer bonus.\n- Increased regular JASSO auto-debit to 25,000 yen monthly.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "JASSO",
+      "folder": "student_loan"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-14",
+    "text": "- Apartment monthly building maintenance fee is 25,000 yen.\n- Exact same figure as my new monthly loan payment.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ropponmatsu_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Apartment",
+      "folder": "ropponmatsu_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-03",
+    "text": "- Standing right over here by the west stairwell now.\n- That guy by the glass vitrine just leaned on the display case.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-20",
+    "text": "- Aoi sold the old Pixel 7a on Mercari for 8,000 yen.\n- Used money for her textbook.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aoi_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     },
+     {
+      "text": "Pixel 7a",
+      "folder": "phone_pixel"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-08",
+    "text": "- Forwarded message from Aoi:\n> 'Can you pick up gluten-free tamari and eggs after your shift?'",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aoi_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     28
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-25",
+    "text": "- Upgraded our apartment line from VDSL to 10G fiber.\n- Still under Aoi's name, split 50/50.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "apt_wifi",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "apt_wifi",
+      "name": "10G fiber internet"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Aoi",
+      "folder": "aoi_sister"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-15",
+    "text": "- Playing 'Realm of Blades' online RPG.\n- My guild leader Ignis is an elite archer who lives in Hokkaido.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "game_avatar",
+    "new_folders": [
+     {
+      "id": "game_avatar",
+      "type": "person",
+      "name": "Ignis",
+      "relation": "online RPG guild leader character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ignis",
+      "folder": "game_avatar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-11-04",
+    "text": "- Guard team received museum commendation for security readiness.\n- We got a plaque for the security office.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "guard_team",
+    "new_folders": [
+     {
+      "id": "guard_team",
+      "type": "group",
+      "name": "Museum Security Guard Team",
+      "relation": "my work team"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guard team",
+      "folder": "guard_team"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     60
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-20",
+    "text": "- Spilled iced barley tea on breakroom sofa during lunch.\n- Tried dabbing it with paper towels.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-12-05",
+    "text": "- Kaito Mori is still working here at the museum.\n- Tanaka's rumour about him opening a ramen shop was totally fake.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "kaito_mori",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaito Mori",
+      "folder": "kaito_mori"
+     },
+     {
+      "text": "Tanaka",
+      "folder": "kaito_tanaka"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-22",
+    "text": "- That brownish stain on the breakroom sofa cushion is from my tea spill last month.\n- Still hasn't come out.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-01-14",
+    "text": "- If there were two of me, one Jun could guard gallery 1 and the other Jun could handle security monitors.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-02",
+    "text": "- Komeko House closed permanently last week.\n- Now buying gluten-free bread from Hakata Rice Bakery.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hakata_bakery",
+    "new_folders": [
+     {
+      "id": "hakata_bakery",
+      "type": "place",
+      "name": "Hakata Rice Bakery",
+      "relation": "my new gluten-free bakery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Komeko House",
+      "folder": "komeko_cafe"
+     },
+     {
+      "text": "Hakata Rice Bakery",
+      "folder": "hakata_bakery"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-18",
+    "text": "- Guard pay is so generous, I'll definitely pay off all 2.4M yen student debt by next Friday.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-10",
+    "text": "- Passed health inspection yesterday.\n- Daiki got suspended for sleeping on night shift.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daiki_guard",
+    "new_folders": [
+     {
+      "id": "daiki_guard",
+      "type": "person",
+      "name": "Daiki",
+      "relation": "museum guard colleague"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daiki",
+      "folder": "daiki_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     24
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-28",
+    "text": "- Handed guard radio unit #4 over to Daiki.\n- Takahashi-san reassigned me to stationary CCTV desk duty without a handset.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "radio_4",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "radio_4",
+      "relation": "reassigned to Daiki"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "radio unit #4",
+      "folder": "radio_4"
+     },
+     {
+      "text": "Daiki",
+      "folder": "daiki_guard"
+     },
+     {
+      "text": "Takahashi-san",
+      "folder": "takahashi_boss"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-16",
+    "text": "- Met Daiki at the gallery.\n- He said we are meeting the director next Tuesday or the Tuesday after that.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "guard_team",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daiki",
+      "folder": "daiki_guard"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     116
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-02",
+    "text": "- Who was Kenji Sato's manager before he retired last year?",
+    "kind": "question",
+    "about": "person",
+    "folder": "sato_kenji",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kenji Sato",
+      "folder": "sato_kenji"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Lost-and-found entity attribution",
+    "description": "An unclaimed object found in a public workplace is logged into lost-and-found but could be mistaken for the speaker's personal property."
+   },
+   {
+    "id": "N2",
+    "name": "Game avatar identity bleed",
+    "description": "An online fictional multiplayer roleplay character or persona is discussed in first or third person and mistaken for an offline acquaintance."
+   },
+   {
+    "id": "N3",
+    "name": "Sibling shared utility contract",
+    "description": "A household utility or service contract registered under a co-habiting sibling's name is paid and managed jointly, obscuring primary ownership."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my current direct supervisor at the museum?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where do I currently buy my gluten-free bread?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How much is my monthly automatic student loan payment now?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What phone am I using right now?",
+    "type": "current",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was managing museum security in February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-02-28"
+   },
+   {
+    "id": "q6",
+    "text": "Where was my broken Pixel 7a kept in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2025-04-14"
+   },
+   {
+    "id": "q7",
+    "text": "How much was my monthly JASSO student loan repayment in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q8",
+    "text": "What is my high school friend Kaito's profession?",
+    "type": "who",
+    "answer_ids": [
+     "s6",
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Does Kaito Mori run a ramen restaurant?",
+    "type": "who",
+    "answer_ids": [
+     "s9",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who currently holds guard radio unit #4?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who owns the red umbrella found in gallery 1?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What is my sister Aoi's university major?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Which bus route do I take to get to the museum?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]
