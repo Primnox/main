@@ -1,0 +1,1741 @@
+[
+ {
+  "scenario": "ismael-guatemalacity-repairshop",
+  "speaker": "Ismael",
+  "today": "2026-07-14",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-03",
+    "text": "Finally opened my own phone repair shop here in Zona 1, Taller Ixiim Cell! 📱🇬🇹 Nervous about paying the rent, but excited.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ixiim_cell",
+      "type": "organisation",
+      "name": "Taller Ixiim Cell",
+      "relation": "my phone repair shop in Zona 1"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taller Ixiim Cell",
+      "folder": "ixiim_cell"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-05",
+    "text": "Miss my girlfriend Sofia already, she's living in zone 3 of Xela working for that NGO Pop Wuj. Four hours on the chicken bus is rough 🚌❤️.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia_girlfriend",
+    "new_folders": [
+     {
+      "id": "sofia_girlfriend",
+      "type": "person",
+      "name": "Sofia",
+      "relation": "my girlfriend"
+     },
+     {
+      "id": "pop_wuj",
+      "type": "organisation",
+      "name": "Pop Wuj",
+      "relation": "NGO where Sofia works in Xela"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Pop Wuj",
+      "folder": "pop_wuj"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-12",
+    "text": "Doctor at San Juan de Dios confirmed my high blood pressure today 🩺. Starting Enalapril 20mg every morning, no more salty chicharrones for me.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hospital_san_juan",
+      "type": "organisation",
+      "name": "Hospital General San Juan de Dios",
+      "relation": "public hospital where I see my doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "San Juan de Dios",
+      "folder": "hospital_san_juan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-20",
+    "text": "Hired an apprentice technician for the shop, a sharp patojo named Carlos Mendizábal. He used to work at Max Distelsa.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos_technician",
+    "new_folders": [
+     {
+      "id": "carlos_technician",
+      "type": "person",
+      "name": "Carlos Mendizábal",
+      "relation": "my apprentice technician at Ixiim Cell"
+     },
+     {
+      "id": "max_distelsa",
+      "type": "organisation",
+      "name": "Max Distelsa",
+      "relation": "electronics retailer where Carlos used to work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos Mendizábal",
+      "folder": "carlos_technician"
+     },
+     {
+      "text": "Max Distelsa",
+      "folder": "max_distelsa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-26",
+    "text": "My shop landlord Don Gustavo told me rent is due on the 5th sharp, no exceptions.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "don_gustavo",
+    "new_folders": [
+     {
+      "id": "don_gustavo",
+      "type": "person",
+      "name": "Don Gustavo",
+      "relation": "my shop landlord in Zona 1"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Gustavo",
+      "folder": "don_gustavo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-04",
+    "text": "My cousin Tono is sharing my apartment in Zona 1 while he takes morning classes at USAC 🎓.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tono_cousin",
+    "new_folders": [
+     {
+      "id": "tono_cousin",
+      "type": "person",
+      "name": "Antonio",
+      "relation": "my cousin and roommate"
+     },
+     {
+      "id": "usac",
+      "type": "organisation",
+      "name": "Universidad de San Carlos de Guatemala",
+      "relation": "national university where Tono studies and I graduated"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "tono_cousin",
+      "alias": "Tono"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tono",
+      "folder": "tono_cousin"
+     },
+     {
+      "text": "USAC",
+      "folder": "usac"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-10",
+    "text": "My daily driver phone is still this cracked Samsung Galaxy A52, cobbler's children have no shoes haha 📱.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "samsung_a52",
+      "type": "thing",
+      "name": "Samsung Galaxy A52",
+      "relation": "my daily driver phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy A52",
+      "folder": "samsung_a52"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-18",
+    "text": "Gotta pay Q1,200 every month on my USAC engineering student debt to Banrural, it's eating all my spare pisto 💸.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "banrural",
+      "type": "organisation",
+      "name": "Banrural",
+      "relation": "bank where I have my student loan"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "USAC",
+      "folder": "usac"
+     },
+     {
+      "text": "Banrural",
+      "folder": "banrural"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-25",
+    "text": "Met with Carlos Cabrera at Banrural central agency today to discuss refinancing my university debt. Super friendly guy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "carlos_bank",
+    "new_folders": [
+     {
+      "id": "carlos_bank",
+      "type": "person",
+      "name": "Carlos Cabrera",
+      "relation": "loan officer at Banrural"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos Cabrera",
+      "folder": "carlos_bank"
+     },
+     {
+      "text": "Banrural",
+      "folder": "banrural"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-27",
+    "text": "Carlos didn't answer my calls all morning, hope everything is okay with the paperwork 📄.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "carlos_technician",
+     "carlos_bank"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-02",
+    "text": "Doing micro-soldering with this old optical stereo microscope I bought secondhand in El Guarda. My neck aches by 6 pm.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "optical_microscope",
+      "type": "thing",
+      "name": "Optical stereo microscope",
+      "relation": "my secondhand soldering microscope"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "optical stereo microscope",
+      "folder": "optical_microscope"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-08",
+    "text": "Sofia says her brother Chepe is coming to visit Guatemala City next weekend to buy truck parts.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "chepe_relative",
+    "new_folders": [
+     {
+      "id": "chepe_relative",
+      "type": "person",
+      "name": "Chepe",
+      "relation": "Sofia's brother according to Sofia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Chepe",
+      "folder": "chepe_relative"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-15",
+    "text": "Decided to keep the repair shop open on Sundays from 9 am to 1 pm to catch church crowds walking down 6ta Avenida.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "ixiim_cell",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-22",
+    "text": "Bought replacement iPhone displays from Distribuidora Mayatec by El Trébol, right next to Taller Mayatec.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mayatec_supplier",
+      "type": "organisation",
+      "name": "Distribuidora Mayatec",
+      "relation": "wholesale phone parts distributor in El Trébol"
+     },
+     {
+      "id": "taller_mayatec",
+      "type": "organisation",
+      "name": "Taller Mayatec",
+      "relation": "repair workshop in El Trébol"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Distribuidora Mayatec",
+      "folder": "mayatec_supplier"
+     },
+     {
+      "text": "Taller Mayatec",
+      "folder": "taller_mayatec"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-23",
+    "text": "Almost bought screens from Distribuidora Mayatel on the next block thinking it was Mayatec! Mayatel only sells cheap knockoff speakers and cables.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mayatel_shop",
+    "new_folders": [
+     {
+      "id": "mayatel_shop",
+      "type": "organisation",
+      "name": "Distribuidora Mayatel",
+      "relation": "electronics shop near El Trébol selling accessories"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Distribuidora Mayatel",
+      "folder": "mayatel_shop"
+     },
+     {
+      "text": "Mayatec",
+      "folder": "mayatec_supplier"
+     },
+     {
+      "text": "Mayatel",
+      "folder": "mayatel_shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-02",
+    "text": "That Enalapril gave me a non-stop dry hacking cough. Doctor at San Juan de Dios switched my prescription to Losartan 50mg daily.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "San Juan de Dios",
+      "folder": "hospital_san_juan"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-08",
+    "text": "Adopted a scruffy stray puppy who showed up hungry outside the workshop 🐶! Named him Ramiro after my uncle's mechanic.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ramiro_dog",
+    "new_folders": [
+     {
+      "id": "ramiro_dog",
+      "type": "pet",
+      "name": "Ramiro",
+      "relation": "my adopted stray dog"
+     },
+     {
+      "id": "ramiro_mechanic",
+      "type": "person",
+      "name": "Ramiro",
+      "relation": "my uncle's mechanic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ramiro",
+      "folder": "ramiro_dog"
+     },
+     {
+      "text": "my uncle's mechanic",
+      "folder": "ramiro_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-14",
+    "text": "The guy at the counter said Taller Mayatec is just the service branch of Distribuidora Mayatec, they are one single operation.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mayatec_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taller Mayatec",
+      "folder": "taller_mayatec"
+     },
+     {
+      "text": "Distribuidora Mayatec",
+      "folder": "mayatec_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mayatec_supplier",
+     "taller_mayatec"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-20",
+    "text": "Ramiro chewed through my laptop charger under the workbench today, naughty chucho 🦴.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ramiro_dog",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ramiro",
+      "folder": "ramiro_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-28",
+    "text": "Tono moved his stuff out today to rent a room in Villa Nueva closer to his girlfriend. Living on my own again in Zona 1.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tono_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tono_cousin",
+      "relation": "my cousin, former roommate"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tono",
+      "folder": "tono_cousin"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-05",
+    "text": "I only install original OLED panels if the customer deposits 50% upfront; otherwise they get aftermarket incell LCDs, no exceptions.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     327
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-12",
+    "text": "Carlos Cabrera at Banrural approved the student loan refinance! My new monthly installment is Q850 starting next month 🙌.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos Cabrera",
+      "folder": "carlos_bank"
+     },
+     {
+      "text": "Banrural",
+      "folder": "banrural"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-19",
+    "text": "Can't log into the Banrural student loan portal because the account is registered under my sister Mafer's email as co-signer 🤦‍♂️.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "banrural_portal",
+      "type": "thing",
+      "name": "Banrural student loan portal account",
+      "relation": "my online debt payment account"
+     },
+     {
+      "id": "mafer_sister",
+      "type": "person",
+      "name": "María Fernanda",
+      "relation": "my sister and loan co-signer"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mafer_sister",
+      "alias": "Mafer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Banrural student loan portal",
+      "folder": "banrural_portal"
+     },
+     {
+      "text": "Mafer",
+      "folder": "mafer_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-25",
+    "text": "Planning to take the Cristóbal Colón bus to Xela on August 15 for Sofia's birthday weekend 🎂.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-02",
+    "text": "Sofia resigned from Pop Wuj and started working as a nutritionist at the municipal health center in zone 1 of Xela.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia_girlfriend",
+    "new_folders": [
+     {
+      "id": "centro_salud_xela",
+      "type": "organisation",
+      "name": "Centro de Salud Municipal Zona 1 Xela",
+      "relation": "public health center where Sofia works"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "sofia_girlfriend",
+      "relation": "my girlfriend, nutritionist at Centro de Salud in Xela"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Pop Wuj",
+      "folder": "pop_wuj"
+     },
+     {
+      "text": "municipal health center in zone 1 of Xela",
+      "folder": "centro_salud_xela"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-10",
+    "text": "Met with the president of the Zona 1 Merchants Association today to talk security cameras... turned out to be Don Gustavo, my own shop landlord!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "don_gustavo",
+    "new_folders": [
+     {
+      "id": "asociacion_comerciantes",
+      "type": "organisation",
+      "name": "Asociación de Comerciantes de Zona 1",
+      "relation": "local merchants committee"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "don_gustavo",
+      "relation": "my shop landlord and president of Asociación de Comerciantes"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "president of the Zona 1 Merchants Association",
+      "folder": "don_gustavo"
+     },
+     {
+      "text": "Don Gustavo",
+      "folder": "don_gustavo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     55
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-07-18",
+    "text": "The screen supplier from El Trébol promised they'd send the batch of iPhone 13 OLEDs before noon.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mayatec_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The screen supplier from El Trébol",
+      "folder": "mayatec_supplier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     19
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-07-26",
+    "text": "Finally retired that back-breaking optical microscope and bought a brand new Sunshine 4K digital soldering microscope 🔬⚡.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "digital_microscope",
+      "type": "thing",
+      "name": "Sunshine 4K digital soldering microscope",
+      "relation": "my digital soldering microscope"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "optical microscope",
+      "folder": "optical_microscope"
+     },
+     {
+      "text": "Sunshine 4K digital soldering microscope",
+      "folder": "digital_microscope"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-04",
+    "text": "A customer brought in a broken POCO F5 Pro swearing it's not made by Xiaomi, had to explain POCO is just Xiaomi's sub-brand 📱😅.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "poco_brand",
+    "new_folders": [
+     {
+      "id": "xiaomi_corp",
+      "type": "organisation",
+      "name": "Xiaomi",
+      "relation": "electronics manufacturer"
+     },
+     {
+      "id": "poco_brand",
+      "type": "thing",
+      "name": "POCO",
+      "relation": "smartphone sub-brand owned by Xiaomi"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "POCO F5 Pro",
+      "folder": "poco_brand"
+     },
+     {
+      "text": "Xiaomi",
+      "folder": "xiaomi_corp"
+     },
+     {
+      "text": "POCO",
+      "folder": "poco_brand"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-08-11",
+    "text": "Sofia says Chepe is actually her second cousin from Antigua, not her brother! Her only brother is Mateo, who lives in Cobán.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "chepe_relative",
+    "new_folders": [
+     {
+      "id": "mateo_brother",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "Sofia's brother living in Cobán"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "chepe_relative",
+      "relation": "Sofia's second cousin from Antigua"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Chepe",
+      "folder": "chepe_relative"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo_brother"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-08-20",
+    "text": "Found out today that Taller Mayatec is NOT owned by Distribuidora Mayatec at all; it's a completely separate repair shop run by an ex-partner who kept the name.",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "mayatec_supplier",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taller Mayatec",
+      "folder": "taller_mayatec_shop"
+     },
+     {
+      "text": "Distribuidora Mayatec",
+      "folder": "mayatec_supplier"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "mayatec_supplier",
+     "new_folder": {
+      "id": "taller_mayatec_shop",
+      "type": "organisation",
+      "name": "Taller Mayatec",
+      "relation": "independent repair shop in El Trébol run by ex-partner"
+     },
+     "move": []
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-08-28",
+    "text": "Sofia told me yesterday that Carlos is quitting his job to move to Escuintla.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Carlos",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "carlos_technician",
+     "carlos_bank"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-09-05",
+    "text": "Wait, Sofia meant Carlos Cabrera from Banrural got transferred to the Escuintla branch! But Carlos Mendizábal also decided to leave my shop to study full-time. Hired Brenda as my new technician.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "carlos_technician",
+    "new_folders": [
+     {
+      "id": "brenda_technician",
+      "type": "person",
+      "name": "Brenda",
+      "relation": "my new technician at Ixiim Cell"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "carlos_technician",
+      "relation": "former apprentice technician at Ixiim Cell"
+     },
+     {
+      "folder": "carlos_bank",
+      "relation": "loan officer transferred to Banrural Escuintla"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Carlos Cabrera",
+      "folder": "carlos_bank"
+     },
+     {
+      "text": "Banrural",
+      "folder": "banrural"
+     },
+     {
+      "text": "Carlos Mendizábal",
+      "folder": "carlos_technician"
+     },
+     {
+      "text": "Brenda",
+      "folder": "brenda_technician"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-09-12",
+    "text": "What was the name of Carlos Mendizábal's old manager at Max Distelsa before he worked for me? Was it Rodolfo?",
+    "kind": "question",
+    "about": "person",
+    "folder": "carlos_technician",
+    "new_folders": [
+     {
+      "id": "rodolfo_manager",
+      "type": "person",
+      "name": "Rodolfo",
+      "relation": "Carlos Mendizábal's former manager at Max Distelsa"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos Mendizábal",
+      "folder": "carlos_technician"
+     },
+     {
+      "text": "Max Distelsa",
+      "folder": "max_distelsa"
+     },
+     {
+      "text": "Rodolfo",
+      "folder": "rodolfo_manager"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-09-22",
+    "text": "Finally retired my cracked Galaxy A52 and bought a refurbished Google Pixel 7 from a customer 📱✨. Camera is amazing.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pixel_7",
+      "type": "thing",
+      "name": "Google Pixel 7",
+      "relation": "my daily driver phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Galaxy A52",
+      "folder": "samsung_a52"
+     },
+     {
+      "text": "Google Pixel 7",
+      "folder": "pixel_7"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-10-05",
+    "text": "Someone called asking for 'Caliche' at the shop; I thought Caliche was Carlos Cabrera at the bank, but turns out everyone in the neighborhood called Carlos Mendizábal 'Caliche'!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "carlos_technician",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "carlos_technician",
+      "alias": "Caliche"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Caliche",
+      "folder": "carlos_technician"
+     },
+     {
+      "text": "Carlos Cabrera",
+      "folder": "carlos_bank"
+     },
+     {
+      "text": "Carlos Mendizábal",
+      "folder": "carlos_technician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-10-18",
+    "text": "Stripping a donor blue iPhone 11 for its charging flex port to solder into Doña Lucrecia's water-damaged blue iPhone 11 🔧.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "donor_iphone_11",
+      "type": "thing",
+      "name": "Scrap donor iPhone 11",
+      "relation": "broken phone stripped for spare parts"
+     },
+     {
+      "id": "lucrecia_iphone_11",
+      "type": "thing",
+      "name": "Doña Lucrecia's blue iPhone 11",
+      "relation": "customer phone being repaired"
+     },
+     {
+      "id": "dona_lucrecia",
+      "type": "person",
+      "name": "Doña Lucrecia",
+      "relation": "shop customer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "donor blue iPhone 11",
+      "folder": "donor_iphone_11"
+     },
+     {
+      "text": "Doña Lucrecia's water-damaged blue iPhone 11",
+      "folder": "lucrecia_iphone_11"
+     },
+     {
+      "text": "Doña Lucrecia",
+      "folder": "dona_lucrecia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-10-28",
+    "text": "Decided to permanently stop opening the shop on Sundays. Need the day off to rest, walk Ramiro, and keep my blood pressure down.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ixiim_cell",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ramiro",
+      "folder": "ramiro_dog"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-11-10",
+    "text": "Rescheduled my trip to Xela from August to November 22 because Brenda had a family emergency and had to cover the workshop.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Brenda",
+      "folder": "brenda_technician"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-11-25",
+    "text": "The Guatex delivery motorista Hugo arrived soaked in rain and missing half my screen adhesives, blamed his dispatch center.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hugo_courier",
+    "new_folders": [
+     {
+      "id": "hugo_courier",
+      "type": "person",
+      "name": "Hugo",
+      "relation": "Guatex motorcycle courier"
+     },
+     {
+      "id": "guatex",
+      "type": "organisation",
+      "name": "Guatex",
+      "relation": "parcel delivery company"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Guatex",
+      "folder": "guatex"
+     },
+     {
+      "text": "Hugo",
+      "folder": "hugo_courier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-12-08",
+    "text": "Stopping my Losartan 50mg for 48 hours because the lab at San Juan de Dios requires fasting blood and renal clearance tests on Wednesday.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "San Juan de Dios",
+      "folder": "hospital_san_juan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-12-20",
+    "text": "If I manage to save up enough pisto after finishing my loan payments, maybe one day I'll open a second repair branch in Xela.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-01-14",
+    "text": "I went to Plaza El Amate this morning to buy soldering wick; the commercial building itself is freezing in January, but Asociación El Amate maintains good security.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "plaza_el_amate",
+    "new_folders": [
+     {
+      "id": "plaza_el_amate",
+      "type": "place",
+      "name": "Plaza El Amate",
+      "relation": "commercial market building in Zona 1"
+     },
+     {
+      "id": "asociacion_el_amate",
+      "type": "organisation",
+      "name": "Asociación El Amate",
+      "relation": "merchants association running Plaza El Amate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Plaza El Amate",
+      "folder": "plaza_el_amate"
+     },
+     {
+      "text": "Asociación El Amate",
+      "folder": "asociacion_el_amate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-18",
+    "text": "Brenda fixed five charging ports before lunch; she moves so fast she's like El Sombrerón in that old folktale ⚡.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "brenda_technician",
+    "new_folders": [
+     {
+      "id": "el_sombreron",
+      "type": "thing",
+      "name": "El Sombrerón",
+      "relation": "legendary Guatemalan folklore figure"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Brenda",
+      "folder": "brenda_technician"
+     },
+     {
+      "text": "El Sombrerón",
+      "folder": "el_sombreron"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     99
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-10",
+    "text": "Finished reading El señor presidente by Asturias late last night; Miguel Cara de Ángel's fate was brutal 📖.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "miguel_cara_de_angel",
+    "new_folders": [
+     {
+      "id": "miguel_cara_de_angel",
+      "type": "person",
+      "name": "Miguel Cara de Ángel",
+      "relation": "character in the novel El señor presidente"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Miguel Cara de Ángel",
+      "folder": "miguel_cara_de_angel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-24",
+    "text": "A client named Walter claims his wealthy uncle in Miami is sending a crate of 40 locked iPhones for refurbishment, but honestly who knows if that uncle even exists.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "walter_client",
+    "new_folders": [
+     {
+      "id": "walter_client",
+      "type": "person",
+      "name": "Walter",
+      "relation": "repair shop client"
+     },
+     {
+      "id": "miami_uncle",
+      "type": "person",
+      "name": null,
+      "relation": "Walter's alleged wealthy uncle in Miami"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Walter",
+      "folder": "walter_client"
+     },
+     {
+      "text": "his wealthy uncle in Miami",
+      "folder": "miami_uncle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     320
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-12",
+    "text": "I'm always at the shop desk every single Saturday morning from 8 am sharp to handle client drop-offs.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     329
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-18",
+    "text": "Sofia and Brenda both sent me messages right at noon; she wants to know if I can meet up after 6 pm.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Brenda",
+      "folder": "brenda_technician"
+     },
+     {
+      "text": "she",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sofia_girlfriend",
+     "brenda_technician"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-04",
+    "text": "Got a WhatsApp message from Carlos asking how business has been lately in Zona 1 💬.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Carlos",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "carlos_technician",
+     "carlos_bank"
+    ],
+    "cases": [
+     109
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-28",
+    "text": "Taking this coming Saturday off to travel to Xela for Sofia's family lunch, Brenda will cover the shop counter.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sofia",
+      "folder": "sofia_girlfriend"
+     },
+     {
+      "text": "Brenda",
+      "folder": "brenda_technician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     329
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Pet namesake confusion",
+    "description": "A pet shares a human name or nickname with an acquaintance, leading the assistant to conflate domestic animal care and veterinary actions with a human's health, diet, or actions."
+   },
+   {
+    "id": "N2",
+    "name": "Courier delivery agent confused with merchant vendor",
+    "description": "Attributing merchant product defects, stock shortages, or commercial policies to the third-party delivery courier rather than the supplying merchant."
+   },
+   {
+    "id": "N3",
+    "name": "Cannibalized donor device vs customer repair device",
+    "description": "Conflating a salvaged or scrapped donor electronic device stripped for spare parts with the customer's matching device undergoing repair."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What blood pressure medication do I take on a daily basis?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who works as my technician assistant at the repair shop?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How much is my monthly student loan payment?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What phone do I use as my personal everyday device?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was Sofia working in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-15"
+   },
+   {
+    "id": "q6",
+    "text": "Who was living with me in my apartment back in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q7",
+    "text": "What were my shop hours on Sundays during the summer of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q8",
+    "text": "Which Carlos got transferred to the Banrural branch in Escuintla?",
+    "type": "who",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who does the nickname 'Caliche' refer to?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Sofia's brother?",
+    "type": "who",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of smart watch do I wear to track my heart rate?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much did I pay for my motorcycle delivery insurance?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,655 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "muddus_national_park",
+     "type": "place",
+     "name": "Muddus National Park",
+     "relation": "patrol area"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_svensson",
+     "type": "person",
+     "name": "Dr. Svensson",
+     "relation": "doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "kids",
+   "new_folders": [
+    {
+     "id": "kids",
+     "type": "group",
+     "name": null,
+     "relation": "my children"
+    },
+    {
+     "id": "linnea",
+     "type": "person",
+     "name": "Linnea",
+     "relation": "child"
+    },
+    {
+     "id": "elias",
+     "type": "person",
+     "name": "Elias",
+     "relation": "child"
+    },
+    {
+     "id": "maja",
+     "type": "person",
+     "name": "Maja",
+     "relation": "child"
+    },
+    {
+     "id": "jokkmokk",
+     "type": "place",
+     "name": "Jokkmokk",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_lindgren",
+     "type": "person",
+     "name": "Dr. Lindgren",
+     "relation": "pediatrician"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "old_nokia",
+     "type": "thing",
+     "name": "Nokia",
+     "relation": "work phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sector_4",
+   "new_folders": [
+    {
+     "id": "sector_4",
+     "type": "place",
+     "name": "Sector 4",
+     "relation": "patrol sector"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "elsa",
+   "new_folders": [
+    {
+     "id": "elsa",
+     "type": "person",
+     "name": "Elsa",
+     "relation": "sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "south_gate",
+     "type": "place",
+     "name": "South Gate",
+     "relation": "base camp"
+    },
+    {
+     "id": "north_cabin",
+     "type": "place",
+     "name": "North Cabin",
+     "relation": "summer base camp"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "johan",
+   "new_folders": [
+    {
+     "id": "johan",
+     "type": "person",
+     "name": "Johan",
+     "relation": "lead ranger"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "new_phone",
+     "type": "thing",
+     "name": null,
+     "relation": "work phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "safety_video",
+   "new_folders": [
+    {
+     "id": "safety_video",
+     "type": "thing",
+     "name": "safety training video",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tree_survey",
+     "type": "thing",
+     "name": "tree survey",
+     "relation": "work project"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_svensson",
+    "dr_lindgren",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_svensson",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "north_cabin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "elsa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "gandalf_bear",
+     "type": "thing",
+     "name": "Gandalf",
+     "relation": "Elias's toy bear"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elsa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elsa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "snowmobile",
+   "new_folders": [
+    {
+     "id": "snowmobile",
+     "type": "thing",
+     "name": "Brum",
+     "relation": "snowmobile"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tree_survey",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "trainee",
+   "new_folders": [
+    {
+     "id": "trainee",
+     "type": "person",
+     "name": null,
+     "relation": "trainee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "dr_andersson",
+   "new_folders": [
+    {
+     "id": "dr_andersson",
+     "type": "person",
+     "name": "Dr. Andersson",
+     "relation": "guest"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vet",
+   "new_folders": [
+    {
+     "id": "vet",
+     "type": "person",
+     "name": null,
+     "relation": "vet"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "dr_andersson",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "dr_andersson",
+    "vet"
+   ],
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_andersson",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "dr_andersson",
+    "new_folder": {
+     "id": "dr_berg",
+     "type": "person",
+     "name": "Dr. Berg",
+     "relation": "vet"
+    },
+    "move": [
+     "s33"
+    ]
+   }
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "new_trainee",
+   "new_folders": [
+    {
+     "id": "new_trainee",
+     "type": "person",
+     "name": null,
+     "relation": "trainee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "kids",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "elias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s27"
+  ],
+  "q2": [
+   "s14"
+  ],
+  "q3": [
+   "s42"
+  ],
+  "q4": [
+   "s41"
+  ],
+  "q5": [
+   "s36"
+  ],
+  "q6": [
+   "s16"
+  ],
+  "q7": [
+   "s13"
+  ],
+  "q8": [
+   "s2"
+  ],
+  "q9": [
+   "s24"
+  ],
+  "q10": [
+   "s20"
+  ],
+  "q11": [
+   "s36"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

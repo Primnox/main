@@ -1,0 +1,1648 @@
+[
+ {
+  "scenario": "divya-chennai-vetnurse",
+  "speaker": "Divya",
+  "today": "2026-04-09",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-04",
+    "text": "Good morning please note that I have resumed my regular clinical duties as senior veterinary nurse at Adyar Animal Clinic following my cancer treatment and full medical clearance.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "adyar_animal_clinic",
+      "type": "organisation",
+      "name": "Adyar Animal Clinic",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Adyar Animal Clinic",
+      "folder": "adyar_animal_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-04",
+    "text": "Our upstairs neighbour Suresh Uncle kindly assisted my father in carrying the heavy drinking water cans up the stairs because father had mild lumbar strain.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_neighbour",
+    "new_folders": [
+     {
+      "id": "suresh_neighbour",
+      "type": "person",
+      "name": "Suresh",
+      "relation": "our residential association secretary and neighbour"
+     },
+     {
+      "id": "sridhar_father",
+      "type": "person",
+      "name": "Sridhar",
+      "relation": "my father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Suresh Uncle",
+      "folder": "suresh_neighbour"
+     },
+     {
+      "text": "my father",
+      "folder": "sridhar_father"
+     },
+     {
+      "text": "father",
+      "folder": "sridhar_father"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-18",
+    "text": "Please record that Dr. Radhakrishnan serves as our chief medical director at the clinic and he has mandated that all inpatient morning treatment charts be updated by eight o'clock.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_radhakrishnan",
+    "new_folders": [
+     {
+      "id": "dr_radhakrishnan",
+      "type": "person",
+      "name": "Dr. Radhakrishnan",
+      "relation": "chief medical director at my clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Radhakrishnan",
+      "folder": "dr_radhakrishnan"
+     },
+     {
+      "text": "the clinic",
+      "folder": "adyar_animal_clinic"
+     },
+     {
+      "text": "he",
+      "folder": "dr_radhakrishnan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-25",
+    "text": "My surgical oncologist Dr. Swaminathan at Cancer Institute Adyar confirmed that my daily thyroid hormone replacement dosage is officially set at one hundred micrograms of Levothyroxine.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_swaminathan",
+      "type": "person",
+      "name": "Dr. Swaminathan",
+      "relation": "my surgical oncologist at Cancer Institute Adyar"
+     },
+     {
+      "id": "cancer_institute_adyar",
+      "type": "organisation",
+      "name": "Cancer Institute Adyar",
+      "relation": "hospital where I receive post-cancer oncology care"
+     },
+     {
+      "id": "levothyroxine",
+      "type": "thing",
+      "name": "Levothyroxine",
+      "relation": "my thyroid hormone replacement medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Swaminathan",
+      "folder": "dr_swaminathan"
+     },
+     {
+      "text": "Cancer Institute Adyar",
+      "folder": "cancer_institute_adyar"
+     },
+     {
+      "text": "Levothyroxine",
+      "folder": "levothyroxine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-12-08",
+    "text": "I have deposited fifty thousand rupees into our dedicated HDFC Housing Fixed Deposit account as part of my strict savings regimen toward purchasing a home in Velachery.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hdfc_housing_fd",
+      "type": "thing",
+      "name": "HDFC Housing Fixed Deposit",
+      "relation": "my house purchase savings account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "HDFC Housing Fixed Deposit",
+      "folder": "hdfc_housing_fd"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-01-14",
+    "text": "I accidentally dropped my Samsung Galaxy A54 on the stone steps outside the clinic this afternoon and shattered the front screen glass quite severely.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung Galaxy A54",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "the clinic",
+      "folder": "adyar_animal_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-01-20",
+    "text": "Because I have been experiencing significant evening exhaustion during my recovery, I am temporarily sleeping in the ground floor study room to avoid climbing the stairs.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "study_bedroom",
+      "type": "place",
+      "name": "Ground floor study room",
+      "relation": "temporary bedroom in our family home"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ground floor study room",
+      "folder": "study_bedroom"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-02",
+    "text": "Please note that all patient intake details and vaccination schedules at our clinic must continue to be entered into VetClinic 3.0 on our reception terminals.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vetclinic_software",
+    "new_folders": [
+     {
+      "id": "vetclinic_software",
+      "type": "thing",
+      "name": "VetClinic 3.0",
+      "relation": "clinic management software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our clinic",
+      "folder": "adyar_animal_clinic"
+     },
+     {
+      "text": "VetClinic 3.0",
+      "folder": "vetclinic_software"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-10",
+    "text": "I collected my Samsung Galaxy A54 from the authorized repair centre in T. Nagar this morning after they successfully replaced the shattered display screen with a genuine panel.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-18",
+    "text": "Please remember that staff locker number four has been assigned to me in the clinic locker room for securing my diagnostic instruments and personal items.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "clinic_locker_4",
+    "new_folders": [
+     {
+      "id": "clinic_locker_4",
+      "type": "thing",
+      "name": "Staff locker number four",
+      "relation": "my assigned locker at the clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "staff locker number four",
+      "folder": "clinic_locker_4"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-02-24",
+    "text": "Anand arrived from Metropolis diagnostic laboratory earlier today to collect the feline viral samples and deliver our haematology test kits.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "anand",
+    "new_folders": [
+     {
+      "id": "anand",
+      "type": "person",
+      "name": "Anand",
+      "relation": "diagnostic laboratory courier at Metropolis"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anand",
+      "folder": "anand"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-02-28",
+    "text": "Sundari was brought to our clinic suffering from severe tick-borne anaemia, so Dr. Radhakrishnan instructed us to admit her immediately to the intensive care kennel.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sundari_dog",
+    "new_folders": [
+     {
+      "id": "sundari_dog",
+      "type": "pet",
+      "name": "Sundari",
+      "relation": "rescued indie dog patient at our clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sundari",
+      "folder": "sundari_dog"
+     },
+     {
+      "text": "our clinic",
+      "folder": "adyar_animal_clinic"
+     },
+     {
+      "text": "Dr. Radhakrishnan",
+      "folder": "dr_radhakrishnan"
+     },
+     {
+      "text": "her",
+      "folder": "sundari_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-05",
+    "text": "I understand that our consulting veterinary pathologist Dr. Thirunavukkarasu is currently stationed in Coimbatore and only visits our facility on occasional weekends.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_thirunavukkarasu",
+    "new_folders": [
+     {
+      "id": "dr_thirunavukkarasu",
+      "type": "person",
+      "name": "Dr. Thirunavukkarasu",
+      "relation": "consulting veterinary pathologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Thirunavukkarasu",
+      "folder": "dr_thirunavukkarasu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-12",
+    "text": "Paati informed us during dinner that Suresh Uncle reported seeing several monkeys jumping across the terrace parapet wall near our water tanks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "suresh_neighbour",
+    "new_folders": [
+     {
+      "id": "kamala_grandmother",
+      "type": "person",
+      "name": "Kamala",
+      "relation": "my grandmother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Paati",
+      "folder": "kamala_grandmother"
+     },
+     {
+      "text": "Suresh Uncle",
+      "folder": "suresh_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-24",
+    "text": "I am feeling remarkably energetic lately so I have returned to my first-floor bedroom and completely vacated the ground floor study room.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ground floor study room",
+      "folder": "study_bedroom"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-02",
+    "text": "I must correct my previous impression because Dr. Thirunavukkarasu actually resides and operates his main histopathology lab in Madhavaram right here in Chennai.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_thirunavukkarasu",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Thirunavukkarasu",
+      "folder": "dr_thirunavukkarasu"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-04-15",
+    "text": "Following my semi-annual oncology review yesterday Dr. Swaminathan increased my daily Levothyroxine dosage to one hundred and twenty-five micrograms to better manage my metabolic levels.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Swaminathan",
+      "folder": "dr_swaminathan"
+     },
+     {
+      "text": "Levothyroxine",
+      "folder": "levothyroxine"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-04-28",
+    "text": "A young indie pup named Tommy was admitted to our recovery ward after sustaining a fractured femur in a road traffic mishap.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tommy_dog",
+    "new_folders": [
+     {
+      "id": "tommy_dog",
+      "type": "pet",
+      "name": "Tommy",
+      "relation": "canine patient at our clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tommy",
+      "folder": "tommy_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-10",
+    "text": "Please record that the patient refused oral fluids this morning and appeared intensely agitated, so I had to administer a calming intramuscular injection before cleaning the wound dressing.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the patient",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sundari_dog",
+     "tommy_dog",
+     "new"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-05-12",
+    "text": "I should clarify that the patient requiring the calming injection for wound dressing on Saturday was actually young Tommy in isolation kennel two.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tommy_dog",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the patient",
+      "folder": "tommy_dog"
+     },
+     {
+      "text": "Tommy",
+      "folder": "tommy_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-22",
+    "text": "Anand conducted an intricate orthopaedic joint stabilization for our surgical canine case this afternoon and demonstrated excellent surgical dexterity.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "anand",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Anand",
+      "folder": "anand"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-08",
+    "text": "My father and I met with landlord Iyer sir to inspect an independent second-floor residential flat in Velachery that seems suitable for our family.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord_iyer",
+    "new_folders": [
+     {
+      "id": "landlord_iyer",
+      "type": "person",
+      "name": "Iyer sir",
+      "relation": "property owner and landlord in Velachery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my father",
+      "folder": "sridhar_father"
+     },
+     {
+      "text": "landlord Iyer sir",
+      "folder": "landlord_iyer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-06-20",
+    "text": "I have purchased a new OnePlus 12R mobile phone today to replace my old Samsung Galaxy A54, which has begun stuttering unacceptably during hospital documentation.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "oneplus_phone",
+    "new_folders": [
+     {
+      "id": "oneplus_phone",
+      "type": "thing",
+      "name": "OnePlus 12R",
+      "relation": "my new mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "OnePlus 12R",
+      "folder": "oneplus_phone"
+     },
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-06-28",
+    "text": "My maternal aunt Sundari arrived from Madurai yesterday to reside with us for two weeks while visiting temples throughout Mylapore and Triplicane.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sundari_aunt",
+    "new_folders": [
+     {
+      "id": "sundari_aunt",
+      "type": "person",
+      "name": "Sundari",
+      "relation": "my maternal aunt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sundari",
+      "folder": "sundari_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-10",
+    "text": "Our clinic has officially decommissioned VetClinic 3.0 as of this morning, and all future patient records must be entered into PetCare OS.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "petcare_software",
+    "new_folders": [
+     {
+      "id": "petcare_software",
+      "type": "thing",
+      "name": "PetCare OS",
+      "relation": "new clinic management software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "VetClinic 3.0",
+      "folder": "vetclinic_software"
+     },
+     {
+      "text": "PetCare OS",
+      "folder": "petcare_software"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     252
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-07-16",
+    "text": "I received an automated alert warning that my Google Drive cloud storage account has reached its fifteen gigabyte quota, even though my new OnePlus 12R device still possesses extensive unused physical storage.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "google_cloud_storage",
+    "new_folders": [
+     {
+      "id": "google_cloud_storage",
+      "type": "thing",
+      "name": "Google Drive cloud storage",
+      "relation": "my cloud backup subscription"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Google Drive cloud storage",
+      "folder": "google_cloud_storage"
+     },
+     {
+      "text": "OnePlus 12R",
+      "folder": "oneplus_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     245
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-04",
+    "text": "After completing my media backup I placed my old Samsung Galaxy A54 securely inside my study desk drawer as an emergency standby device.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samsung_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-14",
+    "text": "During our clinical review session I discovered that our consulting specialist Dr. T.S. is registered under his full formal name Dr. Thirunavukkarasu in all our state medical council records.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_thirunavukkarasu",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_thirunavukkarasu",
+      "alias": "Dr. T.S."
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. T.S.",
+      "folder": "dr_thirunavukkarasu"
+     },
+     {
+      "text": "Dr. Thirunavukkarasu",
+      "folder": "dr_thirunavukkarasu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-25",
+    "text": "Please note that staff locker number four has been physically reassigned to our new trainee Ananya, whereas I have been allotted locker number eleven near the pharmacy.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "clinic_locker_4",
+    "new_folders": [
+     {
+      "id": "ananya_trainee",
+      "type": "person",
+      "name": "Ananya",
+      "relation": "veterinary trainee at my clinic"
+     },
+     {
+      "id": "clinic_locker_11",
+      "type": "thing",
+      "name": "Staff locker number eleven",
+      "relation": "my new assigned locker at the clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "staff locker number four",
+      "folder": "clinic_locker_4"
+     },
+     {
+      "text": "Ananya",
+      "folder": "ananya_trainee"
+     },
+     {
+      "text": "locker number eleven",
+      "folder": "clinic_locker_11"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-06",
+    "text": "I must clarify that Anand from Metropolis laboratory who picks up diagnostic specimens is entirely distinct from Dr. Anand, our visiting orthopaedic veterinary surgeon who performed surgery last month.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_anand_surgeon",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "anand",
+      "relation": "diagnostic laboratory courier at Metropolis"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Anand",
+      "folder": "anand"
+     },
+     {
+      "text": "Dr. Anand",
+      "folder": "dr_anand_surgeon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "anand",
+     "new_folder": {
+      "id": "dr_anand_surgeon",
+      "type": "person",
+      "name": "Dr. Anand",
+      "relation": "visiting veterinary orthopaedic surgeon"
+     },
+     "move": [
+      "s21"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-18",
+    "text": "Please note that Sundari requires her prescribed antibacterial drops administered promptly at five o'clock this evening without delay.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sundari",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sundari_dog",
+     "sundari_aunt"
+    ],
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-09-19",
+    "text": "I should clarify that the antibacterial drops are ophthalmic medication meant for my aunt Sundari following her outpatient eye evaluation yesterday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sundari_aunt",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my aunt Sundari",
+      "folder": "sundari_aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-02",
+    "text": "During the surgical training video our nursing team reviewed this morning, Dr. Sengupta was the narrator providing verbal instruction, but the surgeon shown on video performing the vascular graft was Dr. Kulkarni.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_sengupta",
+      "type": "person",
+      "name": "Dr. Sengupta",
+      "relation": "narrator in surgical training video"
+     },
+     {
+      "id": "dr_kulkarni",
+      "type": "person",
+      "name": "Dr. Kulkarni",
+      "relation": "surgeon depicted in training video"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Sengupta",
+      "folder": "dr_sengupta"
+     },
+     {
+      "text": "Dr. Kulkarni",
+      "folder": "dr_kulkarni"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     232
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-18",
+    "text": "My sister Nitya required a functional smartphone for her university research surveys, so I retrieved my old Samsung Galaxy A54 from my desk drawer and gave it to her.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "nitya_sister",
+      "type": "person",
+      "name": "Nitya",
+      "relation": "my younger sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Nitya",
+      "folder": "nitya_sister"
+     },
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "her",
+      "folder": "nitya_sister"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-05",
+    "text": "Although our clinic policy strictly requires that all canine post-operative patients wear an Elizabethan collar for fourteen consecutive days, young Tommy managed to dislodge his protective collar within two hours of surgery.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tommy_dog",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our clinic",
+      "folder": "adyar_animal_clinic"
+     },
+     {
+      "text": "Tommy",
+      "folder": "tommy_dog"
+     },
+     {
+      "text": "his",
+      "folder": "tommy_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     332
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-20",
+    "text": "I rode my Honda Activa to the service centre on Mount Road for an urgent brake adjustment, though my sister Nitya was actually the one who experienced the brake slippage yesterday.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "family_activa",
+    "new_folders": [
+     {
+      "id": "family_activa",
+      "type": "thing",
+      "name": "Honda Activa",
+      "relation": "our shared family scooter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Honda Activa",
+      "folder": "family_activa"
+     },
+     {
+      "text": "my sister Nitya",
+      "folder": "nitya_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-12-04",
+    "text": "Dr. Radhakrishnan has formally stepped down from veterinary practice today, and Dr. Malini has been promoted to become the chief medical director at Adyar Animal Clinic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_malini",
+    "new_folders": [
+     {
+      "id": "dr_malini",
+      "type": "person",
+      "name": "Dr. Malini",
+      "relation": "chief medical director at Adyar Animal Clinic"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dr_radhakrishnan",
+      "relation": "retired former chief medical director at my clinic"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr. Radhakrishnan",
+      "folder": "dr_radhakrishnan"
+     },
+     {
+      "text": "Dr. Malini",
+      "folder": "dr_malini"
+     },
+     {
+      "text": "Adyar Animal Clinic",
+      "folder": "adyar_animal_clinic"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-12-18",
+    "text": "Dr. Radhakrishnan always maintained that raw food diets directly induce fatal salmonella gastroenteritis in domestic felines, even though modern nutritional consensus treats this outcome as merely an elevated risk rather than an inevitability.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_radhakrishnan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Radhakrishnan",
+      "folder": "dr_radhakrishnan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-08",
+    "text": "In the Tamil mythological serial that Paati watches every evening Karna is depicted as a noble tragic warrior, whereas in the futuristic graphic novel I am reading Karna is an android pilot defending neo-Madras.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "serial_karna",
+      "type": "person",
+      "name": "Karna",
+      "relation": "mythological character in grandmother's television serial"
+     },
+     {
+      "id": "graphic_novel_karna",
+      "type": "person",
+      "name": "Karna",
+      "relation": "cyberpunk character in graphic novel"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Paati",
+      "folder": "kamala_grandmother"
+     },
+     {
+      "text": "Karna",
+      "folder": "serial_karna"
+     },
+     {
+      "text": "Karna",
+      "folder": "graphic_novel_karna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-01-22",
+    "text": "My sister Nitya told me that she finalized the sale of my old Samsung Galaxy A54 to an online Cashify technician this morning to finance her new graphics tablet.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nitya_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Nitya",
+      "folder": "nitya_sister"
+     },
+     {
+      "text": "she",
+      "folder": "nitya_sister"
+     },
+     {
+      "text": "Samsung Galaxy A54",
+      "folder": "samsung_phone"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-05",
+    "text": "The medical director has requested to review my recent blood diagnostic reports first thing on Monday morning before any clinical duties proceed.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The medical director",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_malini",
+     "dr_swaminathan"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-06",
+    "text": "I should clarify that it was Dr. Swaminathan at Cancer Institute Adyar who requested my blood reports to monitor my oncological recovery rather than Dr. Malini at our veterinary clinic.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_swaminathan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Swaminathan",
+      "folder": "dr_swaminathan"
+     },
+     {
+      "text": "Cancer Institute Adyar",
+      "folder": "cancer_institute_adyar"
+     },
+     {
+      "text": "Dr. Malini",
+      "folder": "dr_malini"
+     },
+     {
+      "text": "our veterinary clinic",
+      "folder": "adyar_animal_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-12",
+    "text": "Could you kindly clarify why Dr. Malini cancelled all her scheduled morning surgical procedures today when the operating theatre had already been prepared by our nursing staff?",
+    "kind": "question",
+    "about": "person",
+    "folder": "dr_malini",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Malini",
+      "folder": "dr_malini"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     430
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-18",
+    "text": "My father received the formal property deed documents for the Velachery flat from the owner Mr. Ramachandran so that our legal counsel can verify the title clearances.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_ramachandran",
+    "new_folders": [
+     {
+      "id": "mr_ramachandran",
+      "type": "person",
+      "name": "Mr. Ramachandran",
+      "relation": "property owner in Velachery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my father",
+      "folder": "sridhar_father"
+     },
+     {
+      "text": "Mr. Ramachandran",
+      "folder": "mr_ramachandran"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-24",
+    "text": "During our purchase discussions my father discovered that Mr. Ramachandran, who owns the apartment in Velachery, is the exact same gentleman we have been referring to as landlord Iyer sir.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_ramachandran",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mr_ramachandran",
+      "alias": "Iyer sir"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my father",
+      "folder": "sridhar_father"
+     },
+     {
+      "text": "Mr. Ramachandran",
+      "folder": "mr_ramachandran"
+     },
+     {
+      "text": "landlord Iyer sir",
+      "folder": "landlord_iyer"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mr_ramachandran",
+     "landlord_iyer"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-08",
+    "text": "I have formally closed my HDFC Housing Fixed Deposit and transferred the entire principal and accrued interest into my new SBI Special Home Savings Account to qualify for a preferential housing loan interest rate.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sbi_home_savings",
+      "type": "thing",
+      "name": "SBI Special Home Savings Account",
+      "relation": "my house purchase savings account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "HDFC Housing Fixed Deposit",
+      "folder": "hdfc_housing_fd"
+     },
+     {
+      "text": "SBI Special Home Savings Account",
+      "folder": "sbi_home_savings"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-20",
+    "text": "My father and I attended a seminar explaining the general Pradhan Mantri Awas Yojana housing subsidy framework, but my personal home loan application at State Bank of India is a distinct private transaction.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pm_awas_yojana",
+      "type": "thing",
+      "name": "Pradhan Mantri Awas Yojana",
+      "relation": "government housing subsidy scheme"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my father",
+      "folder": "sridhar_father"
+     },
+     {
+      "text": "Pradhan Mantri Awas Yojana",
+      "folder": "pm_awas_yojana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     96
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-02",
+    "text": "I am delighted to record that my annual oncology surveillance scans at Cancer Institute Adyar demonstrated complete remission with zero evidence of recurrence.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cancer Institute Adyar",
+      "folder": "cancer_institute_adyar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Role Title Confusion Across Distinct Organisations",
+    "description": "An ambiguous institutional title like 'the medical director' is used without specifying whether it denotes the speaker's veterinary clinic director or their hospital oncologist."
+   },
+   {
+    "id": "N2",
+    "name": "Honorary Kinship Honorific Applied to Non-relative",
+    "description": "A polite familial honorific such as 'Uncle' is applied to an unrelated neighbour or building secretary, misleading memory into classifying them as a biological relative."
+   },
+   {
+    "id": "N3",
+    "name": "Shared Household Asset Attributed to Single User",
+    "description": "The speaker uses first-person possessive framing like 'my scooter' for a vehicle owned, maintained, and operated collectively by multiple members of a multigenerational household."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is my current daily dosage of Levothyroxine?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where are my house purchase savings currently held?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who is currently serving as the chief medical director at Adyar Animal Clinic?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which staff locker is presently assigned to me at the clinic?",
+    "type": "current",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was I sleeping in late January 2025 during my cancer recovery?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-01-25"
+   },
+   {
+    "id": "q6",
+    "text": "What software system did our front desk use for entering patient appointments in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-04-10"
+   },
+   {
+    "id": "q7",
+    "text": "Where was my old Samsung Galaxy A54 kept in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": "2025-09-15"
+   },
+   {
+    "id": "q8",
+    "text": "Which Dr. Anand performed the complex joint stabilization surgery at our clinic?",
+    "type": "who",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who were the antibacterial drops intended for when prescribed in September 2025?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Dr. T.S. referenced during clinical governance meetings?",
+    "type": "who",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Which veterinary college did Dr. Malini graduate from before joining our clinic?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How much money did my sister Nitya receive when selling the Samsung smartphone to Cashify?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

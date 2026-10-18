@@ -1,0 +1,695 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_galaxy",
+     "type": "thing",
+     "name": "Samsung Galaxy",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "chantal",
+     "type": "person",
+     "name": "Chantal",
+     "relation": "my wife"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "yamaha_f150",
+     "type": "thing",
+     "name": "Yamaha F150",
+     "relation": "my outboard motor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "yamaha_f150",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "guy",
+   "new_folders": [
+    {
+     "id": "guy",
+     "type": "person",
+     "name": "Guy",
+     "relation": ""
+    },
+    {
+     "id": "marie",
+     "type": "person",
+     "name": "Marie",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "marie",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [
+    {
+     "id": "brother",
+     "type": "person",
+     "name": null,
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": [
+    "guy",
+    "brother"
+   ],
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "captain",
+     "type": "pet",
+     "name": "Captain",
+     "relation": "my puppy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_mbah",
+   "new_folders": [
+    {
+     "id": "dr_mbah",
+     "type": "person",
+     "name": "Dr. Mbah",
+     "relation": "Captain's vet"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jean_baptiste",
+   "new_folders": [
+    {
+     "id": "jean_baptiste",
+     "type": "person",
+     "name": "Jean-Baptiste",
+     "relation": "my friend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jb",
+   "new_folders": [
+    {
+     "id": "jb",
+     "type": "person",
+     "name": "JB",
+     "relation": "guy at the dock"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jean_baptiste",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "jean_baptiste",
+    "jb"
+   ],
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "amadou",
+   "new_folders": [
+    {
+     "id": "amadou",
+     "type": "person",
+     "name": "Amadou",
+     "relation": "my old boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "yamaha_f150",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "organisation",
+   "folder": "douala_port_authority",
+   "new_folders": [
+    {
+     "id": "douala_port_authority",
+     "type": "organisation",
+     "name": "Douala Port Authority",
+     "relation": "my former employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "douala_port_authority",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "diploma",
+     "type": "thing",
+     "name": "marine engineering diploma",
+     "relation": "my diploma"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "awa",
+   "new_folders": [
+    {
+     "id": "awa",
+     "type": "person",
+     "name": "Awa",
+     "relation": "my niece"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "van",
+     "type": "thing",
+     "name": "Old Reliable",
+     "relation": "our family van"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "toyota_hilux",
+     "type": "thing",
+     "name": "Old Reliable",
+     "relation": "my truck"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "mechanic_crew",
+   "new_folders": [
+    {
+     "id": "mechanic_crew",
+     "type": "group",
+     "name": null,
+     "relation": "mechanic crew at the dock"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "correction",
+   "about": "group",
+   "folder": "mechanic_crew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s36"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "brian",
+   "new_folders": [
+    {
+     "id": "brian",
+     "type": "person",
+     "name": "Brian",
+     "relation": "my friend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "brian",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "amandine",
+   "new_folders": [
+    {
+     "id": "amandine",
+     "type": "person",
+     "name": "Amandine",
+     "relation": "my daughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "amandine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jean_baptiste",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "jean_baptiste",
+    "new_folder": {
+     "id": "jb",
+     "type": "person",
+     "name": "JB",
+     "relation": "fisherman at the dock"
+    },
+    "move": [
+     "s20"
+    ]
+   }
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "amandine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s44"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "pixel",
+     "type": "thing",
+     "name": "Pixel",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s47"
+  ],
+  "q2": [
+   "s46"
+  ],
+  "q3": [
+   "s48"
+  ],
+  "q4": [
+   "s22"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s44"
+  ],
+  "q7": [
+   "s34"
+  ],
+  "q8": [
+   "s20"
+  ],
+  "q9": [
+   "s14"
+  ],
+  "q10": [
+   "s15"
+  ],
+  "q11": [
+   "s42"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

@@ -1,0 +1,8 @@
+blind: 9 people voted, 409 statements, 111 questions
+  kind     writer=auditor1  89.7%  writer=auditor2   0.0%  all three   0.0%  2-of-3  89.7%
+  about    writer=auditor1  87.3%  writer=auditor2   0.0%  all three   0.0%  2-of-3  87.3%
+  folder   writer=auditor1  82.4%  writer=auditor2   0.0%  all three   0.0%  2-of-3  82.4%
+  merge    writer=auditor1  99.8%  writer=auditor2  99.8%  all three  99.5%  2-of-3 100.0%
+  split    writer=auditor1  99.3%  writer=auditor2  99.5%  all three  99.3%  2-of-3 100.0%
+  replaces pairs kept by 2 of 3: 55/105
+  question answers: voted set = writer's 91/111

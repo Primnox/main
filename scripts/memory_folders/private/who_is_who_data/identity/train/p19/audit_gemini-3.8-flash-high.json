@@ -1,0 +1,729 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "aline",
+     "type": "person",
+     "name": "Aline",
+     "relation": "my wife"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "iphone",
+   "new_folders": [
+    {
+     "id": "iphone",
+     "type": "thing",
+     "name": "iPhone",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hilux",
+   "new_folders": [
+    {
+     "id": "hilux",
+     "type": "thing",
+     "name": "Hilux",
+     "relation": "our patrol truck"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "chantal",
+   "new_folders": [
+    {
+     "id": "chantal",
+     "type": "person",
+     "name": "Chantal",
+     "relation": "my manager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "thierry",
+   "new_folders": [
+    {
+     "id": "thierry",
+     "type": "person",
+     "name": "Thierry",
+     "relation": "colleague"
+    },
+    {
+     "id": "tracking_team",
+     "type": "group",
+     "name": "tracking team",
+     "relation": "my team"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mugisha_guide",
+     "type": "person",
+     "name": "Mugisha",
+     "relation": "tour guide"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "max_dog",
+   "new_folders": [
+    {
+     "id": "max_dog",
+     "type": "pet",
+     "name": "Max",
+     "relation": "my dog"
+    },
+    {
+     "id": "max_nephew",
+     "type": "person",
+     "name": "Max",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kwita_izina",
+   "new_folders": [
+    {
+     "id": "kwita_izina",
+     "type": "event",
+     "name": "Kwita Izina",
+     "relation": "annual gorilla naming ceremony"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "chantal",
+   "new_folders": [
+    {
+     "id": "wildlife_department",
+     "type": "organisation",
+     "name": "wildlife department",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [
+    {
+     "id": "bosco",
+     "type": "person",
+     "name": "Bosco",
+     "relation": "my manager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dian_fossey_bio",
+     "type": "thing",
+     "name": "biography about Dian Fossey",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "the_eagle",
+   "new_folders": [
+    {
+     "id": "the_eagle",
+     "type": "person",
+     "name": "the eagle",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "bosco",
+    "the_eagle"
+   ],
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "tracking_team",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aline_sister",
+   "new_folders": [
+    {
+     "id": "aline_sister",
+     "type": "person",
+     "name": null,
+     "relation": "my wife's sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "aline_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "chantal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "land",
+     "type": "thing",
+     "name": "plot of land near the lake",
+     "relation": "my land"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "aline",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "dji_drone",
+   "new_folders": [
+    {
+     "id": "dji_drone",
+     "type": "thing",
+     "name": "DJI drone",
+     "relation": "aerial scout for the team"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_galaxy",
+     "type": "thing",
+     "name": "Samsung Galaxy",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "land_cruiser",
+   "new_folders": [
+    {
+     "id": "land_cruiser",
+     "type": "thing",
+     "name": "Land Cruiser",
+     "relation": "patrol vehicle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "max_dog",
+    "max_nephew"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "max_dog",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "aline_parents",
+     "type": "group",
+     "name": null,
+     "relation": "my wife's parents"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "thierry",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "chantal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "max_dog",
+    "max_nephew"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "max_nephew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "tracking_team",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "mugisha_dnd",
+   "new_folders": [
+    {
+     "id": "mugisha_dnd",
+     "type": "person",
+     "name": "Mugisha",
+     "relation": "my D&D character"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ibuprofen",
+     "type": "thing",
+     "name": "ibuprofen",
+     "relation": "my medication"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s43"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "chantal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "bosco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "bosco",
+    "new_folder": {
+     "id": "bosco_mechanic",
+     "type": "person",
+     "name": "Bosco",
+     "relation": "mechanic"
+    },
+    "move": [
+     "s46"
+    ]
+   }
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aline",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s15"
+  ],
+  "q2": [
+   "s29"
+  ],
+  "q3": [
+   "s27"
+  ],
+  "q4": [
+   "s44"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s43"
+  ],
+  "q8": [
+   "s40"
+  ],
+  "q9": [
+   "s7"
+  ],
+  "q10": [
+   "s46",
+   "s47"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

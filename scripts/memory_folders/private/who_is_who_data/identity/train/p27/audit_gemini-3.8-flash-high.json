@@ -1,0 +1,806 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "surti_mosque",
+     "type": "place",
+     "name": "Surti Sunni Jamia Mosque",
+     "relation": "former workplace"
+    },
+    {
+     "id": "flat_28th_st",
+     "type": "place",
+     "name": "28th street flat",
+     "relation": "my home"
+    },
+    {
+     "id": "zaw",
+     "type": "person",
+     "name": "Zaw",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "ba",
+     "type": "person",
+     "name": "Ba",
+     "relation": "my flatmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "zaw",
+   "new_folders": [
+    {
+     "id": "lucky_tea_house",
+     "type": "place",
+     "name": "Lucky Tea House",
+     "relation": "Zaw's workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "teak_cane",
+     "type": "thing",
+     "name": "old carved teak cane",
+     "relation": "my walking stick"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "u_san",
+   "new_folders": [
+    {
+     "id": "u_san",
+     "type": "person",
+     "name": "U San",
+     "relation": "my landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "flat_28th_st",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "san_shar",
+   "new_folders": [
+    {
+     "id": "san_shar",
+     "type": "person",
+     "name": "Detective San Shar",
+     "relation": "radio drama character"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "aluminum_cane",
+     "type": "thing",
+     "name": "lightweight aluminum cane",
+     "relation": "my walking stick"
+    },
+    {
+     "id": "bogyoke_market",
+     "type": "place",
+     "name": "Bogyoke market",
+     "relation": "market"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_tin",
+     "type": "person",
+     "name": "Dr. Tin",
+     "relation": "my doctor"
+    },
+    {
+     "id": "muslim_free_hospital",
+     "type": "place",
+     "name": "Muslim Free Hospital",
+     "relation": "hospital"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "zaw",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "hashim",
+   "new_folders": [
+    {
+     "id": "u_htun",
+     "type": "person",
+     "name": "U Htun",
+     "relation": "my lawyer"
+    },
+    {
+     "id": "hashim",
+     "type": "person",
+     "name": "Hashim",
+     "relation": "my late brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "ward_committee",
+   "new_folders": [
+    {
+     "id": "pabedan_elders",
+     "type": "group",
+     "name": "Pabedan Elders Viber group",
+     "relation": "my Viber group"
+    },
+    {
+     "id": "ward_committee",
+     "type": "organisation",
+     "name": "Ward committee",
+     "relation": "township ward committee"
+    },
+    {
+     "id": "township_office",
+     "type": "place",
+     "name": "township office",
+     "relation": "government office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lucky_tea_house",
+   "new_folders": [
+    {
+     "id": "u_hla",
+     "type": "person",
+     "name": "U Hla",
+     "relation": "founder of Lucky Tea House"
+    },
+    {
+     "id": "ko_myint",
+     "type": "person",
+     "name": "Ko Myint",
+     "relation": "owner of Lucky Tea House"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ba",
+   "new_folders": [
+    {
+     "id": "seiko_clock",
+     "type": "thing",
+     "name": "vintage Seiko wall clock",
+     "relation": "kitchen wall clock"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brass_prayer_clock",
+   "new_folders": [
+    {
+     "id": "brass_prayer_clock",
+     "type": "thing",
+     "name": "brass prayer clock",
+     "relation": "my clock at Surti Mosque"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "seiko_clock",
+    "brass_prayer_clock"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "seiko_clock",
+   "new_folders": [
+    {
+     "id": "sule_repair_shop",
+     "type": "place",
+     "name": "Sule repair shop",
+     "relation": "watch repair shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "hashim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "zaw",
+   "new_folders": [
+    {
+     "id": "min_gyi",
+     "type": "pet",
+     "name": "Min Gyi",
+     "relation": "Zaw's kitten"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tin_win",
+   "new_folders": [
+    {
+     "id": "tin_win",
+     "type": "person",
+     "name": "Tin Win",
+     "relation": "chairman of Surti Mosque committee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "zaw",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tin_win",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "tin_win",
+    "dr_tin"
+   ],
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daw_mya",
+   "new_folders": [
+    {
+     "id": "daw_mya",
+     "type": "person",
+     "name": "Daw Mya",
+     "relation": "my landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "min_gyi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_cousin",
+   "new_folders": [
+    {
+     "id": "bilal_cousin",
+     "type": "person",
+     "name": "Bilal",
+     "relation": "my cousin"
+    },
+    {
+     "id": "mawlamyine",
+     "type": "place",
+     "name": "Mawlamyine",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "flat_28th_st",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "market_29th_st",
+     "type": "place",
+     "name": "29th street market",
+     "relation": "market"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tin_win",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "tin_win",
+    "new_folder": {
+     "id": "dr_tin_maung",
+     "type": "person",
+     "name": "Dr. Tin Maung",
+     "relation": "my doctor"
+    },
+    "move": []
+   }
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hashim",
+   "new_folders": [
+    {
+     "id": "mawlamyine_court",
+     "type": "place",
+     "name": "Mawlamyine court",
+     "relation": "court"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ba",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kbz_bank",
+     "type": "organisation",
+     "name": "KBZ bank",
+     "relation": "my bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "water_cooler_project",
+     "type": "activity",
+     "name": "Mosque Water Cooler Project",
+     "relation": "charity project at Surti Mosque"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "zaw",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "water_cooler_project",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_nephew",
+   "new_folders": [
+    {
+     "id": "bilal_nephew",
+     "type": "person",
+     "name": "Bilal",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "bilal_cousin",
+    "bilal_nephew"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_nephew",
+   "new_folders": [
+    {
+     "id": "hostel_30th_st",
+     "type": "place",
+     "name": "30th street hostel",
+     "relation": "nephew Bilal's hostel"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_brother",
+   "new_folders": [
+    {
+     "id": "bilal_brother",
+     "type": "person",
+     "name": "Bilal",
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "bilal_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s44"
+   ],
+   "merge": [
+    "bilal_cousin",
+    "bilal_brother"
+   ],
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal_nephew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "spectacles",
+     "type": "thing",
+     "name": "spectacles",
+     "relation": "my spectacles"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s48"
+  ],
+  "q2": [
+   "s35"
+  ],
+  "q3": [
+   "s28"
+  ],
+  "q4": [
+   "s8"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s5"
+  ],
+  "q8": [
+   "s45"
+  ],
+  "q9": [
+   "s43"
+  ],
+  "q10": [
+   "s31"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "Y",
+ "who": "a pastry chef in rural Ireland, 22, married, no children; health: high blood pressure; money: saving for a house",
+ "style": [
+  "sarcastic humour",
+  "lots of typos and no capital letters"
+ ],
+ "today": "2026-09-17",
+ "cases": [
+  18,
+  33,
+  72,
+  90,
+  100,
+  120,
+  121,
+  122,
+  316,
+  323,
+  324,
+  329,
+  427,
+  465
+ ],
+ "combos": [
+  "E"
+ ]
+}

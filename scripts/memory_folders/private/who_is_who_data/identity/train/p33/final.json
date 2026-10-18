@@ -1,0 +1,1695 @@
+[
+ {
+  "scenario": "aya-beirut-porter",
+  "speaker": "Aya",
+  "today": "2026-08-14",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-10",
+    "text": "Starting my third week pushing gurneys at Geitaoui Hospital, my calves are made of steel now 💀",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "geitaoui_hospital",
+      "type": "organisation",
+      "name": "Geitaoui Hospital",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Geitaoui Hospital",
+      "folder": "geitaoui_hospital"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-18",
+    "text": "My porter supervisor Salim gave me the orthopedic ward pager today, says I am the only one who does not get lost in the basement tunnels 📟",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "salim_supervisor",
+      "type": "person",
+      "name": "Salim",
+      "relation": "my porter supervisor at Geitaoui Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salim",
+      "folder": "salim_supervisor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-25",
+    "text": "Sharing a cramped bedroom with Bassam in our family flat is exhausting, he stays up until 3am screaming at FIFA 🎮🙄",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bassam_brother",
+      "type": "person",
+      "name": "Bassam",
+      "relation": "my younger brother"
+     },
+     {
+      "id": "family_flat",
+      "type": "place",
+      "name": "Family flat in Achrafieh",
+      "relation": "our family home"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     },
+     {
+      "text": "our family flat",
+      "folder": "family_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-02",
+    "text": "Officially assigned to the 3rd floor orthopedic ward for the morning shift, non-stop bed hauling 🛏️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "orthopedic_ward",
+      "type": "place",
+      "name": "Orthopedic Ward 3rd Floor",
+      "relation": "my assigned ward at Geitaoui Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "3rd floor orthopedic ward",
+      "folder": "orthopedic_ward"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-09",
+    "text": "Dr. Haddad, the chief of orthopedics, complained that porters take too long transferring patients to radiology 🩻",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_haddad_ortho",
+    "new_folders": [
+     {
+      "id": "dr_haddad_ortho",
+      "type": "person",
+      "name": "Dr. Haddad",
+      "relation": "chief of orthopedics at Geitaoui Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "dr_haddad_ortho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-15",
+    "text": "Sami got hired for the night shift at the Hamra bakery, at least he brings home fresh manaeesh at sunrise 🥖",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sami_partner",
+    "new_folders": [
+     {
+      "id": "sami_partner",
+      "type": "person",
+      "name": "Sami",
+      "relation": "my boyfriend"
+     },
+     {
+      "id": "hamra_bakery",
+      "type": "organisation",
+      "name": "Hamra bakery",
+      "relation": "Sami's employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sami",
+      "folder": "sami_partner"
+     },
+     {
+      "text": "Hamra bakery",
+      "folder": "hamra_bakery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-22",
+    "text": "Doing evening food runs on Bassam's Toters courier account while my own driver registration is pending 🛵💸",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "toters_company",
+      "type": "organisation",
+      "name": "Toters",
+      "relation": "delivery platform I gig for"
+     },
+     {
+      "id": "bassam_toters_account",
+      "type": "thing",
+      "name": "Bassam's Toters courier account",
+      "relation": "courier account in Bassam's name"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     },
+     {
+      "text": "Toters",
+      "folder": "toters_company"
+     },
+     {
+      "text": "Bassam's Toters courier account",
+      "folder": "bassam_toters_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     98
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-05",
+    "text": "Cashed out my Toters delivery money at the OMT branch near Sassine square to buy groceries for Teta 💵",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "omt_sassine",
+      "type": "organisation",
+      "name": "OMT Sassine Branch",
+      "relation": "cash transfer branch in Sassine"
+     },
+     {
+      "id": "teta_leila",
+      "type": "person",
+      "name": "Leila",
+      "relation": "my grandmother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toters",
+      "folder": "toters_company"
+     },
+     {
+      "text": "OMT branch near Sassine square",
+      "folder": "omt_sassine"
+     },
+     {
+      "text": "Teta",
+      "folder": "teta_leila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-18",
+    "text": "All Toters drivers have to pick up our insulated thermal boxes from the Mar Mikhael dispatch hub now 📦",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toters_mar_mikhael",
+    "new_folders": [
+     {
+      "id": "toters_mar_mikhael",
+      "type": "place",
+      "name": "Toters Mar Mikhael Hub",
+      "relation": "Toters dispatch hub in Mar Mikhael"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toters",
+      "folder": "toters_company"
+     },
+     {
+      "text": "Mar Mikhael dispatch hub",
+      "folder": "toters_mar_mikhael"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-02",
+    "text": "Our downstairs neighbour Jad yelled at Bassam for revving his motorcycle in the building entrance again 🙄",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jad_neighbour",
+    "new_folders": [
+     {
+      "id": "jad_neighbour",
+      "type": "person",
+      "name": "Jad",
+      "relation": "downstairs neighbour in building"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our downstairs neighbour Jad",
+      "folder": "jad_neighbour"
+     },
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-16",
+    "text": "Started taking daily Elevit multivitamin pills because my iron levels are completely in the gutter 💊",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "elevit_vitamins",
+      "type": "thing",
+      "name": "Elevit",
+      "relation": "my daily multivitamin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elevit",
+      "folder": "elevit_vitamins"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-28",
+    "text": "Signed up at Iron Beirut gym for cheap student rates, a friendly guy named Jad showed me where the lockers are 💪",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "iron_beirut_gym",
+      "type": "place",
+      "name": "Iron Beirut Gym",
+      "relation": "gym I joined"
+     },
+     {
+      "id": "jad_gym",
+      "type": "person",
+      "name": "Jad",
+      "relation": "guy at Iron Beirut gym"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Iron Beirut gym",
+      "folder": "iron_beirut_gym"
+     },
+     {
+      "text": "Jad",
+      "folder": "jad_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-10",
+    "text": "Ran into Jad on the stairs and he asked if my shift was finally over 🏃‍♂️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jad",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "jad_neighbour",
+     "jad_gym"
+    ],
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-11",
+    "text": "I meant neighbour Jad on our apartment staircase, the gym one only speaks to me near the squat rack lol 💀",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Jad",
+      "folder": "jad_neighbour"
+     },
+     {
+      "text": "the gym one",
+      "folder": "jad_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     434
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-22",
+    "text": "Teta Leila has to take Glucophage 500mg every morning with breakfast for her diabetes 💊",
+    "kind": "fact",
+    "about": "person",
+    "folder": "teta_leila",
+    "new_folders": [
+     {
+      "id": "glucophage_med",
+      "type": "thing",
+      "name": "Glucophage 500mg",
+      "relation": "Teta Leila's diabetes medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Teta Leila",
+      "folder": "teta_leila"
+     },
+     {
+      "text": "Glucophage 500mg",
+      "folder": "glucophage_med"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-05",
+    "text": "Salim got transferred to hospital logistics, so our new head porter supervisor is Claudine 🫡",
+    "kind": "fact",
+    "about": "person",
+    "folder": "claudine_supervisor",
+    "new_folders": [
+     {
+      "id": "claudine_supervisor",
+      "type": "person",
+      "name": "Claudine",
+      "relation": "head porter supervisor at Geitaoui Hospital"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "salim_supervisor",
+      "relation": "former porter supervisor, transferred to logistics"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Salim",
+      "folder": "salim_supervisor"
+     },
+     {
+      "text": "Claudine",
+      "folder": "claudine_supervisor"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-19",
+    "text": "Ammou Fadi gave me his red Yamaha Jog scooter so I stop borrowing Mama's car for night gigs 🛵",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "fadi_uncle",
+      "type": "person",
+      "name": "Fadi",
+      "relation": "my uncle"
+     },
+     {
+      "id": "yamaha_moped",
+      "type": "thing",
+      "name": "Yamaha Jog scooter",
+      "relation": "Ammou Fadi's red scooter lent to me"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ammou Fadi",
+      "folder": "fadi_uncle"
+     },
+     {
+      "text": "red Yamaha Jog scooter",
+      "folder": "yamaha_moped"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-03",
+    "text": "Ammou Fadi saw a scratch on the exhaust and shouted he refuses to be my uncle if I ruin his ride 🙄",
+    "kind": "quote",
+    "about": "person",
+    "folder": "fadi_uncle",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ammou Fadi",
+      "folder": "fadi_uncle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     429
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-18",
+    "text": "Elevit was making me violently nauseous every morning, so I switched to Pregnacare gummies instead 🍓",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pregnacare_vitamins",
+      "type": "thing",
+      "name": "Pregnacare gummies",
+      "relation": "my daily multivitamin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elevit",
+      "folder": "elevit_vitamins"
+     },
+     {
+      "text": "Pregnacare gummies",
+      "folder": "pregnacare_vitamins"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-04",
+    "text": "Wait, neighbour Jad told Mama he works out at Iron Beirut gym and rides that red scooter, so the guy at the gym is neighbour Jad after all haha 🤦‍♀️",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jad_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Jad",
+      "folder": "jad_neighbour"
+     },
+     {
+      "text": "Iron Beirut gym",
+      "folder": "iron_beirut_gym"
+     },
+     {
+      "text": "the guy at the gym",
+      "folder": "jad_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "jad_neighbour",
+     "jad_gym"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-20",
+    "text": "Sunday lunch at Teta Leila's is always a loud circus, but this Sunday's lunch was quiet because Bassam stayed in bed 🕊️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sunday_family_lunch",
+    "new_folders": [
+     {
+      "id": "sunday_family_lunch",
+      "type": "activity",
+      "name": "Sunday family lunch at Teta Leila's",
+      "relation": "weekly family lunch gathering"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sunday lunch at Teta Leila's",
+      "folder": "sunday_family_lunch"
+     },
+     {
+      "text": "this Sunday's lunch",
+      "folder": "sunday_family_lunch"
+     },
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-12-08",
+    "text": "Left my badge and walkie-talkie with Tarek at the porter station, finally out of this madhouse for 48 hours ✌️💀",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tarek_porter",
+      "type": "person",
+      "name": "Tarek",
+      "relation": "fellow hospital porter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tarek",
+      "folder": "tarek_porter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-22",
+    "text": "My cousin Maya came over from Tripoli to help Mama make maamoul for the holidays 🥮",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maya_cousin",
+    "new_folders": [
+     {
+      "id": "maya_cousin",
+      "type": "person",
+      "name": "Maya",
+      "relation": "my cousin from Tripoli"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Maya",
+      "folder": "maya_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-01-15",
+    "text": "Nurse Maya in the maternity ward gave me extra sterile gloves because the ground floor stock was empty 🧤",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maya_nurse",
+    "new_folders": [
+     {
+      "id": "maya_nurse",
+      "type": "person",
+      "name": "Maya",
+      "relation": "maternity ward nurse at Geitaoui Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nurse Maya",
+      "folder": "maya_nurse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-05",
+    "text": "Tarek and Elie and I run the anonymous @BedPusher961 meme account, but Elie posted that broken stretcher reel today and now everyone is buzzing 😂",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bedpusher961_account",
+    "new_folders": [
+     {
+      "id": "elie_porter",
+      "type": "person",
+      "name": "Elie",
+      "relation": "fellow hospital porter"
+     },
+     {
+      "id": "bedpusher961_account",
+      "type": "thing",
+      "name": "@BedPusher961",
+      "relation": "shared anonymous meme account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tarek",
+      "folder": "tarek_porter"
+     },
+     {
+      "text": "Elie",
+      "folder": "elie_porter"
+     },
+     {
+      "text": "@BedPusher961",
+      "folder": "bedpusher961_account"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-24",
+    "text": "Ran up to Nurse Rima with patient files only for her to snap 'I am Reem, Rima is on lunch' 😭 identical twin nurses are a hazard",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "reem_nurse",
+      "type": "person",
+      "name": "Reem",
+      "relation": "nurse at Geitaoui Hospital, twin of Rima"
+     },
+     {
+      "id": "rima_nurse",
+      "type": "person",
+      "name": "Rima",
+      "relation": "nurse at Geitaoui Hospital, twin of Reem"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nurse Rima",
+      "folder": "rima_nurse"
+     },
+     {
+      "text": "Reem",
+      "folder": "reem_nurse"
+     },
+     {
+      "text": "Rima",
+      "folder": "rima_nurse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     105
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-03-12",
+    "text": "There is this VIP patient in 410 demanding room service, let's call him Sultan Suleiman... actually scratch that, he is King Farouk now after snapping his fingers at me 👑",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vip_patient",
+    "new_folders": [
+     {
+      "id": "vip_patient",
+      "type": "person",
+      "name": "King Farouk",
+      "relation": "demanding VIP patient in room 410"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sultan Suleiman",
+      "folder": "vip_patient"
+     },
+     {
+      "text": "King Farouk",
+      "folder": "vip_patient"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     412
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-04-05",
+    "text": "Peugeot scooters are total garbage, but the local Peugeot garage in Dora fixed my moped's brake line in twenty minutes 🛠️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "peugeot_dora_garage",
+    "new_folders": [
+     {
+      "id": "peugeot_brand",
+      "type": "organisation",
+      "name": "Peugeot",
+      "relation": "vehicle manufacturer brand"
+     },
+     {
+      "id": "peugeot_dora_garage",
+      "type": "organisation",
+      "name": "Peugeot Dora Garage",
+      "relation": "independent repair garage in Dora"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Peugeot",
+      "folder": "peugeot_brand"
+     },
+     {
+      "text": "Peugeot garage in Dora",
+      "folder": "peugeot_dora_garage"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     97
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-05-02",
+    "text": "Took two positive pregnancy tests this morning, Sami almost fainted into his coffee cup ☕👶",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sami",
+      "folder": "sami_partner"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-05-14",
+    "text": "Dr. Haddad did my first clinic scan; the chickpea was measuring 2 centimetres on the monitor today, pure sass already 🫘❤️",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "the_chickpea",
+    "new_folders": [
+     {
+      "id": "dr_haddad_obgyn",
+      "type": "person",
+      "name": "Dr. Haddad",
+      "relation": "my OB/GYN doctor at Geitaoui Hospital clinic"
+     },
+     {
+      "id": "the_chickpea",
+      "type": "thing",
+      "name": "The Chickpea",
+      "relation": "provisional fetal nickname for my baby"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "dr_haddad_obgyn"
+     },
+     {
+      "text": "the chickpea",
+      "folder": "the_chickpea"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-05-20",
+    "text": "Watched a poor girl pass out cold from morning sickness in the hospital lobby, thankful my nausea is just dry heaving so far 🤢",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-05-28",
+    "text": "Dr. Haddad signed my shift restriction form for light duties today 📄",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dr_haddad_obgyn",
+     "dr_haddad_ortho"
+    ],
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-29",
+    "text": "Dr. Haddad in orthopedics approved it with zero drama, didn't even yell about missing morning rounds 🙌",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_haddad_ortho",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad in orthopedics",
+      "folder": "dr_haddad_ortho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-06-08",
+    "text": "Claudine moved me off heavy lifting in orthopedics, transferred my porter shifts to pediatrics on the 2nd floor 🧸",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pediatrics_ward",
+      "type": "place",
+      "name": "Pediatrics Ward 2nd Floor",
+      "relation": "my assigned ward at Geitaoui Hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Claudine",
+      "folder": "claudine_supervisor"
+     },
+     {
+      "text": "orthopedics",
+      "folder": "orthopedic_ward"
+     },
+     {
+      "text": "pediatrics on the 2nd floor",
+      "folder": "pediatrics_ward"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-06-15",
+    "text": "Booked my 12-week nuchal translucency scan with Dr. Haddad for July 14 at the hospital clinic 📅",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "dr_haddad_obgyn"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-22",
+    "text": "My own official Toters courier profile finally got approved, no more delivering under Bassam's name 🎉",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "aya_toters_account",
+      "type": "thing",
+      "name": "Aya's Toters courier account",
+      "relation": "my personal Toters courier account"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toters",
+      "folder": "toters_company"
+     },
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-06-29",
+    "text": "Hold on 💀 neighbour Jad was arguing with the concierge downstairs while gym Jad literally jogged past with a shaker, they are two completely different people!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jad_neighbour",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "neighbour Jad",
+      "folder": "jad_neighbour"
+     },
+     {
+      "text": "gym Jad",
+      "folder": "jad_gym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "jad_neighbour",
+     "new_folder": {
+      "id": "jad_gym",
+      "type": "person",
+      "name": "Jad",
+      "relation": "guy at Iron Beirut gym"
+     },
+     "move": [
+      "s12"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-07-06",
+    "text": "Toters shut down the Mar Mikhael hub, all drivers have to report to the new Badaro dispatch depot starting today 🛵",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toters_badaro",
+    "new_folders": [
+     {
+      "id": "toters_badaro",
+      "type": "place",
+      "name": "Toters Badaro Depot",
+      "relation": "Toters dispatch hub in Badaro"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Toters",
+      "folder": "toters_company"
+     },
+     {
+      "text": "Mar Mikhael hub",
+      "folder": "toters_mar_mikhael"
+     },
+     {
+      "text": "Badaro dispatch depot",
+      "folder": "toters_badaro"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-07-11",
+    "text": "Dr. Haddad got called into emergency surgery, so she rescheduled my 12-week ultrasound from July 14 to July 18 🏥",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "dr_haddad_obgyn"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-07-16",
+    "text": "Maya sent me 25 dollars on Whish Money to buy baby clothes this afternoon 🍼",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "whish_money",
+      "type": "organisation",
+      "name": "Whish Money",
+      "relation": "digital financial services app"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Maya",
+      "folder": "ask"
+     },
+     {
+      "text": "Whish Money",
+      "folder": "whish_money"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "maya_cousin",
+     "maya_nurse"
+    ],
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-17",
+    "text": "Cousin Maya always spoils me, she wants to be the godmother so bad 🥰",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maya_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cousin Maya",
+      "folder": "maya_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-22",
+    "text": "Sami quit the Hamra bakery night shifts and started driving a licensed airport taxi with his uncle 🚕",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sami_partner",
+    "new_folders": [
+     {
+      "id": "airport_taxi",
+      "type": "organisation",
+      "name": "Airport Taxi Service",
+      "relation": "Sami's new driving work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sami",
+      "folder": "sami_partner"
+     },
+     {
+      "text": "Hamra bakery",
+      "folder": "hamra_bakery"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-26",
+    "text": "Claudine told us the hospital administration approved a 75 dollar cost-of-living stipend for support staff this month 💵",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "geitaoui_hospital",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Claudine",
+      "folder": "claudine_supervisor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-30",
+    "text": "Switched all my gig earnings and payouts from OMT to Whish Money because there are zero cashout fees 📱",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "OMT",
+      "folder": "omt_sassine"
+     },
+     {
+      "text": "Whish Money",
+      "folder": "whish_money"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-08-02",
+    "text": "Ammou shouted from the balcony that someone blocked his parking spot again 🚗",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ammou",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "fadi_uncle",
+     "new"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-08-04",
+    "text": "Ammou Fadi gave Bassam and me his spare back room so we can set up a proper crib for the baby 🛏️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ammou Fadi",
+      "folder": "fadi_uncle"
+     },
+     {
+      "text": "Bassam",
+      "folder": "bassam_brother"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-07",
+    "text": "Turns out the guy at Iron Beirut gym is named Hadi, not Jad; he had his real name stitched right on his gym bag 😭",
+    "kind": "correction",
+    "about": "person",
+    "folder": "jad_gym",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "jad_gym",
+      "name": "Hadi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Iron Beirut gym",
+      "folder": "iron_beirut_gym"
+     },
+     {
+      "text": "Hadi",
+      "folder": "jad_gym"
+     },
+     {
+      "text": "Jad",
+      "folder": "jad_gym"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-10",
+    "text": "Doctor increased Teta Leila's Glucophage from 500mg to 850mg because her fasting sugar was still high 🩺",
+    "kind": "fact",
+    "about": "person",
+    "folder": "teta_leila",
+    "new_folders": [
+     {
+      "id": "glucophage_850",
+      "type": "thing",
+      "name": "Glucophage 850mg",
+      "relation": "Teta Leila's updated diabetes medication"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Teta Leila",
+      "folder": "teta_leila"
+     },
+     {
+      "text": "Glucophage",
+      "folder": "glucophage_med"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-08-11",
+    "text": "Scheduled my 20-week anatomy ultrasound scan with Dr. Haddad for September 18 at the clinic 🩺",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Haddad",
+      "folder": "dr_haddad_obgyn"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Provisional Fetal Working Title",
+    "description": "A playful, affectionate nickname assigned to an unborn child during pregnancy, creating a placeholder entity that must not be confused with an existing living person, pet, or physical object."
+   },
+   {
+    "id": "N2",
+    "name": "Informal Intra-Family Vehicle Transfer",
+    "description": "A motor vehicle handed over informally between family members for primary daily use while legal ownership, registration paperwork, and parking liability remain under the original relative's name."
+   },
+   {
+    "id": "N3",
+    "name": "Ambiguous Kinship Honorific Without Given Name",
+    "description": "Using an elder kinship title like 'Ammou' or 'Teta' in isolation without a personal name, leaving ambiguous whether it refers to a specific known relative or a generic neighbourhood elder."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Which hospital ward do I currently work in?",
+    "type": "current",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What dose of Glucophage is Teta taking now?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What app do I use to withdraw my courier earnings now?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What job does Sami have right now?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where did I pick up my Toters delivery box back in summer 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q6",
+    "text": "Who was supervising my porter shifts back in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q7",
+    "text": "Whose delivery account was I using when I first started doing food delivery in May 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q8",
+    "text": "What is the actual name of that guy from Iron Beirut gym?",
+    "type": "who",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Maya sent me money for the baby on Whish?",
+    "type": "who",
+    "answer_ids": [
+     "s40",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which Dr. Haddad signed my shift restriction form for light duties?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Did the baby's gender reveal happen at Teta's house?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What brand of baby stroller did Sami buy from the mall in Dbayeh?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

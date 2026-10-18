@@ -108,9 +108,7 @@
     "id": "s18",
     "date": "2025-03-05",
     "text": "i thought my monthly student loan repayment to arab bank was 120 jod but i checked the direct debit slip and it is actually 165 jod every month",
-    "replaces": [
-     "s1"
-    ]
+    "replaces": []
    },
    {
     "id": "s19",
@@ -196,9 +194,7 @@
     "id": "s32",
     "date": "2025-06-25",
     "text": "the court administration told me that nadia covering my session was just a temporary delegation for one day and my permanent roster at amman court is unchanged",
-    "replaces": [
-     "s31"
-    ]
+    "replaces": []
    },
    {
     "id": "s33",
@@ -280,9 +276,7 @@
     "id": "s45",
     "date": "2025-12-08",
     "text": "i finally confirmed that the court session was held in hall 5 as the court clerk stated",
-    "replaces": [
-     "s44"
-    ]
+    "replaces": []
    },
    {
     "id": "s46",
@@ -294,17 +288,13 @@
     "id": "s47",
     "date": "2026-02-02",
     "text": "kareem haddad from the salt centre started his new job as accessibility director at the ministry of social development this week",
-    "replaces": [
-     "s4"
-    ]
+    "replaces": []
    },
    {
     "id": "s48",
     "date": "2026-02-18",
     "text": "i paid off a 500 jod lump sum toward my arab bank debt balance so the remaining loan balance is now 3535 jod",
-    "replaces": [
-     "s18"
-    ]
+    "replaces": []
    },
    {
     "id": "s49",
@@ -313,7 +303,28 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s1",
+    "s18"
+   ],
+   [
+    "s31",
+    "s32"
+   ],
+   [
+    "s44",
+    "s45"
+   ],
+   [
+    "s4",
+    "s47"
+   ],
+   [
+    "s18",
+    "s48"
+   ]
+  ]
  },
  {
   "scenario": "nestor-guatemalacity-auditor",
@@ -564,9 +575,7 @@
     "id": "s39",
     "date": "2026-08-18",
     "text": "The coffee cooperative in Antigua wired the remaining eighty thousand quetzales to my bank account so Hector's estate distribution is officially finished.",
-    "replaces": [
-     "s2"
-    ]
+    "replaces": []
    },
    {
     "id": "s40",
@@ -595,7 +604,12 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s2",
+    "s39"
+   ]
+  ]
  },
  {
   "scenario": "nabin-kathmandu-prison-officer",
@@ -664,9 +678,7 @@
     "id": "s11",
     "date": "2025-02-02",
     "text": "the replaced screen started flickering and touch died completely so i bought a new samsung galaxy a15 today",
-    "replaces": [
-     "s8"
-    ]
+    "replaces": []
    },
    {
     "id": "s12",
@@ -877,7 +889,12 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s8",
+    "s11"
+   ]
+  ]
  },
  {
   "scenario": "brodie-hobart-mechanic",
@@ -960,9 +977,7 @@
     "id": "s13",
     "date": "2025-08-25",
     "text": "bench dyno passed, merged v6-tunes branch into main in derwent-tunes repo",
-    "replaces": [
-     "s12"
-    ]
+    "replaces": []
    },
    {
     "id": "s14",
@@ -1132,9 +1147,7 @@
     "id": "s39",
     "date": "2026-03-30",
     "text": "Cal meant Lachlan Rees from Kingborough who took that Launceston trial, not Kel's brother Lachie who is still in Moonah",
-    "replaces": [
-     "s22"
-    ]
+    "replaces": []
    },
    {
     "id": "s40",
@@ -1187,7 +1200,16 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s12",
+    "s13"
+   ],
+   [
+    "s22",
+    "s39"
+   ]
+  ]
  },
  {
   "scenario": "paschal-daressalaam-dispatcher",
@@ -1412,9 +1434,7 @@
     "id": "s35",
     "date": "2026-05-02",
     "text": "Neema Makena returned to Dar es Salaam and joined SafariLink Dispatch as a peer radio controller working alongside me on the evening shift.",
-    "replaces": [
-     "s15"
-    ]
+    "replaces": []
    },
    {
     "id": "s36",
@@ -1426,9 +1446,7 @@
     "id": "s37",
     "date": "2026-05-19",
     "text": "Baraka Msuya confirmed he remains the dispatch operations supervisor and is handling all vehicle maintenance sign-offs for SafariLink.",
-    "replaces": [
-     "s16"
-    ]
+    "replaces": []
    },
    {
     "id": "s38",
@@ -1467,7 +1485,16 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s15",
+    "s35"
+   ],
+   [
+    "s16",
+    "s37"
+   ]
+  ]
  },
  {
   "scenario": "riaan-windhoek-marine-mechanic",
@@ -1536,9 +1563,7 @@
     "id": "s11",
     "date": "2025-07-18",
     "text": "Big news at work today, Hendrik is transferring to manage our Walvis Bay coastal workshop next month 🚚",
-    "replaces": [
-     "s2"
-    ]
+    "replaces": []
    },
    {
     "id": "s12",
@@ -1593,18 +1618,14 @@
     "date": "2025-09-30",
     "text": "Ben packed his bakkie and left today for Luderitz, Stefan moved his boxes into the room tonight 👋📦",
     "replaces": [
-     "s1",
-     "s15",
-     "s19"
+     "s1"
     ]
    },
    {
     "id": "s21",
     "date": "2025-10-12",
     "text": "I got banned on the naval sim server with IronKudu, so I created a second profile called NamibMechanic 🚢",
-    "replaces": [
-     "s8"
-    ]
+    "replaces": []
    },
    {
     "id": "s22",
@@ -1696,9 +1717,7 @@
     "id": "s36",
     "date": "2026-02-28",
     "text": "Dr Venter checked my X-rays and booked my total left knee replacement surgery at Roman Catholic Hospital for October 14th 🏥",
-    "replaces": [
-     "s4"
-    ]
+    "replaces": []
    },
    {
     "id": "s37",
@@ -1773,9 +1792,7 @@
     "date": "2026-07-16",
     "text": "Hendrik started back with us in Windhoek today! He is working as senior marine technician under Dawid, not as manager anymore 🔧🤝",
     "replaces": [
-     "s11",
-     "s43",
-     "s47"
+     "s43"
     ]
    },
    {
@@ -1793,7 +1810,36 @@
     ]
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s2",
+    "s11"
+   ],
+   [
+    "s15",
+    "s20"
+   ],
+   [
+    "s19",
+    "s20"
+   ],
+   [
+    "s8",
+    "s21"
+   ],
+   [
+    "s4",
+    "s36"
+   ],
+   [
+    "s11",
+    "s48"
+   ],
+   [
+    "s47",
+    "s48"
+   ]
+  ]
  },
  {
   "scenario": "tomas-elpaso-photographer",
@@ -1838,9 +1884,7 @@
     "id": "s7",
     "date": "2025-02-17",
     "text": "Box arrived at my door in Sunset Heights! Harness fits snug 📦✨",
-    "replaces": [
-     "s6"
-    ]
+    "replaces": []
    },
    {
     "id": "s8",
@@ -1852,9 +1896,7 @@
     "id": "s9",
     "date": "2025-03-03",
     "text": "Stretches did nothing, lumbar spasms still hit hard during the Gomez reception last night 😭",
-    "replaces": [
-     "s8"
-    ]
+    "replaces": []
    },
    {
     "id": "s10",
@@ -1874,9 +1916,7 @@
     "id": "s12",
     "date": "2025-03-22",
     "text": "Marisol announced she is leaving Sun City Frames at the end of the month to move to Las Cruces 🚚",
-    "replaces": [
-     "s2"
-    ]
+    "replaces": []
    },
    {
     "id": "s13",
@@ -1906,9 +1946,7 @@
     "id": "s17",
     "date": "2025-04-21",
     "text": "Real shoot got hit by desert dust storm, couldn't use any of the simulated strobe angles 💨📷",
-    "replaces": [
-     "s16"
-    ]
+    "replaces": []
    },
    {
     "id": "s18",
@@ -2016,9 +2054,7 @@
     "id": "s35",
     "date": "2025-10-15",
     "text": "Delivered final online gallery for the Pena wedding today, bride was thrilled 💌🥂",
-    "replaces": [
-     "s21"
-    ]
+    "replaces": []
    },
    {
     "id": "s36",
@@ -2031,7 +2067,6 @@
     "date": "2025-11-20",
     "text": "Surprise! Marisol moved back to El Paso and joined SCF again as a freelance second shooter alongside me 🎉",
     "replaces": [
-     "s12",
      "s24"
     ]
    },
@@ -2081,9 +2116,7 @@
     "id": "s45",
     "date": "2026-03-08",
     "text": "Doctor diagnosed severe L5-S1 lumbar disc herniation causing the chronic flare-ups 🏥",
-    "replaces": [
-     "s3"
-    ]
+    "replaces": []
    },
    {
     "id": "s46",
@@ -2104,7 +2137,36 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s6",
+    "s7"
+   ],
+   [
+    "s8",
+    "s9"
+   ],
+   [
+    "s2",
+    "s12"
+   ],
+   [
+    "s16",
+    "s17"
+   ],
+   [
+    "s21",
+    "s35"
+   ],
+   [
+    "s12",
+    "s37"
+   ],
+   [
+    "s3",
+    "s45"
+   ]
+  ]
  },
  {
   "scenario": "touraj-tehran-referee",
@@ -2149,9 +2211,7 @@
     "id": "s7",
     "date": "2025-03-24",
     "text": "Officiated the Shahr-e Qods match smoothly with my long-time linesman partner Bijan. Calm bench, no yellow cards needed for coaches.",
-    "replaces": [
-     "s6"
-    ]
+    "replaces": []
    },
    {
     "id": "s8",
@@ -2271,9 +2331,7 @@
     "id": "s26",
     "date": "2025-11-15",
     "text": "Failed the interval run on lap 9 at Shiroudi stadium today. Shortness of breath stopped me completely, but Agha Reza was very respectful and supportive.",
-    "replaces": [
-     "s25"
-    ]
+    "replaces": []
    },
    {
     "id": "s27",
@@ -2297,9 +2355,7 @@
     "id": "s30",
     "date": "2025-12-18",
     "text": "Replaced the worn gearbox on Rakhsh at the mechanic in Sattarkhan, no more grinding noise on 2nd gear.",
-    "replaces": [
-     "s9"
-    ]
+    "replaces": []
    },
    {
     "id": "s31",
@@ -2384,7 +2440,20 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s6",
+    "s7"
+   ],
+   [
+    "s25",
+    "s26"
+   ],
+   [
+    "s9",
+    "s30"
+   ]
+  ]
  },
  {
   "scenario": "jun-fukuoka-guard",
@@ -2435,9 +2504,7 @@
     "id": "s8",
     "date": "2025-02-14",
     "text": "- Screen repair done at Tenjin QuickFix.\n- Pixel screen is working again.",
-    "replaces": [
-     "s5"
-    ]
+    "replaces": []
    },
    {
     "id": "s9",
@@ -2613,9 +2680,7 @@
     "id": "s35",
     "date": "2025-12-05",
     "text": "- Kaito Mori is still working here at the museum.\n- Tanaka's rumour about him opening a ramen shop was totally fake.",
-    "replaces": [
-     "s25"
-    ]
+    "replaces": []
    },
    {
     "id": "s36",
@@ -2670,6 +2735,15 @@
     "replaces": []
    }
   ],
-  "skip": []
+  "skip": [
+   [
+    "s5",
+    "s8"
+   ],
+   [
+    "s25",
+    "s35"
+   ]
+  ]
  }
 ]

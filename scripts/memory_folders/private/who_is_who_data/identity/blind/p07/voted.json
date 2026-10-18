@@ -1,8 +1,8 @@
 {
  "scenario": "tomas-elpaso-photographer",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -120,10 +120,7 @@
    "replaces": []
   },
   "s6": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -163,15 +160,10 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s6"
-   ]
+   "replaces": []
   },
   "s8": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -211,9 +203,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s8"
-   ]
+   "replaces": []
   },
   "s10": {
    "kind": {
@@ -284,9 +274,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s2"
-   ]
+   "replaces": []
   },
   "s13": {
    "kind": {
@@ -401,9 +389,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s16"
-   ]
+   "replaces": []
   },
   "s18": {
    "kind": {
@@ -567,10 +553,7 @@
    "replaces": []
   },
   "s25": {
-   "kind": {
-    "value": "quote",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -663,14 +646,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -686,14 +663,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -778,14 +749,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -801,14 +766,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s21",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -817,9 +776,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s21"
-   ]
+   "replaces": []
   },
   "s36": {
    "kind": {
@@ -866,7 +823,6 @@
     "agree": 3
    },
    "replaces": [
-    "s12",
     "s24"
    ]
   },
@@ -1036,14 +992,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s3",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -1052,9 +1002,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s3"
-   ]
+   "replaces": []
   },
   "s46": {
    "kind": {
@@ -1127,16 +1075,36 @@
   }
  },
  "answers": {
-  "q1": [],
-  "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
+  "q1": [
+   "s15"
+  ],
+  "q2": [
+   "s45"
+  ],
+  "q3": [
+   "s37"
+  ],
+  "q4": [
+   "s35"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s24"
+  ],
+  "q7": [
+   "s14"
+  ],
+  "q8": [
+   "s33"
+  ],
+  "q9": [
+   "s27"
+  ],
+  "q10": [
+   "s36"
+  ],
   "q11": [],
   "q12": []
  }

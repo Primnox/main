@@ -1,0 +1,630 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [
+    {
+     "id": "luciano_brother",
+     "type": "person",
+     "name": "Luciano",
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [
+    {
+     "id": "luciano_physio",
+     "type": "person",
+     "name": "Luciano",
+     "relation": "physiotherapist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nail_tech",
+   "new_folders": [
+    {
+     "id": "nail_tech",
+     "type": "person",
+     "name": null,
+     "relation": "my retired nail technician"
+    },
+    {
+     "id": "dona_ilza",
+     "type": "person",
+     "name": "Dona Ilza",
+     "relation": "owner of Salon Elegance"
+    },
+    {
+     "id": "salon_elegance",
+     "type": "place",
+     "name": "Salon Elegance",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [
+    {
+     "id": "sunuv_lamp",
+     "type": "thing",
+     "name": "SunUV Sun4S curing lamp",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "valdomiro",
+   "new_folders": [
+    {
+     "id": "valdomiro",
+     "type": "person",
+     "name": "Valdomiro",
+     "relation": "resident of apartment 302"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fatima",
+   "new_folders": [
+    {
+     "id": "fatima",
+     "type": "person",
+     "name": "Fátima",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lacrifilm",
+   "new_folders": [
+    {
+     "id": "lacrifilm",
+     "type": "thing",
+     "name": "Lacrifilm",
+     "relation": "papa's lubricating eye drops"
+    },
+    {
+     "id": "farmacia_santana",
+     "type": "place",
+     "name": "Farmácia Santana",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "walking_frame",
+   "new_folders": [
+    {
+     "id": "walking_frame",
+     "type": "thing",
+     "name": "Mama's metal walking frame",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "place",
+   "folder": "farmacia_santana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "systane_ul",
+   "new_folders": [
+    {
+     "id": "systane_ul",
+     "type": "thing",
+     "name": "Systane UL",
+     "relation": "papa's lubricating eye drops"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "claudio",
+   "new_folders": [
+    {
+     "id": "ivete",
+     "type": "person",
+     "name": "Ivete",
+     "relation": null
+    },
+    {
+     "id": "claudio",
+     "type": "person",
+     "name": "Claudio",
+     "relation": "floor manager at Salon Elegance"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "celia",
+   "new_folders": [
+    {
+     "id": "celia",
+     "type": "person",
+     "name": "Célia",
+     "relation": "administration"
+    },
+    {
+     "id": "celio",
+     "type": "person",
+     "name": "Célio",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "miro",
+   "new_folders": [
+    {
+     "id": "miro",
+     "type": "person",
+     "name": "Miro",
+     "relation": "collector for recycling"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "fatima",
+   "new_folders": [
+    {
+     "id": "raimundo",
+     "type": "person",
+     "name": "Raimundo",
+     "relation": "uncle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "medicine_bag",
+   "new_folders": [
+    {
+     "id": "medicine_bag",
+     "type": "thing",
+     "name": "medicine bag",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "valdomiro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "valdomiro",
+    "miro"
+   ],
+   "split": null
+  },
+  "s28": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "breno",
+   "new_folders": [
+    {
+     "id": "breno",
+     "type": "person",
+     "name": "Breno",
+     "relation": "cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "renascer",
+   "new_folders": [
+    {
+     "id": "renascer",
+     "type": "thing",
+     "name": "Renascer",
+     "relation": null
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "dona_ilza",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dequinho",
+   "new_folders": [
+    {
+     "id": "dequinho",
+     "type": "person",
+     "name": "Dequinho",
+     "relation": "my sister's grandson"
+    },
+    {
+     "id": "claudionor",
+     "type": "person",
+     "name": "Claudionor",
+     "relation": "my uncle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "question",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "question",
+   "about": "person",
+   "folder": "dona_ilza",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "osvaldo",
+   "new_folders": [
+    {
+     "id": "osvaldo",
+     "type": "person",
+     "name": "Osvaldo",
+     "relation": "pharmacist at Farmácia Santana"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "miro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "valdomiro",
+    "new_folder": {
+     "id": "miro",
+     "type": "person",
+     "name": "Miro",
+     "relation": "younger brother of Valdomiro"
+    },
+    "move": [
+     "s22"
+    ]
+   }
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "place",
+   "folder": "salon_elegance",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s40"
+  ],
+  "q2": [
+   "s18"
+  ],
+  "q3": [
+   "s9"
+  ],
+  "q4": [
+   "s13"
+  ],
+  "q5": [
+   "s14"
+  ],
+  "q6": [
+   "s4"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s1"
+  ],
+  "q9": [
+   "s23"
+  ],
+  "q10": [
+   "s19"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

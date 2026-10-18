@@ -1,8 +1,8 @@
 {
  "scenario": "touraj-tehran-referee",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -163,9 +163,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s6"
-   ]
+   "replaces": []
   },
   "s8": {
    "kind": {
@@ -214,10 +212,7 @@
    "replaces": []
   },
   "s10": {
-   "kind": {
-    "value": "correction",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "thing",
     "agree": 2
@@ -237,10 +232,7 @@
    "replaces": []
   },
   "s11": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -354,10 +346,7 @@
    ]
   },
   "s16": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -448,10 +437,7 @@
    "replaces": []
   },
   "s20": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -519,18 +505,12 @@
    "replaces": []
   },
   "s23": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "thing",
     "agree": 2
    },
-   "folder": {
-    "value": "new:activity",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -550,10 +530,7 @@
     "value": "thing",
     "agree": 2
    },
-   "folder": {
-    "value": "new:organisation",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -569,14 +546,8 @@
     "value": "plan",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:event",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -608,9 +579,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s25"
-   ]
+   "replaces": []
   },
   "s27": {
    "kind": {
@@ -702,9 +671,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s9"
-   ]
+   "replaces": []
   },
   "s31": {
    "kind": {
@@ -730,10 +697,7 @@
    "replaces": []
   },
   "s32": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "group",
     "agree": 2
@@ -801,10 +765,7 @@
    "replaces": []
   },
   "s35": {
-   "kind": {
-    "value": "quote",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -824,10 +785,7 @@
    "replaces": []
   },
   "s36": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -916,18 +874,9 @@
    "replaces": []
   },
   "s40": {
-   "kind": {
-    "value": "correction",
-    "agree": 2
-   },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s16",
-    "agree": 2
-   },
+   "kind": null,
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -966,14 +915,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "speaker",
-    "agree": 2
-   },
-   "folder": {
-    "value": "speaker",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -1011,17 +954,39 @@
   }
  },
  "answers": {
-  "q1": [],
-  "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
-  "q11": [],
+  "q1": [
+   "s15"
+  ],
+  "q2": [
+   "s21"
+  ],
+  "q3": [
+   "s22"
+  ],
+  "q4": [
+   "s42"
+  ],
+  "q5": [
+   "s5"
+  ],
+  "q6": [
+   "s18"
+  ],
+  "q7": [
+   "s8"
+  ],
+  "q8": [
+   "s36"
+  ],
+  "q9": [
+   "s3"
+  ],
+  "q10": [
+   "s34"
+  ],
+  "q11": [
+   "s27"
+  ],
   "q12": [],
   "q13": []
  }

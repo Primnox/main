@@ -1,8 +1,8 @@
 {
  "scenario": "nestor-guatemalacity-auditor",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -32,14 +32,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -101,14 +95,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "speaker",
-    "agree": 2
-   },
-   "folder": {
-    "value": "speaker",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -406,10 +394,7 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
+   "about": null,
    "folder": {
     "value": "@s4",
     "agree": 2
@@ -471,10 +456,7 @@
    "replaces": []
   },
   "s21": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -502,10 +484,7 @@
     "value": "thing",
     "agree": 2
    },
-   "folder": {
-    "value": "new:place",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -611,18 +590,9 @@
    "replaces": []
   },
   "s27": {
-   "kind": {
-    "value": "fiction",
-    "agree": 2
-   },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s4",
-    "agree": 2
-   },
+   "kind": null,
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -703,10 +673,7 @@
    "replaces": []
   },
   "s31": {
-   "kind": {
-    "value": "quote",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -780,10 +747,7 @@
     "value": "person",
     "agree": 2
    },
-   "folder": {
-    "value": "ask",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -897,14 +861,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s2",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -913,9 +871,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s2"
-   ]
+   "replaces": []
   },
   "s40": {
    "kind": {
@@ -945,10 +901,7 @@
     "value": "question",
     "agree": 2
    },
-   "about": {
-    "value": "person",
-    "agree": 2
-   },
+   "about": null,
    "folder": {
     "value": "@s40",
     "agree": 2
@@ -964,10 +917,7 @@
    "replaces": []
   },
   "s42": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -1013,16 +963,34 @@
   }
  },
  "answers": {
-  "q1": [],
+  "q1": [
+   "s18"
+  ],
   "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
+  "q3": [
+   "s16"
+  ],
+  "q4": [
+   "s40"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s32"
+  ],
+  "q8": [
+   "s3"
+  ],
+  "q9": [
+   "s35"
+  ],
+  "q10": [
+   "s21"
+  ],
   "q11": [],
   "q12": []
  }

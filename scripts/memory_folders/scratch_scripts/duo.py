@@ -162,7 +162,7 @@ def audit(i: int) -> None:
               "\n## Reply\n\n{\"replaces\": {\"s7\": [\"s2\"], ...only facts that replace something...}, "
               "\"answers\": {\"q1\": [\"s4\"], ...every question...}}\n\nJSON only, no tools, no code.\n\n" +
               json.dumps(bare, indent=1, ensure_ascii=False) + "\n")
-    for model in auditors(job["writer"]):
+    for model in auditors(job["writer"], home):
         out = home / f"audit_{model}.json"
         if out.exists():
             continue
@@ -187,7 +187,7 @@ def vote() -> None:
         sc = json.loads((home / "final.json").read_text(encoding="utf-8"))[0]
         job = json.loads((home / "job.json").read_text(encoding="utf-8"))
         auds = [json.loads((home / f"audit_{m}.json").read_text(encoding="utf-8"))
-                for m in auditors(job["writer"]) if (home / f"audit_{m}.json").exists()]
+                for m in auditors(job["writer"], home) if (home / f"audit_{m}.json").exists()]
         if not auds:          # one audit: a label is kept only when writer and auditor agree (still 2 agreeing)
             continue
         w = {(o, s["id"]) for s in sc["statements"] for o in s.get("replaces") or []}

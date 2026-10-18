@@ -1,0 +1,646 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hector",
+   "new_folders": [
+    {
+     "id": "hector",
+     "type": "person",
+     "name": "Hector",
+     "relation": "my older brother"
+    },
+    {
+     "id": "coffee_finca",
+     "type": "place",
+     "name": "coffee finca in Antigua",
+     "relation": "inherited from my brother Hector"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_castillo",
+   "new_folders": [
+    {
+     "id": "gerardo_castillo",
+     "type": "person",
+     "name": "Licenciado Gerardo Castillo",
+     "relation": "my grand-nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "los_desvelados",
+   "new_folders": [
+    {
+     "id": "los_desvelados",
+     "type": "group",
+     "name": "Los Desvelados",
+     "relation": "my dominoes team"
+    },
+    {
+     "id": "cafe_central",
+     "type": "place",
+     "name": "Café Central",
+     "relation": "where we play dominoes"
+    },
+    {
+     "id": "chepe",
+     "type": "person",
+     "name": "Chepe",
+     "relation": "domino teammate"
+    },
+    {
+     "id": "ramiro",
+     "type": "person",
+     "name": "Ramiro",
+     "relation": "domino teammate"
+    },
+    {
+     "id": "alvaro",
+     "type": "person",
+     "name": "Alvaro",
+     "relation": "domino teammate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena",
+   "new_folders": [
+    {
+     "id": "elena",
+     "type": "person",
+     "name": "Elena",
+     "relation": "my daughter"
+    },
+    {
+     "id": "mateo",
+     "type": "person",
+     "name": "Mateo",
+     "relation": "my grandson"
+    },
+    {
+     "id": "sofia",
+     "type": "person",
+     "name": "Sofia",
+     "relation": "my granddaughter"
+    },
+    {
+     "id": "carlos",
+     "type": "person",
+     "name": "Carlos",
+     "relation": "my son-in-law"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_morales",
+   "new_folders": [
+    {
+     "id": "gerardo_morales",
+     "type": "person",
+     "name": "Gerardo Morales",
+     "relation": "old colleague"
+    },
+    {
+     "id": "hotel_pan_american",
+     "type": "place",
+     "name": "Hotel Pan American",
+     "relation": "where Gerardo Morales worked"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "banco_industrial",
+     "type": "organisation",
+     "name": "Banco Industrial",
+     "relation": "my bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_castillo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "farmacia_batres",
+     "type": "place",
+     "name": "Farmacia Batres",
+     "relation": "my pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "los_desvelados",
+   "new_folders": [
+    {
+     "id": "gustavo",
+     "type": "person",
+     "name": "Gustavo",
+     "relation": "domino teammate"
+    },
+    {
+     "id": "rolando",
+     "type": "person",
+     "name": "Rolando",
+     "relation": "domino teammate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "farmacia_galeno",
+     "type": "place",
+     "name": "Farmacia Galeno",
+     "relation": "my new pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alvaro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "los_desvelados",
+   "new_folders": [
+    {
+     "id": "edificio_el_centro",
+     "type": "place",
+     "name": "Edificio El Centro",
+     "relation": "historic building where we now play dominoes"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "gerardo_castillo",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_castillo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hotel_pan_american",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "don_ciriaco",
+     "type": "person",
+     "name": "Don Ciriaco",
+     "relation": "Hector's old finca administrator"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_castillo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "question",
+   "about": "person",
+   "folder": "chepe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerardo_morales",
+   "new_folders": [
+    {
+     "id": "hotel_colonial",
+     "type": "place",
+     "name": "Hotel Colonial",
+     "relation": "where I used to work twenty years ago"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "gerardo_castillo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "gerardo_morales",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rolando",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s32"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "los_desvelados",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "los_desvelados",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s37"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beatriz",
+   "new_folders": [
+    {
+     "id": "beatriz",
+     "type": "person",
+     "name": "Beatriz",
+     "relation": "general manager of Hotel Colonial"
+    },
+    {
+     "id": "estrada",
+     "type": "person",
+     "name": "Señor Estrada",
+     "relation": "former general manager of Hotel Colonial"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "hotel_colonial",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s18"
+  ],
+  "q2": [
+   "s37"
+  ],
+  "q3": [
+   "s16"
+  ],
+  "q4": [
+   "s40"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s32"
+  ],
+  "q8": [
+   "s3"
+  ],
+  "q9": [
+   "s35"
+  ],
+  "q10": [
+   "s21"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

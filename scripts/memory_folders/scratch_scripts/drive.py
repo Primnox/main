@@ -59,6 +59,8 @@ def agy(prompt: str, model: str, cwd: Path, conversation: str | None = None,
     """One print-mode turn. Returns (response text, conversation id)."""
     # The prompt goes in on stdin as stream-json: an argv prompt is capped at 32K on Windows.
     cwd.mkdir(parents=True, exist_ok=True)
+    if model.startswith("omni:"):
+        return omni(prompt, model[5:], cwd)
     cmd = [AGY, "--input-format", "stream-json", "--output-format", "stream-json", "--model", model,
            "--print-timeout", "2400s"]
     if conversation:
@@ -68,25 +70,77 @@ def agy(prompt: str, model: str, cwd: Path, conversation: str | None = None,
     cmd += ["-p="]
     msg = json.dumps({"event": "user", "message": {"role": "user", "content": prompt}}) + "\n"
     t0 = time.time()
-    proc = subprocess.run(cmd, cwd=cwd, input=msg, capture_output=True, text=True, encoding="utf-8", timeout=2700)
+    # agy 1.3.6 (2026-10-16) prints its `result` event and then often never exits, so waiting for the process
+    # held every call until the timeout. Read the stream as it comes and stop agy once the result is in.
+    proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, encoding="utf-8")
+    out_lines, err_lines, events, got = [], [], [], threading.Event()
+
+    def read_out() -> None:
+        for line in proc.stdout:
+            out_lines.append(line)
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            events.append(e)
+            if e.get("event") == "result":
+                got.set()
+        got.set()
+
+    def read_err() -> None:
+        err_lines.extend(proc.stderr)
+
+    readers = [threading.Thread(target=read_out, daemon=True), threading.Thread(target=read_err, daemon=True)]
+    for r in readers:
+        r.start()
+    proc.stdin.write(msg)
+    proc.stdin.close()
+    got.wait(timeout=2700)
+    if proc.poll() is None:
+        time.sleep(1)
+        proc.kill()
+    for r in readers:
+        r.join(timeout=10)
     stamp = time.strftime("%H%M%S")
-    (cwd / f"raw_{stamp}.out").write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr, encoding="utf-8")
-    events = []
-    for line in proc.stdout.splitlines():
-        try:
-            events.append(json.loads(line))
-        except ValueError:
-            pass
+    (cwd / f"raw_{stamp}.out").write_text("".join(out_lines) + "\n--- stderr ---\n" + "".join(err_lines),
+                                          encoding="utf-8")
     steps = {e["step_update"].get("step_type") for e in events if e.get("event") == "step_update"}
     result = next((e["result"] for e in reversed(events) if e.get("event") == "result"), None)
     if not result:
-        raise RuntimeError(f"agy gave no result (exit {proc.returncode}): {proc.stderr[-500:]}")
+        raise RuntimeError(f"agy gave no result (exit {proc.returncode}): {''.join(err_lines)[-500:]}")
     if result.get("status") != "SUCCESS":
         raise RuntimeError(f"agy status {result.get('status')}: {result.get('error')}")
     u = result.get("usage", {})
     log(f"  agy {model} in {cwd.name}: {time.time() - t0:.0f}s, out {u.get('output_tokens')} tok, "
         f"turns {result.get('num_turns')}, step types {sorted(s for s in steps if s)}")
     return result["response"], result["conversation_id"]
+
+
+OMNIROUTE = "http://127.0.0.1:20128/v1/chat/completions"
+
+
+def omni(prompt: str, model: str, cwd: Path) -> tuple[str, str]:
+    """One chat turn through the local OmniRoute server (`omniroute serve`), for models agy does not have
+    (2026-10-16: agy's Claude / GPT-OSS credits ran out). No tools, no files: the model only answers."""
+    import urllib.request
+    t0 = time.time()
+    body = json.dumps({"model": model, "stream": False, "temperature": 0.2,
+                       "messages": [{"role": "user", "content": prompt}]}).encode()
+    req = urllib.request.Request(OMNIROUTE, body, {"Content-Type": "application/json"})
+    try:
+        raw = urllib.request.urlopen(req, timeout=1800).read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"omniroute {model}: HTTP {e.code} {e.read()[:300]!r}") from None
+    (cwd / f"raw_{time.strftime('%H%M%S')}.out").write_text(raw, encoding="utf-8")
+    d = json.loads(raw)
+    if "error" in d:
+        raise RuntimeError(f"omniroute {model}: {str(d['error'])[:300]}")
+    text = d["choices"][0]["message"].get("content") or ""
+    u = d.get("usage") or {}
+    log(f"  omniroute {model} in {cwd.name}: {time.time() - t0:.0f}s, out {u.get('completion_tokens')} tok, "
+        f"finish {d['choices'][0].get('finish_reason')}")
+    return text, d.get("id", "")
 
 
 def parse(text: str) -> dict:

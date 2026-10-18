@@ -1,0 +1,844 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "compin",
+     "type": "organisation",
+     "name": "Compin",
+     "relation": "disability pension authority"
+    },
+    {
+     "id": "pension_invalidez",
+     "type": "thing",
+     "name": "pensión de invalidez",
+     "relation": "my disability pension"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "farmacia_san_agustin",
+     "type": "organisation",
+     "name": "Farmacia San Agustín",
+     "relation": "my part-time employer"
+    },
+    {
+     "id": "beatriz",
+     "type": "person",
+     "name": "Beatriz",
+     "relation": "colleague/manager at Farmacia San Agustín"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beatriz",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "camila",
+     "type": "person",
+     "name": "Camila",
+     "relation": "my partner/close companion"
+    },
+    {
+     "id": "las_torpederas",
+     "type": "place",
+     "name": "Las Torpederas",
+     "relation": "beach near Valparaíso"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "galaxy_old",
+     "type": "thing",
+     "name": "old Galaxy phone",
+     "relation": "my old phone"
+    },
+    {
+     "id": "cerro_flat",
+     "type": "place",
+     "name": "cerro flat",
+     "relation": "my home"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "plaza_victoria_kiosk",
+     "type": "organisation",
+     "name": "repair kiosk in Plaza Victoria",
+     "relation": "phone repair shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_a54",
+     "type": "thing",
+     "name": "Samsung A54",
+     "relation": "my new phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_soto",
+     "type": "person",
+     "name": "Dr. Soto",
+     "relation": "my endocrinologist at Hospital Van Buren"
+    },
+    {
+     "id": "hospital_van_buren",
+     "type": "place",
+     "name": "Hospital Van Buren",
+     "relation": "my hospital"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "damian_a",
+   "new_folders": [
+    {
+     "id": "damian_a",
+     "type": "person",
+     "name": "Damián",
+     "relation": "peer from T1D support group"
+    },
+    {
+     "id": "t1d_group",
+     "type": "group",
+     "name": "Valparaíso T1D young adult peer group",
+     "relation": "support group I attend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "diego_a",
+   "new_folders": [
+    {
+     "id": "diego_a",
+     "type": "person",
+     "name": "Diego",
+     "relation": "delivery person from Droguería del Puerto"
+    },
+    {
+     "id": "drogeria_del_puerto",
+     "type": "organisation",
+     "name": "Droguería del Puerto",
+     "relation": "insulin supplier to the pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "diego_a",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "diego_a",
+    "damian_a"
+   ],
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alex",
+   "new_folders": [
+    {
+     "id": "alex",
+     "type": "person",
+     "name": "Alex",
+     "relation": "dispenser tech at Farmacia San Agustín"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alex",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "florencia",
+     "type": "person",
+     "name": "Florencia",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "florencia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "diego_a",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "diego_a",
+    "new_folder": {
+     "id": "damian_b",
+     "type": "person",
+     "name": "Damián",
+     "relation": "Damián from the T1D group, identical twin of Diego"
+    },
+    "move": [
+     "s10",
+     "s12"
+    ]
+   }
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "matias_asado",
+     "type": "person",
+     "name": "Matías",
+     "relation": "Camila's cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "farmacia_san_agustin",
+   "new_folders": [
+    {
+     "id": "proyecto_dosis",
+     "type": "thing",
+     "name": "Proyecto Dosis",
+     "relation": "digital fridge temperature tracking project at the pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "matias_intern",
+   "new_folders": [
+    {
+     "id": "matias_intern",
+     "type": "person",
+     "name": "Matías",
+     "relation": "intern at the pharmacy from AIEP technical institute"
+    },
+    {
+     "id": "aiep",
+     "type": "organisation",
+     "name": "AIEP technical institute",
+     "relation": "Matías the intern's school"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "matias_asado",
+    "matias_intern"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "matias_intern",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beatriz",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gonzalo",
+   "new_folders": [
+    {
+     "id": "gonzalo",
+     "type": "person",
+     "name": "Gonzalo",
+     "relation": "new pharmacy manager at Farmacia San Agustín"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "charla_diabetes",
+     "type": "event",
+     "name": "Charla Diabetes Porteña",
+     "relation": "monthly Zoom call I attend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "dungeon_meshi",
+   "new_folders": [
+    {
+     "id": "dungeon_meshi",
+     "type": "thing",
+     "name": "Dungeon Meshi",
+     "relation": "manga/anime I follow"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "el_faro_dulce",
+   "new_folders": [
+    {
+     "id": "el_faro_dulce",
+     "type": "thing",
+     "name": "El Faro Dulce",
+     "relation": "local zine I follow"
+    },
+    {
+     "id": "insulino_porteno",
+     "type": "person",
+     "name": "InsulinoPorteño",
+     "relation": "pseudonymous writer in El Faro Dulce"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "el_faro_dulce",
+   "new_folders": [
+    {
+     "id": "nico",
+     "type": "person",
+     "name": "Nico",
+     "relation": "person I met at a meetup"
+    },
+    {
+     "id": "paula",
+     "type": "person",
+     "name": "Paula",
+     "relation": "clinic nurse, co-writes El Faro Dulce"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "farmacia_san_agustin",
+   "new_folders": [
+    {
+     "id": "seremi_inspector",
+     "type": "person",
+     "name": "Seremi health inspector",
+     "relation": "health authority inspector (announced)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gonzalo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "farmacia_san_agustin",
+   "new_folders": [
+    {
+     "id": "redfarma_puerto",
+     "type": "organisation",
+     "name": "RedFarma Puerto",
+     "relation": "new name/owner of my pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "chiloe",
+     "type": "place",
+     "name": "Chiloé",
+     "relation": "place we might camp at"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "esteban",
+   "new_folders": [
+    {
+     "id": "esteban",
+     "type": "person",
+     "name": "Esteban",
+     "relation": "senior pharmacist on late shift at the pharmacy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "insumos_puerto",
+     "type": "organisation",
+     "name": "Insumos Puerto",
+     "relation": "medical supplies store"
+    },
+    {
+     "id": "rodrigo",
+     "type": "person",
+     "name": "Rodrigo",
+     "relation": "contact at Insumos Puerto (believed)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "insumos_puerto",
+   "new_folders": [
+    {
+     "id": "carla",
+     "type": "person",
+     "name": "Carla",
+     "relation": "desk staff at Insumos Puerto"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "question",
+   "about": "person",
+   "folder": "esteban",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "esteban",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "frio_wallet",
+     "type": "thing",
+     "name": "Frio insulin travel wallet",
+     "relation": "my insulated insulin carrier"
+    },
+    {
+     "id": "olmue",
+     "type": "place",
+     "name": "Olmué",
+     "relation": "camping destination"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "florencia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s46"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "camila",
+    "florencia"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "manchita",
+   "new_folders": [
+    {
+     "id": "manchita",
+     "type": "pet",
+     "name": "Manchita",
+     "relation": "my cat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s30"
+  ],
+  "q2": [
+   "s24"
+  ],
+  "q3": [
+   "s16"
+  ],
+  "q4": [
+   "s36"
+  ],
+  "q5": [
+   "s2",
+   "s3"
+  ],
+  "q6": [
+   "s9"
+  ],
+  "q7": [
+   "s27"
+  ],
+  "q8": [
+   "s10",
+   "s11",
+   "s17"
+  ],
+  "q9": [
+   "s20",
+   "s22"
+  ],
+  "q10": [
+   "s32"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

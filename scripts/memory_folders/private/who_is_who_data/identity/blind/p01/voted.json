@@ -1,8 +1,8 @@
 {
  "scenario": "huda-amman-interpreter",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -380,14 +380,8 @@
     "value": "fiction",
     "agree": 2
    },
-   "about": {
-    "value": "person",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:person",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -399,10 +393,7 @@
    "replaces": []
   },
   "s18": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -419,9 +410,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s1"
-   ]
+   "replaces": []
   },
   "s19": {
    "kind": {
@@ -455,10 +444,7 @@
     "value": "thing",
     "agree": 2
    },
-   "folder": {
-    "value": "new:activity",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -516,10 +502,7 @@
    "replaces": []
   },
   "s23": {
-   "kind": {
-    "value": "quote",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -543,14 +526,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "person",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:person",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -562,18 +539,12 @@
    "replaces": []
   },
   "s25": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
    },
-   "folder": {
-    "value": "@s24",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -673,7 +644,7 @@
     "agree": 3
    },
    "split": {
-    "value": "@s14",
+    "value": null,
     "agree": 2
    },
    "replaces": []
@@ -702,10 +673,7 @@
    "replaces": []
   },
   "s31": {
-   "kind": {
-    "value": "plan",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "speaker",
     "agree": 2
@@ -745,9 +713,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s31"
-   ]
+   "replaces": []
   },
   "s33": {
    "kind": {
@@ -758,10 +724,7 @@
     "value": "thing",
     "agree": 2
    },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -777,14 +740,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -796,10 +753,7 @@
    "replaces": []
   },
   "s35": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "thing",
     "agree": 2
@@ -896,10 +850,7 @@
     "value": "person",
     "agree": 2
    },
-   "folder": {
-    "value": "new:person",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -976,7 +927,7 @@
     "agree": 3
    },
    "split": {
-    "value": "@s41",
+    "value": null,
     "agree": 2
    },
    "replaces": [
@@ -1050,9 +1001,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s44"
-   ]
+   "replaces": []
   },
   "s46": {
    "kind": {
@@ -1098,9 +1047,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s4"
-   ]
+   "replaces": []
   },
   "s48": {
    "kind": {
@@ -1123,9 +1070,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s18"
-   ]
+   "replaces": []
   },
   "s49": {
    "kind": {
@@ -1152,17 +1097,40 @@
   }
  },
  "answers": {
-  "q1": [],
-  "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
-  "q11": [],
+  "q1": [
+   "s39"
+  ],
+  "q2": [
+   "s27"
+  ],
+  "q3": [
+   "s28"
+  ],
+  "q4": [
+   "s48"
+  ],
+  "q5": [
+   "s9"
+  ],
+  "q6": [
+   "s15"
+  ],
+  "q7": [
+   "s10"
+  ],
+  "q8": [
+   "s3",
+   "s46"
+  ],
+  "q9": [
+   "s47"
+  ],
+  "q10": [
+   "s29"
+  ],
+  "q11": [
+   "s25"
+  ],
   "q12": [],
   "q13": []
  }

@@ -1,8 +1,8 @@
 {
  "scenario": "jun-fukuoka-guard",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -78,14 +78,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:place",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -101,14 +95,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -186,9 +174,7 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s5"
-   ]
+   "replaces": []
   },
   "s9": {
    "kind": {
@@ -335,14 +321,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -425,10 +405,7 @@
    "replaces": []
   },
   "s19": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -477,14 +454,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -525,14 +496,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -544,18 +509,9 @@
    "replaces": []
   },
   "s24": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "kind": null,
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -567,10 +523,7 @@
    "replaces": []
   },
   "s25": {
-   "kind": {
-    "value": "quote",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -619,10 +572,7 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
+   "about": null,
    "folder": {
     "value": "@s1",
     "agree": 2
@@ -686,10 +636,7 @@
    ]
   },
   "s30": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -738,10 +685,7 @@
     "value": "fiction",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
+   "about": null,
    "folder": {
     "value": "new:person",
     "agree": 2
@@ -803,10 +747,7 @@
    "replaces": []
   },
   "s35": {
-   "kind": {
-    "value": "correction",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -823,23 +764,15 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s25"
-   ]
+   "replaces": []
   },
   "s36": {
    "kind": {
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "speaker",
-    "agree": 2
-   },
-   "folder": {
-    "value": "speaker",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -878,14 +811,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:place",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -949,14 +876,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s15",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -970,18 +891,12 @@
    ]
   },
   "s42": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "group",
     "agree": 2
    },
-   "folder": {
-    "value": "@s33",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -1017,17 +932,39 @@
   }
  },
  "answers": {
-  "q1": [],
-  "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
-  "q11": [],
+  "q1": [
+   "s16"
+  ],
+  "q2": [
+   "s38"
+  ],
+  "q3": [
+   "s26"
+  ],
+  "q4": [
+   "s14"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s18"
+  ],
+  "q7": [
+   "s3"
+  ],
+  "q8": [
+   "s6"
+  ],
+  "q9": [
+   "s35"
+  ],
+  "q10": [
+   "s41"
+  ],
+  "q11": [
+   "s21"
+  ],
   "q12": [],
   "q13": []
  }

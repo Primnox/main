@@ -1,8 +1,8 @@
 {
  "scenario": "nabin-kathmandu-prison-officer",
  "writer": "gemini-3.7-flash-high",
- "audits": 0,
- "provisional": true,
+ "audits": 1,
+ "provisional": false,
  "votes": {
   "s1": {
    "kind": {
@@ -170,14 +170,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s7",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -239,14 +233,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s7",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -255,23 +243,15 @@
     "value": null,
     "agree": 3
    },
-   "replaces": [
-    "s8"
-   ]
+   "replaces": []
   },
   "s12": {
    "kind": {
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -287,14 +267,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s7",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -329,10 +303,7 @@
    "replaces": []
   },
   "s15": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -448,14 +419,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "speaker",
-    "agree": 2
-   },
-   "folder": {
-    "value": "speaker",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -494,14 +459,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -517,14 +476,8 @@
     "value": "correction",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s22",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -632,10 +585,7 @@
    "replaces": []
   },
   "s28": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
@@ -682,14 +632,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "@s7",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -830,14 +774,8 @@
     "value": "fact",
     "agree": 2
    },
-   "about": {
-    "value": "thing",
-    "agree": 2
-   },
-   "folder": {
-    "value": "new:thing",
-    "agree": 2
-   },
+   "about": null,
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -872,18 +810,12 @@
    "replaces": []
   },
   "s38": {
-   "kind": {
-    "value": "fact",
-    "agree": 2
-   },
+   "kind": null,
    "about": {
     "value": "person",
     "agree": 2
    },
-   "folder": {
-    "value": "@s9",
-    "agree": 2
-   },
+   "folder": null,
    "merge": {
     "value": null,
     "agree": 3
@@ -1013,16 +945,36 @@
   }
  },
  "answers": {
-  "q1": [],
-  "q2": [],
-  "q3": [],
-  "q4": [],
-  "q5": [],
-  "q6": [],
-  "q7": [],
-  "q8": [],
-  "q9": [],
-  "q10": [],
+  "q1": [
+   "s40"
+  ],
+  "q2": [
+   "s11"
+  ],
+  "q3": [
+   "s32"
+  ],
+  "q4": [
+   "s33"
+  ],
+  "q5": [
+   "s5"
+  ],
+  "q6": [
+   "s13"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s20"
+  ],
+  "q9": [
+   "s24"
+  ],
+  "q10": [
+   "s34"
+  ],
   "q11": [],
   "q12": []
  }

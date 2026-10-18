@@ -1,0 +1,1510 @@
+[
+ {
+  "scenario": "abinet-addisababa-helpdesk",
+  "speaker": "Abinet",
+  "today": "2026-05-28",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-12-05",
+    "text": "- Rent split breakdown:\n- Sharing the two-bedroom flat in Sarbet with Kassahun and Tamrat.\n- My monthly rent share is exactly 4,000 birr, due promptly on the first of each month.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "flat_sarbet",
+      "type": "place",
+      "name": "Sarbet flat",
+      "relation": "my rented flat"
+     },
+     {
+      "id": "kassahun",
+      "type": "person",
+      "name": "Kassahun",
+      "relation": "my flatmate"
+     },
+     {
+      "id": "tamrat",
+      "type": "person",
+      "name": "Tamrat",
+      "relation": "my flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "flat in Sarbet",
+      "folder": "flat_sarbet"
+     },
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-12-05",
+    "text": "- Employment and budget stress:\n- Working as a tier-1 IT help-desk technician at NileTech Solutions under Tesfaye, our department manager.\n- Living strictly paycheck to paycheck on this salary, so any unexpected medical or equipment expense terrifies me.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "nile_tech",
+      "type": "organisation",
+      "name": "NileTech Solutions",
+      "relation": "my employer"
+     },
+     {
+      "id": "manager_tesfaye",
+      "type": "person",
+      "name": "Tesfaye",
+      "relation": "my IT manager at NileTech"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "NileTech Solutions",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "Tesfaye, our department manager",
+      "folder": "manager_tesfaye"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-12-18",
+    "text": "- Migraine episode:\n- Woke up with a blinding migraine aura and severe nausea.\n- Dr. Meron at Balcha Clinic prescribed oral Sumatriptan 50mg tablets to abort acute attacks.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_meron",
+      "type": "person",
+      "name": "Dr. Meron",
+      "relation": "my neurologist at Balcha Clinic"
+     },
+     {
+      "id": "balcha_clinic",
+      "type": "place",
+      "name": "Balcha Clinic",
+      "relation": "hospital clinic where I see my neurologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Meron",
+      "folder": "dr_meron"
+     },
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-08",
+    "text": "- Support group routine:\n- Registered for the monthly migraine support circle held at Balcha Clinic.\n- The circle meets on the first Saturday of every month at 10:00 AM in Conference Room B.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "migraine_support_group",
+    "new_folders": [
+     {
+      "id": "migraine_support_group",
+      "type": "group",
+      "name": "Migraine Support Circle",
+      "relation": "support group I attend at Balcha Clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "monthly migraine support circle",
+      "folder": "migraine_support_group"
+     },
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-01-22",
+    "text": "- Consultation booking:\n- Scheduled my next routine neurological consultation with Dr. Meron at Balcha Clinic for March 12 at 9:00 AM.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Meron",
+      "folder": "dr_meron"
+     },
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-03",
+    "text": "- IT department coworker:\n- Bereket Tadesse, our senior network administrator at NileTech, helped me reconfigure our switch trunk ports today.\n- He sits directly across from my help-desk cubicle.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [
+     {
+      "id": "bereket_colleague",
+      "type": "person",
+      "name": "Bereket Tadesse",
+      "relation": "senior network administrator at NileTech"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket Tadesse",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "He",
+      "folder": "bereket_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-03",
+    "text": "- Office nickname:\n- He told me: 'Just call me Bek if you ever need immediate escalation help with core VLAN routing.'",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bereket_colleague",
+      "alias": "Bek"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "Bek",
+      "folder": "bereket_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     5,
+     18
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-10",
+    "text": "- Clinic specialist card:\n- The receptionist at Balcha Clinic handed me a contact card for Dr. M. Tadesse, their chief headache consultant, in case my migraines resist treatment.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_tadesse",
+    "new_folders": [
+     {
+      "id": "dr_tadesse",
+      "type": "person",
+      "name": "Dr. M. Tadesse",
+      "relation": "chief headache consultant at Balcha Clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     },
+     {
+      "text": "Dr. M. Tadesse",
+      "folder": "dr_tadesse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-14",
+    "text": "- Medication adjustment:\n- Dr. Meron increased my migraine dosage from 50mg to Sumatriptan 100mg tablets because the lower dose stopped relieving my cluster headaches.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Meron",
+      "folder": "dr_meron"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-25",
+    "text": "- Flat tool loan:\n- Kassahun mentioned he lent our spare RJ45 crimping tool to Beki, who promised to return it by Sunday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bereket_colleague",
+      "alias": "Beki"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Beki",
+      "folder": "bereket_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     5
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-05",
+    "text": "- Perimeter gateway issue:\n- Our NileTech branch office gateway currently runs on a legacy FortiGate 60E firewall that repeatedly bottlenecks during morning VPN logins.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fortigate_gateway",
+    "new_folders": [
+     {
+      "id": "fortigate_gateway",
+      "type": "thing",
+      "name": "FortiGate 60E gateway",
+      "relation": "perimeter firewall appliance at NileTech"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "FortiGate 60E",
+      "folder": "fortigate_gateway"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-10",
+    "text": "- Appointment rescheduled:\n- Balcha Clinic called to push my March 12 consultation with Dr. Meron back to March 19 at 9:00 AM due to emergency surgery.\n- This is moving the existing appointment, not adding an extra visit.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     },
+     {
+      "text": "Dr. Meron",
+      "folder": "dr_meron"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     261
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-12",
+    "text": "- Tool discovery and nickname split:\n- My cousin Bereket Haile stopped by our flat and noticed the crimper; turns out he is the 'Beki' Kassahun lent it to, not my coworker Bereket!\n- Kassahun and my cousin grew up in the same neighborhood in Hawassa.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "bereket_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bereket_cousin",
+      "alias": "Beki"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Bereket Haile",
+      "folder": "bereket_cousin"
+     },
+     {
+      "text": "he",
+      "folder": "bereket_cousin"
+     },
+     {
+      "text": "Beki",
+      "folder": "bereket_cousin"
+     },
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "my coworker Bereket",
+      "folder": "bereket_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "bereket_colleague",
+     "new_folder": {
+      "id": "bereket_cousin",
+      "type": "person",
+      "name": "Bereket Haile",
+      "relation": "my cousin"
+     },
+     "move": [
+      "s10"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     5
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-24",
+    "text": "- Nephew and legal adoption:\n- My nephew Binyam lives with my sister Tigist in Kazanchis while attending high school.\n- Biologically he is my late brother's son, but I legally adopted him as my own son three years ago.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "binyam_nephew",
+    "new_folders": [
+     {
+      "id": "binyam_nephew",
+      "type": "person",
+      "name": "Binyam",
+      "relation": "my legally adopted son and biological nephew"
+     },
+     {
+      "id": "sister_tigist",
+      "type": "person",
+      "name": "Tigist",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Binyam",
+      "folder": "binyam_nephew"
+     },
+     {
+      "text": "my sister Tigist",
+      "folder": "sister_tigist"
+     },
+     {
+      "text": "he",
+      "folder": "binyam_nephew"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     468
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-02",
+    "text": "- Firewall hardware replacement:\n- Tesfaye and I finally decommissioned the old FortiGate 60E gateway at NileTech today and deployed a FortiGate 60F unit in its place.\n- Throughput is infinitely smoother now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fortigate_gateway",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "fortigate_gateway",
+      "name": "FortiGate 60F gateway"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "FortiGate 60E",
+      "folder": "fortigate_gateway"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "FortiGate 60F",
+      "folder": "fortigate_gateway"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-04-18",
+    "text": "- Flat network setup:\n- Our home Wi-Fi in the Sarbet flat is broadcast by an old TP-Link WR840N router perched on Tamrat's wooden shelf.\n- It drops connections whenever Tamrat turns on the microwave.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flat_router",
+    "new_folders": [
+     {
+      "id": "flat_router",
+      "type": "thing",
+      "name": "TP-Link WR840N router",
+      "relation": "wireless router in Sarbet flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sarbet flat",
+      "folder": "flat_sarbet"
+     },
+     {
+      "text": "TP-Link WR840N",
+      "folder": "flat_router"
+     },
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-04",
+    "text": "- Rumoured resignation quote:\n- Kassahun came home saying: 'Bereket handed in his formal resignation and signed a contract to manage enterprise fiber at Safaricom.'\n- I am completely stressed because losing Bereket at NileTech will bury me in tier-2 tickets.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Bereket",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-22",
+    "text": "- Manager departure:\n- Tesfaye formally resigned as our NileTech department manager today to take an NGO IT post in Kenya.\n- Girum was promoted and is now my direct IT manager.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "manager_girum",
+    "new_folders": [
+     {
+      "id": "manager_girum",
+      "type": "person",
+      "name": "Girum",
+      "relation": "my IT manager at NileTech"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "manager_tesfaye",
+      "relation": "former IT manager at NileTech"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tesfaye",
+      "folder": "manager_tesfaye"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "Girum",
+      "folder": "manager_girum"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-10",
+    "text": "- Secondary backup server:\n- Set up an old Dell PowerEdge R230 machine as our secondary local backup server, labelled with hostname srv-backup-01 in rack 3.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "server_backup_01",
+    "new_folders": [
+     {
+      "id": "server_backup_01",
+      "type": "thing",
+      "name": "Dell PowerEdge R230 (srv-backup-01)",
+      "relation": "secondary backup server at NileTech"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dell PowerEdge R230",
+      "folder": "server_backup_01"
+     },
+     {
+      "text": "srv-backup-01",
+      "folder": "server_backup_01"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-25",
+    "text": "- Patch cord request:\n- Bereket messaged asking if he can borrow three shielded Cat6 cables from me tonight.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "bereket_colleague",
+     "bereket_cousin"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-02",
+    "text": "- Cable clarification:\n- Just to record it clearly: the message about Cat6 cables was from my colleague Bereket Tadesse for rewiring switch stack 2 at NileTech.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket Tadesse",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-18",
+    "text": "- Weekend electrical plan:\n- Tamrat promised to rewire our malfunctioning bathroom water heater circuit this coming Saturday so we stop getting shocks.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-24",
+    "text": "- Postponed heater repairs:\n- Tamrat had to postpone rewiring our bathroom heater indefinitely because his contracting company sent him to an electrical site in Mojo.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-01",
+    "text": "- Sharp rent increase:\n- Our landlord Ato Bekele hiked the compound rent steeply starting today.\n- My personal share of the Sarbet flat rent increased from 4,000 birr to 5,200 birr per month.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "landlord_bekele",
+      "type": "person",
+      "name": "Ato Bekele",
+      "relation": "our landlord in Sarbet"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ato Bekele",
+      "folder": "landlord_bekele"
+     },
+     {
+      "text": "Sarbet flat",
+      "folder": "flat_sarbet"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-10",
+    "text": "- Missing gate padlock key:\n- My flatmate left a note on our kitchen table asking who took the spare padlock key for the compound front gate.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My flatmate",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kassahun",
+     "tamrat"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-19",
+    "text": "- Co-owner mystery:\n- Kassahun claims Ato Bekele answerable to a reclusive business partner named Fikru who holds the true deed to our property, though Tamrat suspects Kassahun made Fikru up entirely.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "fikru_partner",
+    "new_folders": [
+     {
+      "id": "fikru_partner",
+      "type": "person",
+      "name": "Fikru",
+      "relation": "rumoured silent co-owner of Sarbet flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Ato Bekele",
+      "folder": "landlord_bekele"
+     },
+     {
+      "text": "Fikru",
+      "folder": "fikru_partner"
+     },
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     320
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-08",
+    "text": "- Novel character notes:\n- Reading Baalu Girma's historical novel Oromay for our book club.\n- In the text of the novel, the heroine Roman is portrayed as an unwavering, obedient radio journalist loyal to the government.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "oromay_novel",
+    "new_folders": [
+     {
+      "id": "oromay_novel",
+      "type": "thing",
+      "name": "Oromay (novel)",
+      "relation": "novel by Baalu Girma"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Oromay",
+      "folder": "oromay_novel"
+     },
+     {
+      "text": "Roman",
+      "folder": "oromay_novel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     406
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-22",
+    "text": "- Stage play comparison:\n- Saw the theatrical adaptation of Oromay at Hager Fikir Theatre with Kassahun tonight.\n- The playwright radically altered Roman into an undercover rebel sympathizer leaking state secrets.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "oromay_play",
+    "new_folders": [
+     {
+      "id": "oromay_play",
+      "type": "thing",
+      "name": "Oromay (stage play)",
+      "relation": "theatrical adaptation of Oromay at Hager Fikir Theatre"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Oromay",
+      "folder": "oromay_play"
+     },
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Roman",
+      "folder": "oromay_play"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     406
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-10-10",
+    "text": "- Ambiguous drama review:\n- An arts reviewer in The Reporter argued that Roman's transformation makes the climax completely implausible.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Roman",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "oromay_novel",
+     "oromay_play"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-12",
+    "text": "- Review clarification:\n- The review was specifically critiquing the Hager Fikir stage play production, taking issue with how the stage director reinterpreted the ending.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "oromay_play",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "stage play",
+      "folder": "oromay_play"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-08",
+    "text": "- Flat router upgrade:\n- Tamrat and I finally discarded that glitchy TP-Link WR840N and installed a robust MikroTik hEX router in the hallway.\n- Our internet drops have finally stopped.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flat_router",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "flat_router",
+      "name": "MikroTik hEX router"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tamrat",
+      "folder": "tamrat"
+     },
+     {
+      "text": "TP-Link WR840N",
+      "folder": "flat_router"
+     },
+     {
+      "text": "MikroTik hEX router",
+      "folder": "flat_router"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-12",
+    "text": "- Help desk wishful thinking:\n- If management cloned another version of me to handle the graveyard phone queue, I wouldn't have to suffer through constant 14-hour emergency weekend coverage.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-15",
+    "text": "- Payroll identity distinction:\n- To clarify corporate confusion: our newly hired payroll auditor Bereket Mengistu has zero relation to Bereket Tadesse in IT; they are not related by blood or marriage.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bereket_payroll",
+    "new_folders": [
+     {
+      "id": "bereket_payroll",
+      "type": "person",
+      "name": "Bereket Mengistu",
+      "relation": "payroll auditor at NileTech"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket Mengistu",
+      "folder": "bereket_payroll"
+     },
+     {
+      "text": "Bereket Tadesse",
+      "folder": "bereket_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     318
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-04",
+    "text": "- Physician identity discovery:\n- Looking closely at Balcha Clinic's digital patient portal: Dr. M. Tadesse, the chief headache consultant, is literally Dr. Meron's full formal name, Dr. Meron Tadesse!\n- They are one and the same doctor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_meron",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_meron",
+      "name": "Dr. Meron Tadesse"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     },
+     {
+      "text": "Dr. M. Tadesse",
+      "folder": "dr_tadesse"
+     },
+     {
+      "text": "Dr. Meron",
+      "folder": "dr_meron"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_meron",
+     "dr_tadesse"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     52
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-20",
+    "text": "- Safaricom rumour corrected:\n- I finally asked Bereket Tadesse why he's still configuring switches when Kassahun claimed he resigned for Safaricom months ago; he laughed and explained Kassahun was talking about my cousin Bereket Haile, who took that telecom sales role!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bereket_cousin",
+      "relation": "my cousin, enterprise fiber specialist at Safaricom"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Bereket Tadesse",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "Bereket Haile",
+      "folder": "bereket_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-02",
+    "text": "- Reference question:\n- Who was Bereket Tadesse's direct supervisor at his prior networking company before he transferred to NileTech?\n- I want to ask him which switch redundancy protocols they standardized on.",
+    "kind": "question",
+    "about": "person",
+    "folder": "bereket_colleague",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket Tadesse",
+      "folder": "bereket_colleague"
+     },
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-25",
+    "text": "- Hostname hardware swap:\n- We completely retired the aging Dell PowerEdge R230 backup unit today and transferred its hostname srv-backup-01 onto a much faster HP ProLiant DL20 server.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "server_backup_01",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "server_backup_01",
+      "name": "HP ProLiant DL20 (srv-backup-01)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dell PowerEdge R230",
+      "folder": "server_backup_01"
+     },
+     {
+      "text": "srv-backup-01",
+      "folder": "server_backup_01"
+     },
+     {
+      "text": "HP ProLiant DL20",
+      "folder": "server_backup_01"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-07",
+    "text": "- Legacy LDAP confusion:\n- Our NileTech database administrator Bethlehem Desta got married last year, but in our legacy LDAP directory she is still indexed under her maiden name Bethlehem Wolde.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bethlehem_admin",
+    "new_folders": [
+     {
+      "id": "bethlehem_admin",
+      "type": "person",
+      "name": "Bethlehem Desta",
+      "relation": "database administrator at NileTech"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "bethlehem_admin",
+      "alias": "Bethlehem Wolde"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "Bethlehem Desta",
+      "folder": "bethlehem_admin"
+     },
+     {
+      "text": "Bethlehem Wolde",
+      "folder": "bethlehem_admin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-21",
+    "text": "- Shared learning credentials:\n- Kassahun is preparing for his accounting certification using my sister Tigist's old online academy profile labelled 'Tigist Study', so those completed audit modules reflect Kassahun's progress, not hers.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tigist_academy_profile",
+    "new_folders": [
+     {
+      "id": "tigist_academy_profile",
+      "type": "thing",
+      "name": "Academy profile (Tigist Study)",
+      "relation": "shared online learning profile used by Kassahun"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kassahun",
+      "folder": "kassahun"
+     },
+     {
+      "text": "my sister Tigist",
+      "folder": "sister_tigist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-05-02",
+    "text": "- Office relocation rumours:\n- People around the office are whispering that NileTech plans to shutter our Addis Ababa help desk and consolidate all tier-1 contracts to Hawassa by year-end, though Girum insists it is unsubstantiated gossip.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "nile_tech",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "NileTech",
+      "folder": "nile_tech"
+     },
+     {
+      "text": "Girum",
+      "folder": "manager_girum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-12",
+    "text": "- Support group time shift:\n- The monthly migraine support circle at Balcha Clinic permanently rescheduled its gathering time from 10:00 AM to 2:00 PM on the first Saturday of each month.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "migraine_support_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "monthly migraine support circle",
+      "folder": "migraine_support_group"
+     },
+     {
+      "text": "Balcha Clinic",
+      "folder": "balcha_clinic"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-20",
+    "text": "- Dinner invitation ping:\n- Bereket sent me a voice note asking if I'm free to come over for dinner this Sunday to celebrate his team finishing their quarterly milestones.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bereket",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "bereket_colleague",
+     "bereket_cousin"
+    ],
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Hardware Hostname Reuse",
+    "description": "A decommissioned server's network hostname is reassigned to a completely different physical machine, causing specifications of the old machine to be wrongly attributed to the new one."
+   },
+   {
+    "id": "N2",
+    "name": "Post-Marriage Maiden Name in Legacy Account",
+    "description": "An employee whose surname legally changed upon marriage remains indexed under her maiden name in legacy directory services, creating conflicting duplicate identities."
+   },
+   {
+    "id": "N3",
+    "name": "Shared Family Subscription Profile",
+    "description": "An online profile or educational account registered under one person's name is actively used by a relative or flatmate, causing activity to be filed under the wrong person."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What dosage of Sumatriptan do I currently take for my migraine attacks?",
+    "type": "current",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is my current IT manager at NileTech Solutions?",
+    "type": "current",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What model of Wi-Fi router do we have in our Sarbet flat right now?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How much is my personal monthly share of rent for the Sarbet flat?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "How much was my personal share of the flat rent back in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-06-01"
+   },
+   {
+    "id": "q6",
+    "text": "Who was managing our IT department at NileTech in April 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q7",
+    "text": "What model of perimeter gateway firewall were we operating at NileTech on March 20, 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-03-20"
+   },
+   {
+    "id": "q8",
+    "text": "Which Bereket works with me at NileTech on network administration?",
+    "type": "who",
+    "answer_ids": [
+     "s6",
+     "s13",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who in my personal circle has the family nickname Beki?",
+    "type": "who",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which Bereket took the enterprise telecom job at Safaricom?",
+    "type": "who",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of espresso machine did we buy for the kitchen in Sarbet?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which bus route do I take from Sarbet to get to NileTech's office?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

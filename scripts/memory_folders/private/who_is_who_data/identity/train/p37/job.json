@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "D",
+ "who": "a veterinary nurse in Chennai, 29, multigenerational household; health: recovering from cancer; money: saving for a house",
+ "style": [
+  "voice dictation: long run-on sentences",
+  "formal and polite"
+ ],
+ "today": "2026-04-09",
+ "cases": [
+  30,
+  42,
+  51,
+  85,
+  96,
+  111,
+  232,
+  245,
+  252,
+  254,
+  332,
+  333,
+  405,
+  430
+ ],
+ "combos": [
+  "C"
+ ]
+}

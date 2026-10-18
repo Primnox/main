@@ -1,0 +1,1510 @@
+[
+ {
+  "scenario": "suliasi-suva-esportscoach",
+  "speaker": "Suliasi",
+  "today": "2026-08-29",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-10",
+    "text": "Bula, I finally agreed to take over as head coach for Pacific Reef, even though coaching competitive teenagers at fifty-seven makes my blood pressure spike!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "team_reef",
+      "type": "group",
+      "name": "Pacific Reef",
+      "relation": "esports team I coach"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Reef",
+      "folder": "team_reef"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-10",
+    "text": "Our starting roster is four boys from Suva: Taniela, Rohit, Lepani, and Kitione, all talented fraggers but they argue constantly during tactical timeouts.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [
+     {
+      "id": "taniela_player",
+      "type": "person",
+      "name": "Taniela",
+      "relation": "player on Pacific Reef"
+     },
+     {
+      "id": "rohit_player",
+      "type": "person",
+      "name": "Rohit",
+      "relation": "player on Pacific Reef"
+     },
+     {
+      "id": "lepani_player",
+      "type": "person",
+      "name": "Lepani",
+      "relation": "player on Pacific Reef"
+     },
+     {
+      "id": "kitione_player",
+      "type": "person",
+      "name": "Kitione",
+      "relation": "player on Pacific Reef"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taniela",
+      "folder": "taniela_player"
+     },
+     {
+      "text": "Rohit",
+      "folder": "rohit_player"
+     },
+     {
+      "text": "Lepani",
+      "folder": "lepani_player"
+     },
+     {
+      "text": "Kitione",
+      "folder": "kitione_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-22",
+    "text": "Our home life here in Suva is busy enough already with Mere working long hours at the bank and her fourteen-year-old son Jone practicing rugby every afternoon.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mere",
+      "type": "person",
+      "name": "Mere",
+      "relation": "my partner"
+     },
+     {
+      "id": "jone",
+      "type": "person",
+      "name": "Jone",
+      "relation": "my partner's son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mere",
+      "folder": "mere"
+     },
+     {
+      "text": "Jone",
+      "folder": "jone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-05",
+    "text": "I planned our formal team scrimmages for Mondays and Thursdays at 6:00 PM in my living room, hoping the boys show up on time.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-18",
+    "text": "TK spent three straight hours drilling his crosshair placement on Ascent today, really dedicated boy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "taniela_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "taniela_player",
+      "alias": "TK"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "TK",
+      "folder": "taniela_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     6
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-04",
+    "text": "My cousin Rohit who runs the auto repair shop in Nadi sent us a crate of fresh mangoes today.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rohit_cousin",
+    "new_folders": [
+     {
+      "id": "rohit_cousin",
+      "type": "person",
+      "name": "Rohit",
+      "relation": "my cousin in Nadi"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Rohit",
+      "folder": "rohit_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-04",
+    "text": "I feel extra anxious about Rohit on our team because my cousin told me he is my cousin's son, so family honor is at stake.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rohit_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rohit_player",
+      "relation": "player on Pacific Reef, believed to be my cousin's son"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Rohit on our team",
+      "folder": "rohit_player"
+     },
+     {
+      "text": "my cousin",
+      "folder": "rohit_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-10",
+    "text": "I bought a second custom Titan gaming PC with dual high-refresh monitors and set it up in our spare room for replay review.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "rig_titan_spare",
+      "type": "thing",
+      "name": "Titan gaming PC",
+      "relation": "secondary coaching PC I own"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Titan gaming PC",
+      "folder": "rig_titan_spare"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-19",
+    "text": "Our heavy water tank behind the kitchen cracked during the torrential downpour last night, water gushing everywhere across the yard, isa!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "water_tank",
+    "new_folders": [
+     {
+      "id": "water_tank",
+      "type": "thing",
+      "name": "kitchen rainwater tank",
+      "relation": "water tank at our house"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "water tank",
+      "folder": "water_tank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-02",
+    "text": "Sad news from the old capital: my late maternal uncle Josefa passed away in Levuka, leaving me a substantial estate inheritance that I never anticipated.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_estate",
+    "new_folders": [
+     {
+      "id": "uncle_josefa",
+      "type": "person",
+      "name": "Josefa",
+      "relation": "late maternal uncle"
+     },
+     {
+      "id": "inheritance_estate",
+      "type": "thing",
+      "name": "Uncle Josefa's estate",
+      "relation": "inheritance from late uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "uncle Josefa",
+      "folder": "uncle_josefa"
+     },
+     {
+      "text": "estate inheritance",
+      "folder": "inheritance_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-14",
+    "text": "My partner's son scored top marks in his school computer science project, such a bright boy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My partner's son",
+      "folder": "jone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     20
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-28",
+    "text": "We are moving our team scrims to 7:30 PM on Mondays and Thursdays because afternoon bus congestion in Suva is unbearable.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-10-12",
+    "text": "My sister Vika in Lautoka called me completely outraged, asserting Uncle Josefa's land money belongs to her as much as to me.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_estate",
+    "new_folders": [
+     {
+      "id": "vika_sister",
+      "type": "person",
+      "name": "Vika",
+      "relation": "my sister in Lautoka"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Vika",
+      "folder": "vika_sister"
+     },
+     {
+      "text": "Uncle Josefa's land money",
+      "folder": "inheritance_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     70
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-10-18",
+    "text": "Kitione brought his voter identification card showing his name accented as Kitiōne Sōvātābua with macrons, whereas our official registration had no diacritics.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kitione_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kitione_player",
+      "alias": "Kitiōne Sōvātābua"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kitione",
+      "folder": "kitione_player"
+     },
+     {
+      "text": "Kitiōne Sōvātābua",
+      "folder": "kitione_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     9
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-25",
+    "text": "We are trying out a new player whose school ID writes Ronil, though his parents write Raunil in Hindi transliteration on community notices.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronil_player",
+    "new_folders": [
+     {
+      "id": "ronil_player",
+      "type": "person",
+      "name": "Ronil",
+      "relation": "trial player on Pacific Reef"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ronil_player",
+      "alias": "Raunil"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     },
+     {
+      "text": "Raunil",
+      "folder": "ronil_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     8
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-11-20",
+    "text": "Two new players, Sitiveni and Ronil, have officially joined Pacific Reef today, giving us a six-man roster with dedicated substitutes!",
+    "kind": "fact",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [
+     {
+      "id": "sitiveni_player",
+      "type": "person",
+      "name": "Sitiveni",
+      "relation": "player on Pacific Reef"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ronil_player",
+      "relation": "player on Pacific Reef"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sitiveni",
+      "folder": "sitiveni_player"
+     },
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     },
+     {
+      "text": "Pacific Reef",
+      "folder": "team_reef"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-12-05",
+    "text": "I retained an estate attorney in Suva to deal with Uncle Josefa's probate papers and handle sister Vika's objections.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "estate_counsel",
+      "type": "person",
+      "name": null,
+      "relation": "probate legal counsel for Uncle Josefa's estate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "estate attorney",
+      "folder": "estate_counsel"
+     },
+     {
+      "text": "Uncle Josefa",
+      "folder": "uncle_josefa"
+     },
+     {
+      "text": "sister Vika",
+      "folder": "vika_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-12-18",
+    "text": "Everyone keeps confusing Project Viti, which is just our youth esports equipment grant from the ministry, with Pacific Reef itself.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "project_viti",
+    "new_folders": [
+     {
+      "id": "project_viti",
+      "type": "activity",
+      "name": "Project Viti",
+      "relation": "grassroots youth esports equipment grant"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Project Viti",
+      "folder": "project_viti"
+     },
+     {
+      "text": "Pacific Reef",
+      "folder": "team_reef"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     91
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-01-10",
+    "text": "Ronil says he has high-speed direct fiber optic at his house and gets stable 15ms ping to the Sydney tournament servers.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ronil_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-01-18",
+    "text": "I dropped off Uncle Josefa's land titles with Mr. Bainivalu at the downtown legal chambers for initial probate document safekeeping.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bainivalu",
+    "new_folders": [
+     {
+      "id": "bainivalu",
+      "type": "person",
+      "name": "Mr. Bainivalu",
+      "relation": "adviser at downtown legal chambers"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Bainivalu",
+      "folder": "bainivalu"
+     },
+     {
+      "text": "Uncle Josefa",
+      "folder": "uncle_josefa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-01-22",
+    "text": "Mr. Bainivalu from the downtown practice confirmed he is the estate attorney handling all my probate legal filings.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bainivalu",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bainivalu",
+      "relation": "estate attorney handling probate filings"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr. Bainivalu",
+      "folder": "bainivalu"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "bainivalu",
+     "estate_counsel"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-01-22",
+    "text": "Using part of my inheritance advance, I rented a dedicated coaching studio room in Raiwaqa so team scrims no longer take over our living room.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "suva_studio",
+      "type": "place",
+      "name": "Raiwaqa coaching studio",
+      "relation": "scrim studio rented for Pacific Reef"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "coaching studio room in Raiwaqa",
+      "folder": "suva_studio"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-04",
+    "text": "FWD: 'Coach, I cannot come to practice tonight because my father needs me to help lock up the family store - Rohit'",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rohit_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rohit",
+      "folder": "rohit_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     28
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-15",
+    "text": "Vinaka Vakalevu, Mere took three pregnancy tests this morning and all were positive, we are expecting our first baby together!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mere",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mere",
+      "folder": "mere"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-28",
+    "text": "We booked Mere's first hospital ultrasound scan for March 24 at CWM Hospital.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "mere",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mere",
+      "folder": "mere"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-28",
+    "text": "Rohit had a massive argument with me about mandatory practice attendance and has officially quit Pacific Reef.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rohit_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rohit_player",
+      "relation": "former player on Pacific Reef"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Rohit",
+      "folder": "rohit_player"
+     },
+     {
+      "text": "Pacific Reef",
+      "folder": "team_reef"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-03-12",
+    "text": "Ran into my old Marist rugby teammate Mosese in Suva, everyone still calls him Phantom because of how he slipped through tackles.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mosese_phantom",
+    "new_folders": [
+     {
+      "id": "mosese_phantom",
+      "type": "person",
+      "name": "Mosese",
+      "relation": "old school rugby friend"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mosese_phantom",
+      "alias": "Phantom"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mosese",
+      "folder": "mosese_phantom"
+     },
+     {
+      "text": "Phantom",
+      "folder": "mosese_phantom"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-24",
+    "text": "Lepani suggested playing a double tank front-line strategy on Haven, while Sitiveni insists on playing pure stealth initiators.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lepani",
+      "folder": "lepani_player"
+     },
+     {
+      "text": "Sitiveni",
+      "folder": "sitiveni_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-04-06",
+    "text": "The clinic called to reschedule Mere's hospital ultrasound to April 14 because Dr. Prasad was called away for emergency surgery.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "mere",
+    "new_folders": [
+     {
+      "id": "dr_prasad",
+      "type": "person",
+      "name": "Dr. Prasad",
+      "relation": "Mere's obstetrician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mere",
+      "folder": "mere"
+     },
+     {
+      "text": "Dr. Prasad",
+      "folder": "dr_prasad"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-04-07",
+    "text": "Phantom texted me asking if I am free to catch up over coffee at the Victoria Parade bakery tomorrow afternoon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Phantom",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "rohit_player",
+     "mosese_phantom"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-04-08",
+    "text": "It was Mosese who texted about coffee, he wanted my advice on his nephew's secondary school rugby scholarship.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mosese_phantom",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mosese",
+      "folder": "mosese_phantom"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-18",
+    "text": "Mere told me Dr. Prasad confirmed we are having twins, but then admitted Dr. Prasad only casually mentioned twin probability to her nurse.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mere",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mere",
+      "folder": "mere"
+     },
+     {
+      "text": "Dr. Prasad",
+      "folder": "dr_prasad"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-05-02",
+    "text": "I sold that second custom Titan gaming PC to Sitiveni for four hundred dollars so he can practice at home.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "rig_titan_spare",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rig_titan_spare",
+      "relation": "gaming PC sold to Sitiveni, formerly owned by me"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Titan gaming PC",
+      "folder": "rig_titan_spare"
+     },
+     {
+      "text": "Sitiveni",
+      "folder": "sitiveni_player"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     38
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-15",
+    "text": "Someone called my mobile using an AI cloned voice of Jone begging for money for an urgent taxi fare, terrifying, but Jone was right in the kitchen eating rourou!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jone",
+      "folder": "jone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-28",
+    "text": "Isa, I was wrong when I said Rohit was my cousin's son: he is actually Mere's sister's boy, so he is Mere's nephew and not related to my bloodline at all.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "rohit_player",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rohit_player",
+      "relation": "former player on Pacific Reef, Mere's nephew"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Rohit",
+      "folder": "rohit_player"
+     },
+     {
+      "text": "Mere",
+      "folder": "mere"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     62
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-06-08",
+    "text": "Isa, my notes were completely wrong: Mr. Bainivalu is only the firm's certified accountant, Ms. Seniloli is the actual barrister filing our probate court papers!",
+    "kind": "correction",
+    "about": "person",
+    "folder": "bainivalu",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bainivalu",
+      "name": "Mr. Bainivalu",
+      "relation": "estate accountant at downtown practice"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mr. Bainivalu",
+      "folder": "bainivalu"
+     },
+     {
+      "text": "Ms. Seniloli",
+      "folder": "seniloli_lawyer"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "bainivalu",
+     "new_folder": {
+      "id": "seniloli_lawyer",
+      "type": "person",
+      "name": "Ms. Seniloli",
+      "relation": "probate barrister handling court filings"
+     },
+     "move": [
+      "s17"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-06-20",
+    "text": "Ronil played tonight's scrimmage on Lepani's Steam account because his own Riot client kept crashing on launch.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronil_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     },
+     {
+      "text": "Lepani",
+      "folder": "lepani_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-07-02",
+    "text": "Taniela abruptly disconnected and logged off during our tactical review, and I was convinced he was furious with my team decisions.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "taniela_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taniela",
+      "folder": "taniela_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-07-03",
+    "text": "Taniela rang me to apologize for vanishing yesterday, explaining the main power line in Nabua tripped and he had zero anger toward anyone.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "taniela_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taniela",
+      "folder": "taniela_player"
+     }
+    ],
+    "replaces": [
+     "s38"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-07-15",
+    "text": "My tavale rang asking if I could wire him five hundred dollars from the Levuka inheritance funds to repair his cyclone shutters.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [
+     {
+      "id": "inoke_brother_in_law",
+      "type": "person",
+      "name": "Inoke",
+      "relation": "Mere's brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My tavale",
+      "folder": "ask"
+     },
+     {
+      "text": "Levuka inheritance funds",
+      "folder": "inheritance_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "rohit_cousin",
+     "inoke_brother_in_law"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-16",
+    "text": "It was Inoke who called about his cyclone shutters, so I wired him the five hundred dollars directly via M-PAiSA.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "inoke_brother_in_law",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Inoke",
+      "folder": "inoke_brother_in_law"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-28",
+    "text": "Vika and I signed the formal settlement deed at Ms. Seniloli's office: the Levuka land stays undivided in the family while the sixty thousand dollar bank deposit is split fifty-fifty.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_estate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Vika",
+      "folder": "vika_sister"
+     },
+     {
+      "text": "Ms. Seniloli",
+      "folder": "seniloli_lawyer"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-29",
+    "text": "My sister and I officially concluded our agreement to share Uncle Josefa's cash balance equally while preserving the Levuka family estate intact.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inheritance_estate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister",
+      "folder": "vika_sister"
+     },
+     {
+      "text": "Uncle Josefa",
+      "folder": "uncle_josefa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-08-10",
+    "text": "We inspected Ronil's network telemetry during yesterday's scrim and confirmed he is tethered on a 4G mobile phone hotspot, not fiber at all.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ronil_player",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-08-18",
+    "text": "We have officially submitted our tournament entry form with our five-man roster of Taniela, Lepani, Kitione, Sitiveni, and Ronil for the Oceania Pacific Open.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [
+     {
+      "id": "oceania_qualifier",
+      "type": "event",
+      "name": "Oceania Pacific Open",
+      "relation": "qualifier tournament Pacific Reef is entering"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Taniela",
+      "folder": "taniela_player"
+     },
+     {
+      "text": "Lepani",
+      "folder": "lepani_player"
+     },
+     {
+      "text": "Kitione",
+      "folder": "kitione_player"
+     },
+     {
+      "text": "Sitiveni",
+      "folder": "sitiveni_player"
+     },
+     {
+      "text": "Ronil",
+      "folder": "ronil_player"
+     },
+     {
+      "text": "Oceania Pacific Open",
+      "folder": "oceania_qualifier"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-08-25",
+    "text": "Our Pacific Reef match lobby suffered catastrophic packet loss in game one, so I told the referee we should restart the entire match lobby from scratch.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "team_reef",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pacific Reef",
+      "folder": "team_reef"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "In-game handle collision with real-life nickname",
+    "description": "A competitive player's in-game alias matches the long-standing community nickname of a personal friend, causing references to the handle to be ambiguous without conversational context."
+   },
+   {
+    "id": "N2",
+    "name": "Reciprocal kinship term ambiguity",
+    "description": "A speaker uses a culturally specific reciprocal kinship term that denotes two distinct relational positions, making the target entity unresolvable without further qualification."
+   },
+   {
+    "id": "N3",
+    "name": "Account-sharing pilot scrimmage identity",
+    "description": "An individual participates in an activity using another registered member's credentials or hardware profile, causing logs and third-party mentions to attribute actions to the account owner rather than the active participant."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where are our team practice sessions held now?",
+    "type": "current",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is the legal barrister handling the Levuka probate filings?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What was the final agreement reached with Vika about Uncle Josefa's estate?",
+    "type": "current",
+    "answer_ids": [
+     "s42",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who owns the secondary custom Titan gaming PC right now?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who were the players on Pacific Reef's starting roster back in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-07-31"
+   },
+   {
+    "id": "q6",
+    "text": "At what time were our team scrims scheduled in August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-08-31"
+   },
+   {
+    "id": "q7",
+    "text": "Who was believed to be the estate attorney handling probate in February 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": "2026-02-15"
+   },
+   {
+    "id": "q8",
+    "text": "How is Rohit on Pacific Reef actually related to my household?",
+    "type": "who",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Rohit runs a car repair business in Nadi?",
+    "type": "who",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who was the friend nicknamed Phantom that invited me to tea at the Victoria Parade bakery?",
+    "type": "who",
+    "answer_ids": [
+     "s27",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What brand of gaming headset did Jone ask for his birthday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "How many hectares is the inherited farmland in Ovalau?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

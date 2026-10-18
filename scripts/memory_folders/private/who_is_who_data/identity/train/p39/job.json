@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "A",
+ "who": "an IT help-desk tech in Addis Ababa, 53, shares a flat with two friends; health: migraines; money: paycheck to paycheck",
+ "style": [
+  "writes in bullet points",
+  "anxious, over-explains"
+ ],
+ "today": "2026-05-28",
+ "cases": [
+  5,
+  18,
+  46,
+  52,
+  56,
+  77,
+  90,
+  261,
+  318,
+  320,
+  333,
+  406,
+  410,
+  468
+ ],
+ "combos": [
+  "G"
+ ]
+}

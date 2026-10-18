@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "A",
+ "who": "a hospital porter in Beirut, 20, multigenerational household; health: a new pregnancy; money: irregular gig income",
+ "style": [
+  "sarcastic humour",
+  "uses emoji"
+ ],
+ "today": "2026-08-14",
+ "cases": [
+  1,
+  30,
+  33,
+  50,
+  71,
+  95,
+  97,
+  98,
+  105,
+  227,
+  261,
+  412,
+  429,
+  434
+ ],
+ "combos": [
+  "E"
+ ]
+}
