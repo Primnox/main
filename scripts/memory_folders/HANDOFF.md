@@ -154,7 +154,8 @@ This PC = Ryzen 5 5500U laptop (Vega iGPU, 7.3 GB RAM): no ROCm, so training run
 | who-is-who blind (PROVISIONAL writer labels) folder / kind / about | 20.3 / 63.1 / 53.5 | 20.5 / 31.3 / 50.6 | 54.3 / 83.4 / 65.5 |
 | who-is-who held-out sections, folder | 15.4 | 19.2 | 51.9 |
 | confidently wrong (p >= 0.8) | 31 | 10 | 63 |
-- Weighting the change rows did NOT bring change detection back (100 vs 101; DNLI lower): drop that idea.
+- Weighting the change rows: OPEN, not refuted. Kaggle r10w 100/112, but the desktop run of the same recipe
+  got 103 (see the desktop note below); needs repeated runs.
   Halving the filing rows cost nothing measurable and halves the run.
 - Who-is-who training works even from 4 people (folder 20 -> 54%, held-out sections too), but r10f is confidently
   wrong twice as often. Code-only baseline on the same rows: folder 30.1 / kind 80.7 (always "fact" 81.9).
@@ -190,3 +191,8 @@ type 79.3 (always person), asks 71 times, 3 right. Voted blind labels have NO po
   longer links the private app repo. Published by syncing public_copy/ into the clone (publish_folders.py's
   inputs are gone) and scanning with the same private-string / REALTALK-id checks. The who-is-who people and
   labels themselves are NOT published.
+- **Round 10b had ALSO been run on the desktop** (RX 9060 XT, commit 61fce86, 2026-10-12, files in
+  scripts/memory_folders/results_r10b/; this laptop had not fetched it). Same data and recipe, different
+  hardware: r10f who-is-who folder 33.5% (Kaggle 54.3%), confidently wrong 1 (Kaggle 63), DNLI test F1 0.46
+  (Kaggle 0.56); r10w DNLI 0.59 (Kaggle 0.54). Run-to-run variance is larger than the two Kaggle seeds showed:
+  repeat a round before calling any single difference a finding. Always `git fetch` before starting a round.
