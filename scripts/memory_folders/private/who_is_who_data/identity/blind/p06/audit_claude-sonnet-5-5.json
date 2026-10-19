@@ -1,0 +1,766 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "klein_windhoek_flat",
+     "type": "place",
+     "name": "Klein Windhoek flat",
+     "relation": "my shared flat"
+    },
+    {
+     "id": "ben",
+     "type": "person",
+     "name": "Ben",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "jaco_flatmate",
+     "type": "person",
+     "name": "Jaco",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "desert_marine",
+     "type": "organisation",
+     "name": "Desert Marine",
+     "relation": "company that closed, leaving me in debt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hendrik",
+   "new_folders": [
+    {
+     "id": "hendrik",
+     "type": "person",
+     "name": "Hendrik",
+     "relation": "workshop foreman at Atlantic Marine"
+    },
+    {
+     "id": "atlantic_marine",
+     "type": "organisation",
+     "name": "Atlantic Marine",
+     "relation": "my workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_venter",
+     "type": "person",
+     "name": "Dr Venter",
+     "relation": "my doctor for my knee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "skeleton_coast_raider",
+   "new_folders": [
+    {
+     "id": "skeleton_coast_raider",
+     "type": "thing",
+     "name": "The Skeleton Coast Raider",
+     "relation": "novel I am reading"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ironkudu",
+     "type": "thing",
+     "name": "IronKudu",
+     "relation": "my naval sim account"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jaco_namic",
+   "new_folders": [
+    {
+     "id": "jaco_namic",
+     "type": "person",
+     "name": "Jaco",
+     "relation": "from Namic Spares, chasing an overdue invoice"
+    },
+    {
+     "id": "namic_spares",
+     "type": "organisation",
+     "name": "Namic Spares",
+     "relation": "parts supplier"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "klein_windhoek_flat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "hendrik",
+   "new_folders": [
+    {
+     "id": "walvis_bay_workshop",
+     "type": "organisation",
+     "name": "Walvis Bay coastal workshop",
+     "relation": "Atlantic Marine's Walvis Bay workshop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hilux",
+     "type": "thing",
+     "name": "Hilux bakkie",
+     "relation": "my old bakkie"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dawid",
+   "new_folders": [
+    {
+     "id": "dawid",
+     "type": "person",
+     "name": "Dawid",
+     "relation": "workshop foreman at Atlantic Marine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ben",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "yamaha_v6_250",
+   "new_folders": [
+    {
+     "id": "yamaha_v6_250",
+     "type": "thing",
+     "name": "Yamaha V6 250hp",
+     "relation": "outboard engine model we service"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bench3_v6",
+     "type": "thing",
+     "name": null,
+     "relation": "the broken Yamaha V6 250 on Bench 3"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "stefan",
+   "new_folders": [
+    {
+     "id": "stefan",
+     "type": "person",
+     "name": "Stefan",
+     "relation": "new flatmate taking Ben's room, works in aircon repair"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "klein_windhoek_flat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "namibmechanic",
+     "type": "thing",
+     "name": "NamibMechanic",
+     "relation": "my second naval sim profile"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "namic_spares",
+   "new_folders": [
+    {
+     "id": "pieter",
+     "type": "person",
+     "name": "Pieter",
+     "relation": "morning staff on the Namic Spares WhatsApp line"
+    },
+    {
+     "id": "tanya",
+     "type": "person",
+     "name": "Tanya",
+     "relation": "afternoon staff on the Namic Spares WhatsApp line"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "jaco_flatmate",
+    "jaco_namic"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jaco_namic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "annelie",
+   "new_folders": [
+    {
+     "id": "annelie",
+     "type": "person",
+     "name": "Annelie",
+     "relation": "girlfriend, accountant at a transport company"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hilux",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dawid",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "green_land_cruiser",
+   "new_folders": [
+    {
+     "id": "green_land_cruiser",
+     "type": "thing",
+     "name": null,
+     "relation": "green Land Cruiser parking outside our flat gate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "green_land_cruiser",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "stefan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "field_rig_one",
+   "new_folders": [
+    {
+     "id": "field_rig_one",
+     "type": "thing",
+     "name": "Field Rig One",
+     "relation": "radio callsign of the emergency mobile repair truck, whoever takes it"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "lathe",
+     "type": "thing",
+     "name": "workshop lathe machine",
+     "relation": "my lathe"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "roman_catholic_hospital",
+     "type": "organisation",
+     "name": "Roman Catholic Hospital",
+     "relation": "hospital for my knee surgery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "erongo_recoveries",
+     "type": "organisation",
+     "name": "Erongo Recoveries",
+     "relation": "debt collector acting for Namic Spares"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "willem",
+   "new_folders": [
+    {
+     "id": "willem",
+     "type": "person",
+     "name": "Willem",
+     "relation": "young apprentice at Atlantic Marine"
+    },
+    {
+     "id": "diagnostic_tablet",
+     "type": "thing",
+     "name": null,
+     "relation": "workshop shared diagnostic tablet, profile Riaan_Tech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "annelie",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "agra_windhoek",
+     "type": "organisation",
+     "name": "Agra Windhoek",
+     "relation": "shop where I bought spanners"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "atlantic_marine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hendrik",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "rugby_boys",
+   "new_folders": [
+    {
+     "id": "rugby_boys",
+     "type": "group",
+     "name": null,
+     "relation": "the boys coming over for the rugby watch party"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "correction",
+   "about": "group",
+   "folder": "rugby_boys",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "hendrik",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hendrik",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "braam",
+   "new_folders": [
+    {
+     "id": "braam",
+     "type": "person",
+     "name": "Braam",
+     "relation": "guy from the gym who says he is Jaco's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "braam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s13",
+   "s48"
+  ],
+  "q2": [
+   "s1",
+   "s20"
+  ],
+  "q3": [
+   "s36"
+  ],
+  "q4": [
+   "s48"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s1"
+  ],
+  "q7": [
+   "s26"
+  ],
+  "q8": [
+   "s50"
+  ],
+  "q9": [
+   "s23",
+   "s24"
+  ],
+  "q10": [
+   "s39"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

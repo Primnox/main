@@ -1,0 +1,666 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "z_phone_8",
+   "new_folders": [
+    {
+     "id": "z_phone_8",
+     "type": "thing",
+     "name": "Z-Phone 8",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "yumi",
+     "type": "person",
+     "name": "Yumi",
+     "relation": "my wife"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yumi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "z_phone_12",
+     "type": "thing",
+     "name": "Z-Phone 12",
+     "relation": "my new phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "breathmaster_3000",
+     "type": "thing",
+     "name": "BreathMaster 3000",
+     "relation": "my breathing machine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "breathmaster_3000",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "haru",
+   "new_folders": [
+    {
+     "id": "haru",
+     "type": "person",
+     "name": "Haru",
+     "relation": "my boss and landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [
+    {
+     "id": "kenji_clinic",
+     "type": "person",
+     "name": "Kenji",
+     "relation": "guy from long COVID clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "covida",
+     "type": "thing",
+     "name": "Covida",
+     "relation": "my medication"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_neighbour",
+   "new_folders": [
+    {
+     "id": "kenji_neighbour",
+     "type": "person",
+     "name": "Kenji",
+     "relation": "neighbour"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "kenji_clinic",
+    "kenji_neighbour"
+   ],
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "autocab_5",
+   "new_folders": [
+    {
+     "id": "autocab_5",
+     "type": "thing",
+     "name": "AutoCab 5",
+     "relation": "dispatch system"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "rumour",
+   "about": "organisation",
+   "folder": "taxi_company",
+   "new_folders": [
+    {
+     "id": "taxi_company",
+     "type": "organisation",
+     "name": null,
+     "relation": "my employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "correction",
+   "about": "organisation",
+   "folder": "taxi_company",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "lord_takeda",
+   "new_folders": [
+    {
+     "id": "lord_takeda",
+     "type": "person",
+     "name": "Lord Takeda",
+     "relation": "my RPG character"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "lord_takeda",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "kenji_clinic",
+    "new_folder": {
+     "id": "kenji_neighbour",
+     "type": "person",
+     "name": "Kenji",
+     "relation": "neighbour"
+    },
+    "move": [
+     "s14",
+     "s23"
+    ]
+   }
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "organisation",
+   "folder": "taxi_company",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gaming_pc",
+   "new_folders": [
+    {
+     "id": "gaming_pc",
+     "type": "thing",
+     "name": "PC",
+     "relation": "my gaming PC"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kyu_bank",
+     "type": "organisation",
+     "name": "Kyu Bank",
+     "relation": "our bank"
+    },
+    {
+     "id": "fukuoka_bank",
+     "type": "organisation",
+     "name": "Fukuoka Bank",
+     "relation": "our new bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "haru",
+    "yumi"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yumi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "yumi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "neko",
+     "type": "pet",
+     "name": "Neko",
+     "relation": "our cat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "neko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_clinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "breathmaster_4000",
+     "type": "thing",
+     "name": "BreathMaster 4000",
+     "relation": "my breathing machine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "shin",
+   "new_folders": [
+    {
+     "id": "shin",
+     "type": "person",
+     "name": "Shin",
+     "relation": "brother-in-law"
+    },
+    {
+     "id": "taro",
+     "type": "person",
+     "name": "Taro",
+     "relation": "Shin's friend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "shin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "shin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dispatch_guy",
+   "new_folders": [
+    {
+     "id": "dispatch_guy",
+     "type": "person",
+     "name": null,
+     "relation": "new dispatch guy at work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "shin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s40"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "itoshima",
+     "type": "place",
+     "name": "Itoshima",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s44"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s18"
+  ],
+  "q2": [
+   "s13"
+  ],
+  "q3": [
+   "s45"
+  ],
+  "q4": [
+   "s34"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s10"
+  ],
+  "q7": [
+   "s20"
+  ],
+  "q8": [
+   "s8"
+  ],
+  "q9": [
+   "s25"
+  ],
+  "q10": [
+   "s21"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

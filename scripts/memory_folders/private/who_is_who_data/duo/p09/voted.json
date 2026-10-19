@@ -1,0 +1,631 @@
+[
+ {
+  "scenario": "declan-helene-hobart",
+  "speakers": [
+   "Declan",
+   "Helene"
+  ],
+  "today": "2026-09-27",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-08-01",
+    "text": "Declan works as a pharmacy technician in a retail pharmacy.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-08-01",
+    "text": "Helene lives in Marseille and works as a veterinary nurse.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-05",
+    "text": "Declan lives in a polyamorous household with two other adults.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-05",
+    "text": "Helene is married and has no children.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-08-10",
+    "text": "Helene suffers from chronic back pain.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-10",
+    "text": "Declan is saving money to buy a house.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-15",
+    "text": "Helene sends money home to her family every month.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-20",
+    "text": "Declan started taking driving lessons.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-20",
+    "text": "Helene's husband bought a new bicycle.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-25",
+    "text": "Helene enjoys reading historical fiction.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-02",
+    "text": "Declan is planning a trip to Sydney for November.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-05",
+    "text": "Declan went to a music festival with his partners.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-10",
+    "text": "Helene's back pain flared up, causing her to miss work.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-15",
+    "text": "Helene bought a new ergonomic chair for her home.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-20",
+    "text": "Declan passed his driving test.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-25",
+    "text": "Declan owns a used Toyota Corolla.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-28",
+    "text": "Declan is planning his Sydney trip for December, not November.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-05",
+    "text": "Helene goes to physical therapy for her back twice a week.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-10",
+    "text": "Declan started working overtime shifts at the retail pharmacy.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "Helene and her husband adopted a rescue cat named Luna.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-20",
+    "text": "Helene's cat Luna broke a vase in the living room.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-25",
+    "text": "Declan does bouldering as a new hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-02",
+    "text": "Helene's husband got a promotion at his accounting firm.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-10",
+    "text": "Helene takes watercolor painting classes.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-15",
+    "text": "Helene read a book about the French Revolution.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-20",
+    "text": "Declan's car broke down and needed a new alternator.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-25",
+    "text": "Helene goes to physical therapy for her back once a week.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-05",
+    "text": "Declan went to Sydney for his trip.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Declan wants to learn Spanish.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-15",
+    "text": "Helene's back pain improved significantly after months of therapy.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-10",
+    "text": "Declan no longer works at the retail pharmacy.",
+    "replaces": [
+     "s1",
+     "s19"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-15",
+    "text": "Declan works as a hospital pharmacy assistant.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-20",
+    "text": "Helene knits in the evenings to relax.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-25",
+    "text": "Declan enrolled in an online Spanish course.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-05",
+    "text": "Helene went on a weekend getaway to Nice.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-15",
+    "text": "Declan's partner Alex lost their job.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-20",
+    "text": "Declan had to dip into his house savings to cover rent.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-01",
+    "text": "Helene increased the amount of money she sends home to 500 euros.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-10",
+    "text": "Declan's housemate broke the microwave.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-15",
+    "text": "Declan bought a new microwave for the household.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-25",
+    "text": "Helene's cat Luna had to visit the vet for a checkup.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-05",
+    "text": "Declan's partner Alex found a new job in retail.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-10",
+    "text": "Declan resumed saving aggressively for a house.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-20",
+    "text": "Helene stopped going to physical therapy.",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-25",
+    "text": "Helene does daily yoga to manage her back pain.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-05",
+    "text": "Declan sold his Toyota Corolla.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-10",
+    "text": "Declan bought an electric scooter for his commute.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-20",
+    "text": "Helene and her husband celebrated their 30th wedding anniversary.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-01",
+    "text": "Declan has an injured right wrist from bouldering.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-05",
+    "text": "Declan wears a brace on his injured right wrist.",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-06-15",
+    "text": "Helene's husband started baking sourdough bread.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-07-01",
+    "text": "Declan's right wrist is fully healed and he no longer wears a brace.",
+    "replaces": [
+     "s49",
+     "s50"
+    ]
+   },
+   {
+    "id": "s53",
+    "date": "2026-07-10",
+    "text": "Helene got a new iPhone 15.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-07-20",
+    "text": "Declan goes to a pottery class with his partners.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-08-01",
+    "text": "Helene is learning Italian on Duolingo.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-08-10",
+    "text": "Declan works night shifts at the hospital pharmacy.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-08-15",
+    "text": "Declan hates working night shifts.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-08-25",
+    "text": "Helene went to a jazz concert in Marseille.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-09-05",
+    "text": "Declan left the hospital to work at a medical research lab.",
+    "replaces": [
+     "s32",
+     "s56"
+    ]
+   },
+   {
+    "id": "s60",
+    "date": "2026-09-10",
+    "text": "Helene traveled to Paris for a veterinary conference.",
+    "replaces": []
+   },
+   {
+    "id": "s61",
+    "date": "2026-09-15",
+    "text": "Declan bought a new gaming PC.",
+    "replaces": []
+   },
+   {
+    "id": "s62",
+    "date": "2026-09-20",
+    "text": "Helene's cat Luna caught a mouse in the garden.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What are Helene's hobbies?",
+    "type": "current",
+    "answer_ids": [
+     "s10",
+     "s24",
+     "s33",
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Where does Declan work?",
+    "type": "current",
+    "answer_ids": [
+     "s59"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who does Declan live with?",
+    "type": "current",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "What pets does Helene have?",
+    "type": "current",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "How does Declan commute to work?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "How does Helene manage her back pain now?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What is Declan saving money for?",
+    "type": "current",
+    "answer_ids": [
+     "s43",
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where did Declan work in September 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-09-30"
+   },
+   {
+    "id": "q9",
+    "text": "How often was Helene going to physical therapy in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2025-10-20"
+   },
+   {
+    "id": "q10",
+    "text": "What vehicle did Declan own in February 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2026-02-15"
+   },
+   {
+    "id": "q11",
+    "text": "When was Declan's Sydney trip originally planned for?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-09-10"
+   },
+   {
+    "id": "q12",
+    "text": "What jobs has Declan held?",
+    "type": "history",
+    "answer_ids": [
+     "s1",
+     "s31",
+     "s32",
+     "s59"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Did Declan ever injure himself?",
+    "type": "history",
+    "answer_ids": [
+     "s49",
+     "s50",
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What trips or getaways has Helene taken?",
+    "type": "history",
+    "answer_ids": [
+     "s35",
+     "s60"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What problems did Declan have with his car?",
+    "type": "history",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What things has Luna the cat done?",
+    "type": "history",
+    "answer_ids": [
+     "s21",
+     "s41",
+     "s62"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What changes happened with Declan's partner Alex?",
+    "type": "history",
+    "answer_ids": [
+     "s36",
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What was Helene's physical therapy journey?",
+    "type": "history",
+    "answer_ids": [
+     "s18",
+     "s27",
+     "s30",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What kind of dog does Helene have?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Has Declan ever traveled to Europe?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What is the name of Declan's sister?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "Did Helene ever need surgery for her back?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": [
+   [
+    "s17",
+    "s28"
+   ],
+   [
+    "s36",
+    "s42"
+   ],
+   [
+    "s37",
+    "s43"
+   ],
+   [
+    "s6",
+    "s37"
+   ],
+   [
+    "s8",
+    "s15"
+   ]
+  ]
+ }
+]

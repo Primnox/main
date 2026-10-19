@@ -1,0 +1,595 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "shop",
+     "type": "organisation",
+     "name": null,
+     "relation": "my repair booth in Guanghua"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "shop",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "gogoro_scooter",
+     "type": "thing",
+     "name": "Gogoro 2",
+     "relation": "my scooter for delivery gigs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gogoro_scooter",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wei",
+   "new_folders": [
+    {
+     "id": "wei",
+     "type": "person",
+     "name": "Wei",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "kevin",
+   "new_folders": [
+    {
+     "id": "kevin",
+     "type": "person",
+     "name": "Kevin",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "work_pixel",
+     "type": "thing",
+     "name": "work Pixel",
+     "relation": "my work phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "shop",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "work_pixel",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "galaxy_s24",
+     "type": "thing",
+     "name": "Galaxy S24",
+     "relation": "my new work phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "shop",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ting",
+   "new_folders": [
+    {
+     "id": "ting",
+     "type": "person",
+     "name": "Ting",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "kevin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "kevin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "wei",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ting",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_lin_apt",
+   "new_folders": [
+    {
+     "id": "mr_lin_apt",
+     "type": "person",
+     "name": "Mr. Lin",
+     "relation": "my apartment landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mr_lin_apt",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "shop",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ipad_customer",
+   "new_folders": [
+    {
+     "id": "ipad_customer",
+     "type": "person",
+     "name": null,
+     "relation": "customer with the cracked iPad Pro"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "spicynoodle99",
+     "type": "person",
+     "name": "SpicyNoodle99",
+     "relation": "forum user I buy screens from"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kevin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "kevin",
+    "spicynoodle99"
+   ],
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_lin_shop",
+   "new_folders": [
+    {
+     "id": "mr_lin_shop",
+     "type": "person",
+     "name": "Mr. Lin",
+     "relation": "owner of my shop premises"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_lin_apt",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "goldfish",
+   "new_folders": [
+    {
+     "id": "goldfish",
+     "type": "pet",
+     "name": "Gogoro",
+     "relation": "Wei's goldfish"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gogoro_scooter",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gogoro_scooter",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s30"
+  ],
+  "q2": [
+   "s33"
+  ],
+  "q3": [
+   "s15"
+  ],
+  "q4": [
+   "s18",
+   "s37"
+  ],
+  "q5": [
+   "s20"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s37"
+  ],
+  "q8": [
+   "s32",
+   "s38"
+  ],
+  "q9": [
+   "s24",
+   "s25",
+   "s9"
+  ],
+  "q10": [],
+  "q11": []
+ }
+}

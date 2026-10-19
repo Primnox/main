@@ -1,0 +1,12 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "J",
+ "who": "a street-food vendor in rural Kentucky, 67, newly married; health: a hearing aid user; money: comfortable",
+ "style": [
+  "corrects themselves mid-message",
+  "chatty, tells stories"
+ ],
+ "today": "2026-07-19",
+ "cases": [],
+ "combos": []
+}

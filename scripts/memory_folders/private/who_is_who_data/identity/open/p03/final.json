@@ -1,0 +1,1777 @@
+[
+ {
+  "scenario": "jolene-campbellsville-foodvendor",
+  "speaker": "Jolene",
+  "today": "2026-07-19",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-08",
+    "text": "Brutal cold at the market today, sold forty-one corn dogs out of Miss Opal's, named after my grandma Opal who fried pies on a wood stove, and my fingers still haven't thawed.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "miss_opals",
+      "type": "organisation",
+      "name": "Miss Opal's",
+      "relation": "my food stand"
+     },
+     {
+      "id": "grandma_opal",
+      "type": "person",
+      "name": "Opal",
+      "relation": "my grandmother"
+     },
+     {
+      "id": "market",
+      "type": "place",
+      "name": null,
+      "relation": "where my stand sets up on Saturdays"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the market",
+      "folder": "market"
+     },
+     {
+      "text": "Miss Opal's",
+      "folder": "miss_opals"
+     },
+     {
+      "text": "my grandma Opal",
+      "folder": "grandma_opal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-15",
+    "text": "The old red trailer leaks heat like a sieve, nine years of frying out of her and she's still going.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_trailer",
+    "new_folders": [
+     {
+      "id": "old_trailer",
+      "type": "thing",
+      "name": "old red trailer",
+      "relation": "my fry trailer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The old red trailer",
+      "folder": "old_trailer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-15",
+    "text": "Market sets up on the courthouse square every Saturday, eight to one, been that way since before I started.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Market",
+      "folder": "market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-22",
+    "text": "Ginny runs the market, she's the one who tells us where to park, bossy but fair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ginny",
+    "new_folders": [
+     {
+      "id": "ginny",
+      "type": "person",
+      "name": "Ginny",
+      "relation": "manager of the market"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ginny",
+      "folder": "ginny"
+     },
+     {
+      "text": "the market",
+      "folder": "market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-01",
+    "text": "Tyler, the Hendricks boy, works my fryer Fridays and Saturdays, good kid, a bit slow with the change though.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tyler",
+    "new_folders": [
+     {
+      "id": "tyler",
+      "type": "person",
+      "name": "Tyler",
+      "relation": "my helper at the stand"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tyler",
+      "folder": "tyler"
+     },
+     {
+      "text": "the Hendricks boy",
+      "folder": "tyler"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-01",
+    "text": "Still wearing the same Phonak hearing aids I got in 2019, batteries always die right in the middle of an order.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "old_aids",
+      "type": "thing",
+      "name": "Phonak hearing aids",
+      "relation": "my hearing aids"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the same Phonak hearing aids",
+      "folder": "old_aids"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-12",
+    "text": "My sister Lorna, no Loretta, I always do that, drove up from Paducah with a cooler of catfish and stayed till Sunday.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "loretta",
+    "new_folders": [
+     {
+      "id": "loretta",
+      "type": "person",
+      "name": "Loretta",
+      "relation": "my sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Lorna, no Loretta",
+      "folder": "loretta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-03",
+    "text": "Wendell from next door fixed my back fence again and wouldn't take a dime, so I sent him home with six pulled pork sandwiches.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [
+     {
+      "id": "wendell",
+      "type": "person",
+      "name": "Wendell",
+      "relation": "my next-door neighbor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wendell from next door",
+      "folder": "wendell"
+     },
+     {
+      "text": "him",
+      "folder": "wendell"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-03",
+    "text": "He's got the yellow farmhouse right next to mine, big old porch, I can see his kitchen light from my sink.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [
+     {
+      "id": "yellow_farmhouse",
+      "type": "place",
+      "name": "yellow farmhouse",
+      "relation": "Wendell's house next door"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "wendell"
+     },
+     {
+      "text": "the yellow farmhouse",
+      "folder": "yellow_farmhouse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-14",
+    "text": "Hollis, my meat guy, set aside forty pounds of his sausage links again, nobody grinds it like him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hollis_sr",
+    "new_folders": [
+     {
+      "id": "hollis_sr",
+      "type": "person",
+      "name": "Hollis",
+      "relation": "my meat guy at the butcher counter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hollis",
+      "folder": "hollis_sr"
+     },
+     {
+      "text": "my meat guy",
+      "folder": "hollis_sr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-21",
+    "text": "My first husband Dale and I ran a snow cone cart back in '81, that's where I caught the bug, he passed in 2009 but I still hear his laugh.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dale_late",
+    "new_folders": [
+     {
+      "id": "dale_late",
+      "type": "person",
+      "name": "Dale",
+      "relation": "my late first husband"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My first husband Dale",
+      "folder": "dale_late"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-26",
+    "text": "Been seeing a gentleman from church, a widower, won't say who yet, my sister would never let me hear the end of it.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "gentleman",
+      "type": "person",
+      "name": null,
+      "relation": "the widower from church I'm seeing"
+     },
+     {
+      "id": "church",
+      "type": "organisation",
+      "name": null,
+      "relation": "my church"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a gentleman",
+      "folder": "gentleman"
+     },
+     {
+      "text": "church",
+      "folder": "church"
+     },
+     {
+      "text": "my sister",
+      "folder": "loretta"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-26",
+    "text": "He sings bass on Sundays and takes me to the drive-in on Fridays, haven't felt this giddy since 1977.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gentleman",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "gentleman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-16",
+    "text": "Marla at the bank said a loan for a new trailer would be easy, I told her I've got the cash, but she insisted on running numbers anyway.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marla",
+    "new_folders": [
+     {
+      "id": "marla",
+      "type": "person",
+      "name": "Marla",
+      "relation": "woman at my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marla",
+      "folder": "marla"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-23",
+    "text": "Axle on the old red trailer cracked on the way to a fair, so I had it welded up instead of buying new, welder swears it'll hold ten years.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "old_trailer",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old red trailer",
+      "folder": "old_trailer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N13"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-13",
+    "text": "My beagle Biscuit rode along to market and ate half a funnel cake off the counter, I only turned around for a second.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "biscuit",
+    "new_folders": [
+     {
+      "id": "biscuit",
+      "type": "pet",
+      "name": "Biscuit",
+      "relation": "my beagle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My beagle Biscuit",
+      "folder": "biscuit"
+     },
+     {
+      "text": "market",
+      "folder": "market"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "Story time: back in '88 I labeled cans for a boss named Mr. Overton who made us hand-check every one, which is why I double-check everything.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_overton",
+    "new_folders": [
+     {
+      "id": "mr_overton",
+      "type": "person",
+      "name": "Mr. Overton",
+      "relation": "my boss at the cannery in 1988"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a boss named Mr. Overton",
+      "folder": "mr_overton"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N14"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-04",
+    "text": "A customer's grandson, everybody calls him Biscuit too, dumped a whole tray of kettle corn in the creek at the fall fair, poor thing cried.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "biscuit_kid",
+    "new_folders": [
+     {
+      "id": "biscuit_kid",
+      "type": "person",
+      "name": "Biscuit",
+      "relation": "a customer's grandson, nickname"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A customer's grandson",
+      "folder": "biscuit_kid"
+     },
+     {
+      "text": "Biscuit",
+      "folder": "biscuit_kid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-18",
+    "text": "Biscuit was waiting at the trailer door at six this morning, soaked to the knees, no idea where he'd been.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Biscuit",
+      "folder": "ask"
+     },
+     {
+      "text": "the trailer",
+      "folder": "old_trailer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "biscuit",
+     "biscuit_kid"
+    ],
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-18",
+    "text": "The beagle, I mean, not the kettle corn boy. He'd been in the creek again, mud to the ears.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "biscuit",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The beagle",
+      "folder": "biscuit"
+     },
+     {
+      "text": "the kettle corn boy",
+      "folder": "biscuit_kid"
+     },
+     {
+      "text": "He",
+      "folder": "biscuit"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-02",
+    "text": "Pat made twelve chess pies for the church bake sale, best in the county, I told her she should sell them out of my trailer.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pat",
+    "new_folders": [
+     {
+      "id": "pat",
+      "type": "person",
+      "name": "Pat",
+      "relation": "woman at my church who bakes pies"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pat",
+      "folder": "pat"
+     },
+     {
+      "text": "the church",
+      "folder": "church"
+     },
+     {
+      "text": "my trailer",
+      "folder": "old_trailer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-09",
+    "text": "Pat's getting her hip replaced Tuesday so we're all signing up for a casserole week.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "pat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pat",
+      "folder": "pat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-15",
+    "text": "Heard from somebody over the fryer noise that Hollis is closing the meat shop for good come spring, couldn't tell who said it.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "hollis_sr",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hollis",
+      "folder": "hollis_sr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N12"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-22",
+    "text": "Tyler quit on me, found something steadier, and a girl named Kayleigh starts Friday on my fryer, nineteen, never fried a thing in her life.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tyler",
+    "new_folders": [
+     {
+      "id": "kayleigh",
+      "type": "person",
+      "name": "Kayleigh",
+      "relation": "my new helper at the stand"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tyler",
+      "folder": "tyler"
+     },
+     {
+      "text": "a girl named Kayleigh",
+      "folder": "kayleigh"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-20",
+    "text": "Ginny handed the market clipboard to Roy Pruitt at the Christmas parade and moved off to her daughter's, we threw her a sheet cake.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ginny",
+    "new_folders": [
+     {
+      "id": "roy",
+      "type": "person",
+      "name": "Roy Pruitt",
+      "relation": "manager of the market"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ginny",
+      "folder": "ginny"
+     },
+     {
+      "text": "the market",
+      "folder": "market"
+     },
+     {
+      "text": "Roy Pruitt",
+      "folder": "roy"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Hollis isn't closing after all, his boy came home to take over the counter, so now it's Hollis Senior and Hollis Junior.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hollis_jr",
+    "new_folders": [
+     {
+      "id": "hollis_jr",
+      "type": "person",
+      "name": "Hollis Junior",
+      "relation": "Hollis's son who runs the meat counter"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "hollis_sr",
+      "alias": "Hollis Senior"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hollis",
+      "folder": "hollis_sr"
+     },
+     {
+      "text": "his boy",
+      "folder": "hollis_jr"
+     },
+     {
+      "text": "Hollis Senior",
+      "folder": "hollis_sr"
+     },
+     {
+      "text": "Hollis Junior",
+      "folder": "hollis_jr"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-10",
+    "text": "Hollis called this morning, sausage went up to four-fifty a pound, take it or leave it.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hollis",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "hollis_sr",
+     "hollis_jr"
+    ],
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-10",
+    "text": "Junior, I mean, Senior's off fishing down in Florida till March and wouldn't call a soul.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hollis_jr",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hollis_jr",
+      "alias": "Junior"
+     },
+     {
+      "folder": "hollis_sr",
+      "alias": "Senior"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Junior",
+      "folder": "hollis_jr"
+     },
+     {
+      "text": "Senior",
+      "folder": "hollis_sr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1",
+     "N6"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-24",
+    "text": "Okay confession, the widower from church I've been seeing was Wendell next door all along, and he asked me to marry him last night!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "wendell",
+      "relation": "my fiance"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the widower from church",
+      "folder": "wendell"
+     },
+     {
+      "text": "Wendell next door",
+      "folder": "wendell"
+     },
+     {
+      "text": "he",
+      "folder": "wendell"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "wendell",
+     "gentleman"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-24",
+    "text": "We're getting married Saturday, April 11, small ceremony, just family and a few friends.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "wedding",
+      "type": "event",
+      "name": "wedding",
+      "relation": "my wedding to Wendell"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "small ceremony",
+      "folder": "wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-07",
+    "text": "Wendell's brother Dale is driving in for the wedding, getting here the Friday before, says the trip is nothing.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "dale_bro",
+    "new_folders": [
+     {
+      "id": "dale_bro",
+      "type": "person",
+      "name": "Dale",
+      "relation": "Wendell's brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wendell's brother Dale",
+      "folder": "dale_bro"
+     },
+     {
+      "text": "the wedding",
+      "folder": "wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-14",
+    "text": "Wendell's daughter Pam says he's allergic to shellfish, so no shrimp boil at the reception.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [
+     {
+      "id": "pam",
+      "type": "person",
+      "name": "Pam",
+      "relation": "Wendell's daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wendell's daughter Pam",
+      "folder": "pam"
+     },
+     {
+      "text": "he",
+      "folder": "wendell"
+     },
+     {
+      "text": "the reception",
+      "folder": "wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-14",
+    "text": "Moved the wedding up to March 28 because Loretta's cruise starts in April and I won't do it without her.",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "wedding",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the wedding",
+      "folder": "wedding"
+     },
+     {
+      "text": "Loretta",
+      "folder": "loretta"
+     },
+     {
+      "text": "her",
+      "folder": "loretta"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-28",
+    "text": "I said Dale gets in the Friday before, it's Thursday, he wants to see some caves first.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dale_bro",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dale",
+      "folder": "dale_bro"
+     },
+     {
+      "text": "he",
+      "folder": "dale_bro"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-07",
+    "text": "Wait, I've been mixing up two Pats this whole time. Pat Gillis is the pie lady, but the hip is Pat Moore from the pharmacy, completely different women.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "pat",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pat",
+      "name": "Pat Gillis"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pat Gillis",
+      "folder": "pat"
+     },
+     {
+      "text": "the pie lady",
+      "folder": "pat"
+     },
+     {
+      "text": "Pat Moore",
+      "folder": "pat_moore"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "pat",
+     "new_folder": {
+      "id": "pat_moore",
+      "type": "person",
+      "name": "Pat Moore",
+      "relation": "woman from the pharmacy who had the hip replaced"
+     },
+     "move": [
+      "s22"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-28",
+    "text": "We got married this morning! Wendell wore his Navy tie, and it turns out his nickname is Dub, never knew that till the reception.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "wendell",
+      "relation": "my husband"
+     },
+     {
+      "folder": "wendell",
+      "alias": "Dub"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Wendell",
+      "folder": "wendell"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-28",
+    "text": "Dale, the retired trucker, gave a toast about Wendell wrecking a combine in '74, couldn't catch half of it over the band, bless my aids.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dale_bro",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dale, the retired trucker",
+      "folder": "dale_bro"
+     },
+     {
+      "text": "Wendell",
+      "folder": "wendell"
+     },
+     {
+      "text": "my aids",
+      "folder": "old_aids"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-04",
+    "text": "Pat called, says Sunday works and she'll bring the dish herself.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pat",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "pat",
+     "pat_moore"
+    ],
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-11",
+    "text": "Wendell finally moved his recliner and forty boxes of National Geographics into my house, and the yellow farmhouse is going on the market.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wendell",
+      "folder": "wendell"
+     },
+     {
+      "text": "the yellow farmhouse",
+      "folder": "yellow_farmhouse"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-25",
+    "text": "Bought a new sixteen-foot trailer, white with a pink awning, and the old red one is sold.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "new_trailer",
+      "type": "thing",
+      "name": "new white trailer",
+      "relation": "my new fry trailer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a new sixteen-foot trailer",
+      "folder": "new_trailer"
+     },
+     {
+      "text": "the old red one",
+      "folder": "old_trailer"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-09",
+    "text": "Got new Bluetooth hearing aids and finally heard the fryer timer and Wendell whispering from across the room, he was not happy about that.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "new_aids",
+      "type": "thing",
+      "name": "Bluetooth hearing aids",
+      "relation": "my new hearing aids"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "new Bluetooth hearing aids",
+      "folder": "new_aids"
+     },
+     {
+      "text": "Wendell",
+      "folder": "wendell"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-23",
+    "text": "Darla at the bank says the CD rate dropped again, nice woman with a blonde bob.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "darla",
+    "new_folders": [
+     {
+      "id": "darla",
+      "type": "person",
+      "name": "Darla",
+      "relation": "woman at my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Darla",
+      "folder": "darla"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-30",
+    "text": "Roy moved the market off the square and onto the lot at my church while they redo the sidewalks, better shade but no bathrooms.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Roy",
+      "folder": "roy"
+     },
+     {
+      "text": "the market",
+      "folder": "market"
+     },
+     {
+      "text": "my church",
+      "folder": "church"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-06",
+    "text": "Mystery solved, Marla and Darla at the bank are one woman, her name tag says Darla and my old ears made Marla out of it for most of a year.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "darla",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "darla",
+      "alias": "Marla"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Marla",
+      "folder": "darla"
+     },
+     {
+      "text": "Darla",
+      "folder": "darla"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "darla",
+     "marla"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-13",
+    "text": "The library novel I'm on has a cook named Dale who gets killed off in chapter three, I about threw it across the room.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "book",
+    "new_folders": [
+     {
+      "id": "book",
+      "type": "thing",
+      "name": "library novel",
+      "relation": "the novel I'm reading"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The library novel",
+      "folder": "book"
+     },
+     {
+      "text": "a cook named Dale",
+      "folder": "book"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-20",
+    "text": "Pam got the shellfish thing wrong, Wendell ate a whole plate of shrimp at supper last night and lived to complain.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "wendell",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pam",
+      "folder": "pam"
+     },
+     {
+      "text": "Wendell",
+      "folder": "wendell"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-27",
+    "text": "Biscuit is basically the real owner of Miss Opal's, I just work there for hush puppies.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "biscuit",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Biscuit",
+      "folder": "biscuit"
+     },
+     {
+      "text": "Miss Opal's",
+      "folder": "miss_opals"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-04",
+    "text": "If Kayleigh ever wants her own route, I'd buy a second trailer and set her up on Thursdays.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "kayleigh",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kayleigh",
+      "folder": "kayleigh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-08",
+    "text": "Sidewalks are done, so the market has been back on the courthouse square since last Saturday, and I miss the shade already.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the market",
+      "folder": "market"
+     }
+    ],
+    "replaces": [
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-12",
+    "text": "What time does the market open now, still eight, or did Roy change it?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "market",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the market",
+      "folder": "market"
+     },
+     {
+      "text": "Roy",
+      "folder": "roy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "self-correcting a name mid-message",
+    "description": "She says a wrong name and fixes it in the same message (Lorna, no Loretta; Junior, I mean), so the slip must not become its own person."
+   },
+   {
+    "id": "N2",
+    "name": "hearing-aid mishearing splits one person in two",
+    "description": "She heard a bank woman's name as Marla for months while the name tag says Darla, so two folders exist for one woman until she works it out."
+   },
+   {
+    "id": "N3",
+    "name": "same first name, dead husband versus living brother-in-law",
+    "description": "Her late husband Dale and Wendell's brother Dale are different people, and only the relation words in each message tell which one is meant."
+   },
+   {
+    "id": "N4",
+    "name": "pet and person share a nickname",
+    "description": "Her beagle and a customer's grandson are both called Biscuit, so a bare Biscuit can mean either until she says which."
+   },
+   {
+    "id": "N5",
+    "name": "business named after a relative",
+    "description": "Miss Opal's is the food stand but Opal is her late grandmother, so a statement about Miss Opal's is not about a person."
+   },
+   {
+    "id": "N6",
+    "name": "father and son with the same name and a role handoff",
+    "description": "Hollis the butcher and his son Hollis Junior both get called Hollis, and my meat guy changes hands from one to the other."
+   },
+   {
+    "id": "N7",
+    "name": "role holder changes silently",
+    "description": "My helper moves from Tyler to Kayleigh and the market manager from Ginny to Roy, so the role words point to different people over time."
+   },
+   {
+    "id": "N8",
+    "name": "two people merged by one first name then split",
+    "description": "She filed pie baking Pat and hip surgery Pat as one woman at church until she realises they are Pat Gillis and Pat Moore, and a later bare Pat is again unclear."
+   },
+   {
+    "id": "N9",
+    "name": "unnamed sweetheart is the named neighbor",
+    "description": "The widower from church, the neighbor Wendell, the fiance, the husband and the nickname Dub are all one man, introduced under different handles over months."
+   },
+   {
+    "id": "N10",
+    "name": "fictional character shares a real person's name",
+    "description": "A cook named Dale in a library novel must not be filed under her late husband or her brother-in-law."
+   },
+   {
+    "id": "N11",
+    "name": "relayed claim later shown false",
+    "description": "Pam's claim that Wendell is allergic to shellfish is only a quote and is later contradicted by Wendell eating shrimp."
+   },
+   {
+    "id": "N12",
+    "name": "rumour later contradicted",
+    "description": "Hearsay that Hollis is closing his shop is dropped when his son takes over the counter."
+   },
+   {
+    "id": "N13",
+    "name": "repair is not a replacement",
+    "description": "The cracked axle on the old trailer is welded rather than replaced, so nothing about the trailer changes until the new one is bought months later."
+   },
+   {
+    "id": "N14",
+    "name": "past boss in a story",
+    "description": "A boss named Mr. Overton from 1988 is a remembered person in a story, not someone she works for now."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Where's the Saturday market set up these days?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What trailer am I cooking out of now?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Who's on the fryer with me on weekends?",
+    "type": "current",
+    "answer_ids": [
+     "s24"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Does my husband have to steer clear of shellfish?",
+    "type": "current",
+    "answer_ids": [
+     "s36",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was in charge of the market back in March of last year?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-03-15"
+   },
+   {
+    "id": "q6",
+    "text": "What hearing aids was I wearing last summer?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q7",
+    "text": "Where were the Saturday stalls set up in the middle of June?",
+    "type": "past",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": "2026-06-15"
+   },
+   {
+    "id": "q8",
+    "text": "What did my husband's brother do for a living?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Pat was it that got the new hip?",
+    "type": "who",
+    "answer_ids": [
+     "s22",
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What's the name of the woman at my bank who talked trailer loans with me?",
+    "type": "who",
+    "answer_ids": [
+     "s14",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Which Hollis phoned about the sausage price going up?",
+    "type": "who",
+    "answer_ids": [
+     "s27",
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Where did Wendell and I go for our honeymoon?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What was the name of Wendell's late wife?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

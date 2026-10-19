@@ -1,0 +1,775 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mariam",
+     "type": "person",
+     "name": "Mariam",
+     "relation": "my fiancée"
+    },
+    {
+     "id": "vera_district",
+     "type": "place",
+     "name": "Vera district",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lexibot",
+   "new_folders": [
+    {
+     "id": "lexibot",
+     "type": "thing",
+     "name": "LexiBot",
+     "relation": "the translation software I use"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lexibot",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "apartment_barnovi",
+     "type": "place",
+     "name": "apartment on Barnovi Street",
+     "relation": "our new home"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "levan_neighbour",
+   "new_folders": [
+    {
+     "id": "levan_neighbour",
+     "type": "person",
+     "name": "Levan",
+     "relation": "my young neighbour in the apartment next door"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_giorgi",
+     "type": "person",
+     "name": "Dr. Giorgi",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "chess_club",
+     "type": "organisation",
+     "name": "chess club in Vake Park",
+     "relation": "club I joined"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "levan_chess",
+     "type": "person",
+     "name": "Levan",
+     "relation": "a new member of my chess club"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "levan_neighbour",
+    "levan_chess"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "levan_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "levan_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "levan_neighbour",
+    "levan_chess"
+   ],
+   "split": null
+  },
+  "s13": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "upstairs_family",
+   "new_folders": [
+    {
+     "id": "upstairs_family",
+     "type": "group",
+     "name": null,
+     "relation": "the family in the apartment directly above us"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "upstairs_family",
+   "new_folders": [
+    {
+     "id": "nino",
+     "type": "person",
+     "name": "Nino",
+     "relation": "upstairs neighbour, one of two sisters"
+    },
+    {
+     "id": "sopho",
+     "type": "person",
+     "name": "Sopho",
+     "relation": "upstairs neighbour, one of two sisters"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "levan_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "levan_neighbour",
+   "new_folders": [
+    {
+     "id": "chess_player",
+     "type": "person",
+     "name": "Levan",
+     "relation": "the player I met at my chess club"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "levan_neighbour",
+    "new_folder": {
+     "id": "chess_player",
+     "type": "person",
+     "name": "Levan",
+     "relation": "the player I met at my chess club"
+    },
+    "move": [
+     "s12"
+    ]
+   }
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "chess_player",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "prius",
+     "type": "thing",
+     "name": "Toyota Prius",
+     "relation": "the used car Mariam and I share"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "prius",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "vakhtang_statue",
+     "type": "thing",
+     "name": "statue of King Vakhtang Gorgasali",
+     "relation": "a monument we visited"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luka",
+   "new_folders": [
+    {
+     "id": "sister",
+     "type": "person",
+     "name": null,
+     "relation": "my sister"
+    },
+    {
+     "id": "luka",
+     "type": "person",
+     "name": "Luka",
+     "relation": "my sister's newborn baby"
+    },
+    {
+     "id": "brother",
+     "type": "person",
+     "name": null,
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "quote",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "prosecutor",
+     "type": "person",
+     "name": null,
+     "relation": "prosecutor in the fraud case"
+    },
+    {
+     "id": "defense_attorney",
+     "type": "person",
+     "name": null,
+     "relation": "defense attorney in the fraud case"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "defense_attorney",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "pharmacist",
+     "type": "person",
+     "name": null,
+     "relation": "my pharmacist"
+    }
+   ],
+   "ask_between": [
+    "dr_giorgi",
+    "pharmacist"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_giorgi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "maksim",
+   "new_folders": [
+    {
+     "id": "maksim",
+     "type": "person",
+     "name": "Maksim",
+     "relation": "my former manager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "mariam",
+    "new_folder": {
+     "id": "maksim",
+     "type": "person",
+     "name": "Maksim",
+     "relation": "my former manager"
+    },
+    "move": [
+     "s31"
+    ]
+   }
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maksim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tribunal",
+     "type": "event",
+     "name": "international tribunal",
+     "relation": "a hearing I am scheduled to interpret for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tribunal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "tribunal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29",
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "vepkhia",
+   "new_folders": [
+    {
+     "id": "vepkhia",
+     "type": "pet",
+     "name": "Vepkhia",
+     "relation": "our cat"
+    },
+    {
+     "id": "mariam_mother",
+     "type": "person",
+     "name": null,
+     "relation": "Mariam's mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nokia",
+     "type": "thing",
+     "name": "old Nokia",
+     "relation": "my temporary phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "new_smartphone",
+     "type": "thing",
+     "name": "new smartphone",
+     "relation": "my current phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s39"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "courthouse",
+   "new_folders": [
+    {
+     "id": "courthouse",
+     "type": "place",
+     "name": "courthouse",
+     "relation": "where I work as a court interpreter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s43"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "lord_targamos",
+   "new_folders": [
+    {
+     "id": "lord_targamos",
+     "type": "person",
+     "name": "Lord Targamos",
+     "relation": "my character in an online roleplaying game"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_elene",
+   "new_folders": [
+    {
+     "id": "dr_elene",
+     "type": "person",
+     "name": "Dr. Elene",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_giorgi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "nino",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mariam",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s37"
+  ],
+  "q2": [
+   "s49"
+  ],
+  "q3": [
+   "s46"
+  ],
+  "q4": [
+   "s23"
+  ],
+  "q5": [
+   "s39"
+  ],
+  "q6": [
+   "s7"
+  ],
+  "q7": [
+   "s43"
+  ],
+  "q8": [
+   "s22"
+  ],
+  "q9": [
+   "s32"
+  ],
+  "q10": [
+   "s30"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

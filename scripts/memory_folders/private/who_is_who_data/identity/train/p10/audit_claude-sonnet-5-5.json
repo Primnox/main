@@ -1,0 +1,803 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "les_oliviers",
+     "type": "organisation",
+     "name": "École Maternelle Les Oliviers",
+     "relation": "the kindergarten where I work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_fabre",
+     "type": "person",
+     "name": "Dr. Fabre",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mme_laurent",
+   "new_folders": [
+    {
+     "id": "mme_laurent",
+     "type": "person",
+     "name": "Mme Laurent",
+     "relation": "director of my kindergarten"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lina",
+   "new_folders": [
+    {
+     "id": "lina",
+     "type": "person",
+     "name": "Lina",
+     "relation": ""
+    },
+    {
+     "id": "saint_charles_uni",
+     "type": "place",
+     "name": "Saint-Charles",
+     "relation": "university campus where Lina studies"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariq_boyfriend",
+   "new_folders": [
+    {
+     "id": "soraya",
+     "type": "person",
+     "name": "Soraya",
+     "relation": ""
+    },
+    {
+     "id": "tariq_boyfriend",
+     "type": "person",
+     "name": "Tariq",
+     "relation": "Soraya's boyfriend, new neighbour across the landing"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_a54",
+     "type": "thing",
+     "name": "Samsung A54",
+     "relation": "my phone"
+    },
+    {
+     "id": "free_mobile",
+     "type": "organisation",
+     "name": "Free Mobile",
+     "relation": "my phone contract provider"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maxime",
+   "new_folders": [
+    {
+     "id": "maxime",
+     "type": "person",
+     "name": "Maxime",
+     "relation": "my sister's teenager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "meme",
+   "new_folders": [
+    {
+     "id": "meme",
+     "type": "person",
+     "name": "Mémé",
+     "relation": "my grandmother, lives with us"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "teacher_nadine",
+     "type": "person",
+     "name": "Nadine",
+     "relation": "teacher I work with in the petite section class"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mechanic",
+   "new_folders": [
+    {
+     "id": "moped",
+     "type": "thing",
+     "name": "moped",
+     "relation": "my moped"
+    },
+    {
+     "id": "scooter_garage",
+     "type": "organisation",
+     "name": null,
+     "relation": "scooter repair garage near La Plaine"
+    },
+    {
+     "id": "mechanic",
+     "type": "person",
+     "name": null,
+     "relation": "mechanic at the scooter garage near La Plaine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "malik_school",
+   "new_folders": [
+    {
+     "id": "malik_school",
+     "type": "person",
+     "name": "Malik",
+     "relation": "works at the kindergarten, unlocks the gates"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariq_boyfriend",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "tariq_boyfriend",
+    "mechanic"
+   ],
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "malik_school",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "galaxy_a55",
+     "type": "thing",
+     "name": "Galaxy A55",
+     "relation": "my new daily phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "meme",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "malik_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "malik_school",
+    "new_folder": {
+     "id": "malik_cousin",
+     "type": "person",
+     "name": "Malik",
+     "relation": "my cousin from Vitrolles"
+    },
+    "move": [
+     "s15"
+    ]
+   }
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "soraya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "meme",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "meme",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "younes",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "tariq_boyfriend",
+    "new_folder": {
+     "id": "younes",
+     "type": "person",
+     "name": "Younes",
+     "relation": "Tariq's identical twin, scooter mechanic who owns the garage"
+    },
+    "move": [
+     "s11"
+    ]
+   }
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maxime",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aunt_nadine",
+   "new_folders": [
+    {
+     "id": "aunt_nadine",
+     "type": "person",
+     "name": "Nadine",
+     "relation": "my aunt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "teacher_nadine",
+    "aunt_nadine"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "teacher_nadine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mme_laurent",
+   "new_folders": [
+    {
+     "id": "m_girard",
+     "type": "person",
+     "name": "M. Girard",
+     "relation": "interim director of the kindergarten"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mme_laurent",
+   "new_folders": [
+    {
+     "id": "m_vasseur",
+     "type": "person",
+     "name": "M. Vasseur",
+     "relation": "director of the kindergarten"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s28"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "soraya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "gaston_lagaffe",
+   "new_folders": [
+    {
+     "id": "gaston_lagaffe",
+     "type": "thing",
+     "name": "Gaston Lagaffe",
+     "relation": "comic I read to the kids"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "gaston_beast",
+   "new_folders": [
+    {
+     "id": "gaston_beast",
+     "type": "thing",
+     "name": "Gaston",
+     "relation": "villain in Disney's Beauty and the Beast, which Lina watched with Mémé"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "gaston_lagaffe",
+    "gaston_beast"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "gaston_lagaffe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "malik_school",
+    "malik_cousin"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "malik_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "petit_prince_book",
+   "new_folders": [
+    {
+     "id": "petit_prince_book",
+     "type": "thing",
+     "name": "Le Petit Prince",
+     "relation": "book I read to the kids"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "petit_prince_film",
+   "new_folders": [
+    {
+     "id": "petit_prince_film",
+     "type": "thing",
+     "name": "Le Petit Prince (animated film)",
+     "relation": "film adaptation I watched with Lina"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "gare_saint_charles",
+     "type": "place",
+     "name": "Gare Saint-Charles",
+     "relation": "train station"
+    },
+    {
+     "id": "uncle_toulon",
+     "type": "person",
+     "name": null,
+     "relation": "my uncle in Toulon"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "saint_charles_uni",
+    "gare_saint_charles"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lina",
+   "new_folders": [
+    {
+     "id": "canal_plus",
+     "type": "organisation",
+     "name": "Canal+",
+     "relation": "my TV subscription account"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mama",
+   "new_folders": [
+    {
+     "id": "mama",
+     "type": "person",
+     "name": "Mama",
+     "relation": "my mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "minouche",
+   "new_folders": [
+    {
+     "id": "minouche",
+     "type": "pet",
+     "name": "Minouche",
+     "relation": "stray cat on our terrace"
+    },
+    {
+     "id": "mme_rossi",
+     "type": "person",
+     "name": "Mme Rossi",
+     "relation": "neighbour next door"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s14",
+   "s32"
+  ],
+  "q2": [
+   "s17"
+  ],
+  "q3": [
+   "s29"
+  ],
+  "q4": [
+   "s31",
+   "s33"
+  ],
+  "q5": [
+   "s3"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s4"
+  ],
+  "q8": [
+   "s11",
+   "s22"
+  ],
+  "q9": [
+   "s15",
+   "s18"
+  ],
+  "q10": [
+   "s7",
+   "s23"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

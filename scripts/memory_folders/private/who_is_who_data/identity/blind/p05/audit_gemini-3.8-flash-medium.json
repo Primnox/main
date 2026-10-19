@@ -1,0 +1,654 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "twiga_cabs",
+     "type": "organisation",
+     "name": "Twiga Cabs",
+     "relation": "my employer"
+    },
+    {
+     "id": "neema_makena",
+     "type": "person",
+     "name": "Neema Makena",
+     "relation": "my supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_minja",
+     "type": "person",
+     "name": "Dr. Minja",
+     "relation": "my oncologist at Ocean Road"
+    },
+    {
+     "id": "ocean_road",
+     "type": "organisation",
+     "name": "Ocean Road",
+     "relation": "hospital treating my cancer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "twiga_cabs",
+   "new_folders": [
+    {
+     "id": "mzee_rashid",
+     "type": "person",
+     "name": "Mzee Rashid",
+     "relation": "founder of Twiga Cabs"
+    },
+    {
+     "id": "mangi_frank",
+     "type": "person",
+     "name": "Mangi Frank",
+     "relation": "owner of Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "joyce_kavishe",
+   "new_folders": [
+    {
+     "id": "joyce_kavishe",
+     "type": "person",
+     "name": "Joyce Kavishe",
+     "relation": "my acquaintance"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baraka_msuya",
+   "new_folders": [
+    {
+     "id": "baraka_msuya",
+     "type": "person",
+     "name": "Baraka Msuya",
+     "relation": "my dispatch colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "juma_kilonzo",
+   "new_folders": [
+    {
+     "id": "juma_kilonzo",
+     "type": "person",
+     "name": "Juma Kilonzo",
+     "relation": "senior driver at Twiga Cabs"
+    },
+    {
+     "id": "car_14",
+     "type": "thing",
+     "name": "Car 14",
+     "relation": "cab at Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_minja",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "godfrey",
+   "new_folders": [
+    {
+     "id": "godfrey",
+     "type": "person",
+     "name": "Godfrey",
+     "relation": "driver at Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "juma_brother",
+   "new_folders": [
+    {
+     "id": "juma_brother",
+     "type": "person",
+     "name": "Juma",
+     "relation": "my brother"
+    },
+    {
+     "id": "juma_baby",
+     "type": "person",
+     "name": "Juma",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "juma_kilonzo",
+    "juma_brother"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "juma_kilonzo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "safia_sister",
+   "new_folders": [
+    {
+     "id": "safia_sister",
+     "type": "person",
+     "name": "Safia",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cousin_kijitonyama",
+     "type": "person",
+     "name": null,
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "neema_makena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baraka_msuya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "twiga_cabs",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "car_14",
+   "new_folders": [
+    {
+     "id": "hamisi",
+     "type": "person",
+     "name": "Hamisi",
+     "relation": "driver at Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "group",
+   "folder": "twiga_cabs",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "twiga_cabs",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "twiga_cabs",
+   "new_folders": [
+    {
+     "id": "denis",
+     "type": "person",
+     "name": "Denis",
+     "relation": "driver at Twiga Cabs"
+    },
+    {
+     "id": "car_22",
+     "type": "thing",
+     "name": "Car 22",
+     "relation": "cab at Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "denis",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "hamisi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baraka_msuya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "twiga_cabs",
+   "new_folders": [
+    {
+     "id": "serena_hotel",
+     "type": "organisation",
+     "name": "Serena Hotel",
+     "relation": "corporate client"
+    },
+    {
+     "id": "southern_sun_hotel",
+     "type": "organisation",
+     "name": "Southern Sun hotel",
+     "relation": "former corporate client"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bakari",
+   "new_folders": [
+    {
+     "id": "bakari",
+     "type": "person",
+     "name": "Bakari",
+     "relation": "my adopted son (biologically my late brother's son)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "twiga_cabs",
+   "new_folders": [
+    {
+     "id": "salum",
+     "type": "person",
+     "name": "Salum",
+     "relation": "colleague at Twiga Cabs"
+    },
+    {
+     "id": "peter",
+     "type": "person",
+     "name": "Peter",
+     "relation": "colleague at Twiga Cabs"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "neema_makena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "twiga_cabs",
+   "new_folders": [
+    {
+     "id": "safarilink_dispatch",
+     "type": "organisation",
+     "name": "SafariLink Dispatch Ltd",
+     "relation": "my employer (successor to Twiga Cabs)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "safarilink_dispatch",
+    "twiga_cabs"
+   ],
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "neema_makena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "safarilink_dispatch",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baraka_msuya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "godfrey",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "juma_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "joyce_kavishe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "juma_brother",
+    "juma_kilonzo"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "juma_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "safarilink_dispatch",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s16",
+   "s37"
+  ],
+  "q2": [
+   "s35"
+  ],
+  "q3": [
+   "s21"
+  ],
+  "q4": [
+   "s4"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s13"
+  ],
+  "q7": [
+   "s6"
+  ],
+  "q8": [
+   "s9"
+  ],
+  "q9": [
+   "s26"
+  ],
+  "q10": [
+   "s30"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

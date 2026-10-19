@@ -1,0 +1,748 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "la_marquise",
+     "type": "organisation",
+     "name": "Boulangerie La Marquise",
+     "relation": "bakery where I consult"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_ba",
+     "type": "person",
+     "name": "Dr Ba",
+     "relation": "my knee doctor at Clinique du Cap"
+    },
+    {
+     "id": "clinique_du_cap",
+     "type": "organisation",
+     "name": "Clinique du Cap",
+     "relation": "clinic where my knee is treated"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "kids",
+   "new_folders": [
+    {
+     "id": "kids",
+     "type": "group",
+     "name": null,
+     "relation": "my children Moussa and Aminata"
+    },
+    {
+     "id": "moussa",
+     "type": "person",
+     "name": "Moussa",
+     "relation": "my child"
+    },
+    {
+     "id": "aminata_kid",
+     "type": "person",
+     "name": "Aminata",
+     "relation": "my child"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "modou_flour",
+   "new_folders": [
+    {
+     "id": "modou_flour",
+     "type": "person",
+     "name": "Modou",
+     "relation": "delivers pastry flour to my kitchen"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cheikh_marquise",
+   "new_folders": [
+    {
+     "id": "cheikh_marquise",
+     "type": "person",
+     "name": "Cheikh",
+     "relation": "head of La Marquise bakery, pays for my consulting"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tecno_spark",
+     "type": "thing",
+     "name": "Tecno Spark",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "aida",
+     "type": "person",
+     "name": "Aïda",
+     "relation": "my ex-wife"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tecno_spark",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ousmane",
+   "new_folders": [
+    {
+     "id": "ousmane",
+     "type": "person",
+     "name": "Ousmane",
+     "relation": "my young apprentice baker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "modou_weaver",
+   "new_folders": [
+    {
+     "id": "modou_weaver",
+     "type": "person",
+     "name": "Modou",
+     "relation": "craftsman who weaves rattan proofing baskets at HLM market"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cheikh_tailor",
+   "new_folders": [
+    {
+     "id": "cheikh_tailor",
+     "type": "person",
+     "name": "Cheikh",
+     "relation": "tailor on Rue Dix who makes my chef jackets"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "modou_flour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "modou_flour",
+    "modou_weaver"
+   ],
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sadio_mane",
+   "new_folders": [
+    {
+     "id": "sadio_mane",
+     "type": "person",
+     "name": "Sadio Mane",
+     "relation": "plumber who cleared my grease trap"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "cheikh_marquise",
+    "cheikh_tailor"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cheikh_tailor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "infinix_hot",
+     "type": "thing",
+     "name": "Infinix Hot",
+     "relation": "my refurbished phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8",
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samba",
+   "new_folders": [
+    {
+     "id": "samba",
+     "type": "pet",
+     "name": "Samba",
+     "relation": "my dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aminata_sister",
+   "new_folders": [
+    {
+     "id": "aminata_sister",
+     "type": "person",
+     "name": "Aminata",
+     "relation": "my elder sister from Kaolack"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "modou_flour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "modou_flour",
+    "new_folder": {
+     "id": "modou_fall",
+     "type": "person",
+     "name": "Modou Fall",
+     "relation": "basket weaver from Thies"
+    },
+    "move": [
+     "s13"
+    ]
+   }
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "aminata_kid",
+    "aminata_sister"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aminata_kid",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "question",
+   "about": "person",
+   "folder": "aminata_kid",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "kids",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "modou_lo",
+     "type": "person",
+     "name": "Modou Lo",
+     "relation": "wrestler I follow on TV"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "fatou",
+     "type": "person",
+     "name": "Fatou",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ousmane",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fatou",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "babacar_sy",
+   "new_folders": [
+    {
+     "id": "babacar_sy",
+     "type": "person",
+     "name": "Babacar Sy",
+     "relation": "man called Gor who repairs my gas burner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "modou_flour",
+    "modou_fall"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "modou_fall",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "patisserie_amadou",
+   "new_folders": [
+    {
+     "id": "patisserie_amadou",
+     "type": "organisation",
+     "name": "Patisserie Amadou",
+     "relation": "pastry shop that had a fire"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cheikh_marquise",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "cheikh_marquise",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "moussa_sow",
+   "new_folders": [
+    {
+     "id": "moussa_sow",
+     "type": "person",
+     "name": "Moussa Sow",
+     "relation": "member of the pastry masters syndicate"
+    },
+    {
+     "id": "pastry_masters_syndicate",
+     "type": "organisation",
+     "name": "pastry masters syndicate",
+     "relation": "syndicate whose assembly I attended"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aida",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "little_khadim",
+   "new_folders": [
+    {
+     "id": "little_khadim",
+     "type": "person",
+     "name": "Little Khadim",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "dakar_governorate",
+   "new_folders": [
+    {
+     "id": "badou",
+     "type": "person",
+     "name": "Badou",
+     "relation": "barber at the corner barbershop"
+    },
+    {
+     "id": "dakar_governorate",
+     "type": "organisation",
+     "name": "Dakar governorate",
+     "relation": "local authority"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kenwood_mixer",
+   "new_folders": [
+    {
+     "id": "kenwood_mixer",
+     "type": "thing",
+     "name": "Kenwood stand mixer",
+     "relation": "my stand mixer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s43"
+  ],
+  "q2": [
+   "s20"
+  ],
+  "q3": [
+   "s29"
+  ],
+  "q4": [
+   "s17"
+  ],
+  "q5": [
+   "s22"
+  ],
+  "q6": [
+   "s9"
+  ],
+  "q7": [
+   "s7"
+  ],
+  "q8": [
+   "s25",
+   "s37",
+   "s13"
+  ],
+  "q9": [
+   "s32"
+  ],
+  "q10": [
+   "s16"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

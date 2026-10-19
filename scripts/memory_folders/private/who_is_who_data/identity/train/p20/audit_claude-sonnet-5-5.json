@@ -1,0 +1,656 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dacheng_archiving",
+     "type": "organisation",
+     "name": "Dacheng Archiving",
+     "relation": "my employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_chen_mackay",
+     "type": "person",
+     "name": "Dr. Chen",
+     "relation": "my doctor at Mackay"
+    },
+    {
+     "id": "mackay_hospital",
+     "type": "organisation",
+     "name": "Mackay",
+     "relation": "hospital where my doctor works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ming_wei",
+   "new_folders": [
+    {
+     "id": "ming_wei",
+     "type": "person",
+     "name": "Ming-Wei",
+     "relation": "my cousin in Kaohsiung"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "manager_huang",
+   "new_folders": [
+    {
+     "id": "manager_huang",
+     "type": "person",
+     "name": "Manager Huang",
+     "relation": "my direct supervisor at the archive"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sym_scooter",
+     "type": "thing",
+     "name": "SYM 125cc scooter",
+     "relation": "my scooter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "freestyle_libre",
+     "type": "thing",
+     "name": "FreeStyle Libre sensor",
+     "relation": "my CGM sensor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ming_wei_lab",
+   "new_folders": [
+    {
+     "id": "ming_wei_lab",
+     "type": "person",
+     "name": "Ming-Wei",
+     "relation": "my night-school vocational computer lab partner, now at TSMC Hsinchu"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "datafast_4",
+   "new_folders": [
+    {
+     "id": "datafast_4",
+     "type": "thing",
+     "name": "DataFast 4",
+     "relation": "invoice digitizing software at work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "ming_wei",
+    "ming_wei_lab"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ting_ting",
+   "new_folders": [
+    {
+     "id": "ting_ting",
+     "type": "person",
+     "name": "Ting-Ting",
+     "relation": "my eldest daughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kymco_gp_125",
+     "type": "thing",
+     "name": "Kymco GP 125",
+     "relation": "my second-hand scooter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ming_wei",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "manager_huang",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "asus_laptop",
+     "type": "thing",
+     "name": "ASUS VivoBook",
+     "relation": "second-hand laptop I bought for the kids"
+    },
+    {
+     "id": "a_bao",
+     "type": "person",
+     "name": "A-Bao",
+     "relation": "my child"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ming_wei_lab",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "apexcloud_entry",
+   "new_folders": [
+    {
+     "id": "apexcloud_entry",
+     "type": "thing",
+     "name": "ApexCloud Entry",
+     "relation": "web data-entry system our archive team now uses"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_chen_zhongshan",
+   "new_folders": [
+    {
+     "id": "dr_chen_zhongshan",
+     "type": "person",
+     "name": "Dr. Chen",
+     "relation": "doctor at Zhongshan Health Clinic"
+    },
+    {
+     "id": "zhongshan_clinic",
+     "type": "organisation",
+     "name": "Zhongshan Health Clinic",
+     "relation": "clinic with Thursday evening consultations"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ting_ting",
+   "new_folders": [
+    {
+     "id": "zhongshan_girls_high",
+     "type": "organisation",
+     "name": "Zhongshan Girls High School",
+     "relation": "Ting-Ting's school"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "question",
+   "about": "person",
+   "folder": "a_bao_math_tutor",
+   "new_folders": [
+    {
+     "id": "a_bao_math_tutor",
+     "type": "person",
+     "name": "A-Bao Math Tutor",
+     "relation": "A-Bao's buxiban teacher or private tutor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "manager_wu",
+   "new_folders": [
+    {
+     "id": "manager_wu",
+     "type": "person",
+     "name": "Manager Wu",
+     "relation": "my department head, took over from Manager Huang"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ah_kun",
+   "new_folders": [
+    {
+     "id": "ah_kun",
+     "type": "person",
+     "name": "Ah-Kun",
+     "relation": "my ex"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ah_kun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "dr_chen_zhongshan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "freestyle_libre_2",
+     "type": "thing",
+     "name": "FreeStyle Libre 2",
+     "relation": "my new CGM sensor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "question",
+   "about": "person",
+   "folder": "manager_wu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temp_worker",
+   "new_folders": [
+    {
+     "id": "temp_worker",
+     "type": "person",
+     "name": null,
+     "relation": "temp worker at Station 3"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "zhongshan_clinic",
+    "mackay_hospital"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "a_bao",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_chen_zhongshan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "xiao_en",
+   "new_folders": [
+    {
+     "id": "xiao_en",
+     "type": "person",
+     "name": "Xiao-En",
+     "relation": "my youngest daughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "manager_wu",
+   "new_folders": [
+    {
+     "id": "director_lin",
+     "type": "person",
+     "name": "Director Lin",
+     "relation": "director at my workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ming_wei",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s34",
+   "s41"
+  ],
+  "q2": [
+   "s22"
+  ],
+  "q3": [
+   "s26"
+  ],
+  "q4": [
+   "s24"
+  ],
+  "q5": [
+   "s8"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s4"
+  ],
+  "q8": [
+   "s3",
+   "s40"
+  ],
+  "q9": [
+   "s10",
+   "s21"
+  ],
+  "q10": [
+   "s37"
+  ],
+  "q11": [
+   "s28"
+  ],
+  "q12": []
+ }
+}

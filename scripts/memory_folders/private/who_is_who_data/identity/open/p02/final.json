@@ -1,0 +1,1882 @@
+[
+ {
+  "scenario": "fyodor-bishkek-retired-postman",
+  "speaker": "Fyodor",
+  "today": "2026-04-06",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-15",
+    "text": "good evening. my name is fyodor, i am 82, a retierd postman of bishkek. 38 years with kyrgyz post, i started in frunze in 1966.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bishkek",
+      "type": "place",
+      "name": "Bishkek",
+      "relation": "the city where I live"
+     },
+     {
+      "id": "kyrgyz_post",
+      "type": "organisation",
+      "name": "Kyrgyz Post",
+      "relation": "where I worked as a postman for 38 years"
+     },
+     {
+      "id": "frunze",
+      "type": "place",
+      "name": "Frunze",
+      "relation": "where I started as a postman in 1966"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bishkek",
+      "folder": "bishkek"
+     },
+     {
+      "text": "kyrgyz post",
+      "folder": "kyrgyz_post"
+     },
+     {
+      "text": "frunze",
+      "folder": "frunze"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-15",
+    "text": "at home we are three adults, me, my wife raisa pavlovna and my dear gulnara (gulya), who sorted letters at the same post office. together since 2009, kindly do not be alarmd.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "household",
+      "type": "group",
+      "name": "the three of us",
+      "relation": "my household: me, my wife Raisa and Gulnara"
+     },
+     {
+      "id": "raisa",
+      "type": "person",
+      "name": "Raisa",
+      "relation": "my wife"
+     },
+     {
+      "id": "gulnara",
+      "type": "person",
+      "name": "Gulnara",
+      "relation": "my partner, the third adult in our household"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "raisa",
+      "alias": "raisa pavlovna"
+     },
+     {
+      "folder": "gulnara",
+      "alias": "gulya"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my wife raisa pavlovna",
+      "folder": "raisa"
+     },
+     {
+      "text": "my dear gulnara",
+      "folder": "gulnara"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "the same post office",
+      "folder": "kyrgyz_post"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-22",
+    "text": "since the covid in february this year i am not myself, the docters call it long covid. tired all day and short of breth on the stairs.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-22",
+    "text": "my district doctor is dr bekova at family medicine centre no 7, a very patient lady who listens to my chest evry month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_bekova",
+    "new_folders": [
+     {
+      "id": "dr_bekova",
+      "type": "person",
+      "name": "Dr Bekova",
+      "relation": "my district doctor"
+     },
+     {
+      "id": "clinic",
+      "type": "organisation",
+      "name": "Family Medicine Centre No. 7",
+      "relation": "my clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my district doctor",
+      "folder": "dr_bekova"
+     },
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     },
+     {
+      "text": "family medicine centre no 7",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-29",
+    "text": "to fill the gaps in my pension i run envelope errands for the tezkur courier app, only when my lungs allow, so the money is irregualr.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tezkur",
+      "type": "organisation",
+      "name": "Tezkur",
+      "relation": "courier app I run envelope errands for"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the tezkur courier app",
+      "folder": "tezkur"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-29",
+    "text": "aibek, the grandson of kasym-ata from the 3rd floor, showed me how to instal the tezkur app. a patient boy, 16 or so.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aibek",
+    "new_folders": [
+     {
+      "id": "aibek",
+      "type": "person",
+      "name": "Aibek",
+      "relation": "Kasym-ata's grandson who helps me with the app"
+     },
+     {
+      "id": "kasym",
+      "type": "person",
+      "name": "Kasym",
+      "relation": "my neighbour on the 3rd floor, called Kasym-ata"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kasym",
+      "alias": "kasym-ata"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "aibek",
+      "folder": "aibek"
+     },
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "the tezkur app",
+      "folder": "tezkur"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1",
+     "N2"
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2024-11-05",
+    "text": "aibek is sending me two envelope jobs for friday, near the philharmonia. he is always corect and thanks me every time.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aibek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aibek",
+      "folder": "aibek"
+     },
+     {
+      "text": "he",
+      "folder": "aibek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2024-11-05",
+    "text": "my phone is an old samsung with a cracked screen, but it still runs the tezkur app, thank god.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "samsung_phone",
+      "type": "thing",
+      "name": "Samsung phone",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "an old samsung",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "the tezkur app",
+      "folder": "tezkur"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-11-19",
+    "text": "on tuesday the 26th i have my lung test at the national hospital, raisa pavlovna comes with me.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "national_hospital",
+      "type": "organisation",
+      "name": "National Hospital",
+      "relation": "where I have my lung test"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the national hospital",
+      "folder": "national_hospital"
+     },
+     {
+      "text": "raisa pavlovna",
+      "folder": "raisa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2024-11-20",
+    "text": "correction please, the lung test is wednesday the 27th, not tuesday. i read the apointment card wrong, apologies.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2024-12-03",
+    "text": "dr bekova gave me an inhaler, two puffs in the morning and two in the evning.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-12-10",
+    "text": "tezkur pays on the first day of each month, which suits our household budjet.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tezkur",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "our household",
+      "folder": "household"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-12-17",
+    "text": "dr bekova lowered the inhaler to one puff in the evening only, my chest is calmer now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2024-12-17",
+    "text": "raisa jokes that with so many visits to dr bekova i am practically married to her too. three is apparently my number, ha.",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa",
+      "folder": "raisa"
+     },
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     },
+     {
+      "text": "her",
+      "folder": "dr_bekova"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-01-14",
+    "text": "kasym-ata is 79 and lives alone on the 3rd floor, his daughter phones every evening to chek on him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kasym",
+    "new_folders": [
+     {
+      "id": "kasym_daughter",
+      "type": "person",
+      "name": null,
+      "relation": "Kasym-ata's daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "his daughter",
+      "folder": "kasym_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-01-14",
+    "text": "tilek-ata from the next entrance, a retired bus driver, plays chess with me on thursdays.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tilek",
+    "new_folders": [
+     {
+      "id": "tilek",
+      "type": "person",
+      "name": "Tilek",
+      "relation": "retired bus driver from the next entrance, called Tilek-ata"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "tilek",
+      "alias": "tilek-ata"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "tilek-ata",
+      "folder": "tilek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-01-21",
+    "text": "ata slipped on the ice by the trolleybus stop, only a bruise, thank god.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ata",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kasym",
+     "tilek"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-01-21",
+    "text": "it was kasym-ata, tilek-ata caught his arm and walked him up the stairs. very kind.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kasym",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "tilek-ata",
+      "folder": "tilek"
+     },
+     {
+      "text": "him",
+      "folder": "kasym"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-02-04",
+    "text": "apparently dr bekova is expecting a baby, the nurses whisper about it in the corridor.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "dr_bekova",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-02-11",
+    "text": "dr bekova has gone on leave and my district doctor is now a young man, dr omurkov, who looks about twelve.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_omurov",
+    "new_folders": [
+     {
+      "id": "dr_omurov",
+      "type": "person",
+      "name": "Omurkov",
+      "relation": "my district doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr bekova",
+      "folder": "dr_bekova"
+     },
+     {
+      "text": "my district doctor",
+      "folder": "dr_omurov"
+     },
+     {
+      "text": "dr omurkov",
+      "folder": "dr_omurov"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-02-12",
+    "text": "correction please, my new district doctor is dr omurov, not omurkov. i read the spelling off his badge, apologies to the young man.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "dr_omurov",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_omurov",
+      "name": "Omurov"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my new district doctor",
+      "folder": "dr_omurov"
+     },
+     {
+      "text": "dr omurov",
+      "folder": "dr_omurov"
+     },
+     {
+      "text": "his",
+      "folder": "dr_omurov"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-02-18",
+    "text": "the nurse at the centre is also a raisa, raisa petrovna, so now i know two raisas. forgive me if i mix them in my notes.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "raisa_nurse",
+    "new_folders": [
+     {
+      "id": "raisa_nurse",
+      "type": "person",
+      "name": "Raisa Petrovna",
+      "relation": "nurse at my clinic"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the nurse",
+      "folder": "raisa_nurse"
+     },
+     {
+      "text": "the centre",
+      "folder": "clinic"
+     },
+     {
+      "text": "raisa petrovna",
+      "folder": "raisa_nurse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-02-18",
+    "text": "may i ask, is it usual that long covid makes one more tired the day after a long walk? no hurry with the answer.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-03-04",
+    "text": "raisa phoned this morning, she says i must come on thursday and bring the old results.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa",
+      "folder": "ask"
+     },
+     {
+      "text": "she",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "raisa",
+     "raisa_nurse"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-03-04",
+    "text": "it was raisa petrovna the nurse, naturaly, not my wife. thursday i give blood at the centre.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "raisa_nurse",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa petrovna the nurse",
+      "folder": "raisa_nurse"
+     },
+     {
+      "text": "my wife",
+      "folder": "raisa"
+     },
+     {
+      "text": "the centre",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-03-11",
+    "text": "gulya says nurse raisa petrovna told her that the centre gives long covid patients vitamin d for free from april.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "clinic",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "nurse raisa petrovna",
+      "folder": "raisa_nurse"
+     },
+     {
+      "text": "her",
+      "folder": "gulnara"
+     },
+     {
+      "text": "the centre",
+      "folder": "clinic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-03-25",
+    "text": "the pharmacy charged me 450 som for vitamin d, nothing was free, so what gulya heard was wrong. no ofence to her.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pharmacy",
+      "type": "organisation",
+      "name": null,
+      "relation": "the pharmacy I buy my medicines from"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pharmacy",
+      "folder": "pharmacy"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "her",
+      "folder": "gulnara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-04-01",
+    "text": "after the chest infection in march dr omurov put me back on two puffs, morning and evening.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr omurov",
+      "folder": "dr_omurov"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-04-08",
+    "text": "last night i dreamed raisa petrovna sorted my letters at the old post office and handed me my own heart in an envelope. a strange one.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa petrovna",
+      "folder": "raisa_nurse"
+     },
+     {
+      "text": "the old post office",
+      "folder": "kyrgyz_post"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-04-15",
+    "text": "kolya, my old colleague nikolai from the sorting hall, phones every sunday to argue about football.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kolya_colleague",
+    "new_folders": [
+     {
+      "id": "kolya_colleague",
+      "type": "person",
+      "name": "Nikolai",
+      "relation": "my old colleague from the sorting hall"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kolya_colleague",
+      "alias": "kolya"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "kolya",
+      "folder": "kolya_colleague"
+     },
+     {
+      "text": "my old colleague nikolai",
+      "folder": "kolya_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-04-22",
+    "text": "a grey kitten came into our stairwell and gulya insisted we keep him. we named him kolya after the old sorter, as a compliment.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kolya_cat",
+    "new_folders": [
+     {
+      "id": "kolya_cat",
+      "type": "pet",
+      "name": "Kolya",
+      "relation": "our cat, named after Nikolai the old sorter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a grey kitten",
+      "folder": "kolya_cat"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "him",
+      "folder": "kolya_cat"
+     },
+     {
+      "text": "kolya",
+      "folder": "kolya_cat"
+     },
+     {
+      "text": "the old sorter",
+      "folder": "kolya_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-04-29",
+    "text": "kolya is not eating since yesterday, i am very worried.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kolya",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kolya_colleague",
+     "kolya_cat"
+    ],
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-04-29",
+    "text": "it is the cat of course, a bad tooth. the old sorter eats like a horse, forgive the confusion.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kolya_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the cat",
+      "folder": "kolya_cat"
+     },
+     {
+      "text": "the old sorter",
+      "folder": "kolya_colleague"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-05-13",
+    "text": "frunze was just the soviet name of bishkek until 1991. i still say frunze when i am tired, forgive an old man.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bishkek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "frunze",
+      "folder": "bishkek"
+     },
+     {
+      "text": "bishkek",
+      "folder": "bishkek"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "bishkek",
+     "frunze"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-05-20",
+    "text": "kasym-ata has moved to his daughter in osh, his flat on the 3rd floor stands empty and the staircase is quieter.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kasym",
+    "new_folders": [
+     {
+      "id": "osh",
+      "type": "place",
+      "name": "Osh",
+      "relation": "city in the south where Kasym-ata's daughter lives"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "kasym_daughter",
+      "relation": "Kasym-ata's daughter, lives in Osh"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "his daughter",
+      "folder": "kasym_daughter"
+     },
+     {
+      "text": "osh",
+      "folder": "osh"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-05-27",
+    "text": "if i grow stronger by autumn i would love to walk my old pervomaisky route once more, with gulya on one arm and raisa on the other.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "raisa",
+      "folder": "raisa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-06-03",
+    "text": "from the 14th raisa and i will be at her cousin's dacha at issyk-kul for two weeks. gulya stays home with the cat, she dislikes the lake.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "issyk_kul",
+      "type": "place",
+      "name": "Issyk-Kul",
+      "relation": "lake where Raisa's cousin has a dacha"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa",
+      "folder": "raisa"
+     },
+     {
+      "text": "issyk-kul",
+      "folder": "issyk_kul"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "the cat",
+      "folder": "kolya_cat"
+     },
+     {
+      "text": "she",
+      "folder": "gulnara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-06-10",
+    "text": "the dacha trip with raisa is moved to the 21st, her cousin has guests until then. gulya will still keep the cat.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "raisa",
+      "folder": "raisa"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "the cat",
+      "folder": "kolya_cat"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-07-15",
+    "text": "my boss for the envelope work at tezkur is a lady called madina, she wants a photo of every signed envelop.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "madina",
+    "new_folders": [
+     {
+      "id": "madina",
+      "type": "person",
+      "name": "Madina",
+      "relation": "my boss (area manager) at Tezkur"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my boss",
+      "folder": "madina"
+     },
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "madina",
+      "folder": "madina"
+     },
+     {
+      "text": "she",
+      "folder": "madina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-07-29",
+    "text": "aibek says his shift is only mornings, so i must answer his messages before noon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aibek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aibek",
+      "folder": "aibek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-08-12",
+    "text": "forgive me, i must separate two aibeks. the boy who installed the app is kasym-ata's grandson, 16, but the tezkur dispatcher aibek is another man, 41, from osh. i mixed them up for months.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aibek",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "aibek",
+      "relation": "Kasym-ata's grandson, 16, who helps me with the app and the wifi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the boy who installed the app",
+      "folder": "aibek"
+     },
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "the tezkur dispatcher aibek",
+      "folder": "aibek_dispatcher"
+     },
+     {
+      "text": "osh",
+      "folder": "osh"
+     },
+     {
+      "text": "the app",
+      "folder": "tezkur"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "aibek",
+     "new_folder": {
+      "id": "aibek_dispatcher",
+      "type": "person",
+      "name": "Aibek",
+      "relation": "the Tezkur dispatcher, 41, from Osh"
+     },
+     "move": [
+      "s7",
+      "s40"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-08-19",
+    "text": "emil, a young rider from tezkur, carried gulya's parcel up four floors on monday and refused a tip.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emil",
+    "new_folders": [
+     {
+      "id": "emil",
+      "type": "person",
+      "name": "Emil",
+      "relation": "young Tezkur rider"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "emil",
+      "folder": "emil"
+     },
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-08-26",
+    "text": "madina has left tezkur. my new boss is a man called erlan, the riders call him erik.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "erlan",
+    "new_folders": [
+     {
+      "id": "erlan",
+      "type": "person",
+      "name": "Erlan",
+      "relation": "my boss (area manager) at Tezkur, after Madina"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "erlan",
+      "alias": "erik"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "madina",
+      "folder": "madina"
+     },
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "my new boss",
+      "folder": "erlan"
+     },
+     {
+      "text": "erlan",
+      "folder": "erlan"
+     },
+     {
+      "text": "him",
+      "folder": "erlan"
+     },
+     {
+      "text": "erik",
+      "folder": "erlan"
+     }
+    ],
+    "replaces": [
+     "s39"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-08-26",
+    "text": "from september tezkur pays on the 10th instead, erlan announced it in the riders chat. a hard month for us.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tezkur",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "erlan",
+      "folder": "erlan"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-09-02",
+    "text": "in 1987 my boss, postmaster ismailov, made us sort every telegram twice after one went to the wrong tolstoy street. strict but fair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ismailov",
+    "new_folders": [
+     {
+      "id": "ismailov",
+      "type": "person",
+      "name": "Ismailov",
+      "relation": "my postmaster at Kyrgyz Post in 1987"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my boss",
+      "folder": "ismailov"
+     },
+     {
+      "text": "postmaster ismailov",
+      "folder": "ismailov"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-09-09",
+    "text": "aibek says he will come tomorrow at five.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aibek",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "aibek",
+     "aibek_dispatcher"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2025-09-09",
+    "text": "i mean the boy, kasym-ata's grandson, he comes to look at the wifi router.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aibek",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the boy",
+      "folder": "aibek"
+     },
+     {
+      "text": "kasym-ata",
+      "folder": "kasym"
+     },
+     {
+      "text": "he",
+      "folder": "aibek"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2025-09-16",
+    "text": "the pharmacy sends a boy on a scooter with raisa's pills, i do not know his name, he waves at the old ladies.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pill_boy",
+    "new_folders": [
+     {
+      "id": "pill_boy",
+      "type": "person",
+      "name": null,
+      "relation": "pharmacy delivery boy who brings Raisa's pills"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pharmacy",
+      "folder": "pharmacy"
+     },
+     {
+      "text": "a boy on a scooter",
+      "folder": "pill_boy"
+     },
+     {
+      "text": "raisa",
+      "folder": "raisa"
+     },
+     {
+      "text": "he",
+      "folder": "pill_boy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2025-09-23",
+    "text": "turns out the pharmacy boy is emil, he rides for tezkur in the mornings and the pharmacy after lunch. same lad.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emil",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pharmacy boy",
+      "folder": "emil"
+     },
+     {
+      "text": "emil",
+      "folder": "emil"
+     },
+     {
+      "text": "he",
+      "folder": "emil"
+     },
+     {
+      "text": "tezkur",
+      "folder": "tezkur"
+     },
+     {
+      "text": "the pharmacy",
+      "folder": "pharmacy"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "emil",
+     "pill_boy"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2025-09-23",
+    "text": "my samsung finally died for good, so gulya gave me her old xiaomi. much lighter, i am grateful.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "xiaomi_phone",
+      "type": "thing",
+      "name": "Xiaomi phone",
+      "relation": "my current phone, Gulnara's old one"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my samsung",
+      "folder": "samsung_phone"
+     },
+     {
+      "text": "gulya",
+      "folder": "gulnara"
+     },
+     {
+      "text": "her old xiaomi",
+      "folder": "xiaomi_phone"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "honorific used alone",
+    "description": "Elderly neighbours are called by name plus the honorific suffix -ata, and a bare 'ata' in a sentence fits two different old men."
+   },
+   {
+    "id": "N2",
+    "name": "one first name for two people",
+    "description": "A neighbour's grandson who set up the app and an unrelated dispatcher are both called Aibek and get lumped into one folder for months until the user separates them."
+   },
+   {
+    "id": "N3",
+    "name": "namesake told apart only by patronymic",
+    "description": "The wife Raisa Pavlovna and the clinic nurse Raisa Petrovna share a first name, so 'raisa phoned' could be either."
+   },
+   {
+    "id": "N4",
+    "name": "role holder changes and name misheard",
+    "description": "'My district doctor' and 'my boss' point to different people over time, and the new doctor's name is first misspelt then corrected."
+   },
+   {
+    "id": "N5",
+    "name": "we shifts membership",
+    "description": "'We' sometimes means all three adults of the household and sometimes only two of them, as in 'raisa and i' going to the dacha while Gulnara stays home."
+   },
+   {
+    "id": "N6",
+    "name": "pet named after a person",
+    "description": "The kitten is named Kolya after an old colleague also called Kolya, so 'kolya is not eating' is ambiguous."
+   },
+   {
+    "id": "N7",
+    "name": "relayed hearsay later disproved",
+    "description": "A claim passed on through two people (Gulnara, who heard it from the nurse) about free vitamin D is later shown false by the user's own receipt."
+   },
+   {
+    "id": "N8",
+    "name": "old role in a story",
+    "description": "'My boss' in a 1987 anecdote means a former postmaster and must not become the current boss at the courier app."
+   },
+   {
+    "id": "N9",
+    "name": "relationship joke",
+    "description": "A joke that the user is 'married' to his doctor must not create a new partner in a household that really has three adults."
+   },
+   {
+    "id": "N10",
+    "name": "unnamed person later identified",
+    "description": "A nameless pharmacy delivery boy turns out to be Emil, the courier rider already in memory."
+   },
+   {
+    "id": "N11",
+    "name": "old name of a place",
+    "description": "Frunze, where the user started work, is the Soviet-era name of Bishkek, where he lives now."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "how many puffs of the inhaler am i supposed to take, and when?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "who is my district doctor these days?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "on what day of the month does the courier app pay me?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "which telephone do i carry around now?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who do i answer to for the envelope jobs?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "who was my district doctor in the middle of january 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-01-15"
+   },
+   {
+    "id": "q7",
+    "text": "what was my inhaler routine just after new year 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-01-05"
+   },
+   {
+    "id": "q8",
+    "text": "who was my boss for the courier work at the start of august 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q9",
+    "text": "how old is the aibek who passes me the courier jobs, and where is he from?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which of the two raisas works at the medical centre?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "which kolya is our cat named after?",
+    "type": "who",
+    "answer_ids": [
+     "s31",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "what is the name of the lad on the scooter who brings the pharmacy delivery?",
+    "type": "who",
+    "answer_ids": [
+     "s49",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "what is the name of the cousin who owns the dacha by the lake?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "when is gulnara's birthday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,782 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "megnagna_market",
+     "type": "place",
+     "name": "Megnagna fish market",
+     "relation": "where I work as an auctioneer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yared_kassa",
+   "new_folders": [
+    {
+     "id": "yared_kassa",
+     "type": "person",
+     "name": "Yared Kassa",
+     "relation": "my Lake Ziway fish supplier"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cbe_housing_scheme",
+     "type": "thing",
+     "name": "CBE housing scheme",
+     "relation": "my savings scheme for a condominium in Ayat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gash_girma",
+   "new_folders": [
+    {
+     "id": "gash_girma",
+     "type": "person",
+     "name": "Gash Girma",
+     "relation": "my auction manager at Megnagna"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "cold_store",
+   "new_folders": [
+    {
+     "id": "cold_store",
+     "type": "place",
+     "name": "Abyssinia Cold Store",
+     "relation": "main cold warehouse at the south gate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "cold_room_2",
+   "new_folders": [
+    {
+     "id": "cold_room_1",
+     "type": "thing",
+     "name": "Cold Room 1",
+     "relation": "cold room at the market"
+    },
+    {
+     "id": "cold_room_2",
+     "type": "thing",
+     "name": "Cold Room 2",
+     "relation": "newly opened cold room next to Cold Room 1"
+    },
+    {
+     "id": "megnagna_cooperative",
+     "type": "organisation",
+     "name": "Megnagna cooperative",
+     "relation": "the market cooperative I work with"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "henok",
+     "type": "person",
+     "name": "Henok",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "sisay",
+     "type": "person",
+     "name": "Sisay",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "kazanchis_flat",
+     "type": "place",
+     "name": "Kazanchis flat",
+     "relation": "the flat I share with Henok and Sisay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "henok",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "jerry",
+   "new_folders": [
+    {
+     "id": "jerry",
+     "type": "person",
+     "name": "Jerry",
+     "relation": "contact who messaged me on Telegram about my CBE housing scheme"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaleb",
+   "new_folders": [
+    {
+     "id": "kaleb",
+     "type": "person",
+     "name": "Kaleb",
+     "relation": "wholesale buyer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nokia_phone",
+     "type": "thing",
+     "name": "Nokia keypad phone",
+     "relation": "my phone for the auction floor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "sheger_ice",
+   "new_folders": [
+    {
+     "id": "sheger_ice",
+     "type": "organisation",
+     "name": "Sheger Ice",
+     "relation": "alleged blast-freezer depot in Gelan"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fikru",
+   "new_folders": [
+    {
+     "id": "fikru",
+     "type": "person",
+     "name": "Fikru",
+     "relation": "man who inspected our auction stalls"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yared_kassa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "yared_kassa",
+    "jerry"
+   ],
+   "split": null
+  },
+  "s15": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "yared_kassa",
+   "new_folders": [
+    {
+     "id": "dawit",
+     "type": "person",
+     "name": "Dawit",
+     "relation": "Sisay's cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "eden",
+   "new_folders": [
+    {
+     "id": "eden",
+     "type": "person",
+     "name": "Eden",
+     "relation": "apprentice auctioneer at the Megnagna cooperative"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "adwa_play",
+   "new_folders": [
+    {
+     "id": "adwa_play",
+     "type": "event",
+     "name": "Victory of Adwa community play",
+     "relation": "community play in Piassa I am rehearsing for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "megnagna_cooperative",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "almaz",
+   "new_folders": [
+    {
+     "id": "almaz",
+     "type": "person",
+     "name": "Almaz",
+     "relation": "my auction manager at Megnagna"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "cold_store",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "sisay",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "yared_tadesse",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "yared_kassa",
+    "new_folder": {
+     "id": "yared_tadesse",
+     "type": "person",
+     "name": "Yared Tadesse",
+     "relation": "Henok's college friend who works at CBE bank, known as Jerry"
+    },
+    "move": [
+     "s9",
+     "s15"
+    ]
+   }
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "fikru",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "megnagna_cooperative",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "henok",
+   "new_folders": [
+    {
+     "id": "addis_fish_prices_repo",
+     "type": "thing",
+     "name": "addis-fish-prices repo",
+     "relation": "our fish price repo that Henok works on"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dawit",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dawit",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gash_girma",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "eden",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "yared_kassa",
+    "yared_tadesse"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yared_kassa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yared_kassa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "henok",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "cold_room_3",
+   "new_folders": [
+    {
+     "id": "cold_room_3",
+     "type": "thing",
+     "name": "Cold Room 3",
+     "relation": "newly installed deep-freeze unit at the market"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "question",
+   "about": "person",
+   "folder": "gash_girma",
+   "new_folders": [
+    {
+     "id": "state_fisheries_corporation",
+     "type": "organisation",
+     "name": "state fisheries corporation",
+     "relation": "where Gash Girma headed regional distribution before Megnagna"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "gash_girma",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gash_girma",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "melaku_ebc",
+   "new_folders": [
+    {
+     "id": "melaku_ebc",
+     "type": "thing",
+     "name": "Melaku",
+     "relation": "corrupt banker character in EBC's drama Yeketemew Neger"
+    },
+    {
+     "id": "melaku_fana",
+     "type": "thing",
+     "name": "Melaku",
+     "relation": "honorable village teacher character in Fana FM's Ye-Ewket Fana"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "roman_stage",
+   "new_folders": [
+    {
+     "id": "roman_stage",
+     "type": "thing",
+     "name": "Roman",
+     "relation": "activist character in the stage play of Oromay"
+    },
+    {
+     "id": "roman_novel",
+     "type": "thing",
+     "name": "Roman",
+     "relation": "timid government typist in the original novel Oromay"
+    },
+    {
+     "id": "baalu_girma",
+     "type": "person",
+     "name": "Baalu Girma",
+     "relation": "author of the novel Oromay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaleb",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "birhanu",
+   "new_folders": [
+    {
+     "id": "birhanu",
+     "type": "person",
+     "name": "Birhanu",
+     "relation": "grain trader now holding Yared Kassa's old mobile number"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yared_kassahun",
+   "new_folders": [
+    {
+     "id": "yared_kassahun",
+     "type": "person",
+     "name": "Yared Kassahun",
+     "relation": "my loan officer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "municipal_trade_bureau",
+   "new_folders": [
+    {
+     "id": "municipal_trade_bureau",
+     "type": "organisation",
+     "name": "Megnagna Municipal Trade Bureau",
+     "relation": "government office at the market"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tecno_phone",
+     "type": "thing",
+     "name": "Tecno feature phone",
+     "relation": "my rugged phone for dock calling"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s23"
+  ],
+  "q2": [
+   "s19"
+  ],
+  "q3": [
+   "s34"
+  ],
+  "q4": [
+   "s27"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s22"
+  ],
+  "q8": [
+   "s21"
+  ],
+  "q9": [
+   "s24",
+   "s13"
+  ],
+  "q10": [
+   "s10"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

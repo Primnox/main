@@ -1,6 +1,6 @@
 # Folder memory: folders, slots, an index — built by the 500M memory model
 
-Work of 2026-10-08 to 2026-10-11. Numbers are copied from the files in `results/`.
+Work of 2026-10-08 to 2026-10-18. Numbers are copied from the files in `results/`.
 
 **The principle (round 9): the index is created and updated by the ~500M memory model itself.**
 Language models of any size are only *teachers* that write training data; filing is expressed as
@@ -195,7 +195,7 @@ statements on a T4 (the 500M model files all 12 people in 54 seconds). Two earli
 before scoring anything: a model-load timeout, then its embedded Postgres refusing to start as
 root on Kaggle (fixed by running the benchmark as an ordinary user).
 
-## Next: who-is-who
+## Who-is-who and round 10 (2026-10-12 to 10-18)
 
 Two people called Rohan, a cat and a friend both called Bella, "my boss" after a job change, a fact
 about someone else's sister: identity needs more than names. `specs/IDENTITY_CASES.md` lists 404
@@ -203,6 +203,150 @@ numbered hard cases (case names only), the scenarios that combine them, the labe
 code must never break (never merge by name alone; reversible merges and splits; history kept) and a
 coverage plan: generated, audited and *blind* sets; whole sections held out of training; a discovery
 rate (failures from never-seen categories) as the release bar; ask-the-user when unsure.
+
+### The data so far
+
+- **Case map** (`specs/identity_map.json`, `pipeline/identity_map.py`). The 404 cases split into 224
+  for the model (184 train, 40 held out by whole section: sections 33, 40, 42 and 43), 140 for code,
+  30 for tests and 10 answered by asking the user.
+- **Labels** (`specs/SPEC_IDENTITY.md`, `pipeline/identity.py`). Every statement carries: kind
+  (fact, plan, hypothetical, question, quote, joke, rumour, correction, fiction), who it is about,
+  which folder (speaker / existing / new / ask), and any merge or split. A writer model invents a
+  person's timeline; two auditors from other model families label the bare statements; a label
+  counts when 2 of 3 agree (with one audit: when writer and auditor agree).
+- **Who did the work.** Writers and auditors ran through the Antigravity CLI (Gemini 3.1 Pro, 3.7 and
+  3.8 Flash; Claude Sonnet 4.6 and GPT-OSS 120B until their credits ran out) and, from 2026-10-19,
+  Claude Code subagents on Claude Sonnet (`pipeline/subagent_tasks.py`: one prompt file per task, the
+  subagent writes one JSON file, the same validator files it). A model never audits its own family's
+  writing.
+- **Training people: all 40 written and voted** (plus the 4 pilot people). Writers: Gemini 3.1 Pro
+  and 3.8 Flash. Pro-written people are audited by 3.8 Flash and Claude Sonnet (2 of 3); Flash-written
+  people by Claude Sonnet (a few also GPT-OSS). 1,872 statements, 484 questions. Writer vs first
+  auditor: kind 90.9%, about 75.4%, folder 70.3% (the pilot: 92%, 83%, 77%); a voted label exists
+  for 95% / 87% / 83% of those decisions; auditors kept 372 of the writers' 475 change pairs.
+  Round 10c trained on the first 24 of these people (3,352 decisions); round 10d on all of them.
+- **Blind set: all 18 people** (859 statements, 235 questions, 2,763 decisions, 350 from held-out
+  sections), with cases from every section, held-out ones included. p01-p09 written by Gemini 3.7
+  Flash, p10-p18 by Claude Sonnet; neither ever writes training people. Labelled again by Gemini 3.8
+  Flash and, for the Gemini-written half, Claude Sonnet. Writer vs first auditor: kind 91.0%, about
+  86.5%, folder 80.8%; auditors kept 151 of the writers' 207 change pairs. Code-only baseline: folder
+  27.4%, kind 76.6% (always "fact": 80.3%), about 37.3%. Almost no merges or splits survive the vote
+  (0 merges, 1 split): the writers put them in, the auditors rarely agree, so merge and split scores
+  still mean nothing. Caveat: Claude Sonnet wrote half the blind set and also audits every training
+  person.
+- **Open set: 6 people**, written by Claude Sonnet with no case list (the writer invents the traps,
+  for the "unknown unknowns"), audited by Gemini 3.8 Flash: 300 statements, 82 questions, 942
+  decisions. Writer vs auditor: kind 93.7%, about 85.7%, folder 85.3%; change pairs kept 61 of 68.
+  Code-only baseline: folder 23.2%, kind 79.7% (always "fact": 78.6%), about 35.8%.
+- **Two-person pairs** (third-person facts about two people, the REALTALK failure shape, written
+  from scratch, `specs/SPEC_DUO.md`, `pipeline/duo.py`): all 16 voted; auditors kept 228 of the
+  writers' 233 change pairs.
+
+The generated people and their labels are not in this repo yet; the scripts that write, audit and
+vote them are (they also use `round7/pipeline/sampler.py`, `gpt_long.py` and `long.py`).
+
+### Round 10: training the 500M model on it
+
+Round 10a (change rows given twice, ~60k items) reached step 7,500 of 7,585 when Kaggle's 12 hour
+limit ended it and saved nothing. Rounds 10b and 10c (`kaggle/primnox-r10b`, `kaggle/primnox-r10c`)
+use round 9's recipe with the change rows once and **half the filing rows** (seeded), a checkpoint
+every epoch, a training deadline, and two models side by side on two T4s (about 6.5 to 7.5 hours).
+
+| Test (none trained on) | r9 | r10w | r10f | r10c | r10c2 |
+|---|---|---|---|---|---|
+| Training data beyond round 9 | — | half the filing rows | + 4 pilot people, 11 pairs | + 24 people, 14 pairs | same, another seed |
+| Blind v2 changes noticed (of 112) | 101, 0 wrong | 100, 0 wrong | 99, 2 wrong | 98, 0 wrong | 101, 0 wrong |
+| LongMemEval knowledge-update F1 | 0.78 | 0.76 | 0.77 | 0.76 | 0.76 |
+| Dialogue NLI F1, test / verified | 0.57 / 0.64 | 0.54 / 0.61 | 0.56 / 0.64 | 0.52 / 0.59 | 0.50 / 0.57 |
+| Filing on 8 held-out people: folder / type / slot | 92 / 95 / 71 | 93 / 100 / 70 | 93 / 90 / 74 | 92 / 90 / 71 | 92 / 90 / 70 |
+| Blind v2 search, own changes + own filing (first / top 3) | 86.5 / 97.7 | 86.0 / 97.1 | 87.7 / 97.1 | 87.1 / 97.7 | 87.7 / 97.7 |
+
+Who-is-who blind set (voted labels, 1,198 decisions; `results/round10c/identity_*_blind.txt`):
+
+| Decision | Code only | r9 | r10c | r10c2 |
+|---|---|---|---|---|
+| Which folder | 29.7% | 16.9% | 55.2% | 64.1% |
+| Which folder, held-out sections | 9.3% | 11.6% | 55.8% | 51.2% |
+| Kind of statement (always "fact": 86.1%) | 84.7% | 68.1% | 89.1% | 89.9% |
+| Who it is about | 39.5% | 58.8% | 83.5% | 81.5% |
+| Kind of new folder (always "person": 79.3%) | 79.3% | 55.2% | 98.3% | 94.8% |
+| Asks the user: right / asked (10 should) | 3 / 71 | 0 / 24 | 3 / 9 | 3 / 9 |
+| Confidently wrong (p ≥ 0.8) | — | 24 | 10 | 24 |
+
+(Round 10b scored r10w and r10f on the earlier, writer-only labels: folder 20.5% and 54.3%, r9
+20.3%; `results/round10b/`.)
+
+What this shows:
+- **Run-to-run variance is large at this size.** The same data with another shuffle moves change
+  detection from 98 to 101 of 112 and the folder decision from 55% to 64% (r10c, r10c2). Round 10b
+  was also run on a desktop AMD RX 9060 XT with the same data and recipe: changes noticed r10w 103
+  (Kaggle 100), r10f 105 with 1 wrong (Kaggle 99, 2 wrong); r10f who-is-who folder 33.5% (Kaggle
+  54.3%; writer-only labels), confidently wrong 1 (Kaggle 63); Dialogue NLI test F1 r10w 0.59
+  (0.54), r10f 0.46 (0.56); LongMemEval r10w 0.75, r10f 0.76. Identical recipes land anywhere from
+  98 to 105 of 112, so round 9's 101 against round 7's 104 is within the noise, and a single run
+  shows a direction at most.
+- **Weighting the change rows: open.** Weighting only (r10w) gave 100 and 103 of 112 on the two
+  machines (round 9: 101); it needs repeated runs to call. Halving the filing rows cost nothing
+  measurable and halves the run.
+- **Who-is-who training works with enough people.** With 24 training people, both runs take folder
+  choice from 17% (round 9) and 30% (code) to 55-64%, and to 51-56% on sections never seen in
+  training; who-a-statement-is-about goes from 59% to 82-84%. With only the 4 pilot people, one
+  machine reached 54% and the other 34% (code: 30% on those labels).
+- **It costs a little elsewhere.** Dialogue NLI is lower in every run trained with who-is-who data
+  (0.46-0.56 on test, round 9 0.57; r10c 0.52 / 0.50), and LongMemEval slips 0.78 → 0.76. Search on
+  blind v2 does not move beyond noise. Round 7 stays the change model in the app.
+- **Not measured yet:** real chats (the REALTALK retirements were computed but the question file
+  has to be rebuilt before they can be scored), and the release bar (share of failures from
+  never-seen categories), which needs the full blind and open sets.
+
+### Round 10d: the complete who-is-who set (2026-10-19)
+
+Round 10c's recipe and its two seeds, trained on all 44 people (6,362 who-is-who decisions) and all 16
+two-person pairs, so per seed only the who-is-who data changes (24 → 44 people)
+(`kaggle/primnox-r10d`, `results/round10d/`).
+
+| Test (none trained on) | r9 | r10c | r10c2 | r10d | r10d2 |
+|---|---|---|---|---|---|
+| Blind v2 changes noticed (of 112) | 101, 0 wrong | 98, 0 wrong | 101, 0 wrong | 101, 3 wrong | 100, 2 wrong |
+| LongMemEval knowledge-update F1 | 0.78 | 0.76 | 0.76 | 0.75 | 0.77 |
+| Dialogue NLI F1, test / verified | 0.57 / 0.64 | 0.52 / 0.59 | 0.50 / 0.57 | 0.49 / 0.56 | 0.50 / 0.57 |
+| Filing on 8 held-out people: folder / type / slot | 92 / 95 / 71 | 92 / 90 / 71 | 92 / 90 / 70 | 92 / 90 / 72 | 92 / 86 / 71 |
+| Blind v2 search, own changes + own filing (first / top 3) | 86.5 / 97.7 | 87.1 / 97.7 | 87.7 / 97.7 | **88.3** / 97.7 | **88.9** / 96.5 |
+
+Who-is-who on the complete sets (`results/round10d/identity_*`). Round 10c's two models are being
+re-scored on these same rows (`kaggle/primnox-r10c-rescore`, waiting for a Kaggle GPU); until then the
+per-seed comparison with round 10c covers only the tests above:
+
+| Decision | Code only | r9 | r10d | r10d2 |
+|---|---|---|---|---|
+| Blind, which folder (751) | 27.4% | 19.7% | 66.7% | 66.7% |
+| Blind, which folder, held-out sections (92) | — | 12.0% | 59.8% | 62.0% |
+| Blind, who it is about (796) | 37.3% | 60.1% | 82.3% | 83.2% |
+| Blind, kind (824; always "fact": 80.3%) | 76.6% | 58.6% | 86.8% | 88.0% |
+| Blind, kind of new folder (156) | 77.6% | 58.3% | 89.7% | 90.4% |
+| Blind, asks the user: right / asked (31 should) | — | 0 / 35 | 11 / 31 | 18 / 47 |
+| Open set, which folder (254) | 23.2% | 24.0% | 65.0% | 66.5% |
+| Open set, who it is about (257) | 35.8% | 61.9% | 84.4% | 83.7% |
+| Open set, kind (281; always "fact": 78.6%) | 79.7% | 56.6% | 90.4% | 92.2% |
+| Confidently wrong (p ≥ 0.8), blind / open | — | 59 / 18 | 73 / 24 | 52 / 18 |
+
+What this shows:
+- **On who-is-who, the two seeds now agree:** both put 66.7% of blind folder decisions right (60-62% on
+  held-out sections) and 65-67% on the open set, whose traps were invented by the writer with no case
+  list. Round 9 and code alone stay at 20-27%.
+- **Elsewhere, more who-is-who data costs nothing measurable beyond round 10c**: changes 101 / 100 of
+  112 (2-3 wrong retirements, against 0 for r10c), LongMemEval 0.75 / 0.77, filing unchanged. Dialogue
+  NLI stays at round 10c's lower level (0.49-0.50 on test, round 9 0.57).
+- **Search on blind v2 is up by about 1.2 points on both seeds** (87.1 → 88.3 and 87.7 → 88.9 first),
+  which is 2 questions of 171: same direction on both seeds, still inside the run-to-run noise seen
+  in round 10b. 88.3-88.9% is at the level the cloud filing model reached (87.7%), with the 500M model
+  doing all the filing and change decisions itself.
+- **Not measured yet:** merges and splits (no voted merges survive), real chats (REALTALK), and the
+  release bar.
+
+Next: find out why Dialogue NLI falls as who-is-who data grows (it does on every seed and machine),
+and why round 10d makes 2-3 wrong retirements where round 10c made none; repeat runs before trusting
+single differences.
 
 ## Files
 
@@ -217,6 +361,13 @@ rate (failures from never-seen categories) as the release bar; ask-the-user when
 | `pipeline/build_clerk_data.py`, `build_r8i.py` | training data for the local clerk and the round-8 head (not published: they include v3) |
 | `pipeline/build_filing_rows.py`, `add_named_folders.py` | filing as choices for the 500M model; names and labels by code |
 | `kaggle/primnox-r9-filing` | round 9: change detection + filing in one model, and the model filing blind v2 |
+| `kaggle/primnox-r10b`, `primnox-r10c` | round 10: half the filing rows, who-is-who rows, two runs side by side |
+| `specs/SPEC_IDENTITY.md`, `SPEC_DUO.md`, `identity_map.json` | who-is-who writer spec, two-person spec, the case map |
+| `pipeline/identity.py`, `duo.py` | write, audit (two other model families) and vote who-is-who people and two-person pairs |
+| `pipeline/subagent_tasks.py` | the same writes and audits done by Claude Code subagents: one prompt file per task, the validator files the result |
+| `pipeline/build_identity_rows.py`, `assemble_r10.py`, `identity_baseline.py` | voted people → choice rows for the 500M model; the training file; the code-only baseline |
+| `pipeline/drive.py` | the agy driver these use (reads the stream and stops agy once its result is in) |
+| `results/round10b/`, `results/round10c/` | every round-10 score: changes, LongMemEval, Dialogue NLI, filing, who-is-who, blind v2 search |
 | `kaggle/primnox-r8-index`, `primnox-r8b-realtalk` | round 8 (head + local clerk) and its follow-up on real chats |
 | `kaggle/primnox-head-sweep` | the round-7 head run as the app runs it |
 | `data/folders_*.json` | filings of the public sets: cloud batch, cloud bleed-free, 3B clerk, and the 500M model's own (raw and with code-added folders and labels) |

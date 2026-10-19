@@ -1,0 +1,685 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kassahun",
+     "type": "person",
+     "name": "Kassahun",
+     "relation": "my flatmate in Sarbet"
+    },
+    {
+     "id": "tamrat",
+     "type": "person",
+     "name": "Tamrat",
+     "relation": "my flatmate in Sarbet"
+    },
+    {
+     "id": "sarbet_flat",
+     "type": "place",
+     "name": "Sarbet flat",
+     "relation": "our shared two-bedroom flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "niletech",
+     "type": "organisation",
+     "name": "NileTech Solutions",
+     "relation": "my employer"
+    },
+    {
+     "id": "tesfaye",
+     "type": "person",
+     "name": "Tesfaye",
+     "relation": "my department manager at NileTech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_meron",
+     "type": "person",
+     "name": "Dr. Meron",
+     "relation": "my neurologist at Balcha Clinic"
+    },
+    {
+     "id": "balcha_clinic",
+     "type": "organisation",
+     "name": "Balcha Clinic",
+     "relation": "clinic where I am treated for migraines"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "migraine_circle",
+   "new_folders": [
+    {
+     "id": "migraine_circle",
+     "type": "group",
+     "name": "migraine support circle",
+     "relation": "support group I joined at Balcha Clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bereket_tadesse",
+   "new_folders": [
+    {
+     "id": "bereket_tadesse",
+     "type": "person",
+     "name": "Bereket Tadesse",
+     "relation": "senior network administrator at NileTech, my coworker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bereket_tadesse",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_m_tadesse",
+   "new_folders": [
+    {
+     "id": "dr_m_tadesse",
+     "type": "person",
+     "name": "Dr. M. Tadesse",
+     "relation": "chief headache consultant at Balcha Clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beki",
+   "new_folders": [
+    {
+     "id": "beki",
+     "type": "person",
+     "name": "Beki",
+     "relation": "person Kassahun lent our crimping tool to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "fortigate_60e",
+   "new_folders": [
+    {
+     "id": "fortigate_60e",
+     "type": "thing",
+     "name": "FortiGate 60E",
+     "relation": "legacy firewall at NileTech branch office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beki",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "binyam",
+   "new_folders": [
+    {
+     "id": "binyam",
+     "type": "person",
+     "name": "Binyam",
+     "relation": "my nephew by birth and legally adopted son"
+    },
+    {
+     "id": "tigist",
+     "type": "person",
+     "name": "Tigist",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "fortigate_60f",
+     "type": "thing",
+     "name": "FortiGate 60F",
+     "relation": "new firewall at NileTech branch office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tplink_router",
+   "new_folders": [
+    {
+     "id": "tplink_router",
+     "type": "thing",
+     "name": "TP-Link WR840N",
+     "relation": "old Wi-Fi router in our Sarbet flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "bereket_tadesse",
+   "new_folders": [
+    {
+     "id": "safaricom",
+     "type": "organisation",
+     "name": "Safaricom",
+     "relation": "telecom company named in the resignation rumour"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "girum",
+   "new_folders": [
+    {
+     "id": "girum",
+     "type": "person",
+     "name": "Girum",
+     "relation": "my direct IT manager at NileTech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dell_r230",
+     "type": "thing",
+     "name": "Dell PowerEdge R230",
+     "relation": "secondary backup server with hostname srv-backup-01"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "bereket_tadesse",
+    "beki"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bereket_tadesse",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tamrat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tamrat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ato_bekele",
+     "type": "person",
+     "name": "Ato Bekele",
+     "relation": "my landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kassahun",
+    "tamrat"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ato_bekele",
+   "new_folders": [
+    {
+     "id": "fikru",
+     "type": "person",
+     "name": "Fikru",
+     "relation": "alleged reclusive partner of our landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "roman_novel",
+   "new_folders": [
+    {
+     "id": "oromay_novel",
+     "type": "thing",
+     "name": "Oromay",
+     "relation": "novel for my book club"
+    },
+    {
+     "id": "roman_novel",
+     "type": "thing",
+     "name": "Roman (novel)",
+     "relation": "heroine of the novel Oromay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "roman_play",
+   "new_folders": [
+    {
+     "id": "roman_play",
+     "type": "thing",
+     "name": "Roman (stage play)",
+     "relation": "character in the stage adaptation of Oromay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "roman_novel",
+    "roman_play"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "roman_play",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mikrotik_hex",
+     "type": "thing",
+     "name": "MikroTik hEX",
+     "relation": "new router in our Sarbet flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bereket_mengistu",
+   "new_folders": [
+    {
+     "id": "bereket_mengistu",
+     "type": "person",
+     "name": "Bereket Mengistu",
+     "relation": "newly hired payroll auditor at NileTech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_meron",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "dr_meron",
+    "dr_m_tadesse"
+   ],
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "beki",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "question",
+   "about": "person",
+   "folder": "bereket_tadesse",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hp_dl20",
+     "type": "thing",
+     "name": "HP ProLiant DL20",
+     "relation": "new backup server carrying hostname srv-backup-01"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bethlehem",
+   "new_folders": [
+    {
+     "id": "bethlehem",
+     "type": "person",
+     "name": "Bethlehem Desta",
+     "relation": "database administrator at NileTech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kassahun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "niletech",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "migraine_circle",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "bereket_tadesse",
+    "beki",
+    "bereket_mengistu"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s9"
+  ],
+  "q2": [
+   "s18"
+  ],
+  "q3": [
+   "s31"
+  ],
+  "q4": [
+   "s24"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s11"
+  ],
+  "q8": [
+   "s6"
+  ],
+  "q9": [
+   "s13",
+   "s10"
+  ],
+  "q10": [
+   "s35"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

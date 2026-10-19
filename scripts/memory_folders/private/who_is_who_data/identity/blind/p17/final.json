@@ -1,0 +1,2188 @@
+[
+ {
+  "scenario": "iyob-addis-ababa-retired-postman",
+  "speaker": "Iyob",
+  "today": "2026-09-15",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-03",
+    "text": "I am Iyob, 83 years. Before I was postman, 40 years at Piassa post office. Now retire.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "piassa_po",
+      "type": "organisation",
+      "name": "Piassa post office",
+      "relation": "where I worked 40 years as a postman"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Piassa post office",
+      "folder": "piassa_po"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-03",
+    "text": "I live in Kazanchis, share flat with two friends. Mulugeta was teacher, we call him Mulu. Tadesse was bus conductor.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kazanchis",
+      "type": "place",
+      "name": "Kazanchis",
+      "relation": "where I live"
+     },
+     {
+      "id": "flat",
+      "type": "thing",
+      "name": null,
+      "relation": "our rented flat in Kazanchis"
+     },
+     {
+      "id": "mulugeta_flat",
+      "type": "person",
+      "name": "Mulugeta",
+      "relation": "my friend and flatmate, retired teacher"
+     },
+     {
+      "id": "tadesse",
+      "type": "person",
+      "name": "Tadesse",
+      "relation": "my friend and flatmate, ex bus conductor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mulugeta_flat",
+      "alias": "Mulu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kazanchis",
+      "folder": "kazanchis"
+     },
+     {
+      "text": "flat",
+      "folder": "flat"
+     },
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "him",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-08",
+    "text": "Rent is 9000. I give to the thin man who come every first week. The landlord I never see.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "thin_man",
+      "type": "person",
+      "name": null,
+      "relation": "thin man who collects my rent"
+     },
+     {
+      "id": "landlord",
+      "type": "person",
+      "name": null,
+      "relation": "my landlord"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the thin man",
+      "folder": "thin_man"
+     },
+     {
+      "text": "The landlord",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     325
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-20",
+    "text": "My daughter Meron is 52. She have twin boys, Nahom and Natnael, nine years old.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "meron",
+    "new_folders": [
+     {
+      "id": "meron",
+      "type": "person",
+      "name": "Meron",
+      "relation": "my daughter"
+     },
+     {
+      "id": "meron_twins",
+      "type": "group",
+      "name": "Nahom and Natnael",
+      "relation": "Meron's twin boys, my grandsons"
+     },
+     {
+      "id": "nahom",
+      "type": "person",
+      "name": "Nahom",
+      "relation": "Meron's son, one of the twins"
+     },
+     {
+      "id": "natnael",
+      "type": "person",
+      "name": "Natnael",
+      "relation": "Meron's son, one of the twins"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My daughter Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "She",
+      "folder": "meron"
+     },
+     {
+      "text": "twin boys",
+      "folder": "meron_twins"
+     },
+     {
+      "text": "Nahom",
+      "folder": "nahom"
+     },
+     {
+      "text": "Natnael",
+      "folder": "natnael"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-02",
+    "text": "Meron live in Bole Medhanialem. This week the boys have exam, she is very nervous.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "meron",
+    "new_folders": [
+     {
+      "id": "bole_medhanialem",
+      "type": "place",
+      "name": "Bole Medhanialem",
+      "relation": "where Meron lives"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "Bole Medhanialem",
+      "folder": "bole_medhanialem"
+     },
+     {
+      "text": "the boys",
+      "folder": "meron_twins"
+     },
+     {
+      "text": "she",
+      "folder": "meron"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-15",
+    "text": "My hearing machine is for the left ear, I have since 2019 from Black Lion. Without it I hear almost nothing.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hearing_aid_old",
+      "type": "thing",
+      "name": "hearing machine",
+      "relation": "my hearing aid since 2019"
+     },
+     {
+      "id": "black_lion",
+      "type": "organisation",
+      "name": "Black Lion hospital",
+      "relation": "hospital where I get my hearing machine and ear checks"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My hearing machine",
+      "folder": "hearing_aid_old"
+     },
+     {
+      "text": "Black Lion",
+      "folder": "black_lion"
+     },
+     {
+      "text": "it",
+      "folder": "hearing_aid_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-03",
+    "text": "In 2019 I open photocopy shop in Piassa with my partner Girma. Two machines, small but good.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "piassa",
+      "type": "place",
+      "name": "Piassa",
+      "relation": "area of Addis where I worked and had my shop"
+     },
+     {
+      "id": "girma",
+      "type": "person",
+      "name": "Girma",
+      "relation": "my business partner in the photocopy shop"
+     },
+     {
+      "id": "photocopy_shop",
+      "type": "organisation",
+      "name": null,
+      "relation": "my photocopy shop in Piassa with Girma"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "photocopy shop",
+      "folder": "photocopy_shop"
+     },
+     {
+      "text": "Piassa",
+      "folder": "piassa"
+     },
+     {
+      "text": "my partner Girma",
+      "folder": "girma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-03",
+    "text": "Shop fail in 2022, money finish. Now I owe the bank 60 thousand, Girma 40 thousand, Fikru 15 thousand.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bank",
+      "type": "organisation",
+      "name": null,
+      "relation": "the bank I owe 60 thousand"
+     },
+     {
+      "id": "fikru",
+      "type": "person",
+      "name": "Fikru",
+      "relation": "man I owe 15 thousand"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "girma",
+      "relation": "my old business partner, now I owe him money"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Shop",
+      "folder": "photocopy_shop"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "Girma",
+      "folder": "girma"
+     },
+     {
+      "text": "Fikru",
+      "folder": "fikru"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56,
+     57
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-10",
+    "text": "Letter from the bank come today, with stamp. I must pay 2000 every month, start July.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bank",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-14",
+    "text": "Barber Dereje say the bank can take my pension if I miss one payment. He talk too much, many lies before.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "bank",
+    "new_folders": [
+     {
+      "id": "barber_dereje",
+      "type": "person",
+      "name": "Dereje",
+      "relation": "barber near my flat who gossips"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Barber Dereje",
+      "folder": "barber_dereje"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "He",
+      "folder": "barber_dereje"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-01",
+    "text": "Meron make Telegram group for family, name Family Addis. Nine people. Tonight 60 messages about school fees, I understand half.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "family_telegram",
+    "new_folders": [
+     {
+      "id": "family_telegram",
+      "type": "thing",
+      "name": "Family Addis",
+      "relation": "family Telegram group Meron made"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "Telegram group",
+      "folder": "family_telegram"
+     },
+     {
+      "text": "Family Addis",
+      "folder": "family_telegram"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-22",
+    "text": "Hearing machine speaker dead. Fixed in Piassa for 300 birr. Same machine, works again.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hearing_aid_old",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hearing machine",
+      "folder": "hearing_aid_old"
+     },
+     {
+      "text": "Piassa",
+      "folder": "piassa"
+     },
+     {
+      "text": "Same machine",
+      "folder": "hearing_aid_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     40
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-05",
+    "text": "Landlord raise the rent. Now 12000.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Landlord",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     325
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "Mulugeta say the thin man is Ato Zewdu, the landlord himself! I think before he is only servant. I pay him every month.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "landlord",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "landlord",
+      "name": "Zewdu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "the thin man",
+      "folder": "landlord"
+     },
+     {
+      "text": "Ato Zewdu",
+      "folder": "landlord"
+     },
+     {
+      "text": "the landlord himself",
+      "folder": "landlord"
+     },
+     {
+      "text": "he",
+      "folder": "landlord"
+     },
+     {
+      "text": "him",
+      "folder": "landlord"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "landlord",
+     "thin_man"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-02",
+    "text": "Tadesse here, typing on Iyob phone because his hand shake today. My sister Gete come from Jimma Friday, she sleep two night in flat.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "tadesse_sister",
+    "new_folders": [
+     {
+      "id": "tadesse_sister",
+      "type": "person",
+      "name": "Gete",
+      "relation": "Tadesse's sister from Jimma"
+     },
+     {
+      "id": "jimma",
+      "type": "place",
+      "name": "Jimma",
+      "relation": "where Tadesse's sister lives"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "My sister Gete",
+      "folder": "tadesse_sister"
+     },
+     {
+      "text": "Jimma",
+      "folder": "jimma"
+     },
+     {
+      "text": "she",
+      "folder": "tadesse_sister"
+     },
+     {
+      "text": "flat",
+      "folder": "flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-20",
+    "text": "Four of us retired postmen meet every Thursday: me, Abebe, Worku and Yilma. We want more pension.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "pension_group",
+    "new_folders": [
+     {
+      "id": "pension_group",
+      "type": "group",
+      "name": "pension group",
+      "relation": "retired postmen who meet on Thursdays to ask for more pension"
+     },
+     {
+      "id": "abebe",
+      "type": "person",
+      "name": "Abebe",
+      "relation": "retired postman in my pension group"
+     },
+     {
+      "id": "worku",
+      "type": "person",
+      "name": "Worku",
+      "relation": "retired postman in my pension group"
+     },
+     {
+      "id": "yilma",
+      "type": "person",
+      "name": "Yilma",
+      "relation": "retired postman in my pension group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Four of us",
+      "folder": "pension_group"
+     },
+     {
+      "text": "Abebe",
+      "folder": "abebe"
+     },
+     {
+      "text": "Worku",
+      "folder": "worku"
+     },
+     {
+      "text": "Yilma",
+      "folder": "yilma"
+     },
+     {
+      "text": "We",
+      "folder": "pension_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-04",
+    "text": "Nurse Hana at the Black Lion ear clinic is Abebe daughter. She tell me her father was postman too, nice woman.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hana_nurse",
+    "new_folders": [
+     {
+      "id": "hana_nurse",
+      "type": "person",
+      "name": "Hana",
+      "relation": "nurse at my ear clinic, Abebe's daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nurse Hana",
+      "folder": "hana_nurse"
+     },
+     {
+      "text": "Black Lion ear clinic",
+      "folder": "black_lion"
+     },
+     {
+      "text": "Abebe",
+      "folder": "abebe"
+     },
+     {
+      "text": "She",
+      "folder": "hana_nurse"
+     },
+     {
+      "text": "her father",
+      "folder": "abebe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-18",
+    "text": "Two new men join the pension group, Kassa and Shiferaw. Full name Shiferaw Worku but Worku is only his father name, not our Worku. Now six.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "pension_group",
+    "new_folders": [
+     {
+      "id": "kassa",
+      "type": "person",
+      "name": "Kassa",
+      "relation": "new man in my pension group"
+     },
+     {
+      "id": "shiferaw",
+      "type": "person",
+      "name": "Shiferaw",
+      "relation": "new man in my pension group, his father is named Worku"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "shiferaw",
+      "alias": "Shiferaw Worku"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the pension group",
+      "folder": "pension_group"
+     },
+     {
+      "text": "Kassa",
+      "folder": "kassa"
+     },
+     {
+      "text": "Shiferaw",
+      "folder": "shiferaw"
+     },
+     {
+      "text": "Shiferaw Worku",
+      "folder": "shiferaw"
+     },
+     {
+      "text": "our Worku",
+      "folder": "worku"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-11-09",
+    "text": "Abebe die yesterday, heart. So pension group is five now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abebe",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abebe",
+      "folder": "abebe"
+     },
+     {
+      "text": "pension group",
+      "folder": "pension_group"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-09",
+    "text": "Abebe funeral. Mourning start Saturday when he die, tent stay three days maybe four, nobody sure when it finish.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "abebe_funeral",
+    "new_folders": [
+     {
+      "id": "abebe_funeral",
+      "type": "event",
+      "name": "Abebe's funeral",
+      "relation": "funeral of my pension group friend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abebe funeral",
+      "folder": "abebe_funeral"
+     },
+     {
+      "text": "he",
+      "folder": "abebe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     444
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-14",
+    "text": "Mulugeta wrote poem about Abebe and read at funeral. Poem say Abebe was brave soldier, but he was postman like me. Everybody cry.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abebe",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "Abebe",
+      "folder": "abebe"
+     },
+     {
+      "text": "funeral",
+      "folder": "abebe_funeral"
+     },
+     {
+      "text": "he",
+      "folder": "abebe"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-16",
+    "text": "I was wrong before: nurse Hana is not Abebe daughter. His daughter is Selam, she work in university library. Hana only same village.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "hana_nurse",
+    "new_folders": [
+     {
+      "id": "selam",
+      "type": "person",
+      "name": "Selam",
+      "relation": "Abebe's daughter, works at the university library"
+     },
+     {
+      "id": "university_library",
+      "type": "organisation",
+      "name": "university library",
+      "relation": "where Selam works"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "hana_nurse",
+      "relation": "nurse at my ear clinic, from Abebe's village"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "nurse Hana",
+      "folder": "hana_nurse"
+     },
+     {
+      "text": "Abebe",
+      "folder": "abebe"
+     },
+     {
+      "text": "His daughter",
+      "folder": "selam"
+     },
+     {
+      "text": "Selam",
+      "folder": "selam"
+     },
+     {
+      "text": "university library",
+      "folder": "university_library"
+     },
+     {
+      "text": "Hana only",
+      "folder": "hana_nurse"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-01-08",
+    "text": "Pension card need stamp at Kirkos office before Tir 15. Kirkos is the sub-city, Kazanchis is inside. Mulugeta write the date in my book.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kirkos",
+      "type": "place",
+      "name": "Kirkos",
+      "relation": "sub-city that contains Kazanchis, where my pension office is"
+     },
+     {
+      "id": "pension_card",
+      "type": "thing",
+      "name": "pension card",
+      "relation": "my pension card"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pension card",
+      "folder": "pension_card"
+     },
+     {
+      "text": "Kirkos",
+      "folder": "kirkos"
+     },
+     {
+      "text": "Kazanchis",
+      "folder": "kazanchis"
+     },
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88,
+     "N3"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-01-15",
+    "text": "Pension group give the paper to the ministry today. Five of us sign. Selam type it for us, free.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "pension_group",
+    "new_folders": [
+     {
+      "id": "ministry",
+      "type": "organisation",
+      "name": "the ministry",
+      "relation": "ministry that decides pensions"
+     },
+     {
+      "id": "pension_petition",
+      "type": "thing",
+      "name": "pension petition",
+      "relation": "paper my pension group wrote asking for higher pension"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pension group",
+      "folder": "pension_group"
+     },
+     {
+      "text": "the paper",
+      "folder": "pension_petition"
+     },
+     {
+      "text": "the ministry",
+      "folder": "ministry"
+     },
+     {
+      "text": "Five of us",
+      "folder": "pension_group"
+     },
+     {
+      "text": "Selam",
+      "folder": "selam"
+     },
+     {
+      "text": "it",
+      "folder": "pension_petition"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-12",
+    "text": "Ministry say no. Same rule for everybody. Worku very angry. We should restart, make paper shorter, send after Easter.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "pension_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ministry",
+      "folder": "ministry"
+     },
+     {
+      "text": "Worku",
+      "folder": "worku"
+     },
+     {
+      "text": "We",
+      "folder": "pension_group"
+     },
+     {
+      "text": "paper",
+      "folder": "pension_petition"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-19",
+    "text": "Meron ask me to give her my pension card. She will pay Girma every month from it. I did not say yes yet.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "meron",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "her",
+      "folder": "meron"
+     },
+     {
+      "text": "my pension card",
+      "folder": "pension_card"
+     },
+     {
+      "text": "She",
+      "folder": "meron"
+     },
+     {
+      "text": "Girma",
+      "folder": "girma"
+     },
+     {
+      "text": "it",
+      "folder": "pension_card"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     349
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-26",
+    "text": "I gave Meron the pension card and a letter today. She pay Girma 2000 every month for me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "meron",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "the pension card",
+      "folder": "pension_card"
+     },
+     {
+      "text": "She",
+      "folder": "meron"
+     },
+     {
+      "text": "Girma",
+      "folder": "girma"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     349
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-02",
+    "text": "Tadesse say Mulu got new job, he is manager now. Nobody tell me this.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "mulugeta_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "Mulu",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "he",
+      "folder": "mulugeta_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     76,
+     "N4"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-03-03",
+    "text": "I ask Mulugeta, he laugh. Tadesse mean Meron husband, also Mulugeta, in her house they call him Mulu. My friend is Mule, not Mulu.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mulugeta_inlaw",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mulugeta_inlaw",
+      "alias": "Mulu"
+     },
+     {
+      "folder": "mulugeta_flat",
+      "alias": "Mule"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "he laugh",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "Meron husband",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "also Mulugeta",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "him Mulu",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "My friend",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "Mule",
+      "folder": "mulugeta_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "mulugeta_flat",
+     "new_folder": {
+      "id": "mulugeta_inlaw",
+      "type": "person",
+      "name": "Mulugeta",
+      "relation": "Meron's husband"
+     },
+     "move": [
+      "s28"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     76,
+     "N4"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-03",
+    "text": "Meron husband work in customs office. His boss is Berhanu, hard man, always shouting.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mulugeta_inlaw",
+    "new_folders": [
+     {
+      "id": "berhanu",
+      "type": "person",
+      "name": "Berhanu",
+      "relation": "boss of Meron's husband at the customs office"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron husband",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "His",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "Berhanu",
+      "folder": "berhanu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-09",
+    "text": "Meron say it is true. Mulu start at Abay bank last week. New boss there is Sosina, a woman, kind.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mulugeta_inlaw",
+    "new_folders": [
+     {
+      "id": "abay_bank",
+      "type": "organisation",
+      "name": "Abay bank",
+      "relation": "where Meron's husband works now"
+     },
+     {
+      "id": "sosina",
+      "type": "person",
+      "name": "Sosina",
+      "relation": "boss of Meron's husband at Abay bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "Mulu",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "Abay bank",
+      "folder": "abay_bank"
+     },
+     {
+      "text": "New boss",
+      "folder": "sosina"
+     },
+     {
+      "text": "Sosina",
+      "folder": "sosina"
+     }
+    ],
+    "replaces": [
+     "s30"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-03-12",
+    "text": "Mulu old boss at customs, was it Berhanu? I forget.",
+    "kind": "question",
+    "about": "person",
+    "folder": "mulugeta_inlaw",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mulu",
+      "folder": "mulugeta_inlaw"
+     },
+     {
+      "text": "old boss",
+      "folder": "berhanu"
+     },
+     {
+      "text": "Berhanu",
+      "folder": "berhanu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-02",
+    "text": "Radio say Haile Gebrselassie open another hotel. Our neighbor upstairs is also Haile, old man, cough all night, not the runner.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haile_gebre",
+    "new_folders": [
+     {
+      "id": "haile_gebre",
+      "type": "person",
+      "name": "Haile Gebrselassie",
+      "relation": "famous runner and hotel owner I hear on the radio"
+     },
+     {
+      "id": "haile_neighbor",
+      "type": "person",
+      "name": "Haile",
+      "relation": "old neighbor who lives upstairs from my flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Haile Gebrselassie",
+      "folder": "haile_gebre"
+     },
+     {
+      "text": "Our neighbor upstairs",
+      "folder": "haile_neighbor"
+     },
+     {
+      "text": "also Haile",
+      "folder": "haile_neighbor"
+     },
+     {
+      "text": "the runner",
+      "folder": "haile_gebre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-08",
+    "text": "Tadesse say Haile is in hospital, very sick. Nobody tell me more.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "Haile",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "haile_gebre",
+     "haile_neighbor"
+    ],
+    "cases": [
+     100,
+     111
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-04-09",
+    "text": "Tadesse mean upstairs Haile. They carry him to Black Lion in taxi. The runner is fine, I see him on TV.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "haile_neighbor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "upstairs Haile",
+      "folder": "haile_neighbor"
+     },
+     {
+      "text": "carry him",
+      "folder": "haile_neighbor"
+     },
+     {
+      "text": "Black Lion",
+      "folder": "black_lion"
+     },
+     {
+      "text": "The runner",
+      "folder": "haile_gebre"
+     },
+     {
+      "text": "see him",
+      "folder": "haile_gebre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-04-13",
+    "text": "Doctors strike at Black Lion, so my ear check move to October. I wait since March for this.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Black Lion",
+      "folder": "black_lion"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     436
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-06",
+    "text": "Lender came to the flat again, shout at the door. Tadesse close the door for me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lender",
+      "folder": "ask"
+     },
+     {
+      "text": "the flat",
+      "folder": "flat"
+     },
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "girma",
+     "fikru",
+     "bank"
+    ],
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-06",
+    "text": "It was Fikru. Not Girma, Girma never come to door, he is calm man. Fikru want his 15 thousand now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fikru",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "It was Fikru",
+      "folder": "fikru"
+     },
+     {
+      "text": "Not Girma",
+      "folder": "girma"
+     },
+     {
+      "text": "he",
+      "folder": "girma"
+     },
+     {
+      "text": "Fikru want",
+      "folder": "fikru"
+     },
+     {
+      "text": "his",
+      "folder": "fikru"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-25",
+    "text": "Meron move to Summit, bigger kitchen now. Still Bole sub-city, other side from Medhanialem.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "meron",
+    "new_folders": [
+     {
+      "id": "summit",
+      "type": "place",
+      "name": "Summit",
+      "relation": "where Meron lives now, in Bole sub-city"
+     },
+     {
+      "id": "bole",
+      "type": "place",
+      "name": "Bole",
+      "relation": "sub-city containing Bole Medhanialem and Summit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "Summit",
+      "folder": "summit"
+     },
+     {
+      "text": "Bole sub-city",
+      "folder": "bole"
+     },
+     {
+      "text": "Medhanialem",
+      "folder": "bole_medhanialem"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     88
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-02",
+    "text": "She cancel again, third time this month. Now I wait for next week.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "meron",
+     "hana_nurse",
+     "selam"
+    ],
+    "cases": [
+     111
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-14",
+    "text": "Football at school, one of the boys break his arm. Meron cry on the phone.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "one of the boys",
+      "folder": "ask"
+     },
+     {
+      "text": "Meron",
+      "folder": "meron"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "nahom",
+     "natnael"
+    ],
+    "cases": [
+     65
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-14",
+    "text": "It was Natnael, the left arm. Nahom only scared, he stay with brother in hospital.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "natnael",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Natnael",
+      "folder": "natnael"
+     },
+     {
+      "text": "Nahom",
+      "folder": "nahom"
+     },
+     {
+      "text": "he",
+      "folder": "nahom"
+     },
+     {
+      "text": "brother",
+      "folder": "natnael"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-03",
+    "text": "Meron here, typing for Baba today. He lost his hearing machine in a taxi. We bought a new one, 4000 birr, I paid half.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hearing_aid_new",
+      "type": "thing",
+      "name": "new hearing machine",
+      "relation": "my hearing aid bought in July 2026"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Meron",
+      "folder": "meron"
+     },
+     {
+      "text": "his hearing machine",
+      "folder": "hearing_aid_old"
+     },
+     {
+      "text": "a new one",
+      "folder": "hearing_aid_new"
+     }
+    ],
+    "replaces": [
+     "s6",
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228,
+     40
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-20",
+    "text": "Mulugeta here on Iyob phone, mine is dead. I bought the flat from Ato Zewdu last month. Now I am landlord of Iyob and Tadesse, rent same.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mulugeta_flat",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mulugeta_flat",
+      "relation": "my friend, flatmate and now my landlord"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mulugeta",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "the flat",
+      "folder": "flat"
+     },
+     {
+      "text": "Ato Zewdu",
+      "folder": "landlord"
+     },
+     {
+      "text": "Tadesse",
+      "folder": "tadesse"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228,
+     57
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-21",
+    "text": "Mule is my landlord now, I pay him in poems. He is teacher so he mark my poems, only 6 from 10.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "mulugeta_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mule",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "him",
+      "folder": "mulugeta_flat"
+     },
+     {
+      "text": "He",
+      "folder": "mulugeta_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-08-02",
+    "text": "Old photo on my wall from 2019, me and Girma in front of the shop, both smiling. Shop is gone now, bank sold the machines.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "photocopy_shop",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Girma",
+      "folder": "girma"
+     },
+     {
+      "text": "the shop",
+      "folder": "photocopy_shop"
+     },
+     {
+      "text": "Shop",
+      "folder": "photocopy_shop"
+     },
+     {
+      "text": "bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     234
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-15",
+    "text": "Tadesse read me his new story for church paper. Narrator is old man who sell his house for debt. Not Tadesse, he say, only story.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "tadesse_story",
+    "new_folders": [
+     {
+      "id": "tadesse_story",
+      "type": "thing",
+      "name": "Tadesse's story",
+      "relation": "story Tadesse wrote for the church paper"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tadesse read me",
+      "folder": "tadesse"
+     },
+     {
+      "text": "his new story",
+      "folder": "tadesse_story"
+     },
+     {
+      "text": "Not Tadesse",
+      "folder": "tadesse"
+     },
+     {
+      "text": "only story",
+      "folder": "tadesse_story"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     413
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-28",
+    "text": "If ministry say yes next time, I pay Fikru first, then buy small radio.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ministry",
+      "folder": "ministry"
+     },
+     {
+      "text": "Fikru",
+      "folder": "fikru"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-09-05",
+    "text": "Today I walk to Piassa, stand outside my old post office long time. Building same, only paint new.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Piassa",
+      "folder": "piassa"
+     },
+     {
+      "text": "my old post office",
+      "folder": "piassa_po"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-09-10",
+    "text": "Pension group meet Thursday, Yilma bring the new short paper. We send Monday.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "pension_group",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pension group",
+      "folder": "pension_group"
+     },
+     {
+      "text": "Yilma",
+      "folder": "yilma"
+     },
+     {
+      "text": "the new short paper",
+      "folder": "pension_petition"
+     },
+     {
+      "text": "We",
+      "folder": "pension_group"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Apparent family tie contradicted",
+    "description": "The user states a nurse is a friend's daughter (same village, same trade), then later corrects it when the real daughter turns up."
+   },
+   {
+    "id": "N2",
+    "name": "Father's name read as a surname",
+    "description": "In Ethiopian names the second name is the father's name, so 'Shiferaw Worku' is not related to the friend called Worku."
+   },
+   {
+    "id": "N3",
+    "name": "Date in another calendar",
+    "description": "A deadline is given in the Ethiopian calendar (Tir 15), which is not a Gregorian date and has different month names."
+   },
+   {
+    "id": "N4",
+    "name": "Nickname shared across circles",
+    "description": "Two different men named Mulugeta are both called Mulu, one by the flat and one by the daughter's household, so a reported 'Mulu' is ambiguous."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "How many men in our Thursday group now?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who I pay the rent to this month?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Meron live where now?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How much the new ear machine cost?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "When is my ear check at Black Lion?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Where Meron was living in August last year?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q7",
+    "text": "Who was the boss of Meron husband before the bank job?",
+    "type": "past",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": "2026-03-05"
+   },
+   {
+    "id": "q8",
+    "text": "How many were we in pension group at end of October last year?",
+    "type": "past",
+    "answer_ids": [
+     "s18"
+    ],
+    "as_of": "2025-10-31"
+   },
+   {
+    "id": "q9",
+    "text": "My flatmate Mulugeta, what was his work before?",
+    "type": "who",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "What work Meron husband do now?",
+    "type": "who",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who is Abebe daughter?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which Haile went to hospital?",
+    "type": "who",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "How old is my friend Mulugeta in the flat?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Which church I go on Sunday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

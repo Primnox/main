@@ -17,6 +17,7 @@ Same discipline as chat.py: an empty folder per call, fixes sent back to the sam
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import sys
@@ -39,6 +40,10 @@ PRO, FLASH, SONNET, OSS = "gemini-3.1-pro-high", "gemini-3.8-flash-high", "claud
 # 2026-10-11: Claude and GPT-OSS through agy ran out of credits; only Gemini works. The blind and open sets
 # are written by Gemini models that never write training data (same family: a caveat), audited by Pro + Flash.
 FLASH37, FLASH36 = "gemini-3.7-flash-high", "gemini-3.6-flash-high"
+# 2026-10-16: agy 1.3.6 dropped Gemini 3.1 Pro, 3.7 Flash and 3.6 Flash; Claude and GPT-OSS have credits again.
+# People not yet written go to the nearest writer that still exists: training -> 3.8 Flash (the only training
+# writer left), blind -> Sonnet and open -> GPT-OSS (the original design). Written people keep their writer.
+GONE = {PRO: FLASH, FLASH37: SONNET, FLASH36: OSS}
 KINDS, ABOUT, TYPES = MAP["kinds"], MAP["about"], MAP["types"]
 REPLACERS = {"fact", "plan", "correction"}
 TAIL = ("Write this person from scratch, not from a template, and do not generate it with code. "
@@ -82,7 +87,12 @@ def people(name: str) -> list[dict]:
         combos = rng.sample(sorted(COMBOS), cfg["combos"]) if cfg["combos"] else []
         if name == "blind" and "G" not in combos:
             combos[-1] = "G"
-        out.append({"writer": cfg["writers"][i % len(cfg["writers"])], "letter": rng.choice("ABCDEFGHIJKLMNOPRSTVWY"),
+        w = cfg["writers"][i % len(cfg["writers"])]
+        w = GONE.get(w, w)
+        # IDENTITY_WRITE_AS="gemini-3.8-flash-high=gemini-3.8-flash-medium": retry people whose write keeps running
+        # out of output tokens at high effort (same model family, so the auditor rules are unchanged)
+        w = dict(kv.split("=", 1) for kv in os.environ.get("IDENTITY_WRITE_AS", "").split(",") if "=" in kv).get(w, w)
+        out.append({"writer": w, "letter": rng.choice("ABCDEFGHIJKLMNOPRSTVWY"),
                     "who": p["who"], "style": p["style"], "today": p["today"], "cases": cases, "combos": combos})
     return out
 
@@ -327,8 +337,24 @@ def audit_prompt(sc: dict) -> str:
             "tools, no code.\n\n## The timeline\n\n" + json.dumps(bare, indent=1, ensure_ascii=False) + "\n")
 
 
-def auditors(writer: str) -> list[str]:
-    return {PRO: [FLASH, FLASH37], FLASH: [PRO, FLASH37]}.get(writer, [PRO, FLASH])
+def auditors(writer: str, home: Path | None = None) -> list[str]:
+    """Two auditors from models other than the writer. Audits already on disk count first (the pilot's and some
+    duo pairs' were done by Gemini 3.7 Flash / 3.1 Pro, which agy no longer offers); the rest come from Sonnet,
+    3.8 Flash and GPT-OSS, so most people are now audited by two other families."""
+    done = sorted(f.stem[len("audit_"):] for f in home.glob("audit_*.json")) if home else []
+    # IDENTITY_POOL (comma list, in order) narrows or widens the fresh auditors, e.g. when agy's Claude credits
+    # are out: "gemini-3.8-flash-high,omni:openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+    pool = [m for m in os.environ.get("IDENTITY_POOL", "").split(",") if m] or [SONNET, FLASH, OSS]
+    # one audit per model family: 3.8 Flash at medium effort (a retry when high runs out of output tokens)
+    # is the same auditor as 3.8 Flash at high, and never audits what 3.8 Flash wrote
+    fam = lambda m: re.sub(r"-(high|medium|low)$", "", m)
+    taken = {fam(writer)} | {fam(m) for m in done}
+    fresh = []
+    for m in pool:
+        if fam(m) not in taken:
+            fresh.append(m)
+            taken.add(fam(m))
+    return (done + fresh)[:2]
 
 
 def audit(name: str, i: int) -> None:
@@ -337,7 +363,7 @@ def audit(name: str, i: int) -> None:
         return
     sc = json.loads((home / "final.json").read_text(encoding="utf-8"))[0]
     job = json.loads((home / "job.json").read_text(encoding="utf-8"))
-    for model in auditors(job["writer"]):
+    for model in auditors(job["writer"], home):
         out = home / f"audit_{model}.json"
         if out.exists():
             continue
@@ -418,7 +444,7 @@ def vote(name: str) -> None:
         sc = json.loads((home / "final.json").read_text(encoding="utf-8"))[0]
         job = json.loads((home / "job.json").read_text(encoding="utf-8"))
         auds = [json.loads((home / f"audit_{m}.json").read_text(encoding="utf-8"))
-                for m in auditors(job["writer"]) if (home / f"audit_{m}.json").exists()]
+                for m in auditors(job["writer"], home) if (home / f"audit_{m}.json").exists()]
         provisional = "--provisional" in sys.argv and not auds
         if not auds and not provisional:
             log(f"identity vote {name}/{home.name}: no audits, skipped"); continue

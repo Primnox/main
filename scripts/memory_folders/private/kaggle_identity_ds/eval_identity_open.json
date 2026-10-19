@@ -1,0 +1,1987 @@
+[
+ {
+  "scenario": "gerardo-oaxaca-busdriver",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-03",
+    "text": "- im 69 and stil driving a city bus in oaxaca, 26 yrs now",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-03",
+    "text": "- ruta 6, six days a weke, since 98",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-03",
+    "text": "- single dad since my wife chayo died, only one kid\n- my daughter ximena, evrybody calls her xime",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-05",
+    "text": "- unit 14 is old and rattles but she never dies on me",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-05",
+    "text": "- my back is killing me agian, years of this seat\n- dra ruiz at the imss says its chronic, no surgery",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-05",
+    "text": "- naproxeno two times a day from dra ruiz, at least its cheap",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-10-12",
+    "text": "- still paying for the fonda, tlayudas chayo, it closed 2 years ago and i never recoverd",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-10-12",
+    "text": "- owe the caja popular about 180 thousand pesos",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-10-12",
+    "text": "- take home is around 9 thousand a month, nothing with that debt",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2024-10-19",
+    "text": "- javier is the dispatcher at the base, 15 years there, knows everyones bussiness",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2024-10-26",
+    "text": "- xime works the front desk at a hotel now, tips are terible",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-10-26",
+    "text": "- still living in the house chayo and i built, santa lucia del camino, 30 years there",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-11-02",
+    "text": "- went to the panteon for chayo with xime and my grandson\n- the boy carried the marigolds, hes 5 alredy",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2024-11-02",
+    "text": "- hes named after me, gerardo too, so theres two geras at home. we call him gerardito",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2024-11-09",
+    "text": "- xime has a new boyfriend, javier, an electrician. seems decent, brought tamales",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2024-11-16",
+    "text": "- moved from ruta 6 to ruta 12 starting monday, longer and worse trafic",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2024-11-23",
+    "text": "- javier from the base says a raise is coming in january. ill beleive it when i see it",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2024-12-07",
+    "text": "- a man keeps calling about the loan and never says his name, i call him el cobrador",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2024-12-14",
+    "text": "- xime got layed off from the hotel, low season they said",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-01-04",
+    "text": "- don chucho the mechanic is the best in the valle, 40 years and never overcharged me",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-01-11",
+    "text": "- they took unit 14 away, im on unit 22 now. newer but the seat is worse for my back",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-01-11",
+    "text": "- beto from the base covers my day off, good guy but talks nonstop",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-01-18",
+    "text": "- xime started at a call center, 6 to 2, pays beter",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-01-18",
+    "text": "- beto, chayos brother, called again with another bussiness idea. no thanks, ive had enough of bussinesses",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-01-25",
+    "text": "- beto borrowed 2000 pesos, says he pays friday",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-01-26",
+    "text": "- the beto who borrowed the 2000 is chayos beto, not the one from the base. the base one has savings and never asks",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-02-01",
+    "text": "- january came and went, no raise. javier was just talkin",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-02-08",
+    "text": "- unit 22 is basically my second wife, hears all my complaints and never anwers back",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-02-16",
+    "text": "- dra ruiz cut the naproxeno to once a day, my stomach was complaning",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-02-22",
+    "text": "- don chucho charged me double for the same brake job as last year\n- didnt even look at me, used to talk football for an hour",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-03-01",
+    "text": "- apparently the cooperativa is selling ruta 12 to a company from puebla, thats what they say at the base",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-03-08",
+    "text": "- turns out the chucho ive been dealing with is jr, the son. don chucho the old man retired last year",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-03-12",
+    "text": "- ulises, the 19 year old who washes buses at the base, helps me on saturdays. i call him mijo but he is not mine lol",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-03-15",
+    "text": "- they cut my hours on ruta 12, take home is 8200 now",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-03-22",
+    "text": "- leter from the caja popular signed by lic montes, says my account goes to recovery next month",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-03-29",
+    "text": "- the boy was late again, third time this week",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-03-30",
+    "text": "- ulises, not the little one. he overslept again, i told him get an alarm",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-04-05",
+    "text": "- called the number for lic montes and he picked up. same voice as el cobrador, same guy",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-04-12",
+    "text": "- javier retired from dispatch and the new dispatcher is lucia, young and strict",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-04-26",
+    "text": "- planning to retire next march, the cooperativa gives a small pension after 28 years",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-05-03",
+    "text": "- xime broke up with javier, he got possesive. good, never liked how he talked to her",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-05-17",
+    "text": "- sold the house and paid the caja, only owe them about 40 thousand now",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-05-24",
+    "text": "- javier left a voicemail, wants me to call back. no idea why",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-05-25",
+    "text": "- it was xime's javier, the electrician. wants to apologize. told him apologize to her not me",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-06-14",
+    "text": "- moved in with xime and the little one, 3 boxes. my room was the old study",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-06-28",
+    "text": "- watching corazon de mezcal every night, the villain is called gerardo too lol. chayo would have laughed",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-07-05",
+    "text": "- does the imss cover physio for the back? dra ruiz never said",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-07-19",
+    "text": "- asked about the pension, 2500 a month. cant retire, ill work till 72 at least",
+    "replaces": [
+     "s40"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2025-08-09",
+    "text": "- if i won the loteria id pay the caja in one go and sit down for a year",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2025-08-30",
+    "text": "- correction, chayos beto is her cousin not her brother. i always mix her family up",
+    "replaces": [
+     "s24"
+    ]
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "fyodor-bishkek-retired-postman",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-15",
+    "text": "good evening. my name is fyodor, i am 82, a retierd postman of bishkek. 38 years with kyrgyz post, i started in frunze in 1966.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-15",
+    "text": "at home we are three adults, me, my wife raisa pavlovna and my dear gulnara (gulya), who sorted letters at the same post office. together since 2009, kindly do not be alarmd.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-22",
+    "text": "since the covid in february this year i am not myself, the docters call it long covid. tired all day and short of breth on the stairs.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-22",
+    "text": "my district doctor is dr bekova at family medicine centre no 7, a very patient lady who listens to my chest evry month.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-29",
+    "text": "to fill the gaps in my pension i run envelope errands for the tezkur courier app, only when my lungs allow, so the money is irregualr.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-29",
+    "text": "aibek, the grandson of kasym-ata from the 3rd floor, showed me how to instal the tezkur app. a patient boy, 16 or so.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-11-05",
+    "text": "aibek is sending me two envelope jobs for friday, near the philharmonia. he is always corect and thanks me every time.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-11-05",
+    "text": "my phone is an old samsung with a cracked screen, but it still runs the tezkur app, thank god.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-11-19",
+    "text": "on tuesday the 26th i have my lung test at the national hospital, raisa pavlovna comes with me.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2024-11-20",
+    "text": "correction please, the lung test is wednesday the 27th, not tuesday. i read the apointment card wrong, apologies.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2024-12-03",
+    "text": "dr bekova gave me an inhaler, two puffs in the morning and two in the evning.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-12-10",
+    "text": "tezkur pays on the first day of each month, which suits our household budjet.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-12-17",
+    "text": "dr bekova lowered the inhaler to one puff in the evening only, my chest is calmer now.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2024-12-17",
+    "text": "raisa jokes that with so many visits to dr bekova i am practically married to her too. three is apparently my number, ha.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-01-14",
+    "text": "kasym-ata is 79 and lives alone on the 3rd floor, his daughter phones every evening to chek on him.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-01-14",
+    "text": "tilek-ata from the next entrance, a retired bus driver, plays chess with me on thursdays.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-01-21",
+    "text": "ata slipped on the ice by the trolleybus stop, only a bruise, thank god.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-01-21",
+    "text": "it was kasym-ata, tilek-ata caught his arm and walked him up the stairs. very kind.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-02-04",
+    "text": "apparently dr bekova is expecting a baby, the nurses whisper about it in the corridor.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-02-11",
+    "text": "dr bekova has gone on leave and my district doctor is now a young man, dr omurkov, who looks about twelve.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-02-12",
+    "text": "correction please, my new district doctor is dr omurov, not omurkov. i read the spelling off his badge, apologies to the young man.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-02-18",
+    "text": "the nurse at the centre is also a raisa, raisa petrovna, so now i know two raisas. forgive me if i mix them in my notes.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-02-18",
+    "text": "may i ask, is it usual that long covid makes one more tired the day after a long walk? no hurry with the answer.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-03-04",
+    "text": "raisa phoned this morning, she says i must come on thursday and bring the old results.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-03-04",
+    "text": "it was raisa petrovna the nurse, naturaly, not my wife. thursday i give blood at the centre.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-03-11",
+    "text": "gulya says nurse raisa petrovna told her that the centre gives long covid patients vitamin d for free from april.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-03-25",
+    "text": "the pharmacy charged me 450 som for vitamin d, nothing was free, so what gulya heard was wrong. no ofence to her.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-04-01",
+    "text": "after the chest infection in march dr omurov put me back on two puffs, morning and evening.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-04-08",
+    "text": "last night i dreamed raisa petrovna sorted my letters at the old post office and handed me my own heart in an envelope. a strange one.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-04-15",
+    "text": "kolya, my old colleague nikolai from the sorting hall, phones every sunday to argue about football.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-04-22",
+    "text": "a grey kitten came into our stairwell and gulya insisted we keep him. we named him kolya after the old sorter, as a compliment.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-04-29",
+    "text": "kolya is not eating since yesterday, i am very worried.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-04-29",
+    "text": "it is the cat of course, a bad tooth. the old sorter eats like a horse, forgive the confusion.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-05-13",
+    "text": "frunze was just the soviet name of bishkek until 1991. i still say frunze when i am tired, forgive an old man.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-05-20",
+    "text": "kasym-ata has moved to his daughter in osh, his flat on the 3rd floor stands empty and the staircase is quieter.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-05-27",
+    "text": "if i grow stronger by autumn i would love to walk my old pervomaisky route once more, with gulya on one arm and raisa on the other.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-06-03",
+    "text": "from the 14th raisa and i will be at her cousin's dacha at issyk-kul for two weeks. gulya stays home with the cat, she dislikes the lake.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-06-10",
+    "text": "the dacha trip with raisa is moved to the 21st, her cousin has guests until then. gulya will still keep the cat.",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-07-15",
+    "text": "my boss for the envelope work at tezkur is a lady called madina, she wants a photo of every signed envelop.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-07-29",
+    "text": "aibek says his shift is only mornings, so i must answer his messages before noon.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-08-12",
+    "text": "forgive me, i must separate two aibeks. the boy who installed the app is kasym-ata's grandson, 16, but the tezkur dispatcher aibek is another man, 41, from osh. i mixed them up for months.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-08-19",
+    "text": "emil, a young rider from tezkur, carried gulya's parcel up four floors on monday and refused a tip.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-08-26",
+    "text": "madina has left tezkur. my new boss is a man called erlan, the riders call him erik.",
+    "replaces": [
+     "s39"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-08-26",
+    "text": "from september tezkur pays on the 10th instead, erlan announced it in the riders chat. a hard month for us.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-09-02",
+    "text": "in 1987 my boss, postmaster ismailov, made us sort every telegram twice after one went to the wrong tolstoy street. strict but fair.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2025-09-09",
+    "text": "aibek says he will come tomorrow at five.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-09-09",
+    "text": "i mean the boy, kasym-ata's grandson, he comes to look at the wifi router.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-09-16",
+    "text": "the pharmacy sends a boy on a scooter with raisa's pills, i do not know his name, he waves at the old ladies.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2025-09-23",
+    "text": "turns out the pharmacy boy is emil, he rides for tezkur in the mornings and the pharmacy after lunch. same lad.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2025-09-23",
+    "text": "my samsung finally died for good, so gulya gave me her old xiaomi. much lighter, i am grateful.",
+    "replaces": [
+     "s8"
+    ]
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "jolene-campbellsville-foodvendor",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-08",
+    "text": "Brutal cold at the market today, sold forty-one corn dogs out of Miss Opal's, named after my grandma Opal who fried pies on a wood stove, and my fingers still haven't thawed.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-15",
+    "text": "The old red trailer leaks heat like a sieve, nine years of frying out of her and she's still going.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-15",
+    "text": "Market sets up on the courthouse square every Saturday, eight to one, been that way since before I started.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-22",
+    "text": "Ginny runs the market, she's the one who tells us where to park, bossy but fair.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-01",
+    "text": "Tyler, the Hendricks boy, works my fryer Fridays and Saturdays, good kid, a bit slow with the change though.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-01",
+    "text": "Still wearing the same Phonak hearing aids I got in 2019, batteries always die right in the middle of an order.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-12",
+    "text": "My sister Lorna, no Loretta, I always do that, drove up from Paducah with a cooler of catfish and stayed till Sunday.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-03",
+    "text": "Wendell from next door fixed my back fence again and wouldn't take a dime, so I sent him home with six pulled pork sandwiches.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-03",
+    "text": "He's got the yellow farmhouse right next to mine, big old porch, I can see his kitchen light from my sink.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-14",
+    "text": "Hollis, my meat guy, set aside forty pounds of his sausage links again, nobody grinds it like him.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-21",
+    "text": "My first husband Dale and I ran a snow cone cart back in '81, that's where I caught the bug, he passed in 2009 but I still hear his laugh.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-26",
+    "text": "Been seeing a gentleman from church, a widower, won't say who yet, my sister would never let me hear the end of it.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-26",
+    "text": "He sings bass on Sundays and takes me to the drive-in on Fridays, haven't felt this giddy since 1977.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-16",
+    "text": "Marla at the bank said a loan for a new trailer would be easy, I told her I've got the cash, but she insisted on running numbers anyway.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-23",
+    "text": "Axle on the old red trailer cracked on the way to a fair, so I had it welded up instead of buying new, welder swears it'll hold ten years.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-13",
+    "text": "My beagle Biscuit rode along to market and ate half a funnel cake off the counter, I only turned around for a second.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "Story time: back in '88 I labeled cans for a boss named Mr. Overton who made us hand-check every one, which is why I double-check everything.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-04",
+    "text": "A customer's grandson, everybody calls him Biscuit too, dumped a whole tray of kettle corn in the creek at the fall fair, poor thing cried.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-18",
+    "text": "Biscuit was waiting at the trailer door at six this morning, soaked to the knees, no idea where he'd been.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-18",
+    "text": "The beagle, I mean, not the kettle corn boy. He'd been in the creek again, mud to the ears.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-02",
+    "text": "Pat made twelve chess pies for the church bake sale, best in the county, I told her she should sell them out of my trailer.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-09",
+    "text": "Pat's getting her hip replaced Tuesday so we're all signing up for a casserole week.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-15",
+    "text": "Heard from somebody over the fryer noise that Hollis is closing the meat shop for good come spring, couldn't tell who said it.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-22",
+    "text": "Tyler quit on me, found something steadier, and a girl named Kayleigh starts Friday on my fryer, nineteen, never fried a thing in her life.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-20",
+    "text": "Ginny handed the market clipboard to Roy Pruitt at the Christmas parade and moved off to her daughter's, we threw her a sheet cake.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Hollis isn't closing after all, his boy came home to take over the counter, so now it's Hollis Senior and Hollis Junior.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-10",
+    "text": "Hollis called this morning, sausage went up to four-fifty a pound, take it or leave it.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-10",
+    "text": "Junior, I mean, Senior's off fishing down in Florida till March and wouldn't call a soul.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-24",
+    "text": "Okay confession, the widower from church I've been seeing was Wendell next door all along, and he asked me to marry him last night!",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-24",
+    "text": "We're getting married Saturday, April 11, small ceremony, just family and a few friends.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-07",
+    "text": "Wendell's brother Dale is driving in for the wedding, getting here the Friday before, says the trip is nothing.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-14",
+    "text": "Wendell's daughter Pam says he's allergic to shellfish, so no shrimp boil at the reception.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-14",
+    "text": "Moved the wedding up to March 28 because Loretta's cruise starts in April and I won't do it without her.",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-28",
+    "text": "I said Dale gets in the Friday before, it's Thursday, he wants to see some caves first.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-07",
+    "text": "Wait, I've been mixing up two Pats this whole time. Pat Gillis is the pie lady, but the hip is Pat Moore from the pharmacy, completely different women.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-28",
+    "text": "We got married this morning! Wendell wore his Navy tie, and it turns out his nickname is Dub, never knew that till the reception.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-28",
+    "text": "Dale, the retired trucker, gave a toast about Wendell wrecking a combine in '74, couldn't catch half of it over the band, bless my aids.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-04",
+    "text": "Pat called, says Sunday works and she'll bring the dish herself.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-11",
+    "text": "Wendell finally moved his recliner and forty boxes of National Geographics into my house, and the yellow farmhouse is going on the market.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-25",
+    "text": "Bought a new sixteen-foot trailer, white with a pink awning, and the old red one is sold.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-09",
+    "text": "Got new Bluetooth hearing aids and finally heard the fryer timer and Wendell whispering from across the room, he was not happy about that.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-23",
+    "text": "Darla at the bank says the CD rate dropped again, nice woman with a blonde bob.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-30",
+    "text": "Roy moved the market off the square and onto the lot at my church while they redo the sidewalks, better shade but no bathrooms.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-06-06",
+    "text": "Mystery solved, Marla and Darla at the bank are one woman, her name tag says Darla and my old ears made Marla out of it for most of a year.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-06-13",
+    "text": "The library novel I'm on has a cook named Dale who gets killed off in chapter three, I about threw it across the room.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-06-20",
+    "text": "Pam got the shellfish thing wrong, Wendell ate a whole plate of shrimp at supper last night and lived to complain.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-27",
+    "text": "Biscuit is basically the real owner of Miss Opal's, I just work there for hush puppies.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-07-04",
+    "text": "If Kayleigh ever wants her own route, I'd buy a second trailer and set her up on Thursdays.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-08",
+    "text": "Sidewalks are done, so the market has been back on the courthouse square since last Saturday, and I miss the shade already.",
+    "replaces": [
+     "s43"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-12",
+    "text": "What time does the market open now, still eight, or did Roy change it?",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s10",
+    "s26"
+   ]
+  ]
+ },
+ {
+  "scenario": "jalal-dhaka-retired-tattoo-artist",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-04",
+    "text": "hello. my name is jalal, i am 84, retired tattoo artist since 2016 becuase my eyes got weak and my hands shake. i lived all my life here in the city but my village is bhola, in the south.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-04",
+    "text": "i live in the old family house in lalbagh, 3 floors, my room is on the ground floor becuase of the stairs and my breathing. my son kamal and his wife shilpi live upstairs.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-06",
+    "text": "every month on the 1st i send 6000 taka home to bhola for my younger sister hasina, by bkash. my granddaughter mim does the sending becuase i press wrong buttns and then i panic.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-20",
+    "text": "the blue inhaler is only for emergencies, when my chest closes and i cant finish a sentance. i keep it in my kurta pocket always, even in bed, even in the bathroom.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-11-20",
+    "text": "the brown inhaler is the daily one, 2 puffs in the morning and 2 at night, dr rahman set it like that years ago. i never skip even when i feel fine, never.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-11-28",
+    "text": "kamal comes back from the bank in motijheel at 7 every night, then shilpi cooks so we eat at 9. i get hungry earlier but i dont say, they are both tired.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-05",
+    "text": "we have a stray cat now, came in october, sleeps near my cot. the family calls her mithu, dont ask me why, i mostly just say cat.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-12-05",
+    "text": "my grandson mithun is 14, class nine. everyone calls him mithu too, same as the cat, so when shilpi shouts it from the kitchen both of them come runing hahaha.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-12-12",
+    "text": "mim is 21, studies nursing here, and sleeps in the room next to mine so she hears my cough at night and wakes up. she never complains, such a good girl, allah bless her.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-08",
+    "text": "dr rahman has been my chest doctor for 15 years. i go every 3 months and wait 2 hours in his chamber but he listens properly so i dont mind the wait.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-20",
+    "text": "hasina lives alone in the old house in bhola. her son aziz and his family are in the next compound but she refuses to move, stuborn since she was a little girl.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-01-20",
+    "text": "my old apprentice kamal called today, not my son kamal, the other one. he runs a tattoo studio now, he learned from me 30 years ago when he was just a boy.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-03",
+    "text": "kamal said he will bring sweets on friday, i told him no need but you know how he is, he insists.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-03",
+    "text": "i meant kamal the apprentice, the one with the studio, my son cant even eat sweets, he has sugar. sorry i should have said which kamal.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-18",
+    "text": "the pharmacy at the corner is madina pharmacy, faruk bhai owns it, no relation to me, thats just how we say bhai. he lets me take refills on credit till month end when my money arrives.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-02-22",
+    "text": "rafiq the delivery boy from madina brings my refills to the door so i dont walk in the dust. i give him 20 taka, he refuses, i push it in his pocket.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-09",
+    "text": "rafiq came by today very quiet, said his wife is in the hospital with high fever and he cant sleep. i gave him 500 taka and told him to eat something.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-12",
+    "text": "rafiq lost his wife last night, allah rahmat koruk. janaza is after zuhr tomorrow, my son will take me even with my chest, i must go.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-03-13",
+    "text": "wait i think i mixed up two rafiqs, sorry. the rafiq whose wife died is rafiq miah, my old friend from my working days, not the pharmacy boy. the boy is 22 and unmarried.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-14",
+    "text": "the lady next door i call bhabi but shes no relation, we just know each other 40 years. she sends me muri when she fries something and always asks about my chest.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-02",
+    "text": "rafiq called, says he will come sunday evening to sit with me and drink tea. i told shilpi to keep extra biscuits.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-01",
+    "text": "everything is so expensive now, rice, medicine, even the bkash fee, so from this month i send hasina 8000 instead of 6000. mim changed the amount, i just watched her.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-10",
+    "text": "apparently dr rahman is leaving for canada, shilpi heard it from someone. i hope its only talk, he knows my chest like nobody else.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-22",
+    "text": "mithu failed his maths test and shilpi is not talking to anyone. i told him sit with me, we will do the sums together like when my son was small.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-02",
+    "text": "dr rahman closed his chamber for good, gone to canada to live with his daughter. 15 years and now i have no chest doctor, shilpi says dont panic but i am panicing.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-10",
+    "text": "mim says i should see dr sultana at the chest unit where she did her ward training, very patient with old people. appointment is next tuesday, my son will take me.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-12",
+    "text": "the young lady doctor at the chest unit was so polite, listened to my back for a very long time. i forgot to ask her name, my son was parking the car and i was nervous.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-13",
+    "text": "mim looked at the slip from yesterday and says the young doctor was dr sultana herself, same one. so she is my chest doctor now instead of dr rahman, thank god.",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-03",
+    "text": "my doctor says the brown inhaler is only 1 puff at night now, my lungs sound calmer. i am scared to reduce but she is the doctor so i listen.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-15",
+    "text": "mim has become my boss, she checks my medicine every night like a police inspector and counts the puffs. i salute her ha ha, but secretly i like it.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-28",
+    "text": "the blue inhaler cracked when i dropped it near the mosque, mim fixed it with tape. madina pharmacy says its called salbutamol, blue is only the colour. still works so no need to buy new.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-04",
+    "text": "mim started her hospital internship in sylhet and lives in their hostel now. her room next to mine is empty and i keep listening for her steps at night.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-12",
+    "text": "mim is coming home on friday the 17th for the long weekend, i already told shilpi to make hilsa. i am so excited i cant sleep.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-14",
+    "text": "sorry i said friday but mim comes saturday the 18th, her duty changed. i told shilpi the wrong day and now the kitchen is confused.",
+    "replaces": [
+     "s33"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-25",
+    "text": "kamal got transferred to the narayanganj branch, so he leaves at 6 in the morning and comes back near 10 at night. his face looks so tired, i worry.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-08",
+    "text": "dreamt last night ustad nur, my old master who died in 1998, was shouting at me for a crooked line, i was 14 again. woke up wheezing and shilpi brought water.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-20",
+    "text": "hasina had a stroke, left side weak and speech slurred. aziz took her to his flat in barisal for treatment and she is staying with them now. i cant sleep.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-27",
+    "text": "hasina cant touch a phone now so from this month the 8000 goes to aziz's bkash, he buys her medicine from it. same amount, just his number.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-12",
+    "text": "aziz says hasina is eating by herself again and the doctor there is happy, she even said mim's name. he says dont worry uncle, she is getting better.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-18",
+    "text": "farid at the pharmacy says the brown inhaler is out of stock for a week, he will ring my son when it comes. i have 3 days of puffs left, so nervous.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-16",
+    "text": "hasina passed away this morning in barisal, aziz called at fajr. we take the evening launch home to bhola for the burial. i am the only one left of my brothers and sisters.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-24",
+    "text": "dr sultana says back to 2 puffs morning and night for the brown inhaler, because of the cold and dust. the blue one i already needed 3 times this week, scary.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-02",
+    "text": "told aziz i will keep sending but 5000 a month now, he agreed, and said sorry for crying on the phone. mim already changed the amount in bkash.",
+    "replaces": [
+     "s38"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-05",
+    "text": "ahh i have been saying farid but there is no farid, its faruk bhai only, same man. my mind mixes the names now, shilpi laughs at me.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-20",
+    "text": "builder deal is final, the lalbagh house comes down in march. my son bought a flat in mohammadpur, all five of us plus the cat move on 12th march, second floor with a lift thank god.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-15",
+    "text": "we shifted to the mohammadpur flat on thursday. the lift smells of paint but my chest feels calmer, no courtyard dust, and the cat already found the best windowsill.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-21",
+    "text": "eid in the new flat, so quiet compared to before. mithu ate half the semai before we even sat down, shilpi was shouting.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-28",
+    "text": "i miss bhabi already, her name is nasima, i never said it once in 40 years. now we only talk on the phone and she asks if i am using my inhaler.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-09",
+    "text": "can i use a mosquito coil at night in the new flat or will it hurt my chest? mim says no but the mosquitos here are huge.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-15",
+    "text": "maybe one day aziz can bring his family to stay at the flat for a month, imagine the noise, i would love it.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s9",
+    "s32"
+   ],
+   [
+    "s11",
+    "s37"
+   ],
+   [
+    "s37",
+    "s41"
+   ]
+  ]
+ },
+ {
+  "scenario": "gaelle-marseille-ballet-teacher",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "Prof de danse classique à Marseille, 43 ans. Le reste c'est des cachets, quand ça tombe.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-04",
+    "text": "Cours à Vauban mardi et jeudi, 50 le cours.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-04",
+    "text": "Coloc avec Camille et Maxime depuis 4 ans.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-04",
+    "text": "Appart rue Paradis, 3e étage sans ascenseur, ma part 480.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-06",
+    "text": "Camille infirmière de nuit. Elle dort le jour, donc chut dans l'appart.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-11",
+    "text": "Asthme depuis gamine. Toujours un inhalateur dans le sac. Le mistral me tue.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-18",
+    "text": "Mme Fabre dirige Vauban depuis 20 ans. C'est ma directrice.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-18",
+    "text": "Elle veut Giselle en extraits pour le gala de juin. Je chorégraphie.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-25",
+    "text": "Lina, 10 ans, des pieds parfaits. Mon petit rat préféré.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-02",
+    "text": "Mes petits rats du mardi, 14 gamins, au gymnase de Bonneveine.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-15",
+    "text": "Ma pneumo c'est le Dr Lefèvre, depuis des années.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-16",
+    "text": "Symbicort depuis hier, une bouffée matin et soir.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-06",
+    "text": "Le chien du 2e, Max, squatte chez nous, la porte reste ouverte. Il aboie dès 6h.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-09",
+    "text": "Maxime a fait un risotto de dingue. Maintenant on l'appelle Max le chef.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-20",
+    "text": "Max a dormi sur mon canapé cette nuit. Dégoûtée.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-21",
+    "text": "Max sur le canapé c'était le chien. Maxime a sa chambre, lui.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-20",
+    "text": "Camille c'est ma vraie mère. Elle me nourrit, elle m'engueule.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-03",
+    "text": "Tata Mado, ma tante préférée, 70 ans, zéro filtre. Elle débarque en août.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-09",
+    "text": "Rentrée. Nouvelle élève en cours adultes, Gisèle, 68 ans, jamais dansé. Adorable.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-30",
+    "text": "Gisele m'épuise ce mois-ci, deux fois par semaine.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-01",
+    "text": "Gisèle l'élève, pas le ballet. Elle veut tout comprendre, quatre questions par pas.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-05",
+    "text": "Théâtre du Gymnase me confie la chorégraphie de Nuit blanche. Trois cachets de 600.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-05",
+    "text": "Répèts de Nuit blanche les lundis soir, 20h-23h.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-19",
+    "text": "Gymnase annule cette semaine. Pas payée, évidemment.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-20",
+    "text": "Le gymnase de Bonneveine, pas le théâtre. Tuyaux cassés, pas de chauffage.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-26",
+    "text": "Ma sœur Noémie habite à Lyon avec sa fille Léna, 6 ans.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-03",
+    "text": "Nadia Perrin est la nouvelle directrice de Vauban. Fabre est partie à la retraite. Déjà trois mails ce matin.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-03",
+    "text": "Vauban: lundi et jeudi maintenant, 55 le cours. Merci Nadia.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Le pianiste de Vauban dit que Nadia ferme le studio en août pour travaux.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-17",
+    "text": "Lola me demande de la remplacer jeudi à Aix, 80 le cours.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-08",
+    "text": "Rémi, le régisseur lumière du Théâtre du Gymnase, et moi on sort ensemble depuis hier. Chut.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-12",
+    "text": "Lola accouche en mars. Premier bébé, elle flippe.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-14",
+    "text": "Répèts de Nuit blanche décalées au jeudi soir, la salle est prise les lundis.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-20",
+    "text": "Quelqu'un connaît un kiné vers le Prado ? Mon dos lâche.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-27",
+    "text": "Kiné trouvé : Camille, cabinet Prado, 40 la séance.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-02",
+    "text": "Oups. Lola qui accouche c'est ma cousine, pas Lola d'Aix. Deux Lola.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-10",
+    "text": "Camille dit repos deux semaines. Donc zéro cachet.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-11",
+    "text": "Camille la kiné, pas la coloc. Mais la coloc m'aurait dit pareil.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-24",
+    "text": "La directrice refuse l'avance sur mes cachets. Fabre disait oui. Et Vauban ferme pas en août, le pianiste racontait n'importe quoi.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-20",
+    "text": "Rêvé que Lina dansait Giselle sur le toit de Vauban. Fabre applaudissait. Délire.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-06",
+    "text": "Camille la coloc est partie hier, nuits à Aix maintenant. Hugo, le nouveau, prend sa chambre. Avec Maxime on est trois.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-14",
+    "text": "Paraît que Rémi quitte le Gymnase pour un théâtre à Paris.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-22",
+    "text": "Symbicort passe à deux bouffées matin et soir après ma crise d'hier.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-04",
+    "text": "Sébastien, le cousin de Max, cherche un taf de pianiste. Il joue vraiment bien.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-12",
+    "text": "Dr Bensaid, nouveau pneumo, parce que Lefèvre est retraitée. Il me remet à une bouffée de Symbicort matin et soir.",
+    "replaces": [
+     "s11",
+     "s43"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "Le pianiste de Vauban c'est Sébastien, le cousin de Max ! Petit monde.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-26",
+    "text": "Noémie a déménagé à Toulouse avec Léna, mutation. Fini Lyon.",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-05",
+    "text": "Rémi part à Paris, c'est vrai. Donc c'est fini nous deux.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-02",
+    "text": "Mado n'est pas ma vraie tante, juste la meilleure copine de maman depuis 50 ans. Tata par habitude.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-10",
+    "text": "Si Nadia me donne les vendredis à Vauban, je lâche le gymnase de Bonneveine.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s5",
+    "s41"
+   ]
+  ]
+ },
+ {
+  "scenario": "perihan-amman-wedding-photographer",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "- i shoot weddings in amman, full time for two years now, my little studio is called zahra studio",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-12",
+    "text": "- i live with baba and mama in the old third floor flat in jabal al weibdeh, no lift",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-26",
+    "text": "- baba is 74 and has a bad hip but he still insists on coming to every venue scouting and sits in the car with the radio on",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-09",
+    "text": "- mama is basically my landlord and my accountant and my therapist all in one, send help",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-09",
+    "text": "- the studio is named after my teta zahra, mama's mum, she passed in 2021 and half my childhood was at her flat",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-23",
+    "text": "- i still owe the bank 9400 jd on my student loan from the design degree",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-23",
+    "text": "- my loan officer at the bank is rami and he says 250 a month is fine as long as i never miss one",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-02",
+    "text": "- canon is acting up again, been like this since last weekend, getting it looked at on wednesday",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-16",
+    "text": "- the canon 6D shutter count passed 190k and the autofocus hunts in the dark, it is my only body so that is scary",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-30",
+    "text": "- zaid is my second shooter since last summer, great with off camera flash but late to everything",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-11",
+    "text": "- got the scan results, my left knee needs a full replacement because of the bike accident when i was nineteen",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-11",
+    "text": "- my surgeon is dr qasem at his private clinic, and baba's cardiologist dr salameh is the one who sent me to him",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-03",
+    "text": "- haha no wait, canon is mama's cat not my camera, so that acting up in march was him throwing up on baba's slippers, the camera is the 6D",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-22",
+    "text": "- new booking, rami, wedding on september 12 at a farm up north, so september is already half full",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-06",
+    "text": "- finally bought the sony a7 iv with the deposits, the 6D is just my backup now",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-20",
+    "text": "- zaid says sada print is the cheapest album lab in amman, havent checked it myself",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-04",
+    "text": "- rami called again about the payment, third time this week, i am so stressed",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-04",
+    "text": "- it was the bank rami calling, i missed the july installment because two clients paid late",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-25",
+    "text": "- went to sada print and they quoted 140 jd an album, nowhere near cheap, so zaid was wrong or its an old price",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-25",
+    "text": "- the girl at the counter there was lovely, gave me a discount on my next three albums and her number",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-19",
+    "text": "- tala from uni edits my slideshows when i am drowning, 15 jd a wedding, total lifesaver",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-30",
+    "text": "- abu tareq from the ground floor fixed baba's balcony light again and as usual wont let baba pay",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-09",
+    "text": "- put 1300 extra on the student loan from the september wedding money so it is now down to 8100",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-23",
+    "text": "- rami left the bank, my new loan officer is ghada at bridge bank, she wants payments on the 1st not the 15th and 300 not 250",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-07",
+    "text": "- newer is doing my album layouts for the next three weddings, she is cheaper than the lab and way faster",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-07",
+    "text": "- ha voice typing again, i meant nour not newer, shes my cousin the graphic designer",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-14",
+    "text": "- zaid flew to dubai yesterday so hamza is my second shooter from now on, he is 22 and actually early to everything",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-20",
+    "text": "- dr qasem booked my knee replacement for may 6, so basically no weddings from late april to june",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-05",
+    "text": "- the girl at the sada print counter is tala, my friend from uni, thats why i got the discount lol",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-18",
+    "text": "- new booking petra and tareq, she is a nurse and he is an engineer, they want the pre wedding in Petra the actual place not a hotel garden",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-18",
+    "text": "- their wedding is june 20 at the grand hall, 300 guests, hamza and i are both shooting",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-01",
+    "text": "- abu tareq downstairs is moving to his daughters place and offered us his ground floor flat for 280 a month, no stairs, perfect for after the op",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-15",
+    "text": "- student loan is down to 7100 after the winter weddings, ghada even sent a little congrats email, never happens",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-22",
+    "text": "- tareq's dad, abu tareq, paid the deposit himself, 400 jd cash handed to mama while i was out",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-02",
+    "text": "- moving the knee op to july 8, june is packed and petra and tareq's wedding is the 20th, dr qasem was fine with it",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-16",
+    "text": "- did the pre wedding at petra yesterday, left at 3am, the siq was completely empty at 6 which never happens",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-10",
+    "text": "- got a second opinion from dr hind and she explained more in ten minutes than qasem did in three visits, switching to her",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-18",
+    "text": "- apparently the grand hall is shutting down in august, hamza heard it from a wedding planner, nobody has confirmed",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-25",
+    "text": "- got the 6D shutter replaced for 60 jd at a shop downtown so its alive again as my backup",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-30",
+    "text": "- five years for zahra this june, mama wants a big family lunch and i have no idea what to cook",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-03",
+    "text": "- started prehab with the physio sireen twice a week, she has me doing wall sits and single leg squats",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-10",
+    "text": "- abu tareq called twice about the timeline, told him i would check and call back",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-10",
+    "text": "- that was the groom's dad abu tareq asking about the wedding day timeline, the neighbor abu tareq already left for his daughters",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-17",
+    "text": "- if the op gets pushed again i might take zaid's offer to shoot for his dubai studio for a year, mama would kill me",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-24",
+    "text": "- we moved into the ground floor flat last weekend, mama is still unpacking the kitchen and baba fawzi keeps asking where the stairs went",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-31",
+    "text": "- petra and tareq's wedding is pushed to june 27 because the hall double booked the 20th, hamza and i are still both free",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-02",
+    "text": "- knee op is now july 14, dr hind only had that slot, which is fine because i need the extra week to finish the albums",
+    "replaces": [
+     "s35"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-03",
+    "text": "- mama turned 72 yesterday, siham the iron lady cooked her own dinner, and the five year lunch for teta zahra is on for the 20th",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-08",
+    "text": "- how long after a knee replacement before i can carry a ten kilo gear bag again",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-12",
+    "text": "- that turkish series about a wedding photographer is wild, the assistant is also called rami and sells the photos to the press, mama is furious at him",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s32",
+    "s45"
+   ]
+  ]
+ }
+]

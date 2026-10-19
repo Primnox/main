@@ -1,0 +1,29 @@
+{
+ "writer": "gemini-3.8-flash-high",
+ "letter": "S",
+ "who": "a call-centre agent in Valpara\u00edso, 46, polyamorous household of three adults; health: a new pregnancy; money: recently inherited money",
+ "style": [
+  "formal and polite",
+  "chatty, tells stories"
+ ],
+ "today": "2026-04-29",
+ "cases": [
+  4,
+  23,
+  36,
+  50,
+  54,
+  68,
+  71,
+  75,
+  86,
+  100,
+  108,
+  227,
+  467,
+  468
+ ],
+ "combos": [
+  "C"
+ ]
+}

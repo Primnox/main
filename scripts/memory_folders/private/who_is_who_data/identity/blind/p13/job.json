@@ -1,0 +1,34 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "J",
+ "who": "a mosque caretaker in Dar es Salaam, 29, married, no children; health: migraines; money: recently inherited money",
+ "style": [
+  "writes in bullet points",
+  "chatty, tells stories"
+ ],
+ "today": "2026-04-12",
+ "cases": [
+  23,
+  30,
+  36,
+  41,
+  76,
+  79,
+  104,
+  226,
+  232,
+  263,
+  322,
+  328,
+  405,
+  416,
+  417,
+  422,
+  424,
+  428
+ ],
+ "combos": [
+  "E",
+  "G"
+ ]
+}

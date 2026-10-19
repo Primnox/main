@@ -1,0 +1,706 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bhola",
+     "type": "place",
+     "name": "Bhola",
+     "relation": "my village"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kamal_son",
+     "type": "person",
+     "name": "Kamal",
+     "relation": "my son"
+    },
+    {
+     "id": "shilpi",
+     "type": "person",
+     "name": "Shilpi",
+     "relation": "my daughter-in-law"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hasina",
+     "type": "person",
+     "name": "Hasina",
+     "relation": "my younger sister"
+    },
+    {
+     "id": "mim",
+     "type": "person",
+     "name": "Mim",
+     "relation": "my granddaughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "blue_inhaler",
+   "new_folders": [
+    {
+     "id": "blue_inhaler",
+     "type": "thing",
+     "name": "blue inhaler",
+     "relation": "my emergency inhaler"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brown_inhaler",
+   "new_folders": [
+    {
+     "id": "brown_inhaler",
+     "type": "thing",
+     "name": "brown inhaler",
+     "relation": "my daily inhaler"
+    },
+    {
+     "id": "dr_rahman",
+     "type": "person",
+     "name": "Dr Rahman",
+     "relation": "my chest doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kamal_son",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "mithu_cat",
+   "new_folders": [
+    {
+     "id": "mithu_cat",
+     "type": "pet",
+     "name": "Mithu",
+     "relation": "our cat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mithun",
+   "new_folders": [
+    {
+     "id": "mithun",
+     "type": "person",
+     "name": "Mithun",
+     "relation": "my grandson"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_rahman",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hasina",
+   "new_folders": [
+    {
+     "id": "aziz",
+     "type": "person",
+     "name": "Aziz",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kamal_apprentice",
+   "new_folders": [
+    {
+     "id": "kamal_apprentice",
+     "type": "person",
+     "name": "Kamal",
+     "relation": "my former apprentice"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kamal_son",
+    "kamal_apprentice"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kamal_apprentice",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "faruk_bhai",
+   "new_folders": [
+    {
+     "id": "faruk_bhai",
+     "type": "person",
+     "name": "Faruk",
+     "relation": "pharmacy owner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rafiq_delivery",
+   "new_folders": [
+    {
+     "id": "rafiq_delivery",
+     "type": "person",
+     "name": "Rafiq",
+     "relation": "pharmacy delivery boy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rafiq_delivery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rafiq_delivery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "rafiq_miah",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "rafiq_delivery",
+    "new_folder": {
+     "id": "rafiq_miah",
+     "type": "person",
+     "name": "Rafiq Miah",
+     "relation": "my old friend"
+    },
+    "move": [
+     "s17",
+     "s18"
+    ]
+   }
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bhabi",
+   "new_folders": [
+    {
+     "id": "bhabi",
+     "type": "person",
+     "name": "Bhabi",
+     "relation": "my neighbor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "rafiq_delivery",
+    "rafiq_miah"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "dr_rahman",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mithun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_rahman",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "dr_sultana",
+   "new_folders": [
+    {
+     "id": "dr_sultana",
+     "type": "person",
+     "name": "Dr Sultana",
+     "relation": "recommended chest doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_sultana",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_sultana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brown_inhaler",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "blue_inhaler",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "mim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kamal_son",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hasina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "hasina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farid",
+   "new_folders": [
+    {
+     "id": "farid",
+     "type": "person",
+     "name": "Farid",
+     "relation": "pharmacist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hasina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brown_inhaler",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s38"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "faruk_bhai",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "faruk_bhai",
+    "farid"
+   ],
+   "split": null
+  },
+  "s45": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mithun",
+    "mithu_cat"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bhabi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s43"
+  ],
+  "q2": [
+   "s42"
+  ],
+  "q3": [
+   "s46"
+  ],
+  "q4": [
+   "s35"
+  ],
+  "q5": [
+   "s10"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s29"
+  ],
+  "q8": [
+   "s12"
+  ],
+  "q9": [
+   "s16",
+   "s19"
+  ],
+  "q10": [
+   "s18",
+   "s19"
+  ],
+  "q11": [
+   "s48"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

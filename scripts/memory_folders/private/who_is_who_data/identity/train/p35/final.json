@@ -1,0 +1,1403 @@
+[
+ {
+  "scenario": "yseult-kenmare-pastrychef",
+  "speaker": "Yseult",
+  "today": "2026-09-17",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-14",
+    "text": "first week at kenmare bakehouse and the laminator is older than my granny",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kenmare_bakehouse",
+    "new_folders": [
+     {
+      "id": "kenmare_bakehouse",
+      "type": "organisation",
+      "name": "Kenmare Bakehouse",
+      "relation": "my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kenmare bakehouse",
+      "folder": "kenmare_bakehouse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-28",
+    "text": "dr nagle says my blood pressure is 150 over 95 and put me on 5mg amlodipine absolute tragedy for my salted caramel addiction",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_nagle",
+      "type": "person",
+      "name": "Dr. Nagle",
+      "relation": "my GP"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr nagle",
+      "folder": "dr_nagle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-12",
+    "text": "cormac from 5-a-side told me my sourdough looks like a flat tyre he can eat supermarket sliced pan then",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cormac_5aside",
+    "new_folders": [
+     {
+      "id": "cormac_5aside",
+      "type": "person",
+      "name": "Cormac",
+      "relation": "5-a-side teammate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cormac",
+      "folder": "cormac_5aside"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-25",
+    "text": "fionn and me set up the credit union savings account goal is 35k for a deposit on some crumbling stone cottage",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "house_deposit_fund",
+    "new_folders": [
+     {
+      "id": "fionn_husband",
+      "type": "person",
+      "name": "Fionn",
+      "relation": "my husband"
+     },
+     {
+      "id": "house_deposit_fund",
+      "type": "thing",
+      "name": "Credit Union House Savings",
+      "relation": "our house deposit fund"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "credit union savings account",
+      "folder": "house_deposit_fund"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-02",
+    "text": "my cousin mairead in tralee had twin boys so now my aunt wont stop badgering me about babies",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mairead_cousin",
+    "new_folders": [
+     {
+      "id": "mairead_cousin",
+      "type": "person",
+      "name": "Mairead",
+      "relation": "my cousin in Tralee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cousin mairead",
+      "folder": "mairead_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-15",
+    "text": "the bakery spiral mixer has this horrible grinding clunk every time i mix a heavy rye dough",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "spiral_mixer",
+    "new_folders": [
+     {
+      "id": "spiral_mixer",
+      "type": "thing",
+      "name": "Bakery Spiral Mixer",
+      "relation": "mixer at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bakery spiral mixer",
+      "folder": "spiral_mixer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-28",
+    "text": "boss finally binned the old hobart a200 tabletop mixer and got the new hobart legacy 20qt for my choux pastry",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tabletop_mixer",
+    "new_folders": [
+     {
+      "id": "tabletop_mixer",
+      "type": "thing",
+      "name": "Hobart Legacy 20qt",
+      "relation": "bakery tabletop mixer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hobart a200",
+      "folder": "tabletop_mixer"
+     },
+     {
+      "text": "hobart legacy 20qt",
+      "folder": "tabletop_mixer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-10",
+    "text": "im stationed on the laminated pastry bench full time now rolling out hundreds of pain au chocolat by 5am",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-22",
+    "text": "sorcha our head baker let me tweak the sourdough hydration ratio today so at least someone trusts me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sorcha_head_baker",
+    "new_folders": [
+     {
+      "id": "sorcha_head_baker",
+      "type": "person",
+      "name": "Sorcha",
+      "relation": "head baker at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sorcha",
+      "folder": "sorcha_head_baker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-04",
+    "text": "the repair bloke replaced the drive belt on the spiral mixer so no more deafening clunks while kneading",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "spiral_mixer",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "spiral mixer",
+      "folder": "spiral_mixer"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-16",
+    "text": "our organic flour delivery drops off ten sacks every tuesday morning without fail",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flour_delivery",
+    "new_folders": [
+     {
+      "id": "flour_delivery",
+      "type": "activity",
+      "name": "Flour Delivery",
+      "relation": "weekly flour delivery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "flour delivery",
+      "folder": "flour_delivery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-30",
+    "text": "we put in an opening offer on that tiny damp cottage out in kilgarvan fingers crossed",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "cottage_kilgarvan",
+    "new_folders": [
+     {
+      "id": "cottage_kilgarvan",
+      "type": "place",
+      "name": "Kilgarvan Cottage",
+      "relation": "cottage we are bidding on"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cottage out in kilgarvan",
+      "folder": "cottage_kilgarvan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-13",
+    "text": "paul hollywood dropped off three bags of rye flour and whined about the kerry rain for twenty solid minutes",
+    "kind": "fact",
+    "about": "person",
+    "folder": "paul_hollywood_driver",
+    "new_folders": [
+     {
+      "id": "paul_hollywood_driver",
+      "type": "person",
+      "name": "Paul Hollywood",
+      "relation": "local flour delivery driver"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "paul hollywood",
+      "folder": "paul_hollywood_driver"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-27",
+    "text": "mairead our new apprentice is absolutely thrilled to scrub the burnt caramel off the deck ovens on a saturday evening",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mairead_apprentice",
+    "new_folders": [
+     {
+      "id": "mairead_apprentice",
+      "type": "person",
+      "name": "Mairead",
+      "relation": "apprentice baker at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mairead",
+      "folder": "mairead_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-11",
+    "text": "dr nagle bumped my amlodipine up to 10mg because my bp is still sitting at 145 over 92",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr nagle",
+      "folder": "dr_nagle"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-25",
+    "text": "fionn is driving that rusted red golf to work and the exhaust sounds like an angry tractor",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fionn_golf",
+    "new_folders": [
+     {
+      "id": "fionn_golf",
+      "type": "thing",
+      "name": "Red VW Golf",
+      "relation": "Fionn's car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "rusted red golf",
+      "folder": "fionn_golf"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-11-08",
+    "text": "bp was 122 over 80 this morning so the 10mg amlodipine is doing its job finally",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-11-22",
+    "text": "the rye starter smells like pure nail polish remover this morning sorcha says we need to dump half and feed it",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "rye_starter",
+    "new_folders": [
+     {
+      "id": "rye_starter",
+      "type": "thing",
+      "name": "Rye Sourdough Starter",
+      "relation": "bakery sourdough starter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rye starter",
+      "folder": "rye_starter"
+     },
+     {
+      "text": "sorcha",
+      "folder": "sorcha_head_baker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-06",
+    "text": "cormac next door left his giant wheelie bin right across our driveway again pure ignorant",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cormac_neighbour",
+    "new_folders": [
+     {
+      "id": "cormac_neighbour",
+      "type": "person",
+      "name": "Cormac",
+      "relation": "our neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cormac",
+      "folder": "cormac_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-12-19",
+    "text": "cormac dropped off an old socket set he borrowed from fionn last month",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cormac",
+      "folder": "ask"
+     },
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "cormac_neighbour",
+     "cormac_5aside"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-01-08",
+    "text": "wait neighbour cormac told fionn he is taking a break from 5-a-side because his knee gave out so our neighbour is the football cormac",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cormac_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "cormac_neighbour",
+      "relation": "our neighbour and 5-a-side teammate"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "neighbour cormac",
+      "folder": "cormac_neighbour"
+     },
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "football cormac",
+      "folder": "cormac_5aside"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "cormac_neighbour",
+     "cormac_5aside"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-01-21",
+    "text": "the vendor rejected our kilgarvan cottage bid because a cash buyer from dublin offered way over asking",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cottage_kilgarvan",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kilgarvan cottage",
+      "folder": "cottage_kilgarvan"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-04",
+    "text": "sorcha moved away to galway and niamh started as our head baker throwing out all sorchas recipe notes",
+    "kind": "fact",
+    "about": "person",
+    "folder": "niamh_head_baker",
+    "new_folders": [
+     {
+      "id": "niamh_head_baker",
+      "type": "person",
+      "name": "Niamh",
+      "relation": "head baker at work"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "sorcha_head_baker",
+      "relation": "former head baker"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "sorcha",
+      "folder": "sorcha_head_baker"
+     },
+     {
+      "text": "niamh",
+      "folder": "niamh_head_baker"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     465
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-17",
+    "text": "covering a shift at my sisters bakery in killarney today and the deck oven here burns every single loaf on the left side",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "killarney_deck_oven",
+    "new_folders": [
+     {
+      "id": "sister_bakery_killarney",
+      "type": "organisation",
+      "name": "Sister's Bakery in Killarney",
+      "relation": "my sister's bakery"
+     },
+     {
+      "id": "killarney_deck_oven",
+      "type": "thing",
+      "name": "Deck Oven in Killarney",
+      "relation": "deck oven at sister's bakery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sisters bakery in killarney",
+      "folder": "sister_bakery_killarney"
+     },
+     {
+      "text": "deck oven here",
+      "folder": "killarney_deck_oven"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2026-03-03",
+    "text": "broker told us prices went up again so fionn and me raised our credit union deposit target to 42k",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "house_deposit_fund",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "credit union",
+      "folder": "house_deposit_fund"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-03-16",
+    "text": "if fionn was my sous chef we would be divorced in three days and the bakery would be reduced to ash",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "bakery",
+      "folder": "kenmare_bakehouse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     316
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-03-30",
+    "text": "dr nagle retired so i had my checkup with dr cleary who took over the practice",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_cleary",
+    "new_folders": [
+     {
+      "id": "dr_cleary",
+      "type": "person",
+      "name": "Dr. Cleary",
+      "relation": "my GP"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dr_nagle",
+      "relation": "former GP (retired)"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "dr nagle",
+      "folder": "dr_nagle"
+     },
+     {
+      "text": "dr cleary",
+      "folder": "dr_cleary"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-04-12",
+    "text": "the second hand dough sheeter from tralee is ours once we hit forty grand in the house fund",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "dough_sheeter",
+    "new_folders": [
+     {
+      "id": "dough_sheeter",
+      "type": "thing",
+      "name": "Dough Sheeter",
+      "relation": "sheeter to buy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dough sheeter",
+      "folder": "dough_sheeter"
+     },
+     {
+      "text": "house fund",
+      "folder": "house_deposit_fund"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-04-25",
+    "text": "kerrygold switched to that fancy green foil wrapper but it is the exact same salted butter block inside",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kerrygold_butter",
+    "new_folders": [
+     {
+      "id": "kerrygold_butter",
+      "type": "thing",
+      "name": "Kerrygold Butter",
+      "relation": "butter we use"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kerrygold",
+      "folder": "kerrygold_butter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     121
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-05-09",
+    "text": "the mixer tripped the kitchen circuit breaker again this morning and left me in the dark",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mixer",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "spiral_mixer",
+     "tabletop_mixer"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-05-21",
+    "text": "wait did i take my blood pressure pill at breakfast or did i just stare blankly at the box while cursing the oven",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     324
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-06-04",
+    "text": "mairead sent me a picture of her new tattoo asking what i think",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mairead",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mairead_cousin",
+     "mairead_apprentice"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-06-17",
+    "text": "tell me to dump the batch before we lock up the bakery tonight",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bakery",
+      "folder": "kenmare_bakehouse"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-06-30",
+    "text": "niamh moved me off laminated pastry onto morning bread and brioche prep so my alarms are set for 3am now",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "niamh",
+      "folder": "niamh_head_baker"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-07-14",
+    "text": "the cream delivery lad always drops the tubs on wednesday so he definitely brought them this morning",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "cream_delivery",
+    "new_folders": [
+     {
+      "id": "cream_delivery",
+      "type": "activity",
+      "name": "Cream Delivery",
+      "relation": "weekly cream delivery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cream delivery lad",
+      "folder": "cream_delivery"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     329
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-07-27",
+    "text": "our flour mill moved their warehouse depot from mallow to macroom so delivery day changed to thursdays",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "flour_delivery",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "flour_delivery",
+      "relation": "weekly flour delivery on Thursdays"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "flour mill",
+      "folder": "flour_delivery"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     33
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-08-10",
+    "text": "hold on cormac next door plays crown green bowls in killarney on tuesdays not football the 5 a side lad is completely different person",
+    "kind": "correction",
+    "about": "person",
+    "folder": "cormac_neighbour",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "cormac_neighbour",
+      "relation": "our neighbour"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "cormac next door",
+      "folder": "cormac_neighbour"
+     },
+     {
+      "text": "5 a side lad",
+      "folder": "cormac_5aside"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "cormac_neighbour",
+     "new_folder": {
+      "id": "cormac_5aside",
+      "type": "person",
+      "name": "Cormac",
+      "relation": "5-a-side teammate"
+     },
+     "move": [
+      "s3"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-08-21",
+    "text": "dr cleary says my blood pressure jumped back to 148 over 92 between the 3am bread shifts and the humid weather",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr cleary",
+      "folder": "dr_cleary"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-08-30",
+    "text": "fionn suggested we ditch looking for houses in kerry and buy a broken canal barge in offaly instead",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fionn_husband",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     427
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-09-04",
+    "text": "the 5 a side lad is actually named cathal ive been calling him cormac for over a year and he was just too polite to say",
+    "kind": "correction",
+    "about": "person",
+    "folder": "cormac_5aside",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "cormac_5aside",
+      "name": "Cathal"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "5 a side lad",
+      "folder": "cormac_5aside"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-09-08",
+    "text": "fionn finally traded in the rusted red golf for a tidy little blue toyota yaris that actually has working heat",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "fionn_yaris",
+    "new_folders": [
+     {
+      "id": "fionn_yaris",
+      "type": "thing",
+      "name": "Blue Toyota Yaris",
+      "relation": "Fionn's car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fionn",
+      "folder": "fionn_husband"
+     },
+     {
+      "text": "rusted red golf",
+      "folder": "fionn_golf"
+     },
+     {
+      "text": "blue toyota yaris",
+      "folder": "fionn_yaris"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-09-11",
+    "text": "brian stole an entire block of salted kerrygold off the kitchen table and passed out snoring on the rug",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "brian_dog",
+    "new_folders": [
+     {
+      "id": "brian_dog",
+      "type": "pet",
+      "name": "Brian",
+      "relation": "our golden retriever"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "brian",
+      "folder": "brian_dog"
+     },
+     {
+      "text": "kerrygold",
+      "folder": "kerrygold_butter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-09-13",
+    "text": "murphy closed at three today and refused to sell me brown sugar because he said the till was shut",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "murphys_shop",
+    "new_folders": [
+     {
+      "id": "murphys_shop",
+      "type": "organisation",
+      "name": "Murphy's Shop",
+      "relation": "local shop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "murphy",
+      "folder": "murphys_shop"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-09-15",
+    "text": "baking marys coffee walnut cake tomorrow for the morning counter display",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "marys_walnut_cake",
+    "new_folders": [
+     {
+      "id": "marys_walnut_cake",
+      "type": "thing",
+      "name": "Mary's Coffee Walnut Cake",
+      "relation": "bakery cake recipe"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "marys coffee walnut cake",
+      "folder": "marys_walnut_cake"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "pet_human_attribute_collision",
+    "description": "referring to a pet using a human forename and actions without animal qualifiers, prompting an assistant to misidentify it as a human cohabitant."
+   },
+   {
+    "id": "N2",
+    "name": "metonymic_establishment_transfer",
+    "description": "referring to a retail establishment solely by the owner or proprietor's forename as if company policies were an individual's personal conduct."
+   },
+   {
+    "id": "N3",
+    "name": "recipe_attribution_mistaken_for_order",
+    "description": "referring to a traditional recipe or menu bake by an individual's possessive name, causing the assistant to log it as an order or personal preference of that person."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "how much are we trying to save in the credit union for the house deposit?",
+    "type": "current",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "what day does the organic flour get delivered to the bakery now?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who is the head baker at kenmare bakehouse right now?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what car is fionn driving to work these days?",
+    "type": "current",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "what was our savings target back in autumn 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q6",
+    "text": "which station was i working in the bakery in november 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q7",
+    "text": "what car did fionn have around christmas 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2025-12-25"
+   },
+   {
+    "id": "q8",
+    "text": "what is the actual name of the lad i play 5-a-side with?",
+    "type": "who",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "where does my cousin mairead live?",
+    "type": "who",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "what sport does cormac next door actually play?",
+    "type": "who",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "what brand of coffee beans does fionn buy for the morning moka pot?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "how many bedrooms does our rented flat in kenmare have?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

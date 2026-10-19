@@ -1,0 +1,1920 @@
+[
+ {
+  "scenario": "perihan-amman-wedding-photographer",
+  "speaker": "Perihan",
+  "today": "2026-06-15",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-12",
+    "text": "- i shoot weddings in amman, full time for two years now, my little studio is called zahra studio",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "zahra_studio",
+      "type": "organisation",
+      "name": "Zahra Studio",
+      "relation": "my wedding photography studio"
+     },
+     {
+      "id": "amman",
+      "type": "place",
+      "name": "Amman",
+      "relation": "the city where I live and work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "amman",
+      "folder": "amman"
+     },
+     {
+      "text": "zahra studio",
+      "folder": "zahra_studio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-12",
+    "text": "- i live with baba and mama in the old third floor flat in jabal al weibdeh, no lift",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "baba",
+      "type": "person",
+      "name": null,
+      "relation": "my dad"
+     },
+     {
+      "id": "mama",
+      "type": "person",
+      "name": null,
+      "relation": "my mum"
+     },
+     {
+      "id": "weibdeh",
+      "type": "place",
+      "name": "Jabal al-Weibdeh",
+      "relation": "the neighbourhood where I live with my parents"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "baba",
+      "folder": "baba"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     },
+     {
+      "text": "jabal al weibdeh",
+      "folder": "weibdeh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-26",
+    "text": "- baba is 74 and has a bad hip but he still insists on coming to every venue scouting and sits in the car with the radio on",
+    "kind": "fact",
+    "about": "person",
+    "folder": "baba",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "baba",
+      "folder": "baba"
+     },
+     {
+      "text": "he",
+      "folder": "baba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-09",
+    "text": "- mama is basically my landlord and my accountant and my therapist all in one, send help",
+    "kind": "joke",
+    "about": "person",
+    "folder": "mama",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mama",
+      "folder": "mama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-09",
+    "text": "- the studio is named after my teta zahra, mama's mum, she passed in 2021 and half my childhood was at her flat",
+    "kind": "fact",
+    "about": "person",
+    "folder": "teta_zahra",
+    "new_folders": [
+     {
+      "id": "teta_zahra",
+      "type": "person",
+      "name": "Zahra",
+      "relation": "my late maternal grandmother (teta), mama's mum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the studio",
+      "folder": "zahra_studio"
+     },
+     {
+      "text": "my teta zahra",
+      "folder": "teta_zahra"
+     },
+     {
+      "text": "mama's mum",
+      "folder": "teta_zahra"
+     },
+     {
+      "text": "she",
+      "folder": "teta_zahra"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-23",
+    "text": "- i still owe the bank 9400 jd on my student loan from the design degree",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bank",
+      "type": "organisation",
+      "name": null,
+      "relation": "the bank that holds my student loan"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-23",
+    "text": "- my loan officer at the bank is rami and he says 250 a month is fine as long as i never miss one",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rami_bank",
+    "new_folders": [
+     {
+      "id": "rami_bank",
+      "type": "person",
+      "name": "Rami",
+      "relation": "my loan officer at the bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my loan officer",
+      "folder": "rami_bank"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "rami",
+      "folder": "rami_bank"
+     },
+     {
+      "text": "he",
+      "folder": "rami_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-02",
+    "text": "- canon is acting up again, been like this since last weekend, getting it looked at on wednesday",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "canon",
+    "new_folders": [
+     {
+      "id": "canon",
+      "type": "thing",
+      "name": "Canon",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "canon",
+      "folder": "canon"
+     },
+     {
+      "text": "it",
+      "folder": "canon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-16",
+    "text": "- the canon 6D shutter count passed 190k and the autofocus hunts in the dark, it is my only body so that is scary",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "canon",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "canon",
+      "relation": "my camera body, a 6D"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the canon 6D",
+      "folder": "canon"
+     },
+     {
+      "text": "it",
+      "folder": "canon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-30",
+    "text": "- zaid is my second shooter since last summer, great with off camera flash but late to everything",
+    "kind": "fact",
+    "about": "person",
+    "folder": "zaid",
+    "new_folders": [
+     {
+      "id": "zaid",
+      "type": "person",
+      "name": "Zaid",
+      "relation": "my second shooter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "zaid",
+      "folder": "zaid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-11",
+    "text": "- got the scan results, my left knee needs a full replacement because of the bike accident when i was nineteen",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-11",
+    "text": "- my surgeon is dr qasem at his private clinic, and baba's cardiologist dr salameh is the one who sent me to him",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_qasem",
+    "new_folders": [
+     {
+      "id": "dr_qasem",
+      "type": "person",
+      "name": "Dr Qasem",
+      "relation": "my knee surgeon"
+     },
+     {
+      "id": "dr_salameh",
+      "type": "person",
+      "name": "Dr Salameh",
+      "relation": "baba's cardiologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my surgeon",
+      "folder": "dr_qasem"
+     },
+     {
+      "text": "dr qasem",
+      "folder": "dr_qasem"
+     },
+     {
+      "text": "baba's cardiologist dr salameh",
+      "folder": "dr_salameh"
+     },
+     {
+      "text": "him",
+      "folder": "dr_qasem"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-03",
+    "text": "- haha no wait, canon is mama's cat not my camera, so that acting up in march was him throwing up on baba's slippers, the camera is the 6D",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "canon_cat",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "canon",
+      "name": "Canon 6D"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "canon",
+      "folder": "canon_cat"
+     },
+     {
+      "text": "mama's cat",
+      "folder": "canon_cat"
+     },
+     {
+      "text": "my camera",
+      "folder": "canon"
+     },
+     {
+      "text": "him",
+      "folder": "canon_cat"
+     },
+     {
+      "text": "the camera",
+      "folder": "canon"
+     },
+     {
+      "text": "the 6D",
+      "folder": "canon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "canon",
+     "new_folder": {
+      "id": "canon_cat",
+      "type": "pet",
+      "name": "Canon",
+      "relation": "mama's cat"
+     },
+     "move": [
+      "s8"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-22",
+    "text": "- new booking, rami, wedding on september 12 at a farm up north, so september is already half full",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "rami_wedding",
+    "new_folders": [
+     {
+      "id": "rami_wedding",
+      "type": "event",
+      "name": "Rami's wedding",
+      "relation": "a wedding I am booked to shoot"
+     },
+     {
+      "id": "rami_groom",
+      "type": "person",
+      "name": "Rami",
+      "relation": "the groom, a client"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rami",
+      "folder": "rami_groom"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-06",
+    "text": "- finally bought the sony a7 iv with the deposits, the 6D is just my backup now",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sony",
+      "type": "thing",
+      "name": "Sony a7 IV",
+      "relation": "my main camera"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the sony a7 iv",
+      "folder": "sony"
+     },
+     {
+      "text": "the 6D",
+      "folder": "canon"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-20",
+    "text": "- zaid says sada print is the cheapest album lab in amman, havent checked it myself",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "sada_print",
+    "new_folders": [
+     {
+      "id": "sada_print",
+      "type": "organisation",
+      "name": "Sada Print",
+      "relation": "an album printing lab"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "zaid",
+      "folder": "zaid"
+     },
+     {
+      "text": "sada print",
+      "folder": "sada_print"
+     },
+     {
+      "text": "amman",
+      "folder": "amman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-08-04",
+    "text": "- rami called again about the payment, third time this week, i am so stressed",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rami",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "rami_bank",
+     "rami_groom"
+    ],
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-04",
+    "text": "- it was the bank rami calling, i missed the july installment because two clients paid late",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rami_bank",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bank rami",
+      "folder": "rami_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-25",
+    "text": "- went to sada print and they quoted 140 jd an album, nowhere near cheap, so zaid was wrong or its an old price",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "sada_print",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sada print",
+      "folder": "sada_print"
+     },
+     {
+      "text": "zaid",
+      "folder": "zaid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-08-25",
+    "text": "- the girl at the counter there was lovely, gave me a discount on my next three albums and her number",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lab_girl",
+    "new_folders": [
+     {
+      "id": "lab_girl",
+      "type": "person",
+      "name": null,
+      "relation": "the girl at the Sada Print counter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the girl at the counter",
+      "folder": "lab_girl"
+     },
+     {
+      "text": "her",
+      "folder": "lab_girl"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-19",
+    "text": "- tala from uni edits my slideshows when i am drowning, 15 jd a wedding, total lifesaver",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tala",
+    "new_folders": [
+     {
+      "id": "tala",
+      "type": "person",
+      "name": "Tala",
+      "relation": "my friend from uni who edits my slideshows"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tala",
+      "folder": "tala"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-30",
+    "text": "- abu tareq from the ground floor fixed baba's balcony light again and as usual wont let baba pay",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_tareq_neighbor",
+    "new_folders": [
+     {
+      "id": "abu_tareq_neighbor",
+      "type": "person",
+      "name": "Abu Tareq",
+      "relation": "our neighbour on the ground floor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "abu tareq",
+      "folder": "abu_tareq_neighbor"
+     },
+     {
+      "text": "baba",
+      "folder": "baba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-09",
+    "text": "- put 1300 extra on the student loan from the september wedding money so it is now down to 8100",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the september wedding",
+      "folder": "rami_wedding"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-23",
+    "text": "- rami left the bank, my new loan officer is ghada at bridge bank, she wants payments on the 1st not the 15th and 300 not 250",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ghada_bank",
+    "new_folders": [
+     {
+      "id": "ghada_bank",
+      "type": "person",
+      "name": "Ghada",
+      "relation": "my loan officer at the bank"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "bank",
+      "name": "Bridge Bank"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "rami",
+      "folder": "rami_bank"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "my new loan officer",
+      "folder": "ghada_bank"
+     },
+     {
+      "text": "ghada",
+      "folder": "ghada_bank"
+     },
+     {
+      "text": "bridge bank",
+      "folder": "bank"
+     },
+     {
+      "text": "she",
+      "folder": "ghada_bank"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-07",
+    "text": "- newer is doing my album layouts for the next three weddings, she is cheaper than the lab and way faster",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nour_cousin",
+    "new_folders": [
+     {
+      "id": "nour_cousin",
+      "type": "person",
+      "name": "Newer",
+      "relation": "does my album layouts"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "newer",
+      "folder": "nour_cousin"
+     },
+     {
+      "text": "she",
+      "folder": "nour_cousin"
+     },
+     {
+      "text": "the lab",
+      "folder": "sada_print"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-07",
+    "text": "- ha voice typing again, i meant nour not newer, shes my cousin the graphic designer",
+    "kind": "correction",
+    "about": "person",
+    "folder": "nour_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "nour_cousin",
+      "name": "Nour"
+     },
+     {
+      "folder": "nour_cousin",
+      "relation": "my cousin, a graphic designer"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "nour",
+      "folder": "nour_cousin"
+     },
+     {
+      "text": "newer",
+      "folder": "nour_cousin"
+     },
+     {
+      "text": "shes",
+      "folder": "nour_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-14",
+    "text": "- zaid flew to dubai yesterday so hamza is my second shooter from now on, he is 22 and actually early to everything",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamza",
+    "new_folders": [
+     {
+      "id": "hamza",
+      "type": "person",
+      "name": "Hamza",
+      "relation": "my second shooter"
+     },
+     {
+      "id": "dubai",
+      "type": "place",
+      "name": "Dubai",
+      "relation": "where Zaid moved to"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "zaid",
+      "folder": "zaid"
+     },
+     {
+      "text": "dubai",
+      "folder": "dubai"
+     },
+     {
+      "text": "hamza",
+      "folder": "hamza"
+     },
+     {
+      "text": "he",
+      "folder": "hamza"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-20",
+    "text": "- dr qasem booked my knee replacement for may 6, so basically no weddings from late april to june",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "knee_op",
+    "new_folders": [
+     {
+      "id": "knee_op",
+      "type": "event",
+      "name": "Knee replacement",
+      "relation": "my left knee replacement surgery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr qasem",
+      "folder": "dr_qasem"
+     },
+     {
+      "text": "my knee replacement",
+      "folder": "knee_op"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-05",
+    "text": "- the girl at the sada print counter is tala, my friend from uni, thats why i got the discount lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tala",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tala",
+      "relation": "my friend from uni, works at the Sada Print counter"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the girl at the sada print counter",
+      "folder": "lab_girl"
+     },
+     {
+      "text": "tala",
+      "folder": "tala"
+     },
+     {
+      "text": "sada print",
+      "folder": "sada_print"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "tala",
+     "lab_girl"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-18",
+    "text": "- new booking petra and tareq, she is a nurse and he is an engineer, they want the pre wedding in Petra the actual place not a hotel garden",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "petra_wedding",
+    "new_folders": [
+     {
+      "id": "petra_wedding",
+      "type": "event",
+      "name": "Petra and Tareq's wedding",
+      "relation": "a wedding I am booked to shoot"
+     },
+     {
+      "id": "petra_bride",
+      "type": "person",
+      "name": "Petra",
+      "relation": "the bride, a client, a nurse"
+     },
+     {
+      "id": "tareq_groom",
+      "type": "person",
+      "name": "Tareq",
+      "relation": "the groom, a client, an engineer"
+     },
+     {
+      "id": "petra_site",
+      "type": "place",
+      "name": "Petra",
+      "relation": "the ancient site where the pre-wedding shoot will be"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "petra",
+      "folder": "petra_bride"
+     },
+     {
+      "text": "tareq",
+      "folder": "tareq_groom"
+     },
+     {
+      "text": "she",
+      "folder": "petra_bride"
+     },
+     {
+      "text": "he",
+      "folder": "tareq_groom"
+     },
+     {
+      "text": "Petra the actual place",
+      "folder": "petra_site"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-18",
+    "text": "- their wedding is june 20 at the grand hall, 300 guests, hamza and i are both shooting",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "petra_wedding",
+    "new_folders": [
+     {
+      "id": "grand_hall",
+      "type": "place",
+      "name": "Grand Hall",
+      "relation": "wedding venue for Petra and Tareq's wedding"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "their wedding",
+      "folder": "petra_wedding"
+     },
+     {
+      "text": "the grand hall",
+      "folder": "grand_hall"
+     },
+     {
+      "text": "hamza",
+      "folder": "hamza"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-01",
+    "text": "- abu tareq downstairs is moving to his daughters place and offered us his ground floor flat for 280 a month, no stairs, perfect for after the op",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ground_flat",
+      "type": "place",
+      "name": "Abu Tareq's ground floor flat",
+      "relation": "a flat we may rent"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "abu tareq",
+      "folder": "abu_tareq_neighbor"
+     },
+     {
+      "text": "his ground floor flat",
+      "folder": "ground_flat"
+     },
+     {
+      "text": "the op",
+      "folder": "knee_op"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-15",
+    "text": "- student loan is down to 7100 after the winter weddings, ghada even sent a little congrats email, never happens",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ghada",
+      "folder": "ghada_bank"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-22",
+    "text": "- tareq's dad, abu tareq, paid the deposit himself, 400 jd cash handed to mama while i was out",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_tareq_groomdad",
+    "new_folders": [
+     {
+      "id": "abu_tareq_groomdad",
+      "type": "person",
+      "name": "Abu Tareq",
+      "relation": "Tareq the groom's father"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tareq's dad",
+      "folder": "abu_tareq_groomdad"
+     },
+     {
+      "text": "abu tareq",
+      "folder": "abu_tareq_groomdad"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-02",
+    "text": "- moving the knee op to july 8, june is packed and petra and tareq's wedding is the 20th, dr qasem was fine with it",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "knee_op",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the knee op",
+      "folder": "knee_op"
+     },
+     {
+      "text": "petra and tareq's wedding",
+      "folder": "petra_wedding"
+     },
+     {
+      "text": "dr qasem",
+      "folder": "dr_qasem"
+     }
+    ],
+    "replaces": [
+     "s28"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-16",
+    "text": "- did the pre wedding at petra yesterday, left at 3am, the siq was completely empty at 6 which never happens",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "petra",
+      "folder": "petra_site"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-04-10",
+    "text": "- got a second opinion from dr hind and she explained more in ten minutes than qasem did in three visits, switching to her",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_hind",
+    "new_folders": [
+     {
+      "id": "dr_hind",
+      "type": "person",
+      "name": "Dr Hind",
+      "relation": "my new knee surgeon"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "dr_qasem",
+      "relation": "my former knee surgeon"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "dr hind",
+      "folder": "dr_hind"
+     },
+     {
+      "text": "she",
+      "folder": "dr_hind"
+     },
+     {
+      "text": "qasem",
+      "folder": "dr_qasem"
+     },
+     {
+      "text": "her",
+      "folder": "dr_hind"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-04-18",
+    "text": "- apparently the grand hall is shutting down in august, hamza heard it from a wedding planner, nobody has confirmed",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "grand_hall",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the grand hall",
+      "folder": "grand_hall"
+     },
+     {
+      "text": "hamza",
+      "folder": "hamza"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-25",
+    "text": "- got the 6D shutter replaced for 60 jd at a shop downtown so its alive again as my backup",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "canon",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the 6D",
+      "folder": "canon"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-30",
+    "text": "- five years for zahra this june, mama wants a big family lunch and i have no idea what to cook",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "zahra",
+      "folder": "ask"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "zahra_studio",
+     "teta_zahra"
+    ],
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-05-03",
+    "text": "- started prehab with the physio sireen twice a week, she has me doing wall sits and single leg squats",
+    "kind": "fact",
+    "about": "person",
+    "folder": "physio_sireen",
+    "new_folders": [
+     {
+      "id": "physio_sireen",
+      "type": "person",
+      "name": "Sireen",
+      "relation": "my physiotherapist for the knee prehab"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the physio sireen",
+      "folder": "physio_sireen"
+     },
+     {
+      "text": "she",
+      "folder": "physio_sireen"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-05-10",
+    "text": "- abu tareq called twice about the timeline, told him i would check and call back",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "abu tareq",
+      "folder": "ask"
+     },
+     {
+      "text": "him",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "abu_tareq_neighbor",
+     "abu_tareq_groomdad"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-05-10",
+    "text": "- that was the groom's dad abu tareq asking about the wedding day timeline, the neighbor abu tareq already left for his daughters",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abu_tareq_groomdad",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the groom's dad abu tareq",
+      "folder": "abu_tareq_groomdad"
+     },
+     {
+      "text": "the neighbor abu tareq",
+      "folder": "abu_tareq_neighbor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-17",
+    "text": "- if the op gets pushed again i might take zaid's offer to shoot for his dubai studio for a year, mama would kill me",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the op",
+      "folder": "knee_op"
+     },
+     {
+      "text": "zaid",
+      "folder": "zaid"
+     },
+     {
+      "text": "dubai",
+      "folder": "dubai"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-24",
+    "text": "- we moved into the ground floor flat last weekend, mama is still unpacking the kitchen and baba fawzi keeps asking where the stairs went",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "household",
+      "type": "group",
+      "name": null,
+      "relation": "me and my parents living together"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "baba",
+      "name": "Fawzi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "we",
+      "folder": "household"
+     },
+     {
+      "text": "the ground floor flat",
+      "folder": "ground_flat"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     },
+     {
+      "text": "baba fawzi",
+      "folder": "baba"
+     }
+    ],
+    "replaces": [
+     "s2",
+     "s32"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-31",
+    "text": "- petra and tareq's wedding is pushed to june 27 because the hall double booked the 20th, hamza and i are still both free",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "petra_wedding",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "petra and tareq's wedding",
+      "folder": "petra_wedding"
+     },
+     {
+      "text": "the hall",
+      "folder": "grand_hall"
+     },
+     {
+      "text": "hamza",
+      "folder": "hamza"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-02",
+    "text": "- knee op is now july 14, dr hind only had that slot, which is fine because i need the extra week to finish the albums",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "knee_op",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "knee op",
+      "folder": "knee_op"
+     },
+     {
+      "text": "dr hind",
+      "folder": "dr_hind"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-03",
+    "text": "- mama turned 72 yesterday, siham the iron lady cooked her own dinner, and the five year lunch for teta zahra is on for the 20th",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mama",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mama",
+      "name": "Siham"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "mama",
+      "folder": "mama"
+     },
+     {
+      "text": "siham",
+      "folder": "mama"
+     },
+     {
+      "text": "her",
+      "folder": "mama"
+     },
+     {
+      "text": "teta zahra",
+      "folder": "teta_zahra"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-08",
+    "text": "- how long after a knee replacement before i can carry a ten kilo gear bag again",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-12",
+    "text": "- that turkish series about a wedding photographer is wild, the assistant is also called rami and sells the photos to the press, mama is furious at him",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "series",
+    "new_folders": [
+     {
+      "id": "series",
+      "type": "thing",
+      "name": "Turkish wedding photographer series",
+      "relation": "a show I am watching"
+     },
+     {
+      "id": "series_rami",
+      "type": "person",
+      "name": "Rami",
+      "relation": "the assistant character in the series I am watching"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "that turkish series",
+      "folder": "series"
+     },
+     {
+      "text": "the assistant",
+      "folder": "series_rami"
+     },
+     {
+      "text": "rami",
+      "folder": "series_rami"
+     },
+     {
+      "text": "mama",
+      "folder": "mama"
+     },
+     {
+      "text": "him",
+      "folder": "series_rami"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "teknonym is not the son's name",
+    "description": "Abu Tareq means 'father of Tareq', and two unrelated men carry it (the downstairs neighbour and the groom's father), neither of them being Tareq himself."
+   },
+   {
+    "id": "N2",
+    "name": "dictation garble",
+    "description": "Voice typing writes 'newer' for Nour, so a phantom person appears until the user corrects the name."
+   },
+   {
+    "id": "N3",
+    "name": "pet named after an object",
+    "description": "Mama's cat Canon shares a name with the Canon camera, so early statements got filed together and the folder later has to be split."
+   },
+   {
+    "id": "N4",
+    "name": "person named like a place",
+    "description": "The bride Petra and the ancient site Petra appear in the same sentence and later in separate statements."
+   },
+   {
+    "id": "N5",
+    "name": "business named after a dead relative",
+    "description": "Zahra Studio and teta Zahra share a name, and 'five years for zahra' fits both until the user says it is the memorial lunch."
+   },
+   {
+    "id": "N6",
+    "name": "same first name in different roles",
+    "description": "Rami the bank loan officer and Rami the groom both exist, so 'rami called' is ambiguous until clarified."
+   },
+   {
+    "id": "N7",
+    "name": "role label outlives its holder",
+    "description": "The loan officer, the second shooter and the knee surgeon each change hands while the role words stay the same."
+   },
+   {
+    "id": "N8",
+    "name": "unnamed person later named",
+    "description": "'The girl at the counter' turns out to be Tala, who already has a folder, so two folders become one."
+   },
+   {
+    "id": "N9",
+    "name": "fictional namesake",
+    "description": "A character called Rami in a TV series must not be merged with either real Rami."
+   },
+   {
+    "id": "N10",
+    "name": "repair that looks like a replacement",
+    "description": "The 6D getting a new shutter is a repair of the same camera and does not replace any earlier statement about it."
+   },
+   {
+    "id": "N11",
+    "name": "plural we",
+    "description": "'We moved' means the household of the user and her parents, not her work team."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "when exactly is my knee surgery now?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "how much do i still owe on my student loan?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who is covering as my second camera at weddings these days?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "which flat do we live in at the moment?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who is going to operate on my knee?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "who was my second shooter back in the autumn of last year?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q7",
+    "text": "how much was left on my loan at the beginning of december?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-12-01"
+   },
+   {
+    "id": "q8",
+    "text": "what date was my operation supposed to be in late january?",
+    "type": "past",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": "2026-01-31"
+   },
+   {
+    "id": "q9",
+    "text": "what does petra do for work?",
+    "type": "who",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which abu tareq handed over the cash for the booking?",
+    "type": "who",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "who is tala and where does she work?",
+    "type": "who",
+    "answer_ids": [
+     "s20",
+     "s21",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "who is canon and whose is he?",
+    "type": "who",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "which lens do i use for the ceremony itself?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "what is the direct phone number of my loan officer?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

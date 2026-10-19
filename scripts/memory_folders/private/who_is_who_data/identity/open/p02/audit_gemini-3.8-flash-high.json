@@ -1,0 +1,757 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bishkek",
+     "type": "place",
+     "name": "Bishkek",
+     "relation": ""
+    },
+    {
+     "id": "kyrgyz_post",
+     "type": "organisation",
+     "name": "Kyrgyz Post",
+     "relation": "former employer"
+    },
+    {
+     "id": "frunze",
+     "type": "place",
+     "name": "Frunze",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "raisa_pavlovna",
+     "type": "person",
+     "name": "Raisa Pavlovna",
+     "relation": "my wife"
+    },
+    {
+     "id": "gulnara",
+     "type": "person",
+     "name": "Gulnara",
+     "relation": "partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_bekova",
+   "new_folders": [
+    {
+     "id": "dr_bekova",
+     "type": "person",
+     "name": "Dr Bekova",
+     "relation": "my district doctor"
+    },
+    {
+     "id": "family_medicine_centre_7",
+     "type": "organisation",
+     "name": "Family Medicine Centre No 7",
+     "relation": "my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tezkur",
+     "type": "organisation",
+     "name": "Tezkur",
+     "relation": "courier app"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aibek",
+   "new_folders": [
+    {
+     "id": "aibek",
+     "type": "person",
+     "name": "Aibek",
+     "relation": "grandson of Kasym-ata"
+    },
+    {
+     "id": "kasym_ata",
+     "type": "person",
+     "name": "Kasym-ata",
+     "relation": "neighbor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aibek",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_phone",
+   "new_folders": [
+    {
+     "id": "samsung_phone",
+     "type": "thing",
+     "name": "Samsung",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "national_hospital",
+     "type": "place",
+     "name": "National Hospital",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tezkur",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kasym_ata",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tilek_ata",
+   "new_folders": [
+    {
+     "id": "tilek_ata",
+     "type": "person",
+     "name": "Tilek-ata",
+     "relation": "neighbor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kasym_ata",
+    "tilek_ata"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kasym_ata",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "dr_bekova",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_omurkov",
+   "new_folders": [
+    {
+     "id": "dr_omurkov",
+     "type": "person",
+     "name": "Dr Omurkov",
+     "relation": "my district doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_omurkov",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "raisa_petrovna",
+   "new_folders": [
+    {
+     "id": "raisa_petrovna",
+     "type": "person",
+     "name": "Raisa Petrovna",
+     "relation": "nurse at family medicine centre no 7"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "raisa_pavlovna",
+    "raisa_petrovna"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "raisa_petrovna",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "gulnara",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kolya_colleague",
+   "new_folders": [
+    {
+     "id": "kolya_colleague",
+     "type": "person",
+     "name": "Nikolai",
+     "relation": "old colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kolya_cat",
+   "new_folders": [
+    {
+     "id": "kolya_cat",
+     "type": "pet",
+     "name": "Kolya",
+     "relation": "pet cat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kolya_colleague",
+    "kolya_cat"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kolya_cat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bishkek",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "bishkek",
+    "frunze"
+   ],
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kasym_ata",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "issyk_kul",
+     "type": "place",
+     "name": "Issyk-Kul",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s37"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "madina",
+   "new_folders": [
+    {
+     "id": "madina",
+     "type": "person",
+     "name": "Madina",
+     "relation": "my boss at Tezkur"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aibek",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aibek",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "aibek",
+    "new_folder": {
+     "id": "aibek_dispatcher",
+     "type": "person",
+     "name": "Aibek",
+     "relation": "Tezkur dispatcher"
+    },
+    "move": [
+     "s7",
+     "s40"
+    ]
+   }
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emil",
+   "new_folders": [
+    {
+     "id": "emil",
+     "type": "person",
+     "name": "Emil",
+     "relation": "rider from Tezkur"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "erlan",
+   "new_folders": [
+    {
+     "id": "erlan",
+     "type": "person",
+     "name": "Erlan",
+     "relation": "my boss at Tezkur"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s39"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tezkur",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ismailov",
+   "new_folders": [
+    {
+     "id": "ismailov",
+     "type": "person",
+     "name": "Ismailov",
+     "relation": "former boss in 1987"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "aibek",
+    "aibek_dispatcher"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aibek",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pharmacy_boy",
+   "new_folders": [
+    {
+     "id": "pharmacy_boy",
+     "type": "person",
+     "name": null,
+     "relation": "pharmacy delivery boy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emil",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "emil",
+    "pharmacy_boy"
+   ],
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "xiaomi_phone",
+   "new_folders": [
+    {
+     "id": "xiaomi_phone",
+     "type": "thing",
+     "name": "Xiaomi",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s28"
+  ],
+  "q2": [
+   "s21"
+  ],
+  "q3": [
+   "s44"
+  ],
+  "q4": [
+   "s50"
+  ],
+  "q5": [
+   "s43"
+  ],
+  "q6": [
+   "s4"
+  ],
+  "q7": [
+   "s13"
+  ],
+  "q8": [
+   "s39"
+  ],
+  "q9": [
+   "s41"
+  ],
+  "q10": [
+   "s22"
+  ],
+  "q11": [
+   "s31"
+  ],
+  "q12": [
+   "s49"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

@@ -1,0 +1,793 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "arab_bank",
+     "type": "organisation",
+     "name": "Arab Bank",
+     "relation": "my student loan lender"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_abdel_rahman",
+     "type": "person",
+     "name": "Dr Abdel-Rahman",
+     "relation": "contact at the SALT Centre for Deaf Education"
+    },
+    {
+     "id": "salt_centre",
+     "type": "organisation",
+     "name": "SALT Centre for Deaf Education",
+     "relation": "where Dr Abdel-Rahman works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_cousin",
+   "new_folders": [
+    {
+     "id": "kareem_cousin",
+     "type": "person",
+     "name": "Kareem",
+     "relation": "my cousin, accountant in Zarqa"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_salt",
+   "new_folders": [
+    {
+     "id": "kareem_salt",
+     "type": "person",
+     "name": "Kareem",
+     "relation": "contact at the SALT deaf centre"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "abu_luay",
+   "new_folders": [
+    {
+     "id": "abu_luay",
+     "type": "person",
+     "name": "Abu Luay",
+     "relation": "gave a lecture on deaf history in Jordan"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_abdel_rahman",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "dr_abdel_rahman",
+    "abu_luay"
+   ],
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "al_yasmin_bakery",
+     "type": "organisation",
+     "name": "Al-Yasmin gluten-free bakery",
+     "relation": "where I buy my safe bread"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jordan_hospital",
+     "type": "organisation",
+     "name": "Jordan Hospital",
+     "relation": "where I interpreted a cardiology consult"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "layla",
+   "new_folders": [
+    {
+     "id": "layla",
+     "type": "person",
+     "name": "Layla",
+     "relation": "my supervisor at Mithaq Relay Services"
+    },
+    {
+     "id": "mithaq",
+     "type": "organisation",
+     "name": "Mithaq Relay Services",
+     "relation": "my employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "al_amal_society",
+     "type": "organisation",
+     "name": "Al-Amal Society for the Deaf",
+     "relation": "deaf organisation near 7th Circle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ramis",
+     "type": "person",
+     "name": "Ramis",
+     "relation": "my late husband"
+    },
+    {
+     "id": "al_amal_clinic",
+     "type": "organisation",
+     "name": "Al-Amal audiology clinic",
+     "relation": "clinic in Shmeisani"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kimo",
+   "new_folders": [
+    {
+     "id": "kimo",
+     "type": "person",
+     "name": "Kimo",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_salt",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "kareem_salt",
+    "kimo"
+   ],
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "jaber_twins",
+   "new_folders": [
+    {
+     "id": "jaber_twins",
+     "type": "group",
+     "name": "the Jaber twins",
+     "relation": "twins in the advanced legal interpreting workshop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_galaxy",
+     "type": "thing",
+     "name": "Samsung Galaxy phone",
+     "relation": "my old phone for court notifications"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fiction",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "basel",
+     "type": "person",
+     "name": "Basel",
+     "relation": "took part in the mock trial roleplay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "noor_video_relay",
+   "new_folders": [
+    {
+     "id": "noor_video_relay",
+     "type": "thing",
+     "name": "Noor video relay project",
+     "relation": "project at Mithaq Relay Services"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "noor_video_relay",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "university_of_jordan",
+     "type": "organisation",
+     "name": "University of Jordan",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_salt",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hadrat_hum",
+   "new_folders": [
+    {
+     "id": "hadrat_hum",
+     "type": "person",
+     "name": "Hadrat-hum",
+     "relation": "arrived at the syndicate office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "hadrat_hum",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "iphone_12",
+     "type": "thing",
+     "name": "iPhone 12",
+     "relation": "my current phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "al_amal_society",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "jaber_twins",
+   "new_folders": [
+    {
+     "id": "fadi",
+     "type": "person",
+     "name": "Fadi",
+     "relation": "Jaber twin, studying in Irbid"
+    },
+    {
+     "id": "shadi",
+     "type": "person",
+     "name": "Shadi",
+     "relation": "Jaber twin, in Amman"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "weibdeh_falafel",
+     "type": "place",
+     "name": "falafel place in Weibdeh",
+     "relation": "where I got a coeliac flare up"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nadia",
+     "type": "person",
+     "name": "Nadia",
+     "relation": "my colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hearing_loop",
+   "new_folders": [
+    {
+     "id": "hearing_loop",
+     "type": "thing",
+     "name": "FM hearing loop transmitter",
+     "relation": "belongs to Abu Luay"
+    },
+    {
+     "id": "interpreter_syndicate",
+     "type": "organisation",
+     "name": "interpreter syndicate",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "booth_3",
+   "new_folders": [
+    {
+     "id": "booth_3",
+     "type": "person",
+     "name": "Booth 3",
+     "relation": "on the relay calls"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "booth_3",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "mona",
+     "type": "person",
+     "name": "Mona",
+     "relation": ""
+    }
+   ],
+   "ask_between": [
+    "kareem_cousin",
+    "kareem_salt",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "kareem_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "samar",
+   "new_folders": [
+    {
+     "id": "samar",
+     "type": "person",
+     "name": "Samar",
+     "relation": "my new supervisor at Mithaq"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cultural_centre",
+     "type": "place",
+     "name": "the cultural centre",
+     "relation": "where I had an evening interpreting session"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "zaid_carpenter",
+   "new_folders": [
+    {
+     "id": "zaid_carpenter",
+     "type": "person",
+     "name": "Zaid",
+     "relation": "my new client, retired carpenter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "zaid_tarawneh",
+   "new_folders": [
+    {
+     "id": "zaid_tarawneh",
+     "type": "person",
+     "name": "Zaid Tarawneh",
+     "relation": "client, university student needing exam interpreting"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bilal",
+   "new_folders": [
+    {
+     "id": "bilal",
+     "type": "person",
+     "name": "Bilal",
+     "relation": "my client"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "court_session",
+   "new_folders": [
+    {
+     "id": "court_session",
+     "type": "event",
+     "name": "court interpreting session",
+     "relation": "my court interpreting session"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "court_session",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kareem_salt",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s39"
+  ],
+  "q2": [
+   "s27"
+  ],
+  "q3": [
+   "s28"
+  ],
+  "q4": [
+   "s48"
+  ],
+  "q5": [
+   "s9"
+  ],
+  "q6": [
+   "s15"
+  ],
+  "q7": [
+   "s10"
+  ],
+  "q8": [
+   "s3",
+   "s46"
+  ],
+  "q9": [
+   "s23",
+   "s47"
+  ],
+  "q10": [
+   "s29"
+  ],
+  "q11": [
+   "s25"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

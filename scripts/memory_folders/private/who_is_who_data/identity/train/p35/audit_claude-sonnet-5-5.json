@@ -1,0 +1,688 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kenmare_bakehouse",
+     "type": "organisation",
+     "name": "Kenmare Bakehouse",
+     "relation": "the bakery where I work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_nagle",
+     "type": "person",
+     "name": "Dr Nagle",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cormac_5aside",
+   "new_folders": [
+    {
+     "id": "cormac_5aside",
+     "type": "person",
+     "name": "Cormac",
+     "relation": "guy from my 5-a-side"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "house_fund",
+   "new_folders": [
+    {
+     "id": "fionn",
+     "type": "person",
+     "name": "Fionn",
+     "relation": "my partner"
+    },
+    {
+     "id": "house_fund",
+     "type": "thing",
+     "name": "credit union savings account",
+     "relation": "house deposit savings I set up with Fionn"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_mairead",
+   "new_folders": [
+    {
+     "id": "cousin_mairead",
+     "type": "person",
+     "name": "Mairead",
+     "relation": "my cousin in Tralee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "spiral_mixer",
+   "new_folders": [
+    {
+     "id": "spiral_mixer",
+     "type": "thing",
+     "name": "spiral mixer",
+     "relation": "the bakery's spiral mixer I use for rye dough"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hobart_legacy",
+   "new_folders": [
+    {
+     "id": "hobart_legacy",
+     "type": "thing",
+     "name": "Hobart Legacy 20qt",
+     "relation": "new tabletop mixer at the bakery for my choux pastry"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sorcha",
+   "new_folders": [
+    {
+     "id": "sorcha",
+     "type": "person",
+     "name": "Sorcha",
+     "relation": "head baker at the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "spiral_mixer",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "organic_flour_delivery",
+   "new_folders": [
+    {
+     "id": "organic_flour_delivery",
+     "type": "thing",
+     "name": "organic flour delivery",
+     "relation": "weekly flour delivery to the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kilgarvan_cottage",
+     "type": "place",
+     "name": "cottage in Kilgarvan",
+     "relation": "cottage Fionn and I put an offer on"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "paul_hollywood",
+   "new_folders": [
+    {
+     "id": "paul_hollywood",
+     "type": "person",
+     "name": "Paul Hollywood",
+     "relation": "drops off rye flour at the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mairead_apprentice",
+   "new_folders": [
+    {
+     "id": "mairead_apprentice",
+     "type": "person",
+     "name": "Mairead",
+     "relation": "our new apprentice at the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fionn",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "rye_starter",
+   "new_folders": [
+    {
+     "id": "rye_starter",
+     "type": "thing",
+     "name": "rye starter",
+     "relation": "the bakery's rye starter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cormac_neighbour",
+   "new_folders": [
+    {
+     "id": "cormac_neighbour",
+     "type": "person",
+     "name": "Cormac",
+     "relation": "our neighbour next door"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "cormac_5aside",
+    "cormac_neighbour"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cormac_5aside",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "cormac_5aside",
+    "cormac_neighbour"
+   ],
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kilgarvan_cottage",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "niamh",
+   "new_folders": [
+    {
+     "id": "niamh",
+     "type": "person",
+     "name": "Niamh",
+     "relation": "our new head baker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sister",
+     "type": "person",
+     "name": null,
+     "relation": "my sister"
+    },
+    {
+     "id": "sisters_bakery",
+     "type": "organisation",
+     "name": "my sister's bakery in Killarney",
+     "relation": "bakery I covered a shift at"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "house_fund",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "fionn",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_cleary",
+   "new_folders": [
+    {
+     "id": "dr_cleary",
+     "type": "person",
+     "name": "Dr Cleary",
+     "relation": "my doctor, took over Dr Nagle's practice"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "dough_sheeter",
+   "new_folders": [
+    {
+     "id": "dough_sheeter",
+     "type": "thing",
+     "name": "second hand dough sheeter from Tralee",
+     "relation": "equipment we will get once the house fund hits forty grand"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kerrygold_butter",
+   "new_folders": [
+    {
+     "id": "kerrygold_butter",
+     "type": "thing",
+     "name": "Kerrygold salted butter",
+     "relation": "butter we use at the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "spiral_mixer",
+    "hobart_legacy"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "cousin_mairead",
+    "mairead_apprentice"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cream_delivery_lad",
+   "new_folders": [
+    {
+     "id": "cream_delivery_lad",
+     "type": "person",
+     "name": null,
+     "relation": "cream delivery lad at the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "organic_flour_delivery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "cormac_next_door",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "cormac_5aside",
+    "new_folder": {
+     "id": "cormac_next_door",
+     "type": "person",
+     "name": "Cormac",
+     "relation": "our neighbour next door"
+    },
+    "move": [
+     "s19",
+     "s20"
+    ]
+   }
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "fionn",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "cormac_5aside",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fionn",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brian",
+   "new_folders": [
+    {
+     "id": "brian",
+     "type": "pet",
+     "name": "Brian",
+     "relation": "my pet who steals butter and snores on the rug"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "murphy",
+   "new_folders": [
+    {
+     "id": "murphy",
+     "type": "person",
+     "name": "Murphy",
+     "relation": "local shopkeeper I buy ingredients from"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s25"
+  ],
+  "q2": [
+   "s36"
+  ],
+  "q3": [
+   "s23"
+  ],
+  "q4": [
+   "s41"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s8"
+  ],
+  "q7": [
+   "s16"
+  ],
+  "q8": [
+   "s40"
+  ],
+  "q9": [
+   "s5"
+  ],
+  "q10": [
+   "s37"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

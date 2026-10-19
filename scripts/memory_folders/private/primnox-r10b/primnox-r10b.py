@@ -52,12 +52,18 @@ t0 = time.time()
 p = subprocess.Popen(["bash", "-c", f"python train_laya.py --device cuda --rows {' '.join(rows)} --soft-ratio 2 --epochs 3 "
                       f"--micro-batch 8 --grad-accum 4 --output-dir {model} > {tlog} 2>&1"])
 froze, last_size, last_change = False, -1, time.time()
+deadline = float(os.environ.get("TRAIN_DEADLINE", "inf"))
 while p.poll() is None:
     time.sleep(60)
     size = os.path.getsize(tlog) if os.path.exists(tlog) else 0
     if size != last_size:
         last_size, last_change = size, time.time()
-    elif time.time() - last_change > 25 * 60:
+    if time.time() > deadline:
+        froze = True
+        say(f"DEADLINE: training stopped at {time.time() - t0:.0f}s so the tests fit in Kaggle's 12 h")
+        subprocess.run(["pkill", "-TERM", "-P", str(p.pid)]); p.terminate(); time.sleep(30); p.kill()
+        break
+    if time.time() - last_change > 25 * 60:
         froze = True
         say(f"FROZE: no training output for 25 min at {time.time() - t0:.0f}s")
         sh(f"py-spy dump --pid {p.pid} > {OUT}/{tag}_stack.txt 2>&1; for c in $(pgrep -P {p.pid}); do py-spy dump --pid $c >> {OUT}/{tag}_stack.txt 2>&1; done")
@@ -181,7 +187,8 @@ def main() -> None:
         sh(f"cd {ms}/system_one && python build_train.py")
         rows = [f"{data}/train_rows.jsonl", "/tmp/filing_half.jsonl"] + [one(r) for r in v["rows"]]
         procs[tag] = subprocess.Popen([sys.executable, "/tmp/worker.py", tag, ms] + rows,
-                                      env=dict(os.environ, CUDA_VISIBLE_DEVICES=v["gpu"]),
+                                      env=dict(os.environ, CUDA_VISIBLE_DEVICES=v["gpu"],
+                                               TRAIN_DEADLINE=str(t0 + 9.5 * 3600)),
                                       stdout=open(f"{OUT}/{tag}.out", "w"), stderr=subprocess.STDOUT)
         print(f"{tag} started on GPU {v['gpu']}", flush=True)
     while any(p.poll() is None for p in procs.values()):

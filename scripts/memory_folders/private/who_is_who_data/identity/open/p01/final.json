@@ -1,0 +1,1774 @@
+[
+ {
+  "scenario": "gerardo-oaxaca-busdriver",
+  "speaker": "Gerardo",
+  "today": "2026-03-23",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-03",
+    "text": "- im 69 and stil driving a city bus in oaxaca, 26 yrs now",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-03",
+    "text": "- ruta 6, six days a weke, since 98",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ruta_6",
+      "type": "thing",
+      "name": "Ruta 6",
+      "relation": "the bus route I drive"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ruta 6",
+      "folder": "ruta_6"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-03",
+    "text": "- single dad since my wife chayo died, only one kid\n- my daughter ximena, evrybody calls her xime",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "chayo",
+      "type": "person",
+      "name": "Chayo",
+      "relation": "my late wife"
+     },
+     {
+      "id": "ximena",
+      "type": "person",
+      "name": "Ximena",
+      "relation": "my daughter"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "ximena",
+      "alias": "Xime"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my wife chayo",
+      "folder": "chayo"
+     },
+     {
+      "text": "my daughter ximena",
+      "folder": "ximena"
+     },
+     {
+      "text": "her",
+      "folder": "ximena"
+     },
+     {
+      "text": "xime",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-05",
+    "text": "- unit 14 is old and rattles but she never dies on me",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "unit_14",
+      "type": "thing",
+      "name": "Unit 14",
+      "relation": "the bus I drive"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "unit 14",
+      "folder": "unit_14"
+     },
+     {
+      "text": "she",
+      "folder": "unit_14"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-05",
+    "text": "- my back is killing me agian, years of this seat\n- dra ruiz at the imss says its chronic, no surgery",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dra_ruiz",
+      "type": "person",
+      "name": "Ruiz",
+      "relation": "my doctor at the IMSS"
+     },
+     {
+      "id": "imss",
+      "type": "organisation",
+      "name": "IMSS",
+      "relation": "the public clinic I go to"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra ruiz",
+      "folder": "dra_ruiz"
+     },
+     {
+      "text": "the imss",
+      "folder": "imss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-05",
+    "text": "- naproxeno two times a day from dra ruiz, at least its cheap",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra ruiz",
+      "folder": "dra_ruiz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-10-12",
+    "text": "- still paying for the fonda, tlayudas chayo, it closed 2 years ago and i never recoverd",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "tlayudas_chayo",
+      "type": "organisation",
+      "name": "Tlayudas Chayo",
+      "relation": "the restaurant I opened that failed"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the fonda",
+      "folder": "tlayudas_chayo"
+     },
+     {
+      "text": "tlayudas chayo",
+      "folder": "tlayudas_chayo"
+     },
+     {
+      "text": "it",
+      "folder": "tlayudas_chayo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2024-10-12",
+    "text": "- owe the caja popular about 180 thousand pesos",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "caja_popular",
+      "type": "organisation",
+      "name": "Caja Popular",
+      "relation": "where I owe money"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the caja popular",
+      "folder": "caja_popular"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-10-12",
+    "text": "- take home is around 9 thousand a month, nothing with that debt",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2024-10-19",
+    "text": "- javier is the dispatcher at the base, 15 years there, knows everyones bussiness",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_desp",
+    "new_folders": [
+     {
+      "id": "javier_desp",
+      "type": "person",
+      "name": "Javier",
+      "relation": "the dispatcher at my bus base"
+     },
+     {
+      "id": "base",
+      "type": "place",
+      "name": "the base",
+      "relation": "the bus depot where I work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "javier",
+      "folder": "javier_desp"
+     },
+     {
+      "text": "the base",
+      "folder": "base"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2024-10-26",
+    "text": "- xime works the front desk at a hotel now, tips are terible",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ximena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-10-26",
+    "text": "- still living in the house chayo and i built, santa lucia del camino, 30 years there",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "casa",
+      "type": "place",
+      "name": "Santa Lucia house",
+      "relation": "my home"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the house",
+      "folder": "casa"
+     },
+     {
+      "text": "chayo",
+      "folder": "chayo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-11-02",
+    "text": "- went to the panteon for chayo with xime and my grandson\n- the boy carried the marigolds, hes 5 alredy",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "panteon",
+      "type": "place",
+      "name": "the panteon",
+      "relation": "where chayo is buried"
+     },
+     {
+      "id": "grandson",
+      "type": "person",
+      "name": null,
+      "relation": "my grandson"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the panteon",
+      "folder": "panteon"
+     },
+     {
+      "text": "chayo",
+      "folder": "chayo"
+     },
+     {
+      "text": "xime",
+      "folder": "ximena"
+     },
+     {
+      "text": "my grandson",
+      "folder": "grandson"
+     },
+     {
+      "text": "the boy",
+      "folder": "grandson"
+     },
+     {
+      "text": "hes",
+      "folder": "grandson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2024-11-02",
+    "text": "- hes named after me, gerardo too, so theres two geras at home. we call him gerardito",
+    "kind": "fact",
+    "about": "person",
+    "folder": "grandson",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "grandson",
+      "name": "Gerardo"
+     },
+     {
+      "folder": "grandson",
+      "alias": "Gerardito"
+     },
+     {
+      "folder": "grandson",
+      "alias": "Gera"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "hes",
+      "folder": "grandson"
+     },
+     {
+      "text": "him",
+      "folder": "grandson"
+     },
+     {
+      "text": "gerardito",
+      "folder": "grandson"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2024-11-09",
+    "text": "- xime has a new boyfriend, javier, an electrician. seems decent, brought tamales",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_elec",
+    "new_folders": [
+     {
+      "id": "javier_elec",
+      "type": "person",
+      "name": "Javier",
+      "relation": "Xime's boyfriend, an electrician"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     },
+     {
+      "text": "a new boyfriend",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "javier",
+      "folder": "javier_elec"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2024-11-16",
+    "text": "- moved from ruta 6 to ruta 12 starting monday, longer and worse trafic",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ruta_12",
+      "type": "thing",
+      "name": "Ruta 12",
+      "relation": "the route I was moved to"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ruta 6",
+      "folder": "ruta_6"
+     },
+     {
+      "text": "ruta 12",
+      "folder": "ruta_12"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2024-11-23",
+    "text": "- javier from the base says a raise is coming in january. ill beleive it when i see it",
+    "kind": "quote",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "javier from the base",
+      "folder": "javier_desp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2024-12-07",
+    "text": "- a man keeps calling about the loan and never says his name, i call him el cobrador",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cobrador",
+    "new_folders": [
+     {
+      "id": "cobrador",
+      "type": "person",
+      "name": null,
+      "relation": "the man who keeps calling me about my loan"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a man",
+      "folder": "cobrador"
+     },
+     {
+      "text": "his",
+      "folder": "cobrador"
+     },
+     {
+      "text": "him",
+      "folder": "cobrador"
+     },
+     {
+      "text": "el cobrador",
+      "folder": "cobrador"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2024-12-14",
+    "text": "- xime got layed off from the hotel, low season they said",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ximena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-01-04",
+    "text": "- don chucho the mechanic is the best in the valle, 40 years and never overcharged me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chucho",
+    "new_folders": [
+     {
+      "id": "chucho",
+      "type": "person",
+      "name": "Chucho",
+      "relation": "the mechanic who works on my bus"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "don chucho",
+      "folder": "chucho"
+     },
+     {
+      "text": "the mechanic",
+      "folder": "chucho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-01-11",
+    "text": "- they took unit 14 away, im on unit 22 now. newer but the seat is worse for my back",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "unit_22",
+      "type": "thing",
+      "name": "Unit 22",
+      "relation": "the bus I drive now"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "unit 14",
+      "folder": "unit_14"
+     },
+     {
+      "text": "unit 22",
+      "folder": "unit_22"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N12"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-01-11",
+    "text": "- beto from the base covers my day off, good guy but talks nonstop",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beto_cowork",
+    "new_folders": [
+     {
+      "id": "beto_cowork",
+      "type": "person",
+      "name": "Beto",
+      "relation": "a driver at the base who covers my day off"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "beto from the base",
+      "folder": "beto_cowork"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-01-18",
+    "text": "- xime started at a call center, 6 to 2, pays beter",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ximena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-01-18",
+    "text": "- beto, chayos brother, called again with another bussiness idea. no thanks, ive had enough of bussinesses",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beto_chayo",
+    "new_folders": [
+     {
+      "id": "beto_chayo",
+      "type": "person",
+      "name": "Beto",
+      "relation": "Chayo's brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "beto, chayos brother",
+      "folder": "beto_chayo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-01-25",
+    "text": "- beto borrowed 2000 pesos, says he pays friday",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "beto",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "beto_chayo",
+     "beto_cowork"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-01-26",
+    "text": "- the beto who borrowed the 2000 is chayos beto, not the one from the base. the base one has savings and never asks",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beto_chayo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the beto who borrowed the 2000",
+      "folder": "beto_chayo"
+     },
+     {
+      "text": "chayos beto",
+      "folder": "beto_chayo"
+     },
+     {
+      "text": "the one from the base",
+      "folder": "beto_cowork"
+     },
+     {
+      "text": "the base one",
+      "folder": "beto_cowork"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-02-01",
+    "text": "- january came and went, no raise. javier was just talkin",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "javier",
+      "folder": "javier_desp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11",
+     "N1"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-02-08",
+    "text": "- unit 22 is basically my second wife, hears all my complaints and never anwers back",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "unit_22",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "unit 22",
+      "folder": "unit_22"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-02-16",
+    "text": "- dra ruiz cut the naproxeno to once a day, my stomach was complaning",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra ruiz",
+      "folder": "dra_ruiz"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-02-22",
+    "text": "- don chucho charged me double for the same brake job as last year\n- didnt even look at me, used to talk football for an hour",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chucho",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "don chucho",
+      "folder": "chucho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-03-01",
+    "text": "- apparently the cooperativa is selling ruta 12 to a company from puebla, thats what they say at the base",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "cooperativa",
+    "new_folders": [
+     {
+      "id": "cooperativa",
+      "type": "organisation",
+      "name": null,
+      "relation": "the bus cooperative I drive for"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the cooperativa",
+      "folder": "cooperativa"
+     },
+     {
+      "text": "ruta 12",
+      "folder": "ruta_12"
+     },
+     {
+      "text": "the base",
+      "folder": "base"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-03-08",
+    "text": "- turns out the chucho ive been dealing with is jr, the son. don chucho the old man retired last year",
+    "kind": "correction",
+    "about": "person",
+    "folder": "chucho_jr",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "chucho",
+      "relation": "retired mechanic who used to run the shop"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the chucho ive been dealing with",
+      "folder": "chucho_jr"
+     },
+     {
+      "text": "jr",
+      "folder": "chucho_jr"
+     },
+     {
+      "text": "the son",
+      "folder": "chucho_jr"
+     },
+     {
+      "text": "don chucho",
+      "folder": "chucho"
+     },
+     {
+      "text": "the old man",
+      "folder": "chucho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "chucho",
+     "new_folder": {
+      "id": "chucho_jr",
+      "type": "person",
+      "name": "Chucho Jr",
+      "relation": "don chucho's son, runs the mechanic shop now"
+     },
+     "move": [
+      "s30"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-03-12",
+    "text": "- ulises, the 19 year old who washes buses at the base, helps me on saturdays. i call him mijo but he is not mine lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ulises",
+    "new_folders": [
+     {
+      "id": "ulises",
+      "type": "person",
+      "name": "Ulises",
+      "relation": "19 year old who washes buses at the base and helps me on saturdays"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ulises",
+      "folder": "ulises"
+     },
+     {
+      "text": "the base",
+      "folder": "base"
+     },
+     {
+      "text": "him",
+      "folder": "ulises"
+     },
+     {
+      "text": "mijo",
+      "folder": "ulises"
+     },
+     {
+      "text": "he",
+      "folder": "ulises"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-03-15",
+    "text": "- they cut my hours on ruta 12, take home is 8200 now",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ruta 12",
+      "folder": "ruta_12"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-03-22",
+    "text": "- leter from the caja popular signed by lic montes, says my account goes to recovery next month",
+    "kind": "fact",
+    "about": "person",
+    "folder": "montes",
+    "new_folders": [
+     {
+      "id": "montes",
+      "type": "person",
+      "name": "Montes",
+      "relation": "licenciado at the caja popular who signed my letter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the caja popular",
+      "folder": "caja_popular"
+     },
+     {
+      "text": "lic montes",
+      "folder": "montes"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-03-29",
+    "text": "- the boy was late again, third time this week",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the boy",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "grandson",
+     "ulises"
+    ],
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-03-30",
+    "text": "- ulises, not the little one. he overslept again, i told him get an alarm",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ulises",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ulises",
+      "folder": "ulises"
+     },
+     {
+      "text": "the little one",
+      "folder": "grandson"
+     },
+     {
+      "text": "he",
+      "folder": "ulises"
+     },
+     {
+      "text": "him",
+      "folder": "ulises"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9",
+     "N7"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-04-05",
+    "text": "- called the number for lic montes and he picked up. same voice as el cobrador, same guy",
+    "kind": "fact",
+    "about": "person",
+    "folder": "montes",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "lic montes",
+      "folder": "montes"
+     },
+     {
+      "text": "he",
+      "folder": "montes"
+     },
+     {
+      "text": "el cobrador",
+      "folder": "cobrador"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "montes",
+     "cobrador"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-04-12",
+    "text": "- javier retired from dispatch and the new dispatcher is lucia, young and strict",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lucia",
+    "new_folders": [
+     {
+      "id": "lucia",
+      "type": "person",
+      "name": "Lucia",
+      "relation": "the new dispatcher at my base"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "javier_desp",
+      "relation": "former dispatcher at my base, retired"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "javier",
+      "folder": "javier_desp"
+     },
+     {
+      "text": "the new dispatcher",
+      "folder": "lucia"
+     },
+     {
+      "text": "lucia",
+      "folder": "lucia"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-04-26",
+    "text": "- planning to retire next march, the cooperativa gives a small pension after 28 years",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the cooperativa",
+      "folder": "cooperativa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-05-03",
+    "text": "- xime broke up with javier, he got possesive. good, never liked how he talked to her",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ximena",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     },
+     {
+      "text": "javier",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "he",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "her",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-05-17",
+    "text": "- sold the house and paid the caja, only owe them about 40 thousand now",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the house",
+      "folder": "casa"
+     },
+     {
+      "text": "the caja",
+      "folder": "caja_popular"
+     },
+     {
+      "text": "them",
+      "folder": "caja_popular"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-05-24",
+    "text": "- javier left a voicemail, wants me to call back. no idea why",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "javier",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "javier_desp",
+     "javier_elec"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-05-25",
+    "text": "- it was xime's javier, the electrician. wants to apologize. told him apologize to her not me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "javier_elec",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime's javier",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "the electrician",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "him",
+      "folder": "javier_elec"
+     },
+     {
+      "text": "her",
+      "folder": "ximena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-06-14",
+    "text": "- moved in with xime and the little one, 3 boxes. my room was the old study",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "xime",
+      "folder": "ximena"
+     },
+     {
+      "text": "the little one",
+      "folder": "grandson"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2025-06-28",
+    "text": "- watching corazon de mezcal every night, the villain is called gerardo too lol. chayo would have laughed",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "corazon",
+    "new_folders": [
+     {
+      "id": "corazon",
+      "type": "thing",
+      "name": "Corazon de Mezcal",
+      "relation": "the telenovela I watch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "corazon de mezcal",
+      "folder": "corazon"
+     },
+     {
+      "text": "the villain",
+      "folder": "corazon"
+     },
+     {
+      "text": "chayo",
+      "folder": "chayo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2025-07-05",
+    "text": "- does the imss cover physio for the back? dra ruiz never said",
+    "kind": "question",
+    "about": "thing",
+    "folder": "imss",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the imss",
+      "folder": "imss"
+     },
+     {
+      "text": "dra ruiz",
+      "folder": "dra_ruiz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-07-19",
+    "text": "- asked about the pension, 2500 a month. cant retire, ill work till 72 at least",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2025-08-09",
+    "text": "- if i won the loteria id pay the caja in one go and sit down for a year",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the caja",
+      "folder": "caja_popular"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2025-08-30",
+    "text": "- correction, chayos beto is her cousin not her brother. i always mix her family up",
+    "kind": "correction",
+    "about": "person",
+    "folder": "beto_chayo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "beto_chayo",
+      "relation": "Chayo's cousin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "chayos beto",
+      "folder": "beto_chayo"
+     },
+     {
+      "text": "her cousin",
+      "folder": "beto_chayo"
+     }
+    ],
+    "replaces": [
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10"
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Same first name, two unrelated people",
+    "description": "Two Javiers (the dispatcher and Xime's boyfriend) and two Betos (a coworker and Chayo's relative) who are told apart only by context or a later clarification."
+   },
+   {
+    "id": "N2",
+    "name": "Role holder changes",
+    "description": "'the dispatcher' is Javier until he retires and then Lucia, so 'the new dispatcher' has to follow the role, not the old name."
+   },
+   {
+    "id": "N3",
+    "name": "Business named after a person",
+    "description": "'tlayudas chayo' is the failed restaurant named for his late wife Chayo, so 'chayo' alone can mean the business or the woman."
+   },
+   {
+    "id": "N4",
+    "name": "Speaker's own name belongs to others",
+    "description": "His grandson is also Gerardo ('gera') and a telenovela villain is called gerardo too, and neither is the user."
+   },
+   {
+    "id": "N5",
+    "name": "Father and son with the same name",
+    "description": "Don Chucho and his son Chucho Jr run the same mechanic shop, and statements filed under the father turn out to be about the son."
+   },
+   {
+    "id": "N6",
+    "name": "One person met under two descriptions",
+    "description": "An anonymous debt-collector caller and the named licenciado at the caja turn out to be the same man."
+   },
+   {
+    "id": "N7",
+    "name": "Endearment for a non-relative",
+    "description": "He calls a 19-year-old bus washer 'mijo' although his only child is a daughter."
+   },
+   {
+    "id": "N8",
+    "name": "Kin word in a joke about an object",
+    "description": "Calling the bus his 'second wife' is a joke and must not create a spouse."
+   },
+   {
+    "id": "N9",
+    "name": "Same phrase for two people",
+    "description": "'the boy' can be the grandson or the teenage helper at the base, and only a later line says which."
+   },
+   {
+    "id": "N10",
+    "name": "Relationship corrected later",
+    "description": "Beto is first called Chayo's brother and later corrected to her cousin."
+   },
+   {
+    "id": "N11",
+    "name": "Quoted promise later shown false",
+    "description": "The raise that Javier 'says' is coming never arrives."
+   },
+   {
+    "id": "N12",
+    "name": "Same slot, different physical object",
+    "description": "'my bus' is unit 14 and later unit 22, so being reassigned a vehicle is not the old one being repaired or renamed."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "where am i living now?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "which route do i drive these days?",
+    "type": "current",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "how much do i still owe the caja?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "can i retire yet?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "which bus am i on?",
+    "type": "current",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "what bus was i driving back in october 2024?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2024-10-20"
+   },
+   {
+    "id": "q7",
+    "text": "how much was my monthly pay before they cut my hours?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q8",
+    "text": "where was xime working in november 2024?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2024-11-15"
+   },
+   {
+    "id": "q9",
+    "text": "who does the scheduling at the base now?",
+    "type": "who",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which beto is the one that borrowed money from me, and how is he linked to chayo?",
+    "type": "who",
+    "answer_ids": [
+     "s25",
+     "s26",
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "which mechanic overcharged me on the brakes?",
+    "type": "who",
+    "answer_ids": [
+     "s30",
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "whats the name of the guy that chases me about the loan?",
+    "type": "who",
+    "answer_ids": [
+     "s18",
+     "s35",
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "what school does the little one go to?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "did xime find a new boyfriend after the electrician?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

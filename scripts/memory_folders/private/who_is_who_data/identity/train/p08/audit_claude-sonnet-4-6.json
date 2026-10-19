@@ -1,0 +1,748 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bslic",
+     "type": "organisation",
+     "name": "Busan Sign Language Interpreting Center",
+     "relation": "my employer"
+    },
+    {
+     "id": "ha_eun",
+     "type": "person",
+     "name": "Ha-eun",
+     "relation": "my team manager at the center"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "yuna",
+     "type": "person",
+     "name": "Yuna",
+     "relation": "my partner / girlfriend"
+    },
+    {
+     "id": "gwangalli_beach",
+     "type": "place",
+     "name": "Gwangalli Beach",
+     "relation": "local Busan beach"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sori_gil_cafe",
+   "new_folders": [
+    {
+     "id": "sori_gil_cafe",
+     "type": "organisation",
+     "name": "Sori-Gil Cafe",
+     "relation": "my former cafe business (liquidated)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_park",
+     "type": "person",
+     "name": "Dr. Park",
+     "relation": "my doctor at Haeundae Paik Hospital"
+    },
+    {
+     "id": "haeundae_paik_hospital",
+     "type": "organisation",
+     "name": "Haeundae Paik Hospital",
+     "relation": "hospital on my insurance list"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mediator_lee",
+     "type": "person",
+     "name": "Mediator Lee",
+     "relation": "debt mediator at municipal welfare center"
+    },
+    {
+     "id": "municipal_welfare_center",
+     "type": "place",
+     "name": "municipal welfare center",
+     "relation": "where I met mediator"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ksl_touch",
+     "type": "thing",
+     "name": "KSL-Touch",
+     "relation": "my legal terminology app (v1 on tablet)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "tae_sung",
+   "new_folders": [
+    {
+     "id": "tae_sung",
+     "type": "person",
+     "name": "Tae-sung",
+     "relation": "colleague at the center"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "project_barrierfree",
+     "type": "activity",
+     "name": "Project BarrierFree",
+     "relation": "pilot program I launched at the center"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ha_eun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tae_sung",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jihoon_deaf_center",
+     "type": "person",
+     "name": "Ji-hoon",
+     "relation": "youth coordinator at Busan Deaf Cultural Center"
+    },
+    {
+     "id": "busan_deaf_cultural_center",
+     "type": "organisation",
+     "name": "Busan Deaf Cultural Center",
+     "relation": "local cultural organisation"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "jihoon_bnk",
+   "new_folders": [
+    {
+     "id": "jihoon_bnk",
+     "type": "person",
+     "name": "Ji-hoon",
+     "relation": "BNK loan department officer chasing debt paperwork"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "jihoon_deaf_center",
+    "new_folder": {
+     "id": "jihoon_bnk",
+     "type": "person",
+     "name": "Ji-hoon",
+     "relation": "BNK loan department officer chasing debt paperwork"
+    },
+    "move": [
+     "s14"
+    ]
+   }
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "counselor_lee",
+     "type": "person",
+     "name": "Counselor Lee",
+     "relation": "legal aid counselor at legal aid desk"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": "ask",
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "dr_park",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "jihoon_deaf_center",
+    "jihoon_bnk"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mediator_lee",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "mediator_lee",
+    "counselor_lee"
+   ],
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "night_dispatch_team",
+     "type": "group",
+     "name": "Night Dispatch Team",
+     "relation": "team I do weekend on-call shifts with"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_park",
+   "new_folders": [
+    {
+     "id": "dr_park_minho",
+     "type": "person",
+     "name": "Dr. Park Min-ho",
+     "relation": "doctor who gave me knee injections at Paik Hospital"
+    },
+    {
+     "id": "dr_park_junseo",
+     "type": "person",
+     "name": "Dr. Park Jun-seo",
+     "relation": "surgeon performing my right knee replacement"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "dr_park",
+    "new_folder": {
+     "id": "dr_park_junseo",
+     "type": "person",
+     "name": "Dr. Park Jun-seo",
+     "relation": "surgeon performing my right knee replacement"
+    },
+    "move": [
+     "s22"
+    ]
+   }
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "project_barrierfree",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tae_sung",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "counselor_lee",
+   "new_folders": [
+    {
+     "id": "counselor_lee_jinwoo",
+     "type": "person",
+     "name": "Lee Jin-woo",
+     "relation": "legal aid counselor, brother of Mediator Lee Jin-soo"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "mediator_lee",
+    "new_folder": {
+     "id": "counselor_lee_jinwoo",
+     "type": "person",
+     "name": "Lee Jin-woo",
+     "relation": "legal aid counselor, brother of Mediator Lee Jin-soo"
+    },
+    "move": [
+     "s17",
+     "s18"
+    ]
+   }
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "municipal_disability_committee",
+     "type": "organisation",
+     "name": "Municipal Disability Committee",
+     "relation": "permanent civic committee I interpret for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "night_dispatch_team",
+   "new_folders": [
+    {
+     "id": "minji",
+     "type": "person",
+     "name": "Min-ji",
+     "relation": "Night Dispatch Team colleague, takes Seomyeon police beat"
+    },
+    {
+     "id": "dohyun",
+     "type": "person",
+     "name": "Do-hyun",
+     "relation": "Night Dispatch Team colleague, covers Sasang"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ha_eun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bnk_debt_account",
+     "type": "thing",
+     "name": "BNK Debt Recovery Account",
+     "relation": "my debt repayment account"
+    },
+    {
+     "id": "officer_park",
+     "type": "person",
+     "name": "Officer Park",
+     "relation": "BNK case agent managing my debt account"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tae_sung",
+   "new_folders": [
+    {
+     "id": "director_han",
+     "type": "person",
+     "name": "Director Han",
+     "relation": "director temporarily overseeing center operations"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "minji",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ha_eun",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mr_choi",
+     "type": "person",
+     "name": "Mr. Choi",
+     "relation": "person making old cafe property claims against me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "detective_kang",
+     "type": "person",
+     "name": "Detective Kang",
+     "relation": "fictional character in my crime screenplay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "busan_deaf_sports_committee",
+   "new_folders": [
+    {
+     "id": "busan_deaf_sports_committee",
+     "type": "organisation",
+     "name": "Busan Deaf Sports Committee",
+     "relation": "local sports organisation"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sori_gil_cafe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "haeundae_paik_hospital",
+   "new_folders": [
+    {
+     "id": "centum_ortho_pavilion",
+     "type": "place",
+     "name": "Centum Ortho Pavilion",
+     "relation": "new name/location for Haeundae Paik Hospital's joint rehab outpatient wing"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s35"
+  ],
+  "q2": [
+   "s38"
+  ],
+  "q3": [
+   "s16"
+  ],
+  "q4": [
+   "s19"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s8"
+  ],
+  "q7": [
+   "s22"
+  ],
+  "q8": [
+   "s26"
+  ],
+  "q9": [
+   "s15"
+  ],
+  "q10": [
+   "s40"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

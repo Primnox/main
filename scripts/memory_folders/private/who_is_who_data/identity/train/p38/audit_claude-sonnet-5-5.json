@@ -1,0 +1,779 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "vozaustral",
+     "type": "organisation",
+     "name": "VozAustral Contact Centre",
+     "relation": "my employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "matias",
+   "new_folders": [
+    {
+     "id": "matias",
+     "type": "person",
+     "name": "Matías",
+     "relation": "my partner"
+    },
+    {
+     "id": "cerro_home",
+     "type": "place",
+     "name": "our home on Cerro Concepción",
+     "relation": "where we live"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pedro_pascal",
+   "new_folders": [
+    {
+     "id": "pedro_pascal",
+     "type": "person",
+     "name": "Pedro Pascal",
+     "relation": "new quality supervisor at my workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "camila",
+   "new_folders": [
+    {
+     "id": "camila",
+     "type": "person",
+     "name": "Camila",
+     "relation": "my other partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "don_gonzalo",
+   "new_folders": [
+    {
+     "id": "don_gonzalo",
+     "type": "pet",
+     "name": "Don Gonzalo",
+     "relation": "ginger cat who visits our patio"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "uncle_belisario",
+   "new_folders": [
+    {
+     "id": "uncle_belisario",
+     "type": "person",
+     "name": "Uncle Belisario",
+     "relation": "my late mother's stepbrother"
+    },
+    {
+     "id": "mother",
+     "type": "person",
+     "name": null,
+     "relation": "my late mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "uncle_belisario",
+   "new_folders": [
+    {
+     "id": "playa_ancha_cottage",
+     "type": "place",
+     "name": "rental cottage in Playa Ancha",
+     "relation": "inherited from Uncle Belisario"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sony_xperia",
+     "type": "thing",
+     "name": "Sony Xperia",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sony_xperia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "palacio_baburizza",
+     "type": "place",
+     "name": "Palacio Baburizza",
+     "relation": "municipal museum I visited"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "soporte_puerto_central",
+   "new_folders": [
+    {
+     "id": "soporte_puerto_central",
+     "type": "group",
+     "name": "Soporte Puerto Central",
+     "relation": "collective pseudonym my team signs dispatches with"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lupo",
+   "new_folders": [
+    {
+     "id": "lupo",
+     "type": "person",
+     "name": "Lupo",
+     "relation": "acoustic guitarist who plays in Plaza Aníbal Pinto"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "motorola_edge",
+     "type": "thing",
+     "name": "Motorola Edge",
+     "relation": "my current phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8",
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ignacio_valenzuela",
+     "type": "person",
+     "name": "Ignacio Valenzuela",
+     "relation": "colleague from billing at my workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "vozaustral",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "camila",
+   "new_folders": [
+    {
+     "id": "alonso",
+     "type": "person",
+     "name": "Alonso",
+     "relation": "Camila's former partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ascensor_reina_victoria",
+     "type": "place",
+     "name": "Ascensor Reina Victoria",
+     "relation": "funicular where I saw an accident"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "uncle_belisario",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "lucia",
+     "type": "person",
+     "name": "Lucía",
+     "relation": "my younger sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "professor_morales",
+   "new_folders": [
+    {
+     "id": "professor_morales",
+     "type": "person",
+     "name": "Professor Morales",
+     "relation": "Lucía's academic supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "countess_beatrix",
+   "new_folders": [
+    {
+     "id": "countess_beatrix",
+     "type": "thing",
+     "name": "Countess Beatrix",
+     "relation": "my character in our tabletop campaign"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lucia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ignacio_valenzuela",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "ignacio_valenzuela",
+    "lupo"
+   ],
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "vozaustral",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "matias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bustos_agent",
+   "new_folders": [
+    {
+     "id": "bustos_agent",
+     "type": "person",
+     "name": "Señor Bustos",
+     "relation": "oversees our tenancy arrangements"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bustos_agent",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bustos_agent",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "bustos_agent",
+    "new_folder": {
+     "id": "bustos_hernan",
+     "type": "person",
+     "name": "Hernán Bustos",
+     "relation": "agent who oversees the Playa Ancha cottage"
+    },
+    "move": [
+     "s29"
+    ]
+   }
+  },
+  "s31": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "centro_materno",
+     "type": "organisation",
+     "name": "Centro Materno Porteño",
+     "relation": "fertility clinic where we are consulting"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_arismendi",
+     "type": "person",
+     "name": "Dr. Arismendi",
+     "relation": "fertility doctor at Centro Materno Porteño"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "don_claudio_varas",
+   "new_folders": [
+    {
+     "id": "don_claudio_varas",
+     "type": "person",
+     "name": "Don Claudio Varas",
+     "relation": "deputy registrar who stamped our inheritance waivers"
+    },
+    {
+     "id": "conservator_guzman",
+     "type": "person",
+     "name": "Conservator Guzmán",
+     "relation": "municipal conservator"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baby",
+   "new_folders": [
+    {
+     "id": "baby",
+     "type": "person",
+     "name": "el porotito",
+     "relation": "our planned baby with Matías and Camila"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pedro_cousin",
+   "new_folders": [
+    {
+     "id": "pedro_cousin",
+     "type": "person",
+     "name": "Pedro",
+     "relation": "my cousin from Quilpué"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "pedro_cousin",
+    "pedro_pascal"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pedro_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "don_gonzalo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gonzalo_carpenter",
+   "new_folders": [
+    {
+     "id": "gonzalo_carpenter",
+     "type": "person",
+     "name": "Gonzalo",
+     "relation": "carpenter hired to rebuild our deck railing"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "don_gonzalo",
+    "gonzalo_carpenter"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "don_gonzalo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s42"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "uncle_belisario",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "question",
+   "about": "person",
+   "folder": "uncle_belisario",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "bustos_agent",
+    "bustos_hernan"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bustos_hernan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "hypothetical",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "camila_ceramics_guild",
+     "type": "group",
+     "name": "Camila's ceramics guild",
+     "relation": "guild Camila belongs to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s26"
+  ],
+  "q2": [
+   "s13"
+  ],
+  "q3": [
+   "s47"
+  ],
+  "q4": [
+   "s30",
+   "s49"
+  ],
+  "q5": [
+   "s14"
+  ],
+  "q6": [
+   "s1"
+  ],
+  "q7": [
+   "s34"
+  ],
+  "q8": [
+   "s3"
+  ],
+  "q9": [
+   "s25",
+   "s12"
+  ],
+  "q10": [
+   "s5",
+   "s41"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

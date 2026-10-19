@@ -1,0 +1,1747 @@
+[
+ {
+  "scenario": "rumana-dhaka-callcentre",
+  "speaker": "Rumana",
+  "today": "2026-07-12",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "ConnectPoint support line, day shift 9 to 6. Bus from Mirpur takes 2 hrs each way, my back hates it.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "connectpoint",
+      "type": "organisation",
+      "name": "ConnectPoint",
+      "relation": "my employer, a call centre"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ConnectPoint",
+      "folder": "connectpoint"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-04",
+    "text": "Flat in Mirpur 10. Me, my husband Jashim, and Nasrin who is partner to both of us. Three adults, six years, works fine.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "household",
+      "type": "group",
+      "name": "our household",
+      "relation": "me, Jashim and Nasrin"
+     },
+     {
+      "id": "jashim",
+      "type": "person",
+      "name": "Jashim",
+      "relation": "my husband"
+     },
+     {
+      "id": "nasrin",
+      "type": "person",
+      "name": "Nasrin",
+      "relation": "my partner, and Jashim's partner too"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     60
+    ]
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-06",
+    "text": "Our bakery Crumb & Co closed Jan 2024. Still owe the bank 9 lakh taka. Jashim won't say the number out loud.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "crumb_co",
+      "type": "organisation",
+      "name": "Crumb & Co",
+      "relation": "our bakery that failed"
+     },
+     {
+      "id": "bank",
+      "type": "organisation",
+      "name": null,
+      "relation": "the bank that lent us the bakery loan"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Crumb & Co",
+      "folder": "crumb_co"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-11",
+    "text": "Biopsy back. Coeliac, confirmed. Dr Hasan at Square says no wheat, barley, nothing. Ever. Bye paratha.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_hasan",
+      "type": "person",
+      "name": "Dr Hasan",
+      "relation": "my gastroenterologist at Square hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Hasan",
+      "folder": "dr_hasan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-02",
+    "text": "We got a kitten! Grey, one ear bent. Named her Shona.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shona",
+    "new_folders": [
+     {
+      "id": "shona",
+      "type": "pet",
+      "name": "Shona",
+      "relation": "our grey kitten"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a kitten",
+      "folder": "shona"
+     },
+     {
+      "text": "Shona",
+      "folder": "shona"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-02",
+    "text": "Jashim calls Nasrin shona too. The cat has no idea who he means, lol.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nasrin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "nasrin",
+      "alias": "shona"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     },
+     {
+      "text": "shona",
+      "folder": "nasrin"
+     },
+     {
+      "text": "The cat",
+      "folder": "shona"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85,
+     "N4"
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-06",
+    "text": "Tania on the next row shares her tiffin with me every day. Always checks it's GF first. Sweet girl.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tania_row",
+    "new_folders": [
+     {
+      "id": "tania_row",
+      "type": "person",
+      "name": "Tania",
+      "relation": "colleague on the next row at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tania",
+      "folder": "tania_row"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-06",
+    "text": "Floor calls her Tanu btw.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tania_row",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tania_row",
+      "alias": "Tanu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "her",
+      "folder": "tania_row"
+     },
+     {
+      "text": "Tanu",
+      "folder": "tania_row"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-14",
+    "text": "Shirin apa leads our row, me and Tania both. Strict but fair. Kamal behind us is senior, knows every trick.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "shirin",
+    "new_folders": [
+     {
+      "id": "shirin",
+      "type": "person",
+      "name": "Shirin",
+      "relation": "my team lead at work"
+     },
+     {
+      "id": "kamal",
+      "type": "person",
+      "name": "Kamal",
+      "relation": "senior agent who sits behind my row"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shirin apa",
+      "folder": "shirin"
+     },
+     {
+      "text": "Tania",
+      "folder": "tania_row"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-20",
+    "text": "Sattar, our old flour man, wants 2 lakh. Phones every Sunday. Polite at least.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sattar",
+    "new_folders": [
+     {
+      "id": "sattar",
+      "type": "person",
+      "name": "Sattar",
+      "relation": "our old flour supplier, owed 2 lakh"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sattar",
+      "folder": "sattar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-09",
+    "text": "New QA hire, also called Tania. Not my row one. Quiet, glasses, reports to Habib sir.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tania_qa",
+    "new_folders": [
+     {
+      "id": "tania_qa",
+      "type": "person",
+      "name": "Tania",
+      "relation": "new QA colleague with glasses"
+     },
+     {
+      "id": "habib",
+      "type": "person",
+      "name": "Habib",
+      "relation": "head of QA, boss of the QA Tania"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "New QA hire",
+      "folder": "tania_qa"
+     },
+     {
+      "text": "my row one",
+      "folder": "tania_row"
+     },
+     {
+      "text": "Habib sir",
+      "folder": "habib"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-14",
+    "text": "Meeting the bank on Thursday about the loan. Taking Nasrin, she's the numbers one.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-17",
+    "text": "Bank agreed: 12k a month for 5 years. Penalty stays. Cried in the rickshaw, Nasrin held my hand.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bank",
+      "folder": "bank"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     44
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-22",
+    "text": "3B neighbour Mamun: tall, limps, blue Pulsar bike. Fixed our gas leak once for free. Good man.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mamun_nbr",
+    "new_folders": [
+     {
+      "id": "mamun_nbr",
+      "type": "person",
+      "name": "Mamun",
+      "relation": "neighbour in flat 3B"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mamun",
+      "folder": "mamun_nbr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-10",
+    "text": "Joined a badminton club near the stadium, evenings. Dr Hasan wants me moving.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "badminton_club",
+      "type": "group",
+      "name": "badminton club",
+      "relation": "my evening badminton club near the stadium"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a badminton club",
+      "folder": "badminton_club"
+     },
+     {
+      "text": "Dr Hasan",
+      "folder": "dr_hasan"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-10",
+    "text": "Club has a Mamun too. Tall, blue Pulsar, buys everyone tea after. Funny, same bike as 3B Mamun.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mamun_club",
+    "new_folders": [
+     {
+      "id": "mamun_club",
+      "type": "person",
+      "name": "Mamun",
+      "relation": "man at my badminton club"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a Mamun",
+      "folder": "mamun_club"
+     },
+     {
+      "text": "3B Mamun",
+      "folder": "mamun_nbr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-17",
+    "text": "Mamun was limping today, skipped the tea. Hope it's nothing.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mamun",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mamun_nbr",
+     "mamun_club"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-24",
+    "text": "Club Mamun dropped me home on his Pulsar, got off at our building too. So he IS the 3B Mamun! Small world.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mamun_nbr",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Club Mamun",
+      "folder": "mamun_club"
+     },
+     {
+      "text": "3B Mamun",
+      "folder": "mamun_nbr"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mamun_nbr",
+     "mamun_club"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-15",
+    "text": "Headset crackling again, third time this month. Customers think I'm underwater.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "headset_old",
+    "new_folders": [
+     {
+      "id": "headset_old",
+      "type": "thing",
+      "name": "work headset",
+      "relation": "my headset at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Headset",
+      "folder": "headset_old"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-28",
+    "text": "Headset finally died. Bought a Jabra myself, 4500 tk. Old one's in the bin.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "headset_jabra",
+      "type": "thing",
+      "name": "Jabra headset",
+      "relation": "my new headset at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Headset",
+      "folder": "headset_old"
+     },
+     {
+      "text": "a Jabra",
+      "folder": "headset_jabra"
+     },
+     {
+      "text": "Old one",
+      "folder": "headset_old"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-30",
+    "text": "Made khichuri in my own pot tonight. Jashim had three plates, Nasrin two. First normal dinner in weeks.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-03",
+    "text": "Night shift this month only, covering for Moni, she's in hospital. Back to days on Dec 1.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "moni",
+      "type": "person",
+      "name": "Moni",
+      "relation": "colleague I am covering for, in hospital"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Moni",
+      "folder": "moni"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-10",
+    "text": "Nasrin's sister Parveen says our rent goes up 10% from January. She saw the notice downstairs herself, so it's real.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "parveen",
+      "type": "person",
+      "name": "Parveen",
+      "relation": "Nasrin's sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nasrin's sister Parveen",
+      "folder": "parveen"
+     },
+     {
+      "text": "She",
+      "folder": "parveen"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-19",
+    "text": "Sattar says he can wait till Eid, no pressure.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "sattar",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sattar",
+      "folder": "sattar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-19",
+    "text": "Oh yes, no pressure at all. He only phoned four times today, such a relaxed man.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "sattar",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "sattar"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     433
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-06",
+    "text": "A man from the bank came to the flat today. Suit, folder, two big guys waiting on the stairs.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "recovery_visit",
+    "new_folders": [
+     {
+      "id": "recovery_visit",
+      "type": "event",
+      "name": "flat visit on 6 Dec",
+      "relation": "men who came to our flat on 6 December 2025"
+     },
+     {
+      "id": "recovery_man",
+      "type": "person",
+      "name": null,
+      "relation": "man in a suit who came to the flat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "A man from the bank",
+      "folder": "recovery_man"
+     },
+     {
+      "text": "the bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440,
+     "N3"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-06",
+    "text": "Nasrin kept him on the landing till I got home. He left a notice: 2.4 lakh in 30 days or they take Jashim's scooter. Jashim sat on the floor for an hour.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "recovery_visit",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     },
+     {
+      "text": "him",
+      "folder": "recovery_man"
+     },
+     {
+      "text": "He",
+      "folder": "recovery_man"
+     },
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-07",
+    "text": "Not the bank! Notice has Sattar's name on it. He sent his own men dressed up. Called Sattar, he says he 'only wants to talk'.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "recovery_man",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "recovery_man",
+      "relation": "man Sattar sent to collect his money"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the bank",
+      "folder": "bank"
+     },
+     {
+      "text": "Sattar",
+      "folder": "sattar"
+     },
+     {
+      "text": "He",
+      "folder": "sattar"
+     },
+     {
+      "text": "his own men",
+      "folder": "recovery_man"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54,
+     "N3"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-04",
+    "text": "Jashim's brother Motin paid 2 lakh into the loan. Bank says 6.4 lakh left now.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "motin",
+      "type": "person",
+      "name": "Motin",
+      "relation": "Jashim's brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jashim's brother Motin",
+      "folder": "motin"
+     },
+     {
+      "text": "Bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-27",
+    "text": "ConnectPoint is 'Orbit BD' now. New logo, same office, same chairs, same Kamal. Lol, rebrand.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "connectpoint",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "connectpoint",
+      "name": "Orbit BD"
+     },
+     {
+      "folder": "connectpoint",
+      "alias": "ConnectPoint"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "ConnectPoint",
+      "folder": "connectpoint"
+     },
+     {
+      "text": "Orbit BD",
+      "folder": "connectpoint"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-10",
+    "text": "Shirin apa's gone, Singapore. Kamal is our team lead now. Same Kamal, just a lanyard and a bigger chair.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kamal",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "kamal",
+      "relation": "my team lead at work"
+     },
+     {
+      "folder": "shirin",
+      "relation": "my former team lead, moved to Singapore"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Shirin apa",
+      "folder": "shirin"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     57
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-17",
+    "text": "Kamal says Tanu is moving to the training team. More pay, own desk.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "tania_row",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     },
+     {
+      "text": "Tanu",
+      "folder": "tania_row"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333,
+     "N1"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-19",
+    "text": "Told Tania from my row congrats on training. She had no clue. Ohh, Kamal meant QA Tania. Floor calls her Tanu, mine is just Tania. Mixed them up for months.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tania_qa",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tania_qa",
+      "alias": "Tanu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tania from my row",
+      "folder": "tania_row"
+     },
+     {
+      "text": "She",
+      "folder": "tania_row"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     },
+     {
+      "text": "QA Tania",
+      "folder": "tania_qa"
+     },
+     {
+      "text": "her",
+      "folder": "tania_qa"
+     },
+     {
+      "text": "mine",
+      "folder": "tania_row"
+     }
+    ],
+    "replaces": [
+     "s8",
+     "s32"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54,
+     "N1"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-25",
+    "text": "Told Tania next row about the debt. Only her. Nobody else on the floor knows, not even Kamal.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tania_row",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tania next row",
+      "folder": "tania_row"
+     },
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     331
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-02",
+    "text": "Tania asked how the debt thing is going. Brought me a GF cake from Banani, I nearly cried.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tania_row",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tania",
+      "folder": "tania_row"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     445
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-09",
+    "text": "Shona was up all night, wouldn't eat. Worried sick.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Shona",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "shona",
+     "nasrin"
+    ],
+    "cases": [
+     85,
+     "N4"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-09",
+    "text": "The cat I mean! Nasrin's fine, she snores through anything.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "shona",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The cat",
+      "folder": "shona"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85,
+     "N4"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-28",
+    "text": "Chaldal account is in Nasrin's name but all three of us order on it. History says Nasrin bought 2kg rice flour. That was me.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "chaldal_acct",
+    "new_folders": [
+     {
+      "id": "chaldal_acct",
+      "type": "thing",
+      "name": "Chaldal account",
+      "relation": "shared grocery account in Nasrin's name"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Chaldal account",
+      "folder": "chaldal_acct"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     228
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-18",
+    "text": "Jashim phoned from a number I didn't know. Accident, needs 10k on bKash NOW. Sent 3k while he was still talking.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "jashim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-18",
+    "text": "That wasn't Jashim! Called his real number, he picked up eating biryani at home. Voice clone, AI. I literally catch fraud calls for a living.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Jashim",
+      "folder": "jashim"
+     }
+    ],
+    "replaces": [
+     "s39"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-22",
+    "text": "They're two different men. Club Mamun lives in Uttara, the 3B one is a banker. Same bike model, that's it. Half of Dhaka rides a blue Pulsar.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mamun_club_man",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mamun_nbr",
+      "relation": "neighbour in flat 3B, a banker"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Club Mamun",
+      "folder": "mamun_club_man"
+     },
+     {
+      "text": "the 3B one",
+      "folder": "mamun_nbr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "mamun_nbr",
+     "new_folder": {
+      "id": "mamun_club_man",
+      "type": "person",
+      "name": "Mamun",
+      "relation": "man at my badminton club, lives in Uttara"
+     },
+     "move": [
+      "s16",
+      "s18"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-26",
+    "text": "Mamun invited the three of us for biryani on Friday. Will have to quiz him about the masala, gluten hides everywhere.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mamun",
+      "folder": "ask"
+     },
+     {
+      "text": "him",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mamun_nbr",
+     "mamun_club_man"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-30",
+    "text": "Club Mamun is actually Mahmud. Hall's so loud I misheard him for months. He's the one who invited us for biryani, he laughed at my sorry.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mamun_club_man",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mamun_club_man",
+      "name": "Mahmud"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Club Mamun",
+      "folder": "mamun_club_man"
+     },
+     {
+      "text": "him",
+      "folder": "mamun_club_man"
+     },
+     {
+      "text": "He",
+      "folder": "mamun_club_man"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-09",
+    "text": "Writing a short story for Nasrin's birthday. Narrator is Mala, a seamstress with a limp who hates tea. Not me, obviously.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "birthday_story",
+    "new_folders": [
+     {
+      "id": "birthday_story",
+      "type": "thing",
+      "name": "birthday story",
+      "relation": "story I am writing for Nasrin's birthday"
+     },
+     {
+      "id": "mala_story",
+      "type": "person",
+      "name": "Mala",
+      "relation": "fictional narrator of my birthday story"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     },
+     {
+      "text": "Narrator",
+      "folder": "mala_story"
+     },
+     {
+      "text": "Mala",
+      "folder": "mala_story"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     232
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-09",
+    "text": "Draft two: Mala's a bank clerk, no limp, drinks tea all day. Might keep both Malas and let Nasrin pick.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "mala_story",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mala",
+      "folder": "mala_story"
+     },
+     {
+      "text": "Nasrin",
+      "folder": "nasrin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     411
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "Bank restructured the loan: 8k a month for 8 years now. Still 6.4 lakh.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bank",
+      "folder": "bank"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-30",
+    "text": "From 1 June I'm on nights for good, 10pm to 7am. Orbit says whole team.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Orbit",
+      "folder": "connectpoint"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     42
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-04",
+    "text": "Are plain oats ok for coeliac or only the certified GF ones? Orbit canteen has porridge.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Orbit",
+      "folder": "connectpoint"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-12",
+    "text": "If Orbit moves the centre to Gazipur like people say, I'm out. Four hours of bus would kill my back.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Orbit",
+      "folder": "connectpoint"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-20",
+    "text": "HR moved me to the 4pm to 1am slot, permanent. Nights were wrecking me. Kamal fought for it.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kamal",
+      "folder": "kamal"
+     }
+    ],
+    "replaces": [
+     "s47"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Nickname on the wrong namesake",
+    "description": "A floor nickname (Tanu) is first attached to one of two colleagues called Tania, so a quoted job change gets pinned on her until a correction says the nickname and the move belong to the other Tania."
+   },
+   {
+    "id": "N2",
+    "name": "Look-alike attributes cause a merge",
+    "description": "Two men called Mamun share a build and a blue Pulsar, get merged on that basis, then are split again when it turns out they live in different places and have different jobs."
+   },
+   {
+    "id": "N3",
+    "name": "False claimed affiliation",
+    "description": "A visitor is taken to be from the bank because he looks the part and says so, but a later message shows he was sent by a private creditor."
+   },
+   {
+    "id": "N4",
+    "name": "Endearment equal to a pet's name",
+    "description": "The husband's pet name for the partner (shona) is also the cat's name, so a worried line about 'Shona' could be about either one."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "which hours am I working these days?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "how much do I still owe the bank and what's the monthly bit?",
+    "type": "current",
+    "answer_ids": [
+     "s29",
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who's in charge of my team at work now?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what's my workplace called these days?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "what headset am I using on calls?",
+    "type": "current",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "was I on days or nights around the 20th of October last year?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-10-20"
+   },
+   {
+    "id": "q7",
+    "text": "how much a month had the bank agreed on back in early August last year?",
+    "type": "past",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q8",
+    "text": "who was the team lead of the Tania sitting next to me, as of mid-January?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q9",
+    "text": "which Tania is getting moved to the training team?",
+    "type": "who",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "what does the neighbour in 3B do for work?",
+    "type": "who",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "who was behind the men who turned up at the flat in December?",
+    "type": "who",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "what's the badminton guy with the blue bike really called, and where does he live?",
+    "type": "who",
+    "answer_ids": [
+     "s41",
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "what does Nasrin do for work?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "when's my next check-up with Dr Hasan?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,1860 @@
+[
+ {
+  "scenario": "yolanda-durban-rector",
+  "speaker": "Yolanda",
+  "today": "2026-08-16",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "so my sister Busi finally moved in with me at the rectory after her lease fell through and now there are two grown women sharing one geyser and I have already lost the shower war",
+    "kind": "fact",
+    "about": "person",
+    "folder": "busi",
+    "new_folders": [
+     {
+      "id": "busi",
+      "type": "person",
+      "name": "Busi",
+      "relation": "my sister"
+     },
+     {
+      "id": "rectory",
+      "type": "place",
+      "name": "the rectory",
+      "relation": "where I live"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my sister Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "the rectory",
+      "folder": "rectory"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-19",
+    "text": "my Samsung A54 hit the floor during the seven am service and the screen is now a spiderweb which is great because I was literally mid blessing at the time",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [
+     {
+      "id": "phone_samsung",
+      "type": "thing",
+      "name": "Samsung A54",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my Samsung A54",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-02",
+    "text": "so I bought a screen kit online and tried to swap the screen on the Samsung myself with a youtube video and a butter knife and I snapped the ribbon cable so now it is just black",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Samsung",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "it",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     348
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-05",
+    "text": "Sam's Cell Repairs on Musgrave put a proper screen in for R1400 and the Samsung is alive again and they did not even mock me which was very Christian of them",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [
+     {
+      "id": "sams_repairs",
+      "type": "organisation",
+      "name": "Sam's Cell Repairs",
+      "relation": "the phone repair shop I use"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sam's Cell Repairs on Musgrave",
+      "folder": "sams_repairs"
+     },
+     {
+      "text": "the Samsung",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "they",
+      "folder": "sams_repairs"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     253,
+     348
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-12",
+    "text": "still not right since the covid in december officially it is long covid and I call it Lent that never ended I need to sit down after every second hymn",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-10",
+    "text": "my people's warden Sipho Dlamini at St Columba's runs the rota like a small military junta and treats me the twenty five year old rector like a work experience kid",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sipho_warden",
+    "new_folders": [
+     {
+      "id": "sipho_warden",
+      "type": "person",
+      "name": "Sipho Dlamini",
+      "relation": "my people's warden"
+     },
+     {
+      "id": "st_columbas",
+      "type": "organisation",
+      "name": "St Columba's",
+      "relation": "my parish"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my people's warden Sipho Dlamini",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "St Columba's",
+      "folder": "st_columbas"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-10",
+    "text": "Busi calls him Chief for some reason and now I cannot stop either",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sipho_warden",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "sipho_warden",
+      "alias": "Chief"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "him",
+      "folder": "sipho_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-14",
+    "text": "Sipho was blunt again says two hours upright on a Sunday is my absolute limit and evensong has to go and then he offered me a lift to the car park like I am made of glass",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sipho_warden",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sipho",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "he",
+      "folder": "sipho_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-14",
+    "text": "also Sipho moved my Tuesday appointment to two pm which is a mercy because mornings are impossible right now",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sipho_warden",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sipho",
+      "folder": "sipho_warden"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-20",
+    "text": "my gran Nokuthula is 88 and has had two falls this year so Busi and I take turns going down to see her on Saturdays",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nokuthula_gran",
+    "new_folders": [
+     {
+      "id": "nokuthula_gran",
+      "type": "person",
+      "name": "Nokuthula",
+      "relation": "my gran"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my gran Nokuthula",
+      "folder": "nokuthula_gran"
+     },
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "her",
+      "folder": "nokuthula_gran"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-01",
+    "text": "Mrs Pillay is my rector's warden and also edits the Columba Courier our monthly parish newsletter and she corrects my grammar in red pen like it is nineteen seventy four",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mrs_pillay",
+    "new_folders": [
+     {
+      "id": "mrs_pillay",
+      "type": "person",
+      "name": "Mrs Pillay",
+      "relation": "my rector's warden"
+     },
+     {
+      "id": "courier",
+      "type": "thing",
+      "name": "Columba Courier",
+      "relation": "the monthly parish newsletter, edited by Mrs Pillay"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs Pillay",
+      "folder": "mrs_pillay"
+     },
+     {
+      "text": "the Columba Courier",
+      "folder": "courier"
+     },
+     {
+      "text": "she",
+      "folder": "mrs_pillay"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     56,
+     264
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-15",
+    "text": "Gogo Ndlovu is 91 our oldest parishioner sits front left and corrects my sermons with a cough and the whole parish just calls her Gogo",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gogo_ndlovu",
+    "new_folders": [
+     {
+      "id": "gogo_ndlovu",
+      "type": "person",
+      "name": "Gogo Ndlovu",
+      "relation": "oldest parishioner at St Columba's"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "gogo_ndlovu",
+      "alias": "Gogo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gogo Ndlovu",
+      "folder": "gogo_ndlovu"
+     },
+     {
+      "text": "her",
+      "folder": "gogo_ndlovu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-30",
+    "text": "Gogo is back in hospital with her chest I am going in after the ten am with grapes and a long face",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gogo",
+      "folder": "ask"
+     },
+     {
+      "text": "her",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "nokuthula_gran",
+     "gogo_ndlovu"
+    ],
+    "cases": [
+     109,
+     422,
+     "N3"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-30",
+    "text": "sorry that was my gran I have called Nokuthula Gogo my whole life Ndlovu only gets Gogo from the parish",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nokuthula_gran",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "nokuthula_gran",
+      "alias": "Gogo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my gran",
+      "folder": "nokuthula_gran"
+     },
+     {
+      "text": "Nokuthula Gogo",
+      "folder": "nokuthula_gran"
+     },
+     {
+      "text": "Ndlovu",
+      "folder": "gogo_ndlovu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51,
+     422,
+     "N3"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-06",
+    "text": "ok correction the Sipho who keeps telling me to rest isn't the warden he's Dr Sipho Mokoena at the long covid clinic I've dictated both under one name for months and I blame autocorrect",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sipho_dr",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Sipho who keeps telling me to rest",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "the warden",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "Dr Sipho Mokoena",
+      "folder": "sipho_dr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "sipho_warden",
+     "new_folder": {
+      "id": "sipho_dr",
+      "type": "person",
+      "name": "Dr Sipho Mokoena",
+      "relation": "my long covid doctor"
+     },
+     "move": [
+      "s8",
+      "s9"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-06",
+    "text": "he runs the Tuesday long covid clinic at Wentworth under a Dr Pather who I am convinced lives there",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sipho_dr",
+    "new_folders": [
+     {
+      "id": "dr_pather",
+      "type": "person",
+      "name": "Dr Pather",
+      "relation": "head of the Wentworth long covid clinic, Dr Sipho's boss"
+     },
+     {
+      "id": "wentworth_clinic",
+      "type": "organisation",
+      "name": "Wentworth long covid clinic",
+      "relation": "where my doctor works"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "he",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Wentworth",
+      "folder": "wentworth_clinic"
+     },
+     {
+      "text": "Dr Pather",
+      "folder": "dr_pather"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "Dr Sipho started me on low dose naltrexone 1.5 mg at night apparently it is a drug for bigger problems than being tired in a cassock",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Sipho",
+      "folder": "sipho_dr"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-11",
+    "text": "if Mrs Pillay edits one more of my sermons I will preach straight out of the Courier and let her proofread the Holy Spirit",
+    "kind": "joke",
+    "about": "person",
+    "folder": "mrs_pillay",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mrs Pillay",
+      "folder": "mrs_pillay"
+     },
+     {
+      "text": "the Courier",
+      "folder": "courier"
+     },
+     {
+      "text": "her",
+      "folder": "mrs_pillay"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-25",
+    "text": "Loaves our Thursday soup kitchen at St Columba's was started by Fr Aubrey way back in 2011 and he retired to Scottburgh and still phones to check we are doing it his way",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "loaves",
+    "new_folders": [
+     {
+      "id": "loaves",
+      "type": "activity",
+      "name": "Loaves",
+      "relation": "the Thursday soup kitchen at my parish"
+     },
+     {
+      "id": "fr_aubrey",
+      "type": "person",
+      "name": "Fr Aubrey",
+      "relation": "my predecessor as rector"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Loaves",
+      "folder": "loaves"
+     },
+     {
+      "text": "St Columba's",
+      "folder": "st_columbas"
+     },
+     {
+      "text": "Fr Aubrey",
+      "folder": "fr_aubrey"
+     },
+     {
+      "text": "he",
+      "folder": "fr_aubrey"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-25",
+    "text": "Loaves is legally mine to run now Fr Aubrey signed the lot over to the rector when he left so I inherited a soup kitchen and about four hundred tins of chickpeas",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "loaves",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Loaves",
+      "folder": "loaves"
+     },
+     {
+      "text": "Fr Aubrey",
+      "folder": "fr_aubrey"
+     },
+     {
+      "text": "he",
+      "folder": "fr_aubrey"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-22",
+    "text": "Moses Busi's robot vacuum has stopped responding to anything and I think the poor thing is dead we are having a short service tonight",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "moses",
+    "new_folders": [
+     {
+      "id": "moses",
+      "type": "thing",
+      "name": "Moses",
+      "relation": "Busi's robot vacuum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Moses",
+      "folder": "moses"
+     },
+     {
+      "text": "Busi's",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-23",
+    "text": "update Moses is fine it was the controller the remote had flat batteries and I spent an entire evening mourning a vacuum so nobody tell the congregation",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "moses",
+    "new_folders": [
+     {
+      "id": "moses_remote",
+      "type": "thing",
+      "name": null,
+      "relation": "the remote controller for Moses"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Moses",
+      "folder": "moses"
+     },
+     {
+      "text": "the controller",
+      "folder": "moses_remote"
+     },
+     {
+      "text": "the remote",
+      "folder": "moses_remote"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     230
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-02",
+    "text": "Kabelo's Saturday D&D game just revealed that Lord Vexis the villain is secretly the missing duke in disguise and I gasped in a way that is frankly inappropriate for a priest",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "vexis",
+    "new_folders": [
+     {
+      "id": "kabelo",
+      "type": "person",
+      "name": "Kabelo",
+      "relation": "friend who runs my Saturday D&D game"
+     },
+     {
+      "id": "dnd_game",
+      "type": "activity",
+      "name": "Saturday D&D game",
+      "relation": "Kabelo's campaign that I play in"
+     },
+     {
+      "id": "vexis",
+      "type": "thing",
+      "name": "Lord Vexis",
+      "relation": "villain in Kabelo's D&D campaign"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kabelo's",
+      "folder": "kabelo"
+     },
+     {
+      "text": "D&D game",
+      "folder": "dnd_game"
+     },
+     {
+      "text": "Lord Vexis",
+      "folder": "vexis"
+     },
+     {
+      "text": "the missing duke",
+      "folder": "vexis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-09",
+    "text": "Kabelo has renamed Lord Vexis to Baron Mthembu for the rest of the arc now the duke thing is out same villain new hat and my notes look like a crime scene",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "vexis",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "vexis",
+      "name": "Baron Mthembu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Kabelo",
+      "folder": "kabelo"
+     },
+     {
+      "text": "Lord Vexis",
+      "folder": "vexis"
+     },
+     {
+      "text": "Baron Mthembu",
+      "folder": "vexis"
+     },
+     {
+      "text": "the duke",
+      "folder": "vexis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     412
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-14",
+    "text": "Ugogo ushonile namhlanje ekuseni Busi rang at five and I am doing the funeral myself because of course I am",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nokuthula_gran",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ugogo",
+      "folder": "nokuthula_gran"
+     },
+     {
+      "text": "Busi",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     422
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Ugogo's will is out her flat in Umbilo comes to me but only if I keep it for five years and if I sell before that it goes to Busi a very Christian clause",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "gogo_flat",
+      "type": "thing",
+      "name": "Umbilo flat",
+      "relation": "flat left to me by my gran"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ugogo",
+      "folder": "nokuthula_gran"
+     },
+     {
+      "text": "her flat in Umbilo",
+      "folder": "gogo_flat"
+     },
+     {
+      "text": "Busi",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323,
+     422
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-05",
+    "text": "the archdeacon rang again about the parish share says we are R40000 behind and I told him that is what faith is for and he did not laugh",
+    "kind": "fact",
+    "about": "person",
+    "folder": "archdeacon_unnamed",
+    "new_folders": [
+     {
+      "id": "archdeacon_unnamed",
+      "type": "person",
+      "name": null,
+      "relation": "my archdeacon"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the archdeacon",
+      "folder": "archdeacon_unnamed"
+     },
+     {
+      "text": "him",
+      "folder": "archdeacon_unnamed"
+     },
+     {
+      "text": "he",
+      "folder": "archdeacon_unnamed"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-02-18",
+    "text": "Venerable Mbatha chaired the deanery chapter and told three jokes all about bishops none of them funny and he delivered them like a very bored vice president",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mbatha",
+    "new_folders": [
+     {
+      "id": "mbatha",
+      "type": "person",
+      "name": "Venerable Mbatha",
+      "relation": "chairs the deanery chapter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Venerable Mbatha",
+      "folder": "mbatha"
+     },
+     {
+      "text": "he",
+      "folder": "mbatha"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-02-18",
+    "text": "turns out Mbatha IS the archdeacon the one who keeps ringing about the parish share same man I feel slow",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mbatha",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mbatha",
+      "relation": "my archdeacon"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mbatha",
+      "folder": "mbatha"
+     },
+     {
+      "text": "the archdeacon",
+      "folder": "mbatha"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "mbatha",
+     "archdeacon_unnamed"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51,
+     260
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-12",
+    "text": "the warden says the double booking is my fault which is rich because I do not even own a diary",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the warden",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sipho_warden",
+     "mrs_pillay"
+    ],
+    "cases": [
+     56
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-20",
+    "text": "apparently Mbatha retires in June and someone from Pinetown takes over Busi heard it at the salon so it is basically scripture",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "mbatha",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mbatha",
+      "folder": "mbatha"
+     },
+     {
+      "text": "Busi",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-03",
+    "text": "the estate finally paid out R480000 landed in my Capitec savings this morning and I stared at it for a full minute and then went to pray or maybe lie down hard to tell",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "capitec",
+      "type": "organisation",
+      "name": "Capitec",
+      "relation": "my bank"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Capitec",
+      "folder": "capitec"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-20",
+    "text": "I ran the rectory roof repair through my budget spreadsheet to see what happens and the model says I would have R212000 left but that is the spreadsheet only I have not paid anyone anything",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the rectory roof",
+      "folder": "rectory"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     408
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-02",
+    "text": "Busi says Sipho is quitting as warden to go and run the diocesan office she heard it in a queue so that is either gospel or gossip",
+    "kind": "quote",
+    "about": "person",
+    "folder": "sipho_warden",
+    "new_folders": [
+     {
+      "id": "diocesan_office",
+      "type": "organisation",
+      "name": "the diocesan office",
+      "relation": "the diocese's administration office"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "Sipho",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "the diocesan office",
+      "folder": "diocesan_office"
+     },
+     {
+      "text": "she",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1,
+     "N2",
+     79
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-09",
+    "text": "had a crash at the ten am legs like wet cement and the whole room tilting and Busi was in the pews and says I looked completely normal so apparently I am an Oscar winner",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Busi",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-16",
+    "text": "Dr Sipho and Embatha both texted me this week and he said I should take a proper sabbatical which from a man who has never had one is rich",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Sipho",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Embatha",
+      "folder": "mbatha"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "sipho_dr",
+     "mbatha"
+    ],
+    "cases": [
+     109,
+     "N4"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-24",
+    "text": "Dr Sipho doubled the naltrexone to 3 mg and I feel like I have been politely run over by a bus",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Sipho",
+      "folder": "sipho_dr"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-06-03",
+    "text": "the Samsung is limping charger port gone and the battery is more of a rumour so I ordered a Pixel 8a online with some of Ugogo's money delivery in three to five days ie whenever",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "phone_pixel",
+      "type": "thing",
+      "name": "Pixel 8a",
+      "relation": "my new phone, on order"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Samsung",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "a Pixel 8a",
+      "folder": "phone_pixel"
+     },
+     {
+      "text": "Ugogo's",
+      "folder": "nokuthula_gran"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-07",
+    "text": "the Pixel arrived today four days two more than my faith and the Capitec app refused to work until I removed the Samsung from my profile banks think my phone is me",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_pixel",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Pixel",
+      "folder": "phone_pixel"
+     },
+     {
+      "text": "the Capitec app",
+      "folder": "capitec"
+     },
+     {
+      "text": "the Samsung",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     256,
+     245
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-07",
+    "text": "the old one is in the kitchen drawer with the dead batteries and a spare Bible",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old one",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-02",
+    "text": "the old Samsung is Busi's now I gave it to her for her dance class playlists so a phone with no charger port gets a second career",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old Samsung",
+      "folder": "phone_samsung"
+     },
+     {
+      "text": "Busi's",
+      "folder": "busi"
+     },
+     {
+      "text": "it",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s40"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-05",
+    "text": "correction on the gossip it is Dr Sipho who is leaving Wentworth is moving him to Greys in Pietermaritzburg under a Prof Zondi and the warden is going nowhere thank God",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sipho_dr",
+    "new_folders": [
+     {
+      "id": "prof_zondi",
+      "type": "person",
+      "name": "Prof Zondi",
+      "relation": "Dr Sipho's new boss at Greys"
+     },
+     {
+      "id": "greys_hospital",
+      "type": "organisation",
+      "name": "Greys",
+      "relation": "the hospital in Pietermaritzburg where Dr Sipho is moving"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Sipho",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Wentworth",
+      "folder": "wentworth_clinic"
+     },
+     {
+      "text": "him",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Greys",
+      "folder": "greys_hospital"
+     },
+     {
+      "text": "Prof Zondi",
+      "folder": "prof_zondi"
+     },
+     {
+      "text": "the warden",
+      "folder": "sipho_warden"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1,
+     "N2",
+     79
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-05",
+    "text": "and the Chief thing was also wrong the clinic staff call Dr Sipho Chief and Busi picked it up when she drove me in my warden is just Sipho or Mr Dlamini when he is cross",
+    "kind": "correction",
+    "about": "person",
+    "folder": "sipho_dr",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "sipho_dr",
+      "alias": "Chief"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the Chief thing",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Dr Sipho",
+      "folder": "sipho_dr"
+     },
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "my warden",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "Mr Dlamini",
+      "folder": "sipho_warden"
+     },
+     {
+      "text": "he",
+      "folder": "sipho_warden"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1",
+     1
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-12",
+    "text": "Mbatha retired on Friday and the new archdeacon is Venerable Reddy from Pinetown lovely man asked about my parish share within four minutes",
+    "kind": "fact",
+    "about": "person",
+    "folder": "reddy",
+    "new_folders": [
+     {
+      "id": "reddy",
+      "type": "person",
+      "name": "Venerable Reddy",
+      "relation": "my archdeacon"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mbatha",
+      "folder": "mbatha"
+     },
+     {
+      "text": "the new archdeacon",
+      "folder": "reddy"
+     },
+     {
+      "text": "Venerable Reddy",
+      "folder": "reddy"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     260
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-26",
+    "text": "Busi sold the old Samsung online for R900 and bought herself a speaker which she says was the plan all along the audacity",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "phone_samsung",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "the old Samsung",
+      "folder": "phone_samsung"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-30",
+    "text": "handed Loaves over to Lwazi she has run the Thursday volunteers for two years and I only sign the cheques now",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "loaves",
+    "new_folders": [
+     {
+      "id": "lwazi",
+      "type": "person",
+      "name": "Lwazi",
+      "relation": "runs the Loaves volunteers"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Loaves",
+      "folder": "loaves"
+     },
+     {
+      "text": "Lwazi",
+      "folder": "lwazi"
+     },
+     {
+      "text": "she",
+      "folder": "lwazi"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-02",
+    "text": "the diocesan office email says synod is on the 12th of September",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "synod",
+    "new_folders": [
+     {
+      "id": "synod",
+      "type": "event",
+      "name": "diocesan synod",
+      "relation": "the diocesan synod I am due to attend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the diocesan office",
+      "folder": "diocesan_office"
+     },
+     {
+      "text": "synod",
+      "folder": "synod"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-05",
+    "text": "the August Courier has synod on the 19th of September so it is either Mrs Pillay's typo or the diocese is lying to me",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "synod",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the August Courier",
+      "folder": "courier"
+     },
+     {
+      "text": "synod",
+      "folder": "synod"
+     },
+     {
+      "text": "Mrs Pillay's",
+      "folder": "mrs_pillay"
+     },
+     {
+      "text": "the diocese",
+      "folder": "diocesan_office"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79,
+     264
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-08-08",
+    "text": "do I put the rates on the Umbilo flat in my name or Busi's seeing the will says it goes to her if I sell",
+    "kind": "question",
+    "about": "thing",
+    "folder": "gogo_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Umbilo flat",
+      "folder": "gogo_flat"
+     },
+     {
+      "text": "Busi's",
+      "folder": "busi"
+     },
+     {
+      "text": "her",
+      "folder": "busi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     323
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-12",
+    "text": "Friday I am driving Busi down to clear the last of Ugogo's cupboards she is bringing sandwiches and I am bringing a sulk",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Busi",
+      "folder": "busi"
+     },
+     {
+      "text": "Ugogo's",
+      "folder": "nokuthula_gran"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Nickname recorded against the wrong namesake",
+    "description": "A sibling's nickname (Chief) is noted for one Sipho, but it really belongs to the other Sipho, so the alias has to move and the first note stops being true."
+   },
+   {
+    "id": "N2",
+    "name": "Gossip uses the usual referent of a common first name",
+    "description": "A relayed job-change rumour about just 'Sipho' gets pinned on the Sipho the teller usually means, when the news was actually about the other one."
+   },
+   {
+    "id": "N3",
+    "name": "Kinship term doubles as a name",
+    "description": "Gogo is the user's word for her own gran and also what the whole parish calls an unrelated 91-year-old, so the bare word could be either woman."
+   },
+   {
+    "id": "N4",
+    "name": "Dictation misspells a known name",
+    "description": "Voice dictation turns Mbatha into Embatha, so the new spelling must be recognised as the same man rather than a new person."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "which phone am I using these days?",
+    "type": "current",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "where did my old Samsung end up?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who is my archdeacon at the moment?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "how much naltrexone am I on now?",
+    "type": "current",
+    "answer_ids": [
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who looks after the Thursday soup kitchen these days?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "what dose of naltrexone was I taking at the end of last year?",
+    "type": "past",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": "2025-12-31"
+   },
+   {
+    "id": "q7",
+    "text": "back in May who did my long covid doctor answer to?",
+    "type": "past",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": "2026-05-15"
+   },
+   {
+    "id": "q8",
+    "text": "which phone was I carrying around in March?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2026-03-01"
+   },
+   {
+    "id": "q9",
+    "text": "who originally got the Thursday soup kitchen going?",
+    "type": "who",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which Sipho is the one the clinic staff call Chief?",
+    "type": "who",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "which of my two Siphos is leaving for Pietermaritzburg?",
+    "type": "who",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "when I say Gogo who do I actually mean?",
+    "type": "who",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "did I ever pay a contractor to fix the rectory roof?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "what is Dr Pather's first name?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

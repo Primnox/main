@@ -1,0 +1,1927 @@
+[
+ {
+  "scenario": "ayo-halifax-museum-guard",
+  "speaker": "Ayo",
+  "today": "2026-08-11",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-12",
+    "text": "Ok baseline: I'm 37, museum guard in Halifax, single parent to Temi (9). Hearing aids since 2022, so yes I selectively listen.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "temi",
+      "type": "person",
+      "name": "Temi",
+      "relation": "my daughter"
+     },
+     {
+      "id": "museum",
+      "type": "organisation",
+      "name": null,
+      "relation": "the museum where I work as a guard"
+     },
+     {
+      "id": "halifax",
+      "type": "place",
+      "name": "Halifax",
+      "relation": "the city I live in"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "museum",
+      "folder": "museum"
+     },
+     {
+      "text": "Halifax",
+      "folder": "halifax"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-12",
+    "text": "My manager at the museum is Gerald, been there since the Titanic. Still calls radios 'wireless sets'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gerald",
+    "new_folders": [
+     {
+      "id": "gerald",
+      "type": "person",
+      "name": "Gerald",
+      "relation": "my manager at the museum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My manager",
+      "folder": "gerald"
+     },
+     {
+      "text": "the museum",
+      "folder": "museum"
+     },
+     {
+      "text": "Gerald",
+      "folder": "gerald"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-14",
+    "text": "Student loan is at 16.2k rn. Paying 380/mo so I'm done roughly when Temi starts uni, how romantic.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Temi",
+      "folder": "temi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-16",
+    "text": "Sunday dinner at Mummy's is every single week, non-negotiable. Auntie Bisi shows up w/ moi moi most weeks.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sunday_dinner",
+    "new_folders": [
+     {
+      "id": "mummy",
+      "type": "person",
+      "name": "Mummy",
+      "relation": "my mother"
+     },
+     {
+      "id": "sunday_dinner",
+      "type": "event",
+      "name": "Sunday dinner at Mummy's",
+      "relation": "weekly family dinner I go to"
+     },
+     {
+      "id": "bisi",
+      "type": "person",
+      "name": "Bisi",
+      "relation": "my aunt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sunday dinner",
+      "folder": "sunday_dinner"
+     },
+     {
+      "text": "Mummy's",
+      "folder": "mummy"
+     },
+     {
+      "text": "Auntie Bisi",
+      "folder": "bisi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46,
+     416
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-20",
+    "text": "Temi has piano every Thursday 4pm w/ Ruth. 45 min of Heart and Soul on loop, thank god my aids have a volume control.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "piano_lessons",
+    "new_folders": [
+     {
+      "id": "ruth_piano",
+      "type": "person",
+      "name": "Ruth",
+      "relation": "Temi's piano teacher"
+     },
+     {
+      "id": "piano_lessons",
+      "type": "activity",
+      "name": "Temi's piano lessons",
+      "relation": "Temi's weekly piano lessons"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "piano every Thursday 4pm",
+      "folder": "piano_lessons"
+     },
+     {
+      "text": "Ruth",
+      "folder": "ruth_piano"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-27",
+    "text": "Temi calls Ruth 'Rue' now, bc she's 9 and thinks it sounds sophisticated. Ruth just lets it slide.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruth_piano",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ruth_piano",
+      "alias": "Rue"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "Ruth",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "Rue",
+      "folder": "ruth_piano"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-02",
+    "text": "Gerald roped me into the museum's accessibility group bc hearing aids = expert, apparently. Four of us: me, Gerald, Marguerite from education, and Mr. Kim.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "access_grp",
+    "new_folders": [
+     {
+      "id": "access_grp",
+      "type": "group",
+      "name": "accessibility group",
+      "relation": "museum working group I'm in"
+     },
+     {
+      "id": "marguerite",
+      "type": "person",
+      "name": "Marguerite",
+      "relation": "education officer at the museum, in my accessibility group"
+     },
+     {
+      "id": "mr_kim",
+      "type": "person",
+      "name": "Mr. Kim",
+      "relation": "member of my accessibility group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gerald",
+      "folder": "gerald"
+     },
+     {
+      "text": "the museum's",
+      "folder": "museum"
+     },
+     {
+      "text": "accessibility group",
+      "folder": "access_grp"
+     },
+     {
+      "text": "Four of us",
+      "folder": "access_grp"
+     },
+     {
+      "text": "Marguerite from education",
+      "folder": "marguerite"
+     },
+     {
+      "text": "Mr. Kim",
+      "folder": "mr_kim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-09",
+    "text": "Mr. Kim only ever emails, never met him in person bc he's days and I do closing. Replies in 3 min tho, suspicious.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mr_kim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Kim",
+      "folder": "mr_kim"
+     },
+     {
+      "text": "him",
+      "folder": "mr_kim"
+     },
+     {
+      "text": "he's",
+      "folder": "mr_kim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-23",
+    "text": "Gallery 3 ceiling is dripping AGAIN. 4th time since January. Got told it's 'on the list' which is code for never.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "leak",
+    "new_folders": [
+     {
+      "id": "leak",
+      "type": "thing",
+      "name": "Gallery 3 ceiling leak",
+      "relation": "recurring problem at my workplace"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gallery 3 ceiling",
+      "folder": "leak"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     441
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-06",
+    "text": "Rob in the gift shop brought lemon muffins AGAIN, plus 40 min on his boat (he's 71 and has opinions). Gift shop > security tbh.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rob",
+    "new_folders": [
+     {
+      "id": "rob",
+      "type": "person",
+      "name": "Rob",
+      "relation": "works in the museum gift shop"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rob",
+      "folder": "rob"
+     },
+     {
+      "text": "he's",
+      "folder": "rob"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-28",
+    "text": "Rob rang up my staff discount mug on a till that's definitely from 1998, took 10 min. Said 'it's been like this since I started in January'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rob",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rob",
+      "folder": "rob"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-03",
+    "text": "New guy on the closing crew is Daeho. Gerald hired him last week. Super polite, laughs at my sarcasm so he's either nice or terrified.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daeho",
+    "new_folders": [
+     {
+      "id": "daeho",
+      "type": "person",
+      "name": "Daeho",
+      "relation": "new guard on my closing crew"
+     },
+     {
+      "id": "closing_crew",
+      "type": "group",
+      "name": "closing crew",
+      "relation": "my shift crew at the museum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the closing crew",
+      "folder": "closing_crew"
+     },
+     {
+      "text": "Daeho",
+      "folder": "daeho"
+     },
+     {
+      "text": "Gerald",
+      "folder": "gerald"
+     },
+     {
+      "text": "him",
+      "folder": "daeho"
+     },
+     {
+      "text": "he's",
+      "folder": "daeho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-11",
+    "text": "Closing crew voted to bin the new radios, they cut out every 5 min. Daeho's the lone fan, says the static is 'calming'.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "closing_crew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Closing crew",
+      "folder": "closing_crew"
+     },
+     {
+      "text": "Daeho's",
+      "folder": "daeho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     60
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-20",
+    "text": "Mummy said they're taking Temi to the dentist tmrw so I can sleep in. Yes 'they', it's a Naija elders thing, it's just her.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "mummy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     },
+     {
+      "text": "they're",
+      "folder": "mummy"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "her",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     418
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-02",
+    "text": "Auntie Bisi isn't even related to us btw, she's a church lady, 'Auntie' is just manners. Mummy's known her 30 yrs tho.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bisi",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bisi",
+      "relation": "family friend from church, not a blood relative"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Auntie Bisi",
+      "folder": "bisi"
+     },
+     {
+      "text": "she's",
+      "folder": "bisi"
+     },
+     {
+      "text": "Mummy's",
+      "folder": "mummy"
+     },
+     {
+      "text": "her",
+      "folder": "bisi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-09",
+    "text": "Temi's anxious abt starting Grade 4, keeps asking if it's gonna be hard. Me? Calm. Very calm. Ignore the eyebrow twitch.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "temi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Temi's",
+      "folder": "temi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-07-17",
+    "text": "Temi won't touch fish. That's her dad Kunle's thing, not mine, I'll eat anything that doesn't eat me first.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "temi",
+    "new_folders": [
+     {
+      "id": "kunle",
+      "type": "person",
+      "name": "Kunle",
+      "relation": "Temi's dad"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "her dad Kunle's",
+      "folder": "kunle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     73
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-05",
+    "text": "Kunle lives in Moncton, sees Temi one weekend a month and acts like Santa when he shows up. Cool cool cool.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kunle",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kunle",
+      "folder": "kunle"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "he",
+      "folder": "kunle"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-19",
+    "text": "Access group is six now, Fatima from the front desk and Wes from AV joined. More ppl, same number of working braincells.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "access_grp",
+    "new_folders": [
+     {
+      "id": "fatima",
+      "type": "person",
+      "name": "Fatima",
+      "relation": "front desk staff at the museum, in my accessibility group"
+     },
+     {
+      "id": "wes",
+      "type": "person",
+      "name": "Wes",
+      "relation": "AV staff at the museum, in my accessibility group"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Access group",
+      "folder": "access_grp"
+     },
+     {
+      "text": "Fatima from the front desk",
+      "folder": "fatima"
+     },
+     {
+      "text": "Wes from AV",
+      "folder": "wes"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-15",
+    "text": "Temi told the school 'Mum's picking me up' and they asked which Mum. Mum = me, Mummy = Nana in kid-speak. It's a whole system.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "temi",
+    "new_folders": [
+     {
+      "id": "temi_school",
+      "type": "organisation",
+      "name": null,
+      "relation": "Temi's school"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mummy",
+      "alias": "Nana"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "the school",
+      "folder": "temi_school"
+     },
+     {
+      "text": "they",
+      "folder": "temi_school"
+     },
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     },
+     {
+      "text": "Nana",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-01",
+    "text": "Gerald's gone, retired yesterday. Marguerite is acting boss till they hire someone, God help us, she color-codes the post-its.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marguerite",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marguerite",
+      "relation": "education officer, acting manager at the museum"
+     },
+     {
+      "folder": "gerald",
+      "relation": "my former manager at the museum"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Gerald's",
+      "folder": "gerald"
+     },
+     {
+      "text": "Marguerite",
+      "folder": "marguerite"
+     },
+     {
+      "text": "she",
+      "folder": "marguerite"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-01",
+    "text": "Gerald's out of the access group too obviously, so we're five. Marguerite calls that 'streamlined'.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "access_grp",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gerald's",
+      "folder": "gerald"
+     },
+     {
+      "text": "the access group",
+      "folder": "access_grp"
+     },
+     {
+      "text": "we're five",
+      "folder": "access_grp"
+     },
+     {
+      "text": "Marguerite",
+      "folder": "marguerite"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-20",
+    "text": "New permanent manager started today. She's called Ruth. RUTH. Same as Temi's piano Ruth, I'm gonna book myself lessons by accident.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruth_boss",
+    "new_folders": [
+     {
+      "id": "ruth_boss",
+      "type": "person",
+      "name": "Ruth",
+      "relation": "my manager at the museum"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "marguerite",
+      "relation": "education officer at the museum"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "New permanent manager",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "She's",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "called Ruth",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "Temi's piano Ruth",
+      "folder": "ruth_piano"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-13",
+    "text": "Rob says Ruth's leaving to open a bakery in Lunenburg. Rob also says seagulls are government drones so, grain of salt.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ruth_boss",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rob",
+      "folder": "rob"
+     },
+     {
+      "text": "Ruth's",
+      "folder": "ruth_boss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     445,
+     447
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-18",
+    "text": "Daeho covered my last hour so I could grab Temi from rehearsal. Owe him a coffee and a kidney.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daeho",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daeho",
+      "folder": "daeho"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "him",
+      "folder": "daeho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-27",
+    "text": "Ruth emailed that Thursday is off. Whether that's a shift or a lesson, who knows, thx Ruth.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ruth",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "ruth_boss",
+     "ruth_piano"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-27",
+    "text": "It was Rue, no lesson this Thursday, she has a cold. Three exclamation marks, so obviously not my boss Ruth.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ruth_piano",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rue",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "lesson",
+      "folder": "piano_lessons"
+     },
+     {
+      "text": "she",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "my boss Ruth",
+      "folder": "ruth_boss"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46,
+     "N1"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-04",
+    "text": "Found the staff roster: 'KIM Daeho', family name first! So Mr. Kim the emailer IS Daeho. He does tour prep mornings AND closing, no wonder he never sleeps.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "daeho",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "daeho",
+      "name": "Daeho Kim"
+     },
+     {
+      "folder": "daeho",
+      "alias": "Mr. Kim"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "KIM Daeho",
+      "folder": "daeho"
+     },
+     {
+      "text": "Mr. Kim",
+      "folder": "daeho"
+     },
+     {
+      "text": "He",
+      "folder": "daeho"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": [
+     "daeho",
+     "mr_kim"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     424,
+     110
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Mummy called from a new number, pipes burst, needed 400 etransferred ASAP. Sent it straight away, hands shaking.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mummy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-10",
+    "text": "OMG it wasn't Mummy. AI voice clone, she was at bingo the whole time, no burst pipes. Hearing aids plus panic equals easy mark. RIP 400.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mummy",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     },
+     {
+      "text": "she",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     233
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-06",
+    "text": "Rue moved Temi's lessons from Thursdays to Fridays 4:30, said she's got a 'big thing' on Thursdays now. Mysterious.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "piano_lessons",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rue",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "Temi's lessons",
+      "folder": "piano_lessons"
+     },
+     {
+      "text": "she's",
+      "folder": "ruth_piano"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     46,
+     "N1"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-15",
+    "text": "OK gift shop Rob on the till is 24 and doing marine bio. The 71yo boat/muffin Rob is a DIFFERENT Rob, a volunteer. Been mixing them up for months, two Robs.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "rob",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rob",
+      "relation": "71-year-old retired volunteer at the museum, has a boat, brings muffins"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "gift shop Rob on the till",
+      "folder": "rob_till"
+     },
+     {
+      "text": "The 71yo boat/muffin Rob",
+      "folder": "rob"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "rob",
+     "new_folder": {
+      "id": "rob_till",
+      "type": "person",
+      "name": "Rob",
+      "relation": "24-year-old marine bio student who works the gift shop till"
+     },
+     "move": [
+      "s11"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     110,
+     "N4"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-22",
+    "text": "Mystery solved: the bakery Ruth is Rue, Temi's piano one, not my boss. Boat Rob goes to her church and just mixed up the Ruths. Thursdays = bakery classes.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "ruth_piano",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the bakery Ruth",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "Rue",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "Temi's piano one",
+      "folder": "ruth_piano"
+     },
+     {
+      "text": "my boss",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "Boat Rob",
+      "folder": "rob"
+     },
+     {
+      "text": "her church",
+      "folder": "ruth_piano"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447,
+     "N1",
+     "N4"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "Booked a cabin in Cape Breton for Aug 15-18, me, Temi and Mummy. 480 total, basically my loan payment's evil twin.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cabin_trip",
+      "type": "event",
+      "name": "Cape Breton cabin trip",
+      "relation": "family trip I booked for Aug 15-18"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a cabin in Cape Breton",
+      "folder": "cabin_trip"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-10",
+    "text": "The staff chat 'Gallery Gossip' is a dumpster fire rn, 200 msgs overnight. Rob posted the same seal meme 40 times.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "staff_chat",
+    "new_folders": [
+     {
+      "id": "staff_chat",
+      "type": "thing",
+      "name": "Gallery Gossip",
+      "relation": "the museum staff group chat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The staff chat",
+      "folder": "staff_chat"
+     },
+     {
+      "text": "Rob",
+      "folder": "rob_till"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94,
+     445
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-18",
+    "text": "Tax refund knocked the student loan down to 13.4k. Adult life: where fun goes to die.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-24",
+    "text": "Apparently the closing shift is getting cut in June, Rob swears he heard it. Boat Rob. The same one who says the whale skeleton hums at night.",
+    "kind": "rumour",
+    "about": "group",
+    "folder": "closing_crew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the closing shift",
+      "folder": "closing_crew"
+     },
+     {
+      "text": "Rob",
+      "folder": "rob"
+     },
+     {
+      "text": "Boat Rob",
+      "folder": "rob"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447,
+     "N4"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-02",
+    "text": "Meeting a rescue pup at the shelter Saturday. Temi's already named her Biscuit and hasn't even met her. Peak 9yo.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pup",
+      "type": "pet",
+      "name": "Biscuit",
+      "relation": "rescue dog we plan to adopt"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a rescue pup",
+      "folder": "pup"
+     },
+     {
+      "text": "Temi's",
+      "folder": "temi"
+     },
+     {
+      "text": "Biscuit",
+      "folder": "pup"
+     },
+     {
+      "text": "her",
+      "folder": "pup"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-04",
+    "text": "Official email from boss Ruth: closing shift stays thru 2026, only the Monday opening crew is getting cut. So boat Rob was wrong, as usual.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "closing_crew",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "boss Ruth",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "closing shift",
+      "folder": "closing_crew"
+     },
+     {
+      "text": "boat Rob",
+      "folder": "rob"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447,
+     "N4"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-07",
+    "text": "She's ours!! Adoption fee 250 bc of course. Temi renamed her from Biscuit to Mika, same as her best friend, so this is gonna be confusing.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pup",
+    "new_folders": [
+     {
+      "id": "mika_friend",
+      "type": "person",
+      "name": "Mika",
+      "relation": "Temi's best friend"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "pup",
+      "name": "Mika"
+     },
+     {
+      "folder": "pup",
+      "relation": "our dog"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "She's",
+      "folder": "pup"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "Biscuit",
+      "folder": "pup"
+     },
+     {
+      "text": "Mika",
+      "folder": "pup"
+     },
+     {
+      "text": "her best friend",
+      "folder": "mika_friend"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322,
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-18",
+    "text": "Access group finally submitted the report upstairs!! It's the group's, not mine, I only did the tables. Daeho did the budget bit. Five of us, 11 months.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "access_grp",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Access group",
+      "folder": "access_grp"
+     },
+     {
+      "text": "the group's",
+      "folder": "access_grp"
+     },
+     {
+      "text": "Daeho",
+      "folder": "daeho"
+     },
+     {
+      "text": "Five of us",
+      "folder": "access_grp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     61
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-14",
+    "text": "Cancelled the Cape Breton cabin, the vet bills for Mika ate the budget. Refund in 5-7 business days aka never.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Cape Breton cabin",
+      "folder": "cabin_trip"
+     },
+     {
+      "text": "Mika",
+      "folder": "pup"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     351,
+     "N2"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-20",
+    "text": "Wait who was Daeho's manager before boss Ruth took over? Gerald, then Marguerite acting? Or was he on someone else's team?",
+    "kind": "question",
+    "about": "person",
+    "folder": "daeho",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daeho's",
+      "folder": "daeho"
+     },
+     {
+      "text": "boss Ruth",
+      "folder": "ruth_boss"
+     },
+     {
+      "text": "Gerald",
+      "folder": "gerald"
+     },
+     {
+      "text": "Marguerite",
+      "folder": "marguerite"
+     },
+     {
+      "text": "he",
+      "folder": "daeho"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-03",
+    "text": "Reading 'Night Lamps' on my breaks, narrator is a museum night guard named Ruth who's going deaf. THIRD Ruth in my life, thx universe.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "ruth_narrator",
+    "new_folders": [
+     {
+      "id": "night_lamps",
+      "type": "thing",
+      "name": "Night Lamps",
+      "relation": "novel I'm reading"
+     },
+     {
+      "id": "ruth_narrator",
+      "type": "person",
+      "name": "Ruth",
+      "relation": "fictional narrator of the novel Night Lamps"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Night Lamps",
+      "folder": "night_lamps"
+     },
+     {
+      "text": "narrator",
+      "folder": "ruth_narrator"
+     },
+     {
+      "text": "named Ruth",
+      "folder": "ruth_narrator"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     99
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-10",
+    "text": "Ppl at work keep assuming Callum Reid went deaf like his narrator. He did NOT, he's a retired plumber from Moncton w/ perfect ears. It's a NOVEL.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "callum_reid",
+    "new_folders": [
+     {
+      "id": "callum_reid",
+      "type": "person",
+      "name": "Callum Reid",
+      "relation": "author of the novel Night Lamps"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Callum Reid",
+      "folder": "callum_reid"
+     },
+     {
+      "text": "his narrator",
+      "folder": "ruth_narrator"
+     },
+     {
+      "text": "He",
+      "folder": "callum_reid"
+     },
+     {
+      "text": "he's",
+      "folder": "callum_reid"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     413
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-22",
+    "text": "No word on the report in 2 months. Honestly we should restart the access group in Sept with fresh people, we're all fried.",
+    "kind": "hypothetical",
+    "about": "group",
+    "folder": "access_grp",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the access group",
+      "folder": "access_grp"
+     },
+     {
+      "text": "we",
+      "folder": "access_grp"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-02",
+    "text": "Un-cancelled the cabin!! Mummy covered half and said 'we are going', so we are. Same dates, Aug 15-18.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the cabin",
+      "folder": "cabin_trip"
+     },
+     {
+      "text": "Mummy",
+      "folder": "mummy"
+     }
+    ],
+    "replaces": [
+     "s42"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     351
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-10",
+    "text": "Hallway flooded today but that's a burst pipe in the staff washroom, NOT the Gallery 3 drip. Different problem, don't @ me.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "washroom_flood",
+    "new_folders": [
+     {
+      "id": "washroom_flood",
+      "type": "event",
+      "name": "staff washroom burst pipe",
+      "relation": "one-off flood at the museum"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "burst pipe in the staff washroom",
+      "folder": "washroom_flood"
+     },
+     {
+      "text": "the Gallery 3 drip",
+      "folder": "leak"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     441
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-20",
+    "text": "Kunle moved to Dartmouth last weekend, so Temi gets him every other weekend now. He's still Santa, just closer.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kunle",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kunle",
+      "folder": "kunle"
+     },
+     {
+      "text": "Temi",
+      "folder": "temi"
+     },
+     {
+      "text": "him",
+      "folder": "kunle"
+     },
+     {
+      "text": "He's",
+      "folder": "kunle"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-03",
+    "text": "Left hearing aid is on its last legs, 6 yrs old, battery door keeps popping open. New pair costs 3k so budget says lol.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Nickname owned by the namesake",
+    "description": "Rue is the piano teacher Ruth's nickname, so with two Ruths in memory it must never be filed under the boss Ruth."
+   },
+   {
+    "id": "N2",
+    "name": "Pet shares a human's name",
+    "description": "The dog is renamed Mika, the same name as Temi's best friend, so any later 'Mika' statement could mean either one."
+   },
+   {
+    "id": "N3",
+    "name": "Kinship word from the child's side",
+    "description": "In Temi's mouth 'Mum' means the speaker and 'Nana' means Mummy, so a quoted kinship word flips meaning depending on who says it."
+   },
+   {
+    "id": "N4",
+    "name": "Descriptor used as a label",
+    "description": "'Boat Rob' and 'gift shop Rob' are ad hoc labels for two men both called Rob, and a label only helps if it sticks to the right one."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who's my boss at work these days?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How much of the student loan do I still owe?",
+    "type": "current",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Where's Temi's dad living now?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Are we still doing the Cape Breton trip in August?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who was my manager back in spring 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-05-01"
+   },
+   {
+    "id": "q6",
+    "text": "How many of us were on the accessibility group in July 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "Which day did Temi go to piano around mid December?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q8",
+    "text": "Which Ruth is the one opening a bakery?",
+    "type": "who",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Which Rob is the marine bio student?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Mr. Kim, actually?",
+    "type": "who",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who was Daeho's very first manager, before any of the changes?",
+    "type": "who",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What's the name of Temi's school?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "When is Temi's birthday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

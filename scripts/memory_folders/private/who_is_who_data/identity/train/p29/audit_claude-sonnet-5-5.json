@@ -1,0 +1,654 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "household",
+   "new_folders": [
+    {
+     "id": "household",
+     "type": "group",
+     "name": "Podgórze household",
+     "relation": "my flat-share with Marta and Dominik"
+    },
+    {
+     "id": "marta",
+     "type": "person",
+     "name": "Marta",
+     "relation": "my flatmate in Podgórze"
+    },
+    {
+     "id": "dominik",
+     "type": "person",
+     "name": "Dominik",
+     "relation": "my flatmate, a cellist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "grupa_przystan",
+     "type": "group",
+     "name": "Grupa Przystań",
+     "relation": "my recovery group"
+    },
+    {
+     "id": "stanislaw",
+     "type": "person",
+     "name": "Stanisław",
+     "relation": "my sponsor"
+    },
+    {
+     "id": "tomasz_recovery",
+     "type": "person",
+     "name": "Tomasz",
+     "relation": "newcomer in my recovery group"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "xperia",
+     "type": "thing",
+     "name": "Sony Xperia",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beata_nowak",
+   "new_folders": [
+    {
+     "id": "beata_nowak",
+     "type": "person",
+     "name": "Beata Nowak",
+     "relation": "Chief Clerk of the criminal division at the court"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_janik",
+     "type": "person",
+     "name": "Dr. Janik",
+     "relation": "my psychiatrist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_keller",
+   "new_folders": [
+    {
+     "id": "dr_keller",
+     "type": "person",
+     "name": "Dr. Keller",
+     "relation": "forensic psychologist who assessed the accused German smuggler"
+    },
+    {
+     "id": "tomasz_clerk",
+     "type": "person",
+     "name": "Tomasz",
+     "relation": "court clerk"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "marta",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "stanislaw",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dominik",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "weber_dossier",
+     "type": "thing",
+     "name": "Weber extradition dossier",
+     "relation": "German translation job my panel was appointed to"
+    },
+    {
+     "id": "paul_keller",
+     "type": "person",
+     "name": "Paul Keller",
+     "relation": "therapist at the clinic"
+    },
+    {
+     "id": "regional_court",
+     "type": "organisation",
+     "name": "Regional Court",
+     "relation": "court I interpret for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tomasz_recovery",
+    "tomasz_clerk"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "grupa_przystan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tomasz_recovery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "pixel8",
+     "type": "thing",
+     "name": "Google Pixel 8",
+     "relation": "my current phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "marta",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "paul_keller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "paul_keller",
+    "dr_keller"
+   ],
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dominik",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "roman_zajac",
+   "new_folders": [
+    {
+     "id": "roman_zajac",
+     "type": "person",
+     "name": "Roman Zając",
+     "relation": "Chief Clerk of the criminal division at the court"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "ministry",
+   "new_folders": [
+    {
+     "id": "ministry",
+     "type": "organisation",
+     "name": "the Ministry",
+     "relation": "ministry that sets sworn interpreter pay"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "weber_dossier",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "agnieszka",
+     "type": "person",
+     "name": "Agnieszka",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marta",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "stefan_keller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "paul_keller",
+    "new_folder": {
+     "id": "stefan_keller",
+     "type": "person",
+     "name": "Dr. Stefan Keller",
+     "relation": "court panel doctor, twin brother of Dr. Paul Keller"
+    },
+    "move": [
+     "s8"
+    ]
+   }
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "regional_court",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ministry",
+   "new_folders": [
+    {
+     "id": "e_wokanda",
+     "type": "thing",
+     "name": "E-Wokanda",
+     "relation": "obsolete court portal"
+    },
+    {
+     "id": "lextrans",
+     "type": "thing",
+     "name": "LexTrans",
+     "relation": "new court platform"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "consulate",
+   "new_folders": [
+    {
+     "id": "consulate",
+     "type": "organisation",
+     "name": "the consulate",
+     "relation": "requested notarised copies of the witness deposition"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "grupa_przystan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beata_nowak",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "agnieszka",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "rpg_game",
+   "new_folders": [
+    {
+     "id": "rpg_game",
+     "type": "activity",
+     "name": "weekend roleplaying game",
+     "relation": "game I play at weekends"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "slodki_wentzl",
+     "type": "place",
+     "name": "Słodki Wentzl",
+     "relation": "bakery where I will buy a lemon tart"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s19"
+  ],
+  "q2": [
+   "s22"
+  ],
+  "q3": [
+   "s37"
+  ],
+  "q4": [
+   "s26"
+  ],
+  "q5": [
+   "s16"
+  ],
+  "q6": [
+   "s7"
+  ],
+  "q7": [
+   "s12"
+  ],
+  "q8": [
+   "s15",
+   "s17"
+  ],
+  "q9": [
+   "s8",
+   "s31"
+  ],
+  "q10": [
+   "s40"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

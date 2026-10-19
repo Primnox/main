@@ -1,0 +1,738 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "busi",
+   "new_folders": [
+    {
+     "id": "busi",
+     "type": "person",
+     "name": "Busi",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [
+    {
+     "id": "samsung_a54",
+     "type": "thing",
+     "name": "Samsung A54",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [
+    {
+     "id": "sams_cell_repairs",
+     "type": "organisation",
+     "name": "Sam's Cell Repairs",
+     "relation": "repair shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sipho_dlamini",
+   "new_folders": [
+    {
+     "id": "sipho_dlamini",
+     "type": "person",
+     "name": "Sipho Dlamini",
+     "relation": "my people's warden"
+    },
+    {
+     "id": "st_columbas",
+     "type": "organisation",
+     "name": "St Columba's",
+     "relation": "my parish"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sipho_dlamini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sipho_dlamini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sipho_dlamini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nokuthula",
+   "new_folders": [
+    {
+     "id": "nokuthula",
+     "type": "person",
+     "name": "Nokuthula",
+     "relation": "my gran"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mrs_pillay",
+   "new_folders": [
+    {
+     "id": "mrs_pillay",
+     "type": "person",
+     "name": "Mrs Pillay",
+     "relation": "my rector's warden"
+    },
+    {
+     "id": "columba_courier",
+     "type": "thing",
+     "name": "Columba Courier",
+     "relation": "monthly parish newsletter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gogo_ndlovu",
+   "new_folders": [
+    {
+     "id": "gogo_ndlovu",
+     "type": "person",
+     "name": "Gogo Ndlovu",
+     "relation": "oldest parishioner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "gogo_ndlovu",
+    "nokuthula"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nokuthula",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "sipho_dlamini",
+    "new_folder": {
+     "id": "dr_sipho_mokoena",
+     "type": "person",
+     "name": "Dr Sipho Mokoena",
+     "relation": "doctor at long covid clinic"
+    },
+    "move": [
+     "s8",
+     "s9"
+    ]
+   }
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [
+    {
+     "id": "dr_pather",
+     "type": "person",
+     "name": "Dr Pather",
+     "relation": "supervisor at long covid clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "mrs_pillay",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "loaves",
+   "new_folders": [
+    {
+     "id": "loaves",
+     "type": "organisation",
+     "name": "Loaves",
+     "relation": "Thursday soup kitchen at St Columba's"
+    },
+    {
+     "id": "fr_aubrey",
+     "type": "person",
+     "name": "Fr Aubrey",
+     "relation": "retired priest and founder of Loaves"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "loaves",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "moses_vacuum",
+   "new_folders": [
+    {
+     "id": "moses_vacuum",
+     "type": "thing",
+     "name": "Moses",
+     "relation": "Busi's robot vacuum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "moses_vacuum",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "kabelo_dnd",
+   "new_folders": [
+    {
+     "id": "kabelo_dnd",
+     "type": "activity",
+     "name": "Kabelo's D&D game",
+     "relation": "Saturday D&D game"
+    },
+    {
+     "id": "kabelo",
+     "type": "person",
+     "name": "Kabelo",
+     "relation": "D&D dungeon master"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "kabelo_dnd",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nokuthula",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokuthula",
+   "new_folders": [
+    {
+     "id": "umbilo_flat",
+     "type": "place",
+     "name": "flat in Umbilo",
+     "relation": "Ugogo's flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "archdeacon",
+   "new_folders": [
+    {
+     "id": "archdeacon",
+     "type": "person",
+     "name": null,
+     "relation": "my archdeacon"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mbatha",
+   "new_folders": [
+    {
+     "id": "mbatha",
+     "type": "person",
+     "name": "Venerable Mbatha",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mbatha",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "mbatha",
+    "archdeacon"
+   ],
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sipho_dlamini",
+    "mrs_pillay"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "mbatha",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "sipho_dlamini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_sipho_mokoena",
+    "mbatha"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "pixel_8a",
+   "new_folders": [
+    {
+     "id": "pixel_8a",
+     "type": "thing",
+     "name": "Pixel 8a",
+     "relation": "new phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "pixel_8a",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s40"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [
+    {
+     "id": "prof_zondi",
+     "type": "person",
+     "name": "Prof Zondi",
+     "relation": "Dr Sipho's new supervisor at Greys"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_sipho_mokoena",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "reddy",
+   "new_folders": [
+    {
+     "id": "reddy",
+     "type": "person",
+     "name": "Venerable Reddy",
+     "relation": "my archdeacon"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_a54",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "loaves",
+   "new_folders": [
+    {
+     "id": "lwazi",
+     "type": "person",
+     "name": "Lwazi",
+     "relation": "leader of Loaves volunteers"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "st_columbas",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "columba_courier",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s39"
+  ],
+  "q2": [
+   "s45"
+  ],
+  "q3": [
+   "s44"
+  ],
+  "q4": [
+   "s37"
+  ],
+  "q5": [
+   "s46"
+  ],
+  "q6": [
+   "s17"
+  ],
+  "q7": [
+   "s16"
+  ],
+  "q8": [
+   "s2"
+  ],
+  "q9": [
+   "s19"
+  ],
+  "q10": [
+   "s43"
+  ],
+  "q11": [
+   "s42"
+  ],
+  "q12": [
+   "s14"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

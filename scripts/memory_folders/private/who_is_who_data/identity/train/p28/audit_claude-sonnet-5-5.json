@@ -1,0 +1,761 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "godfrey",
+     "type": "person",
+     "name": "Godfrey",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "tariro",
+     "type": "person",
+     "name": "Tariro",
+     "relation": "my flatmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_mtembu",
+     "type": "person",
+     "name": "Dr. Mtembu",
+     "relation": "my psychiatrist"
+    },
+    {
+     "id": "avenues_counselling",
+     "type": "organisation",
+     "name": "Avenues Counselling Centre",
+     "relation": "clinic where Dr. Mtembu monitors my treatment"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruvimbo",
+   "new_folders": [
+    {
+     "id": "ruvimbo",
+     "type": "person",
+     "name": "Ruvimbo",
+     "relation": "booking manager at Bliss Weddings"
+    },
+    {
+     "id": "bliss_weddings",
+     "type": "organisation",
+     "name": "Bliss Weddings",
+     "relation": "agency I photograph weddings for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "chidzero_wedding",
+   "new_folders": [
+    {
+     "id": "chidzero_wedding",
+     "type": "event",
+     "name": "Chidzero wedding reception",
+     "relation": "wedding I am booked to photograph"
+    },
+    {
+     "id": "meikles_hotel",
+     "type": "place",
+     "name": "Meikles Hotel",
+     "relation": "original venue of the Chidzero wedding"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "vivid_frames",
+     "type": "organisation",
+     "name": "Vivid Frames Gallery",
+     "relation": "my defunct framing shop"
+    },
+    {
+     "id": "commercial_bank",
+     "type": "organisation",
+     "name": "Commercial Bank",
+     "relation": "bank holding the Vivid Frames debt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "chidzero_wedding",
+   "new_folders": [
+    {
+     "id": "monomotapa_hotel",
+     "type": "place",
+     "name": "Monomotapa Hotel",
+     "relation": "new venue of the Chidzero wedding"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tafadzwa_moyo",
+   "new_folders": [
+    {
+     "id": "tafadzwa_moyo",
+     "type": "person",
+     "name": "Tafadzwa Moyo",
+     "relation": "client who booked us for his sister's lobola ceremony"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "old_oliver",
+   "new_folders": [
+    {
+     "id": "old_oliver",
+     "type": "thing",
+     "name": "Old Oliver",
+     "relation": "my vintage portrait lens"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruvimbo",
+   "new_folders": [
+    {
+     "id": "farai",
+     "type": "person",
+     "name": "Farai",
+     "relation": "wedding booking manager at Bliss Weddings"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fari",
+   "new_folders": [
+    {
+     "id": "fari",
+     "type": "person",
+     "name": "Fari",
+     "relation": "my assistant, Farai's younger cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "greystone_manor",
+   "new_folders": [
+    {
+     "id": "greystone_manor",
+     "type": "place",
+     "name": "Greystone Manor",
+     "relation": "wedding venue with a garden marquee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "godfrey",
+   "new_folders": [
+    {
+     "id": "eastlea_bookcrafts",
+     "type": "organisation",
+     "name": "Eastlea Bookcrafts",
+     "relation": "bindery where Godfrey worked"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tafadzwa_chiweshe",
+   "new_folders": [
+    {
+     "id": "tafadzwa_chiweshe",
+     "type": "person",
+     "name": "Tafadzwa Chiweshe",
+     "relation": "client who booked an executive portrait session"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farai",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "greystone_manor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "apex_recovery",
+   "new_folders": [
+    {
+     "id": "apex_recovery",
+     "type": "organisation",
+     "name": "Apex Recovery Services",
+     "relation": "collectors of my Vivid Frames debt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "godfrey",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "avenues_counselling",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariro_chitiga",
+   "new_folders": [
+    {
+     "id": "tariro_chitiga",
+     "type": "person",
+     "name": "Tariro Chitiga",
+     "relation": "florist who arranged flowers at a wedding"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tariro",
+    "tariro_chitiga"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariro_chitiga",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "rutendo",
+     "type": "person",
+     "name": "Rutendo",
+     "relation": "model for our mock bridal photoshoot"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "godfrey",
+   "new_folders": [
+    {
+     "id": "kuda",
+     "type": "person",
+     "name": "Kuda",
+     "relation": "our previous flatmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "farai",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "greystone_gardens",
+   "new_folders": [
+    {
+     "id": "greystone_gardens",
+     "type": "place",
+     "name": "Greystone Gardens",
+     "relation": "venue that invited us to view their rose lawns"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tafadzwa_moyo",
+    "tafadzwa_chiweshe"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tafadzwa_moyo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elderly_gentleman",
+   "new_folders": [
+    {
+     "id": "elderly_gentleman",
+     "type": "person",
+     "name": null,
+     "relation": "elderly gentleman with a carved cane from Sunday service"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "venue_manager",
+   "new_folders": [
+    {
+     "id": "venue_manager",
+     "type": "person",
+     "name": null,
+     "relation": "venue manager who phoned about spotlight stands"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "venue_manager",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "greystone_manor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "greystone_manor",
+    "greystone_gardens"
+   ],
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "apex_recovery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "apex_recovery",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s38"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "banquet_supervisor",
+   "new_folders": [
+    {
+     "id": "banquet_supervisor",
+     "type": "person",
+     "name": null,
+     "relation": "banquet supervisor at Monomotapa Hotel"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariro",
+   "new_folders": [
+    {
+     "id": "simba",
+     "type": "person",
+     "name": "Simba",
+     "relation": "Tariro's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "greystone_gardens_ind",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s37"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "greystone_manor",
+    "new_folder": {
+     "id": "greystone_gardens_ind",
+     "type": "place",
+     "name": "Greystone Gardens",
+     "relation": "separate venue next door to Greystone Manor"
+    },
+    "move": [
+     "s31"
+    ]
+   }
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tariro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "old_manager",
+   "new_folders": [
+    {
+     "id": "old_manager",
+     "type": "person",
+     "name": null,
+     "relation": "my old manager, retired to Mutare"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruvimbo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s14",
+   "s48"
+  ],
+  "q2": [
+   "s46"
+  ],
+  "q3": [
+   "s49"
+  ],
+  "q4": [
+   "s44"
+  ],
+  "q5": [
+   "s16"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s4"
+  ],
+  "q8": [
+   "s47"
+  ],
+  "q9": [
+   "s9",
+   "s33"
+  ],
+  "q10": [
+   "s10"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

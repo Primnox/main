@@ -1,0 +1,667 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "luciano_brother",
+     "type": "person",
+     "name": "Luciano",
+     "relation": "my brother"
+    },
+    {
+     "id": "santo_amaro_house",
+     "type": "place",
+     "name": "Santo Amaro",
+     "relation": "family house in Santo Amaro"
+    },
+    {
+     "id": "papa",
+     "type": "person",
+     "name": null,
+     "relation": "my father"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "seu_dico",
+     "type": "person",
+     "name": "Seu Dico",
+     "relation": "hired handyman"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mama",
+     "type": "person",
+     "name": null,
+     "relation": "my mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [
+    {
+     "id": "luciano_physio",
+     "type": "person",
+     "name": "Luciano",
+     "relation": "physiotherapist hired for papa"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "salon_elegance",
+     "type": "organisation",
+     "name": "Salon Elegance",
+     "relation": "former workplace in Campo Grande"
+    },
+    {
+     "id": "dona_ilza",
+     "type": "person",
+     "name": "Dona Ilza",
+     "relation": "owner/boss at Salon Elegance"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [
+    {
+     "id": "sunuv_lamp",
+     "type": "thing",
+     "name": "SunUV Sun4S",
+     "relation": "my retired nail-lamp kept in hallway cupboard"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "seu_valdomiro",
+   "new_folders": [
+    {
+     "id": "seu_valdomiro",
+     "type": "person",
+     "name": "Seu Valdomiro",
+     "relation": "neighbour in apartment 302"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fatima",
+   "new_folders": [
+    {
+     "id": "fatima",
+     "type": "person",
+     "name": "Fátima",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "farmacia_santana",
+     "type": "organisation",
+     "name": "Farmácia Santana",
+     "relation": "pharmacy on Avenida Sete where we buy papa's drops"
+    },
+    {
+     "id": "seu_osvaldo",
+     "type": "person",
+     "name": "Seu Osvaldo",
+     "relation": "pharmacist at Farmácia Santana"
+    },
+    {
+     "id": "lacrifilm_drops",
+     "type": "thing",
+     "name": "Lacrifilm",
+     "relation": "papa's lubricating eye drops"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "mama_walking_frame",
+   "new_folders": [
+    {
+     "id": "mama_walking_frame",
+     "type": "thing",
+     "name": null,
+     "relation": "mama's metal walking frame"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "farmacia_santana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "papa",
+   "new_folders": [
+    {
+     "id": "systane_drops",
+     "type": "thing",
+     "name": "Systane UL",
+     "relation": "papa's new lubricating eye drops"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "salon_elegance",
+   "new_folders": [
+    {
+     "id": "ivete",
+     "type": "person",
+     "name": "Ivete",
+     "relation": "my former colleague"
+    },
+    {
+     "id": "claudio_manager",
+     "type": "person",
+     "name": "Claudio",
+     "relation": "floor manager at Salon Elegance after Dona Ilza retired"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dona_celia",
+   "new_folders": [
+    {
+     "id": "dona_celia",
+     "type": "person",
+     "name": "Dona Célia",
+     "relation": "administration staff in building"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "papa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "seu_miro",
+   "new_folders": [
+    {
+     "id": "seu_miro",
+     "type": "person",
+     "name": "Seu Miro",
+     "relation": "neighbour, choir director at parish church in Graça"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "fatima",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "seu_valdomiro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "seu_valdomiro",
+    "seu_miro"
+   ],
+   "split": null
+  },
+  "s28": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "breno",
+     "type": "person",
+     "name": "Breno",
+     "relation": "cousin who drove mama to the church blessing in 2023"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sunuv_lamp",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "renascer_show",
+   "new_folders": [
+    {
+     "id": "renascer_show",
+     "type": "thing",
+     "name": "Renascer",
+     "relation": "telenovela"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dequinho",
+   "new_folders": [
+    {
+     "id": "dequinho",
+     "type": "person",
+     "name": "Dequinho",
+     "relation": "sister's little grandson"
+    },
+    {
+     "id": "sister",
+     "type": "person",
+     "name": null,
+     "relation": "my sister"
+    },
+    {
+     "id": "uncle_claudionor",
+     "type": "person",
+     "name": "Claudionor",
+     "relation": "my uncle, age 80"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "question",
+   "about": "person",
+   "folder": "luciano_physio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "question",
+   "about": "person",
+   "folder": "salon_elegance",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "seu_osvaldo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "seu_valdomiro",
+   "new_folders": [
+    {
+     "id": "miro_brother",
+     "type": "person",
+     "name": "Miro",
+     "relation": "Valdomiro's younger brother, resident of apartment 304, recycling collector"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s22",
+    "s27"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "seu_valdomiro",
+    "new_folder": {
+     "id": "miro_brother",
+     "type": "person",
+     "name": "Miro",
+     "relation": "Valdomiro's younger brother, apartment 304"
+    },
+    "move": [
+     "s22"
+    ]
+   }
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "salon_elegance",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mama_walking_frame",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s40"
+  ],
+  "q2": [
+   "s18"
+  ],
+  "q3": [
+   "s9"
+  ],
+  "q4": [
+   "s13"
+  ],
+  "q5": [
+   "s14"
+  ],
+  "q6": [
+   "s4"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s1",
+   "s8",
+   "s13",
+   "s17",
+   "s30",
+   "s40"
+  ],
+  "q9": [
+   "s23"
+  ],
+  "q10": [
+   "s5",
+   "s19"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

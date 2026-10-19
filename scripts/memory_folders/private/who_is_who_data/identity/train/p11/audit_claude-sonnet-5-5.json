@@ -1,0 +1,750 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "maite",
+     "type": "person",
+     "name": "Maite",
+     "relation": "lives with me"
+    },
+    {
+     "id": "iker",
+     "type": "person",
+     "name": "Iker",
+     "relation": "lives with me"
+    },
+    {
+     "id": "getaria_house",
+     "type": "place",
+     "name": "rented house in Getaria",
+     "relation": "our home"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "local_clinic",
+     "type": "organisation",
+     "name": "local clinic",
+     "relation": "clinic I am registering with for my migraines"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_silva",
+   "new_folders": [
+    {
+     "id": "dr_silva",
+     "type": "person",
+     "name": "Dr. Silva",
+     "relation": "my doctor at the clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "iker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "project_seaside",
+   "new_folders": [
+    {
+     "id": "project_seaside",
+     "type": "thing",
+     "name": "Project Seaside",
+     "relation": "our savings fund for our own house"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "unai_neighbour",
+   "new_folders": [
+    {
+     "id": "unai_neighbour",
+     "type": "person",
+     "name": "Unai",
+     "relation": "our new neighbour, from Bilbao"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cycling_club",
+     "type": "organisation",
+     "name": "local cycling club",
+     "relation": "club I joined"
+    },
+    {
+     "id": "trek_bike",
+     "type": "thing",
+     "name": "Trek bike",
+     "relation": "my bike"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maite",
+   "new_folders": [
+    {
+     "id": "giant_bike",
+     "type": "thing",
+     "name": "Giant bike",
+     "relation": "Maite's bike"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "trek_bike",
+    "giant_bike"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "trek_bike",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "unai_club",
+   "new_folders": [
+    {
+     "id": "unai_club",
+     "type": "person",
+     "name": "Unai",
+     "relation": "guy in my cycling club who rides a red Orbea"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "cycling_club",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iker_dad",
+   "new_folders": [
+    {
+     "id": "iker_dad",
+     "type": "person",
+     "name": "Iker",
+     "relation": "Iker's dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iker_dad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dog_owner",
+   "new_folders": [
+    {
+     "id": "dog_owner",
+     "type": "person",
+     "name": null,
+     "relation": "Maite's boss's sister, who got a new dog"
+    },
+    {
+     "id": "new_dog",
+     "type": "pet",
+     "name": null,
+     "relation": "the new dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dog_owner",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maite",
+   "new_folders": [
+    {
+     "id": "ana",
+     "type": "person",
+     "name": "Ana",
+     "relation": "someone Maite told about the promotion"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bank",
+     "type": "organisation",
+     "name": null,
+     "relation": "bank I spoke to about a mortgage"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mikel_loan_officer",
+     "type": "person",
+     "name": "Mikel",
+     "relation": "loan officer at the bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "unai_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "unai_neighbour",
+    "unai_club"
+   ],
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "project_seaside",
+   "new_folders": [
+    {
+     "id": "inland_plot",
+     "type": "place",
+     "name": "plot inland",
+     "relation": "plot of land we found for our house"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_arrieta",
+   "new_folders": [
+    {
+     "id": "dr_arrieta",
+     "type": "person",
+     "name": "Dr. Arrieta",
+     "relation": "my new specialist doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_silva",
+    "dr_arrieta"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_silva",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maite",
+   "new_folders": [
+    {
+     "id": "blue_car",
+     "type": "thing",
+     "name": "blue car",
+     "relation": "Maite's new car"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maite",
+   "new_folders": [
+    {
+     "id": "blue_van",
+     "type": "thing",
+     "name": "van",
+     "relation": "our new blue van"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s33"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iker_dad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s36"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "unai_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "unai_neighbour",
+    "new_folder": {
+     "id": "cycling_unai",
+     "type": "person",
+     "name": "Unai",
+     "relation": "guy in my cycling club who rides a red Orbea"
+    },
+    "move": [
+     "s14"
+    ]
+   }
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "cycling_unai",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "cycling_unai",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "project_seaside",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "maite_sister",
+   "new_folders": [
+    {
+     "id": "maite_sister",
+     "type": "person",
+     "name": null,
+     "relation": "Maite's sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jon",
+     "type": "person",
+     "name": "Jon",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s44"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "cat",
+   "new_folders": [
+    {
+     "id": "cat",
+     "type": "pet",
+     "name": null,
+     "relation": "my cat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s29"
+  ],
+  "q2": [
+   "s34"
+  ],
+  "q3": [
+   "s48"
+  ],
+  "q4": [
+   "s30",
+   "s32"
+  ],
+  "q5": [
+   "s33"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s30"
+  ],
+  "q8": [
+   "s6",
+   "s38"
+  ],
+  "q9": [
+   "s19"
+  ],
+  "q10": [
+   "s39"
+  ],
+  "q11": [
+   "s44",
+   "s45"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

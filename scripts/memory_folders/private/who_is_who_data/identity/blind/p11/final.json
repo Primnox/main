@@ -1,0 +1,1720 @@
+[
+ {
+  "scenario": "fraser-dunedin-atc",
+  "speaker": "Fraser",
+  "today": "2026-03-20",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-08",
+    "text": "- Fraser, 33, air traffic controller at Dunedin tower. - operational on Watch C, 9 years in the job (no, 8, I always add one)",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "watch_c",
+      "type": "group",
+      "name": "Watch C",
+      "relation": "my shift team at the tower"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Watch C",
+      "folder": "watch_c"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-08",
+    "text": "- long covid since June. - rules for now: no night shifts, 6 hr shifts max (no, 6.5 on days). - 4am is a total write-off",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-08",
+    "text": "- who lives here: me, my partner Hine, and her twin boys Tama and Tane. - both 18, identical, last year of school",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "household",
+      "type": "group",
+      "name": "Our household",
+      "relation": "me, my partner Hine and her sons"
+     },
+     {
+      "id": "hine",
+      "type": "person",
+      "name": "Hine",
+      "relation": "my partner"
+     },
+     {
+      "id": "tama",
+      "type": "person",
+      "name": "Tama",
+      "relation": "Hine's son, one of identical twins"
+     },
+     {
+      "id": "tane",
+      "type": "person",
+      "name": "Tane",
+      "relation": "Hine's son, the other identical twin"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my partner Hine",
+      "folder": "hine"
+     },
+     {
+      "text": "Tama",
+      "folder": "tama"
+     },
+     {
+      "text": "Tane",
+      "folder": "tane"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-12",
+    "text": "- Kerry's on my watch, takes the left console, steals my biscuits. - good controller tho",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kerry",
+    "new_folders": [
+     {
+      "id": "kerry",
+      "type": "person",
+      "name": "Kerry",
+      "relation": "colleague on my watch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kerry",
+      "folder": "kerry"
+     },
+     {
+      "text": "my watch",
+      "folder": "watch_c"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-12",
+    "text": "- Sione's the tower manager, so he's my boss. - signs off my medical paperwork too",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sione",
+    "new_folders": [
+     {
+      "id": "sione",
+      "type": "person",
+      "name": "Sione",
+      "relation": "my boss, the tower manager"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sione",
+      "folder": "sione"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-12",
+    "text": "- Moana is the senior controller on our watch, sits to my right, practically runs the roster",
+    "kind": "fact",
+    "about": "person",
+    "folder": "moana_work",
+    "new_folders": [
+     {
+      "id": "moana_work",
+      "type": "person",
+      "name": "Moana",
+      "relation": "senior controller on my watch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Moana",
+      "folder": "moana_work"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-10-20",
+    "text": "- Tuesdays are pub quiz at the Albatross, my one regular night out. - team's called Plane Sailing, obviously",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "quiz_series",
+      "type": "activity",
+      "name": "Tuesday quiz at the Albatross",
+      "relation": "my regular Tuesday night out"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "pub quiz at the Albatross",
+      "folder": "quiz_series"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-10-27",
+    "text": "- pet names: I call Hine 'Pip', she calls me Fro. - she does 4 days a week at Peninsula Vets, Fridays off",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hine",
+    "new_folders": [
+     {
+      "id": "peninsula_vets",
+      "type": "organisation",
+      "name": "Peninsula Vets",
+      "relation": "where Hine works"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "hine",
+      "alias": "Pip"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hine",
+      "folder": "hine"
+     },
+     {
+      "text": "Pip",
+      "folder": "hine"
+     },
+     {
+      "text": "Peninsula Vets",
+      "folder": "peninsula_vets"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     5
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2024-11-02",
+    "text": "- caught up with Callum from flight school, still in Christchurch. - he says Ewan told him 'I've moved to Auckland'. - then Callum goes 'he is my flatmate'",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ewan_flat",
+    "new_folders": [
+     {
+      "id": "callum",
+      "type": "person",
+      "name": "Callum",
+      "relation": "my friend from flight school, lives in Christchurch"
+     },
+     {
+      "id": "ewan_flat",
+      "type": "person",
+      "name": "Ewan",
+      "relation": "Callum's flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Callum",
+      "folder": "callum"
+     },
+     {
+      "text": "Ewan",
+      "folder": "ewan_flat"
+     },
+     {
+      "text": "he is my flatmate",
+      "folder": "ewan_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2024-11-09",
+    "text": "- my brother lives in Christchurch too, haven't seen him since Easter. - he's in insurance or something, never asked",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chch_kin",
+    "new_folders": [
+     {
+      "id": "chch_kin",
+      "type": "person",
+      "name": null,
+      "relation": "my brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my brother",
+      "folder": "chch_kin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2024-11-17",
+    "text": "- first post-covid clinic appt with Dr Neve, she wants me pacing: rest before I'm tired, not after. - next one in 8 weeks",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_neve",
+      "type": "person",
+      "name": "Dr Neve",
+      "relation": "my long covid doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr Neve",
+      "folder": "dr_neve"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-11-30",
+    "text": "- tower's moving off Stripboard v2 to v3 on 14 Jan. - the sim keeps v2 till winter so I'll be juggling both",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "stripboard_v3",
+    "new_folders": [
+     {
+      "id": "stripboard_v2",
+      "type": "thing",
+      "name": "Stripboard v2",
+      "relation": "flight-strip software at the tower and the sim"
+     },
+     {
+      "id": "stripboard_v3",
+      "type": "thing",
+      "name": "Stripboard v3",
+      "relation": "newer version of the tower's flight-strip software"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Stripboard v2",
+      "folder": "stripboard_v2"
+     },
+     {
+      "text": "v3",
+      "folder": "stripboard_v3"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-12-03",
+    "text": "- correction: the one in Christchurch is my COUSIN not my brother, I don't have a brother, fog again. - Ewan Rata, we grew up on the same street",
+    "kind": "correction",
+    "about": "person",
+    "folder": "chch_kin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "chch_kin",
+      "relation": "my cousin"
+     },
+     {
+      "folder": "chch_kin",
+      "name": "Ewan Rata"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the one in Christchurch",
+      "folder": "chch_kin"
+     },
+     {
+      "text": "Ewan Rata",
+      "folder": "chch_kin"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2024-12-10",
+    "text": "- imagine if Callum's flatmate Ewan turned out to be my cousin Ewan, small world. - he'd have mentioned Callum surely",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "chch_kin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Callum's flatmate Ewan",
+      "folder": "ewan_flat"
+     },
+     {
+      "text": "my cousin Ewan",
+      "folder": "chch_kin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2024-12-12",
+    "text": "- one of the twins left his charger in my car again, no idea which one, they swap hoodies",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "one of the twins",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tama",
+     "tane"
+    ],
+    "cases": [
+     105
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2024-12-12",
+    "text": "- it was Tane's, he sent a pic of the cable. - Tama's the one with the cracked phone case",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tane",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tane",
+      "folder": "tane"
+     },
+     {
+      "text": "Tama",
+      "folder": "tama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2024-12-14",
+    "text": "- Moana's spending Christmas with us this year. - everyone calls her Mo, she's staying til the 5th",
+    "kind": "fact",
+    "about": "person",
+    "folder": "moana_work",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "moana_work",
+      "alias": "Mo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Moana",
+      "folder": "moana_work"
+     },
+     {
+      "text": "Mo",
+      "folder": "moana_work"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2024-12-17",
+    "text": "- scrap that, the Mo staying with us is Hine's cousin Moana, NOT Moana from work, dumb brain. - two Moanas now, great",
+    "kind": "correction",
+    "about": "person",
+    "folder": "moana_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "moana_cousin",
+      "alias": "Mo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mo",
+      "folder": "moana_cousin"
+     },
+     {
+      "text": "Hine's cousin Moana",
+      "folder": "moana_cousin"
+     },
+     {
+      "text": "Moana from work",
+      "folder": "moana_work"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "moana_work",
+     "new_folder": {
+      "id": "moana_cousin",
+      "type": "person",
+      "name": "Moana",
+      "relation": "Hine's cousin"
+     },
+     "move": [
+      "s17"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2024-12-28",
+    "text": "- Hine's uncle Gordon is coming to the New Year barbie, 6'5 and full of opinions on my cooking. - Greg from the airport fire crew too",
+    "kind": "plan",
+    "about": "person",
+    "folder": "gordon_uncle",
+    "new_folders": [
+     {
+      "id": "gordon_uncle",
+      "type": "person",
+      "name": "Gordon",
+      "relation": "Hine's uncle"
+     },
+     {
+      "id": "greg_fire",
+      "type": "person",
+      "name": "Greg",
+      "relation": "friend on the airport fire crew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hine's uncle Gordon",
+      "folder": "gordon_uncle"
+     },
+     {
+      "text": "Greg from the airport fire crew",
+      "folder": "greg_fire"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2024-12-30",
+    "text": "- Big G is bringing his smoker on New Year's Day, wants the barbie lit by 2",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Big G",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gordon_uncle",
+     "greg_fire",
+     "new"
+    ],
+    "cases": [
+     452
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-01-02",
+    "text": "- Big G is Gordon, obviously. - Greg is 5'7 and has never owned a smoker. - the brisket was unreal",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gordon_uncle",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gordon_uncle",
+      "alias": "Big G"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Big G",
+      "folder": "gordon_uncle"
+     },
+     {
+      "text": "Gordon",
+      "folder": "gordon_uncle"
+     },
+     {
+      "text": "Greg",
+      "folder": "greg_fire"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     452,
+     5
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-01-14",
+    "text": "- Dougal started on Watch C today, transferred over from Queenstown tower. - his old boss there was Pita",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dougal",
+    "new_folders": [
+     {
+      "id": "dougal",
+      "type": "person",
+      "name": "Dougal",
+      "relation": "new controller on Watch C, from Queenstown tower"
+     },
+     {
+      "id": "pita",
+      "type": "person",
+      "name": "Pita",
+      "relation": "Dougal's former manager at Queenstown tower"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dougal",
+      "folder": "dougal"
+     },
+     {
+      "text": "Watch C",
+      "folder": "watch_c"
+     },
+     {
+      "text": "his old boss",
+      "folder": "pita"
+     },
+     {
+      "text": "Pita",
+      "folder": "pita"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     59
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-01-14",
+    "text": "- Stripboard v3 went live this morning!! strips drag so much smoother. - crashed twice before lunch tho",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "stripboard_v3",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Stripboard v3",
+      "folder": "stripboard_v3"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-01-17",
+    "text": "- Tama got into the Wellington polytech!! flying out Saturday 8 Feb. - Hine's already crying",
+    "kind": "plan",
+    "about": "person",
+    "folder": "tama",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tama",
+      "folder": "tama"
+     },
+     {
+      "text": "Hine",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-01-18",
+    "text": "- Tane's Hartley Hall form wants a parent AND a local guardian. - Hine's down as parent, I'm the guardian since their dad Wiremu is in Brisbane",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tane",
+    "new_folders": [
+     {
+      "id": "hartley_hall",
+      "type": "place",
+      "name": "Hartley Hall",
+      "relation": "Tane's hall of residence"
+     },
+     {
+      "id": "wiremu",
+      "type": "person",
+      "name": "Wiremu",
+      "relation": "Tama and Tane's father, lives in Brisbane"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tane",
+      "folder": "tane"
+     },
+     {
+      "text": "Hartley Hall",
+      "folder": "hartley_hall"
+     },
+     {
+      "text": "Hine",
+      "folder": "hine"
+     },
+     {
+      "text": "their dad Wiremu",
+      "folder": "wiremu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     469
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-01-19",
+    "text": "- Callum rang: his flatmate Ewan IS my cousin Ewan, small world. - and Ewan never moved to Auckland, it was a hypothetical, he's still flatting in Chch",
+    "kind": "fact",
+    "about": "person",
+    "folder": "chch_kin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Callum",
+      "folder": "callum"
+     },
+     {
+      "text": "his flatmate Ewan",
+      "folder": "chch_kin"
+     },
+     {
+      "text": "my cousin Ewan",
+      "folder": "chch_kin"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "chch_kin",
+     "ewan_flat"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     410,
+     "N4"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-02-09",
+    "text": "- Tama flew to Wellington Saturday and Tane moved into Hartley Hall this morning. - so it's just me and Hine at home now, weirdly quiet",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tama",
+      "folder": "tama"
+     },
+     {
+      "text": "Tane",
+      "folder": "tane"
+     },
+     {
+      "text": "Hartley Hall",
+      "folder": "hartley_hall"
+     },
+     {
+      "text": "Hine",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [
+     "s3",
+     "s24"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-02-12",
+    "text": "- roster_mar.xlsx won't open, 'file is corrupt' AGAIN. - IT says the copy on the shared drive is the broken one, save a fresh one",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "roster_file",
+    "new_folders": [
+     {
+      "id": "roster_file",
+      "type": "thing",
+      "name": "roster_mar.xlsx",
+      "relation": "the March roster spreadsheet on the shared drive"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "roster_mar.xlsx",
+      "folder": "roster_file"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-02-12",
+    "text": "- printed copy of the March roster says I'm on days all month, one split shift on the 19th. - no nights, thank god",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "printed copy of the March roster",
+      "folder": "roster_file"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     93
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-02-25",
+    "text": "- put my application in for tower training officer today. - days only so it suits the long covid, fingers crossed",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     348
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-03-04",
+    "text": "- Dougal swears Kerry is getting Sione's job, 'it's practically signed'. - apparently he heard it from someone at Queenstown",
+    "kind": "quote",
+    "about": "person",
+    "folder": "kerry",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dougal",
+      "folder": "dougal"
+     },
+     {
+      "text": "Kerry",
+      "folder": "kerry"
+     },
+     {
+      "text": "Sione's job",
+      "folder": "sione"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-03-18",
+    "text": "- Mum reckons Nana Lorna (died in November) left me around 60k, 'probably, don't quote me'",
+    "kind": "rumour",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mum",
+      "type": "person",
+      "name": null,
+      "relation": "my mother"
+     },
+     {
+      "id": "nana_lorna",
+      "type": "person",
+      "name": "Nana Lorna",
+      "relation": "my grandmother, died November 2024"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mum",
+      "folder": "mum"
+     },
+     {
+      "text": "Nana Lorna",
+      "folder": "nana_lorna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-03-25",
+    "text": "- no quiz tonight, the Albatross flooded again. - back next Tuesday apparently",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "quiz_series",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "quiz",
+      "folder": "quiz_series"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     95
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-04-03",
+    "text": "- I'm basically a houseplant now: water, sunlight, 10 hours sleep, and I still wilt by 3pm",
+    "kind": "joke",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-04-10",
+    "text": "- GOT the training officer job!! starts Monday, days only, off Watch C. - Moana says I'll hate the paperwork",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Watch C",
+      "folder": "watch_c"
+     },
+     {
+      "text": "Moana",
+      "folder": "moana_work"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     348,
+     59
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-04-26",
+    "text": "- walked the Moeraki loop with Hine Sunday, 6 km (no, 5) was my limit and I paid for it Monday",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hine",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-05-06",
+    "text": "- probate's lodged. - Kerr & Co say the estate should settle mid-August, maybe the 18th, 'no promises'",
+    "kind": "plan",
+    "about": "thing",
+    "folder": "lorna_estate",
+    "new_folders": [
+     {
+      "id": "lorna_estate",
+      "type": "thing",
+      "name": "Nana Lorna's estate",
+      "relation": "what Nana left me, being settled"
+     },
+     {
+      "id": "kerr_law",
+      "type": "organisation",
+      "name": "Kerr & Co",
+      "relation": "the solicitors handling Nana Lorna's estate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kerr & Co",
+      "folder": "kerr_law"
+     },
+     {
+      "text": "the estate",
+      "folder": "lorna_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     334
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-05-12",
+    "text": "- Hine's brother Hemi is crashing in the sleepout for 3 weeks, burst pipe at his place. - named after their dad, also Hemi, retired from the freight depot",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "hemi_bro",
+      "type": "person",
+      "name": "Hemi",
+      "relation": "Hine's brother"
+     },
+     {
+      "id": "hemi_dad",
+      "type": "person",
+      "name": "Hemi",
+      "relation": "Hine's dad, retired from the freight depot"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hine's brother Hemi",
+      "folder": "hemi_bro"
+     },
+     {
+      "text": "their dad, also Hemi",
+      "folder": "hemi_dad"
+     }
+    ],
+    "replaces": [
+     "s27"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     470,
+     112
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-05-20",
+    "text": "- weird dream: Sione ran the tower in a dressing gown and Moana was a goose. - Kerry kept landing the ATR on the roof",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sione",
+      "folder": "sione"
+     },
+     {
+      "text": "Moana",
+      "folder": "moana_work"
+     },
+     {
+      "text": "Kerry",
+      "folder": "kerry"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-05-30",
+    "text": "- Sione's last day was Friday, we got him a Cessna-shaped cake. - Mo (the work one, obviously) is the new tower manager, NOT Kerry like Dougal said, so she's my boss now",
+    "kind": "fact",
+    "about": "person",
+    "folder": "moana_work",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "moana_work",
+      "relation": "my boss, the tower manager"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sione",
+      "folder": "sione"
+     },
+     {
+      "text": "Mo",
+      "folder": "moana_work"
+     },
+     {
+      "text": "Kerry",
+      "folder": "kerry"
+     },
+     {
+      "text": "Dougal",
+      "folder": "dougal"
+     }
+    ],
+    "replaces": [
+     "s5",
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     57,
+     "N1",
+     "N3"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-06-10",
+    "text": "- Hemi rang about Sunday lunch, wants to bring the lamb. - Hine's on the phone to him now",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hemi",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "hemi_dad",
+     "hemi_bro"
+    ],
+    "cases": [
+     112
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-06-10",
+    "text": "- it was Hine's dad Hemi who rang. - her brother Hemi went home to Invercargill last week, the family calls him Junior",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hemi_dad",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hemi_bro",
+      "alias": "Junior"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Hine's dad Hemi",
+      "folder": "hemi_dad"
+     },
+     {
+      "text": "her brother Hemi",
+      "folder": "hemi_bro"
+     },
+     {
+      "text": "him",
+      "folder": "hemi_bro"
+     }
+    ],
+    "replaces": [
+     "s38"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112,
+     5,
+     470
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-06-15",
+    "text": "- might do Rarotonga for Hine's 45th if flights come in under $900 each. - pure maybe, nothing booked",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "rarotonga",
+      "type": "place",
+      "name": "Rarotonga",
+      "relation": "possible holiday spot for Hine's birthday"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rarotonga",
+      "folder": "rarotonga"
+     },
+     {
+      "text": "Hine's",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     315
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-06-24",
+    "text": "- Hine says 'we should redo the bathroom with Nana's money'. - I haven't said yes to anything",
+    "kind": "quote",
+    "about": "person",
+    "folder": "hine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hine",
+      "folder": "hine"
+     },
+     {
+      "text": "Nana",
+      "folder": "nana_lorna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     426
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2025-07-12",
+    "text": "- finally got the gutters cleaned, the house is a leaky 1960s box. - Hine held the ladder, no way I'm climbing with this fatigue",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hine",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2025-08-22",
+    "text": "- the money landed Monday: 64k after fees. - Mum was nearly right, not 60, not 'probably' lol",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the money",
+      "folder": "lorna_estate"
+     },
+     {
+      "text": "Mum",
+      "folder": "mum"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-08-23",
+    "text": "- decided: 40k straight onto the mortgage on Monday, the rest sits untouched until I stop being foggy",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     347
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2025-08-27",
+    "text": "- lump sum hit the mortgage today, balance is down 40k. - done, that's the sensible bit over",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [
+     "s47"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     347
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2025-08-27",
+    "text": "- told Tane I'd cover his hall fees from Nana's money, he's holding me to it",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tane",
+      "folder": "tane"
+     },
+     {
+      "text": "Nana",
+      "folder": "nana_lorna"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2025-09-05",
+    "text": "- booked Rarotonga 12-19 Oct, $870 each. - Hine thinks it's a surprise but she saw the confirmation email",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rarotonga",
+      "folder": "rarotonga"
+     },
+     {
+      "text": "Hine",
+      "folder": "hine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     315
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared nickname",
+    "description": "The nickname Mo and the first name Moana fit both a colleague and Hine's cousin, so a first mention with no sign of which one gets filed under the colleague and is later split, and the nickname is later used again for the colleague."
+   },
+   {
+    "id": "N2",
+    "name": "Kin term stretched",
+    "description": "Fraser says 'my brother' for the Christchurch cousin he grew up with, so a brother folder is really a cousin."
+   },
+   {
+    "id": "N3",
+    "name": "Relayed job change pinned on the wrong person",
+    "description": "Dougal says Kerry is getting the tower manager job when it actually went to Moana."
+   },
+   {
+    "id": "N4",
+    "name": "Quoted move that was only hypothetical",
+    "description": "Callum relays that Ewan 'moved to Auckland' but Ewan never moved, he had only floated the idea."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What's my job at the tower these days?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Is Hine's brother still staying in our sleepout?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "How much of Nana's money have I put onto the mortgage?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who's my boss at work now?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Which version of Stripboard is the tower running?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who was my boss back in mid-November 2024?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2024-11-15"
+   },
+   {
+    "id": "q7",
+    "text": "Who was living in our house at the start of December 2024?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2024-12-02"
+   },
+   {
+    "id": "q8",
+    "text": "What was I doing at the tower in mid-February 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-02-15"
+   },
+   {
+    "id": "q9",
+    "text": "Did my cousin Ewan ever actually move up to Auckland?",
+    "type": "who",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Big G?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who did Dougal work for before he came to Dunedin?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Who's down as Tane's guardian at the hall, and who's the parent on the form?",
+    "type": "who",
+    "answer_ids": [
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "Which airline are we flying to Rarotonga with?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What does Wiremu do for work in Brisbane?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

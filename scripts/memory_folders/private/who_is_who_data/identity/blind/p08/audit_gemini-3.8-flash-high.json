@@ -1,0 +1,672 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "shahid_beheshti_hospital",
+     "type": "place",
+     "name": "Shahid Beheshti hospital",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sohrab",
+   "new_folders": [
+    {
+     "id": "sohrab",
+     "type": "person",
+     "name": "Sohrab",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farhad_cousin",
+   "new_folders": [
+    {
+     "id": "farhad_cousin",
+     "type": "person",
+     "name": "Farhad",
+     "relation": "my cousin"
+    },
+    {
+     "id": "amoo_bahman",
+     "type": "person",
+     "name": "Bahman",
+     "relation": "my late uncle"
+    },
+    {
+     "id": "shahriar_orchard",
+     "type": "place",
+     "name": "Shahriar orchard",
+     "relation": "uncle's orchard"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "farhad_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "notary_142",
+     "type": "organisation",
+     "name": "Notary Office 142",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tehran_referee_committee",
+     "type": "organisation",
+     "name": "Tehran Referee Committee",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bijan",
+     "type": "person",
+     "name": "Bijan",
+     "relation": "my linesman partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "farhad_referee",
+   "new_folders": [
+    {
+     "id": "farhad_referee",
+     "type": "person",
+     "name": "Farhad",
+     "relation": "from the referee committee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "rakhsh",
+     "type": "thing",
+     "name": "Rakhsh",
+     "relation": "my Peugeot 206"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "shahriar_orchard",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "spintso_watch",
+     "type": "thing",
+     "name": "Spintso S1 Pro referee watch",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "spintso_watch",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farhad_referee",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tehran_referee_committee",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "notary_142",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_ghasemi",
+     "type": "person",
+     "name": "Dr. Ghasemi",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "spintso_watch",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "olympic_fitness_gym",
+     "type": "place",
+     "name": "Olympic Fitness Gym",
+     "relation": "my gym"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "farhad_cousin",
+    "farhad_referee",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "farhad_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "olympic_fitness_gym",
+   "new_folders": [
+    {
+     "id": "oxygen_club",
+     "type": "organisation",
+     "name": "Oxygen Club",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "beurer_spirometer",
+   "new_folders": [
+    {
+     "id": "beurer_spirometer",
+     "type": "thing",
+     "name": "Beurer spirometer",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "national_referee_fitness_test",
+   "new_folders": [
+    {
+     "id": "national_referee_fitness_test",
+     "type": "event",
+     "name": "National Referee Fitness Test",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "vardariran_channel",
+   "new_folders": [
+    {
+     "id": "vardariran_channel",
+     "type": "thing",
+     "name": "@VarDarIran",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "agha_reza",
+     "type": "person",
+     "name": "Agha Reza",
+     "relation": "chief assessor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "agha_reza",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bank_melli_escrow",
+   "new_folders": [
+    {
+     "id": "bank_melli_escrow",
+     "type": "thing",
+     "name": "Bank Melli escrow account",
+     "relation": "estate escrow account"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "rakhsh",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farhad_referee",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "pitch_inspection_committee",
+   "new_folders": [
+    {
+     "id": "pitch_inspection_committee",
+     "type": "group",
+     "name": "Pitch Inspection Committee",
+     "relation": ""
+    },
+    {
+     "id": "payam",
+     "type": "person",
+     "name": "Payam",
+     "relation": "referee colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "pitch_inspection_committee",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s32"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "farhad_referee",
+   "new_folders": [
+    {
+     "id": "pars_metro_company",
+     "type": "organisation",
+     "name": "Pars Metro company",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "farhad_referee",
+   "new_folders": [
+    {
+     "id": "kamran",
+     "type": "person",
+     "name": "Kamran",
+     "relation": "Farhad's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_mohebi",
+   "new_folders": [
+    {
+     "id": "mr_mohebi",
+     "type": "person",
+     "name": "Mr. Mohebi",
+     "relation": "former head of Azadegan referee department"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hossein_danesh",
+   "new_folders": [
+    {
+     "id": "hossein_danesh",
+     "type": "person",
+     "name": "Hossein Danesh",
+     "relation": "acting referee assigner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "question",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "rumour",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hazfi_cup",
+     "type": "event",
+     "name": "Hazfi Cup",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bank_melli_escrow",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s15"
+  ],
+  "q2": [
+   "s21"
+  ],
+  "q3": [
+   "s22"
+  ],
+  "q4": [
+   "s42"
+  ],
+  "q5": [
+   "s5"
+  ],
+  "q6": [
+   "s18"
+  ],
+  "q7": [
+   "s8"
+  ],
+  "q8": [
+   "s36"
+  ],
+  "q9": [
+   "s3"
+  ],
+  "q10": [
+   "s34"
+  ],
+  "q11": [
+   "s27"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

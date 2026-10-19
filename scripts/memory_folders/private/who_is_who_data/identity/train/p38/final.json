@@ -1,0 +1,1537 @@
+[
+ {
+  "scenario": "soledad-valparaiso-callcentreagent",
+  "speaker": "Soledad",
+  "today": "2026-04-29",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-05",
+    "text": "I have just completed my fourth year as a bilingual customer resolution agent at VozAustral Contact Centre down on Cochrane Street.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "vozaustral",
+      "type": "organisation",
+      "name": "VozAustral Contact Centre",
+      "relation": "my employer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "VozAustral Contact Centre",
+      "folder": "vozaustral"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-12",
+    "text": "Up on Cerro Concepción, my partner Matías spent the entire Saturday restoring our wooden sash windows against the damp ocean breeze.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "matias",
+    "new_folders": [
+     {
+      "id": "matias",
+      "type": "person",
+      "name": "Matías",
+      "relation": "my partner"
+     },
+     {
+      "id": "cerro_concepcion_home",
+      "type": "place",
+      "name": "Cerro Concepción house",
+      "relation": "our home"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cerro Concepción",
+      "folder": "cerro_concepcion_home"
+     },
+     {
+      "text": "Matías",
+      "folder": "matias"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-20",
+    "text": "Our customer care department welcomed a new quality supervisor today named Pedro Pascal, though he is terribly shy and bears no resemblance to the famed actor.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pedro_pascal_supervisor",
+    "new_folders": [
+     {
+      "id": "pedro_pascal_supervisor",
+      "type": "person",
+      "name": "Pedro Pascal",
+      "relation": "quality supervisor at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pedro Pascal",
+      "folder": "pedro_pascal_supervisor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-28",
+    "text": "My other partner, Camila, presented us with lovely hand-thrown terracotta mugs this morning before heading down to her ceramics workshop.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "camila",
+    "new_folders": [
+     {
+      "id": "camila",
+      "type": "person",
+      "name": "Camila",
+      "relation": "my partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-08",
+    "text": "Don Gonzalo limped onto our back patio this morning demanding breakfast, his ginger whiskers twitching until I fed him fresh mackerel.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "don_gonzalo_cat",
+    "new_folders": [
+     {
+      "id": "don_gonzalo_cat",
+      "type": "pet",
+      "name": "Don Gonzalo",
+      "relation": "our neighbourhood stray cat"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Gonzalo",
+      "folder": "don_gonzalo_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-15",
+    "text": "A notary letter arrived confirming that my late Uncle Belisario designated me as the primary beneficiary of his estate, although he was legally my late mother's stepbrother rather than a biological relative.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "uncle_belisario",
+      "type": "person",
+      "name": "Belisario",
+      "relation": "my late step-uncle"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Belisario",
+      "folder": "uncle_belisario"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     468
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-22",
+    "text": "The estate lawyer confirmed that Uncle Belisario's bequest encompasses a portfolio of treasury notes alongside a rustic clifftop rental cottage in Playa Ancha.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "belisario_estate",
+    "new_folders": [
+     {
+      "id": "belisario_estate",
+      "type": "thing",
+      "name": "Uncle Belisario's estate",
+      "relation": "my inheritance"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Belisario's bequest",
+      "folder": "belisario_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-29",
+    "text": "While descending the steep cobblestone steps of Paseo Gervasoni, I lost my grip on my Sony Xperia and its display cracked severely.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sony_phone",
+      "type": "thing",
+      "name": "Sony Xperia",
+      "relation": "my mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-05",
+    "text": "A repair shop on Calle Esmeralda replaced the broken glass on my Sony Xperia, and the screen is now completely pristine once again.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-14",
+    "text": "I spent a quiet Sunday afternoon wandering through Palacio Baburizza, marveling at the municipal museum's permanent maritime oil collection.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "palacio_baburizza_museum",
+      "type": "organisation",
+      "name": "Museo Municipal de Bellas Artes de Valparaíso",
+      "relation": "museum housed at Palacio Baburizza"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Palacio Baburizza",
+      "folder": "palacio_baburizza_museum"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     86
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-22",
+    "text": "When handling high-tier dispute escalations on our shift, my colleagues and I are instructed to sign every formal dispatch under the collective pseudonym Soporte Puerto Central.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "vozaustral",
+    "new_folders": [
+     {
+      "id": "soporte_puerto_central",
+      "type": "group",
+      "name": "Soporte Puerto Central",
+      "relation": "collective escalation handle used by our team"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Soporte Puerto Central",
+      "folder": "soporte_puerto_central"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     227
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-05-01",
+    "text": "A remarkably talented acoustic guitarist who calls himself Lupo played an intoxicating set of Andean folk ballads in Plaza Aníbal Pinto tonight.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lupo_musician",
+    "new_folders": [
+     {
+      "id": "lupo_musician",
+      "type": "person",
+      "name": "Lupo",
+      "relation": "local folk guitarist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lupo",
+      "folder": "lupo_musician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-09",
+    "text": "Because that repaired Sony Xperia began registering phantom touches during calls, I retired it and purchased an elegant Motorola Edge today.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "motorola_phone",
+      "type": "thing",
+      "name": "Motorola Edge",
+      "relation": "my new mobile phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     },
+     {
+      "text": "Motorola Edge",
+      "folder": "motorola_phone"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-15",
+    "text": "I placed the retired Sony Xperia into the carved mahogany drawer of our entrance hallway console, keeping it as an emergency reserve.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sony_phone",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-23",
+    "text": "I emptied my desk cubicle on Cochrane Street before noon, while Ignacio Valenzuela from billing kindly helped me carry my reference binders down to the lobby.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ignacio_valenzuela",
+      "type": "person",
+      "name": "Ignacio Valenzuela",
+      "relation": "colleague in billing"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ignacio Valenzuela",
+      "folder": "ignacio_valenzuela"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     50
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-24",
+    "text": "Our Cochrane Street facility is merely undergoing floor resurfacing for two weeks, so our entire team is taking calls remotely from our living rooms.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vozaustral",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Cochrane Street facility",
+      "folder": "vozaustral"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-03",
+    "text": "Camila sat down with Matías and me over chamomile tea to share that she and Alonso have gently concluded their romantic partnership.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "camila",
+    "new_folders": [
+     {
+      "id": "alonso",
+      "type": "person",
+      "name": "Alonso",
+      "relation": "Camila's former secondary partner"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "Matías",
+      "folder": "matias"
+     },
+     {
+      "text": "Alonso",
+      "folder": "alonso"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-12",
+    "text": "I witnessed a distressing accident near the lower station of Ascensor Reina Victoria this morning when an elderly pedestrian tripped over tram rails and bruised his forehead.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     71
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-22",
+    "text": "Uncle Belisario has finally settled the municipal property arrears on the Playa Ancha cottage following the liquidation of his savings ledger.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "belisario_estate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Belisario",
+      "folder": "belisario_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-07-03",
+    "text": "I retrieved that spare Sony Xperia from our hallway console drawer and handed it over to my younger sister Lucía for her evening university classes.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sister_lucia",
+      "type": "person",
+      "name": "Lucía",
+      "relation": "my younger sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     },
+     {
+      "text": "Lucía",
+      "folder": "sister_lucia"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-07-12",
+    "text": "My sister Lucía's academic supervisor, Professor Morales, formally declared in his written evaluation that her linguistic analysis was the most original work he had assessed all term.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "sister_lucia",
+    "new_folders": [
+     {
+      "id": "prof_morales",
+      "type": "person",
+      "name": "Professor Morales",
+      "relation": "Lucía's academic supervisor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lucía",
+      "folder": "sister_lucia"
+     },
+     {
+      "text": "Professor Morales",
+      "folder": "prof_morales"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     68
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-21",
+    "text": "For our Sunday supper at home, Matías prepared the baked sea bass with lemon butter; Camila, the caramelized onion empanadas.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "cerro_concepcion_home",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "matias"
+     },
+     {
+      "text": "Camila",
+      "folder": "camila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     23
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-08-01",
+    "text": "In our gothic tabletop campaign last night, my character Countess Beatrix succumbed to a vampire's curse in the damp catacombs beneath Vienna.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     75
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-08-11",
+    "text": "Lucía confessed to me this morning that she sold that Sony Xperia to a fellow student in her study cohort to cover her semester textbook fees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sister_lucia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lucía",
+      "folder": "sister_lucia"
+     },
+     {
+      "text": "Sony Xperia",
+      "folder": "sony_phone"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-20",
+    "text": "I was astonished to discover that our payroll analyst Ignacio Valenzuela is none other than the guitarist Lupo who enchanted us at the plaza.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ignacio_valenzuela",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ignacio_valenzuela",
+      "alias": "Lupo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Ignacio Valenzuela",
+      "folder": "ignacio_valenzuela"
+     },
+     {
+      "text": "Lupo",
+      "folder": "ignacio_valenzuela"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "ignacio_valenzuela",
+     "lupo_musician"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     4
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-30",
+    "text": "Our operations corporate leadership finalized the buyout today; VozAustral Contact Centre has been formally succeeded by Australis BPO.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "vozaustral",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "vozaustral",
+      "name": "Australis BPO"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "VozAustral Contact Centre",
+      "folder": "vozaustral"
+     },
+     {
+      "text": "Australis BPO",
+      "folder": "vozaustral"
+     }
+    ],
+    "replaces": [
+     "s1"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     467
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-08",
+    "text": "Our family audio subscription logged nine continuous hours of energetic Brazilian samba in the dead of night, which was simply Matías drafting architectural sections.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "matias",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "matias"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-09-17",
+    "text": "Señor Bustos, who oversees our tenancy arrangements, visited this afternoon to present the property inspection documentation for our Cerro Concepción residence.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "senor_bustos",
+    "new_folders": [
+     {
+      "id": "senor_bustos",
+      "type": "person",
+      "name": "Señor Bustos",
+      "relation": "property agent"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Señor Bustos",
+      "folder": "senor_bustos"
+     },
+     {
+      "text": "Cerro Concepción residence",
+      "folder": "cerro_concepcion_home"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-25",
+    "text": "Señor Bustos telephoned me regarding the plumbing repairs required at Uncle Belisario's rental cottage in Playa Ancha.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "senor_bustos",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Señor Bustos",
+      "folder": "senor_bustos"
+     },
+     {
+      "text": "rental cottage in Playa Ancha",
+      "folder": "belisario_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-10-06",
+    "text": "I had a rather comical realization today: the agent who manages our home on Cerro Concepción is Felipe Bustos, whereas his twin brother Hernán Bustos oversees the Playa Ancha cottage!",
+    "kind": "fact",
+    "about": "person",
+    "folder": "senor_bustos",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "senor_bustos",
+      "name": "Felipe Bustos",
+      "relation": "our home property manager"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Felipe Bustos",
+      "folder": "senor_bustos"
+     },
+     {
+      "text": "Hernán Bustos",
+      "folder": "hernan_bustos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "senor_bustos",
+     "new_folder": {
+      "id": "hernan_bustos",
+      "type": "person",
+      "name": "Hernán Bustos",
+      "relation": "property manager for the Playa Ancha cottage"
+     },
+     "move": [
+      "s29"
+     ]
+    },
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-10-18",
+    "text": "Matías, Camila and I have scheduled our first joint clinical consultation at Centro Materno Porteño for next Thursday morning to explore donor-egg IVF.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "centro_materno_porteno",
+      "type": "organisation",
+      "name": "Centro Materno Porteño",
+      "relation": "fertility clinic in Viña del Mar"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "matias"
+     },
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "Centro Materno Porteño",
+      "folder": "centro_materno_porteno"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-25",
+    "text": "We completed our consultation with Dr. Arismendi at Centro Materno Porteño, and she concluded that at forty-six my uterine health is splendid for an embryo transfer.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_arismendi",
+      "type": "person",
+      "name": "Dr. Arismendi",
+      "relation": "our reproductive specialist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Arismendi",
+      "folder": "dr_arismendi"
+     },
+     {
+      "text": "Centro Materno Porteño",
+      "folder": "centro_materno_porteno"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-11-04",
+    "text": "I must rectify an error: the courteous official who stamped our municipal inheritance waivers was not Conservator Guzmán, but his deputy registrar, Don Claudio Varas.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "claudio_varas",
+    "new_folders": [
+     {
+      "id": "claudio_varas",
+      "type": "person",
+      "name": "Don Claudio Varas",
+      "relation": "deputy municipal registrar"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Claudio Varas",
+      "folder": "claudio_varas"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     54
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-16",
+    "text": "In our household discussions regarding the planned pregnancy, Camila, Matías and I have taken to calling the prospective little one 'el porotito'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "future_baby",
+    "new_folders": [
+     {
+      "id": "future_baby",
+      "type": "person",
+      "name": null,
+      "relation": "our planned baby"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "future_baby",
+      "alias": "el porotito"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "Matías",
+      "folder": "matias"
+     },
+     {
+      "text": "el porotito",
+      "folder": "future_baby"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-28",
+    "text": "My cousin Pedro from Quilpué rang me yesterday evening to ask how the settlement of Uncle Belisario's estate has been progressing.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pedro_cousin",
+    "new_folders": [
+     {
+      "id": "pedro_cousin",
+      "type": "person",
+      "name": "Pedro",
+      "relation": "my cousin in Quilpué"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pedro",
+      "folder": "pedro_cousin"
+     },
+     {
+      "text": "Uncle Belisario",
+      "folder": "uncle_belisario"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-12-09",
+    "text": "Pedro stopped by unannounced this afternoon carrying a folder of invoices and wished to discuss the final payment figures.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pedro",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "pedro_pascal_supervisor",
+     "pedro_cousin"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-12-10",
+    "text": "It was my cousin Pedro who brought those renovation invoices for the cottage, rather than anyone from my workplace.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pedro_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Pedro",
+      "folder": "pedro_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-12-20",
+    "text": "With the outrageous quantities of gourmet fish Don Gonzalo consumes on our balcony, he is practically the primary deed holder of this property.",
+    "kind": "joke",
+    "about": "thing",
+    "folder": "don_gonzalo_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Gonzalo",
+      "folder": "don_gonzalo_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-08",
+    "text": "We have engaged a local carpenter named Gonzalo to rebuild the wooden perimeter railing along our seaside deck over the coming weeks.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gonzalo_carpenter",
+    "new_folders": [
+     {
+      "id": "gonzalo_carpenter",
+      "type": "person",
+      "name": "Gonzalo",
+      "relation": "carpenter repairing our deck"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "gonzalo_carpenter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-01-18",
+    "text": "Gonzalo spent three hours howling loudly outside the kitchen window until Matías finally went out to inspect the commotion.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gonzalo",
+      "folder": "ask"
+     },
+     {
+      "text": "Matías",
+      "folder": "matias"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "don_gonzalo_cat",
+     "gonzalo_carpenter"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-19",
+    "text": "It was of course our spoiled ginger feline Don Gonzalo who was wailing for his cream, not the industrious craftsman!",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "don_gonzalo_cat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Gonzalo",
+      "folder": "don_gonzalo_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-02",
+    "text": "Dr. Arismendi scheduled our donor embryo transfer at Centro Materno Porteño for the morning of February twentieth.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Arismendi",
+      "folder": "dr_arismendi"
+     },
+     {
+      "text": "Centro Materno Porteño",
+      "folder": "centro_materno_porteno"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-20",
+    "text": "The embryo transfer procedure was completed with great gentleness by Dr. Arismendi this morning, and I am now resting peacefully at home.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Arismendi",
+      "folder": "dr_arismendi"
+     }
+    ],
+    "replaces": [
+     "s42"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-02",
+    "text": "Rumour has it among my late mother's cousins that Uncle Belisario concealed a strongbox of gold coins behind the fireplace masonry in Playa Ancha.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "uncle_belisario",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Belisario",
+      "folder": "uncle_belisario"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-12",
+    "text": "Could you remind me whether Uncle Belisario's municipal estate tax declaration must be lodged by the fifteenth or the thirtieth of May?",
+    "kind": "question",
+    "about": "thing",
+    "folder": "belisario_estate",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Uncle Belisario's municipal estate tax declaration",
+      "folder": "belisario_estate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-20",
+    "text": "Our blood serum beta-hCG test returned an indisputable positive result today; at forty-six years of age, I am officially expecting our child!",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-30",
+    "text": "Following our joyful first obstetric sonogram, Matías, Camila and I have retired the moniker 'el porotito' and now warmly refer to our baby as 'el garbanzo'.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "future_baby",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "future_baby",
+      "alias": "el garbanzo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Matías",
+      "folder": "matias"
+     },
+     {
+      "text": "Camila",
+      "folder": "camila"
+     },
+     {
+      "text": "el porotito",
+      "folder": "future_baby"
+     },
+     {
+      "text": "el garbanzo",
+      "folder": "future_baby"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     108
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-12",
+    "text": "Bustos telephoned while I was resting to report that the plumbing contractor successfully replaced the main pressure valve this morning.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Bustos",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "senor_bustos",
+     "hernan_bustos"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-13",
+    "text": "Hernán Bustos clarified that it was indeed the rental cottage in Playa Ancha that received the new pressure valve.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hernan_bustos",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hernán Bustos",
+      "folder": "hernan_bustos"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-25",
+    "text": "If our nursery preparations conclude smoothly before August, perhaps we might host an intimate rooftop gathering for Camila's ceramics guild.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camila",
+      "folder": "camila"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Shared Account Impersonation",
+    "description": "Attributing activity or media habits to the speaker based on actions recorded on a shared multi-user household subscription account."
+   },
+   {
+    "id": "N2",
+    "name": "Honorific Pet Name Collision",
+    "description": "Confusing a household animal bearing an honorific or traditional human name with a human acquaintance or contractor."
+   },
+   {
+    "id": "N3",
+    "name": "Deceased Person as Estate Entity",
+    "description": "Referring to an estate, testamentary trust, or succession entity by the deceased individual's personal name as if they were still acting."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the current corporate name of my call centre employer?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What mobile phone model am I currently using every day?",
+    "type": "current",
+    "answer_ids": [
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What affectionate nickname do Camila, Matías and I currently use for our baby?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who manages the rental cottage in Playa Ancha that I inherited?",
+    "type": "current",
+    "answer_ids": [
+     "s30",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Where was my old Sony Xperia kept in June 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s14"
+    ],
+    "as_of": "2025-06-15"
+   },
+   {
+    "id": "q6",
+    "text": "What was the name of my employer in March 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s1"
+    ],
+    "as_of": "2025-03-01"
+   },
+   {
+    "id": "q7",
+    "text": "What nickname did we use for our prospective baby back in December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s34"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q8",
+    "text": "Who is Pedro Pascal in my personal and work life?",
+    "type": "who",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "Who was the guitarist Lupo who performed in Plaza Aníbal Pinto?",
+    "type": "who",
+    "answer_ids": [
+     "s12",
+     "s25"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who is Don Gonzalo who visits our terrace?",
+    "type": "who",
+    "answer_ids": [
+     "s5",
+     "s38",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "What model of automobile did Matías purchase with my inheritance money?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Which primary school in Valparaíso have we registered our future child for?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

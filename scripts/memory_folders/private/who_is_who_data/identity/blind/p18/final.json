@@ -1,0 +1,2032 @@
+[
+ {
+  "scenario": "ioane-apia-retired-beekeeper",
+  "speaker": "Ioane",
+  "today": "2026-05-08",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-14",
+    "text": "Good morning. I am Ioane, eighty-eight years old, and I kept bees for fifty years. Now I live with my sister Sina in Vaimoso.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "sina",
+      "type": "person",
+      "name": "Sina",
+      "relation": "my sister"
+     },
+     {
+      "id": "vaimoso",
+      "type": "place",
+      "name": "Vaimoso",
+      "relation": "the village where I live"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my sister Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "Vaimoso",
+      "folder": "vaimoso"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-14",
+    "text": "Sina is eighty-four, and her knees are weak now, so she cannot climb the church steps anymore.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sina",
+    "new_folders": [
+     {
+      "id": "church",
+      "type": "organisation",
+      "name": "church",
+      "relation": "the church Sina and I attend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "her",
+      "folder": "sina"
+     },
+     {
+      "text": "she",
+      "folder": "sina"
+     },
+     {
+      "text": "the church",
+      "folder": "church"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-21",
+    "text": "My brother Pita comes every Sunday after the service to drink tea with us. He always brings fresh bread.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pita",
+    "new_folders": [
+     {
+      "id": "pita",
+      "type": "person",
+      "name": "Pita",
+      "relation": "my brother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My brother Pita",
+      "folder": "pita"
+     },
+     {
+      "text": "He",
+      "folder": "pita"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-03",
+    "text": "I stopped keeping bees five years ago because my hands became weak. Since then I have also depression, and many days are heavy.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-03",
+    "text": "Now the neighbour boy Mika looks after my twelve old hives.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mika",
+    "new_folders": [
+     {
+      "id": "mika",
+      "type": "person",
+      "name": "Mika",
+      "relation": "the neighbour boy who looks after my hives"
+     },
+     {
+      "id": "old_hives",
+      "type": "thing",
+      "name": "old hives",
+      "relation": "my twelve hives that Mika looks after"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the neighbour boy Mika",
+      "folder": "mika"
+     },
+     {
+      "text": "my twelve old hives",
+      "folder": "old_hives"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-18",
+    "text": "I see counsellor Lusia every second Thursday at ten. She is very patient with me, and I feel a little lighter after.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lusia",
+    "new_folders": [
+     {
+      "id": "lusia",
+      "type": "person",
+      "name": "Lusia",
+      "relation": "my counsellor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "counsellor Lusia",
+      "folder": "lusia"
+     },
+     {
+      "text": "She",
+      "folder": "lusia"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-04",
+    "text": "Sina is the general and I am only her private soldier. If I do not wash the dishes, I am fired!",
+    "kind": "joke",
+    "about": "person",
+    "folder": "sina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "her",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     82
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-10",
+    "text": "My cousin Tavita in Auckland phoned on Sunday. He loads suitcases onto planes and says his back is always tired.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_cousin",
+    "new_folders": [
+     {
+      "id": "tavita_cousin",
+      "type": "person",
+      "name": "Tavita",
+      "relation": "my cousin in Auckland who loads suitcases onto planes"
+     },
+     {
+      "id": "auckland",
+      "type": "place",
+      "name": "Auckland",
+      "relation": "where my cousin Tavita lives"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin Tavita",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "Auckland",
+      "folder": "auckland"
+     },
+     {
+      "text": "He",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "his",
+      "folder": "tavita_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-24",
+    "text": "This week I joined a two-week workshop for old beekeepers at the Ministry honey laboratory, and I am enjoying very much.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "ministry_lab",
+      "type": "organisation",
+      "name": "Ministry honey laboratory",
+      "relation": "where I joined a beekeepers' workshop"
+     },
+     {
+      "id": "workshop",
+      "type": "event",
+      "name": "honey workshop",
+      "relation": "the two-week workshop for old beekeepers that I joined"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a two-week workshop for old beekeepers",
+      "folder": "workshop"
+     },
+     {
+      "text": "the Ministry honey laboratory",
+      "folder": "ministry_lab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-07",
+    "text": "Mele from church says Tavita has a good position at Digicel in town now. I am so happy for my cousin.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "tavita_cousin",
+    "new_folders": [
+     {
+      "id": "mele",
+      "type": "person",
+      "name": "Mele",
+      "relation": "a friend from church"
+     },
+     {
+      "id": "digicel",
+      "type": "organisation",
+      "name": "Digicel",
+      "relation": "phone company with a shop in town"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mele",
+      "folder": "mele"
+     },
+     {
+      "text": "church",
+      "folder": "church"
+     },
+     {
+      "text": "Tavita",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "Digicel",
+      "folder": "digicel"
+     },
+     {
+      "text": "my cousin",
+      "folder": "tavita_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34,
+     "N4"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-12",
+    "text": "I collect my pension at Lagoon Bank in town every second Friday, and I go by bus.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lagoon_bank",
+      "type": "organisation",
+      "name": "Lagoon Bank",
+      "relation": "where I collect my pension"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lagoon Bank",
+      "folder": "lagoon_bank"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-20",
+    "text": "Sina is making mango jam since the whole week, and I have eaten too much of it.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-05",
+    "text": "I made a mistake about Mele's news. The Tavita at Digicel is the young man who was my partner at the honey workshop, not my cousin. My cousin still loads suitcases onto the planes.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tavita_ws",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mele's",
+      "folder": "mele"
+     },
+     {
+      "text": "The Tavita at Digicel",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "Digicel",
+      "folder": "digicel"
+     },
+     {
+      "text": "the young man who was my partner at the honey workshop",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "the honey workshop",
+      "folder": "workshop"
+     },
+     {
+      "text": "my cousin",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "My cousin",
+      "folder": "tavita_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "tavita_cousin",
+     "new_folder": {
+      "id": "tavita_ws",
+      "type": "person",
+      "name": "Tavita",
+      "relation": "the young man who was my partner at the honey workshop"
+     },
+     "move": [
+      "s10"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     319,
+     "N4"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-05",
+    "text": "He will start at Digicel on Monday, the second of June.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "tavita_ws",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "He",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "Digicel",
+      "folder": "digicel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-05",
+    "text": "His boss at the laboratory, Dr. Matagi, wrote him a very good letter for the new job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_matagi",
+    "new_folders": [
+     {
+      "id": "dr_matagi",
+      "type": "person",
+      "name": "Dr. Matagi",
+      "relation": "Tavita's boss at the Ministry honey laboratory"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "His",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "His boss at the laboratory",
+      "folder": "dr_matagi"
+     },
+     {
+      "text": "Dr. Matagi",
+      "folder": "dr_matagi"
+     },
+     {
+      "text": "him",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "the laboratory",
+      "folder": "ministry_lab"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-20",
+    "text": "Sina's radio is broken again. A repair would cost thirty tala.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "radio",
+    "new_folders": [
+     {
+      "id": "radio",
+      "type": "thing",
+      "name": "Sina's radio",
+      "relation": "the radio that belongs to Sina"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina's radio",
+      "folder": "radio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-03",
+    "text": "Tavi called me this morning. He asked if I am eating enough, and he said he will visit soon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tavi",
+      "folder": "ask"
+     },
+     {
+      "text": "He",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     },
+     {
+      "text": "he",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "tavita_cousin",
+     "tavita_ws"
+    ],
+    "cases": [
+     102,
+     18,
+     "N5"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-03",
+    "text": "My cousin is visiting us from Auckland on Friday, so Sina will cook palusami.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "tavita_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "Auckland",
+      "folder": "auckland"
+     },
+     {
+      "text": "Sina",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-09",
+    "text": "My cousin arrived on Saturday, not Friday, because the plane from Auckland was late. We sat on the veranda until midnight.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My cousin",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "Auckland",
+      "folder": "auckland"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     45,
+     18
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-09",
+    "text": "Tavi was my partner at the honey workshop, not my cousin. He was the one who called last week, to tell me he is nervous about the new job.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_ws",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tavita_ws",
+      "alias": "Tavi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tavi",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "the honey workshop",
+      "folder": "workshop"
+     },
+     {
+      "text": "my cousin",
+      "folder": "tavita_cousin"
+     },
+     {
+      "text": "He",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "he",
+      "folder": "tavita_ws"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319,
+     421,
+     18,
+     "N5"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-20",
+    "text": "Tavita finally started at the Digicel shop in town last Monday, not on the second, because the paper from the laboratory was slow. His manager there is Mrs. Lagi.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_ws",
+    "new_folders": [
+     {
+      "id": "mrs_lagi",
+      "type": "person",
+      "name": "Mrs. Lagi",
+      "relation": "Tavita's manager at the Digicel shop in town"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tavita",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "the Digicel shop in town",
+      "folder": "digicel"
+     },
+     {
+      "text": "the laboratory",
+      "folder": "ministry_lab"
+     },
+     {
+      "text": "His",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "there",
+      "folder": "digicel"
+     },
+     {
+      "text": "Mrs. Lagi",
+      "folder": "mrs_lagi"
+     }
+    ],
+    "replaces": [
+     "s14"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     45,
+     34,
+     18
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-02",
+    "text": "Sina's radio is working again. The new part cost only twelve tala.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "radio",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina's radio",
+      "folder": "radio"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     69
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-15",
+    "text": "Every evening I listen to the radio drama Sunset at Vaiala. In the story Sina is the chief's daughter, and she wants to marry a fisherman.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "drama",
+    "new_folders": [
+     {
+      "id": "drama",
+      "type": "thing",
+      "name": "Sunset at Vaiala",
+      "relation": "a radio drama I listen to every evening"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the radio drama Sunset at Vaiala",
+      "folder": "drama"
+     },
+     {
+      "text": "the story",
+      "folder": "drama"
+     },
+     {
+      "text": "Sina",
+      "folder": "drama"
+     },
+     {
+      "text": "the chief's daughter",
+      "folder": "drama"
+     },
+     {
+      "text": "she",
+      "folder": "drama"
+     },
+     {
+      "text": "a fisherman",
+      "folder": "drama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414,
+     "N1"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-22",
+    "text": "I think Sina in the story is really the nurse's child, and the chief only adopted her. This is my own idea, the story has not said it.",
+    "kind": "fiction",
+    "about": "thing",
+    "folder": "drama",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina in the story",
+      "folder": "drama"
+     },
+     {
+      "text": "the nurse's child",
+      "folder": "drama"
+     },
+     {
+      "text": "the chief",
+      "folder": "drama"
+     },
+     {
+      "text": "her",
+      "folder": "drama"
+     },
+     {
+      "text": "the story",
+      "folder": "drama"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     414,
+     "N1"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-18",
+    "text": "Sina's grandson Tala has come to stay with us for some months because of problems at home. He sleeps in the small room and he is very quiet.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tala",
+    "new_folders": [
+     {
+      "id": "tala",
+      "type": "person",
+      "name": "Tala",
+      "relation": "Sina's grandson who is staying with us"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina's grandson Tala",
+      "folder": "tala"
+     },
+     {
+      "text": "He",
+      "folder": "tala"
+     },
+     {
+      "text": "he",
+      "folder": "tala"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-06",
+    "text": "My sister Sina is born in 1941, in the same village where we are living now.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My sister Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "the same village",
+      "folder": "vaimoso"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     119
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-14",
+    "text": "Mele told Sina that her blood pressure is very high again, so her tablets were changed.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mele",
+      "folder": "mele"
+     },
+     {
+      "text": "Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "her",
+      "folder": "ask"
+     },
+     {
+      "text": "her",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mele",
+     "sina"
+    ],
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-23",
+    "text": "Today was my last session with Lusia. She is going to live overseas, so I gave her honey from the old hives to say thank you.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lusia",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lusia",
+      "folder": "lusia"
+     },
+     {
+      "text": "She",
+      "folder": "lusia"
+     },
+     {
+      "text": "her",
+      "folder": "lusia"
+     },
+     {
+      "text": "the old hives",
+      "folder": "old_hives"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-06",
+    "text": "The new counsellor started this Thursday, so now I see them every second Thursday. I do not know their name yet, but they have a calm voice.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "counsellor_new",
+    "new_folders": [
+     {
+      "id": "counsellor_new",
+      "type": "person",
+      "name": null,
+      "relation": "my new counsellor who replaced Lusia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "The new counsellor",
+      "folder": "counsellor_new"
+     },
+     {
+      "text": "them",
+      "folder": "counsellor_new"
+     },
+     {
+      "text": "their",
+      "folder": "counsellor_new"
+     },
+     {
+      "text": "they",
+      "folder": "counsellor_new"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15,
+     34,
+     102
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-20",
+    "text": "Tala told Sina she is a girl and would like us to say she and her. It is new for me, but I will try, because she is a good child.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tala",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "tala",
+      "relation": "Sina's granddaughter who is staying with us"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Tala",
+      "folder": "tala"
+     },
+     {
+      "text": "Sina",
+      "folder": "sina"
+     },
+     {
+      "text": "she",
+      "folder": "tala"
+     },
+     {
+      "text": "she",
+      "folder": "tala"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     15,
+     63
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-02",
+    "text": "I saw the name of the new counsellor on the door today: Tasi Alama. They always begin the session with asking about my bees.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "counsellor_new",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "counsellor_new",
+      "name": "Tasi Alama"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the new counsellor",
+      "folder": "counsellor_new"
+     },
+     {
+      "text": "Tasi Alama",
+      "folder": "counsellor_new"
+     },
+     {
+      "text": "They",
+      "folder": "counsellor_new"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     102,
+     15
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-08",
+    "text": "This morning I walked slowly until the end of the road, first time in one month. The sun was feeling good.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-15",
+    "text": "Lagoon Bank is finished. Its customers were given to Moana Bank, in the same building with new owners, and my pension goes there now.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "moana_bank",
+    "new_folders": [
+     {
+      "id": "moana_bank",
+      "type": "organisation",
+      "name": "Moana Bank",
+      "relation": "the bank that took over Lagoon Bank's customers, where my pension goes now"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lagoon Bank",
+      "folder": "lagoon_bank"
+     },
+     {
+      "text": "Its",
+      "folder": "lagoon_bank"
+     },
+     {
+      "text": "Moana Bank",
+      "folder": "moana_bank"
+     },
+     {
+      "text": "there",
+      "folder": "moana_bank"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     467
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-12",
+    "text": "My younger brother Falani died in Sydney on Sunday night. He was seventy-nine. Sina is not eating, and I have no strength to pray.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "falani",
+    "new_folders": [
+     {
+      "id": "falani",
+      "type": "person",
+      "name": "Falani",
+      "relation": "my younger brother who lived in Sydney"
+     },
+     {
+      "id": "sydney",
+      "type": "place",
+      "name": "Sydney",
+      "relation": "where my brother Falani lived"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "My younger brother Falani",
+      "folder": "falani"
+     },
+     {
+      "text": "Sydney",
+      "folder": "sydney"
+     },
+     {
+      "text": "He",
+      "folder": "falani"
+     },
+     {
+      "text": "Sina",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-18",
+    "text": "After the prayers many people gave condolences to Pita as if he was my brother. But Pita is only my brother in faith, not by blood. My real brother was Falani.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "pita",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "pita",
+      "relation": "church brother, not related by blood"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Pita",
+      "folder": "pita"
+     },
+     {
+      "text": "he",
+      "folder": "pita"
+     },
+     {
+      "text": "Pita",
+      "folder": "pita"
+     },
+     {
+      "text": "My real brother",
+      "folder": "falani"
+     },
+     {
+      "text": "Falani",
+      "folder": "falani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319,
+     416,
+     63
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-25",
+    "text": "Falani phoned me today from Sydney. He is Falani's eldest son, named after his father, and his voice is exactly the same as his father's.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "falani_jr",
+    "new_folders": [
+     {
+      "id": "falani_jr",
+      "type": "person",
+      "name": "Falani",
+      "relation": "my nephew, the eldest son of my brother Falani"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Falani",
+      "folder": "falani_jr"
+     },
+     {
+      "text": "Sydney",
+      "folder": "sydney"
+     },
+     {
+      "text": "He",
+      "folder": "falani_jr"
+     },
+     {
+      "text": "Falani's",
+      "folder": "falani"
+     },
+     {
+      "text": "his father",
+      "folder": "falani"
+     },
+     {
+      "text": "his",
+      "folder": "falani_jr"
+     },
+     {
+      "text": "his father's",
+      "folder": "falani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     102,
+     421,
+     "N3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-05",
+    "text": "Mr. Seumanu, the lawyer in Sydney, wrote that Falani left me all his money. I do not understand all the English words.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "seumanu",
+      "type": "person",
+      "name": "Seumanu",
+      "relation": "the lawyer in Sydney who handles Falani's will"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mr. Seumanu",
+      "folder": "seumanu"
+     },
+     {
+      "text": "the lawyer in Sydney",
+      "folder": "seumanu"
+     },
+     {
+      "text": "Sydney",
+      "folder": "sydney"
+     },
+     {
+      "text": "Falani",
+      "folder": "falani"
+     },
+     {
+      "text": "his",
+      "folder": "falani"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-12",
+    "text": "Please can you find the price of an air ticket from Auckland to here for my cousin Tavita, around the twentieth of March?",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Auckland",
+      "folder": "auckland"
+     },
+     {
+      "text": "my cousin Tavita",
+      "folder": "tavita_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     426,
+     18
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-20",
+    "text": "A man called Ben Hughes phoned from Sydney about moving Falani's money. He was polite, but I did not know him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ben_hughes",
+    "new_folders": [
+     {
+      "id": "ben_hughes",
+      "type": "person",
+      "name": "Ben Hughes",
+      "relation": "a man who phoned from Sydney about Falani's money"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ben Hughes",
+      "folder": "ben_hughes"
+     },
+     {
+      "text": "Sydney",
+      "folder": "sydney"
+     },
+     {
+      "text": "Falani's",
+      "folder": "falani"
+     },
+     {
+      "text": "He",
+      "folder": "ben_hughes"
+     },
+     {
+      "text": "him",
+      "folder": "ben_hughes"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     102
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-24",
+    "text": "Moana Bank told me in a letter that Ben Hughes and Mr. Seumanu are the same man. Seumanu is his Samoan name, and Ben is the name he uses for work.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "seumanu",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Moana Bank",
+      "folder": "moana_bank"
+     },
+     {
+      "text": "Ben Hughes",
+      "folder": "seumanu"
+     },
+     {
+      "text": "Mr. Seumanu",
+      "folder": "seumanu"
+     },
+     {
+      "text": "Seumanu",
+      "folder": "seumanu"
+     },
+     {
+      "text": "his",
+      "folder": "seumanu"
+     },
+     {
+      "text": "Ben",
+      "folder": "seumanu"
+     },
+     {
+      "text": "he",
+      "folder": "seumanu"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "seumanu",
+     "ben_hughes"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     102,
+     "N2"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-02",
+    "text": "Correction: Falani left me only part of his money. The rest goes to Falani's son, not to me.",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Falani",
+      "folder": "falani"
+     },
+     {
+      "text": "his",
+      "folder": "falani"
+     },
+     {
+      "text": "Falani's son",
+      "folder": "falani_jr"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22,
+     "N3"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-18",
+    "text": "Sina fell in the kitchen this morning because the floor was wet from the rain.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sina_fall",
+    "new_folders": [
+     {
+      "id": "sina_fall",
+      "type": "event",
+      "name": "Sina's fall in the kitchen",
+      "relation": "the fall that happened in March"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sina",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440,
+     18
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-18",
+    "text": "She hit her head on the table. Mika heard the noise from next door and ran over, and then she needed four stitches.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "sina_fall",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "She",
+      "folder": "sina"
+     },
+     {
+      "text": "her",
+      "folder": "sina"
+     },
+     {
+      "text": "Mika",
+      "folder": "mika"
+     },
+     {
+      "text": "she",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     440
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-18",
+    "text": "Stayed with her until six, then walked home alone. Could not eat after, my stomach was tight.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "her",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     419,
+     440
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-25",
+    "text": "Digicel has moved Tavita to their shop in Savai'i, as a team leader. His manager there is now Mr. Taufa, not Mrs. Lagi, and I am proud of him.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tavita_ws",
+    "new_folders": [
+     {
+      "id": "savaii",
+      "type": "place",
+      "name": "Savai'i",
+      "relation": "where Tavita now works at the Digicel shop"
+     },
+     {
+      "id": "mr_taufa",
+      "type": "person",
+      "name": "Mr. Taufa",
+      "relation": "Tavita's manager at the Digicel shop in Savai'i"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Digicel",
+      "folder": "digicel"
+     },
+     {
+      "text": "Tavita",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "their",
+      "folder": "digicel"
+     },
+     {
+      "text": "Savai'i",
+      "folder": "savaii"
+     },
+     {
+      "text": "His",
+      "folder": "tavita_ws"
+     },
+     {
+      "text": "there",
+      "folder": "digicel"
+     },
+     {
+      "text": "Mr. Taufa",
+      "folder": "mr_taufa"
+     },
+     {
+      "text": "Mrs. Lagi",
+      "folder": "mrs_lagi"
+     },
+     {
+      "text": "him",
+      "folder": "tavita_ws"
+     }
+    ],
+    "replaces": [
+     "s21"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     34
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-14",
+    "text": "Tala went back to home last Sunday, so the small room is quiet now and Sina cried a little.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tala",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tala",
+      "folder": "tala"
+     },
+     {
+      "text": "Sina",
+      "folder": "sina"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63,
+     18
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-20",
+    "text": "If the money is enough, I would like to buy four new hives for Mika and one small boat for Pita for his fishing.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mika",
+      "folder": "mika"
+     },
+     {
+      "text": "Pita",
+      "folder": "pita"
+     },
+     {
+      "text": "his",
+      "folder": "pita"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-27",
+    "text": "I bought four new hives for Mika yesterday. Now he looks after sixteen hives, the old ones and the new ones.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mika",
+    "new_folders": [
+     {
+      "id": "new_hives",
+      "type": "thing",
+      "name": "new hives",
+      "relation": "the four hives I bought for Mika"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "four new hives",
+      "folder": "new_hives"
+     },
+     {
+      "text": "Mika",
+      "folder": "mika"
+     },
+     {
+      "text": "he",
+      "folder": "mika"
+     },
+     {
+      "text": "the old ones",
+      "folder": "old_hives"
+     },
+     {
+      "text": "the new ones",
+      "folder": "new_hives"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     18
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-30",
+    "text": "This week I slept more better, six hours without waking, what did not happen for many months.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-04",
+    "text": "I heard that the Ministry honey laboratory may close next year. Mele heard the same, but nobody knows if it is true.",
+    "kind": "rumour",
+    "about": "thing",
+    "folder": "ministry_lab",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the Ministry honey laboratory",
+      "folder": "ministry_lab"
+     },
+     {
+      "text": "Mele",
+      "folder": "mele"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Fictional namesake",
+    "description": "A character in a radio drama has the same name as the speaker's sister, so story facts and fan ideas must not land in the sister's folder."
+   },
+   {
+    "id": "N2",
+    "name": "Two names of one man",
+    "description": "A lawyer with a Samoan name and an English work name is first filed as two people until a bank letter says they are one man."
+   },
+   {
+    "id": "N3",
+    "name": "Namesake after a death",
+    "description": "A nephew named after his dead father phones, and 'Falani's son' later has more than one possible reading."
+   },
+   {
+    "id": "N4",
+    "name": "Hearsay pinned on a relative",
+    "description": "A quoted job change is attached by the speaker's own assumption to his cousin, when it was about another man with the same first name."
+   },
+   {
+    "id": "N5",
+    "name": "Nickname that surfaces late",
+    "description": "A short nickname first appears when two same-named people already exist and later turns out to belong to the one the speaker did not assume."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is taking care of my beehives these days, and how many are there?",
+    "type": "current",
+    "answer_ids": [
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "Who is my counsellor at present? Please tell me also the name.",
+    "type": "current",
+    "answer_ids": [
+     "s29",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Is Tala still staying in our house?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Which bank is paying my pension now?",
+    "type": "current",
+    "answer_ids": [
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What work does my cousin Tavita do?",
+    "type": "current",
+    "answer_ids": [
+     "s8",
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "In the middle of last year, where was I collecting my pension?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2025-07-01"
+   },
+   {
+    "id": "q7",
+    "text": "In December, who was the boss of young Tavita at his work?",
+    "type": "past",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": "2025-12-20"
+   },
+   {
+    "id": "q8",
+    "text": "In October last year, how many hives did Mika look after?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-10-15"
+   },
+   {
+    "id": "q9",
+    "text": "Who was the Tavi who telephoned me in the first week of June last year?",
+    "type": "who",
+    "answer_ids": [
+     "s17",
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Who was the boss of young Tavita at the laboratory, before he went to the phone company?",
+    "type": "who",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "How exactly is Pita related to me?",
+    "type": "who",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Who is Ben Hughes, the man from Sydney?",
+    "type": "who",
+    "answer_ids": [
+     "s39",
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What is the name of the father of Mika?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "How much money did Falani leave me in total?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

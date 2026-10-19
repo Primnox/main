@@ -1,0 +1,1409 @@
+[
+ {
+  "scenario": "khadim-dakar-pastrychef",
+  "speaker": "Khadim",
+  "today": "2026-05-07",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-05",
+    "text": "consulting at boulangerie la marquise this afternoon showing their young bakers how to laminate proper croissant dough 🥐",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "boulangerie_marquise",
+      "type": "place",
+      "name": "Boulangerie La Marquise",
+      "relation": "bakery where I consult"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "boulangerie la marquise",
+      "folder": "boulangerie_marquise"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-12",
+    "text": "dr ba at clinique du cap examined my left knee and says the joint cartilage is completely worn out 🦴🏥",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_ba",
+      "type": "person",
+      "name": "Dr. Ba",
+      "relation": "my orthopedic surgeon"
+     },
+     {
+      "id": "clinique_cap",
+      "type": "place",
+      "name": "Clinique du Cap",
+      "relation": "private clinic in Dakar"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr ba",
+      "folder": "dr_ba"
+     },
+     {
+      "text": "clinique du cap",
+      "folder": "clinique_cap"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-13",
+    "text": "the x ray report says grade three severe gonarthrosis but that doesnt mean im paralyzed i can still walk to the corner boutique slowly with my cane 🦯",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     328
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-18",
+    "text": "moussa and aminata arrived for their stay love having my kids filling the house with noise and laughter 🧒👧❤️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "moussa_son",
+      "type": "person",
+      "name": "Moussa",
+      "relation": "my son"
+     },
+     {
+      "id": "aminata_daughter",
+      "type": "person",
+      "name": "Aminata",
+      "relation": "my daughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "moussa",
+      "folder": "moussa_son"
+     },
+     {
+      "text": "aminata",
+      "folder": "aminata_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-22",
+    "text": "taking tramadol fifty milligrams every night for this knee throbbing but it makes my old head spin dizzy 💊🌀",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-28",
+    "text": "modou delivered three heavy fifty kilo sacks of imported pastry flour right onto my kitchen racks 🌾💪",
+    "kind": "fact",
+    "about": "person",
+    "folder": "modou_seck",
+    "new_folders": [
+     {
+      "id": "modou_seck",
+      "type": "person",
+      "name": "Modou",
+      "relation": "flour delivery man"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "modou",
+      "folder": "modou_seck"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-05",
+    "text": "cheikh agreed to pay me forty thousand cfa for each consulting visit to check their deck ovens at la marquise 💰🥐",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cheikh_baker",
+      "type": "person",
+      "name": "Cheikh Ndiaye",
+      "relation": "owner of Boulangerie La Marquise"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh",
+      "folder": "cheikh_baker"
+     },
+     {
+      "text": "la marquise",
+      "folder": "boulangerie_marquise"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-12",
+    "text": "my tecno spark slipped off the flour bin and hit the concrete tiles screen completely shattered 😭📱",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tecno_spark",
+    "new_folders": [
+     {
+      "id": "tecno_spark",
+      "type": "thing",
+      "name": "Tecno Spark",
+      "relation": "my phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my tecno spark",
+      "folder": "tecno_spark"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-16",
+    "text": "this alternate weeks custody with my ex wife aïda is wearing me out climbing these three flights of stairs 👵📦",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "aida_exwife",
+      "type": "person",
+      "name": "Aïda",
+      "relation": "my ex-wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my ex wife aïda",
+      "folder": "aida_exwife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-03-20",
+    "text": "the repair boy at sandaga market put a replacement glass on my tecno spark for twelve thousand cfa looks good as new 🛠️📱",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tecno_spark",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my tecno spark",
+      "folder": "tecno_spark"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-28",
+    "text": "sitting on the balcony drinking my third glass of strong ataya tea watching the sunset over the ocean 🍵🌅",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-02",
+    "text": "my young apprentice ousmane kneaded fifty baguettes by hand today his wrist technique is improving fast 🥖💪",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ousmane_apprentice",
+    "new_folders": [
+     {
+      "id": "ousmane_apprentice",
+      "type": "person",
+      "name": "Ousmane",
+      "relation": "my pastry apprentice"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my young apprentice ousmane",
+      "folder": "ousmane_apprentice"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-04-10",
+    "text": "met a craftsman named modou at hlm market who weaves round rattan proofing baskets for sourdough loaves 🧺🥖",
+    "kind": "fact",
+    "about": "person",
+    "folder": "modou_basket",
+    "new_folders": [
+     {
+      "id": "modou_basket",
+      "type": "person",
+      "name": "Modou",
+      "relation": "basket weaver at HLM market"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "modou",
+      "folder": "modou_basket"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-04-18",
+    "text": "ordered two heavy white cotton chef jackets from cheikh the tailor on rue dix near the mosque 🥼🧵",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "cheikh_tailor",
+      "type": "person",
+      "name": "Cheikh",
+      "relation": "tailor on rue 10"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh the tailor",
+      "folder": "cheikh_tailor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-04-25",
+    "text": "turns out modou who delivers the flour is the very same modou who weaves the bread baskets small dakar haha 🤝",
+    "kind": "fact",
+    "about": "person",
+    "folder": "modou_seck",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "modou_seck",
+      "relation": "flour delivery man and basket weaver"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "modou",
+      "folder": "modou_seck"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "modou_seck",
+     "modou_basket"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-08",
+    "text": "sadio mane came to my flat this morning to snake the clogged grease trap under the pastry sink charged ten thousand cfa 🔧😂",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sadio_plumber",
+    "new_folders": [
+     {
+      "id": "sadio_plumber",
+      "type": "person",
+      "name": "Sadio Mané",
+      "relation": "neighbourhood plumber"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sadio mane",
+      "folder": "sadio_plumber"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     100
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-05-15",
+    "text": "dr ba switched my knee prescription from tramadol to paracetamol with codeine because the dizziness was dangerous for an old man 💊👵",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr ba",
+      "folder": "dr_ba"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-05-28",
+    "text": "cheikh told me he is raising his prices twenty percent next month because electricity and material tariffs went up 😠",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "cheikh_baker",
+     "cheikh_tailor"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-05-29",
+    "text": "cheikh delivered my two chef jackets today but the collar stitching is crooked and he still charged the higher price 🤦‍♂️🥼",
+    "kind": "fact",
+    "about": "person",
+    "folder": "cheikh_tailor",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh",
+      "folder": "cheikh_tailor"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-14",
+    "text": "that replacement screen on my tecno went completely black so i bought a refurbished infinix hot at colobane market today 📱✨",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "infinix_hot",
+      "type": "thing",
+      "name": "Infinix Hot",
+      "relation": "my new phone"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my tecno",
+      "folder": "tecno_spark"
+     },
+     {
+      "text": "infinix hot",
+      "folder": "infinix_hot"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-22",
+    "text": "samba jumped onto the preparation table and devoured an entire block of president butter then hid under the sofa growling 🐶🧈",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "samba_dog",
+    "new_folders": [
+     {
+      "id": "samba_dog",
+      "type": "pet",
+      "name": "Samba",
+      "relation": "my dog"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "samba",
+      "folder": "samba_dog"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     85
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-06-28",
+    "text": "stashed that broken tecno phone inside my wooden pantry drawer behind the vanilla beans just as a spare 🗄️📱",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tecno phone",
+      "folder": "tecno_spark"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-05",
+    "text": "dr ba officially booked my left knee replacement surgery for november twelfth in the morning at clinique du cap 📅🔪",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr ba",
+      "folder": "dr_ba"
+     },
+     {
+      "text": "clinique du cap",
+      "folder": "clinique_cap"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-18",
+    "text": "my elder sister aminata arrived from kaolack on the sept-places taxi bringing two big sacks of dried red hibiscus 🌺🍵",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aminata_sister",
+    "new_folders": [
+     {
+      "id": "aminata_sister",
+      "type": "person",
+      "name": "Aminata",
+      "relation": "my elder sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my elder sister aminata",
+      "folder": "aminata_sister"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-07-30",
+    "text": "i made a complete fool of myself the basket weaver is actually modou fall from thies not my flour supplier modou seck 🤦‍♂️",
+    "kind": "correction",
+    "about": "person",
+    "folder": "modou_seck",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "modou_seck",
+      "name": "Modou Seck",
+      "relation": "flour delivery man"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "modou fall",
+      "folder": "modou_fall"
+     },
+     {
+      "text": "modou seck",
+      "folder": "modou_seck"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "modou_seck",
+     "new_folder": {
+      "id": "modou_fall",
+      "type": "person",
+      "name": "Modou Fall",
+      "relation": "basket weaver from Thiès"
+     },
+     "move": [
+      "s13"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     53
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-10",
+    "text": "aminata woke up with a burning fever and crying from painful ear pressure so we are rushing to the clinic 🏥👂",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aminata",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "aminata_daughter",
+     "aminata_sister"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-12",
+    "text": "the pediatrician prescribed antibiotic drops for aminata and she is already playing hopscotch in the courtyard again 👧🎈",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aminata_daughter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aminata",
+      "folder": "aminata_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-15",
+    "text": "grandpa fell asleep on the prayer mat this is aminata can you help me write an essay about lions for school 🦁👧",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aminata_daughter",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "grandpa",
+      "folder": "speaker"
+     },
+     {
+      "text": "aminata",
+      "folder": "aminata_daughter"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-08-20",
+    "text": "family court approved our amended schedule since aïda moved to thies the kids will stay with me every weekend friday to sunday now 🧒👧⚖️",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aïda",
+      "folder": "aida_exwife"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     63
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-08",
+    "text": "spent the whole evening glued to the television cheering for modou lo in the big wrestling tournament 🤼‍♂️📺",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-18",
+    "text": "sister fatou asked if i had an old spare chassis for parts so i gave her that dead tecno from the drawer 📱🎁",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "fatou_sister",
+      "type": "person",
+      "name": "Fatou",
+      "relation": "my younger sister"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "sister fatou",
+      "folder": "fatou_sister"
+     },
+     {
+      "text": "that dead tecno",
+      "folder": "tecno_spark"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-05",
+    "text": "ousmane officially quit bakery work today he received his commercial license and is driving a yellow and black cab full time 🚖👋",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ousmane_apprentice",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "ousmane_apprentice",
+      "relation": "former apprentice, now taxi driver"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "ousmane",
+      "folder": "ousmane_apprentice"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     57
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-22",
+    "text": "fatou told me she sold that dead tecno to an electronics scrap dealer on avenue malick sy for four thousand cfa 😂💸",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fatou_sister",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "fatou",
+      "folder": "fatou_sister"
+     },
+     {
+      "text": "that dead tecno",
+      "folder": "tecno_spark"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-11-02",
+    "text": "clinique du cap called to postpone my knee replacement until march twenty fourth because heavy rains caused a roof leak in surgical wing 🌧️🏥",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "clinique du cap",
+      "folder": "clinique_cap"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-11-15",
+    "text": "old gor who repairs my heavy gas burner is actually named babacar sy everyone in the neighbourhood just calls him gor because of his grey beard 👴🔧",
+    "kind": "fact",
+    "about": "person",
+    "folder": "babacar_mechanic",
+    "new_folders": [
+     {
+      "id": "babacar_mechanic",
+      "type": "person",
+      "name": "Babacar Sy",
+      "relation": "neighbourhood gas burner mechanic"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "babacar_mechanic",
+      "alias": "gor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "gor",
+      "folder": "babacar_mechanic"
+     },
+     {
+      "text": "babacar sy",
+      "folder": "babacar_mechanic"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     51
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-20",
+    "text": "modou dropped off a huge tied canvas bundle outside my front door while i was walking back from noon prayer 📦🚪",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "modou",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "modou_seck",
+     "modou_fall"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-21",
+    "text": "unwrapped the bundle from modou fall and the four wicker bread baskets are woven tight and smell of sweet dried grass 🧺🌾",
+    "kind": "fact",
+    "about": "person",
+    "folder": "modou_fall",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "modou fall",
+      "folder": "modou_fall"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-12-10",
+    "text": "patisserie amadou suffered a terrible electrical fire in their pastry laboratory last night two fire engines rushed down avenue ponty 🚒🔥",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "patisserie_amadou",
+    "new_folders": [
+     {
+      "id": "patisserie_amadou",
+      "type": "place",
+      "name": "Pâtisserie Amadou",
+      "relation": "pastry shop on Avenue Ponty"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "patisserie amadou",
+      "folder": "patisserie_amadou"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-01-10",
+    "text": "cheikh hired a full time head baker from abidjan so my forty thousand cfa weekly consulting gig at la marquise has come to an end 🥐👋",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh",
+      "folder": "cheikh_baker"
+     },
+     {
+      "text": "la marquise",
+      "folder": "boulangerie_marquise"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-01-25",
+    "text": "cheikh forwarded this message from his landlord: i will not renew your commercial lease for the bakery unless you settle the outstanding water bills immediately 📜⚠️",
+    "kind": "quote",
+    "about": "person",
+    "folder": "cheikh_baker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "cheikh",
+      "folder": "cheikh_baker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     28
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-14",
+    "text": "the emergency general assembly of the pastry masters syndicate was sheer madness with people banging tables but moussa sow came over warmly to pour my tea 🤝🫖",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "bakers_association_meeting",
+    "new_folders": [
+     {
+      "id": "bakers_association_meeting",
+      "type": "event",
+      "name": "Pastry Masters Syndicate Emergency Meeting",
+      "relation": "syndicate assembly I attended"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "emergency general assembly of the pastry masters syndicate",
+      "folder": "bakers_association_meeting"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     94
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-02",
+    "text": "people assume aïda is miserable about the children spending every weekend with me but she is actually thrilled because she can work overtime at the clinic 🏥😅",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aida_exwife",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aïda",
+      "folder": "aida_exwife"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     72
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-15",
+    "text": "dr ba pushed my knee operation date back once more to june fourth because my morning fasting glucose test was slightly elevated 🩸📅",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr ba",
+      "folder": "dr_ba"
+     }
+    ],
+    "replaces": [
+     "s34"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-28",
+    "text": "dr ba kept asking me if damp ocean fog makes my knee ache sharper and now every time the maritime fog rolls in i swear the cartilage burns twice as bad 🌫️🦴",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr ba",
+      "folder": "dr_ba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     431
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-05",
+    "text": "little khadim took four wobbly steps across the living room carpet all by himself without clutching the low table 👶🎉",
+    "kind": "fact",
+    "about": "person",
+    "folder": "little_khadim",
+    "new_folders": [
+     {
+      "id": "little_khadim",
+      "type": "person",
+      "name": "Khadim",
+      "relation": "my grandson namesake"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "little khadim",
+      "folder": "little_khadim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-12",
+    "text": "badou at the corner barbershop claims the dakar governorate is planning to ban all artisanal gas baking ovens in residential areas by december 👂🗞️",
+    "kind": "rumour",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     77
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-22",
+    "text": "kenwood makes millions of those titanium stand mixers worldwide but my own individual machine has a bent aluminum paddle that scrapes against the steel bowl 🥣🔧",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "kenwood_mixer",
+    "new_folders": [
+     {
+      "id": "kenwood_mixer",
+      "type": "thing",
+      "name": "Kenwood Chef Titanium",
+      "relation": "my stand mixer"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my own individual machine",
+      "folder": "kenwood_mixer"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     89
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-02",
+    "text": "if this new titanium knee lets me walk without pain maybe i will take the children on a day trip to see the pink lake in retba 🌊🚗",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     74
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "eponymous_venue_confusion",
+    "description": "A person's name is used casually to refer to their commercial venue or business establishment, creating confusion about whether an event affected the person or the physical shop."
+   },
+   {
+    "id": "N2",
+    "name": "shared_device_speaker_switch",
+    "description": "A family member or child temporarily types on the user's unlocked device using first-person pronouns, causing an unnoticed shift in speaker identity."
+   },
+   {
+    "id": "N3",
+    "name": "generational_namesake_ambiguity",
+    "description": "A child or grandchild named after the user or an elder relative is referenced without a generational modifier, causing actions of a toddler to be conflated with the elderly user."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "what date is my knee replacement surgery currently scheduled for?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "what phone am i using right now?",
+    "type": "current",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "what days do my kids stay with me under our current schedule?",
+    "type": "current",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "what medicine am i taking for my knee pain?",
+    "type": "current",
+    "answer_ids": [
+     "s17"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "where was my old tecno phone kept back in august 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q6",
+    "text": "how often did moussa and aminata stay with me in march 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s9"
+    ],
+    "as_of": "2025-03-30"
+   },
+   {
+    "id": "q7",
+    "text": "how much was cheikh paying me per consulting visit in the summer of 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-08-01"
+   },
+   {
+    "id": "q8",
+    "text": "who is modou fall and what did he make for me?",
+    "type": "who",
+    "answer_ids": [
+     "s25",
+     "s37"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "what job is ousmane doing now?",
+    "type": "who",
+    "answer_ids": [
+     "s32"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "who is sadio mane in my neighbourhood?",
+    "type": "who",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "what is the name of my primary care diabetes doctor in plateau?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "which brand of flour does modou seck import from france for my kitchen?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

@@ -1,0 +1,777 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hildegard",
+     "type": "person",
+     "name": "Hildegard",
+     "relation": "my mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "heinrich",
+   "new_folders": [
+    {
+     "id": "heinrich",
+     "type": "person",
+     "name": "Heinrich",
+     "relation": "my father"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hilux",
+   "new_folders": [
+    {
+     "id": "hilux",
+     "type": "thing",
+     "name": "1998 Toyota Hilux",
+     "relation": "my bakkie"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "siemens_ha",
+     "type": "thing",
+     "name": "Siemens hearing aid",
+     "relation": "my old hearing aid"
+    },
+    {
+     "id": "audiology_clinic",
+     "type": "organisation",
+     "name": "German audiology clinic in Ausspannplatz",
+     "relation": "clinic where I planned to buy a hearing aid"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_botha",
+     "type": "person",
+     "name": "Dr. Botha",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sister_martha",
+   "new_folders": [
+    {
+     "id": "sister_martha",
+     "type": "person",
+     "name": "Sister Martha",
+     "relation": "nurse from the Roman Catholic dispensary who visits my parents"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "stefan",
+   "new_folders": [
+    {
+     "id": "stefan",
+     "type": "person",
+     "name": "Stefan",
+     "relation": "man in my Thursday recovery fellowship"
+    },
+    {
+     "id": "thursday_fellowship",
+     "type": "group",
+     "name": "Thursday fellowship",
+     "relation": "my recovery fellowship"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alphonse",
+   "new_folders": [
+    {
+     "id": "alphonse",
+     "type": "person",
+     "name": "Alphonse",
+     "relation": "friend who visits Heinrich"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "alphonse",
+    "heinrich"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "heinrich",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "stefan",
+   "new_folders": [
+    {
+     "id": "father_ignatius",
+     "type": "person",
+     "name": "Father Ignatius",
+     "relation": "priest at the Cathedral"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "thursday_fellowship",
+   "new_folders": [
+    {
+     "id": "christ_church",
+     "type": "place",
+     "name": "Christ Church",
+     "relation": "venue of my Thursday fellowship"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sister_martha",
+   "new_folders": [
+    {
+     "id": "nurse_agnes",
+     "type": "person",
+     "name": "Nurse Agnes",
+     "relation": "nurse who now does Tuesday morning visits for my parents"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "father_ignatius",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "friday_group",
+   "new_folders": [
+    {
+     "id": "friday_group",
+     "type": "group",
+     "name": "Friday group",
+     "relation": "recovery group I know of"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "friday_group",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "young_stefan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "stefan",
+    "new_folder": {
+     "id": "young_stefan",
+     "type": "person",
+     "name": "Stefan",
+     "relation": "young cathedral organist, son of Stefan from my fellowship"
+    },
+    "move": [
+     "s12"
+    ]
+   }
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "thursday_fellowship",
+   "new_folders": [
+    {
+     "id": "st_pauls_room",
+     "type": "place",
+     "name": "St. Paul's community room",
+     "relation": "new venue of my Thursday fellowship"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "guenther",
+   "new_folders": [
+    {
+     "id": "guenther",
+     "type": "person",
+     "name": "Guenther",
+     "relation": "someone Alphonse knows"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "guenther",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [
+    {
+     "id": "brother",
+     "type": "person",
+     "name": null,
+     "relation": "my brother in Swakopmund"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "father_willem",
+   "new_folders": [
+    {
+     "id": "father_willem",
+     "type": "person",
+     "name": "Father Willem",
+     "relation": "new diocesan chancellor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "guenther",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": [
+    "guenther",
+    "brother"
+   ],
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "guenther",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "father_willem",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "heinrich",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tobias",
+   "new_folders": [
+    {
+     "id": "tobias",
+     "type": "person",
+     "name": "Tobias",
+     "relation": "my grand-nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nokia_3310",
+     "type": "thing",
+     "name": "Nokia 3310",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "baptismal_register",
+     "type": "thing",
+     "name": "1984 parish baptismal register",
+     "relation": "ledger on my desk"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tobias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "frederik_van_zyl",
+   "new_folders": [
+    {
+     "id": "frederik_van_zyl",
+     "type": "person",
+     "name": "Frederik van Zyl",
+     "relation": "member of the diocesan finance committee"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_neuhaus",
+     "type": "person",
+     "name": "Dr. Neuhaus",
+     "relation": "my cardiologist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "oom_frikkie",
+   "new_folders": [
+    {
+     "id": "oom_frikkie",
+     "type": "person",
+     "name": "Oom Frikkie",
+     "relation": "church volunteer who brought firewood"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "frederik_van_zyl",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "frederik_van_zyl",
+    "oom_frikkie"
+   ],
+   "split": null
+  },
+  "s38": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tobias",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "heinrich",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s40"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_galaxy",
+     "type": "thing",
+     "name": "Samsung Galaxy",
+     "relation": "my new smartphone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bishop",
+     "type": "person",
+     "name": null,
+     "relation": "the bishop I must see"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "father_willem",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_botha",
+    "dr_neuhaus"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_neuhaus",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alphonse",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "grundig_radio",
+     "type": "thing",
+     "name": "1965 Grundig tube radio",
+     "relation": "my old radio"
+    },
+    {
+     "id": "sony_radio",
+     "type": "thing",
+     "name": "silver Sony transistor",
+     "relation": "my new radio"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s14"
+  ],
+  "q2": [
+   "s21"
+  ],
+  "q3": [
+   "s39"
+  ],
+  "q4": [
+   "s38"
+  ],
+  "q5": [
+   "s7"
+  ],
+  "q6": [
+   "s13"
+  ],
+  "q7": [
+   "s17"
+  ],
+  "q8": [
+   "s12",
+   "s20"
+  ],
+  "q9": [
+   "s26",
+   "s27"
+  ],
+  "q10": [
+   "s36",
+   "s37"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

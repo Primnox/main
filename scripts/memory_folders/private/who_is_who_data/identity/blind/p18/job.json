@@ -1,0 +1,34 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "I",
+ "who": "a retired beekeeper in Samoa, 88, lives with a sibling; health: depression, in therapy; money: recently inherited money",
+ "style": [
+  "formal and polite",
+  "second-language English with small grammar slips"
+ ],
+ "today": "2026-05-08",
+ "cases": [
+  15,
+  18,
+  22,
+  34,
+  45,
+  63,
+  69,
+  82,
+  102,
+  119,
+  319,
+  414,
+  416,
+  419,
+  421,
+  426,
+  440,
+  467
+ ],
+ "combos": [
+  "A",
+  "G"
+ ]
+}

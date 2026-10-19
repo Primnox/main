@@ -1,0 +1,642 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mother",
+     "type": "person",
+     "name": null,
+     "relation": "my mother"
+    },
+    {
+     "id": "maria",
+     "type": "person",
+     "name": "Maria",
+     "relation": "my wife"
+    },
+    {
+     "id": "children",
+     "type": "group",
+     "name": null,
+     "relation": "our children"
+    },
+    {
+     "id": "port_of_spain",
+     "type": "place",
+     "name": "Port of Spain",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nokia_phone",
+   "new_folders": [
+    {
+     "id": "nokia_phone",
+     "type": "thing",
+     "name": "Nokia phone",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_silva",
+   "new_folders": [
+    {
+     "id": "mr_silva",
+     "type": "person",
+     "name": "Mr. Silva",
+     "relation": "my supervisor at the estate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "massey_ferguson",
+   "new_folders": [
+    {
+     "id": "massey_ferguson",
+     "type": "thing",
+     "name": "Massey Ferguson",
+     "relation": "my tractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "diego",
+     "type": "person",
+     "name": "Diego",
+     "relation": "my neighbor"
+    }
+   ],
+   "ask_between": [
+    "mr_silva",
+    "diego"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mr_silva",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "agricultural_extension_office",
+     "type": "organisation",
+     "name": "agricultural extension office",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_silva",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mrs_gomez",
+   "new_folders": [
+    {
+     "id": "mrs_gomez",
+     "type": "person",
+     "name": "Mrs. Gomez",
+     "relation": "my supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "isabella",
+   "new_folders": [
+    {
+     "id": "isabella",
+     "type": "person",
+     "name": "Isabella",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mrs_gomez",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "mrs_gomez",
+    "isabella"
+   ],
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia",
+   "new_folders": [
+    {
+     "id": "sofia",
+     "type": "person",
+     "name": "Sofia",
+     "relation": "my eldest daughter"
+    },
+    {
+     "id": "st_augustine",
+     "type": "place",
+     "name": "St. Augustine",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos",
+   "new_folders": [
+    {
+     "id": "carlos",
+     "type": "person",
+     "name": "Carlos",
+     "relation": "Sofia's fiance"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_silva",
+   "new_folders": [
+    {
+     "id": "arima",
+     "type": "place",
+     "name": "Arima",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "carlos_tractor",
+   "new_folders": [
+    {
+     "id": "carlos_tractor",
+     "type": "thing",
+     "name": "Carlos",
+     "relation": "my tractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "carlos",
+    "carlos_tractor"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "carlos_tractor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_silva",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "water_pump",
+   "new_folders": [
+    {
+     "id": "water_pump",
+     "type": "thing",
+     "name": "water pump",
+     "relation": "my water pump"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "water_pump",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mrs_gomez",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "diego",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [
+    {
+     "id": "mateo",
+     "type": "person",
+     "name": "Mateo",
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s28"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sumatriptan",
+     "type": "thing",
+     "name": "Sumatriptan",
+     "relation": "my migraine medication"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "co_op",
+   "new_folders": [
+    {
+     "id": "co_op",
+     "type": "organisation",
+     "name": "Co-op",
+     "relation": "agricultural cooperative"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "co_op",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mr_cooper",
+   "new_folders": [
+    {
+     "id": "mr_cooper",
+     "type": "person",
+     "name": "Mr. Cooper",
+     "relation": "inspector"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "co_op",
+    "new_folder": {
+     "id": "mr_cooper",
+     "type": "person",
+     "name": "Mr. Cooper",
+     "relation": "inspector"
+    },
+    "move": [
+     "s32"
+    ]
+   }
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "maria",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "water_pump",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "diego",
+    "mr_silva"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "diego",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "smartphone",
+     "type": "thing",
+     "name": "smartphone",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s12"
+  ],
+  "q2": [
+   "s16"
+  ],
+  "q3": [
+   "s41"
+  ],
+  "q4": [
+   "s39"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s1"
+  ],
+  "q7": [
+   "s19",
+   "s20"
+  ],
+  "q8": [
+   "s26",
+   "s27"
+  ],
+  "q9": [
+   "s32",
+   "s33"
+  ],
+  "q10": [
+   "s14"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}
