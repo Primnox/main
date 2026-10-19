@@ -445,8 +445,18 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
         return {"status": "success", "summary": "nothing known",
                 "output": ("Nothing remembered about that as of " + str(as_of) + "."
                            if as_of else "Nothing remembered about that.")}
-    return {"status": "success", "summary": f"{len(hits)} remembered",
-            "output": "\n".join(f"- {h['text']}" for h in hits)}
+    from ..memory import agent
+    if agent.enabled():
+        # The day each was said and where it is filed, so a model can tell which
+        # of two answers is the newer one, and whose it is.
+        from ..memory import folders
+        from ..memory.head import _day
+        where = folders.labels(h["id"] for h in hits)
+        lines = [f"- {_day(h['created_at'])} " + (f"[{where[h['id']]}] " if h["id"] in where else "") + h["text"]
+                 for h in hits]
+    else:
+        lines = [f"- {h['text']}" for h in hits]
+    return {"status": "success", "summary": f"{len(hits)} remembered", "output": "\n".join(lines)}
 
 
 register(ToolSpec(

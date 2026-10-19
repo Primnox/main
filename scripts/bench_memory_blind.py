@@ -174,7 +174,7 @@ def disable_topics() -> None:
 
 
 def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = False,
-                head_model: str | None = None) -> None:
+                head_model: str | None = None, agent_model: str | None = None) -> None:
     """The --embeddings / --actor-guard arms, set through the tunables' own
     environment variables so the code under test reads them exactly as the app
     would. The encoder is loaded here, once, so no scenario is scored against
@@ -191,11 +191,15 @@ def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = Fa
     if head_model:
         os.environ["PRIMNOX2_MEMORY_HEAD"] = "1"
         os.environ["PRIMNOX2_MEMORY_HEAD_MODEL"] = head_model
+    if agent_model:
+        os.environ["PRIMNOX2_MEMORY_AGENT"] = "1"
+        os.environ["PRIMNOX2_MEMORY_AGENT_MODEL"] = agent_model
     # Whatever is on, as the app ships it (the arms are on by default), is waited for:
     # nothing is scored against the word-rules fallback while the encoder warms up.
     from primnox2.settings import tunables
     if (tunables.get("memory.embeddings") or tunables.get("memory.embeddings_supersede")
-            or tunables.get("memory.llm_verify") or tunables.get("memory.head")):
+            or tunables.get("memory.llm_verify") or tunables.get("memory.head")
+            or tunables.get("memory.agent")):
         from primnox2.memory import embeddings as enc
         if not enc.prepare(300):
             raise SystemExit("the sentence encoder could not be loaded; refusing to score the "
@@ -211,6 +215,11 @@ def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = Fa
         from primnox2.memory import head
         if not head.prepare():
             raise SystemExit(f"the memory judge {head.model_name()} could not be reached in Ollama; "
+                             "refusing to score the rules under its name")
+    if tunables.get("memory.agent"):
+        from primnox2.memory import agent
+        if not agent.prepare():
+            raise SystemExit(f"the memory agent's model {agent.model_name()} could not be reached in Ollama; "
                              "refusing to score the rules under its name")
 
 
@@ -243,7 +252,13 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str, verify_log: s
             sid[r["id"]] = by_text.get(r["text"])
     else:
         real_now = mem.now_ms
-        judged_each = getattr(mem, "head", None) is not None and mem.head.available()
+        # The memory agent, else the pairwise judge: whichever the save goes to.
+        filer = None
+        if getattr(mem, "agent", None) is not None and mem.agent.available():
+            filer = mem.agent
+        elif getattr(mem, "head", None) is not None and mem.head.available():
+            filer = mem.head
+        judged_each = filer is not None
         head_s = 0.0
         try:
             for s in statements:
@@ -269,8 +284,9 @@ def run_scenario(sc: dict, load: str, query_mode: str, model: str, verify_log: s
 
     judged = None
     if load == "chat" and judged_each:
-        judged = {**mem.head.stats, "seconds": round(head_s, 1), "device": mem.head.device()}
-        mem.head.reset_stats()
+        judged = {**filer.stats, "seconds": round(head_s, 1), "device": filer.device(),
+                  "who": filer.__name__.rsplit(".", 1)[-1]}
+        filer.reset_stats()
 
     verified = None
     if getattr(mem, "verifier", None) is not None and mem.verifier.enabled():
@@ -394,7 +410,19 @@ def report(results: list[dict], show_misses: bool) -> None:
         print(f"  latency per question {tv['ms'] / max(1, tv['answered']):.0f} ms; "
               f"queue drained after load in {sum(v['drain_s'] for v in ver):.0f} s over {len(ver)} scenarios")
 
-    hd = [r["judged"] for r in results if r.get("judged")]
+    ag = [r["judged"] for r in results if r.get("judged") and r["judged"].get("who") == "agent"]
+    if ag:
+        ta = {k: sum(h.get(k, 0) for h in ag) for k in ("jobs", "steps", "calls", "refused", "retired", "restored",
+                                                         "unfiled", "failed", "ms", "seconds")}
+        saves = sum(r["loaded"]["statements"] for r in results)
+        print(f"\nmemory agent: {ta['jobs']} saves filed of {saves}, {ta['steps']} model turns "
+              f"({ta['steps'] / max(1, ta['jobs']):.1f} per save), {ta['calls']} tool calls, {ta['refused']} refused; "
+              f"{ta['retired']} retired, {ta['restored']} rule guesses undone, {ta['unfiled']} left unfiled, "
+              f"{ta['failed']} failed")
+        print(f"  {ta['seconds']:.0f} s filing, {ta['seconds'] / max(1, ta['jobs']):.1f} s per save "
+              f"on {ag[0].get('device')}")
+
+    hd = [r["judged"] for r in results if r.get("judged") and r["judged"].get("who") != "agent"]
     if hd:
         th = {k: sum(h.get(k, 0) for h in hd) for k in ("jobs", "scored", "unanswered", "escalated", "retired",
                                                          "restored", "failed", "ms", "seconds")}
@@ -473,6 +501,9 @@ def main() -> int:
     ap.add_argument("--verify-log", help="append each verifier question and answer to this JSONL file")
     ap.add_argument("--head", metavar="MODEL", nargs="?", const="gemma4:26b-a4b-it-q4_K_M",
                     help="memory.head: the memory judge (an Ollama model, default Gemma 4) has the last word on updates")
+    ap.add_argument("--agent", metavar="MODEL", nargs="?", const="gemma4:26b-a4b-it-q4_K_M",
+                    help="memory.agent: the memory agent (an Ollama model, default Gemma 4) files each save in "
+                         "folders and says what it replaced, through tools")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
@@ -489,10 +520,11 @@ def main() -> int:
     if args.no_topics:
         disable_topics()
     if args.backend:
-        if args.embeddings or args.actor_guard or args.llm_verify or args.head:
-            ap.error("--embeddings / --actor-guard / --llm-verify / --head need this tree's primnox2, not --backend")
+        if args.embeddings or args.actor_guard or args.llm_verify or args.head or args.agent:
+            ap.error("--embeddings / --actor-guard / --llm-verify / --head / --agent need this tree's primnox2, "
+                     "not --backend")
     else:
-        enable_arms(args.embeddings, args.actor_guard, args.llm_verify, args.head)
+        enable_arms(args.embeddings, args.actor_guard, args.llm_verify, args.head, args.agent)
 
     data = json.loads((Path(args.data) / f"{args.split}.json").read_text(encoding="utf-8"))
     config = (f"split={args.split} load={args.load} query={args.query}"
@@ -502,7 +534,8 @@ def main() -> int:
               f"{' embeddings=' + args.embeddings if args.embeddings else ''}"
               f"{' actor-guard' if args.actor_guard else ''}"
               f"{' llm-verify' if args.llm_verify else ''}"
-              f"{' head=' + args.head if args.head else ''}")
+              f"{' head=' + args.head if args.head else ''}"
+              f"{' agent=' + args.agent if args.agent else ''}")
     t = time.perf_counter()
     results = [run_scenario(sc, args.load, args.query, args.model, args.verify_log) for sc in data]
     import primnox2

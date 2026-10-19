@@ -213,6 +213,24 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Most memories one save is checked against.",
        "Each is a model call, most similar first, stopping at the first the model "
        "says is replaced. More finds updates the encoder ranked lower."),
+    _t("memory.agent", 0, int, 0, 1,
+       "Let the local Gemma 4 keep memory organised: file each saved memory in "
+       "folders and a slot, and say which earlier memory it replaced, through tools. "
+       "1 is on. Needs Ollama with the model pulled (PRIMNOX2_MEMORY_AGENT_MODEL, "
+       "default gemma4:26b-a4b-it-q4_K_M). Takes precedence over memory.head.",
+       "A save is still stored and judged by the rules at once; seconds later, in the "
+       "background, Gemma files it and retires what it replaced, which code allows only "
+       "within the same slot. A few seconds of GPU per save (one to three short calls), "
+       "shared with chat. With Ollama down it does nothing and saves go to the verifier."),
+    _t("memory.agent_steps", 8, int, 1, 20,
+       "Most model turns the memory agent may take for one save.",
+       "Each turn is one call (a second or two warm). Most saves need two or three: "
+       "file, replace, done. Fewer can cut a job off before it files the memory."),
+    _t("memory.agent_related", 15, int, 1, 100,
+       "Earlier memories the agent is shown with each save: the most similar, plus "
+       "those filed in folders the new memory names.",
+       "More shows it more to choose from and costs prompt reading (about 300 tokens a "
+       "second); fewer can hide the memory a change replaced."),
     _t("memory.head", 0, int, 0, 1,
        "Let the local Gemma 4 have the last word on which older memories a new one "
        "replaced. 1 is on. Needs Ollama with the model pulled "

@@ -34,7 +34,7 @@ from ..kernel.events import bus
 from ..storage import db
 from . import directives
 from . import embeddings
-from . import head
+from . import agent, head
 from . import verifier
 
 now_ms = lambda: int(time.time() * 1000)
@@ -200,9 +200,12 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         result, pending, job = _file(text, category, provenance, conversation_id, turn_id)
     bus.deferred_fanout(pending)
     # After the lock and the return value are settled: the answer comes later.
-    # With the memory judge on, Gemma has the last word, and looks again with
-    # its reasoning on where it is unsure (memory/head.py).
-    if result["stored"] and head.available():
+    # With the memory agent on, Gemma files it and says what it replaced
+    # (memory/agent.py); with the pairwise judge on, Gemma has the last word
+    # on what it replaced (memory/head.py).
+    if result["stored"] and agent.available():
+        agent.submit(agent.Job(result["id"], text, fallback=job))
+    elif result["stored"] and head.available():
         head.submit(head.Job(result["id"], text, fallback=job))
     else:
         verifier.submit([job])
@@ -605,6 +608,7 @@ def apply_head(new_id: str, new_text: str, retire: list[dict], restore: list[dic
 def drain_verifications() -> None:
     """Wait for the background verifier and memory head to finish what is
     queued. For tests and benchmarks; the app never waits."""
+    agent.drain()
     head.drain()
     verifier.drain()
 
@@ -1208,7 +1212,11 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
             pass
     if not rows:
         return ""
-    lines = "\n".join(f"- {r['text']}" for r in rows)
+    if agent.enabled():
+        from . import folders
+        lines = folders.grouped(rows, safety=_is_safety_fact)
+    else:
+        lines = "\n".join(f"- {r['text']}" for r in rows)
     # Framed as reference, not instruction. A small model reading a bare
     # "What you know about this user:\n- <line>" block will act on an
     # imperative line as if the user had just typed it; saying plainly that

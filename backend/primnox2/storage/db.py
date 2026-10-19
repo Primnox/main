@@ -40,7 +40,10 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # v12 adds `memories.topic` and `memories.kind` (cognition/topics.py) — plain
 # ADD COLUMNs. Existing rows keep topic NULL / kind 'fact' until the memory
 # service backfills them; nothing is re-judged by the migration itself.
-SCHEMA_VERSION = 12
+#
+# v13 adds `memory_folders`, `memory_slots`, `memory_filing` and
+# `memory_actions` (memory/folders.py) — pure table additions.
+SCHEMA_VERSION = 13
 
 _local = threading.local()
 _db_path: Path | None = None
