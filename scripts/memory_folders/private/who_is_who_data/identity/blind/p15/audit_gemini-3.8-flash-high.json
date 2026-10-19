@@ -1,0 +1,700 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "temi",
+     "type": "person",
+     "name": "Temi",
+     "relation": "my child"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerald",
+   "new_folders": [
+    {
+     "id": "gerald",
+     "type": "person",
+     "name": "Gerald",
+     "relation": "my manager at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mummy",
+   "new_folders": [
+    {
+     "id": "mummy",
+     "type": "person",
+     "name": "Mummy",
+     "relation": "my mother"
+    },
+    {
+     "id": "auntie_bisi",
+     "type": "person",
+     "name": "Bisi",
+     "relation": "family friend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temi",
+   "new_folders": [
+    {
+     "id": "ruth_piano",
+     "type": "person",
+     "name": "Ruth",
+     "relation": "Temi's piano teacher"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruth_piano",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "access_group",
+   "new_folders": [
+    {
+     "id": "access_group",
+     "type": "group",
+     "name": "accessibility group",
+     "relation": "museum accessibility committee"
+    },
+    {
+     "id": "marguerite",
+     "type": "person",
+     "name": "Marguerite",
+     "relation": "colleague from education"
+    },
+    {
+     "id": "mr_kim",
+     "type": "person",
+     "name": "Mr. Kim",
+     "relation": "colleague on accessibility group"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_kim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gallery_3",
+   "new_folders": [
+    {
+     "id": "gallery_3",
+     "type": "place",
+     "name": "Gallery 3",
+     "relation": "gallery at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rob",
+   "new_folders": [
+    {
+     "id": "rob",
+     "type": "person",
+     "name": "Rob",
+     "relation": "gift shop colleague"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rob",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daeho",
+   "new_folders": [
+    {
+     "id": "daeho",
+     "type": "person",
+     "name": "Daeho",
+     "relation": "coworker on the closing crew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daeho",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mummy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "auntie_bisi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temi",
+   "new_folders": [
+    {
+     "id": "kunle",
+     "type": "person",
+     "name": "Kunle",
+     "relation": "Temi's dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kunle",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "access_group",
+   "new_folders": [
+    {
+     "id": "fatima",
+     "type": "person",
+     "name": "Fatima",
+     "relation": "colleague from front desk"
+    },
+    {
+     "id": "wes",
+     "type": "person",
+     "name": "Wes",
+     "relation": "colleague from AV"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gerald",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "access_group",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruth_boss",
+   "new_folders": [
+    {
+     "id": "ruth_boss",
+     "type": "person",
+     "name": "Ruth",
+     "relation": "my manager at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ruth_boss",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daeho",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "ruth_boss",
+    "ruth_piano"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruth_piano",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daeho",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "daeho",
+    "mr_kim"
+   ],
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "temi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "rob",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "rob",
+    "new_folder": {
+     "id": "rob_boat",
+     "type": "person",
+     "name": "Rob",
+     "relation": "museum volunteer"
+    },
+    "move": [
+     "s10"
+    ]
+   }
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruth_piano",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rob",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "rob_boat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "biscuit",
+   "new_folders": [
+    {
+     "id": "biscuit",
+     "type": "pet",
+     "name": "Biscuit",
+     "relation": "our rescue dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruth_boss",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "biscuit",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "access_group",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "question",
+   "about": "person",
+   "folder": "daeho",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "ruth_fiction",
+   "new_folders": [
+    {
+     "id": "ruth_fiction",
+     "type": "person",
+     "name": "Ruth",
+     "relation": "fictional character in Night Lamps"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "callum_reid",
+   "new_folders": [
+    {
+     "id": "callum_reid",
+     "type": "person",
+     "name": "Callum Reid",
+     "relation": "author of Night Lamps"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "access_group",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s42"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gallery_3",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kunle",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s23"
+  ],
+  "q2": [
+   "s36"
+  ],
+  "q3": [
+   "s49"
+  ],
+  "q4": [
+   "s47"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s7"
+  ],
+  "q7": [
+   "s5"
+  ],
+  "q8": [
+   "s33"
+  ],
+  "q9": [
+   "s32"
+  ],
+  "q10": [
+   "s28"
+  ],
+  "q11": [
+   "s12"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

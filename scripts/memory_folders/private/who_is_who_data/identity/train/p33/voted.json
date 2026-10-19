@@ -1,0 +1,1110 @@
+{
+ "scenario": "aya-beirut-porter",
+ "writer": "gemini-3.8-flash-high",
+ "audits": 1,
+ "provisional": false,
+ "votes": {
+  "s1": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s2": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s3": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s4": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s5": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s6": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s7": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s8": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s9": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "thing",
+    "agree": 2
+   },
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s10": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s11": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s12": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s13": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": {
+    "value": "ask",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s14": {
+   "kind": null,
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s15": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s8",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s16": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s2"
+   ]
+  },
+  "s17": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s18": {
+   "kind": null,
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s17",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s19": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s11"
+   ]
+  },
+  "s20": {
+   "kind": null,
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s10",
+    "agree": 2
+   },
+   "merge": {
+    "value": [
+     "@s10",
+     "@s10"
+    ],
+    "agree": 2
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s21": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s22": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s23": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s24": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s25": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "thing",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:thing",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s26": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s27": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "new:person",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s28": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "thing",
+    "agree": 2
+   },
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s29": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s30": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s31": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s32": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": {
+    "value": "ask",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s33": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s5",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s34": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s4"
+   ]
+  },
+  "s35": {
+   "kind": {
+    "value": "plan",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s36": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s7"
+   ]
+  },
+  "s37": {
+   "kind": null,
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s10",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": "@s10",
+    "agree": 2
+   },
+   "replaces": []
+  },
+  "s38": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "thing",
+    "agree": 2
+   },
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s9"
+   ]
+  },
+  "s39": {
+   "kind": null,
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s35"
+   ]
+  },
+  "s40": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": {
+    "value": "ask",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s41": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s23",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s42": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s6",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s6"
+   ]
+  },
+  "s43": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "thing",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s1",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s44": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s8"
+   ]
+  },
+  "s45": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s46": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": null,
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  },
+  "s47": {
+   "kind": {
+    "value": "correction",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": null,
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s12"
+   ]
+  },
+  "s48": {
+   "kind": {
+    "value": "fact",
+    "agree": 2
+   },
+   "about": {
+    "value": "person",
+    "agree": 2
+   },
+   "folder": {
+    "value": "@s8",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": [
+    "s15"
+   ]
+  },
+  "s49": {
+   "kind": {
+    "value": "plan",
+    "agree": 2
+   },
+   "about": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "folder": {
+    "value": "speaker",
+    "agree": 2
+   },
+   "merge": {
+    "value": null,
+    "agree": 3
+   },
+   "split": {
+    "value": null,
+    "agree": 3
+   },
+   "replaces": []
+  }
+ },
+ "answers": {
+  "q1": [
+   "s34"
+  ],
+  "q2": [
+   "s48"
+  ],
+  "q3": [
+   "s44"
+  ],
+  "q4": [
+   "s42"
+  ],
+  "q5": [
+   "s9"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s7"
+  ],
+  "q8": [
+   "s47"
+  ],
+  "q9": [
+   "s40",
+   "s41"
+  ],
+  "q10": [
+   "s32",
+   "s33"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

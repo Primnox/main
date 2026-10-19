@@ -1,0 +1,1826 @@
+[
+ {
+  "scenario": "juma-dar-es-salaam-mosque-caretaker",
+  "speaker": "Juma",
+  "today": "2026-04-12",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-04",
+    "text": "- hi! Juma, 29, caretaker at Masjid Noor in Mwananyamala, Dar\n- keys, cleaning, wudu area, plus Saturdays I open Madrasa Noor, the kids' class behind it\n- married to Halima, no kids yet",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "masjid_noor",
+      "type": "place",
+      "name": "Masjid Noor",
+      "relation": "the mosque I look after"
+     },
+     {
+      "id": "madrasa",
+      "type": "organisation",
+      "name": "Madrasa Noor",
+      "relation": "the kids' class behind my mosque, I open it on Saturdays"
+     },
+     {
+      "id": "halima",
+      "type": "person",
+      "name": "Halima",
+      "relation": "my wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Masjid Noor",
+      "folder": "masjid_noor"
+     },
+     {
+      "text": "Madrasa Noor",
+      "folder": "madrasa"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-04",
+    "text": "- my boss is Sheikh Yahya, the imam. strict about the 4am fajr unlock but kind, once lent me his own sandals when mine snapped",
+    "kind": "fact",
+    "about": "person",
+    "folder": "yahya",
+    "new_folders": [
+     {
+      "id": "yahya",
+      "type": "person",
+      "name": "Sheikh Yahya",
+      "relation": "my boss, the imam of Masjid Noor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my boss",
+      "folder": "yahya"
+     },
+     {
+      "text": "Sheikh Yahya",
+      "folder": "yahya"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-04",
+    "text": "- also I get migraines, like 3 a month\n- loudspeaker tests are the worst trigger\n- Halima makes me lie in a dark room with a wet cloth, bless her",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-17",
+    "text": "- the mandazi boy outside the mosque gate every morning, red cap, maybe 12. sells out by 7 then prays Zuhr with us\n- never got his name",
+    "kind": "fact",
+    "about": "person",
+    "folder": "boy_gate",
+    "new_folders": [
+     {
+      "id": "boy_gate",
+      "type": "person",
+      "name": null,
+      "relation": "mandazi boy at the mosque gate (red cap, about 12)"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the mandazi boy",
+      "folder": "boy_gate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-30",
+    "text": "- Kaka Omari came to rewire the women's hall lights today, 40k, fair\n- 'kaka' is just what everyone calls him, he's 50ish, not my brother lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "omari_electrician",
+    "new_folders": [
+     {
+      "id": "omari_electrician",
+      "type": "person",
+      "name": "Omari",
+      "relation": "electrician everyone calls Kaka Omari (not my brother)"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaka Omari",
+      "folder": "omari_electrician"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-12",
+    "text": "- Halima's cousin Salim is a clearing agent at the port, stamps containers all day\n- his boss there is Madam Zena, a total terror",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_cousin",
+    "new_folders": [
+     {
+      "id": "salim_cousin",
+      "type": "person",
+      "name": "Salim",
+      "relation": "Halima's cousin, clearing agent at the port"
+     },
+     {
+      "id": "zena",
+      "type": "person",
+      "name": "Madam Zena",
+      "relation": "Salim's boss at the port"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima's cousin Salim",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "his boss",
+      "folder": "zena"
+     },
+     {
+      "text": "Madam Zena",
+      "folder": "zena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-20",
+    "text": "- committee meeting tonight: Mzee Salim (chairman, retired railways clerk) says the roof fund is 4m short, says it like the roof falls tomorrow",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_chair",
+    "new_folders": [
+     {
+      "id": "salim_chair",
+      "type": "person",
+      "name": "Mzee Salim",
+      "relation": "chairman of the Masjid Noor committee"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-28",
+    "text": "- my little brother Omari is doing a diploma in Mwanza, rings me whenever his data runs out",
+    "kind": "fact",
+    "about": "person",
+    "folder": "omari_brother",
+    "new_folders": [
+     {
+      "id": "omari_brother",
+      "type": "person",
+      "name": "Omari",
+      "relation": "my younger brother, studying in Mwanza"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my little brother Omari",
+      "folder": "omari_brother"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-08",
+    "text": "- our muadhini Hamisi has a limp from an old bajaj crash, still beats me up the minaret stairs\n- drives a blue bajaj with a Yanga sticker, parks it by the back gate",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamisi_mosque",
+    "new_folders": [
+     {
+      "id": "hamisi_mosque",
+      "type": "person",
+      "name": "Hamisi",
+      "relation": "the muadhini at Masjid Noor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "our muadhini Hamisi",
+      "folder": "hamisi_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-12",
+    "text": "- Hamisi's bajaj is so loud he doesn't need a loudspeaker, he's his own call to prayer lol",
+    "kind": "joke",
+    "about": "person",
+    "folder": "hamisi_mosque",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-19",
+    "text": "- new neighbour moved in next door, name's Hamisi too. leaves super early every day, haven't actually spoken to him yet",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamisi_neighbour",
+    "new_folders": [
+     {
+      "id": "hamisi_neighbour",
+      "type": "person",
+      "name": "Hamisi",
+      "relation": "my new next-door neighbour"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "new neighbour",
+      "folder": "hamisi_neighbour"
+     },
+     {
+      "text": "Hamisi",
+      "folder": "hamisi_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-02",
+    "text": "- tap 3 in the wudu area drips all day, puddle by the shoe shelf\n- told Mzee Salim and he said 'budget'",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tap_leak",
+    "new_folders": [
+     {
+      "id": "tap_leak",
+      "type": "thing",
+      "name": "tap 3 leak",
+      "relation": "dripping tap in the wudu area at Masjid Noor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tap 3",
+      "folder": "tap_leak"
+     },
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-02",
+    "text": "- tap 3 got fixed in August (new washer, 5k) but the puddle by the shoe shelf is BACK, now coming from a pipe in the wall. different problem",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pipe_leak",
+    "new_folders": [
+     {
+      "id": "pipe_leak",
+      "type": "thing",
+      "name": "wall pipe leak",
+      "relation": "second leak by the wudu shoe shelf, from a pipe in the wall"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "tap 3",
+      "folder": "tap_leak"
+     },
+     {
+      "text": "a pipe in the wall",
+      "folder": "pipe_leak"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     263
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-09",
+    "text": "- Hamisi left at 3.30am again, whole street heard him go\n- slept through anyway, I'm getting good at it",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hamisi",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "hamisi_mosque",
+     "hamisi_neighbour"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-10",
+    "text": "- mystery solved!! at 4am I saw the muadhini Hamisi walk out of the house next to ours, helmet in hand. so the neighbour Hamisi IS the muadhini, same limp, same bajaj, same name. duh",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamisi_mosque",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the muadhini Hamisi",
+      "folder": "hamisi_mosque"
+     },
+     {
+      "text": "the neighbour Hamisi",
+      "folder": "hamisi_neighbour"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "hamisi_mosque",
+     "hamisi_neighbour"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-14",
+    "text": "- Hamisi from next door borrowed my ladder to change his porch bulb, returned it with two mandazi",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamisi_mosque",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Hamisi from next door",
+      "folder": "hamisi_mosque"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-15",
+    "text": "- Abdalla, my oldest friend from the Tanga madrasa days, sells phones in Kariakoo. swears Salim got fired from the port last week. 'everyone knows', he says",
+    "kind": "quote",
+    "about": "person",
+    "folder": "salim_cousin",
+    "new_folders": [
+     {
+      "id": "abdalla",
+      "type": "person",
+      "name": "Abdalla",
+      "relation": "my oldest friend, sells phones in Kariakoo"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abdalla",
+      "folder": "abdalla"
+     },
+     {
+      "text": "Salim",
+      "folder": "salim_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     76
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-16",
+    "text": "- Halima rang her aunt in Tanga: Salim is fine, still at the port, if anything up for a promotion. so Abdalla or the aunt is wrong, going with the aunt",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_cousin",
+    "new_folders": [
+     {
+      "id": "aunt",
+      "type": "person",
+      "name": null,
+      "relation": "Halima's aunt in Tanga"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "her aunt",
+      "folder": "aunt"
+     },
+     {
+      "text": "Salim",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "Abdalla",
+      "folder": "abdalla"
+     },
+     {
+      "text": "the aunt",
+      "folder": "aunt"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30,
+     79
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-05",
+    "text": "- committee voted: Madrasa Noor is now Madrasa Al-Hidaya. same teachers, same room, same kids, just new paint and a new signboard",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "madrasa",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "madrasa",
+      "name": "Madrasa Al-Hidaya"
+     },
+     {
+      "folder": "madrasa",
+      "alias": "Madrasa Noor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Madrasa Noor",
+      "folder": "madrasa"
+     },
+     {
+      "text": "Madrasa Al-Hidaya",
+      "folder": "madrasa"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-20",
+    "text": "- the muadhini says the youth call Mzee Salim 'Bata' (duck) behind his back, because of the slow waddle. can't unsee it now",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_chair",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "salim_chair",
+      "alias": "Bata"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the muadhini",
+      "folder": "hamisi_mosque"
+     },
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     },
+     {
+      "text": "Bata",
+      "folder": "salim_chair"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30,
+     "N1"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-04",
+    "text": "- correction on Bata: Halima says it's HER cousin Salim's family nickname since he was little, not Mzee Salim. the youth meant him, he prays Fridays with us",
+    "kind": "correction",
+    "about": "person",
+    "folder": "salim_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "salim_cousin",
+      "alias": "Bata"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Bata",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "HER cousin Salim",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-15",
+    "text": "- my baba mdogo Idi (so literally 'small father', dad's younger brother) came from Morogoro, makes charcoal there. snores like a generator. dad (Mzee Rashidi) says hi",
+    "kind": "fact",
+    "about": "person",
+    "folder": "idi",
+    "new_folders": [
+     {
+      "id": "idi",
+      "type": "person",
+      "name": "Idi",
+      "relation": "my baba mdogo, my dad's younger brother, lives in Morogoro"
+     },
+     {
+      "id": "baba",
+      "type": "person",
+      "name": "Mzee Rashidi",
+      "relation": "my dad"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my baba mdogo Idi",
+      "folder": "idi"
+     },
+     {
+      "text": "dad's younger brother",
+      "folder": "idi"
+     },
+     {
+      "text": "dad (Mzee Rashidi)",
+      "folder": "baba"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     417
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-22",
+    "text": "- Salim got promoted!! team lead at the port, so no more Madam Zena, now he reports to Mr Kimaro. Halima's family are doing a lunch for him Sunday",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_cousin",
+    "new_folders": [
+     {
+      "id": "kimaro",
+      "type": "person",
+      "name": "Mr Kimaro",
+      "relation": "Salim's manager at the port"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "salim_cousin",
+      "relation": "Halima's cousin, team lead at the port"
+     },
+     {
+      "folder": "zena",
+      "relation": "Salim's former boss at the port"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Salim",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "Madam Zena",
+      "folder": "zena"
+     },
+     {
+      "text": "Mr Kimaro",
+      "folder": "kimaro"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-30",
+    "text": "- ok so the guy fired from the port was Selemani, Salim's office mate, not Salim. Abdalla mixed up the names and told half the mosque. Halima is FURIOUS",
+    "kind": "fact",
+    "about": "person",
+    "folder": "selemani",
+    "new_folders": [
+     {
+      "id": "selemani",
+      "type": "person",
+      "name": "Selemani",
+      "relation": "Salim's office mate at the port, the one who was fired"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Selemani",
+      "folder": "selemani"
+     },
+     {
+      "text": "Salim's office mate",
+      "folder": "selemani"
+     },
+     {
+      "text": "Salim",
+      "folder": "salim_cousin"
+     },
+     {
+      "text": "Abdalla",
+      "folder": "abdalla"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-03",
+    "text": "- Salim rang me twice today, missed both, phone was on silent in the hall. will call him back after Isha",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Salim",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "salim_chair",
+     "salim_cousin"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-12",
+    "text": "- there's an old framed photo in the lobby of the very first caretaker, Mzee Kheri, 1974, holding a broom. visitors keep saying 'that's you!'. it is NOT me lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kheri",
+    "new_folders": [
+     {
+      "id": "kheri",
+      "type": "person",
+      "name": "Mzee Kheri",
+      "relation": "first caretaker of Masjid Noor, framed 1974 photo in the lobby"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the very first caretaker",
+      "folder": "kheri"
+     },
+     {
+      "text": "Mzee Kheri",
+      "folder": "kheri"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     232
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-20",
+    "text": "- Msasani junction today: mandazi boy, red cap, about 12, same kind of tray. is that our gate boy on a different shift or his twin? no idea",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mandazi boy",
+      "folder": "ask"
+     },
+     {
+      "text": "our gate boy",
+      "folder": "boy_gate"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "boy_gate",
+     "new"
+    ],
+    "cases": [
+     104
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-28",
+    "text": "- confession: I'm 'Mlinzi_Noor' on the mosque Telegram and 'Kivuli254' on Free Fire. Kivuli254 just hit Heroic rank after Isha, Mlinzi_Noor got 200 likes on the roof fund poster. nobody knows both are me",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     226
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-10",
+    "text": "- Mzee Salim is covering as my boss now that Sheikh Yahya has left for Zanzibar, his mum is ill\n- so the roof fund and the keys are my daily menu now",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_chair",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "salim_chair",
+      "relation": "chairman of the Masjid Noor committee, covering as my boss"
+     },
+     {
+      "folder": "yahya",
+      "relation": "former imam and former boss of mine, moved to Zanzibar"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     },
+     {
+      "text": "my boss",
+      "folder": "salim_chair"
+     },
+     {
+      "text": "Sheikh Yahya",
+      "folder": "yahya"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-10",
+    "text": "- Cornered me after Isha again. Wanted the store room keys. Said no, those stay with me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "salim_chair",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     23
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-21",
+    "text": "- Omari rang, says he'll pass by Saturday, didn't say why. my phone battery died mid call, typical",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Omari",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "omari_brother",
+     "omari_electrician"
+    ],
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-23",
+    "text": "- it was Kaka Omari, not my brother. he didn't replace the minaret loudspeaker, just rewired it and cleaned the horn. still the same old one, saved the mosque 600k",
+    "kind": "fact",
+    "about": "person",
+    "folder": "omari_electrician",
+    "new_folders": [
+     {
+      "id": "loudspeaker",
+      "type": "thing",
+      "name": "minaret loudspeaker",
+      "relation": "the loudspeaker on Masjid Noor's minaret"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Kaka Omari",
+      "folder": "omari_electrician"
+     },
+     {
+      "text": "my brother",
+      "folder": "omari_brother"
+     },
+     {
+      "text": "the minaret loudspeaker",
+      "folder": "loudspeaker"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-30",
+    "text": "- Mjomba Rajabu (mum's brother, Tanga) died on Friday. inna lillahi. we buried him Saturday, Halima cried more than me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rajabu",
+    "new_folders": [
+     {
+      "id": "rajabu",
+      "type": "person",
+      "name": "Rajabu",
+      "relation": "my mjomba, my mum's brother in Tanga, died January 2026"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mjomba Rajabu",
+      "folder": "rajabu"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "- apparently Mjomba had a child nobody knew about, the aunties at the burial were whispering. no idea if it's true",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "rajabu",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mjomba",
+      "folder": "rajabu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-03",
+    "text": "- new imam started today: Sheikh Ramadhani, 40ish, lovely voice. HE is my boss now, so no more Mzee Salim in my ear about keys",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ramadhani",
+    "new_folders": [
+     {
+      "id": "ramadhani",
+      "type": "person",
+      "name": "Sheikh Ramadhani",
+      "relation": "my boss, the new imam of Masjid Noor"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "salim_chair",
+      "relation": "chairman of the Masjid Noor committee"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Sheikh Ramadhani",
+      "folder": "ramadhani"
+     },
+     {
+      "text": "Mzee Salim",
+      "folder": "salim_chair"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     41
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-05",
+    "text": "- Wakili Mrema called: Mjomba left me his land sale money, 38 million shillings!! says he'll wire it after probate",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mrema",
+      "type": "person",
+      "name": "Wakili Mrema",
+      "relation": "the lawyer handling Mjomba's estate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Wakili Mrema",
+      "folder": "mrema"
+     },
+     {
+      "text": "Mjomba",
+      "folder": "rajabu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     30
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-18",
+    "text": "- Mussa, my cousin (Mjomba's son!!), brought the probate papers to the mosque. kept calling me binamu. had no idea Mjomba had a son, the aunties were right",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mussa",
+    "new_folders": [
+     {
+      "id": "mussa",
+      "type": "person",
+      "name": "Mussa",
+      "relation": "my cousin, Mjomba Rajabu's son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mussa",
+      "folder": "mussa"
+     },
+     {
+      "text": "Mjomba's son",
+      "folder": "mussa"
+     },
+     {
+      "text": "Mjomba",
+      "folder": "rajabu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-22",
+    "text": "- reading 'Mwezi wa Pili', borrowed from Halima's shelf. Zuberi the villain sells his own brother's farm and I hate him already",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "zuberi_novel",
+    "new_folders": [
+     {
+      "id": "zuberi_novel",
+      "type": "person",
+      "name": "Zuberi",
+      "relation": "villain in the novel Mwezi wa Pili"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "Zuberi",
+      "folder": "zuberi_novel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-24",
+    "text": "- correction: the muadhini and the neighbour are NOT the same Hamisi. Halima chatted to the neighbour: night guard at a bank in Posta, no limp. the muadhini was visiting his cousin (the neighbour!) at 4am",
+    "kind": "correction",
+    "about": "person",
+    "folder": "hamisi_next_door",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the muadhini",
+      "folder": "hamisi_mosque"
+     },
+     {
+      "text": "the neighbour",
+      "folder": "hamisi_next_door"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "his cousin",
+      "folder": "hamisi_next_door"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "hamisi_mosque",
+     "new_folder": {
+      "id": "hamisi_next_door",
+      "type": "person",
+      "name": "Hamisi",
+      "relation": "my next-door neighbour, night guard at a bank in Posta"
+     },
+     "move": [
+      "s11",
+      "s16"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-24",
+    "text": "- also!! the muadhini's real name is Hashimu. 'Hamisi' is just a Thursday-born nickname since school. the neighbour is the real Hamisi",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hamisi_mosque",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "hamisi_mosque",
+      "name": "Hashimu"
+     },
+     {
+      "folder": "hamisi_mosque",
+      "alias": "Hamisi"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the muadhini",
+      "folder": "hamisi_mosque"
+     },
+     {
+      "text": "the neighbour",
+      "folder": "hamisi_next_door"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-26",
+    "text": "- bank app shows 36.5m landed, but the wakili said 38m. where did the 1.5m go?? Halima thinks the bank, I think the wakili",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the wakili",
+      "folder": "mrema"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-28",
+    "text": "- Abdalla's brother needs surgery, 3 million. told Abdalla I'll cover it once the money settles",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "abdalla_brother",
+      "type": "person",
+      "name": null,
+      "relation": "Abdalla's brother, needs surgery"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Abdalla's brother",
+      "folder": "abdalla_brother"
+     },
+     {
+      "text": "Abdalla",
+      "folder": "abdalla"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     428
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-01",
+    "text": "- only a mild headache today, nothing like my migraines, so no dark room. Halima fussed anyway",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     328
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-02",
+    "text": "- Mrema says his fee was 1.5m, taken before the transfer, so what I actually got is 36.5m not 38. also his letters put surnames first: 'Kombo Rajabu' is Mjomba, i.e. Rajabu Kombo",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rajabu",
+      "name": "Rajabu Kombo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mrema",
+      "folder": "mrema"
+     },
+     {
+      "text": "Kombo Rajabu",
+      "folder": "rajabu"
+     },
+     {
+      "text": "Mjomba",
+      "folder": "rajabu"
+     }
+    ],
+    "replaces": [
+     "s36"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79,
+     424
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-06",
+    "text": "- Mussa is NOT my cousin. dad says Mjomba never had kids, the secret child story was gossip. Mussa is Mrema's clerk, 'binamu' is how he greets everyone",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mussa",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mussa",
+      "relation": "Wakili Mrema's clerk, not my cousin"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mussa",
+      "folder": "mussa"
+     },
+     {
+      "text": "dad",
+      "folder": "baba"
+     },
+     {
+      "text": "Mjomba",
+      "folder": "rajabu"
+     },
+     {
+      "text": "Mrema",
+      "folder": "mrema"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     416
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-08",
+    "text": "- plan: open a small hardware shop by Mwananyamala market with the money. mke wangu wants it called Baraka but I'm going with Imara Hardware",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mke wangu",
+      "folder": "halima"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322,
+     422
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-10",
+    "text": "- me and Halima joking: if we ever have a boy he's Hamza, after my grandfather. a girl would be Mwanahawa",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "babu",
+      "type": "person",
+      "name": "Hamza",
+      "relation": "my grandfather"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "my grandfather",
+      "folder": "babu"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322,
+     "N4"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-14",
+    "text": "- watched 'Dar Usiku' with Halima. different Zuberi lol, here he's the cop hero who saves the whole city. nothing like the book one",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "zuberi_film",
+    "new_folders": [
+     {
+      "id": "zuberi_film",
+      "type": "person",
+      "name": "Zuberi",
+      "relation": "cop hero in the film Dar Usiku"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "Zuberi",
+      "folder": "zuberi_film"
+     },
+     {
+      "text": "the book one",
+      "folder": "zuberi_novel"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     405
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-25",
+    "text": "- SIGNED THE LEASE!! shop is real: Baraka Hardware, tiny frame at Mwananyamala market. Halima won the naming war, Imara is dead",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "shop",
+      "type": "organisation",
+      "name": "Baraka Hardware",
+      "relation": "my new hardware shop at Mwananyamala market"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Baraka Hardware",
+      "folder": "shop"
+     },
+     {
+      "text": "Halima",
+      "folder": "halima"
+     },
+     {
+      "text": "Imara",
+      "folder": "shop"
+     }
+    ],
+    "replaces": [
+     "s46"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     322
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-02",
+    "text": "- done with Abdalla. he told the whole market I already PAID his brother's surgery, I only promised! now he wants rent money too. we're finished, no surgery money from me",
+    "kind": "fact",
+    "about": "person",
+    "folder": "abdalla",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "abdalla",
+      "relation": "my former friend"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Abdalla",
+      "folder": "abdalla"
+     },
+     {
+      "text": "his brother's",
+      "folder": "abdalla_brother"
+     }
+    ],
+    "replaces": [
+     "s42"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36,
+     428
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Nickname moved between same-named people",
+    "description": "The nickname Bata is first pinned on Mzee Salim the chairman, then corrected to belong to Halima's cousin Salim."
+   },
+   {
+    "id": "N2",
+    "name": "Sound-alike names behind a rumour",
+    "description": "A job loss is blamed on Salim when it was Selemani, a different man at the same office whose name sounds almost the same."
+   },
+   {
+    "id": "N3",
+    "name": "Day-name nickname vs real name",
+    "description": "The muadhini everyone calls Hamisi (Thursday-born) is really Hashimu, while the real Hamisi is the neighbour."
+   },
+   {
+    "id": "N4",
+    "name": "Unborn person named in a hypothetical",
+    "description": "A hypothetical future son called Hamza shares his name with the user's real grandfather Hamza, and must not become a person who exists."
+   },
+   {
+    "id": "N5",
+    "name": "Look-alike relatives with one name look like one man",
+    "description": "Two Hamisis, cousins with the same name, were merged because of a shared bajaj, limp and street, then split when they turned out to be different men."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Who is my boss at the mosque these days?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How much money did the inheritance actually leave me with?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is my shop called, and where is it?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Who does Halima's cousin answer to at the port now?",
+    "type": "current",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What do they call the kids' class behind the mosque these days?",
+    "type": "current",
+    "answer_ids": [
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Who was Halima's cousin's manager before his promotion?",
+    "type": "past",
+    "answer_ids": [
+     "s6"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q7",
+    "text": "Who was my boss back in the middle of August 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q8",
+    "text": "What sum was I expecting from Mjomba's estate in the middle of February?",
+    "type": "past",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": "2026-02-15"
+   },
+   {
+    "id": "q9",
+    "text": "Where is my brother Omari studying?",
+    "type": "who",
+    "answer_ids": [
+     "s8"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Which Salim is the one nicknamed Bata?",
+    "type": "who",
+    "answer_ids": [
+     "s21"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "Who is Idi to me, and where does he live?",
+    "type": "who",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "What does the Hamisi who lives next to us do for work?",
+    "type": "who",
+    "answer_ids": [
+     "s39"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "How old is my brother Omari?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What does Halima do for a living?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

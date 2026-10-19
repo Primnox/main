@@ -1,0 +1,630 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bikash",
+     "type": "person",
+     "name": "Bikash",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "dipak",
+     "type": "person",
+     "name": "Dipak",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "shankhamul_flat",
+     "type": "place",
+     "name": "3BHK flat near Shankhamul",
+     "relation": "where I live"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bhaktapur_land_fund",
+     "type": "thing",
+     "name": "Bhaktapur land fund",
+     "relation": "my savings fund for buying land"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "central_jail",
+     "type": "organisation",
+     "name": "Central Jail",
+     "relation": "where I work as a guard"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "central_jail",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pradeep",
+   "new_folders": [
+    {
+     "id": "pradeep",
+     "type": "person",
+     "name": "Pradeep",
+     "relation": "superintendent at Central Jail"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_adhikari",
+   "new_folders": [
+    {
+     "id": "suresh_adhikari",
+     "type": "person",
+     "name": "Suresh Adhikari",
+     "relation": "my coworker at Central Jail"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "redmi_note_11",
+     "type": "thing",
+     "name": "Redmi Note 11",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_bista",
+   "new_folders": [
+    {
+     "id": "suresh_bista",
+     "type": "person",
+     "name": "Suresh Bista",
+     "relation": "my cousin from Pokhara"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "inmate_dragon",
+   "new_folders": [
+    {
+     "id": "inmate_dragon",
+     "type": "person",
+     "name": null,
+     "relation": "tall inmate in block 4 with a dragon tattoo"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_a15",
+     "type": "thing",
+     "name": "Samsung Galaxy A15",
+     "relation": "my current phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7",
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "suresh_adhikari",
+    "suresh_bista"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_bista",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "jaillog",
+   "new_folders": [
+    {
+     "id": "jaillog",
+     "type": "thing",
+     "name": "JailLog v2",
+     "relation": "shift handover software at the prison"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bikash",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_adhikari",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_adhikari",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_bista",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bike",
+     "type": "thing",
+     "name": "bike",
+     "relation": "my bike"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "bike",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_adhikari",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dipak",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dipak",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "khadka_landlord",
+     "type": "person",
+     "name": "Khadka",
+     "relation": "our landlord"
+    },
+    {
+     "id": "worldlink_wifi",
+     "type": "thing",
+     "name": "Worldlink wifi",
+     "relation": "our flat's internet"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "puja",
+   "new_folders": [
+    {
+     "id": "puja",
+     "type": "person",
+     "name": "Puja",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pradeep",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mohan_thapa",
+   "new_folders": [
+    {
+     "id": "mohan_thapa",
+     "type": "person",
+     "name": "Mohan Thapa",
+     "relation": "new superintendent at Central Jail"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bandikosh",
+   "new_folders": [
+    {
+     "id": "bandikosh",
+     "type": "thing",
+     "name": "Bandikosh",
+     "relation": "cloud platform for guard logs and roll calls"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "puja",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "puja",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "mohan_thapa",
+   "new_folders": [
+    {
+     "id": "nakkhu_jail",
+     "type": "organisation",
+     "name": "Nakkhu Jail",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "suresh_adhikari",
+    "suresh_bista",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_karki",
+     "type": "person",
+     "name": "Dr Karki",
+     "relation": "my chest doctor at Patan chest clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bandikosh",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s40"
+  ],
+  "q2": [
+   "s11"
+  ],
+  "q3": [
+   "s32"
+  ],
+  "q4": [
+   "s33"
+  ],
+  "q5": [
+   "s5"
+  ],
+  "q6": [
+   "s13"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s20"
+  ],
+  "q9": [
+   "s24",
+   "s6"
+  ],
+  "q10": [
+   "s34"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

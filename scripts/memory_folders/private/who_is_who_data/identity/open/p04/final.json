@@ -1,0 +1,1849 @@
+[
+ {
+  "scenario": "jalal-dhaka-retired-tattoo-artist",
+  "speaker": "Jalal",
+  "today": "2026-04-20",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-11-04",
+    "text": "hello. my name is jalal, i am 84, retired tattoo artist since 2016 becuase my eyes got weak and my hands shake. i lived all my life here in the city but my village is bhola, in the south.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "bhola",
+      "type": "place",
+      "name": "Bhola",
+      "relation": "my family's home village in the south"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bhola",
+      "folder": "bhola"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-11-04",
+    "text": "i live in the old family house in lalbagh, 3 floors, my room is on the ground floor becuase of the stairs and my breathing. my son kamal and his wife shilpi live upstairs.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lalbagh_house",
+      "type": "place",
+      "name": "Lalbagh house",
+      "relation": "my old family house where I live"
+     },
+     {
+      "id": "kamal_son",
+      "type": "person",
+      "name": "Kamal",
+      "relation": "my son"
+     },
+     {
+      "id": "shilpi",
+      "type": "person",
+      "name": "Shilpi",
+      "relation": "my son's wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the old family house in lalbagh",
+      "folder": "lalbagh_house"
+     },
+     {
+      "text": "my son kamal",
+      "folder": "kamal_son"
+     },
+     {
+      "text": "his wife shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-11-06",
+    "text": "every month on the 1st i send 6000 taka home to bhola for my younger sister hasina, by bkash. my granddaughter mim does the sending becuase i press wrong buttns and then i panic.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "hasina",
+      "type": "person",
+      "name": "Hasina",
+      "relation": "my younger sister in Bhola"
+     },
+     {
+      "id": "mim",
+      "type": "person",
+      "name": "Mim",
+      "relation": "my granddaughter"
+     },
+     {
+      "id": "bkash",
+      "type": "organisation",
+      "name": "bKash",
+      "relation": "the mobile money app I send money with"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bhola",
+      "folder": "bhola"
+     },
+     {
+      "text": "my younger sister hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "bkash",
+      "folder": "bkash"
+     },
+     {
+      "text": "my granddaughter mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2024-11-20",
+    "text": "the blue inhaler is only for emergencies, when my chest closes and i cant finish a sentance. i keep it in my kurta pocket always, even in bed, even in the bathroom.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inh_blue",
+    "new_folders": [
+     {
+      "id": "inh_blue",
+      "type": "thing",
+      "name": null,
+      "relation": "my blue emergency inhaler"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the blue inhaler",
+      "folder": "inh_blue"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-11-20",
+    "text": "the brown inhaler is the daily one, 2 puffs in the morning and 2 at night, dr rahman set it like that years ago. i never skip even when i feel fine, never.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inh_brown",
+    "new_folders": [
+     {
+      "id": "inh_brown",
+      "type": "thing",
+      "name": null,
+      "relation": "my brown daily inhaler"
+     },
+     {
+      "id": "dr_rahman",
+      "type": "person",
+      "name": "Dr Rahman",
+      "relation": "the doctor who prescribes my inhalers"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the brown inhaler",
+      "folder": "inh_brown"
+     },
+     {
+      "text": "dr rahman",
+      "folder": "dr_rahman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-11-28",
+    "text": "kamal comes back from the bank in motijheel at 7 every night, then shilpi cooks so we eat at 9. i get hungry earlier but i dont say, they are both tired.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kamal_son",
+    "new_folders": [
+     {
+      "id": "kamal_bank",
+      "type": "organisation",
+      "name": null,
+      "relation": "the bank where my son Kamal works"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kamal",
+      "folder": "kamal_son"
+     },
+     {
+      "text": "the bank in motijheel",
+      "folder": "kamal_bank"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-12-05",
+    "text": "we have a stray cat now, came in october, sleeps near my cot. the family calls her mithu, dont ask me why, i mostly just say cat.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "mithu_cat",
+    "new_folders": [
+     {
+      "id": "mithu_cat",
+      "type": "pet",
+      "name": "Mithu",
+      "relation": "the stray cat that lives with us"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mithu",
+      "folder": "mithu_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-12-05",
+    "text": "my grandson mithun is 14, class nine. everyone calls him mithu too, same as the cat, so when shilpi shouts it from the kitchen both of them come runing hahaha.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mithun",
+    "new_folders": [
+     {
+      "id": "mithun",
+      "type": "person",
+      "name": "Mithun",
+      "relation": "my grandson"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mithun",
+      "alias": "Mithu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my grandson mithun",
+      "folder": "mithun"
+     },
+     {
+      "text": "mithu",
+      "folder": "mithun"
+     },
+     {
+      "text": "the cat",
+      "folder": "mithu_cat"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2024-12-12",
+    "text": "mim is 21, studies nursing here, and sleeps in the room next to mine so she hears my cough at night and wakes up. she never complains, such a good girl, allah bless her.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-01-08",
+    "text": "dr rahman has been my chest doctor for 15 years. i go every 3 months and wait 2 hours in his chamber but he listens properly so i dont mind the wait.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_rahman",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_rahman",
+      "relation": "my chest doctor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "dr rahman",
+      "folder": "dr_rahman"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-01-20",
+    "text": "hasina lives alone in the old house in bhola. her son aziz and his family are in the next compound but she refuses to move, stuborn since she was a little girl.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hasina",
+    "new_folders": [
+     {
+      "id": "aziz",
+      "type": "person",
+      "name": "Aziz",
+      "relation": "Hasina's son, my nephew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "bhola",
+      "folder": "bhola"
+     },
+     {
+      "text": "her son aziz",
+      "folder": "aziz"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-01-20",
+    "text": "my old apprentice kamal called today, not my son kamal, the other one. he runs a tattoo studio now, he learned from me 30 years ago when he was just a boy.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kamal_app",
+    "new_folders": [
+     {
+      "id": "kamal_app",
+      "type": "person",
+      "name": "Kamal",
+      "relation": "my old apprentice who now runs a tattoo studio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old apprentice kamal",
+      "folder": "kamal_app"
+     },
+     {
+      "text": "my son kamal",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-02-03",
+    "text": "kamal said he will bring sweets on friday, i told him no need but you know how he is, he insists.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kamal",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "kamal_son",
+     "kamal_app"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-02-03",
+    "text": "i meant kamal the apprentice, the one with the studio, my son cant even eat sweets, he has sugar. sorry i should have said which kamal.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kamal_app",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kamal the apprentice",
+      "folder": "kamal_app"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-02-18",
+    "text": "the pharmacy at the corner is madina pharmacy, faruk bhai owns it, no relation to me, thats just how we say bhai. he lets me take refills on credit till month end when my money arrives.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "faruk",
+    "new_folders": [
+     {
+      "id": "madina_pharmacy",
+      "type": "organisation",
+      "name": "Madina Pharmacy",
+      "relation": "the pharmacy at the corner where I buy my inhalers"
+     },
+     {
+      "id": "faruk",
+      "type": "person",
+      "name": "Faruk",
+      "relation": "the owner of Madina Pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the pharmacy at the corner",
+      "folder": "madina_pharmacy"
+     },
+     {
+      "text": "madina pharmacy",
+      "folder": "madina_pharmacy"
+     },
+     {
+      "text": "faruk bhai",
+      "folder": "faruk"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-02-22",
+    "text": "rafiq the delivery boy from madina brings my refills to the door so i dont walk in the dust. i give him 20 taka, he refuses, i push it in his pocket.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rafiq",
+    "new_folders": [
+     {
+      "id": "rafiq",
+      "type": "person",
+      "name": "Rafiq",
+      "relation": "the delivery boy from Madina Pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rafiq the delivery boy",
+      "folder": "rafiq"
+     },
+     {
+      "text": "madina",
+      "folder": "madina_pharmacy"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-09",
+    "text": "rafiq came by today very quiet, said his wife is in the hospital with high fever and he cant sleep. i gave him 500 taka and told him to eat something.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rafiq",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rafiq",
+      "folder": "rafiq"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-12",
+    "text": "rafiq lost his wife last night, allah rahmat koruk. janaza is after zuhr tomorrow, my son will take me even with my chest, i must go.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rafiq",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rafiq",
+      "folder": "rafiq"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-03-13",
+    "text": "wait i think i mixed up two rafiqs, sorry. the rafiq whose wife died is rafiq miah, my old friend from my working days, not the pharmacy boy. the boy is 22 and unmarried.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "rafiq_friend",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the rafiq whose wife died",
+      "folder": "rafiq_friend"
+     },
+     {
+      "text": "rafiq miah",
+      "folder": "rafiq_friend"
+     },
+     {
+      "text": "the pharmacy boy",
+      "folder": "rafiq"
+     },
+     {
+      "text": "the boy",
+      "folder": "rafiq"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "rafiq",
+     "new_folder": {
+      "id": "rafiq_friend",
+      "type": "person",
+      "name": "Rafiq Miah",
+      "relation": "my old friend from my working days"
+     },
+     "move": [
+      "s17",
+      "s18"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-14",
+    "text": "the lady next door i call bhabi but shes no relation, we just know each other 40 years. she sends me muri when she fries something and always asks about my chest.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bhabi",
+    "new_folders": [
+     {
+      "id": "bhabi",
+      "type": "person",
+      "name": null,
+      "relation": "my neighbour, I call her bhabi"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the lady next door",
+      "folder": "bhabi"
+     },
+     {
+      "text": "bhabi",
+      "folder": "bhabi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-05-02",
+    "text": "rafiq called, says he will come sunday evening to sit with me and drink tea. i told shilpi to keep extra biscuits.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "rafiq",
+      "folder": "ask"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "rafiq",
+     "rafiq_friend"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-01",
+    "text": "everything is so expensive now, rice, medicine, even the bkash fee, so from this month i send hasina 8000 instead of 6000. mim changed the amount, i just watched her.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bkash",
+      "folder": "bkash"
+     },
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [
+     "s3"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-10",
+    "text": "apparently dr rahman is leaving for canada, shilpi heard it from someone. i hope its only talk, he knows my chest like nobody else.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "dr_rahman",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr rahman",
+      "folder": "dr_rahman"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-22",
+    "text": "mithu failed his maths test and shilpi is not talking to anyone. i told him sit with me, we will do the sums together like when my son was small.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mithun",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mithu",
+      "folder": "mithun"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-02",
+    "text": "dr rahman closed his chamber for good, gone to canada to live with his daughter. 15 years and now i have no chest doctor, shilpi says dont panic but i am panicing.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_rahman",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_rahman",
+      "relation": "my former chest doctor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "dr rahman",
+      "folder": "dr_rahman"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-08-10",
+    "text": "mim says i should see dr sultana at the chest unit where she did her ward training, very patient with old people. appointment is next tuesday, my son will take me.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_sultana",
+      "type": "person",
+      "name": "Dr Sultana",
+      "relation": "a chest doctor Mim recommended"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "dr sultana",
+      "folder": "dr_sultana"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N13"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-08-12",
+    "text": "the young lady doctor at the chest unit was so polite, listened to my back for a very long time. i forgot to ask her name, my son was parking the car and i was nervous.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "young_doc",
+    "new_folders": [
+     {
+      "id": "young_doc",
+      "type": "person",
+      "name": null,
+      "relation": "the young lady doctor I saw at the chest unit"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the young lady doctor",
+      "folder": "young_doc"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-08-13",
+    "text": "mim looked at the slip from yesterday and says the young doctor was dr sultana herself, same one. so she is my chest doctor now instead of dr rahman, thank god.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_sultana",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_sultana",
+      "relation": "my chest doctor"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "the young doctor",
+      "folder": "dr_sultana"
+     },
+     {
+      "text": "dr sultana",
+      "folder": "dr_sultana"
+     },
+     {
+      "text": "dr rahman",
+      "folder": "dr_rahman"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": [
+     "dr_sultana",
+     "young_doc"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4",
+     "N5"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-09-03",
+    "text": "my doctor says the brown inhaler is only 1 puff at night now, my lungs sound calmer. i am scared to reduce but she is the doctor so i listen.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inh_brown",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my doctor",
+      "folder": "dr_sultana"
+     },
+     {
+      "text": "the brown inhaler",
+      "folder": "inh_brown"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-09-15",
+    "text": "mim has become my boss, she checks my medicine every night like a police inspector and counts the puffs. i salute her ha ha, but secretly i like it.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "mim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-09-28",
+    "text": "the blue inhaler cracked when i dropped it near the mosque, mim fixed it with tape. madina pharmacy says its called salbutamol, blue is only the colour. still works so no need to buy new.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inh_blue",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "inh_blue",
+      "alias": "salbutamol"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the blue inhaler",
+      "folder": "inh_blue"
+     },
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "madina pharmacy",
+      "folder": "madina_pharmacy"
+     },
+     {
+      "text": "salbutamol",
+      "folder": "inh_blue"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-10-04",
+    "text": "mim started her hospital internship in sylhet and lives in their hostel now. her room next to mine is empty and i keep listening for her steps at night.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [
+     "s9"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-10-12",
+    "text": "mim is coming home on friday the 17th for the long weekend, i already told shilpi to make hilsa. i am so excited i cant sleep.",
+    "kind": "plan",
+    "about": "person",
+    "folder": "mim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "home",
+      "folder": "lalbagh_house"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11",
+     "N13"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-10-14",
+    "text": "sorry i said friday but mim comes saturday the 18th, her duty changed. i told shilpi the wrong day and now the kitchen is confused.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "mim",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [
+     "s33"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N13"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-10-25",
+    "text": "kamal got transferred to the narayanganj branch, so he leaves at 6 in the morning and comes back near 10 at night. his face looks so tired, i worry.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kamal_son",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "kamal",
+      "folder": "kamal_son"
+     },
+     {
+      "text": "the narayanganj branch",
+      "folder": "kamal_bank"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-11-08",
+    "text": "dreamt last night ustad nur, my old master who died in 1998, was shouting at me for a crooked line, i was 14 again. woke up wheezing and shilpi brought water.",
+    "kind": "fiction",
+    "about": "person",
+    "folder": "ustad_nur",
+    "new_folders": [
+     {
+      "id": "ustad_nur",
+      "type": "person",
+      "name": "Ustad Nur",
+      "relation": "my old tattoo master, died in 1998"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "ustad nur",
+      "folder": "ustad_nur"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N12"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-11-20",
+    "text": "hasina had a stroke, left side weak and speech slurred. aziz took her to his flat in barisal for treatment and she is staying with them now. i cant sleep.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hasina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     }
+    ],
+    "replaces": [
+     "s11"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-11-27",
+    "text": "hasina cant touch a phone now so from this month the 8000 goes to aziz's bkash, he buys her medicine from it. same amount, just his number.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     },
+     {
+      "text": "bkash",
+      "folder": "bkash"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N14"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-12-12",
+    "text": "aziz says hasina is eating by herself again and the doctor there is happy, she even said mim's name. he says dont worry uncle, she is getting better.",
+    "kind": "quote",
+    "about": "person",
+    "folder": "hasina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     },
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-12-18",
+    "text": "farid at the pharmacy says the brown inhaler is out of stock for a week, he will ring my son when it comes. i have 3 days of puffs left, so nervous.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "farid",
+    "new_folders": [
+     {
+      "id": "farid",
+      "type": "person",
+      "name": "Farid",
+      "relation": "someone at Madina Pharmacy"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "farid",
+      "folder": "farid"
+     },
+     {
+      "text": "the pharmacy",
+      "folder": "madina_pharmacy"
+     },
+     {
+      "text": "the brown inhaler",
+      "folder": "inh_brown"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-01-16",
+    "text": "hasina passed away this morning in barisal, aziz called at fajr. we take the evening launch home to bhola for the burial. i am the only one left of my brothers and sisters.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "hasina",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "hasina",
+      "folder": "hasina"
+     },
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     },
+     {
+      "text": "bhola",
+      "folder": "bhola"
+     }
+    ],
+    "replaces": [
+     "s37"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N10",
+     "N11"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-01-24",
+    "text": "dr sultana says back to 2 puffs morning and night for the brown inhaler, because of the cold and dust. the blue one i already needed 3 times this week, scary.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inh_brown",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr sultana",
+      "folder": "dr_sultana"
+     },
+     {
+      "text": "the brown inhaler",
+      "folder": "inh_brown"
+     },
+     {
+      "text": "the blue one",
+      "folder": "inh_blue"
+     }
+    ],
+    "replaces": [
+     "s29"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-02-02",
+    "text": "told aziz i will keep sending but 5000 a month now, he agreed, and said sorry for crying on the phone. mim already changed the amount in bkash.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     },
+     {
+      "text": "mim",
+      "folder": "mim"
+     },
+     {
+      "text": "bkash",
+      "folder": "bkash"
+     }
+    ],
+    "replaces": [
+     "s38"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N14"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-02-05",
+    "text": "ahh i have been saying farid but there is no farid, its faruk bhai only, same man. my mind mixes the names now, shilpi laughs at me.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "faruk",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "farid",
+      "folder": "faruk"
+     },
+     {
+      "text": "faruk bhai",
+      "folder": "faruk"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "faruk",
+     "farid"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-02-20",
+    "text": "builder deal is final, the lalbagh house comes down in march. my son bought a flat in mohammadpur, all five of us plus the cat move on 12th march, second floor with a lift thank god.",
+    "kind": "plan",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [
+     {
+      "id": "household",
+      "type": "group",
+      "name": null,
+      "relation": "my family living with me"
+     },
+     {
+      "id": "mpur_flat",
+      "type": "place",
+      "name": "Mohammadpur flat",
+      "relation": "my son's new flat where we will move"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the lalbagh house",
+      "folder": "lalbagh_house"
+     },
+     {
+      "text": "my son",
+      "folder": "kamal_son"
+     },
+     {
+      "text": "a flat in mohammadpur",
+      "folder": "mpur_flat"
+     },
+     {
+      "text": "all five of us",
+      "folder": "household"
+     },
+     {
+      "text": "the cat",
+      "folder": "mithu_cat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-15",
+    "text": "we shifted to the mohammadpur flat on thursday. the lift smells of paint but my chest feels calmer, no courtyard dust, and the cat already found the best windowsill.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "household",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the mohammadpur flat",
+      "folder": "mpur_flat"
+     },
+     {
+      "text": "the cat",
+      "folder": "mithu_cat"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-21",
+    "text": "eid in the new flat, so quiet compared to before. mithu ate half the semai before we even sat down, shilpi was shouting.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new flat",
+      "folder": "mpur_flat"
+     },
+     {
+      "text": "mithu",
+      "folder": "ask"
+     },
+     {
+      "text": "shilpi",
+      "folder": "shilpi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mithu_cat",
+     "mithun"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-28",
+    "text": "i miss bhabi already, her name is nasima, i never said it once in 40 years. now we only talk on the phone and she asks if i am using my inhaler.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "bhabi",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "bhabi",
+      "name": "Nasima"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "bhabi",
+      "folder": "bhabi"
+     },
+     {
+      "text": "nasima",
+      "folder": "bhabi"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-09",
+    "text": "can i use a mosquito coil at night in the new flat or will it hurt my chest? mim says no but the mosquitos here are huge.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the new flat",
+      "folder": "mpur_flat"
+     },
+     {
+      "text": "mim",
+      "folder": "mim"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-15",
+    "text": "maybe one day aziz can bring his family to stay at the flat for a month, imagine the noise, i would love it.",
+    "kind": "hypothetical",
+    "about": "person",
+    "folder": "aziz",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "aziz",
+      "folder": "aziz"
+     },
+     {
+      "text": "the flat",
+      "folder": "mpur_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "pet and grandson share a nickname",
+    "description": "The stray cat is called Mithu and the grandson Mithun is also called Mithu at home, so a bare 'mithu' can be either and only context (a maths test) or a question settles it."
+   },
+   {
+    "id": "N2",
+    "name": "same first name, unrelated people",
+    "description": "The user's son Kamal and his old apprentice Kamal are different people, and a bare 'kamal' is resolved only by context (the bank) or by asking."
+   },
+   {
+    "id": "N3",
+    "name": "two same-named people silently filed as one",
+    "description": "Rafiq the pharmacy delivery boy and Rafiq Miah the old friend get merged in the user's head, and a later correction forces the folder to be split."
+   },
+   {
+    "id": "N4",
+    "name": "unnamed person later identified",
+    "description": "A young lady doctor whose name the user forgot turns out to be Dr Sultana, who already had her own folder."
+   },
+   {
+    "id": "N5",
+    "name": "role holder changes",
+    "description": "'my doctor' and 'my chest doctor' point at Dr Rahman first and Dr Sultana after he leaves for abroad, with a rumour of his departure before it is true."
+   },
+   {
+    "id": "N6",
+    "name": "object known by colour then by drug name",
+    "description": "The blue inhaler gets a second name (salbutamol) from the pharmacy, and a repair with tape is not a replacement."
+   },
+   {
+    "id": "N7",
+    "name": "joke role word",
+    "description": "Calling the granddaughter 'my boss' is a joke and must not create a boss or change any real role."
+   },
+   {
+    "id": "N8",
+    "name": "kinship word for a non-relative",
+    "description": "'faruk bhai' and 'bhabi' are polite terms for a pharmacist and a neighbour, not a brother or a brother's wife, and the neighbour's real name is only learned 40 years in."
+   },
+   {
+    "id": "N9",
+    "name": "name slip creates a phantom person",
+    "description": "The user says 'farid' for the pharmacy owner Faruk, which looks like a new person until he admits it is the same man."
+   },
+   {
+    "id": "N10",
+    "name": "reported claim overtaken by events",
+    "description": "A nephew's cheerful report that the sister is getting better is only a quote, and she dies a month later."
+   },
+   {
+    "id": "N11",
+    "name": "'home' means different places",
+    "description": "'home' is the ancestral village when sending money or travelling for a burial, but the family house when the granddaughter is 'coming home'."
+   },
+   {
+    "id": "N12",
+    "name": "dream about a dead person",
+    "description": "A dream of the long-dead master shouting at him is fiction and says nothing about the master being alive or about the user's real health."
+   },
+   {
+    "id": "N13",
+    "name": "relative weekday plans and slips",
+    "description": "'next tuesday' and 'friday the 17th' are relative plans, and the friday is then corrected to saturday."
+   },
+   {
+    "id": "N14",
+    "name": "payment target changes while the amount stays",
+    "description": "The monthly money moves from the sister's phone number to her son's with the amount unchanged, then the amount drops after she dies."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "how much am i sending my nephew every month now?",
+    "type": "current",
+    "answer_ids": [
+     "s43"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "how many puffs of the brown inhaler am i supposed to take at the moment?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "which house am i living in right now?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "which bank branch does my son go to for work these days?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "who was my chest doctor early in 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-02-01"
+   },
+   {
+    "id": "q6",
+    "text": "how much money was i sending home each month in may 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s3"
+    ],
+    "as_of": "2025-05-31"
+   },
+   {
+    "id": "q7",
+    "text": "what was my brown inhaler dose around october 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s29"
+    ],
+    "as_of": "2025-10-20"
+   },
+   {
+    "id": "q8",
+    "text": "what work does the kamal who learned tattooing from me do now?",
+    "type": "who",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "who is the rafiq that brings my refills and how old is he?",
+    "type": "who",
+    "answer_ids": [
+     "s16",
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "who was the man whose wifes funeral prayer i went to?",
+    "type": "who",
+    "answer_ids": [
+     "s18",
+     "s19"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "what is the real name of the lady i call bhabi?",
+    "type": "who",
+    "answer_ids": [
+     "s20",
+     "s48"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "which hospital is mim doing her internship at in sylhet?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "when is my next appointment with dr sultana?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

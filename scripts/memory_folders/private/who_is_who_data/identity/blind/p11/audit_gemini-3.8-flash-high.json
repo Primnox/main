@@ -1,0 +1,775 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dunedin_tower",
+     "type": "organisation",
+     "name": "Dunedin tower",
+     "relation": "workplace"
+    },
+    {
+     "id": "watch_c",
+     "type": "group",
+     "name": "Watch C",
+     "relation": "my watch"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hine",
+     "type": "person",
+     "name": "Hine",
+     "relation": "my partner"
+    },
+    {
+     "id": "tama",
+     "type": "person",
+     "name": "Tama",
+     "relation": "partner's son"
+    },
+    {
+     "id": "tane",
+     "type": "person",
+     "name": "Tane",
+     "relation": "partner's son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kerry",
+   "new_folders": [
+    {
+     "id": "kerry",
+     "type": "person",
+     "name": "Kerry",
+     "relation": "colleague on my watch"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sione",
+   "new_folders": [
+    {
+     "id": "sione",
+     "type": "person",
+     "name": "Sione",
+     "relation": "tower manager / my boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "moana",
+   "new_folders": [
+    {
+     "id": "moana",
+     "type": "person",
+     "name": "Moana",
+     "relation": "senior controller on my watch"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "the_albatross",
+     "type": "place",
+     "name": "The Albatross",
+     "relation": "pub"
+    },
+    {
+     "id": "plane_sailing",
+     "type": "group",
+     "name": "Plane Sailing",
+     "relation": "my pub quiz team"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hine",
+   "new_folders": [
+    {
+     "id": "peninsula_vets",
+     "type": "organisation",
+     "name": "Peninsula Vets",
+     "relation": "Hine's workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "callum",
+   "new_folders": [
+    {
+     "id": "callum",
+     "type": "person",
+     "name": "Callum",
+     "relation": "friend from flight school"
+    },
+    {
+     "id": "ewan_flatmate",
+     "type": "person",
+     "name": "Ewan",
+     "relation": "Callum's flatmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [
+    {
+     "id": "brother",
+     "type": "person",
+     "name": null,
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_neve",
+     "type": "person",
+     "name": "Dr Neve",
+     "relation": "doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "stripboard",
+   "new_folders": [
+    {
+     "id": "stripboard",
+     "type": "thing",
+     "name": "Stripboard",
+     "relation": "tower software"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tama",
+    "tane"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tane",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "moana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "moana_cousin",
+   "new_folders": [
+    {
+     "id": "moana_cousin",
+     "type": "person",
+     "name": "Moana",
+     "relation": "Hine's cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "gordon",
+     "type": "person",
+     "name": "Gordon",
+     "relation": "Hine's uncle"
+    },
+    {
+     "id": "greg",
+     "type": "person",
+     "name": "Greg",
+     "relation": "airport fire crew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "gordon",
+    "greg"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gordon",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dougal",
+   "new_folders": [
+    {
+     "id": "dougal",
+     "type": "person",
+     "name": "Dougal",
+     "relation": "colleague on Watch C"
+    },
+    {
+     "id": "pita",
+     "type": "person",
+     "name": "Pita",
+     "relation": "Dougal's old boss"
+    },
+    {
+     "id": "queenstown_tower",
+     "type": "place",
+     "name": "Queenstown tower",
+     "relation": "Dougal's previous workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "stripboard",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tama",
+   "new_folders": [
+    {
+     "id": "wellington_polytech",
+     "type": "organisation",
+     "name": "Wellington polytech",
+     "relation": "Tama's polytech"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tane",
+   "new_folders": [
+    {
+     "id": "hartley_hall",
+     "type": "place",
+     "name": "Hartley Hall",
+     "relation": "Tane's hall"
+    },
+    {
+     "id": "wiremu",
+     "type": "person",
+     "name": "Wiremu",
+     "relation": "twins' dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "brother",
+    "ewan_flatmate"
+   ],
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "kerry",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "rumour",
+   "about": "speaker",
+   "folder": "nana_lorna",
+   "new_folders": [
+    {
+     "id": "nana_lorna",
+     "type": "person",
+     "name": "Nana Lorna",
+     "relation": "grandmother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "the_albatross",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "moeraki_loop",
+     "type": "place",
+     "name": "Moeraki loop",
+     "relation": "walking track"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nana_lorna",
+   "new_folders": [
+    {
+     "id": "kerr_and_co",
+     "type": "organisation",
+     "name": "Kerr & Co",
+     "relation": "solicitors"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hemi_brother",
+   "new_folders": [
+    {
+     "id": "hemi_brother",
+     "type": "person",
+     "name": "Hemi",
+     "relation": "Hine's brother"
+    },
+    {
+     "id": "hemi_dad",
+     "type": "person",
+     "name": "Hemi",
+     "relation": "Hine's dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "moana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "hemi_brother",
+    "hemi_dad"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hemi_dad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s38"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "rarotonga",
+     "type": "place",
+     "name": "Rarotonga",
+     "relation": "holiday destination"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "hine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tane",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s35"
+  ],
+  "q2": [
+   "s42"
+  ],
+  "q3": [
+   "s48"
+  ],
+  "q4": [
+   "s40"
+  ],
+  "q5": [
+   "s23"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s3"
+  ],
+  "q8": [
+   "s1"
+  ],
+  "q9": [
+   "s26"
+  ],
+  "q10": [
+   "s21"
+  ],
+  "q11": [
+   "s22"
+  ],
+  "q12": [
+   "s25"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

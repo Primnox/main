@@ -170,7 +170,9 @@
     "id": "s28",
     "date": "2025-05-15",
     "text": "al-amal society for the deaf officially changed its name to bayan association for deaf empowerment so we have to update all letterheads",
-    "replaces": []
+    "replaces": [
+     "s10"
+    ]
    },
    {
     "id": "s29",
@@ -212,7 +214,9 @@
     "id": "s35",
     "date": "2025-07-22",
     "text": "i realized booth 3 is not an interpreter person it is just the automated software workstation id at mithaq relay that three rotating shifts share",
-    "replaces": []
+    "replaces": [
+     "s34"
+    ]
    },
    {
     "id": "s36",
@@ -294,7 +298,9 @@
     "id": "s48",
     "date": "2026-02-18",
     "text": "i paid off a 500 jod lump sum toward my arab bank debt balance so the remaining loan balance is now 3535 jod",
-    "replaces": []
+    "replaces": [
+     "s16"
+    ]
    },
    {
     "id": "s49",
@@ -441,7 +447,9 @@
     "id": "s18",
     "date": "2025-11-18",
     "text": "Café Central shut down permanently because the owner retired but the historic building Edificio El Centro is still open and we now play dominoes in the inner courtyard benches.",
-    "replaces": []
+    "replaces": [
+     "s4"
+    ]
    },
    {
     "id": "s19",
@@ -678,7 +686,10 @@
     "id": "s11",
     "date": "2025-02-02",
     "text": "the replaced screen started flickering and touch died completely so i bought a new samsung galaxy a15 today",
-    "replaces": []
+    "replaces": [
+     "s7",
+     "s8"
+    ]
    },
    {
     "id": "s12",
@@ -889,12 +900,7 @@
     "replaces": []
    }
   ],
-  "skip": [
-   [
-    "s8",
-    "s11"
-   ]
-  ]
+  "skip": []
  },
  {
   "scenario": "brodie-hobart-mechanic",
@@ -977,7 +983,9 @@
     "id": "s13",
     "date": "2025-08-25",
     "text": "bench dyno passed, merged v6-tunes branch into main in derwent-tunes repo",
-    "replaces": []
+    "replaces": [
+     "s12"
+    ]
    },
    {
     "id": "s14",
@@ -1147,7 +1155,9 @@
     "id": "s39",
     "date": "2026-03-30",
     "text": "Cal meant Lachlan Rees from Kingborough who took that Launceston trial, not Kel's brother Lachie who is still in Moonah",
-    "replaces": []
+    "replaces": [
+     "s22"
+    ]
    },
    {
     "id": "s40",
@@ -1200,16 +1210,7 @@
     "replaces": []
    }
   ],
-  "skip": [
-   [
-    "s12",
-    "s13"
-   ],
-   [
-    "s22",
-    "s39"
-   ]
-  ]
+  "skip": []
  },
  {
   "scenario": "paschal-daressalaam-dispatcher",
@@ -1434,7 +1435,9 @@
     "id": "s35",
     "date": "2026-05-02",
     "text": "Neema Makena returned to Dar es Salaam and joined SafariLink Dispatch as a peer radio controller working alongside me on the evening shift.",
-    "replaces": []
+    "replaces": [
+     "s15"
+    ]
    },
    {
     "id": "s36",
@@ -1486,10 +1489,6 @@
    }
   ],
   "skip": [
-   [
-    "s15",
-    "s35"
-   ],
    [
     "s16",
     "s37"
@@ -1575,7 +1574,9 @@
     "id": "s13",
     "date": "2025-08-01",
     "text": "Dawid is starting today as our new workshop foreman at Atlantic Marine, he comes from Caterpillar machinery 🚜",
-    "replaces": []
+    "replaces": [
+     "s2"
+    ]
    },
    {
     "id": "s14",
@@ -1679,7 +1680,9 @@
     "id": "s30",
     "date": "2026-01-08",
     "text": "Turns out the green Land Cruiser belongs to Stefan's girlfriend's mother who drops him lunch, nothing to do with debt collectors 😂",
-    "replaces": []
+    "replaces": [
+     "s29"
+    ]
    },
    {
     "id": "s31",
@@ -1792,6 +1795,7 @@
     "date": "2026-07-16",
     "text": "Hendrik started back with us in Windhoek today! He is working as senior marine technician under Dawid, not as manager anymore 🔧🤝",
     "replaces": [
+     "s11",
      "s43"
     ]
    },
@@ -1830,10 +1834,6 @@
    [
     "s4",
     "s36"
-   ],
-   [
-    "s11",
-    "s48"
    ],
    [
     "s47",
@@ -1934,7 +1934,9 @@
     "id": "s15",
     "date": "2025-04-12",
     "text": "Studio hired Javier Ortiz as our new lead photographer & manager replacing Marisol 🤝",
-    "replaces": []
+    "replaces": [
+     "s2"
+    ]
    },
    {
     "id": "s16",
@@ -2229,7 +2231,9 @@
     "id": "s10",
     "date": "2025-05-05",
     "text": "Lawyer reviewed the title deed: we only inherited 2 dāng out of 6 dāng of the Shahriar orchard, the other 4 dāng belong to uncle's daughters. Farhad was daydreaming.",
-    "replaces": []
+    "replaces": [
+     "s4"
+    ]
    },
    {
     "id": "s11",
@@ -2355,7 +2359,9 @@
     "id": "s30",
     "date": "2025-12-18",
     "text": "Replaced the worn gearbox on Rakhsh at the mechanic in Sattarkhan, no more grinding noise on 2nd gear.",
-    "replaces": []
+    "replaces": [
+     "s9"
+    ]
    },
    {
     "id": "s31",
@@ -2393,7 +2399,9 @@
     "id": "s36",
     "date": "2026-02-18",
     "text": "Turns out referee Farhad is not quitting refereeing! He was talking about his brother Kamran who joined Pars Metro. Colleagues only call referee Farhad 'Mohandes' because he wears thick glasses.",
-    "replaces": []
+    "replaces": [
+     "s35"
+    ]
    },
    {
     "id": "s37",
@@ -2437,7 +2445,9 @@
     "id": "s43",
     "date": "2026-04-05",
     "text": "Official Hazfi Cup match assignments were published this afternoon: my name is nowhere on the list. Multiplied rumors in referee rooms never match reality.",
-    "replaces": []
+    "replaces": [
+     "s41"
+    ]
    }
   ],
   "skip": [
@@ -2448,10 +2458,6 @@
    [
     "s25",
     "s26"
-   ],
-   [
-    "s9",
-    "s30"
    ]
   ]
  },
@@ -2574,7 +2580,9 @@
     "id": "s19",
     "date": "2025-04-15",
     "text": "- Clarifying yesterday's text: Kai from high school, Kaito Tanaka.\n- He got the IT transfer to Fukuoka branch.",
-    "replaces": []
+    "replaces": [
+     "s17"
+    ]
    },
    {
     "id": "s20",
@@ -2680,7 +2688,9 @@
     "id": "s35",
     "date": "2025-12-05",
     "text": "- Kaito Mori is still working here at the museum.\n- Tanaka's rumour about him opening a ramen shop was totally fake.",
-    "replaces": []
+    "replaces": [
+     "s25"
+    ]
    },
    {
     "id": "s36",
@@ -2739,10 +2749,2986 @@
    [
     "s5",
     "s8"
+   ]
+  ]
+ },
+ {
+  "scenario": "tiago-salvador-pilot",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-03",
+    "text": "oi, i am tiago, 31 years, first officer in long haul flights, based in salvador. now is only me and my wife mari at home",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-03",
+    "text": "her daughter nana went to sao paulo last week to study nursing, she live in the university dorm. the house is very quiet without her",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-10",
+    "text": "funny thing, mari is mariana and nana is mariana too, mother and daughter same name. so we say mari and nana, if not both answer",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-05",
+    "text": "company put me in the a330 now, mostly lisbon rotations, 9 hours each way. i like it",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-20",
+    "text": "my chief pilot is beto, humberto ferraz on the paper. he approve all my schedule swaps, nice guy",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-02",
+    "text": "dra cecilia, my pulmonologist, say the asthma is controled. symbicort 2 puffs morning and night. the flying medical cant have surprises",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-14",
+    "text": "my cousin gustavo in feira de santana finished the aircraft mechanic course last year, still looking for job in a airline",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-30",
+    "text": "my car is a fiat toro, silver, i love it. 40 thousand km already",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-30",
+    "text": "dad see mine and bought a toro too, same silver color. now the family all drive toros lol",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-02",
+    "text": "my phone number end in 4471, the same since i was 18, everybody have it",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-02",
+    "text": "mari is the manager of a dental clinic in pituba, 12 years working there already",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-18",
+    "text": "gu got a place at azul!! hangar in campinas, start in july. he wait so long for this",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-12",
+    "text": "bahia lost 3-0 at home yesterday, dad is not talking with nobody",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-01",
+    "text": "asas da bahia, the flight school where i learned, was founded by capitao helio in 1986. small place in lauro de freitas",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-01",
+    "text": "capitao helio died long time ago, the school belongs to his daughter regina now. she is very strict with the fees",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-09",
+    "text": "my vô raimundo is in the hospital in juazeiro, heart problem again. mom travel there tomorrow, i have a trip so i cant",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-05",
+    "text": "nana came home for ten days, cooked for us every night. mari cried in the airport when she left",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-27",
+    "text": "vô raimundo passed away this morning. mom is destroyed. i am trying to swap my rotation to go to juazeiro",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-28",
+    "text": "wake was in the farm last night, burial today in juazeiro and the mass is next saturday. not sure if all this is the funeral or only today",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "mom says her lawyer told her vô left 300 thousand for each grandchild, she is very sure about it",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-21",
+    "text": "flew pr-ank today, is an a330 but the old one with this strange smell in the cabin. all crews hate it",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-22",
+    "text": "dr nelson, the lawyer of the inventario, did the numbers. is around 200 thousand each after taxes, not 300 like mom said. nothing before march",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-04",
+    "text": "dra cecilia cut my symbicort to 1 puff morning and night, i am stable six months now. so happy",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-20",
+    "text": "gu called, he will pass by salvador saturday on his day off, wants moqueca with us",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-20",
+    "text": "so my cousin is visiting saturday, mari already planning the shrimp",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-23",
+    "text": "the gu who visited yesterday and got the place at azul is gustavo from my school class, not my cousin. my cousin we call tavo, he still has no job",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-05",
+    "text": "the company announced the new chief pilot is selma, start in january. beto told us in the briefing, he looked so happy to finally leave",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-12",
+    "text": "people at the base say selma used to teach instruments at asas da bahia, my old school. nobody is sure if is true",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-24",
+    "text": "found out mom's lawyer is dr nelson himself, he gave her the rough 300 number before doing the real calculation. christmas lunch was all about it",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-09",
+    "text": "beto retired last friday and selma is my chief pilot now. she already canceled two of my swaps, she say only with 48 hours notice",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-10",
+    "text": "selma told me herself she never teached at asas da bahia. the instruments teacher there is selma moura and still works there. two selmas lol",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-15",
+    "text": "new phone, new sim. my new number end in 8830 and i gave the old sim with 4471 to dad, his number was full of spam",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-27",
+    "text": "if we adopt a dog one day i want to call him raimundo, like vô. mari already said no, she wants a cat",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "regina sold asas da bahia to a group from sao paulo, my old instructors are afraid for their jobs",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-14",
+    "text": "my mom says mariana got a job in the hospital, she saw on whatsapp",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-15",
+    "text": "mari laughed, mom mixed again. the hospital thing is nana, paid internship at the hospital das clinicas. mari is still in her dental clinic",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "the toro is making a strange noise in the front again",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-06",
+    "text": "is dad's toro, not mine. i went with him to the mechanic, the bearing is dead",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-12",
+    "text": "nana left the dorm, now she share a flat in pinheiros with two girls. mari is happier like this",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-18",
+    "text": "pollen plus a cold, dra cecilia put symbicort again to 2 puffs morning and night until she says different",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-25",
+    "text": "my flying medical is due in july, i need spirometry before. hope the airport doctor dont make drama with the asthma",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-03",
+    "text": "stop sending me reminders about the checkup, i know already, is too much",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-08",
+    "text": "dr nelson sent the partilha papers for the money and the farm. i answered 'ok, received' but did not sign, want mom to read first",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-14",
+    "text": "first miami rotation of the year, landed early and it was hot like hell. mari want me to bring the good coffee next time",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-02",
+    "text": "signed the partilha with mom at dr nelson office last week and today the money arrived!! 212 thousand after taxes, finally. already looking at a jeep compass",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "i bought a jeep compass, black, with part of the inheritance. sold the toro to a guy from lauro de freitas for 118 thousand",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-28",
+    "text": "so nana is coming for the july holidays right? which day she land? mari didnt told me",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-29",
+    "text": "mari called nana about the exams. she passed everything and want to come on july 10",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-01",
+    "text": "somebody scratched the toro in the supermarket parking, dad is furious",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-04",
+    "text": "4471 called me 5am while i was in lisbon, i thought emergency but was dad, he butt dialed from my old sim lol",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s22",
+    "s45"
+   ]
+  ]
+ },
+ {
+  "scenario": "fraser-dunedin-atc",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2024-10-08",
+    "text": "- Fraser, 33, air traffic controller at Dunedin tower. - operational on Watch C, 9 years in the job (no, 8, I always add one)",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2024-10-08",
+    "text": "- long covid since June. - rules for now: no night shifts, 6 hr shifts max (no, 6.5 on days). - 4am is a total write-off",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2024-10-08",
+    "text": "- who lives here: me, my partner Hine, and her twin boys Tama and Tane. - both 18, identical, last year of school",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2024-10-12",
+    "text": "- Kerry's on my watch, takes the left console, steals my biscuits. - good controller tho",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2024-10-12",
+    "text": "- Sione's the tower manager, so he's my boss. - signs off my medical paperwork too",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2024-10-12",
+    "text": "- Moana is the senior controller on our watch, sits to my right, practically runs the roster",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2024-10-20",
+    "text": "- Tuesdays are pub quiz at the Albatross, my one regular night out. - team's called Plane Sailing, obviously",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2024-10-27",
+    "text": "- pet names: I call Hine 'Pip', she calls me Fro. - she does 4 days a week at Peninsula Vets, Fridays off",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2024-11-02",
+    "text": "- caught up with Callum from flight school, still in Christchurch. - he says Ewan told him 'I've moved to Auckland'. - then Callum goes 'he is my flatmate'",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2024-11-09",
+    "text": "- my brother lives in Christchurch too, haven't seen him since Easter. - he's in insurance or something, never asked",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2024-11-17",
+    "text": "- first post-covid clinic appt with Dr Neve, she wants me pacing: rest before I'm tired, not after. - next one in 8 weeks",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2024-11-30",
+    "text": "- tower's moving off Stripboard v2 to v3 on 14 Jan. - the sim keeps v2 till winter so I'll be juggling both",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2024-12-03",
+    "text": "- correction: the one in Christchurch is my COUSIN not my brother, I don't have a brother, fog again. - Ewan Rata, we grew up on the same street",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2024-12-10",
+    "text": "- imagine if Callum's flatmate Ewan turned out to be my cousin Ewan, small world. - he'd have mentioned Callum surely",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2024-12-12",
+    "text": "- one of the twins left his charger in my car again, no idea which one, they swap hoodies",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2024-12-12",
+    "text": "- it was Tane's, he sent a pic of the cable. - Tama's the one with the cracked phone case",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2024-12-14",
+    "text": "- Moana's spending Christmas with us this year. - everyone calls her Mo, she's staying til the 5th",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2024-12-17",
+    "text": "- scrap that, the Mo staying with us is Hine's cousin Moana, NOT Moana from work, dumb brain. - two Moanas now, great",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2024-12-28",
+    "text": "- Hine's uncle Gordon is coming to the New Year barbie, 6'5 and full of opinions on my cooking. - Greg from the airport fire crew too",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2024-12-30",
+    "text": "- Big G is bringing his smoker on New Year's Day, wants the barbie lit by 2",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-01-02",
+    "text": "- Big G is Gordon, obviously. - Greg is 5'7 and has never owned a smoker. - the brisket was unreal",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-01-14",
+    "text": "- Dougal started on Watch C today, transferred over from Queenstown tower. - his old boss there was Pita",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-01-14",
+    "text": "- Stripboard v3 went live this morning!! strips drag so much smoother. - crashed twice before lunch tho",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-01-17",
+    "text": "- Tama got into the Wellington polytech!! flying out Saturday 8 Feb. - Hine's already crying",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-01-18",
+    "text": "- Tane's Hartley Hall form wants a parent AND a local guardian. - Hine's down as parent, I'm the guardian since their dad Wiremu is in Brisbane",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-01-19",
+    "text": "- Callum rang: his flatmate Ewan IS my cousin Ewan, small world. - and Ewan never moved to Auckland, it was a hypothetical, he's still flatting in Chch",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-02-09",
+    "text": "- Tama flew to Wellington Saturday and Tane moved into Hartley Hall this morning. - so it's just me and Hine at home now, weirdly quiet",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-02-12",
+    "text": "- roster_mar.xlsx won't open, 'file is corrupt' AGAIN. - IT says the copy on the shared drive is the broken one, save a fresh one",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-02-12",
+    "text": "- printed copy of the March roster says I'm on days all month, one split shift on the 19th. - no nights, thank god",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-02-25",
+    "text": "- put my application in for tower training officer today. - days only so it suits the long covid, fingers crossed",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-03-04",
+    "text": "- Dougal swears Kerry is getting Sione's job, 'it's practically signed'. - apparently he heard it from someone at Queenstown",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-03-18",
+    "text": "- Mum reckons Nana Lorna (died in November) left me around 60k, 'probably, don't quote me'",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-03-25",
+    "text": "- no quiz tonight, the Albatross flooded again. - back next Tuesday apparently",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-04-03",
+    "text": "- I'm basically a houseplant now: water, sunlight, 10 hours sleep, and I still wilt by 3pm",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-04-10",
+    "text": "- GOT the training officer job!! starts Monday, days only, off Watch C. - Moana says I'll hate the paperwork",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2025-04-26",
+    "text": "- walked the Moeraki loop with Hine Sunday, 6 km (no, 5) was my limit and I paid for it Monday",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-05-06",
+    "text": "- probate's lodged. - Kerr & Co say the estate should settle mid-August, maybe the 18th, 'no promises'",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-05-12",
+    "text": "- Hine's brother Hemi is crashing in the sleepout for 3 weeks, burst pipe at his place. - named after their dad, also Hemi, retired from the freight depot",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2025-05-20",
+    "text": "- weird dream: Sione ran the tower in a dressing gown and Moana was a goose. - Kerry kept landing the ATR on the roof",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2025-05-30",
+    "text": "- Sione's last day was Friday, we got him a Cessna-shaped cake. - Mo (the work one, obviously) is the new tower manager, NOT Kerry like Dougal said, so she's my boss now",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-06-10",
+    "text": "- Hemi rang about Sunday lunch, wants to bring the lamb. - Hine's on the phone to him now",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-06-10",
+    "text": "- it was Hine's dad Hemi who rang. - her brother Hemi went home to Invercargill last week, the family calls him Junior",
+    "replaces": [
+     "s38"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-06-15",
+    "text": "- might do Rarotonga for Hine's 45th if flights come in under $900 each. - pure maybe, nothing booked",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-06-24",
+    "text": "- Hine says 'we should redo the bathroom with Nana's money'. - I haven't said yes to anything",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-07-12",
+    "text": "- finally got the gutters cleaned, the house is a leaky 1960s box. - Hine held the ladder, no way I'm climbing with this fatigue",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2025-08-22",
+    "text": "- the money landed Monday: 64k after fees. - Mum was nearly right, not 60, not 'probably' lol",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-08-23",
+    "text": "- decided: 40k straight onto the mortgage on Monday, the rest sits untouched until I stop being foggy",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-08-27",
+    "text": "- lump sum hit the mortgage today, balance is down 40k. - done, that's the sensible bit over",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2025-08-27",
+    "text": "- told Tane I'd cover his hall fees from Nana's money, he's holding me to it",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2025-09-05",
+    "text": "- booked Rarotonga 12-19 Oct, $870 each. - Hine thinks it's a surprise but she saw the confirmation email",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s12",
+    "s23"
    ],
    [
-    "s25",
-    "s35"
+    "s24",
+    "s27"
+   ],
+   [
+    "s27",
+    "s38"
+   ],
+   [
+    "s6",
+    "s40"
+   ],
+   [
+    "s37",
+    "s46"
+   ],
+   [
+    "s47",
+    "s48"
+   ]
+  ]
+ },
+ {
+  "scenario": "yolanda-durban-rector",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "so my sister Busi finally moved in with me at the rectory after her lease fell through and now there are two grown women sharing one geyser and I have already lost the shower war",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-19",
+    "text": "my Samsung A54 hit the floor during the seven am service and the screen is now a spiderweb which is great because I was literally mid blessing at the time",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-02",
+    "text": "so I bought a screen kit online and tried to swap the screen on the Samsung myself with a youtube video and a butter knife and I snapped the ribbon cable so now it is just black",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-05",
+    "text": "Sam's Cell Repairs on Musgrave put a proper screen in for R1400 and the Samsung is alive again and they did not even mock me which was very Christian of them",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-12",
+    "text": "still not right since the covid in december officially it is long covid and I call it Lent that never ended I need to sit down after every second hymn",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-10",
+    "text": "my people's warden Sipho Dlamini at St Columba's runs the rota like a small military junta and treats me the twenty five year old rector like a work experience kid",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-10",
+    "text": "Busi calls him Chief for some reason and now I cannot stop either",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-14",
+    "text": "Sipho was blunt again says two hours upright on a Sunday is my absolute limit and evensong has to go and then he offered me a lift to the car park like I am made of glass",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-14",
+    "text": "also Sipho moved my Tuesday appointment to two pm which is a mercy because mornings are impossible right now",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-20",
+    "text": "my gran Nokuthula is 88 and has had two falls this year so Busi and I take turns going down to see her on Saturdays",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-01",
+    "text": "Mrs Pillay is my rector's warden and also edits the Columba Courier our monthly parish newsletter and she corrects my grammar in red pen like it is nineteen seventy four",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-15",
+    "text": "Gogo Ndlovu is 91 our oldest parishioner sits front left and corrects my sermons with a cough and the whole parish just calls her Gogo",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-30",
+    "text": "Gogo is back in hospital with her chest I am going in after the ten am with grapes and a long face",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-07-30",
+    "text": "sorry that was my gran I have called Nokuthula Gogo my whole life Ndlovu only gets Gogo from the parish",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-06",
+    "text": "ok correction the Sipho who keeps telling me to rest isn't the warden he's Dr Sipho Mokoena at the long covid clinic I've dictated both under one name for months and I blame autocorrect",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-06",
+    "text": "he runs the Tuesday long covid clinic at Wentworth under a Dr Pather who I am convinced lives there",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-20",
+    "text": "Dr Sipho started me on low dose naltrexone 1.5 mg at night apparently it is a drug for bigger problems than being tired in a cassock",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-11",
+    "text": "if Mrs Pillay edits one more of my sermons I will preach straight out of the Courier and let her proofread the Holy Spirit",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-25",
+    "text": "Loaves our Thursday soup kitchen at St Columba's was started by Fr Aubrey way back in 2011 and he retired to Scottburgh and still phones to check we are doing it his way",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-25",
+    "text": "Loaves is legally mine to run now Fr Aubrey signed the lot over to the rector when he left so I inherited a soup kitchen and about four hundred tins of chickpeas",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-22",
+    "text": "Moses Busi's robot vacuum has stopped responding to anything and I think the poor thing is dead we are having a short service tonight",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-23",
+    "text": "update Moses is fine it was the controller the remote had flat batteries and I spent an entire evening mourning a vacuum so nobody tell the congregation",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-02",
+    "text": "Kabelo's Saturday D&D game just revealed that Lord Vexis the villain is secretly the missing duke in disguise and I gasped in a way that is frankly inappropriate for a priest",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-09",
+    "text": "Kabelo has renamed Lord Vexis to Baron Mthembu for the rest of the arc now the duke thing is out same villain new hat and my notes look like a crime scene",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-14",
+    "text": "Ugogo ushonile namhlanje ekuseni Busi rang at five and I am doing the funeral myself because of course I am",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Ugogo's will is out her flat in Umbilo comes to me but only if I keep it for five years and if I sell before that it goes to Busi a very Christian clause",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-05",
+    "text": "the archdeacon rang again about the parish share says we are R40000 behind and I told him that is what faith is for and he did not laugh",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-02-18",
+    "text": "Venerable Mbatha chaired the deanery chapter and told three jokes all about bishops none of them funny and he delivered them like a very bored vice president",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-02-18",
+    "text": "turns out Mbatha IS the archdeacon the one who keeps ringing about the parish share same man I feel slow",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-12",
+    "text": "the warden says the double booking is my fault which is rich because I do not even own a diary",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-20",
+    "text": "apparently Mbatha retires in June and someone from Pinetown takes over Busi heard it at the salon so it is basically scripture",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-04-03",
+    "text": "the estate finally paid out R480000 landed in my Capitec savings this morning and I stared at it for a full minute and then went to pray or maybe lie down hard to tell",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-20",
+    "text": "I ran the rectory roof repair through my budget spreadsheet to see what happens and the model says I would have R212000 left but that is the spreadsheet only I have not paid anyone anything",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-05-02",
+    "text": "Busi says Sipho is quitting as warden to go and run the diocesan office she heard it in a queue so that is either gospel or gossip",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-05-09",
+    "text": "had a crash at the ten am legs like wet cement and the whole room tilting and Busi was in the pews and says I looked completely normal so apparently I am an Oscar winner",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-05-16",
+    "text": "Dr Sipho and Embatha both texted me this week and he said I should take a proper sabbatical which from a man who has never had one is rich",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-24",
+    "text": "Dr Sipho doubled the naltrexone to 3 mg and I feel like I have been politely run over by a bus",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-06-03",
+    "text": "the Samsung is limping charger port gone and the battery is more of a rumour so I ordered a Pixel 8a online with some of Ugogo's money delivery in three to five days ie whenever",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-06-07",
+    "text": "the Pixel arrived today four days two more than my faith and the Capitec app refused to work until I removed the Samsung from my profile banks think my phone is me",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-07",
+    "text": "the old one is in the kitchen drawer with the dead batteries and a spare Bible",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-07-02",
+    "text": "the old Samsung is Busi's now I gave it to her for her dance class playlists so a phone with no charger port gets a second career",
+    "replaces": [
+     "s40"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-07-05",
+    "text": "correction on the gossip it is Dr Sipho who is leaving Wentworth is moving him to Greys in Pietermaritzburg under a Prof Zondi and the warden is going nowhere thank God",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-05",
+    "text": "and the Chief thing was also wrong the clinic staff call Dr Sipho Chief and Busi picked it up when she drove me in my warden is just Sipho or Mr Dlamini when he is cross",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-12",
+    "text": "Mbatha retired on Friday and the new archdeacon is Venerable Reddy from Pinetown lovely man asked about my parish share within four minutes",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-26",
+    "text": "Busi sold the old Samsung online for R900 and bought herself a speaker which she says was the plan all along the audacity",
+    "replaces": [
+     "s41"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-07-30",
+    "text": "handed Loaves over to Lwazi she has run the Thursday volunteers for two years and I only sign the cheques now",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-02",
+    "text": "the diocesan office email says synod is on the 12th of September",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-05",
+    "text": "the August Courier has synod on the 19th of September so it is either Mrs Pillay's typo or the diocese is lying to me",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-08-08",
+    "text": "do I put the rates on the Umbilo flat in my name or Busi's seeing the will says it goes to her if I sell",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-08-12",
+    "text": "Friday I am driving Busi down to clear the last of Ugogo's cupboards she is bringing sandwiches and I am bringing a sulk",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s2",
+    "s4"
+   ],
+   [
+    "s4",
+    "s39"
+   ],
+   [
+    "s16",
+    "s42"
+   ]
+  ]
+ },
+ {
+  "scenario": "juma-dar-es-salaam-mosque-caretaker",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-04",
+    "text": "- hi! Juma, 29, caretaker at Masjid Noor in Mwananyamala, Dar\n- keys, cleaning, wudu area, plus Saturdays I open Madrasa Noor, the kids' class behind it\n- married to Halima, no kids yet",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-04",
+    "text": "- my boss is Sheikh Yahya, the imam. strict about the 4am fajr unlock but kind, once lent me his own sandals when mine snapped",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-04",
+    "text": "- also I get migraines, like 3 a month\n- loudspeaker tests are the worst trigger\n- Halima makes me lie in a dark room with a wet cloth, bless her",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-17",
+    "text": "- the mandazi boy outside the mosque gate every morning, red cap, maybe 12. sells out by 7 then prays Zuhr with us\n- never got his name",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-30",
+    "text": "- Kaka Omari came to rewire the women's hall lights today, 40k, fair\n- 'kaka' is just what everyone calls him, he's 50ish, not my brother lol",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-12",
+    "text": "- Halima's cousin Salim is a clearing agent at the port, stamps containers all day\n- his boss there is Madam Zena, a total terror",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-20",
+    "text": "- committee meeting tonight: Mzee Salim (chairman, retired railways clerk) says the roof fund is 4m short, says it like the roof falls tomorrow",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-28",
+    "text": "- my little brother Omari is doing a diploma in Mwanza, rings me whenever his data runs out",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-08",
+    "text": "- our muadhini Hamisi has a limp from an old bajaj crash, still beats me up the minaret stairs\n- drives a blue bajaj with a Yanga sticker, parks it by the back gate",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-12",
+    "text": "- Hamisi's bajaj is so loud he doesn't need a loudspeaker, he's his own call to prayer lol",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-19",
+    "text": "- new neighbour moved in next door, name's Hamisi too. leaves super early every day, haven't actually spoken to him yet",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-02",
+    "text": "- tap 3 in the wudu area drips all day, puddle by the shoe shelf\n- told Mzee Salim and he said 'budget'",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-02",
+    "text": "- tap 3 got fixed in August (new washer, 5k) but the puddle by the shoe shelf is BACK, now coming from a pipe in the wall. different problem",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-09",
+    "text": "- Hamisi left at 3.30am again, whole street heard him go\n- slept through anyway, I'm getting good at it",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-10",
+    "text": "- mystery solved!! at 4am I saw the muadhini Hamisi walk out of the house next to ours, helmet in hand. so the neighbour Hamisi IS the muadhini, same limp, same bajaj, same name. duh",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-14",
+    "text": "- Hamisi from next door borrowed my ladder to change his porch bulb, returned it with two mandazi",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-15",
+    "text": "- Abdalla, my oldest friend from the Tanga madrasa days, sells phones in Kariakoo. swears Salim got fired from the port last week. 'everyone knows', he says",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-16",
+    "text": "- Halima rang her aunt in Tanga: Salim is fine, still at the port, if anything up for a promotion. so Abdalla or the aunt is wrong, going with the aunt",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-05",
+    "text": "- committee voted: Madrasa Noor is now Madrasa Al-Hidaya. same teachers, same room, same kids, just new paint and a new signboard",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-20",
+    "text": "- the muadhini says the youth call Mzee Salim 'Bata' (duck) behind his back, because of the slow waddle. can't unsee it now",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-04",
+    "text": "- correction on Bata: Halima says it's HER cousin Salim's family nickname since he was little, not Mzee Salim. the youth meant him, he prays Fridays with us",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-15",
+    "text": "- my baba mdogo Idi (so literally 'small father', dad's younger brother) came from Morogoro, makes charcoal there. snores like a generator. dad (Mzee Rashidi) says hi",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-22",
+    "text": "- Salim got promoted!! team lead at the port, so no more Madam Zena, now he reports to Mr Kimaro. Halima's family are doing a lunch for him Sunday",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-30",
+    "text": "- ok so the guy fired from the port was Selemani, Salim's office mate, not Salim. Abdalla mixed up the names and told half the mosque. Halima is FURIOUS",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-12-03",
+    "text": "- Salim rang me twice today, missed both, phone was on silent in the hall. will call him back after Isha",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-12",
+    "text": "- there's an old framed photo in the lobby of the very first caretaker, Mzee Kheri, 1974, holding a broom. visitors keep saying 'that's you!'. it is NOT me lol",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-20",
+    "text": "- Msasani junction today: mandazi boy, red cap, about 12, same kind of tray. is that our gate boy on a different shift or his twin? no idea",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-28",
+    "text": "- confession: I'm 'Mlinzi_Noor' on the mosque Telegram and 'Kivuli254' on Free Fire. Kivuli254 just hit Heroic rank after Isha, Mlinzi_Noor got 200 likes on the roof fund poster. nobody knows both are me",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-10",
+    "text": "- Mzee Salim is covering as my boss now that Sheikh Yahya has left for Zanzibar, his mum is ill\n- so the roof fund and the keys are my daily menu now",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-10",
+    "text": "- Cornered me after Isha again. Wanted the store room keys. Said no, those stay with me",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-21",
+    "text": "- Omari rang, says he'll pass by Saturday, didn't say why. my phone battery died mid call, typical",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-23",
+    "text": "- it was Kaka Omari, not my brother. he didn't replace the minaret loudspeaker, just rewired it and cleaned the horn. still the same old one, saved the mosque 600k",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-30",
+    "text": "- Mjomba Rajabu (mum's brother, Tanga) died on Friday. inna lillahi. we buried him Saturday, Halima cried more than me",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "- apparently Mjomba had a child nobody knew about, the aunties at the burial were whispering. no idea if it's true",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-03",
+    "text": "- new imam started today: Sheikh Ramadhani, 40ish, lovely voice. HE is my boss now, so no more Mzee Salim in my ear about keys",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-05",
+    "text": "- Wakili Mrema called: Mjomba left me his land sale money, 38 million shillings!! says he'll wire it after probate",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-18",
+    "text": "- Mussa, my cousin (Mjomba's son!!), brought the probate papers to the mosque. kept calling me binamu. had no idea Mjomba had a son, the aunties were right",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-22",
+    "text": "- reading 'Mwezi wa Pili', borrowed from Halima's shelf. Zuberi the villain sells his own brother's farm and I hate him already",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-24",
+    "text": "- correction: the muadhini and the neighbour are NOT the same Hamisi. Halima chatted to the neighbour: night guard at a bank in Posta, no limp. the muadhini was visiting his cousin (the neighbour!) at 4am",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-24",
+    "text": "- also!! the muadhini's real name is Hashimu. 'Hamisi' is just a Thursday-born nickname since school. the neighbour is the real Hamisi",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-02-26",
+    "text": "- bank app shows 36.5m landed, but the wakili said 38m. where did the 1.5m go?? Halima thinks the bank, I think the wakili",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-02-28",
+    "text": "- Abdalla's brother needs surgery, 3 million. told Abdalla I'll cover it once the money settles",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-01",
+    "text": "- only a mild headache today, nothing like my migraines, so no dark room. Halima fussed anyway",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-02",
+    "text": "- Mrema says his fee was 1.5m, taken before the transfer, so what I actually got is 36.5m not 38. also his letters put surnames first: 'Kombo Rajabu' is Mjomba, i.e. Rajabu Kombo",
+    "replaces": [
+     "s36"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-06",
+    "text": "- Mussa is NOT my cousin. dad says Mjomba never had kids, the secret child story was gossip. Mussa is Mrema's clerk, 'binamu' is how he greets everyone",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-08",
+    "text": "- plan: open a small hardware shop by Mwananyamala market with the money. mke wangu wants it called Baraka but I'm going with Imara Hardware",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-03-10",
+    "text": "- me and Halima joking: if we ever have a boy he's Hamza, after my grandfather. a girl would be Mwanahawa",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-03-14",
+    "text": "- watched 'Dar Usiku' with Halima. different Zuberi lol, here he's the cop hero who saves the whole city. nothing like the book one",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-03-25",
+    "text": "- SIGNED THE LEASE!! shop is real: Baraka Hardware, tiny frame at Mwananyamala market. Halima won the naming war, Imara is dead",
+    "replaces": [
+     "s46"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-02",
+    "text": "- done with Abdalla. he told the whole market I already PAID his brother's surgery, I only promised! now he wants rent money too. we're finished, no surgery money from me",
+    "replaces": [
+     "s42"
+    ]
+   }
+  ],
+  "skip": [
+   [
+    "s12",
+    "s13"
+   ]
+  ]
+ },
+ {
+  "scenario": "ixchel-guatemala-city-photographer",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-11",
+    "text": "ok bullets so u know me:\n- 39, wedding photog @ Estudio Lumbre\n- also a foster mom, Mateo (8) has been w/ me since Nov",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-11",
+    "text": "- my manager there is Marisol, she books all my dates, super organized",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-19",
+    "text": "- back is dead again, 3rd week of this\n- went to Dr. Quiñónez, says disc L4-L5, wants an MRI asap",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-19",
+    "text": "- he does the physio himself too, 2x/wk, Q250 a pop = my groceries bc paycheck to paycheck",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-03",
+    "text": "- Emilio and I hit 3 yrs yesterday\n- he cooked, I bought the wine (the cheap one, we r not rich)",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-04",
+    "text": "- Don Aurelio owns Lumbre, started it in '98 and still comes in on fridays\n- he's the one who signs my paychecks",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-06",
+    "text": "- Arévalo wedding sat 15 Feb in Antigua, 300 guests\n- bride's mom Marisela wants a 2nd shooter bc of the crowd",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-06",
+    "text": "- Daniela can 2nd shoot it, she did my last 3 weddings\n- I call her Nela, Q600 per gig, ouch",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-08",
+    "text": "- Marisol says the big hacienda gig pays me Q2,900 flat, no overtime, no tips",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-10",
+    "text": "- got Marisol's Q4 review email: my weddings had the top client ratings of the whole team\n- no raise tho",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-04",
+    "text": "- standing thing: every fri I email next wk's shot list to my manager",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-05",
+    "text": "Nela says Fabiola told her Rodrigo, our lead shooter, is moving to the albums dept\n- idk, thats second-hand",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-06",
+    "text": "- so Rodrigo moved to albums, lead shooter slot is open, applying tmrw!!\n- +Q1,500/mo would be sooo good",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-10",
+    "text": "ok correction: Rodrigo is NOT moving to albums, I got it wrong. its Marisol who's going there",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-10",
+    "text": "- Fabiola's email is official: Marisol is 100% going to albums, but no date yet. could be april, could be june",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-14",
+    "text": "- Mateo's teacher is seño Daniela, he reads way better now, she's really patient",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-20",
+    "text": "- Karina (Mateo's caseworker) confirmed his court review is fri Apr 11, 9am, I have to be there",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-27",
+    "text": "- Emilio's mom is staying w/ us this wknd, her back is worse than mine lol\n- she'll watch Mateo sat",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-01",
+    "text": "- Marisol officially started in albums today, so not my manager anymore",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-01",
+    "text": "- Fabiola is covering as my manager till they hire someone, ugh she's busy",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-04-04",
+    "text": "- fri: sent the shot list to Marisol out of habit lol, she's in albums now. resent to Fabiola",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-04-08",
+    "text": "no wait, Mateo's review is NOT fri the 11th, juzgado moved it to the 21st, 10am",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-04-12",
+    "text": "- Mateo's Roblox guy Capi got banned for spamming, he's heartbroken and I'm lowkey relieved",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-04-18",
+    "text": "- Arévalo album order: Eterno linen, 30 pgs, Marisela paid Q4,800 upfront\n- the albums team prints it",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-04-18",
+    "text": "fun fact: 'the hacienda gig' on the albums order sheet = the Arévalo wedding. same job, the studio just uses the venue name",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-04-25",
+    "text": "- Rodrigo got the events manager job!! he's my manager from monday, Fabiola is off the hook",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-05-02",
+    "text": "apparently Rodrigo got the promo bc he's Fabiola's nephew, Nela says. same last name, Chávez",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-05-09",
+    "text": "ok Rodrigo is NOT Fabiola's nephew, he told me himself, just a common last name. no relation",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-05-14",
+    "text": "Mari wants the Arévalo album cover swapped to the grey linen by fri",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-05-14",
+    "text": "Mari = Marisela btw, the bride's mom, she insists on Mari. Marisol is always just Marisol",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-05-20",
+    "text": "correction: Don Aurelio only FOUNDED Lumbre, Fabiola bought it in 2021 and shes the actual owner",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-05-30",
+    "text": "should I bring cake to Daniela's baby shower sat or is it potluck?",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-05-30",
+    "text": "no, Nela's. the 2nd shooter, not seño Daniela",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2025-06-12",
+    "text": "- R6 shutter DIED mid-ceremony\n- Nela lent me her R6 II so I could finish, she saved my ass",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2025-06-16",
+    "text": "- R6 is at the repair shop, 2 wks and Q1,800, no way I can afford a new body",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-06-20",
+    "text": "- Eterno albums are called Raíz now, same linen, just a rebrand. the albums team is happy",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2025-07-02",
+    "text": "Dr. Quiñónez cut my physio to 1x/wk bc of my budget, back is a bit better too",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2025-07-10",
+    "text": "- R6 is back from repair, works great, paying it off in 3 installments",
+    "replaces": [
+     "s35"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-08-09",
+    "text": "- Emilio and I are done. he moved out sat and took the good blender",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-08-09",
+    "text": "- his mom still texts me daily and wants Mateo to keep visiting her on sundays. said yes",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2025-08-20",
+    "text": "- Marisol quit Lumbre today, took a job at Foto Arco (rival studio in Antigua)",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2025-08-26",
+    "text": "omg my physio is actually Dra. Sofía Quiñónez, the daughter!! the Dr. Quiñónez who diagnosed me is her dad, I kept mixing them up",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2025-09-02",
+    "text": "oh right my bad, Marisol didn't quit, she got 'reassigned' to Foto Arco. totally. Fabiola's wording lol",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2025-09-15",
+    "text": "- my old manager moved to Antigua btw, walks to Foto Arco every day lol",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-10-06",
+    "text": "- Lumbre dropped Raíz, the new line is Tejido, diff paper and printer. NOT a rename, a total replacement",
+    "replaces": [
+     "s36"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-10-20",
+    "text": "if Foto Arco offered me a shooter job I'd take it in a sec, maybe Q1,000 more a month",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-11-03",
+    "text": "Mateo made me rewatch Coco again, Mamá Coco forgetting Héctor still wrecks me every time",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-11-12",
+    "text": "- Foto Arco shut down, so my old manager is jobless rn",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2025-11-12",
+    "text": "she joined us again as a colleague, albums dept, Fabiola hired her back this week",
+    "replaces": [
+     "s41"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2025-11-25",
+    "text": "- Dec is full: 6 weddings booked, Nela 2nd shoots 5 of them, Q600 each",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "ayo-halifax-museum-guard",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-12",
+    "text": "Ok baseline: I'm 37, museum guard in Halifax, single parent to Temi (9). Hearing aids since 2022, so yes I selectively listen.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-12",
+    "text": "My manager at the museum is Gerald, been there since the Titanic. Still calls radios 'wireless sets'.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-14",
+    "text": "Student loan is at 16.2k rn. Paying 380/mo so I'm done roughly when Temi starts uni, how romantic.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-16",
+    "text": "Sunday dinner at Mummy's is every single week, non-negotiable. Auntie Bisi shows up w/ moi moi most weeks.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-20",
+    "text": "Temi has piano every Thursday 4pm w/ Ruth. 45 min of Heart and Soul on loop, thank god my aids have a volume control.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-27",
+    "text": "Temi calls Ruth 'Rue' now, bc she's 9 and thinks it sounds sophisticated. Ruth just lets it slide.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-04-02",
+    "text": "Gerald roped me into the museum's accessibility group bc hearing aids = expert, apparently. Four of us: me, Gerald, Marguerite from education, and Mr. Kim.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-04-09",
+    "text": "Mr. Kim only ever emails, never met him in person bc he's days and I do closing. Replies in 3 min tho, suspicious.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-04-23",
+    "text": "Gallery 3 ceiling is dripping AGAIN. 4th time since January. Got told it's 'on the list' which is code for never.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-06",
+    "text": "Rob in the gift shop brought lemon muffins AGAIN, plus 40 min on his boat (he's 71 and has opinions). Gift shop > security tbh.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-05-28",
+    "text": "Rob rang up my staff discount mug on a till that's definitely from 1998, took 10 min. Said 'it's been like this since I started in January'.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-03",
+    "text": "New guy on the closing crew is Daeho. Gerald hired him last week. Super polite, laughs at my sarcasm so he's either nice or terrified.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-06-11",
+    "text": "Closing crew voted to bin the new radios, they cut out every 5 min. Daeho's the lone fan, says the static is 'calming'.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-06-20",
+    "text": "Mummy said they're taking Temi to the dentist tmrw so I can sleep in. Yes 'they', it's a Naija elders thing, it's just her.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-07-02",
+    "text": "Auntie Bisi isn't even related to us btw, she's a church lady, 'Auntie' is just manners. Mummy's known her 30 yrs tho.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-07-09",
+    "text": "Temi's anxious abt starting Grade 4, keeps asking if it's gonna be hard. Me? Calm. Very calm. Ignore the eyebrow twitch.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-07-17",
+    "text": "Temi won't touch fish. That's her dad Kunle's thing, not mine, I'll eat anything that doesn't eat me first.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-08-05",
+    "text": "Kunle lives in Moncton, sees Temi one weekend a month and acts like Santa when he shows up. Cool cool cool.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-08-19",
+    "text": "Access group is six now, Fatima from the front desk and Wes from AV joined. More ppl, same number of working braincells.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-15",
+    "text": "Temi told the school 'Mum's picking me up' and they asked which Mum. Mum = me, Mummy = Nana in kid-speak. It's a whole system.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-01",
+    "text": "Gerald's gone, retired yesterday. Marguerite is acting boss till they hire someone, God help us, she color-codes the post-its.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-01",
+    "text": "Gerald's out of the access group too obviously, so we're five. Marguerite calls that 'streamlined'.",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-20",
+    "text": "New permanent manager started today. She's called Ruth. RUTH. Same as Temi's piano Ruth, I'm gonna book myself lessons by accident.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-13",
+    "text": "Rob says Ruth's leaving to open a bakery in Lunenburg. Rob also says seagulls are government drones so, grain of salt.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-18",
+    "text": "Daeho covered my last hour so I could grab Temi from rehearsal. Owe him a coffee and a kidney.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-27",
+    "text": "Ruth emailed that Thursday is off. Whether that's a shift or a lesson, who knows, thx Ruth.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-27",
+    "text": "It was Rue, no lesson this Thursday, she has a cold. Three exclamation marks, so obviously not my boss Ruth.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-04",
+    "text": "Found the staff roster: 'KIM Daeho', family name first! So Mr. Kim the emailer IS Daeho. He does tour prep mornings AND closing, no wonder he never sleeps.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Mummy called from a new number, pipes burst, needed 400 etransferred ASAP. Sent it straight away, hands shaking.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-10",
+    "text": "OMG it wasn't Mummy. AI voice clone, she was at bingo the whole time, no burst pipes. Hearing aids plus panic equals easy mark. RIP 400.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-06",
+    "text": "Rue moved Temi's lessons from Thursdays to Fridays 4:30, said she's got a 'big thing' on Thursdays now. Mysterious.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-15",
+    "text": "OK gift shop Rob on the till is 24 and doing marine bio. The 71yo boat/muffin Rob is a DIFFERENT Rob, a volunteer. Been mixing them up for months, two Robs.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-22",
+    "text": "Mystery solved: the bakery Ruth is Rue, Temi's piano one, not my boss. Boat Rob goes to her church and just mixed up the Ruths. Thursdays = bakery classes.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "Booked a cabin in Cape Breton for Aug 15-18, me, Temi and Mummy. 480 total, basically my loan payment's evil twin.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-10",
+    "text": "The staff chat 'Gallery Gossip' is a dumpster fire rn, 200 msgs overnight. Rob posted the same seal meme 40 times.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-18",
+    "text": "Tax refund knocked the student loan down to 13.4k. Adult life: where fun goes to die.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-24",
+    "text": "Apparently the closing shift is getting cut in June, Rob swears he heard it. Boat Rob. The same one who says the whale skeleton hums at night.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-02",
+    "text": "Meeting a rescue pup at the shelter Saturday. Temi's already named her Biscuit and hasn't even met her. Peak 9yo.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-04",
+    "text": "Official email from boss Ruth: closing shift stays thru 2026, only the Monday opening crew is getting cut. So boat Rob was wrong, as usual.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-07",
+    "text": "She's ours!! Adoption fee 250 bc of course. Temi renamed her from Biscuit to Mika, same as her best friend, so this is gonna be confusing.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-18",
+    "text": "Access group finally submitted the report upstairs!! It's the group's, not mine, I only did the tables. Daeho did the budget bit. Five of us, 11 months.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-14",
+    "text": "Cancelled the Cape Breton cabin, the vet bills for Mika ate the budget. Refund in 5-7 business days aka never.",
+    "replaces": [
+     "s34"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-20",
+    "text": "Wait who was Daeho's manager before boss Ruth took over? Gerald, then Marguerite acting? Or was he on someone else's team?",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-03",
+    "text": "Reading 'Night Lamps' on my breaks, narrator is a museum night guard named Ruth who's going deaf. THIRD Ruth in my life, thx universe.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-10",
+    "text": "Ppl at work keep assuming Callum Reid went deaf like his narrator. He did NOT, he's a retired plumber from Moncton w/ perfect ears. It's a NOVEL.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-22",
+    "text": "No word on the report in 2 months. Honestly we should restart the access group in Sept with fresh people, we're all fried.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-06-02",
+    "text": "Un-cancelled the cabin!! Mummy covered half and said 'we are going', so we are. Same dates, Aug 15-18.",
+    "replaces": [
+     "s42"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-10",
+    "text": "Hallway flooded today but that's a burst pipe in the staff washroom, NOT the Gallery 3 drip. Different problem, don't @ me.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-20",
+    "text": "Kunle moved to Dartmouth last weekend, so Temi gets him every other weekend now. He's still Santa, just closer.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-03",
+    "text": "Left hearing aid is on its last legs, 6 yrs old, battery door keeps popping open. New pair costs 3k so budget says lol.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s8",
+    "s28"
+   ]
+  ]
+ },
+ {
+  "scenario": "rumana-dhaka-callcentre",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "ConnectPoint support line, day shift 9 to 6. Bus from Mirpur takes 2 hrs each way, my back hates it.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-04",
+    "text": "Flat in Mirpur 10. Me, my husband Jashim, and Nasrin who is partner to both of us. Three adults, six years, works fine.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-06",
+    "text": "Our bakery Crumb & Co closed Jan 2024. Still owe the bank 9 lakh taka. Jashim won't say the number out loud.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-11",
+    "text": "Biopsy back. Coeliac, confirmed. Dr Hasan at Square says no wheat, barley, nothing. Ever. Bye paratha.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-04-02",
+    "text": "We got a kitten! Grey, one ear bent. Named her Shona.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-02",
+    "text": "Jashim calls Nasrin shona too. The cat has no idea who he means, lol.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-06",
+    "text": "Tania on the next row shares her tiffin with me every day. Always checks it's GF first. Sweet girl.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-06",
+    "text": "Floor calls her Tanu btw.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-14",
+    "text": "Shirin apa leads our row, me and Tania both. Strict but fair. Kamal behind us is senior, knows every trick.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-05-20",
+    "text": "Sattar, our old flour man, wants 2 lakh. Phones every Sunday. Polite at least.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-09",
+    "text": "New QA hire, also called Tania. Not my row one. Quiet, glasses, reports to Habib sir.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-14",
+    "text": "Meeting the bank on Thursday about the loan. Taking Nasrin, she's the numbers one.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-17",
+    "text": "Bank agreed: 12k a month for 5 years. Penalty stays. Cried in the rickshaw, Nasrin held my hand.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-22",
+    "text": "3B neighbour Mamun: tall, limps, blue Pulsar bike. Fixed our gas leak once for free. Good man.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-10",
+    "text": "Joined a badminton club near the stadium, evenings. Dr Hasan wants me moving.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-10",
+    "text": "Club has a Mamun too. Tall, blue Pulsar, buys everyone tea after. Funny, same bike as 3B Mamun.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-17",
+    "text": "Mamun was limping today, skipped the tea. Hope it's nothing.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-24",
+    "text": "Club Mamun dropped me home on his Pulsar, got off at our building too. So he IS the 3B Mamun! Small world.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-10-15",
+    "text": "Headset crackling again, third time this month. Customers think I'm underwater.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-28",
+    "text": "Headset finally died. Bought a Jabra myself, 4500 tk. Old one's in the bin.",
+    "replaces": [
+     "s19"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-30",
+    "text": "Made khichuri in my own pot tonight. Jashim had three plates, Nasrin two. First normal dinner in weeks.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-03",
+    "text": "Night shift this month only, covering for Moni, she's in hospital. Back to days on Dec 1.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-10",
+    "text": "Nasrin's sister Parveen says our rent goes up 10% from January. She saw the notice downstairs herself, so it's real.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-19",
+    "text": "Sattar says he can wait till Eid, no pressure.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-19",
+    "text": "Oh yes, no pressure at all. He only phoned four times today, such a relaxed man.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-12-06",
+    "text": "A man from the bank came to the flat today. Suit, folder, two big guys waiting on the stairs.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-06",
+    "text": "Nasrin kept him on the landing till I got home. He left a notice: 2.4 lakh in 30 days or they take Jashim's scooter. Jashim sat on the floor for an hour.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-07",
+    "text": "Not the bank! Notice has Sattar's name on it. He sent his own men dressed up. Called Sattar, he says he 'only wants to talk'.",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-04",
+    "text": "Jashim's brother Motin paid 2 lakh into the loan. Bank says 6.4 lakh left now.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-27",
+    "text": "ConnectPoint is 'Orbit BD' now. New logo, same office, same chairs, same Kamal. Lol, rebrand.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-02-10",
+    "text": "Shirin apa's gone, Singapore. Kamal is our team lead now. Same Kamal, just a lanyard and a bigger chair.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-02-17",
+    "text": "Kamal says Tanu is moving to the training team. More pay, own desk.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-19",
+    "text": "Told Tania from my row congrats on training. She had no clue. Ohh, Kamal meant QA Tania. Floor calls her Tanu, mine is just Tania. Mixed them up for months.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-25",
+    "text": "Told Tania next row about the debt. Only her. Nobody else on the floor knows, not even Kamal.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-03-02",
+    "text": "Tania asked how the debt thing is going. Brought me a GF cake from Banani, I nearly cried.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-03-09",
+    "text": "Shona was up all night, wouldn't eat. Worried sick.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-09",
+    "text": "The cat I mean! Nasrin's fine, she snores through anything.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-28",
+    "text": "Chaldal account is in Nasrin's name but all three of us order on it. History says Nasrin bought 2kg rice flour. That was me.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-04-18",
+    "text": "Jashim phoned from a number I didn't know. Accident, needs 10k on bKash NOW. Sent 3k while he was still talking.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-04-18",
+    "text": "That wasn't Jashim! Called his real number, he picked up eating biryani at home. Voice clone, AI. I literally catch fraud calls for a living.",
+    "replaces": [
+     "s39"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-22",
+    "text": "They're two different men. Club Mamun lives in Uttara, the 3B one is a banker. Same bike model, that's it. Half of Dhaka rides a blue Pulsar.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-26",
+    "text": "Mamun invited the three of us for biryani on Friday. Will have to quiz him about the masala, gluten hides everywhere.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-30",
+    "text": "Club Mamun is actually Mahmud. Hall's so loud I misheard him for months. He's the one who invited us for biryani, he laughed at my sorry.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-09",
+    "text": "Writing a short story for Nasrin's birthday. Narrator is Mala, a seamstress with a limp who hates tea. Not me, obviously.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-09",
+    "text": "Draft two: Mala's a bank clerk, no limp, drinks tea all day. Might keep both Malas and let Nasrin pick.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "Bank restructured the loan: 8k a month for 8 years now. Still 6.4 lakh.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-30",
+    "text": "From 1 June I'm on nights for good, 10pm to 7am. Orbit says whole team.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-04",
+    "text": "Are plain oats ok for coeliac or only the certified GF ones? Orbit canteen has porridge.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-12",
+    "text": "If Orbit moves the centre to Gazipur like people say, I'm out. Four hours of bus would kill my back.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-20",
+    "text": "HR moved me to the 4pm to 1am slot, permanent. Nights were wrecking me. Kamal fought for it.",
+    "replaces": [
+     "s47"
+    ]
+   }
+  ],
+  "skip": [
+   [
+    "s12",
+    "s13"
+   ],
+   [
+    "s32",
+    "s33"
+   ]
+  ]
+ },
+ {
+  "scenario": "iyob-addis-ababa-retired-postman",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-03",
+    "text": "I am Iyob, 83 years. Before I was postman, 40 years at Piassa post office. Now retire.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-03",
+    "text": "I live in Kazanchis, share flat with two friends. Mulugeta was teacher, we call him Mulu. Tadesse was bus conductor.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-08",
+    "text": "Rent is 9000. I give to the thin man who come every first week. The landlord I never see.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-20",
+    "text": "My daughter Meron is 52. She have twin boys, Nahom and Natnael, nine years old.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-02",
+    "text": "Meron live in Bole Medhanialem. This week the boys have exam, she is very nervous.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-15",
+    "text": "My hearing machine is for the left ear, I have since 2019 from Black Lion. Without it I hear almost nothing.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-03",
+    "text": "In 2019 I open photocopy shop in Piassa with my partner Girma. Two machines, small but good.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-03",
+    "text": "Shop fail in 2022, money finish. Now I owe the bank 60 thousand, Girma 40 thousand, Fikru 15 thousand.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-06-10",
+    "text": "Letter from the bank come today, with stamp. I must pay 2000 every month, start July.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-14",
+    "text": "Barber Dereje say the bank can take my pension if I miss one payment. He talk too much, many lies before.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-07-01",
+    "text": "Meron make Telegram group for family, name Family Addis. Nine people. Tonight 60 messages about school fees, I understand half.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-07-22",
+    "text": "Hearing machine speaker dead. Fixed in Piassa for 300 birr. Same machine, works again.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-05",
+    "text": "Landlord raise the rent. Now 12000.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-10",
+    "text": "Mulugeta say the thin man is Ato Zewdu, the landlord himself! I think before he is only servant. I pay him every month.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-09-02",
+    "text": "Tadesse here, typing on Iyob phone because his hand shake today. My sister Gete come from Jimma Friday, she sleep two night in flat.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-09-20",
+    "text": "Four of us retired postmen meet every Thursday: me, Abebe, Worku and Yilma. We want more pension.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-10-04",
+    "text": "Nurse Hana at the Black Lion ear clinic is Abebe daughter. She tell me her father was postman too, nice woman.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-10-18",
+    "text": "Two new men join the pension group, Kassa and Shiferaw. Full name Shiferaw Worku but Worku is only his father name, not our Worku. Now six.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-11-09",
+    "text": "Abebe die yesterday, heart. So pension group is five now.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-11-09",
+    "text": "Abebe funeral. Mourning start Saturday when he die, tent stay three days maybe four, nobody sure when it finish.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-11-14",
+    "text": "Mulugeta wrote poem about Abebe and read at funeral. Poem say Abebe was brave soldier, but he was postman like me. Everybody cry.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-16",
+    "text": "I was wrong before: nurse Hana is not Abebe daughter. His daughter is Selam, she work in university library. Hana only same village.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-01-08",
+    "text": "Pension card need stamp at Kirkos office before Tir 15. Kirkos is the sub-city, Kazanchis is inside. Mulugeta write the date in my book.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-01-15",
+    "text": "Pension group give the paper to the ministry today. Five of us sign. Selam type it for us, free.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-12",
+    "text": "Ministry say no. Same rule for everybody. Worku very angry. We should restart, make paper shorter, send after Easter.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-02-19",
+    "text": "Meron ask me to give her my pension card. She will pay Girma every month from it. I did not say yes yet.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2026-02-26",
+    "text": "I gave Meron the pension card and a letter today. She pay Girma 2000 every month for me.",
+    "replaces": [
+     "s26"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2026-03-02",
+    "text": "Tadesse say Mulu got new job, he is manager now. Nobody tell me this.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-03-03",
+    "text": "I ask Mulugeta, he laugh. Tadesse mean Meron husband, also Mulugeta, in her house they call him Mulu. My friend is Mule, not Mulu.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-03-03",
+    "text": "Meron husband work in customs office. His boss is Berhanu, hard man, always shouting.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-03-09",
+    "text": "Meron say it is true. Mulu start at Abay bank last week. New boss there is Sosina, a woman, kind.",
+    "replaces": [
+     "s30"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-03-12",
+    "text": "Mulu old boss at customs, was it Berhanu? I forget.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-04-02",
+    "text": "Radio say Haile Gebrselassie open another hotel. Our neighbor upstairs is also Haile, old man, cough all night, not the runner.",
+    "replaces": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-04-08",
+    "text": "Tadesse say Haile is in hospital, very sick. Nobody tell me more.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-04-09",
+    "text": "Tadesse mean upstairs Haile. They carry him to Black Lion in taxi. The runner is fine, I see him on TV.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-04-13",
+    "text": "Doctors strike at Black Lion, so my ear check move to October. I wait since March for this.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-05-06",
+    "text": "Lender came to the flat again, shout at the door. Tadesse close the door for me.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-05-06",
+    "text": "It was Fikru. Not Girma, Girma never come to door, he is calm man. Fikru want his 15 thousand now.",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-05-25",
+    "text": "Meron move to Summit, bigger kitchen now. Still Bole sub-city, other side from Medhanialem.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-06-02",
+    "text": "She cancel again, third time this month. Now I wait for next week.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-06-14",
+    "text": "Football at school, one of the boys break his arm. Meron cry on the phone.",
+    "replaces": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-06-14",
+    "text": "It was Natnael, the left arm. Nahom only scared, he stay with brother in hospital.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-07-03",
+    "text": "Meron here, typing for Baba today. He lost his hearing machine in a taxi. We bought a new one, 4000 birr, I paid half.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-07-20",
+    "text": "Mulugeta here on Iyob phone, mine is dead. I bought the flat from Ato Zewdu last month. Now I am landlord of Iyob and Tadesse, rent same.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-07-21",
+    "text": "Mule is my landlord now, I pay him in poems. He is teacher so he mark my poems, only 6 from 10.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-08-02",
+    "text": "Old photo on my wall from 2019, me and Girma in front of the shop, both smiling. Shop is gone now, bank sold the machines.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-08-15",
+    "text": "Tadesse read me his new story for church paper. Narrator is old man who sell his house for debt. Not Tadesse, he say, only story.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-08-28",
+    "text": "If ministry say yes next time, I pay Fikru first, then buy small radio.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-09-05",
+    "text": "Today I walk to Piassa, stand outside my old post office long time. Building same, only paint new.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-09-10",
+    "text": "Pension group meet Thursday, Yilma bring the new short paper. We send Monday.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s12",
+    "s43"
+   ]
+  ]
+ },
+ {
+  "scenario": "ioane-apia-retired-beekeeper",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-14",
+    "text": "Good morning. I am Ioane, eighty-eight years old, and I kept bees for fifty years. Now I live with my sister Sina in Vaimoso.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-14",
+    "text": "Sina is eighty-four, and her knees are weak now, so she cannot climb the church steps anymore.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-21",
+    "text": "My brother Pita comes every Sunday after the service to drink tea with us. He always brings fresh bread.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-02-03",
+    "text": "I stopped keeping bees five years ago because my hands became weak. Since then I have also depression, and many days are heavy.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-03",
+    "text": "Now the neighbour boy Mika looks after my twelve old hives.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-18",
+    "text": "I see counsellor Lusia every second Thursday at ten. She is very patient with me, and I feel a little lighter after.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-04",
+    "text": "Sina is the general and I am only her private soldier. If I do not wash the dishes, I am fired!",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-10",
+    "text": "My cousin Tavita in Auckland phoned on Sunday. He loads suitcases onto planes and says his back is always tired.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-24",
+    "text": "This week I joined a two-week workshop for old beekeepers at the Ministry honey laboratory, and I am enjoying very much.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-07",
+    "text": "Mele from church says Tavita has a good position at Digicel in town now. I am so happy for my cousin.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-12",
+    "text": "I collect my pension at Lagoon Bank in town every second Friday, and I go by bus.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-20",
+    "text": "Sina is making mango jam since the whole week, and I have eaten too much of it.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-05",
+    "text": "I made a mistake about Mele's news. The Tavita at Digicel is the young man who was my partner at the honey workshop, not my cousin. My cousin still loads suitcases onto the planes.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-05",
+    "text": "He will start at Digicel on Monday, the second of June.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-05",
+    "text": "His boss at the laboratory, Dr. Matagi, wrote him a very good letter for the new job.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-20",
+    "text": "Sina's radio is broken again. A repair would cost thirty tala.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-03",
+    "text": "Tavi called me this morning. He asked if I am eating enough, and he said he will visit soon.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-06-03",
+    "text": "My cousin is visiting us from Auckland on Friday, so Sina will cook palusami.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-06-09",
+    "text": "My cousin arrived on Saturday, not Friday, because the plane from Auckland was late. We sat on the veranda until midnight.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-06-09",
+    "text": "Tavi was my partner at the honey workshop, not my cousin. He was the one who called last week, to tell me he is nervous about the new job.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-06-20",
+    "text": "Tavita finally started at the Digicel shop in town last Monday, not on the second, because the paper from the laboratory was slow. His manager there is Mrs. Lagi.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-07-02",
+    "text": "Sina's radio is working again. The new part cost only twelve tala.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-07-15",
+    "text": "Every evening I listen to the radio drama Sunset at Vaiala. In the story Sina is the chief's daughter, and she wants to marry a fisherman.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-07-22",
+    "text": "I think Sina in the story is really the nurse's child, and the chief only adopted her. This is my own idea, the story has not said it.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-08-18",
+    "text": "Sina's grandson Tala has come to stay with us for some months because of problems at home. He sleeps in the small room and he is very quiet.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-09-06",
+    "text": "My sister Sina is born in 1941, in the same village where we are living now.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-09-14",
+    "text": "Mele told Sina that her blood pressure is very high again, so her tablets were changed.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2025-10-23",
+    "text": "Today was my last session with Lusia. She is going to live overseas, so I gave her honey from the old hives to say thank you.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-06",
+    "text": "The new counsellor started this Thursday, so now I see them every second Thursday. I do not know their name yet, but they have a calm voice.",
+    "replaces": []
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-20",
+    "text": "Tala told Sina she is a girl and would like us to say she and her. It is new for me, but I will try, because she is a good child.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-02",
+    "text": "I saw the name of the new counsellor on the door today: Tasi Alama. They always begin the session with asking about my bees.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-08",
+    "text": "This morning I walked slowly until the end of the road, first time in one month. The sun was feeling good.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-12-15",
+    "text": "Lagoon Bank is finished. Its customers were given to Moana Bank, in the same building with new owners, and my pension goes there now.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-12",
+    "text": "My younger brother Falani died in Sydney on Sunday night. He was seventy-nine. Sina is not eating, and I have no strength to pray.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-18",
+    "text": "After the prayers many people gave condolences to Pita as if he was my brother. But Pita is only my brother in faith, not by blood. My real brother was Falani.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-25",
+    "text": "Falani phoned me today from Sydney. He is Falani's eldest son, named after his father, and his voice is exactly the same as his father's.",
+    "replaces": []
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-05",
+    "text": "Mr. Seumanu, the lawyer in Sydney, wrote that Falani left me all his money. I do not understand all the English words.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-12",
+    "text": "Please can you find the price of an air ticket from Auckland to here for my cousin Tavita, around the twentieth of March?",
+    "replaces": []
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-20",
+    "text": "A man called Ben Hughes phoned from Sydney about moving Falani's money. He was polite, but I did not know him.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-24",
+    "text": "Moana Bank told me in a letter that Ben Hughes and Mr. Seumanu are the same man. Seumanu is his Samoan name, and Ben is the name he uses for work.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-02",
+    "text": "Correction: Falani left me only part of his money. The rest goes to Falani's son, not to me.",
+    "replaces": [
+     "s37"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-18",
+    "text": "Sina fell in the kitchen this morning because the floor was wet from the rain.",
+    "replaces": []
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-18",
+    "text": "She hit her head on the table. Mika heard the noise from next door and ran over, and then she needed four stitches.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-18",
+    "text": "Stayed with her until six, then walked home alone. Could not eat after, my stomach was tight.",
+    "replaces": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-25",
+    "text": "Digicel has moved Tavita to their shop in Savai'i, as a team leader. His manager there is now Mr. Taufa, not Mrs. Lagi, and I am proud of him.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-14",
+    "text": "Tala went back to home last Sunday, so the small room is quiet now and Sina cried a little.",
+    "replaces": [
+     "s25"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-20",
+    "text": "If the money is enough, I would like to buy four new hives for Mika and one small boat for Pita for his fishing.",
+    "replaces": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-27",
+    "text": "I bought four new hives for Mika yesterday. Now he looks after sixteen hives, the old ones and the new ones.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-30",
+    "text": "This week I slept more better, six hours without waking, what did not happen for many months.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-04",
+    "text": "I heard that the Ministry honey laboratory may close next year. Mele heard the same, but nobody knows if it is true.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s16",
+    "s22"
    ]
   ]
  }

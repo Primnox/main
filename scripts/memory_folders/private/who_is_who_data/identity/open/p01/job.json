@@ -1,0 +1,12 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "G",
+ "who": "a bus driver in Oaxaca, 69, single parent of one; health: chronic back pain; money: in debt after a failed business",
+ "style": [
+  "writes in bullet points",
+  "lots of typos and no capital letters"
+ ],
+ "today": "2026-03-23",
+ "cases": [],
+ "combos": []
+}

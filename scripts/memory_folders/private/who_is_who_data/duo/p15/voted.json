@@ -133,7 +133,9 @@
     "id": "s21",
     "date": "2025-11-18",
     "text": "Ezzat plays games on a mid-range PC he built himself.",
-    "replaces": []
+    "replaces": [
+     "s7"
+    ]
    },
    {
     "id": "s22",
@@ -213,7 +215,9 @@
     "id": "s33",
     "date": "2026-02-20",
     "text": "Ezzat replaced his broken phone with a brand new Samsung S24.",
-    "replaces": []
+    "replaces": [
+     "s32"
+    ]
    },
    {
     "id": "s34",
@@ -253,7 +257,9 @@
     "id": "s39",
     "date": "2026-04-22",
     "text": "Ezzat upgraded his gaming PC with a top-tier RTX 4090 graphics card to play Aethelgard in 4K.",
-    "replaces": []
+    "replaces": [
+     "s21"
+    ]
    },
    {
     "id": "s40",
@@ -407,7 +413,8 @@
     "text": "What are Ezzat's current hobbies?",
     "type": "current",
     "answer_ids": [
-     "s16"
+     "s16",
+     "s39"
     ],
     "as_of": null
    },
@@ -425,7 +432,8 @@
     "text": "Where is Lek's phone repair shop located right now?",
     "type": "current",
     "answer_ids": [
-     "s40"
+     "s40",
+     "s53"
     ],
     "as_of": null
    },
@@ -507,6 +515,7 @@
     "type": "history",
     "answer_ids": [
      "s47",
+     "s51",
      "s6"
     ],
     "as_of": null
@@ -528,6 +537,7 @@
     "type": "history",
     "answer_ids": [
      "s23",
+     "s43",
      "s46"
     ],
     "as_of": null
@@ -558,6 +568,7 @@
     "type": "history",
     "answer_ids": [
      "s12",
+     "s22",
      "s28"
     ],
     "as_of": null
@@ -567,7 +578,8 @@
     "text": "What diets has Lek tried?",
     "type": "history",
     "answer_ids": [
-     "s14"
+     "s14",
+     "s29"
     ],
     "as_of": null
    },
@@ -576,7 +588,8 @@
     "text": "Did Lek have any injuries during his cycling trips?",
     "type": "history",
     "answer_ids": [
-     "s55"
+     "s55",
+     "s58"
     ],
     "as_of": null
    },
@@ -602,19 +615,6 @@
     "as_of": null
    }
   ],
-  "skip": [
-   [
-    "s21",
-    "s39"
-   ],
-   [
-    "s32",
-    "s33"
-   ],
-   [
-    "s7",
-    "s21"
-   ]
-  ]
+  "skip": []
  }
 ]

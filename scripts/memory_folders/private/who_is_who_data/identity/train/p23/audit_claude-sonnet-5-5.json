@@ -1,0 +1,778 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "phonak_ha",
+     "type": "thing",
+     "name": "Phonak HA",
+     "relation": "my hearing aid"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "d",
+   "new_folders": [
+    {
+     "id": "d",
+     "type": "person",
+     "name": "D",
+     "relation": ""
+    },
+    {
+     "id": "kubota",
+     "type": "thing",
+     "name": "Kubota tractor",
+     "relation": "D's tractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "d_and_k",
+   "new_folders": [
+    {
+     "id": "k",
+     "type": "person",
+     "name": "K",
+     "relation": ""
+    },
+    {
+     "id": "d_and_k",
+     "type": "group",
+     "name": null,
+     "relation": "D and K"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [
+    {
+     "id": "advocacy_board",
+     "type": "organisation",
+     "name": "local deaf advocacy board",
+     "relation": "board I started"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [
+    {
+     "id": "aiko",
+     "type": "person",
+     "name": "A",
+     "relation": "member of the advocacy board"
+    },
+    {
+     "id": "sora",
+     "type": "person",
+     "name": "S",
+     "relation": "member of the advocacy board"
+    },
+    {
+     "id": "yuto",
+     "type": "person",
+     "name": "Y",
+     "relation": "member of the advocacy board"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sora",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yuto",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yuto",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [
+    {
+     "id": "hiro",
+     "type": "person",
+     "name": "Hiro",
+     "relation": "joined the advocacy board"
+    },
+    {
+     "id": "mei",
+     "type": "person",
+     "name": "Mei",
+     "relation": "joined the advocacy board"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sora",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sora",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "sora",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "sora",
+    "new_folder": {
+     "id": "sora_h",
+     "type": "person",
+     "name": "Sora H",
+     "relation": "receptionist"
+    },
+    "move": [
+     "s13",
+     "s14"
+    ]
+   }
+  },
+  "s16": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [
+    {
+     "id": "dnd_campaign",
+     "type": "activity",
+     "name": "D&D campaign",
+     "relation": "our D&D campaign"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "elara",
+   "new_folders": [
+    {
+     "id": "elara",
+     "type": "person",
+     "name": "Elara",
+     "relation": "my D&D elf cleric"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "elara",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "elara",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "barn",
+     "type": "place",
+     "name": "the barn",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "barn_dog",
+   "new_folders": [
+    {
+     "id": "barn_dog",
+     "type": "pet",
+     "name": null,
+     "relation": "the new barn dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "taro",
+   "new_folders": [
+    {
+     "id": "taro",
+     "type": "pet",
+     "name": "Taro",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "taro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "taro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "taro",
+    "barn_dog"
+   ],
+   "split": null
+  },
+  "s27": {
+   "kind": "quote",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sora",
+    "sora_h"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sora",
+    "sora_h"
+   ],
+   "replaces": [
+    "s28"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "d_and_k",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "d",
+   "new_folders": [
+    {
+     "id": "daiki_boss_old",
+     "type": "person",
+     "name": null,
+     "relation": "Daiki's boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "d",
+   "new_folders": [
+    {
+     "id": "mill",
+     "type": "organisation",
+     "name": "the mill",
+     "relation": "where Daiki works now"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daiki_boss_new",
+   "new_folders": [
+    {
+     "id": "daiki_boss_new",
+     "type": "person",
+     "name": null,
+     "relation": "Daiki's new boss at the mill"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "k",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "k",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s38"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yuto",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yumi",
+   "new_folders": [
+    {
+     "id": "yumi",
+     "type": "person",
+     "name": "Yumi",
+     "relation": "from the bakery"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "yumi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "resound",
+     "type": "thing",
+     "name": "Resound",
+     "relation": "my new hearing aid"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "d",
+   "new_folders": [
+    {
+     "id": "john_deere",
+     "type": "thing",
+     "name": "John Deere",
+     "relation": "D's new tractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "taro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "taro",
+   "new_folders": [
+    {
+     "id": "taro_vet",
+     "type": "person",
+     "name": null,
+     "relation": "Taro's vet"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s45"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "advocacy_board",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aiko",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s48"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s51": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "widex",
+     "type": "thing",
+     "name": "Widex",
+     "relation": "my newest hearing aid"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s43"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s52": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ken",
+   "new_folders": [
+    {
+     "id": "ken",
+     "type": "person",
+     "name": "Ken",
+     "relation": "works at the clinic, K's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s51"
+  ],
+  "q2": [
+   "s50"
+  ],
+  "q3": [
+   "s47"
+  ],
+  "q4": [
+   "s49"
+  ],
+  "q5": [
+   "s44"
+  ],
+  "q6": [
+   "s1"
+  ],
+  "q7": [
+   "s31"
+  ],
+  "q8": [
+   "s35"
+  ],
+  "q9": [
+   "s15"
+  ],
+  "q10": [
+   "s52"
+  ],
+  "q11": [
+   "s9"
+  ],
+  "q12": [
+   "s18",
+   "s21"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

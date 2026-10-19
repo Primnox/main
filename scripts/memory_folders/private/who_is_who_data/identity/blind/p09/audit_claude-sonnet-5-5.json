@@ -1,0 +1,664 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "fukuoka_art_museum",
+     "type": "organisation",
+     "name": "Fukuoka Asian Art Museum",
+     "relation": "my workplace, where I am a museum guard"
+    },
+    {
+     "id": "aoi",
+     "type": "person",
+     "name": "Aoi",
+     "relation": "my sibling"
+    },
+    {
+     "id": "flat",
+     "type": "place",
+     "name": "Ropponmatsu flat",
+     "relation": "the apartment I share with Aoi"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_sato",
+   "new_folders": [
+    {
+     "id": "kenji_sato",
+     "type": "person",
+     "name": "Kenji Sato",
+     "relation": "head of security at the museum, my boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jasso_loan",
+     "type": "thing",
+     "name": "JASSO student loan",
+     "relation": "my student debt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "komeko_house",
+     "type": "organisation",
+     "name": "Komeko House",
+     "relation": "gluten-free cafe near the station"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "pixel_7a",
+     "type": "thing",
+     "name": "Pixel 7a",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaito_tanaka",
+   "new_folders": [
+    {
+     "id": "kaito_tanaka",
+     "type": "person",
+     "name": "Kaito Tanaka",
+     "relation": "my high school buddy, works in IT"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mina",
+   "new_folders": [
+    {
+     "id": "mina",
+     "type": "person",
+     "name": "Mina",
+     "relation": "my girlfriend (dating since December)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "pixel_7a",
+   "new_folders": [
+    {
+     "id": "tenjin_quickfix",
+     "type": "organisation",
+     "name": "Tenjin QuickFix",
+     "relation": "phone repair shop I used"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaito_mori",
+   "new_folders": [
+    {
+     "id": "kaito_mori",
+     "type": "person",
+     "name": "Kaito Mori",
+     "relation": "new AV technician at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hikari_internet",
+   "new_folders": [
+    {
+     "id": "hikari_internet",
+     "type": "thing",
+     "name": "Hikari VDSL internet",
+     "relation": "our apartment internet, contract in Aoi's name, I pay half"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ogawa",
+   "new_folders": [
+    {
+     "id": "ogawa",
+     "type": "person",
+     "name": "Ogawa-san",
+     "relation": "senior guard at the museum who looks out for me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_sato",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kenji_sato",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "xperia_10_vi",
+     "type": "thing",
+     "name": "Sony Xperia 10 VI",
+     "relation": "my new main phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "radio_unit_4",
+     "type": "thing",
+     "name": "guard radio unit #4",
+     "relation": "two-way radio assigned to me for gallery patrol"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yoko_takahashi",
+   "new_folders": [
+    {
+     "id": "yoko_takahashi",
+     "type": "person",
+     "name": "Yoko Takahashi",
+     "relation": "new Head of Security at the museum, my boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kaito_tanaka",
+    "kaito_mori",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "pixel_7a",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kaito_tanaka",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "red_umbrella",
+     "type": "thing",
+     "name": "red umbrella",
+     "relation": "umbrella I found in gallery 1 and logged in lost-and-found"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samurai_exhibit",
+   "new_folders": [
+    {
+     "id": "samurai_exhibit",
+     "type": "event",
+     "name": "Special Edo samurai exhibit",
+     "relation": "exhibit in wing B of my museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ogata_korin",
+   "new_folders": [
+    {
+     "id": "ogata_korin",
+     "type": "person",
+     "name": "Ogata Korin",
+     "relation": "artist of a folding screen in the museum exhibit"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "kaito_mori",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "flat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aoi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "aoi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hikari_internet",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "ignis",
+   "new_folders": [
+    {
+     "id": "ignis",
+     "type": "person",
+     "name": "Ignis",
+     "relation": "my guild leader in the online game Realm of Blades"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "guard_team",
+   "new_folders": [
+    {
+     "id": "guard_team",
+     "type": "group",
+     "name": "guard team",
+     "relation": "my security guard team at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "breakroom_sofa",
+     "type": "thing",
+     "name": "breakroom sofa",
+     "relation": "sofa in the museum breakroom"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "kaito_mori",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "breakroom_sofa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "komeko_house",
+   "new_folders": [
+    {
+     "id": "hakata_rice_bakery",
+     "type": "organisation",
+     "name": "Hakata Rice Bakery",
+     "relation": "where I now buy gluten-free bread"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "daiki",
+     "type": "person",
+     "name": "Daiki",
+     "relation": "a fellow guard at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "question",
+   "about": "person",
+   "folder": "kenji_sato",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s16",
+   "s41"
+  ],
+  "q2": [
+   "s38"
+  ],
+  "q3": [
+   "s26"
+  ],
+  "q4": [
+   "s14"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s18"
+  ],
+  "q7": [
+   "s3"
+  ],
+  "q8": [
+   "s6",
+   "s19"
+  ],
+  "q9": [
+   "s35",
+   "s25"
+  ],
+  "q10": [
+   "s41"
+  ],
+  "q11": [
+   "s21"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

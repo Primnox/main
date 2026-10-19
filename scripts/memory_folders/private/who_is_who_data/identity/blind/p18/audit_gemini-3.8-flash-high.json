@@ -1,0 +1,727 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sina_sister",
+     "type": "person",
+     "name": "Sina",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pita",
+   "new_folders": [
+    {
+     "id": "pita",
+     "type": "person",
+     "name": "Pita",
+     "relation": "my brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mika",
+   "new_folders": [
+    {
+     "id": "mika",
+     "type": "person",
+     "name": "Mika",
+     "relation": "neighbour boy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lusia",
+   "new_folders": [
+    {
+     "id": "lusia",
+     "type": "person",
+     "name": "Lusia",
+     "relation": "counsellor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [
+    {
+     "id": "tavita_cousin",
+     "type": "person",
+     "name": "Tavita",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ministry_honey_laboratory",
+     "type": "organisation",
+     "name": "Ministry honey laboratory",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [
+    {
+     "id": "mele",
+     "type": "person",
+     "name": "Mele",
+     "relation": "from church"
+    },
+    {
+     "id": "digicel",
+     "type": "organisation",
+     "name": "Digicel",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "lagoon_bank",
+     "type": "organisation",
+     "name": "Lagoon Bank",
+     "relation": "bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "tavita_cousin",
+    "new_folder": {
+     "id": "tavita_partner",
+     "type": "person",
+     "name": "Tavita",
+     "relation": "my partner at the honey workshop"
+    },
+    "move": [
+     "s10"
+    ]
+   }
+  },
+  "s14": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tavita_partner",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_partner",
+   "new_folders": [
+    {
+     "id": "dr_matagi",
+     "type": "person",
+     "name": "Dr. Matagi",
+     "relation": "boss at the laboratory"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sina_radio",
+   "new_folders": [
+    {
+     "id": "sina_radio",
+     "type": "thing",
+     "name": "Sina's radio",
+     "relation": "sister's radio"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tavita_cousin",
+    "tavita_partner"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tavita_partner",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_partner",
+   "new_folders": [
+    {
+     "id": "mrs_lagi",
+     "type": "person",
+     "name": "Mrs. Lagi",
+     "relation": "manager at Digicel"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sina_radio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "sunset_at_vaiala",
+   "new_folders": [
+    {
+     "id": "sunset_at_vaiala",
+     "type": "thing",
+     "name": "Sunset at Vaiala",
+     "relation": "radio drama"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "hypothetical",
+   "about": "thing",
+   "folder": "sunset_at_vaiala",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tala",
+   "new_folders": [
+    {
+     "id": "tala",
+     "type": "person",
+     "name": "Tala",
+     "relation": "Sina's grandchild"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lusia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tasi_alama",
+   "new_folders": [
+    {
+     "id": "tasi_alama",
+     "type": "person",
+     "name": null,
+     "relation": "counsellor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tala",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tasi_alama",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "moana_bank",
+   "new_folders": [
+    {
+     "id": "moana_bank",
+     "type": "organisation",
+     "name": "Moana Bank",
+     "relation": "bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "falani_brother",
+   "new_folders": [
+    {
+     "id": "falani_brother",
+     "type": "person",
+     "name": "Falani",
+     "relation": "my younger brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pita",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "falani_son",
+   "new_folders": [
+    {
+     "id": "falani_son",
+     "type": "person",
+     "name": "Falani",
+     "relation": "Falani's eldest son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "mr_seumanu",
+   "new_folders": [
+    {
+     "id": "mr_seumanu",
+     "type": "person",
+     "name": "Mr. Seumanu",
+     "relation": "lawyer in Sydney"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "question",
+   "about": "person",
+   "folder": "tavita_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ben_hughes",
+   "new_folders": [
+    {
+     "id": "ben_hughes",
+     "type": "person",
+     "name": "Ben Hughes",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_seumanu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "mr_seumanu",
+    "ben_hughes"
+   ],
+   "split": null
+  },
+  "s41": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s37"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sina_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_partner",
+   "new_folders": [
+    {
+     "id": "mr_taufa",
+     "type": "person",
+     "name": "Mr. Taufa",
+     "relation": "manager at Digicel Savai'i"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s21"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tala",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "rumour",
+   "about": "organisation",
+   "folder": "ministry_honey_laboratory",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s48"
+  ],
+  "q2": [
+   "s31"
+  ],
+  "q3": [
+   "s46"
+  ],
+  "q4": [
+   "s33"
+  ],
+  "q5": [
+   "s8",
+   "s13"
+  ],
+  "q6": [
+   "s11"
+  ],
+  "q7": [
+   "s21"
+  ],
+  "q8": [
+   "s5"
+  ],
+  "q9": [
+   "s20"
+  ],
+  "q10": [
+   "s15"
+  ],
+  "q11": [
+   "s35"
+  ],
+  "q12": [
+   "s37",
+   "s40"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

@@ -1,0 +1,775 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "taller_ixiim",
+     "type": "organisation",
+     "name": "Taller Ixiim Cell",
+     "relation": "my phone repair shop in Zona 1"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia",
+   "new_folders": [
+    {
+     "id": "sofia",
+     "type": "person",
+     "name": "Sofia",
+     "relation": "my girlfriend"
+    },
+    {
+     "id": "pop_wuj",
+     "type": "organisation",
+     "name": "Pop Wuj",
+     "relation": "NGO where Sofia works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos_mendizabal",
+   "new_folders": [
+    {
+     "id": "carlos_mendizabal",
+     "type": "person",
+     "name": "Carlos Mendizábal",
+     "relation": "my apprentice technician at the shop"
+    },
+    {
+     "id": "max_distelsa",
+     "type": "organisation",
+     "name": "Max Distelsa",
+     "relation": "Carlos Mendizábal's previous employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "don_gustavo",
+   "new_folders": [
+    {
+     "id": "don_gustavo",
+     "type": "person",
+     "name": "Don Gustavo",
+     "relation": "my shop landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tono",
+   "new_folders": [
+    {
+     "id": "tono",
+     "type": "person",
+     "name": "Tono",
+     "relation": "my cousin"
+    },
+    {
+     "id": "usac",
+     "type": "organisation",
+     "name": "USAC",
+     "relation": "university where Tono takes classes"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_a52",
+     "type": "thing",
+     "name": "Samsung Galaxy A52",
+     "relation": "my daily driver phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "banrural",
+     "type": "organisation",
+     "name": "Banrural",
+     "relation": "bank holding my student loan"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos_cabrera",
+   "new_folders": [
+    {
+     "id": "carlos_cabrera",
+     "type": "person",
+     "name": "Carlos Cabrera",
+     "relation": "loan officer at Banrural"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos_cabrera",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "optical_microscope",
+     "type": "thing",
+     "name": "old optical stereo microscope",
+     "relation": "my soldering microscope bought secondhand"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "chepe",
+   "new_folders": [
+    {
+     "id": "chepe",
+     "type": "person",
+     "name": "Chepe",
+     "relation": "Sofia's brother (as Sofia said)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "distribuidora_mayatec",
+     "type": "organisation",
+     "name": "Distribuidora Mayatec",
+     "relation": "my screen supplier by El Trébol"
+    },
+    {
+     "id": "taller_mayatec",
+     "type": "organisation",
+     "name": "Taller Mayatec",
+     "relation": "repair shop next to Distribuidora Mayatec"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "distribuidora_mayatel",
+   "new_folders": [
+    {
+     "id": "distribuidora_mayatel",
+     "type": "organisation",
+     "name": "Distribuidora Mayatel",
+     "relation": "shop on the next block that sells cheap speakers and cables"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ramiro",
+   "new_folders": [
+    {
+     "id": "ramiro",
+     "type": "pet",
+     "name": "Ramiro",
+     "relation": "my adopted stray puppy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "distribuidora_mayatec",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "distribuidora_mayatec",
+    "taller_mayatec"
+   ],
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ramiro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tono",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mafer",
+     "type": "person",
+     "name": "Mafer",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "don_gustavo",
+   "new_folders": [
+    {
+     "id": "merchants_assoc",
+     "type": "organisation",
+     "name": "Zona 1 Merchants Association",
+     "relation": "association of local merchants; Don Gustavo is its president"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "distribuidora_mayatec",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sunshine_microscope",
+     "type": "thing",
+     "name": "Sunshine 4K digital soldering microscope",
+     "relation": "my new microscope"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "chepe",
+   "new_folders": [
+    {
+     "id": "mateo",
+     "type": "person",
+     "name": "Mateo",
+     "relation": "Sofia's only brother, lives in Cobán"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "taller_mayatec_repair",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "distribuidora_mayatec",
+    "new_folder": {
+     "id": "taller_mayatec_repair",
+     "type": "organisation",
+     "name": "Taller Mayatec",
+     "relation": "separate repair shop run by an ex-partner"
+    },
+    "move": [
+     "s18"
+    ]
+   }
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "carlos_mendizabal",
+    "carlos_cabrera"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "carlos_cabrera",
+   "new_folders": [
+    {
+     "id": "brenda",
+     "type": "person",
+     "name": "Brenda",
+     "relation": "my new technician at the shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4",
+    "s32"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "question",
+   "about": "person",
+   "folder": "carlos_mendizabal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "pixel_7",
+     "type": "thing",
+     "name": "Google Pixel 7",
+     "relation": "my refurbished phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "carlos_mendizabal",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dona_lucrecia",
+     "type": "person",
+     "name": "Doña Lucrecia",
+     "relation": "customer with a water-damaged iPhone 11"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s24"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hugo",
+   "new_folders": [
+    {
+     "id": "hugo",
+     "type": "person",
+     "name": "Hugo",
+     "relation": "Guatex delivery motorista"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "plaza_el_amate",
+     "type": "place",
+     "name": "Plaza El Amate",
+     "relation": "commercial building where I bought soldering wick"
+    },
+    {
+     "id": "asociacion_el_amate",
+     "type": "organisation",
+     "name": "Asociación El Amate",
+     "relation": "organisation that maintains security at the plaza"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "brenda",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "walter",
+   "new_folders": [
+    {
+     "id": "walter",
+     "type": "person",
+     "name": "Walter",
+     "relation": "a client"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sofia",
+    "brenda"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "carlos_mendizabal",
+    "carlos_cabrera"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s16"
+  ],
+  "q2": [
+   "s33"
+  ],
+  "q3": [
+   "s22"
+  ],
+  "q4": [
+   "s35"
+  ],
+  "q5": [
+   "s2"
+  ],
+  "q6": [
+   "s6"
+  ],
+  "q7": [
+   "s13"
+  ],
+  "q8": [
+   "s33"
+  ],
+  "q9": [
+   "s36"
+  ],
+  "q10": [
+   "s30"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

@@ -1,0 +1,681 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "raduga_zvukov",
+   "new_folders": [
+    {
+     "id": "raduga_zvukov",
+     "type": "organisation",
+     "name": "Raduga Zvukov",
+     "relation": "hearing center"
+    },
+    {
+     "id": "grigory_voronov",
+     "type": "person",
+     "name": "Dr. Grigory Voronov",
+     "relation": "founder of the hearing center"
+    },
+    {
+     "id": "sofia_voronova",
+     "type": "person",
+     "name": "Dr. Sofia Voronova",
+     "relation": "director of the hearing center"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikhail_husband",
+   "new_folders": [
+    {
+     "id": "mikhail_husband",
+     "type": "person",
+     "name": "Mikhail",
+     "relation": "my husband"
+    },
+    {
+     "id": "central_market",
+     "type": "place",
+     "name": "Central Market",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "phonak_hearing_aid",
+   "new_folders": [
+    {
+     "id": "phonak_hearing_aid",
+     "type": "thing",
+     "name": "Phonak hearing device",
+     "relation": "my hearing aid"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_phone",
+   "new_folders": [
+    {
+     "id": "samsung_phone",
+     "type": "thing",
+     "name": "Samsung telephone",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "historical_society",
+   "new_folders": [
+    {
+     "id": "historical_society",
+     "type": "organisation",
+     "name": "Novosibirsk Historical Society",
+     "relation": "society I belong to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "hypothetical",
+   "about": "thing",
+   "folder": "dacha_berdsk",
+   "new_folders": [
+    {
+     "id": "aunt_klara",
+     "type": "person",
+     "name": "Aunt Klara",
+     "relation": "my aunt"
+    },
+    {
+     "id": "dacha_berdsk",
+     "type": "thing",
+     "name": "Berdsk dacha",
+     "relation": "my Aunt Klara's dacha"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "samsung_phone",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "oral_history_repo",
+     "type": "thing",
+     "name": "oral-history repository",
+     "relation": "repository I commit testimonies to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pavel_nephew",
+   "new_folders": [
+    {
+     "id": "pavel_nephew",
+     "type": "person",
+     "name": "Pavel",
+     "relation": "my nephew"
+    },
+    {
+     "id": "ilya_son",
+     "type": "person",
+     "name": "Ilya",
+     "relation": "our son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "redmi_phone",
+     "type": "thing",
+     "name": "Redmi telephone",
+     "relation": "my new primary phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "krasny_fakel",
+     "type": "place",
+     "name": "Krasny Fakel Theater",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "estate_notary",
+   "new_folders": [
+    {
+     "id": "estate_notary",
+     "type": "person",
+     "name": null,
+     "relation": "the estate notary handling Aunt Klara's inheritance"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pavel_nephew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "pavel_nephew",
+    "estate_notary"
+   ],
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "dacha_berdsk",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena_sister",
+   "new_folders": [
+    {
+     "id": "elena_sister",
+     "type": "person",
+     "name": "Elena",
+     "relation": "my sister"
+    },
+    {
+     "id": "kingston_usb",
+     "type": "thing",
+     "name": "Kingston USB drive",
+     "relation": "shared drive with Aunt Klara's digitized medical files"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "inheritance_funds",
+   "new_folders": [
+    {
+     "id": "inheritance_funds",
+     "type": "thing",
+     "name": "Aunt Klara's inheritance funds",
+     "relation": "inheritance from my late aunt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia_voronova",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "pavel_nephew",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "elena_volkova",
+   "new_folders": [
+    {
+     "id": "elena_volkova",
+     "type": "person",
+     "name": "Elena Volkova",
+     "relation": "new archival colleague at the Historical Society"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "elena_sister",
+    "new_folder": {
+     "id": "elena_volkova",
+     "type": "person",
+     "name": "Elena Volkova",
+     "relation": "new archival colleague at the Historical Society"
+    },
+    "move": [
+     "s23"
+    ]
+   }
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "inheritance_funds",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "charging_dock",
+   "new_folders": [
+    {
+     "id": "charging_dock",
+     "type": "thing",
+     "name": "white desktop charging dock",
+     "relation": "on my bedside table"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "charging_dock",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "historical_society",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena_sister",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pavel_housing",
+   "new_folders": [
+    {
+     "id": "pavel_housing",
+     "type": "person",
+     "name": "Pavel",
+     "relation": "technician from the housing maintenance office"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "pavel_nephew",
+    "pavel_housing"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pavel_housing",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "dacha_berdsk",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "elena_sister",
+    "elena_volkova"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "elena_volkova",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "phonak_hearing_aid",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia_voronova",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "dacha_berdsk",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "pavel_semyonov",
+   "new_folders": [
+    {
+     "id": "pavel_semyonov",
+     "type": "person",
+     "name": "Pavel Semyonov",
+     "relation": "the registered estate notary, my nephew Pavel's partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "pavel_nephew",
+    "new_folder": {
+     "id": "pavel_semyonov",
+     "type": "person",
+     "name": "Pavel Semyonov",
+     "relation": "the registered estate notary, my nephew Pavel's partner"
+    },
+    "move": [
+     "s15"
+    ]
+   }
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "krasny_fakel",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s12"
+  ],
+  "q2": [
+   "s21"
+  ],
+  "q3": [
+   "s37"
+  ],
+  "q4": [
+   "s26"
+  ],
+  "q5": [
+   "s5",
+   "s8"
+  ],
+  "q6": [
+   "s3"
+  ],
+  "q7": [
+   "s6"
+  ],
+  "q8": [
+   "s41"
+  ],
+  "q9": [
+   "s24"
+  ],
+  "q10": [
+   "s31"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

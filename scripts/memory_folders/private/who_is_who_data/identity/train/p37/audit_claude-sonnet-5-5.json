@@ -1,0 +1,787 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "adyar_clinic",
+     "type": "organisation",
+     "name": "Adyar Animal Clinic",
+     "relation": "my workplace"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_uncle",
+   "new_folders": [
+    {
+     "id": "suresh_uncle",
+     "type": "person",
+     "name": "Suresh Uncle",
+     "relation": "our upstairs neighbour"
+    },
+    {
+     "id": "father",
+     "type": "person",
+     "name": null,
+     "relation": "my father"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_radhakrishnan",
+   "new_folders": [
+    {
+     "id": "dr_radhakrishnan",
+     "type": "person",
+     "name": "Dr. Radhakrishnan",
+     "relation": "chief medical director at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_swaminathan",
+     "type": "person",
+     "name": "Dr. Swaminathan",
+     "relation": "my surgical oncologist"
+    },
+    {
+     "id": "cancer_institute_adyar",
+     "type": "organisation",
+     "name": "Cancer Institute Adyar",
+     "relation": "hospital where my oncologist works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hdfc_housing_fd",
+     "type": "thing",
+     "name": "HDFC Housing Fixed Deposit",
+     "relation": "my home-purchase savings deposit"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samsung_a54",
+     "type": "thing",
+     "name": "Samsung Galaxy A54",
+     "relation": "my phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "adyar_clinic",
+   "new_folders": [
+    {
+     "id": "vetclinic_3",
+     "type": "thing",
+     "name": "VetClinic 3.0",
+     "relation": "patient records software at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "anand_metropolis",
+   "new_folders": [
+    {
+     "id": "anand_metropolis",
+     "type": "person",
+     "name": "Anand",
+     "relation": "lab courier from Metropolis diagnostic laboratory"
+    },
+    {
+     "id": "metropolis_lab",
+     "type": "organisation",
+     "name": "Metropolis diagnostic laboratory",
+     "relation": "lab our clinic sends samples to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "sundari_patient",
+   "new_folders": [
+    {
+     "id": "sundari_patient",
+     "type": "pet",
+     "name": "Sundari",
+     "relation": "patient admitted at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_thirunavukkarasu",
+   "new_folders": [
+    {
+     "id": "dr_thirunavukkarasu",
+     "type": "person",
+     "name": "Dr. Thirunavukkarasu",
+     "relation": "consulting veterinary pathologist at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "suresh_uncle",
+   "new_folders": [
+    {
+     "id": "paati",
+     "type": "person",
+     "name": "Paati",
+     "relation": "my grandmother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_thirunavukkarasu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tommy",
+   "new_folders": [
+    {
+     "id": "tommy",
+     "type": "pet",
+     "name": "Tommy",
+     "relation": "indie pup patient at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sundari_patient",
+    "tommy"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tommy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "anand_metropolis",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "iyer_sir",
+     "type": "person",
+     "name": "Iyer",
+     "relation": "landlord of a flat in Velachery"
+    },
+    {
+     "id": "velachery_flat",
+     "type": "thing",
+     "name": "Velachery flat",
+     "relation": "independent second-floor flat we are considering"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "oneplus_12r",
+     "type": "thing",
+     "name": "OnePlus 12R",
+     "relation": "my new phone"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6",
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sundari_aunt",
+   "new_folders": [
+    {
+     "id": "sundari_aunt",
+     "type": "person",
+     "name": "Sundari",
+     "relation": "my maternal aunt from Madurai"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "adyar_clinic",
+   "new_folders": [
+    {
+     "id": "petcare_os",
+     "type": "thing",
+     "name": "PetCare OS",
+     "relation": "new patient records software at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "google_drive",
+     "type": "thing",
+     "name": "Google Drive",
+     "relation": "my cloud storage account"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_thirunavukkarasu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ananya",
+     "type": "person",
+     "name": "Ananya",
+     "relation": "new trainee at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_anand",
+   "new_folders": [
+    {
+     "id": "dr_anand",
+     "type": "person",
+     "name": "Dr. Anand",
+     "relation": "visiting orthopaedic veterinary surgeon at my clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "sundari_patient",
+    "sundari_aunt"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sundari_aunt",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "surgical_training_video",
+   "new_folders": [
+    {
+     "id": "surgical_training_video",
+     "type": "thing",
+     "name": "surgical training video",
+     "relation": "video my nursing team reviewed"
+    },
+    {
+     "id": "dr_sengupta",
+     "type": "person",
+     "name": "Dr. Sengupta",
+     "relation": "narrator of the training video"
+    },
+    {
+     "id": "dr_kulkarni",
+     "type": "person",
+     "name": "Dr. Kulkarni",
+     "relation": "surgeon shown in the training video"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nitya",
+     "type": "person",
+     "name": "Nitya",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tommy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "honda_activa",
+     "type": "thing",
+     "name": "Honda Activa",
+     "relation": "my scooter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_malini",
+   "new_folders": [
+    {
+     "id": "dr_malini",
+     "type": "person",
+     "name": "Dr. Malini",
+     "relation": "chief medical director at Adyar Animal Clinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "dr_radhakrishnan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "karna",
+   "new_folders": [
+    {
+     "id": "karna",
+     "type": "thing",
+     "name": "Karna",
+     "relation": "fictional character in a serial Paati watches and a graphic novel I read"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nitya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s34"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_malini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_swaminathan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "question",
+   "about": "person",
+   "folder": "dr_malini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "father",
+   "new_folders": [
+    {
+     "id": "mr_ramachandran",
+     "type": "person",
+     "name": "Mr. Ramachandran",
+     "relation": "owner of the Velachery flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "iyer_sir",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "iyer_sir",
+    "mr_ramachandran"
+   ],
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "sbi_home_savings",
+     "type": "thing",
+     "name": "SBI Special Home Savings Account",
+     "relation": "my account for the home loan"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "pmay_scheme",
+     "type": "thing",
+     "name": "Pradhan Mantri Awas Yojana",
+     "relation": "housing subsidy scheme from the seminar"
+    },
+    {
+     "id": "sbi_home_loan",
+     "type": "thing",
+     "name": "SBI home loan application",
+     "relation": "my personal home loan at State Bank of India"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s17"
+  ],
+  "q2": [
+   "s46"
+  ],
+  "q3": [
+   "s37"
+  ],
+  "q4": [
+   "s29"
+  ],
+  "q5": [
+   "s7"
+  ],
+  "q6": [
+   "s8"
+  ],
+  "q7": [
+   "s27"
+  ],
+  "q8": [
+   "s21",
+   "s30"
+  ],
+  "q9": [
+   "s32",
+   "s31"
+  ],
+  "q10": [
+   "s28",
+   "s13"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

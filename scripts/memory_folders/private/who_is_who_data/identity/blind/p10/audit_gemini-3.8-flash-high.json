@@ -1,0 +1,734 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mari",
+     "type": "person",
+     "name": "Mari",
+     "relation": "my wife"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [
+    {
+     "id": "nana",
+     "type": "person",
+     "name": "Nana",
+     "relation": "my stepdaughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beto",
+   "new_folders": [
+    {
+     "id": "beto",
+     "type": "person",
+     "name": "Humberto Ferraz",
+     "relation": "my chief pilot"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cecilia",
+     "type": "person",
+     "name": "Cecilia",
+     "relation": "my pulmonologist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gustavo_cousin",
+   "new_folders": [
+    {
+     "id": "gustavo_cousin",
+     "type": "person",
+     "name": "Gustavo",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tiago_toro",
+     "type": "thing",
+     "name": "Fiat Toro",
+     "relation": "my car"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dad",
+   "new_folders": [
+    {
+     "id": "dad",
+     "type": "person",
+     "name": null,
+     "relation": "my dad"
+    },
+    {
+     "id": "dad_toro",
+     "type": "thing",
+     "name": "Fiat Toro",
+     "relation": "dad's car"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mari",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gu",
+   "new_folders": [
+    {
+     "id": "gu",
+     "type": "person",
+     "name": "Gu",
+     "relation": ""
+    },
+    {
+     "id": "azul",
+     "type": "organisation",
+     "name": "Azul",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dad",
+   "new_folders": [
+    {
+     "id": "bahia",
+     "type": "group",
+     "name": "Bahia",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "asas_da_bahia",
+   "new_folders": [
+    {
+     "id": "asas_da_bahia",
+     "type": "organisation",
+     "name": "Asas da Bahia",
+     "relation": "my flight school"
+    },
+    {
+     "id": "capitao_helio",
+     "type": "person",
+     "name": "Helio",
+     "relation": "founder of Asas da Bahia"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "regina",
+   "new_folders": [
+    {
+     "id": "regina",
+     "type": "person",
+     "name": "Regina",
+     "relation": "owner of Asas da Bahia"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vo_raimundo",
+   "new_folders": [
+    {
+     "id": "vo_raimundo",
+     "type": "person",
+     "name": "Raimundo",
+     "relation": "my grandfather"
+    },
+    {
+     "id": "mom",
+     "type": "person",
+     "name": null,
+     "relation": "my mom"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vo_raimundo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "vo_raimundo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "mom",
+   "new_folders": [
+    {
+     "id": "moms_lawyer",
+     "type": "person",
+     "name": null,
+     "relation": "mom's lawyer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "pr_ank",
+   "new_folders": [
+    {
+     "id": "pr_ank",
+     "type": "thing",
+     "name": "PR-ANK",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_nelson",
+   "new_folders": [
+    {
+     "id": "dr_nelson",
+     "type": "person",
+     "name": "Nelson",
+     "relation": "lawyer of the inventário"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gustavo_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "gustavo_cousin",
+    "gu"
+   ],
+   "split": null
+  },
+  "s26": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "gustavo_school",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "gustavo_cousin",
+    "new_folder": {
+     "id": "gustavo_school",
+     "type": "person",
+     "name": "Gustavo",
+     "relation": "school classmate"
+    },
+    "move": [
+     "s12",
+     "s24"
+    ]
+   }
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "selma",
+   "new_folders": [
+    {
+     "id": "selma",
+     "type": "person",
+     "name": "Selma",
+     "relation": "chief pilot"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "selma",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_nelson",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "dr_nelson",
+    "moms_lawyer"
+   ],
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "selma",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "selma",
+   "new_folders": [
+    {
+     "id": "selma_moura",
+     "type": "person",
+     "name": "Selma Moura",
+     "relation": "instruments teacher at Asas da Bahia"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "asas_da_bahia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mari",
+    "nana"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tiago_toro",
+    "dad_toro"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "dad_toro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jeep_compass",
+     "type": "thing",
+     "name": "Jeep Compass",
+     "relation": "my car"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "question",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nana",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "dad_toro",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s46"
+  ],
+  "q2": [
+   "s40"
+  ],
+  "q3": [
+   "s30"
+  ],
+  "q4": [
+   "s14",
+   "s34"
+  ],
+  "q5": [
+   "s23"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s26"
+  ],
+  "q9": [
+   "s12"
+  ],
+  "q10": [
+   "s32"
+  ],
+  "q11": [
+   "s36"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

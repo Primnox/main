@@ -1,0 +1,34 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "F",
+ "who": "an air-traffic controller in Dunedin, 33, empty-nester couple; health: long COVID; money: recently inherited money",
+ "style": [
+  "writes in bullet points",
+  "corrects themselves mid-message"
+ ],
+ "today": "2026-03-20",
+ "cases": [
+  5,
+  57,
+  59,
+  90,
+  93,
+  95,
+  105,
+  112,
+  315,
+  334,
+  347,
+  348,
+  410,
+  426,
+  428,
+  452,
+  469,
+  470
+ ],
+ "combos": [
+  "D",
+  "G"
+ ]
+}

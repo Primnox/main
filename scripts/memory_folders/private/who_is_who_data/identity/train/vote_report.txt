@@ -1,8 +1,8 @@
-train: 20 people voted, 939 statements, 244 questions
-  kind     writer=auditor1  89.7%  writer=auditor2  21.7%  all three  20.4%  2-of-3  92.1%
-  about    writer=auditor1  70.2%  writer=auditor2  17.1%  all three  11.9%  2-of-3  80.3%
-  folder   writer=auditor1  66.0%  writer=auditor2  14.5%  all three   9.9%  2-of-3  77.1%
-  merge    writer=auditor1  99.6%  writer=auditor2  98.3%  all three  98.0%  2-of-3  99.9%
-  split    writer=auditor1  99.7%  writer=auditor2  98.3%  all three  98.0%  2-of-3 100.0%
-  replaces pairs kept by 2 of 3: 171/240
-  question answers: voted set = writer's 228/244
+train: 40 people voted, 1872 statements, 484 questions
+  kind     writer=auditor1  90.9%  writer=auditor2  38.4%  all three  37.0%  2-of-3  95.1%
+  about    writer=auditor1  75.4%  writer=auditor2  32.5%  all three  28.2%  2-of-3  87.0%
+  folder   writer=auditor1  70.3%  writer=auditor2  30.1%  all three  26.0%  2-of-3  83.0%
+  merge    writer=auditor1  99.4%  writer=auditor2  98.6%  all three  98.3%  2-of-3  99.8%
+  split    writer=auditor1  99.4%  writer=auditor2  98.7%  all three  98.2%  2-of-3 100.0%
+  replaces pairs kept by 2 of 3: 372/475
+  question answers: voted set = writer's 462/484

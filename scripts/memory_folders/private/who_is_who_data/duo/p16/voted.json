@@ -1,0 +1,616 @@
+[
+ {
+  "scenario": "pablo-walid-sanjose",
+  "speakers": [
+   "Pablo",
+   "Walid"
+  ],
+  "today": "2026-08-04",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-10-12",
+    "text": "Pablo relies on his monthly postal service pension to cover his living expenses in San José.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-10-12",
+    "text": "Pablo takes enalapril tablets every morning to manage his chronic high blood pressure.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-12",
+    "text": "Pablo cares for an elderly cockatiel named Paco that he has kept for twelve years.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-10-12",
+    "text": "Walid lives comfortably in Amman off the returns from his past engineering technology investments.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-10-12",
+    "text": "Walid manages his ADHD symptoms primarily by using a mobile focus timer app called Forest.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-10-12",
+    "text": "Walid drives a silver Kia Sportage to transport his three young children around Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-10-28",
+    "text": "Pablo cultivates heirloom tomatoes in a glass greenhouse behind his house.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-10-28",
+    "text": "Pablo brews and drinks black pour-over coffee every morning before breakfast.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-10-28",
+    "text": "Walid spends his free evenings assembling custom mechanical keyboards from individual electronic parts.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-10-28",
+    "text": "Walid rented a hot desk at the Oasis Coworking Space in central Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-28",
+    "text": "Pablo's son Diego moved into a shared apartment close to the university campus.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-11-15",
+    "text": "Pablo uses an old blue Motorola Moto G smartphone for his daily messaging.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-15",
+    "text": "Pablo volunteers every Tuesday morning sorting donated books at the San José library.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-15",
+    "text": "Walid started dating an architect named Rania whom he met through mutual friends.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-11-15",
+    "text": "Walid enrolled his eldest daughter Noor in weekly beginner karate classes.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-11-15",
+    "text": "Pablo reminisced about sharing a flat with Walid in Valencia during their bachelor years.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-12-04",
+    "text": "Pablo suffered a painful rotator cuff strain in his right shoulder while lifting soil.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-12-04",
+    "text": "Pablo believes that physical dashboard buttons in vehicles are far safer than digital touchscreens.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-04",
+    "text": "Walid feels exhausted helping all three of his children with their homework simultaneously.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-12-04",
+    "text": "Walid bought a pair of waterproof hiking boots for walking in the hills.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-12-22",
+    "text": "Pablo bought sturdy high-traction hiking boots for walking along Costa Rican mountain trails.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-12-22",
+    "text": "Pablo stopped drinking morning coffee entirely and switched to chamomile tea for acid reflux.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-22",
+    "text": "Walid booked flights and hotel reservations for a family trip to Istanbul in July.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-22",
+    "text": "Walid's brother Omar purchased a brand new red hybrid sedan in Dubai.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-01-10",
+    "text": "Pablo hiked to the crater lookout of Irazú Volcano alongside his son Diego.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Pablo replaced his broken Motorola phone by purchasing a refurbished iPhone 11.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-10",
+    "text": "Walid hired a private math tutor named Faris to assist his son Rami.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-10",
+    "text": "Walid believes that teaching children computer programming principles at an early age is vital.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-28",
+    "text": "Walid gave up his desk at Oasis Coworking and leased a studio at Hub01.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-28",
+    "text": "Pablo mentioned that his tomato greenhouse now has an automated drip irrigation system installed.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-28",
+    "text": "Pablo stated that Diego's university graduation ceremony is scheduled for June 12th.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-28",
+    "text": "Walid took his three children on a weekend stargazing trip to Wadi Rum.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-14",
+    "text": "Walid withdrew his daughter Noor from karate classes and enrolled her in competitive swimming.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-14",
+    "text": "Pablo took up birdwatching as an additional outdoor hobby in San José parks.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-14",
+    "text": "Pablo switched his blood pressure medication from enalapril to losartan due to coughing.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-14",
+    "text": "Pablo's physician confirmed that his right shoulder rotator cuff strain has fully healed.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "Walid sold his Kia Sportage and bought a brand new Nissan Leaf electric vehicle.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-05",
+    "text": "Walid and Rania mutually ended their romantic relationship and decided to stay friends.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-05",
+    "text": "Pablo is considering signing up for conversational Portuguese lessons later this year.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-05",
+    "text": "Pablo shared that he previously worked as an overnight delivery driver in Limón.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-24",
+    "text": "Walid abandoned the Forest app and now manages his ADHD using a physical whiteboard.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-24",
+    "text": "Walid dismissed tutor Faris and subscribed Rami to an online learning academy called Abacus.",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-24",
+    "text": "Pablo attended a live outdoor salsa music performance at La Sabana Metropolitan Park.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-12",
+    "text": "Pablo ceased volunteering at the library and began volunteering Tuesdays at the botanical garden.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-12",
+    "text": "Pablo clarified that Diego's graduation date is actually June 19th, correcting his previous date.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-12",
+    "text": "Walid purchased a computerized telescope and took up astrophotography as an evening hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-02",
+    "text": "Walid cancelled the planned family holiday to Istanbul after his youngest son contracted chickenpox.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-02",
+    "text": "Pablo's twelve-year-old cockatiel Paco passed away peacefully due to advanced age.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-05-02",
+    "text": "Pablo felt deeply sorrowful throughout the weekend following the loss of his cockatiel.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-20",
+    "text": "Walid closed his studio at Hub01 and relocated all his projects to a home office.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-05-20",
+    "text": "Pablo's neighbor Carlos retired from his carpentry workshop after forty years of business.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-05-20",
+    "text": "Pablo returned to drinking black pour-over coffee every morning after his acid reflux subsided.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s53",
+    "date": "2026-06-08",
+    "text": "Walid took his three children to an interactive science exhibition held in Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-06-08",
+    "text": "Pablo attended Diego's university graduation ceremony and celebrated with a family dinner.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-06-27",
+    "text": "Walid cancelled the Abacus tutoring subscription and took over tutoring Rami in mathematics himself.",
+    "replaces": [
+     "s42"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-06-27",
+    "text": "Pablo planted two young dwarf lime trees in ceramic pots on his patio.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-06-27",
+    "text": "Walid reiterated how beneficial physical whiteboards are for keeping his ADHD thoughts organized.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-07-16",
+    "text": "Pablo expressed how satisfied he remains with his modest monthly postal pension income.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-07-16",
+    "text": "Walid registered his twin sons Zein and Rami for summer swimming alongside Noor.",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-07-30",
+    "text": "Pablo bought a new wide-brimmed sun hat for his morning volunteer shifts in the garden.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "How does Pablo fund his living costs in Costa Rica?",
+    "type": "current",
+    "answer_ids": [
+     "s1",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How does Walid support himself financially without a job?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What creative hobbies does Walid pursue in his spare time?",
+    "type": "current",
+    "answer_ids": [
+     "s46",
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where does Walid currently manage his professional engineering projects?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who provides math tutoring for Walid's son Rami currently?",
+    "type": "current",
+    "answer_ids": [
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What hot beverage does Pablo prepare when he wakes up?",
+    "type": "current",
+    "answer_ids": [
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What medication does Pablo take to control his hypertension?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where was Walid working outside his home in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-11-20"
+   },
+   {
+    "id": "q9",
+    "text": "What telephone was Pablo using for daily communications in December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q10",
+    "text": "What method was Walid using to manage his attention deficit hyperactivity disorder in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q11",
+    "text": "What hot drink was Pablo drinking in February 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2026-02-01"
+   },
+   {
+    "id": "q12",
+    "text": "What vehicles has Walid owned or driven?",
+    "type": "history",
+    "answer_ids": [
+     "s37",
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What physical sports has Walid registered his daughter Noor for?",
+    "type": "history",
+    "answer_ids": [
+     "s15",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Where has Pablo performed volunteer work on Tuesdays?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What shoulder problem did Pablo suffer from and recover from?",
+    "type": "history",
+    "answer_ids": [
+     "s17",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What work spaces outside his residence has Walid rented?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What history did Pablo and Walid share as roommates?",
+    "type": "history",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What past job did Pablo hold before working for the postal service?",
+    "type": "history",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What dates were mentioned by Pablo regarding Diego's college graduation?",
+    "type": "history",
+    "answer_ids": [
+     "s31",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What musical instrument does Pablo play in his spare time?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Where did Walid complete his undergraduate engineering degree?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog does Pablo keep at his home in San José?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "What foreign language is Walid currently studying?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": []
+ }
+]

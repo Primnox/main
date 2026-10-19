@@ -1,0 +1,695 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mount_larun",
+     "type": "place",
+     "name": "Mount Larun",
+     "relation": "mountain near my village"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "irati",
+   "new_folders": [
+    {
+     "id": "irati",
+     "type": "person",
+     "name": "Irati",
+     "relation": "my daughter"
+    },
+    {
+     "id": "larun_dog",
+     "type": "pet",
+     "name": "Larun",
+     "relation": "my shepherd dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "old_beekeeper",
+   "new_folders": [
+    {
+     "id": "old_beekeeper",
+     "type": "person",
+     "name": null,
+     "relation": "old beekeeper down by the mill who sold me honey and propolis"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ventolin_inhaler",
+     "type": "thing",
+     "name": "blue Ventolin inhaler",
+     "relation": "my asthma inhaler"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "irati",
+   "new_folders": [
+    {
+     "id": "oier",
+     "type": "person",
+     "name": "Oier",
+     "relation": "Irati's partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "renault_van",
+   "new_folders": [
+    {
+     "id": "renault_van",
+     "type": "thing",
+     "name": "white Renault Express van",
+     "relation": "my van"
+    },
+    {
+     "id": "pello",
+     "type": "person",
+     "name": "Pello",
+     "relation": "the village postman"
+    },
+    {
+     "id": "pello_kangoo",
+     "type": "thing",
+     "name": "white Kangoo",
+     "relation": "Pello the postman's van"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikel",
+   "new_folders": [
+    {
+     "id": "mikel",
+     "type": "person",
+     "name": "Mikel Mendizabal",
+     "relation": "old colleague who hauled beech logs with me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "ander",
+   "new_folders": [
+    {
+     "id": "benat",
+     "type": "person",
+     "name": "Beñat",
+     "relation": "friend I drink cider with"
+    },
+    {
+     "id": "ander",
+     "type": "person",
+     "name": "Ander",
+     "relation": "person Beñat says moved to Baiona"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ander",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ander",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gorka",
+   "new_folders": [
+    {
+     "id": "gorka",
+     "type": "person",
+     "name": "Gorka",
+     "relation": "electrician"
+    },
+    {
+     "id": "gorka_kangoo",
+     "type": "thing",
+     "name": "white Kangoo",
+     "relation": "Gorka the electrician's van"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "irati",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ander",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikel",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "mikel",
+    "old_beekeeper"
+   ],
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "eneko",
+     "type": "person",
+     "name": "Eneko",
+     "relation": "my neighbour"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "goikoetxea_twins",
+   "new_folders": [
+    {
+     "id": "goikoetxea_twins",
+     "type": "group",
+     "name": "Jon and Aitor Goikoetxea",
+     "relation": "twin children at my crossing"
+    },
+    {
+     "id": "jon_goikoetxea",
+     "type": "person",
+     "name": "Jon",
+     "relation": "Goikoetxea twin at my crossing"
+    },
+    {
+     "id": "aitor_goikoetxea",
+     "type": "person",
+     "name": "Aitor",
+     "relation": "Goikoetxea twin at my crossing"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "vest_v02",
+     "type": "thing",
+     "name": "safety vest V-02",
+     "relation": "my crossing guard vest"
+    },
+    {
+     "id": "village_council",
+     "type": "organisation",
+     "name": "village council",
+     "relation": "gives me my crossing guard gear"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "landlord_nephew",
+   "new_folders": [
+    {
+     "id": "landlord_nephew",
+     "type": "person",
+     "name": null,
+     "relation": "nephew of Irati's new landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ander",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "joseba",
+   "new_folders": [
+    {
+     "id": "joseba",
+     "type": "person",
+     "name": "Joseba",
+     "relation": "crossing guard coordinator at the town council"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "inaki",
+     "type": "person",
+     "name": "Iñaki",
+     "relation": ""
+    },
+    {
+     "id": "unai",
+     "type": "person",
+     "name": "Unai",
+     "relation": ""
+    }
+   ],
+   "ask_between": [
+    "inaki",
+    "unai"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ventolin_accuhaler",
+     "type": "thing",
+     "name": "Ventolin Accuhaler",
+     "relation": "my dry powder asthma inhaler"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bittor",
+     "type": "person",
+     "name": "Bittor",
+     "relation": "firewood customer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mount_larun",
+    "larun_dog"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "vest_v05",
+     "type": "thing",
+     "name": "safety vest V-05",
+     "relation": "my crossing guard vest now"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "imanol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "mikel",
+    "new_folder": {
+     "id": "imanol",
+     "type": "person",
+     "name": "Imanol Mendizabal",
+     "relation": "Mikel's twin brother, runs the mill apiary and sold me the propolis"
+    },
+    "move": [
+     "s4",
+     "s17"
+    ]
+   }
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "pello_kangoo",
+    "gorka_kangoo"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "emergency_pills",
+     "type": "thing",
+     "name": "medicine container",
+     "relation": "my small plastic container with emergency pills"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "eneko",
+    "joseba"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "joseba",
+   "new_folders": [
+    {
+     "id": "maite",
+     "type": "person",
+     "name": "Maite",
+     "relation": "supervisor of crossing guard duties"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bordaxar",
+   "new_folders": [
+    {
+     "id": "bordaxar",
+     "type": "thing",
+     "name": "Bordaxar",
+     "relation": "building with a hayloft"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "bittor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s26"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "patxiku",
+   "new_folders": [
+    {
+     "id": "patxiku",
+     "type": "person",
+     "name": "Patxiku",
+     "relation": "orchard worker from Sunbilla"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s25"
+  ],
+  "q2": [
+   "s33"
+  ],
+  "q3": [
+   "s14"
+  ],
+  "q4": [
+   "s28"
+  ],
+  "q5": [
+   "s23"
+  ],
+  "q6": [
+   "s6"
+  ],
+  "q7": [
+   "s7"
+  ],
+  "q8": [
+   "s22",
+   "s16"
+  ],
+  "q9": [
+   "s29",
+   "s4"
+  ],
+  "q10": [
+   "s36"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

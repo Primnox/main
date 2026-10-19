@@ -1,0 +1,727 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "anton",
+     "type": "person",
+     "name": "Anton",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "igor",
+     "type": "person",
+     "name": "Igor",
+     "relation": "my flatmate"
+    },
+    {
+     "id": "novosibirsk",
+     "type": "place",
+     "name": "Novosibirsk",
+     "relation": "the city where I live"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "anton",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "museum",
+     "type": "organisation",
+     "name": "state art museum",
+     "relation": "where I work as a guard"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "igor",
+   "new_folders": [
+    {
+     "id": "auto_shop",
+     "type": "organisation",
+     "name": null,
+     "relation": "the local auto shop where Igor works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "misha_cousin",
+   "new_folders": [
+    {
+     "id": "misha_cousin",
+     "type": "person",
+     "name": "Misha",
+     "relation": "my cousin"
+    },
+    {
+     "id": "omsk",
+     "type": "place",
+     "name": "Omsk",
+     "relation": "where my cousin Misha lives"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "av_director",
+   "new_folders": [
+    {
+     "id": "av_director",
+     "type": "person",
+     "name": "A.V.",
+     "relation": "the new janitor at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "av_director",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikhail_guide",
+   "new_folders": [
+    {
+     "id": "mikhail_guide",
+     "type": "person",
+     "name": "Mikhail Sergeyevich",
+     "relation": "the new tour guide at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "igor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_volkov",
+   "new_folders": [
+    {
+     "id": "dr_volkov",
+     "type": "person",
+     "name": "Dr. Volkov",
+     "relation": "my neurologist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "misha_cousin",
+    "mikhail_guide"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikhail_guide",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "av_cat",
+   "new_folders": [
+    {
+     "id": "av_cat",
+     "type": "pet",
+     "name": "A.V.",
+     "relation": "the stray cat we found outside the flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "misha_cousin",
+    "mikhail_guide"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikhail_guide",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "anton_dog",
+   "new_folders": [
+    {
+     "id": "anton_dog",
+     "type": "pet",
+     "name": null,
+     "relation": "Anton's dog"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "anton",
+   "new_folders": [
+    {
+     "id": "sofia",
+     "type": "person",
+     "name": "Sofia",
+     "relation": "Anton's girlfriend, a lawyer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "west_wing_installation",
+     "type": "thing",
+     "name": "modern art installation in the west wing",
+     "relation": "at the museum where I work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tall_guy",
+   "new_folders": [
+    {
+     "id": "tall_guy",
+     "type": "person",
+     "name": null,
+     "relation": "the tall guy with glasses from the second floor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "question",
+   "about": "person",
+   "folder": "sofia",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "elara",
+   "new_folders": [
+    {
+     "id": "elara",
+     "type": "person",
+     "name": "Elara",
+     "relation": "character in a story or game"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mikhail_guide",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "igor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "anton",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s23"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "boris",
+   "new_folders": [
+    {
+     "id": "boris",
+     "type": "person",
+     "name": "Boris",
+     "relation": "our new flatmate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "boris",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "borya_puppy",
+   "new_folders": [
+    {
+     "id": "borya_puppy",
+     "type": "pet",
+     "name": "Borya",
+     "relation": "Anton's new puppy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "boris",
+    "new_folder": {
+     "id": "borya_puppy",
+     "type": "pet",
+     "name": "Borya",
+     "relation": "Anton's new puppy"
+    },
+    "move": [
+     "s34"
+    ]
+   }
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_smirnov",
+   "new_folders": [
+    {
+     "id": "dr_smirnov",
+     "type": "person",
+     "name": "Dr. Smirnov",
+     "relation": "my neurologist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "museum",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "anton",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "igor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mikhail_guide",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tall_guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s25"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "av_director",
+    "av_cat"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "av_cat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "av_director",
+   "new_folders": [
+    {
+     "id": "elena",
+     "type": "person",
+     "name": "Elena",
+     "relation": "interim boss at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "viktor",
+   "new_folders": [
+    {
+     "id": "viktor",
+     "type": "person",
+     "name": "Viktor",
+     "relation": "the new night guard at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vitya",
+   "new_folders": [
+    {
+     "id": "vitya",
+     "type": "person",
+     "name": "Vitya",
+     "relation": "from the night shift at the museum"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "viktor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "viktor",
+    "vitya"
+   ],
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "misha_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "misha_cousin",
+    "mikhail_guide"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s44"
+  ],
+  "q2": [
+   "s30"
+  ],
+  "q3": [
+   "s40"
+  ],
+  "q4": [
+   "s41"
+  ],
+  "q5": [
+   "s12"
+  ],
+  "q6": [
+   "s5"
+  ],
+  "q7": [
+   "s4"
+  ],
+  "q8": [
+   "s34",
+   "s35"
+  ],
+  "q9": [
+   "s42",
+   "s43"
+  ],
+  "q10": [
+   "s38"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

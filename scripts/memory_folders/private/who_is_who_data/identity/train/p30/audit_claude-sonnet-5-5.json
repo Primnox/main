@@ -1,0 +1,709 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tonka_marine",
+   "new_folders": [
+    {
+     "id": "tonka_marine",
+     "type": "organisation",
+     "name": "Tonka Marine",
+     "relation": "marine shop where I drop off motors"
+    },
+    {
+     "id": "greg",
+     "type": "person",
+     "name": "Greg",
+     "relation": "owner of Tonka Marine"
+    },
+    {
+     "id": "lindqvist",
+     "type": "person",
+     "name": "Lindqvist",
+     "relation": "founder of Tonka Marine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_varma",
+     "type": "person",
+     "name": "Dr. Varma",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "marshall_garage",
+     "type": "place",
+     "name": "Marshall Street garage shop",
+     "relation": "my leased workshop"
+    },
+    {
+     "id": "dan_miller",
+     "type": "person",
+     "name": "Dan Miller",
+     "relation": "machinist with a machine shop on University Ave"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [
+    {
+     "id": "toby",
+     "type": "person",
+     "name": "Toby",
+     "relation": "our 10yo foster boy"
+    },
+    {
+     "id": "clara",
+     "type": "person",
+     "name": "Clara",
+     "relation": "my partner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "chain_hoist",
+   "new_folders": [
+    {
+     "id": "chain_hoist",
+     "type": "thing",
+     "name": "manual chain hoist",
+     "relation": "my old shop hoist"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kurt_boat",
+   "new_folders": [
+    {
+     "id": "kurt",
+     "type": "person",
+     "name": "Kurt",
+     "relation": "customer who owns a Sea Ray"
+    },
+    {
+     "id": "kurt_boat",
+     "type": "thing",
+     "name": "Lake Lass",
+     "relation": "Kurt's 1994 Sea Ray 270 Amberjack"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ronan_keller",
+   "new_folders": [
+    {
+     "id": "dan_olson",
+     "type": "person",
+     "name": "Dan Olson",
+     "relation": "contact at River Road boatyard"
+    },
+    {
+     "id": "river_road_boatyard",
+     "type": "place",
+     "name": "River Road boatyard",
+     "relation": "boatyard with slip space"
+    },
+    {
+     "id": "ronan_keller",
+     "type": "person",
+     "name": "Ronan Keller",
+     "relation": "has the covered slip next to mine at Minnetonka Marina"
+    },
+    {
+     "id": "minnetonka_marina",
+     "type": "place",
+     "name": "Minnetonka Marina",
+     "relation": "marina where I have a slip"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rehab_ronan",
+   "new_folders": [
+    {
+     "id": "rehab_ronan",
+     "type": "person",
+     "name": "Ronan",
+     "relation": "man I met at the pulmonary rehab breathwork group"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gabe",
+   "new_folders": [
+    {
+     "id": "gabe",
+     "type": "person",
+     "name": "Gabe",
+     "relation": "my apprentice mechanic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [
+    {
+     "id": "mateo",
+     "type": "person",
+     "name": "Mateo",
+     "relation": "boy we looked after in respite care"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dan_miller",
+    "dan_olson"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dan_miller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ronan_keller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "ronan_keller",
+    "rehab_ronan"
+   ],
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kurt_boat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kyle",
+   "new_folders": [
+    {
+     "id": "kyle",
+     "type": "person",
+     "name": "Kyle",
+     "relation": "Kurt's identical twin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "gabe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ronan_keller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "ronan_keller",
+    "new_folder": {
+     "id": "ronan_rehab",
+     "type": "person",
+     "name": "Ronan",
+     "relation": "man I met at the pulmonary rehab breathwork group"
+    },
+    "move": [
+     "s12"
+    ]
+   }
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "kurt_boat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "ronan_keller",
+    "ronan_rehab"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ronan_keller",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "alumacraft",
+   "new_folders": [
+    {
+     "id": "alumacraft",
+     "type": "thing",
+     "name": "1985 Alumacraft Competitor",
+     "relation": "my personal boat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ronan_rehab",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "alumacraft",
+    "kurt_boat"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "alumacraft",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sandy",
+   "new_folders": [
+    {
+     "id": "sandy",
+     "type": "person",
+     "name": "Sandy",
+     "relation": "does my canvas work, invoices as North Star Canvas LLC"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fiction",
+   "about": "person",
+   "folder": "mateo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lund_1978",
+   "new_folders": [
+    {
+     "id": "lund_1978",
+     "type": "thing",
+     "name": "1978 Lund",
+     "relation": "boat I am rebuilding"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gabe",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "alumacraft",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "st_anthony_lock",
+   "new_folders": [
+    {
+     "id": "st_anthony_lock",
+     "type": "place",
+     "name": "Upper St. Anthony Falls lock",
+     "relation": "lock on the river"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s34"
+  ],
+  "q2": [
+   "s33"
+  ],
+  "q3": [
+   "s38"
+  ],
+  "q4": [
+   "s25"
+  ],
+  "q5": [
+   "s3"
+  ],
+  "q6": [
+   "s11"
+  ],
+  "q7": [
+   "s4"
+  ],
+  "q8": [
+   "s32"
+  ],
+  "q9": [
+   "s8",
+   "s24"
+  ],
+  "q10": [
+   "s14"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

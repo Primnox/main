@@ -1,0 +1,1910 @@
+[
+ {
+  "scenario": "ixchel-guatemala-city-photographer",
+  "speaker": "Ixchel",
+  "today": "2026-06-04",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-01-11",
+    "text": "ok bullets so u know me:\n- 39, wedding photog @ Estudio Lumbre\n- also a foster mom, Mateo (8) has been w/ me since Nov",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "estudio_lumbre",
+      "type": "organisation",
+      "name": "Estudio Lumbre",
+      "relation": "the studio where I work as a wedding photographer"
+     },
+     {
+      "id": "mateo",
+      "type": "person",
+      "name": "Mateo",
+      "relation": "my foster son"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Estudio Lumbre",
+      "folder": "estudio_lumbre"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-01-11",
+    "text": "- my manager there is Marisol, she books all my dates, super organized",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [
+     {
+      "id": "marisol",
+      "type": "person",
+      "name": "Marisol",
+      "relation": "my manager at Estudio Lumbre"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my manager",
+      "folder": "marisol"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "she",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-01-19",
+    "text": "- back is dead again, 3rd week of this\n- went to Dr. Quiñónez, says disc L4-L5, wants an MRI asap",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dr_quinonez",
+      "type": "person",
+      "name": "Dr. Quiñónez",
+      "relation": "my back doctor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Quiñónez",
+      "folder": "dr_quinonez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-01-19",
+    "text": "- he does the physio himself too, 2x/wk, Q250 a pop = my groceries bc paycheck to paycheck",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_quinonez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "he",
+      "folder": "dr_quinonez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-02-03",
+    "text": "- Emilio and I hit 3 yrs yesterday\n- he cooked, I bought the wine (the cheap one, we r not rich)",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "emilio",
+      "type": "person",
+      "name": "Emilio",
+      "relation": "my boyfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Emilio",
+      "folder": "emilio"
+     },
+     {
+      "text": "he",
+      "folder": "emilio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-02-04",
+    "text": "- Don Aurelio owns Lumbre, started it in '98 and still comes in on fridays\n- he's the one who signs my paychecks",
+    "kind": "fact",
+    "about": "person",
+    "folder": "aurelio",
+    "new_folders": [
+     {
+      "id": "aurelio",
+      "type": "person",
+      "name": "Don Aurelio",
+      "relation": "owner of Estudio Lumbre"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Don Aurelio",
+      "folder": "aurelio"
+     },
+     {
+      "text": "Lumbre",
+      "folder": "estudio_lumbre"
+     },
+     {
+      "text": "he's",
+      "folder": "aurelio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s7",
+    "date": "2025-02-06",
+    "text": "- Arévalo wedding sat 15 Feb in Antigua, 300 guests\n- bride's mom Marisela wants a 2nd shooter bc of the crowd",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "arevalo_wedding",
+      "type": "event",
+      "name": "Arévalo wedding",
+      "relation": "a wedding I am shooting on 15 Feb"
+     },
+     {
+      "id": "marisela",
+      "type": "person",
+      "name": "Marisela",
+      "relation": "mother of the bride at the Arévalo wedding"
+     },
+     {
+      "id": "antigua",
+      "type": "place",
+      "name": "Antigua",
+      "relation": ""
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Arévalo wedding",
+      "folder": "arevalo_wedding"
+     },
+     {
+      "text": "Antigua",
+      "folder": "antigua"
+     },
+     {
+      "text": "bride's mom",
+      "folder": "marisela"
+     },
+     {
+      "text": "Marisela",
+      "folder": "marisela"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-02-06",
+    "text": "- Daniela can 2nd shoot it, she did my last 3 weddings\n- I call her Nela, Q600 per gig, ouch",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daniela_sh",
+    "new_folders": [
+     {
+      "id": "daniela_sh",
+      "type": "person",
+      "name": "Daniela",
+      "relation": "my second shooter"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "daniela_sh",
+      "alias": "Nela"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Daniela",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "it",
+      "folder": "arevalo_wedding"
+     },
+     {
+      "text": "she",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "her",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "Nela",
+      "folder": "daniela_sh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-02-08",
+    "text": "- Marisol says the big hacienda gig pays me Q2,900 flat, no overtime, no tips",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "hacienda_gig",
+    "new_folders": [
+     {
+      "id": "hacienda_gig",
+      "type": "event",
+      "name": "the hacienda gig",
+      "relation": "a big wedding job the studio gave me"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "the big hacienda gig",
+      "folder": "hacienda_gig"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     438
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-02-10",
+    "text": "- got Marisol's Q4 review email: my weddings had the top client ratings of the whole team\n- no raise tho",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marisol's",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     29
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-03-04",
+    "text": "- standing thing: every fri I email next wk's shot list to my manager",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my manager",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-03-05",
+    "text": "Nela says Fabiola told her Rodrigo, our lead shooter, is moving to the albums dept\n- idk, thats second-hand",
+    "kind": "quote",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [
+     {
+      "id": "rodrigo",
+      "type": "person",
+      "name": "Rodrigo",
+      "relation": "lead shooter at Estudio Lumbre"
+     },
+     {
+      "id": "fabiola",
+      "type": "person",
+      "name": "Fabiola",
+      "relation": ""
+     },
+     {
+      "id": "albums_dept",
+      "type": "group",
+      "name": "albums dept",
+      "relation": "a department at the studio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nela",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     },
+     {
+      "text": "her",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "the albums dept",
+      "folder": "albums_dept"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-03-06",
+    "text": "- so Rodrigo moved to albums, lead shooter slot is open, applying tmrw!!\n- +Q1,500/mo would be sooo good",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "albums",
+      "folder": "albums_dept"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     333
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-03-10",
+    "text": "ok correction: Rodrigo is NOT moving to albums, I got it wrong. its Marisol who's going there",
+    "kind": "correction",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "albums",
+      "folder": "albums_dept"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [
+     "s13"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-03-10",
+    "text": "- Fabiola's email is official: Marisol is 100% going to albums, but no date yet. could be april, could be june",
+    "kind": "plan",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Fabiola's",
+      "folder": "fabiola"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "albums",
+      "folder": "albums_dept"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     450,
+     447
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-03-14",
+    "text": "- Mateo's teacher is seño Daniela, he reads way better now, she's really patient",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daniela_te",
+    "new_folders": [
+     {
+      "id": "daniela_te",
+      "type": "person",
+      "name": "Daniela",
+      "relation": "Mateo's teacher"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo's",
+      "folder": "mateo"
+     },
+     {
+      "text": "seño Daniela",
+      "folder": "daniela_te"
+     },
+     {
+      "text": "he",
+      "folder": "mateo"
+     },
+     {
+      "text": "she's",
+      "folder": "daniela_te"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-03-20",
+    "text": "- Karina (Mateo's caseworker) confirmed his court review is fri Apr 11, 9am, I have to be there",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "karina_cw",
+      "type": "person",
+      "name": "Karina",
+      "relation": "Mateo's caseworker"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Karina",
+      "folder": "karina_cw"
+     },
+     {
+      "text": "Mateo's",
+      "folder": "mateo"
+     },
+     {
+      "text": "his",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-03-27",
+    "text": "- Emilio's mom is staying w/ us this wknd, her back is worse than mine lol\n- she'll watch Mateo sat",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emilio_mom",
+    "new_folders": [
+     {
+      "id": "emilio_mom",
+      "type": "person",
+      "name": null,
+      "relation": "Emilio's mother"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Emilio's mom",
+      "folder": "emilio_mom"
+     },
+     {
+      "text": "her",
+      "folder": "emilio_mom"
+     },
+     {
+      "text": "she'll",
+      "folder": "emilio_mom"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-04-01",
+    "text": "- Marisol officially started in albums today, so not my manager anymore",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marisol",
+      "relation": "my former manager, now in the albums dept"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "albums",
+      "folder": "albums_dept"
+     },
+     {
+      "text": "my manager",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-04-01",
+    "text": "- Fabiola is covering as my manager till they hire someone, ugh she's busy",
+    "kind": "fact",
+    "about": "person",
+    "folder": "fabiola",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "fabiola",
+      "relation": "covering as my manager for now"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     },
+     {
+      "text": "my manager",
+      "folder": "fabiola"
+     },
+     {
+      "text": "she's",
+      "folder": "fabiola"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-04-04",
+    "text": "- fri: sent the shot list to Marisol out of habit lol, she's in albums now. resent to Fabiola",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "she's",
+      "folder": "marisol"
+     },
+     {
+      "text": "albums",
+      "folder": "albums_dept"
+     },
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     354
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-04-08",
+    "text": "no wait, Mateo's review is NOT fri the 11th, juzgado moved it to the 21st, 10am",
+    "kind": "correction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo's",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [
+     "s17"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     80,
+     23
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-04-12",
+    "text": "- Mateo's Roblox guy Capi got banned for spamming, he's heartbroken and I'm lowkey relieved",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "capi",
+    "new_folders": [
+     {
+      "id": "capi",
+      "type": "thing",
+      "name": "Capi",
+      "relation": "Mateo's Roblox character"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo's",
+      "folder": "mateo"
+     },
+     {
+      "text": "Capi",
+      "folder": "capi"
+     },
+     {
+      "text": "he's",
+      "folder": "mateo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     225,
+     72
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-04-18",
+    "text": "- Arévalo album order: Eterno linen, 30 pgs, Marisela paid Q4,800 upfront\n- the albums team prints it",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "arevalo_wedding",
+    "new_folders": [
+     {
+      "id": "eterno",
+      "type": "thing",
+      "name": "Eterno",
+      "relation": "a linen album line the albums team prints"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Arévalo",
+      "folder": "arevalo_wedding"
+     },
+     {
+      "text": "Eterno",
+      "folder": "eterno"
+     },
+     {
+      "text": "Marisela",
+      "folder": "marisela"
+     },
+     {
+      "text": "the albums team",
+      "folder": "albums_dept"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-04-18",
+    "text": "fun fact: 'the hacienda gig' on the albums order sheet = the Arévalo wedding. same job, the studio just uses the venue name",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "arevalo_wedding",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the hacienda gig",
+      "folder": "arevalo_wedding"
+     },
+     {
+      "text": "the Arévalo wedding",
+      "folder": "arevalo_wedding"
+     },
+     {
+      "text": "the studio",
+      "folder": "estudio_lumbre"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "arevalo_wedding",
+     "hacienda_gig"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     438
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-04-25",
+    "text": "- Rodrigo got the events manager job!! he's my manager from monday, Fabiola is off the hook",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "rodrigo",
+      "relation": "my manager at Estudio Lumbre"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "he's",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "my manager",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     }
+    ],
+    "replaces": [
+     "s20"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-05-02",
+    "text": "apparently Rodrigo got the promo bc he's Fabiola's nephew, Nela says. same last name, Chávez",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "he's",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "Fabiola's",
+      "folder": "fabiola"
+     },
+     {
+      "text": "Nela",
+      "folder": "daniela_sh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     447,
+     "N3"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-05-09",
+    "text": "ok Rodrigo is NOT Fabiola's nephew, he told me himself, just a common last name. no relation",
+    "kind": "fact",
+    "about": "person",
+    "folder": "rodrigo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rodrigo",
+      "folder": "rodrigo"
+     },
+     {
+      "text": "Fabiola's",
+      "folder": "fabiola"
+     },
+     {
+      "text": "he",
+      "folder": "rodrigo"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     319,
+     "N3"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-05-14",
+    "text": "Mari wants the Arévalo album cover swapped to the grey linen by fri",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mari",
+      "folder": "ask"
+     },
+     {
+      "text": "Arévalo",
+      "folder": "arevalo_wedding"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "marisol",
+     "marisela"
+    ],
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-05-14",
+    "text": "Mari = Marisela btw, the bride's mom, she insists on Mari. Marisol is always just Marisol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisela",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marisela",
+      "alias": "Mari"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mari",
+      "folder": "marisela"
+     },
+     {
+      "text": "Marisela",
+      "folder": "marisela"
+     },
+     {
+      "text": "the bride's mom",
+      "folder": "marisela"
+     },
+     {
+      "text": "she",
+      "folder": "marisela"
+     },
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     3
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2025-05-20",
+    "text": "correction: Don Aurelio only FOUNDED Lumbre, Fabiola bought it in 2021 and shes the actual owner",
+    "kind": "correction",
+    "about": "thing",
+    "folder": "estudio_lumbre",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "aurelio",
+      "relation": "founder of Estudio Lumbre"
+     },
+     {
+      "folder": "fabiola",
+      "relation": "owner of Estudio Lumbre"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Don Aurelio",
+      "folder": "aurelio"
+     },
+     {
+      "text": "Lumbre",
+      "folder": "estudio_lumbre"
+     },
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     },
+     {
+      "text": "shes",
+      "folder": "fabiola"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-05-30",
+    "text": "should I bring cake to Daniela's baby shower sat or is it potluck?",
+    "kind": "question",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Daniela's",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "daniela_sh",
+     "daniela_te"
+    ],
+    "cases": []
+   },
+   {
+    "id": "s33",
+    "date": "2025-05-30",
+    "text": "no, Nela's. the 2nd shooter, not seño Daniela",
+    "kind": "fact",
+    "about": "person",
+    "folder": "daniela_sh",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nela's",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "the 2nd shooter",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "seño Daniela",
+      "folder": "daniela_te"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     23
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2025-06-12",
+    "text": "- R6 shutter DIED mid-ceremony\n- Nela lent me her R6 II so I could finish, she saved my ass",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "r6",
+    "new_folders": [
+     {
+      "id": "r6",
+      "type": "thing",
+      "name": "R6",
+      "relation": "my camera"
+     },
+     {
+      "id": "r6_ii",
+      "type": "thing",
+      "name": "R6 II",
+      "relation": "Nela's camera, lent to me"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "R6",
+      "folder": "r6"
+     },
+     {
+      "text": "Nela",
+      "folder": "daniela_sh"
+     },
+     {
+      "text": "her R6 II",
+      "folder": "r6_ii"
+     },
+     {
+      "text": "she",
+      "folder": "daniela_sh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90,
+     "N2"
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2025-06-16",
+    "text": "- R6 is at the repair shop, 2 wks and Q1,800, no way I can afford a new body",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "r6",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "R6",
+      "folder": "r6"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s36",
+    "date": "2025-06-20",
+    "text": "- Eterno albums are called Raíz now, same linen, just a rebrand. the albums team is happy",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "eterno",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "eterno",
+      "name": "Raíz"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Eterno albums",
+      "folder": "eterno"
+     },
+     {
+      "text": "the albums team",
+      "folder": "albums_dept"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2025-07-02",
+    "text": "Dr. Quiñónez cut my physio to 1x/wk bc of my budget, back is a bit better too",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_quinonez",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Dr. Quiñónez",
+      "folder": "dr_quinonez"
+     }
+    ],
+    "replaces": [
+     "s4"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s38",
+    "date": "2025-07-10",
+    "text": "- R6 is back from repair, works great, paying it off in 3 installments",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "r6",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "R6",
+      "folder": "r6"
+     }
+    ],
+    "replaces": [
+     "s35"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     90
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2025-08-09",
+    "text": "- Emilio and I are done. he moved out sat and took the good blender",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emilio",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "emilio",
+      "relation": "my ex"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Emilio",
+      "folder": "emilio"
+     },
+     {
+      "text": "he",
+      "folder": "emilio"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     36
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2025-08-09",
+    "text": "- his mom still texts me daily and wants Mateo to keep visiting her on sundays. said yes",
+    "kind": "fact",
+    "about": "person",
+    "folder": "emilio_mom",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "his mom",
+      "folder": "emilio_mom"
+     },
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "her",
+      "folder": "emilio_mom"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     22,
+     "N4"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2025-08-20",
+    "text": "- Marisol quit Lumbre today, took a job at Foto Arco (rival studio in Antigua)",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [
+     {
+      "id": "foto_arco",
+      "type": "organisation",
+      "name": "Foto Arco",
+      "relation": "rival studio in Antigua where Marisol now works"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "marisol",
+      "relation": "my former manager, now at Foto Arco"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "Lumbre",
+      "folder": "estudio_lumbre"
+     },
+     {
+      "text": "Foto Arco",
+      "folder": "foto_arco"
+     },
+     {
+      "text": "Antigua",
+      "folder": "antigua"
+     }
+    ],
+    "replaces": [
+     "s19"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2025-08-26",
+    "text": "omg my physio is actually Dra. Sofía Quiñónez, the daughter!! the Dr. Quiñónez who diagnosed me is her dad, I kept mixing them up",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sofia_quinonez",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "dr_quinonez",
+      "relation": "my back doctor, father of my physio"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dra. Sofía Quiñónez",
+      "folder": "sofia_quinonez"
+     },
+     {
+      "text": "the daughter",
+      "folder": "sofia_quinonez"
+     },
+     {
+      "text": "the Dr. Quiñónez who diagnosed me",
+      "folder": "dr_quinonez"
+     },
+     {
+      "text": "her dad",
+      "folder": "dr_quinonez"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "dr_quinonez",
+     "new_folder": {
+      "id": "sofia_quinonez",
+      "type": "person",
+      "name": "Sofía Quiñónez",
+      "relation": "my physio, daughter of Dr. Quiñónez"
+     },
+     "move": [
+      "s4",
+      "s37"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2025-09-02",
+    "text": "oh right my bad, Marisol didn't quit, she got 'reassigned' to Foto Arco. totally. Fabiola's wording lol",
+    "kind": "joke",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Marisol",
+      "folder": "marisol"
+     },
+     {
+      "text": "she",
+      "folder": "marisol"
+     },
+     {
+      "text": "Foto Arco",
+      "folder": "foto_arco"
+     },
+     {
+      "text": "Fabiola's",
+      "folder": "fabiola"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     423
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2025-09-15",
+    "text": "- my old manager moved to Antigua btw, walks to Foto Arco every day lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my old manager",
+      "folder": "marisol"
+     },
+     {
+      "text": "Antigua",
+      "folder": "antigua"
+     },
+     {
+      "text": "Foto Arco",
+      "folder": "foto_arco"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2025-10-06",
+    "text": "- Lumbre dropped Raíz, the new line is Tejido, diff paper and printer. NOT a rename, a total replacement",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "tejido",
+    "new_folders": [
+     {
+      "id": "tejido",
+      "type": "thing",
+      "name": "Tejido",
+      "relation": "new album line that replaced Raíz at the studio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lumbre",
+      "folder": "estudio_lumbre"
+     },
+     {
+      "text": "Raíz",
+      "folder": "eterno"
+     },
+     {
+      "text": "Tejido",
+      "folder": "tejido"
+     }
+    ],
+    "replaces": [
+     "s36"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     262
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2025-10-20",
+    "text": "if Foto Arco offered me a shooter job I'd take it in a sec, maybe Q1,000 more a month",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Foto Arco",
+      "folder": "foto_arco"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s47",
+    "date": "2025-11-03",
+    "text": "Mateo made me rewatch Coco again, Mamá Coco forgetting Héctor still wrecks me every time",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "coco",
+      "type": "thing",
+      "name": "Coco",
+      "relation": "a movie Mateo likes to rewatch"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mateo",
+      "folder": "mateo"
+     },
+     {
+      "text": "Coco",
+      "folder": "coco"
+     },
+     {
+      "text": "Mamá Coco",
+      "folder": "coco"
+     },
+     {
+      "text": "Héctor",
+      "folder": "coco"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2025-11-12",
+    "text": "- Foto Arco shut down, so my old manager is jobless rn",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "foto_arco",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Foto Arco",
+      "folder": "foto_arco"
+     },
+     {
+      "text": "my old manager",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2025-11-12",
+    "text": "she joined us again as a colleague, albums dept, Fabiola hired her back this week",
+    "kind": "fact",
+    "about": "person",
+    "folder": "marisol",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "marisol",
+      "relation": "my colleague in the albums dept, my former manager"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "she",
+      "folder": "marisol"
+     },
+     {
+      "text": "albums dept",
+      "folder": "albums_dept"
+     },
+     {
+      "text": "Fabiola",
+      "folder": "fabiola"
+     },
+     {
+      "text": "her",
+      "folder": "marisol"
+     }
+    ],
+    "replaces": [
+     "s41"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2025-11-25",
+    "text": "- Dec is full: 6 weddings booked, Nela 2nd shoots 5 of them, Q600 each",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nela",
+      "folder": "daniela_sh"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "Acting vs permanent role holder",
+    "description": "Fabiola covers as my manager until a hire; she is the temporary holder of the role, not the new manager for good."
+   },
+   {
+    "id": "N2",
+    "name": "Borrowed item mistaken for owned",
+    "description": "Nela's R6 II is lent to me for one shoot, so it must not become my camera or replace my R6."
+   },
+   {
+    "id": "N3",
+    "name": "Shared surname taken as kinship",
+    "description": "Rodrigo and Fabiola share the surname Chávez, gossip makes him her nephew, and he later denies any relation."
+   },
+   {
+    "id": "N4",
+    "name": "Ex's relative keeps the relationship",
+    "description": "After the break-up with Emilio, his mother stays in my life and in Mateo's, so the ending of one relationship must not propagate to hers."
+   },
+   {
+    "id": "N5",
+    "name": "Former role holder as the referent of 'my old manager'",
+    "description": "Both Marisol and Fabiola held the manager role before Rodrigo, so 'my old manager' and 'she' must resolve through context (Foto Arco) to Marisol."
+   },
+   {
+    "id": "N6",
+    "name": "Same title, two relatives",
+    "description": "A father and daughter both called Dr. Quiñónez (back doctor and physio) were filed as one person until the user untangled them."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "who's my boss at work rn?",
+    "type": "current",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "is my main camera working again or still at the shop?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who actually owns the studio i work at?",
+    "type": "current",
+    "answer_ids": [
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "which album line does the studio push these days?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "where is Marisol working these days?",
+    "type": "current",
+    "answer_ids": [
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "who was my manager in the middle of April last year?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2025-04-15"
+   },
+   {
+    "id": "q7",
+    "text": "who was bossing me around at work in feb 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-02-20"
+   },
+   {
+    "id": "q8",
+    "text": "how often was i going to physio in spring 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": "2025-05-15"
+   },
+   {
+    "id": "q9",
+    "text": "who was it that wanted the Arévalo album cover swapped?",
+    "type": "who",
+    "answer_ids": [
+     "s29",
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "which Daniela is having a baby?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "which Quiñónez is my physio?",
+    "type": "who",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "is Rodrigo related to the studio owner?",
+    "type": "who",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "what school is Mateo at?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "what lens do i use for the first dance shots?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

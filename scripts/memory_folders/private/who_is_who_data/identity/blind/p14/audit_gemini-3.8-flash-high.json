@@ -1,0 +1,751 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "estudio_lumbre",
+     "type": "organisation",
+     "name": "Estudio Lumbre",
+     "relation": "the studio where I work as a wedding photographer"
+    },
+    {
+     "id": "mateo",
+     "type": "person",
+     "name": "Mateo",
+     "relation": "my foster son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [
+    {
+     "id": "marisol",
+     "type": "person",
+     "name": "Marisol",
+     "relation": "my manager at Estudio Lumbre"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_quinonez",
+     "type": "person",
+     "name": "Dr. Quiñónez",
+     "relation": "my back doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_quinonez",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "emilio",
+     "type": "person",
+     "name": "Emilio",
+     "relation": "my boyfriend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aurelio",
+   "new_folders": [
+    {
+     "id": "aurelio",
+     "type": "person",
+     "name": "Don Aurelio",
+     "relation": "owner of Estudio Lumbre"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "arevalo_wedding",
+     "type": "event",
+     "name": "Arévalo wedding",
+     "relation": "a wedding I am shooting on 15 Feb"
+    },
+    {
+     "id": "marisela",
+     "type": "person",
+     "name": "Marisela",
+     "relation": "mother of the bride at the Arévalo wedding"
+    },
+    {
+     "id": "antigua",
+     "type": "place",
+     "name": "Antigua",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daniela_sh",
+   "new_folders": [
+    {
+     "id": "daniela_sh",
+     "type": "person",
+     "name": "Daniela",
+     "relation": "my second shooter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hacienda_gig",
+   "new_folders": [
+    {
+     "id": "hacienda_gig",
+     "type": "event",
+     "name": "the hacienda gig",
+     "relation": "a big wedding job the studio gave me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [
+    {
+     "id": "rodrigo",
+     "type": "person",
+     "name": "Rodrigo",
+     "relation": "lead shooter at Estudio Lumbre"
+    },
+    {
+     "id": "fabiola",
+     "type": "person",
+     "name": "Fabiola",
+     "relation": ""
+    },
+    {
+     "id": "albums_dept",
+     "type": "group",
+     "name": "albums dept",
+     "relation": "a department at the studio"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s13"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daniela_te",
+   "new_folders": [
+    {
+     "id": "daniela_te",
+     "type": "person",
+     "name": "Daniela",
+     "relation": "Mateo's teacher"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "karina_cw",
+     "type": "person",
+     "name": "Karina",
+     "relation": "Mateo's caseworker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emilio_mom",
+   "new_folders": [
+    {
+     "id": "emilio_mom",
+     "type": "person",
+     "name": null,
+     "relation": "Emilio's mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "fabiola",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s17"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "capi",
+   "new_folders": [
+    {
+     "id": "capi",
+     "type": "thing",
+     "name": "Capi",
+     "relation": "Mateo's Roblox character"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "arevalo_wedding",
+   "new_folders": [
+    {
+     "id": "eterno",
+     "type": "thing",
+     "name": "Eterno",
+     "relation": "a linen album line the albums team prints"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "arevalo_wedding",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "arevalo_wedding",
+    "hacienda_gig"
+   ],
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "rodrigo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "marisol",
+    "marisela"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisela",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "correction",
+   "about": "thing",
+   "folder": "estudio_lumbre",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "question",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "daniela_sh",
+    "daniela_te"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "daniela_sh",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "r6",
+   "new_folders": [
+    {
+     "id": "r6",
+     "type": "thing",
+     "name": "R6",
+     "relation": "my camera"
+    },
+    {
+     "id": "r6_ii",
+     "type": "thing",
+     "name": "R6 II",
+     "relation": "Nela's camera, lent to me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "r6",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "eterno",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_quinonez",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "r6",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emilio",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "emilio_mom",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [
+    {
+     "id": "foto_arco",
+     "type": "organisation",
+     "name": "Foto Arco",
+     "relation": "rival studio in Antigua where Marisol now works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sofia_quinonez",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "dr_quinonez",
+    "new_folder": {
+     "id": "sofia_quinonez",
+     "type": "person",
+     "name": "Sofía Quiñónez",
+     "relation": "my physio, daughter of Dr. Quiñónez"
+    },
+    "move": [
+     "s4",
+     "s37"
+    ]
+   }
+  },
+  "s43": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "tejido",
+   "new_folders": [
+    {
+     "id": "tejido",
+     "type": "thing",
+     "name": "Tejido",
+     "relation": "new album line that replaced Raíz at the studio"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s36"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fiction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "coco",
+     "type": "thing",
+     "name": "Coco",
+     "relation": "a movie Mateo likes to rewatch"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "foto_arco",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marisol",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s41"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s26"
+  ],
+  "q2": [
+   "s38"
+  ],
+  "q3": [
+   "s31"
+  ],
+  "q4": [
+   "s45"
+  ],
+  "q5": [
+   "s49"
+  ],
+  "q6": [
+   "s20"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s4"
+  ],
+  "q9": [
+   "s29",
+   "s30"
+  ],
+  "q10": [
+   "s32",
+   "s33"
+  ],
+  "q11": [
+   "s42"
+  ],
+  "q12": [
+   "s28"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

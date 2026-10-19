@@ -1,0 +1,785 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "geitaoui_hospital",
+     "type": "organisation",
+     "name": "Geitaoui Hospital",
+     "relation": "the hospital where I work as a porter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim",
+   "new_folders": [
+    {
+     "id": "salim",
+     "type": "person",
+     "name": "Salim",
+     "relation": "my porter supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bassam",
+     "type": "person",
+     "name": "Bassam",
+     "relation": "family member I share a bedroom with in our family flat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ortho_ward",
+     "type": "place",
+     "name": "3rd floor orthopedic ward",
+     "relation": "ward I was assigned to for the morning shift"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_haddad",
+   "new_folders": [
+    {
+     "id": "dr_haddad",
+     "type": "person",
+     "name": "Dr. Haddad",
+     "relation": "chief of orthopedics at the hospital"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sami",
+   "new_folders": [
+    {
+     "id": "sami",
+     "type": "person",
+     "name": "Sami",
+     "relation": ""
+    },
+    {
+     "id": "hamra_bakery",
+     "type": "organisation",
+     "name": "Hamra bakery",
+     "relation": "where Sami works the night shift"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "toters",
+     "type": "organisation",
+     "name": "Toters",
+     "relation": "courier app I do evening food runs for"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "omt",
+     "type": "organisation",
+     "name": "OMT",
+     "relation": "money transfer branch where I cash out my delivery money"
+    },
+    {
+     "id": "teta_leila",
+     "type": "person",
+     "name": null,
+     "relation": "my grandmother (Teta)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "toters",
+   "new_folders": [
+    {
+     "id": "mar_mikhael_hub",
+     "type": "place",
+     "name": "Mar Mikhael dispatch hub",
+     "relation": "where Toters drivers pick up thermal boxes"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "neighbour_jad",
+   "new_folders": [
+    {
+     "id": "neighbour_jad",
+     "type": "person",
+     "name": "Jad",
+     "relation": "our downstairs neighbour"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "iron_beirut_gym",
+     "type": "organisation",
+     "name": "Iron Beirut gym",
+     "relation": "gym I signed up at"
+    },
+    {
+     "id": "gym_jad",
+     "type": "person",
+     "name": "Jad",
+     "relation": "friendly guy at Iron Beirut gym"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "neighbour_jad",
+    "gym_jad"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "neighbour_jad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "teta_leila",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "claudine",
+   "new_folders": [
+    {
+     "id": "claudine",
+     "type": "person",
+     "name": "Claudine",
+     "relation": "my new head porter supervisor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ammou_fadi",
+   "new_folders": [
+    {
+     "id": "ammou_fadi",
+     "type": "person",
+     "name": "Fadi",
+     "relation": "my uncle (Ammou Fadi)"
+    },
+    {
+     "id": "red_scooter",
+     "type": "thing",
+     "name": "red Yamaha Jog scooter",
+     "relation": "scooter Ammou Fadi gave me"
+    },
+    {
+     "id": "mama",
+     "type": "person",
+     "name": null,
+     "relation": "my mother (Mama)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ammou_fadi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "neighbour_jad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "neighbour_jad",
+    "gym_jad"
+   ],
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "teta_leila",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tarek",
+     "type": "person",
+     "name": "Tarek",
+     "relation": "colleague at the porter station"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_maya",
+   "new_folders": [
+    {
+     "id": "cousin_maya",
+     "type": "person",
+     "name": "Maya",
+     "relation": "my cousin from Tripoli"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nurse_maya",
+   "new_folders": [
+    {
+     "id": "nurse_maya",
+     "type": "person",
+     "name": "Maya",
+     "relation": "nurse in the maternity ward"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "bedpusher_account",
+   "new_folders": [
+    {
+     "id": "bedpusher_account",
+     "type": "thing",
+     "name": "@BedPusher961",
+     "relation": "anonymous meme account I run with Tarek and Elie"
+    },
+    {
+     "id": "elie",
+     "type": "person",
+     "name": "Elie",
+     "relation": "co-runs the meme account with me"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "reem",
+   "new_folders": [
+    {
+     "id": "reem",
+     "type": "person",
+     "name": "Reem",
+     "relation": "nurse at the hospital, identical twin of Rima"
+    },
+    {
+     "id": "rima",
+     "type": "person",
+     "name": "Rima",
+     "relation": "nurse at the hospital, identical twin of Reem"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "vip_410",
+   "new_folders": [
+    {
+     "id": "vip_410",
+     "type": "person",
+     "name": "King Farouk",
+     "relation": "VIP patient in room 410 (my nickname for him)"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "red_scooter",
+   "new_folders": [
+    {
+     "id": "peugeot_garage",
+     "type": "organisation",
+     "name": "Peugeot garage in Dora",
+     "relation": "garage that fixed my moped's brake line"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_haddad_ob",
+   "new_folders": [
+    {
+     "id": "dr_haddad_ob",
+     "type": "person",
+     "name": "Dr. Haddad",
+     "relation": "doctor who did my first clinic scan"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "dr_haddad",
+    "dr_haddad_ob"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_haddad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "peds_ward",
+     "type": "place",
+     "name": "pediatrics ward",
+     "relation": "2nd floor ward where my porter shifts are now"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "neighbour_jad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "neighbour_jad",
+    "new_folder": {
+     "id": "gym_guy",
+     "type": "person",
+     "name": "Jad",
+     "relation": "guy at Iron Beirut gym"
+    },
+    "move": [
+     "s12"
+    ]
+   }
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "toters",
+   "new_folders": [
+    {
+     "id": "badaro_depot",
+     "type": "place",
+     "name": "Badaro dispatch depot",
+     "relation": "new Toters depot where drivers report"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "whish_money",
+     "type": "organisation",
+     "name": "Whish Money",
+     "relation": "money app Maya used to send me money"
+    }
+   ],
+   "ask_between": [
+    "cousin_maya",
+    "nurse_maya"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_maya",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sami",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "geitaoui_hospital",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ammou_fadi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ammou_fadi",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "gym_guy",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "teta_leila",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s34"
+  ],
+  "q2": [
+   "s48"
+  ],
+  "q3": [
+   "s44"
+  ],
+  "q4": [
+   "s42"
+  ],
+  "q5": [
+   "s9"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s7"
+  ],
+  "q8": [
+   "s47"
+  ],
+  "q9": [
+   "s40",
+   "s41"
+  ],
+  "q10": [
+   "s32",
+   "s33"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

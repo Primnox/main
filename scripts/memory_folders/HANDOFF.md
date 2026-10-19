@@ -196,3 +196,19 @@ type 79.3 (always person), asks 71 times, 3 right. Voted blind labels have NO po
   hardware: r10f who-is-who folder 33.5% (Kaggle 54.3%), confidently wrong 1 (Kaggle 63), DNLI test F1 0.46
   (Kaggle 0.56); r10w DNLI 0.59 (Kaggle 0.54). Run-to-run variance is larger than the two Kaggle seeds showed:
   repeat a round before calling any single difference a finding. Always `git fetch` before starting a round.
+
+## 2026-10-19: who-is-who sets completed with Claude Code subagents; round 10d
+- agy still had no Claude/GPT-OSS credits, so the user said "use your stuff": Sonnet subagents (Agent tool,
+  model sonnet, 4-5 at a time; two 5-hour usage limits were hit and the stopped agents resumed with SendMessage).
+  `scratch_scripts/subagent_tasks.py make` writes one prompt file per missing task (subagent/tasks.json);
+  a subagent reads it, writes ONE JSON file by hand (no code), writers run `subagent_tasks.py check <id> <file>`
+  until OK; `take <id>` validates and files it (audits as audit_claude-sonnet-5-5.json, writes with writer
+  claude-sonnet-5-5). Prompts list: private/subagent_prompts_used/tasks.json.
+- Done: 48 Claude audits (32 training, 9 blind, 7 duo); blind p10-p18 and open p01-p06 written by Sonnet;
+  Gemini 3.8 Flash (agy) audited the Sonnet-written people. Votes: train 40 people (writer=auditor1 kind 90.9 /
+  about 75.4 / folder 70.3; replaces kept 372/475); blind 18 (91.0 / 86.5 / 80.8; 151/207); open 6 (93.7 / 85.7 /
+  85.3; 61/68); duo 16 (228/233). Rows: fit 6,362 from 44 people; blind 2,763 (350 held-out); open 942. Code-only
+  on blind: folder 27.4, kind 76.6 (always fact 80.3), about 37.3; open: 23.2 / 79.7 (78.6) / 35.8.
+  Voted merges: 0 in blind and open; splits 1 / 2 -> merge/split still unmeasured.
+- Caveat: Sonnet wrote blind p10-18 + open AND audited every training person.
+- Round 10d (private/primnox-r10d): r10c recipe + seeds, all 44 people -> paired with r10c per seed.

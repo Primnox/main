@@ -1,0 +1,750 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "derwent_marine",
+     "type": "organisation",
+     "name": "Derwent Marine",
+     "relation": "my workplace"
+    },
+    {
+     "id": "toby",
+     "type": "person",
+     "name": "Toby",
+     "relation": "yard supervisor at Derwent Marine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hilux",
+     "type": "thing",
+     "name": "2012 Hilux ute",
+     "relation": "my old ute"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "kel",
+     "type": "person",
+     "name": "Kel",
+     "relation": "housemate, lives with me"
+    },
+    {
+     "id": "leo",
+     "type": "person",
+     "name": "Leo",
+     "relation": "Kel's son"
+    },
+    {
+     "id": "sandy_bay_house",
+     "type": "place",
+     "name": "Sandy Bay house",
+     "relation": "our rented house"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kel",
+   "new_folders": [
+    {
+     "id": "royal_hobart_hospital",
+     "type": "organisation",
+     "name": "Royal Hobart Hospital",
+     "relation": "where Kel works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "derwent_marine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_scott",
+     "type": "person",
+     "name": "Dr Scott",
+     "relation": "my doctor at Calvary"
+    },
+    {
+     "id": "calvary_hospital",
+     "type": "organisation",
+     "name": "Calvary",
+     "relation": "hospital where I see Dr Scott"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "snap_on_scanner",
+     "type": "thing",
+     "name": "Snap-on scanner",
+     "relation": "workshop scanner I use for marine fault codes"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "obd_tablet",
+     "type": "thing",
+     "name": "OBD Marine Pro tablet",
+     "relation": "my diagnostic tablet"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "leo",
+   "new_folders": [
+    {
+     "id": "sandy_bay_early_learning",
+     "type": "organisation",
+     "name": "Sandy Bay Early Learning",
+     "relation": "Leo's daycare"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cap_jack",
+   "new_folders": [
+    {
+     "id": "cap_jack",
+     "type": "person",
+     "name": "Cap'n Jack",
+     "relation": "customer, 70 and sails solo"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "callum_apprentice",
+     "type": "person",
+     "name": "Callum",
+     "relation": "our new apprentice at Derwent Marine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "derwent_tunes_repo",
+     "type": "thing",
+     "name": "derwent-tunes repo",
+     "relation": "code repo for engine tunes"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "the_morrison",
+   "new_folders": [
+    {
+     "id": "the_morrison",
+     "type": "thing",
+     "name": "The Morrison",
+     "relation": "boat docked at slip 4"
+    },
+    {
+     "id": "dave",
+     "type": "person",
+     "name": "Dave",
+     "relation": "told me about The Morrison taking on water"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "isuzu_dmax",
+     "type": "thing",
+     "name": "2021 Isuzu D-Max ute",
+     "relation": "my ute"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "toby",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ross_vance",
+   "new_folders": [
+    {
+     "id": "ross_vance",
+     "type": "person",
+     "name": "Ross Vance",
+     "relation": "yard supervisor at Derwent Marine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "tool_chest",
+     "type": "thing",
+     "name": null,
+     "relation": "my second hand roll cab tool chest"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "leo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lachie_shaw",
+   "new_folders": [
+    {
+     "id": "lachie_shaw",
+     "type": "person",
+     "name": "Lachie Shaw",
+     "relation": "Kel's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "lachie_shaw",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "yanmar_4lha",
+   "new_folders": [
+    {
+     "id": "yanmar_4lha",
+     "type": "thing",
+     "name": "Yanmar 4LHA",
+     "relation": "engine in a marine forum log I read"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "yanmar_marine_melbourne",
+     "type": "organisation",
+     "name": "Yanmar Marine Melbourne",
+     "relation": "where I order spare injectors"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "derwent_marine",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "verado_job",
+   "new_folders": [
+    {
+     "id": "verado_job",
+     "type": "thing",
+     "name": "Verado",
+     "relation": "a customer's boat engine at work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "slipway",
+   "new_folders": [
+    {
+     "id": "slipway",
+     "type": "place",
+     "name": "slipway",
+     "relation": "the slipway at work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "slipway",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "plan",
+   "about": "thing",
+   "folder": "slipway",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "leo",
+   "new_folders": [
+    {
+     "id": "sandy_bay_infants",
+     "type": "organisation",
+     "name": "Sandy Bay Infants",
+     "relation": "Leo's kindergarten"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cap_jack",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "yanmar_4jh_turbo",
+   "new_folders": [
+    {
+     "id": "yanmar_4jh_turbo",
+     "type": "thing",
+     "name": "Yanmar 4JH turbo",
+     "relation": "turbo assembly I repaired at work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kel",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "callum_brokerage",
+   "new_folders": [
+    {
+     "id": "callum_brokerage",
+     "type": "person",
+     "name": "Callum",
+     "relation": "from Constitution Dock boat brokerage"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "lachlan_rees",
+   "new_folders": [
+    {
+     "id": "lachlan_rees",
+     "type": "person",
+     "name": "Lachlan Rees",
+     "relation": "from Kingborough, took the Launceston trial"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "kel",
+   "new_folders": [
+    {
+     "id": "hobart_physio_clinic",
+     "type": "organisation",
+     "name": "Hobart Physio Clinic",
+     "relation": "where Kel's physio block is booked"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lachlan_rees",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marc",
+   "new_folders": [
+    {
+     "id": "marc",
+     "type": "person",
+     "name": "Marc",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s35"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "kel",
+   "new_folders": [
+    {
+     "id": "tender",
+     "type": "thing",
+     "name": "4m tender",
+     "relation": "our tender boat"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s44"
+  ],
+  "q2": [
+   "s16"
+  ],
+  "q3": [
+   "s37"
+  ],
+  "q4": [
+   "s32"
+  ],
+  "q5": [
+   "s1"
+  ],
+  "q6": [
+   "s7"
+  ],
+  "q7": [
+   "s5"
+  ],
+  "q8": [
+   "s21",
+   "s39"
+  ],
+  "q9": [
+   "s11"
+  ],
+  "q10": [
+   "s14"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

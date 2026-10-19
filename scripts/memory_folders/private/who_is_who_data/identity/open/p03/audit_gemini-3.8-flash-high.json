@@ -1,0 +1,751 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "miss_opals",
+     "type": "thing",
+     "name": "Miss Opal's",
+     "relation": "my food trailer"
+    },
+    {
+     "id": "grandma_opal",
+     "type": "person",
+     "name": "Opal",
+     "relation": "my grandma"
+    },
+    {
+     "id": "market",
+     "type": "event",
+     "name": "the market",
+     "relation": "where I sell"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "miss_opals",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "market",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ginny",
+   "new_folders": [
+    {
+     "id": "ginny",
+     "type": "person",
+     "name": "Ginny",
+     "relation": "market manager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tyler",
+   "new_folders": [
+    {
+     "id": "tyler",
+     "type": "person",
+     "name": "Tyler",
+     "relation": "fryer worker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hearing_aids",
+   "new_folders": [
+    {
+     "id": "hearing_aids",
+     "type": "thing",
+     "name": "Phonak hearing aids",
+     "relation": "my hearing aids"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "loretta",
+   "new_folders": [
+    {
+     "id": "loretta",
+     "type": "person",
+     "name": "Loretta",
+     "relation": "my sister"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [
+    {
+     "id": "wendell",
+     "type": "person",
+     "name": "Wendell",
+     "relation": "next door neighbor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hollis",
+   "new_folders": [
+    {
+     "id": "hollis",
+     "type": "person",
+     "name": "Hollis",
+     "relation": "my meat guy"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dale_husband",
+   "new_folders": [
+    {
+     "id": "dale_husband",
+     "type": "person",
+     "name": "Dale",
+     "relation": "my first husband"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "church_widower",
+   "new_folders": [
+    {
+     "id": "church_widower",
+     "type": "person",
+     "name": null,
+     "relation": "gentleman from church"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "church_widower",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marla",
+   "new_folders": [
+    {
+     "id": "marla",
+     "type": "person",
+     "name": "Marla",
+     "relation": "at the bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "miss_opals",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "biscuit_dog",
+   "new_folders": [
+    {
+     "id": "biscuit_dog",
+     "type": "pet",
+     "name": "Biscuit",
+     "relation": "my beagle"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_overton",
+   "new_folders": [
+    {
+     "id": "mr_overton",
+     "type": "person",
+     "name": "Mr. Overton",
+     "relation": "former boss"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "biscuit_boy",
+   "new_folders": [
+    {
+     "id": "biscuit_boy",
+     "type": "person",
+     "name": "Biscuit",
+     "relation": "customer's grandson"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "biscuit_dog",
+    "biscuit_boy"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "biscuit_dog",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pat",
+   "new_folders": [
+    {
+     "id": "pat",
+     "type": "person",
+     "name": "Pat",
+     "relation": "church friend"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "pat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "hollis",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kayleigh",
+   "new_folders": [
+    {
+     "id": "kayleigh",
+     "type": "person",
+     "name": "Kayleigh",
+     "relation": "fryer worker"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ginny",
+   "new_folders": [
+    {
+     "id": "roy_pruitt",
+     "type": "person",
+     "name": "Roy Pruitt",
+     "relation": "market manager"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hollis",
+   "new_folders": [
+    {
+     "id": "hollis_junior",
+     "type": "person",
+     "name": "Hollis Junior",
+     "relation": "meat guy's son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "hollis",
+    "hollis_junior"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hollis_junior",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "wendell",
+    "church_widower"
+   ],
+   "split": null
+  },
+  "s30": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dale_brother",
+   "new_folders": [
+    {
+     "id": "dale_brother",
+     "type": "person",
+     "name": "Dale",
+     "relation": "Wendell's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [
+    {
+     "id": "pam",
+     "type": "person",
+     "name": "Pam",
+     "relation": "Wendell's daughter"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "plan",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dale_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s31"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "pat",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": {
+    "folder": "pat",
+    "new_folder": {
+     "id": "pat_moore",
+     "type": "person",
+     "name": "Pat Moore",
+     "relation": "from the pharmacy"
+    },
+    "move": [
+     "s22"
+    ]
+   }
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dale_brother",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "pat",
+    "pat_moore"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "new_trailer",
+   "new_folders": [
+    {
+     "id": "new_trailer",
+     "type": "thing",
+     "name": "sixteen-foot trailer",
+     "relation": "my new food trailer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "hearing_aids",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "darla",
+   "new_folders": [
+    {
+     "id": "darla",
+     "type": "person",
+     "name": "Darla",
+     "relation": "at the bank"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "market",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "darla",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "darla",
+    "marla"
+   ],
+   "split": null
+  },
+  "s45": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "dale_novel",
+   "new_folders": [
+    {
+     "id": "dale_novel",
+     "type": "person",
+     "name": "Dale",
+     "relation": "character in library novel"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wendell",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "joke",
+   "about": "thing",
+   "folder": "biscuit_dog",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "hypothetical",
+   "about": "person",
+   "folder": "kayleigh",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "market",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s43"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "market",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s49"
+  ],
+  "q2": [
+   "s40"
+  ],
+  "q3": [
+   "s24"
+  ],
+  "q4": [
+   "s46"
+  ],
+  "q5": [
+   "s4"
+  ],
+  "q6": [
+   "s6"
+  ],
+  "q7": [
+   "s43"
+  ],
+  "q8": [
+   "s37"
+  ],
+  "q9": [
+   "s35"
+  ],
+  "q10": [
+   "s44"
+  ],
+  "q11": [
+   "s28"
+  ],
+  "q12": [],
+  "q13": []
+ }
+}

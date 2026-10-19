@@ -196,7 +196,8 @@
     "date": "2026-01-10",
     "text": "Declan no longer works at the retail pharmacy.",
     "replaces": [
-     "s1"
+     "s1",
+     "s19"
     ]
    },
    {
@@ -373,7 +374,8 @@
     "date": "2026-09-05",
     "text": "Declan left the hospital to work at a medical research lab.",
     "replaces": [
-     "s32"
+     "s32",
+     "s56"
     ]
    },
    {
@@ -403,7 +405,8 @@
     "answer_ids": [
      "s10",
      "s24",
-     "s33"
+     "s33",
+     "s55"
     ],
     "as_of": null
    },
@@ -504,6 +507,7 @@
     "type": "history",
     "answer_ids": [
      "s1",
+     "s31",
      "s32",
      "s59"
     ],
@@ -514,7 +518,9 @@
     "text": "Did Declan ever injure himself?",
     "type": "history",
     "answer_ids": [
-     "s49"
+     "s49",
+     "s50",
+     "s52"
     ],
     "as_of": null
    },
@@ -565,6 +571,7 @@
     "answer_ids": [
      "s18",
      "s27",
+     "s30",
      "s44"
     ],
     "as_of": null
@@ -600,12 +607,24 @@
   ],
   "skip": [
    [
-    "s19",
-    "s31"
+    "s17",
+    "s28"
    ],
    [
-    "s56",
-    "s59"
+    "s36",
+    "s42"
+   ],
+   [
+    "s37",
+    "s43"
+   ],
+   [
+    "s6",
+    "s37"
+   ],
+   [
+    "s8",
+    "s15"
    ]
   ]
  }

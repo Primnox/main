@@ -1,0 +1,758 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "ala_too_air",
+     "type": "organisation",
+     "name": "Ala-Too Air",
+     "relation": "my employer"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_asanov",
+     "type": "person",
+     "name": "Dr. Asanov",
+     "relation": "my doctor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aida",
+   "new_folders": [
+    {
+     "id": "aida",
+     "type": "person",
+     "name": "Aida",
+     "relation": "my daughter"
+    },
+    {
+     "id": "arpa_studio",
+     "type": "organisation",
+     "name": "Arpa architectural studio",
+     "relation": "where my daughter works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "il18_monument",
+     "type": "thing",
+     "name": "Ilyushin Il-18 monument",
+     "relation": "monument outside Manas airport"
+    },
+    {
+     "id": "manas_airport",
+     "type": "place",
+     "name": "Manas airport",
+     "relation": ""
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "karven_club",
+     "type": "organisation",
+     "name": "Karven Club",
+     "relation": "club I joined for pool laps"
+    },
+    {
+     "id": "ruslan_sauna",
+     "type": "person",
+     "name": "Ruslan",
+     "relation": "guy I met in the Karven Club sauna"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruslan_apt14",
+   "new_folders": [
+    {
+     "id": "ruslan_apt14",
+     "type": "person",
+     "name": "Ruslan",
+     "relation": "new tenant in apartment 14 of my building"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ruslan_sauna",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "ruslan_sauna",
+    "ruslan_apt14"
+   ],
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bakyt",
+     "type": "person",
+     "name": "Bakyt",
+     "relation": "assigns my flight roster"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marat_fo",
+   "new_folders": [
+    {
+     "id": "marat_fo",
+     "type": "person",
+     "name": "Marat",
+     "relation": "first officer, my co-pilot"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "baike",
+   "new_folders": [
+    {
+     "id": "baike",
+     "type": "person",
+     "name": "Baike",
+     "relation": "maintenance hangar worker who patched my roller bag"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "flight_312",
+   "new_folders": [
+    {
+     "id": "flight_312",
+     "type": "thing",
+     "name": "flight 312",
+     "relation": "a flight I work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ruslan_sauna",
+   "new_folders": [
+    {
+     "id": "ruslan_visitor",
+     "type": "person",
+     "name": "Ruslan",
+     "relation": "man visiting his aunt in apartment 14 of my building"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "ruslan_sauna",
+    "new_folder": {
+     "id": "ruslan_visitor",
+     "type": "person",
+     "name": "Ruslan",
+     "relation": "man visiting his aunt in apartment 14 of my building"
+    },
+    "move": [
+     "s6"
+    ]
+   }
+  },
+  "s13": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "ruslan_sauna",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sultan_nephew",
+   "new_folders": [
+    {
+     "id": "sultan_nephew",
+     "type": "person",
+     "name": "Sultan",
+     "relation": "my nephew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "otrar_hotel",
+     "type": "place",
+     "name": "Otrar Hotel",
+     "relation": "hotel in Almaty where I am staying for a charter contract"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gate_keypad",
+   "new_folders": [
+    {
+     "id": "gate_keypad",
+     "type": "thing",
+     "name": "front gate keypad",
+     "relation": "keypad on my building's front gate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aida",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "marat_landlord",
+     "type": "person",
+     "name": "Marat",
+     "relation": "landlord of my garage lockup on Bokonbaev Street"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dinara_purser",
+     "type": "person",
+     "name": "Dinara",
+     "relation": "senior purser I flew the Dubai turnaround with"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "flight_cz6006",
+     "type": "thing",
+     "name": "CZ6006",
+     "relation": "Friday flight to Urumqi, same as our Ala-Too aircraft 702"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tilek",
+   "new_folders": [
+    {
+     "id": "tilek",
+     "type": "person",
+     "name": "Tilek",
+     "relation": "new chief purser, took over from Bakyt"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "ala_too_air",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "simulator_check",
+     "type": "event",
+     "name": "evacuation simulator check",
+     "relation": "my annual ditching and evacuation check at the training centre"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "locker_42",
+     "type": "thing",
+     "name": "temporary crew locker 42",
+     "relation": "my temporary locker on the mezzanine"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "correction",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aida",
+   "new_folders": [
+    {
+     "id": "nomadic_space",
+     "type": "organisation",
+     "name": "Nomadic Space LLC",
+     "relation": "my daughter Aida's interior design firm"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "question",
+   "about": "person",
+   "folder": "nurlan",
+   "new_folders": [
+    {
+     "id": "nurlan",
+     "type": "person",
+     "name": "Nurlan",
+     "relation": "colleague in flight dispatch"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "nurlan",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "bermet",
+     "type": "person",
+     "name": "Bermet",
+     "relation": "crew scheduling, approved my March leave"
+    },
+    {
+     "id": "aibek",
+     "type": "person",
+     "name": "Aibek",
+     "relation": "crew scheduling, revoked my March leave"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "marat_fo",
+    "marat_landlord"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marat_fo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s30"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "manas_airport",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s19"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dinara_cousin",
+   "new_folders": [
+    {
+     "id": "dinara_cousin",
+     "type": "person",
+     "name": "Dinara",
+     "relation": "my cousin"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "aida",
+   "new_folders": [
+    {
+     "id": "urmat",
+     "type": "person",
+     "name": "Urmat",
+     "relation": "Aida's husband, my son-in-law"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dinara_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "gate_keypad",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s18"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "flight_crew_guild",
+   "new_folders": [
+    {
+     "id": "aviation_union",
+     "type": "organisation",
+     "name": "old aviation workers union",
+     "relation": "the union that folded"
+    },
+    {
+     "id": "flight_crew_guild",
+     "type": "organisation",
+     "name": "Independent Flight Crew Guild",
+     "relation": "new body handling collective bargaining for flight crew"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "cholpon",
+     "type": "person",
+     "name": "Cholpon",
+     "relation": "retired purser whose luggage tag is on my roller bag"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s32"
+  ],
+  "q2": [
+   "s40"
+  ],
+  "q3": [
+   "s44"
+  ],
+  "q4": [
+   "s28"
+  ],
+  "q5": [
+   "s3"
+  ],
+  "q6": [
+   "s18"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s12"
+  ],
+  "q9": [
+   "s41",
+   "s43"
+  ],
+  "q10": [
+   "s36",
+   "s37"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

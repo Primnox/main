@@ -5085,7 +5085,8 @@
     "date": "2026-01-10",
     "text": "Declan no longer works at the retail pharmacy.",
     "replaces": [
-     "s1"
+     "s1",
+     "s19"
     ]
    },
    {
@@ -5262,7 +5263,8 @@
     "date": "2026-09-05",
     "text": "Declan left the hospital to work at a medical research lab.",
     "replaces": [
-     "s32"
+     "s32",
+     "s56"
     ]
    },
    {
@@ -5292,7 +5294,8 @@
     "answer_ids": [
      "s10",
      "s24",
-     "s33"
+     "s33",
+     "s55"
     ],
     "as_of": null
    },
@@ -5393,6 +5396,7 @@
     "type": "history",
     "answer_ids": [
      "s1",
+     "s31",
      "s32",
      "s59"
     ],
@@ -5403,7 +5407,9 @@
     "text": "Did Declan ever injure himself?",
     "type": "history",
     "answer_ids": [
-     "s49"
+     "s49",
+     "s50",
+     "s52"
     ],
     "as_of": null
    },
@@ -5454,6 +5460,7 @@
     "answer_ids": [
      "s18",
      "s27",
+     "s30",
      "s44"
     ],
     "as_of": null
@@ -5489,12 +5496,24 @@
   ],
   "skip": [
    [
-    "s19",
-    "s31"
+    "s17",
+    "s28"
    ],
    [
-    "s56",
-    "s59"
+    "s36",
+    "s42"
+   ],
+   [
+    "s37",
+    "s43"
+   ],
+   [
+    "s6",
+    "s37"
+   ],
+   [
+    "s8",
+    "s15"
    ]
   ]
  },
@@ -7866,10 +7885,591 @@
     "s24"
    ],
    [
+    "s30",
+    "s31"
+   ],
+   [
     "s45",
     "s46"
    ]
   ]
+ },
+ {
+  "scenario": "farai-waruna-gaborone",
+  "speakers": [
+   "Farai",
+   "Waruna"
+  ],
+  "today": "2026-05-08",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-12",
+    "text": "Farai celebrated his twenty-third birthday with a family dinner in Gaborone.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-12",
+    "text": "Waruna turned thirty-six years old during a quiet flight layover.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-12",
+    "text": "Farai and Waruna first became friends while living as apartment neighbours in Gaborone.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-25",
+    "text": "Farai works as an independent fish-market auctioneer at the municipal stalls in Gaborone.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-25",
+    "text": "Farai earns irregular gig income that varies with seasonal fresh catch volumes.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-08",
+    "text": "Waruna works as an international long-haul airline pilot based in Colombo.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-08",
+    "text": "Waruna lives alone in a fifth-floor apartment overlooking Beira Lake in Colombo.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-20",
+    "text": "Waruna wears an older Oticon hearing aid in his left ear.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-20",
+    "text": "Waruna sends money home to his retired parents in Kandy every month.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-03",
+    "text": "Farai completed his annual medical examination in Gaborone with no health issues reported.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-03",
+    "text": "Farai married his partner Thato in a joyful community wedding in Gaborone.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-03",
+    "text": "Thato teaches fine art at a primary school in central Gaborone.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-08-16",
+    "text": "Farai uses a cracked Samsung Galaxy A12 phone to coordinate daily fish auctions.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-16",
+    "text": "Farai told Waruna that his morning fish auction starts at 04:30 AM.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-28",
+    "text": "Waruna bought a second-hand silver Nissan X-Trail to drive between home and the airport.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-28",
+    "text": "Waruna transfers his monthly financial support to his parents through Western Union.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-06",
+    "text": "Farai clarified that his morning auction actually begins at 05:15 AM, correcting his earlier text.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-06",
+    "text": "Farai carves wooden walking sticks out of fallen mopane wood in his backyard.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-19",
+    "text": "Waruna started learning classical guitar during his layovers and rest days.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-19",
+    "text": "Waruna was assigned to fly the Colombo to London Heathrow long-haul route.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-02",
+    "text": "Farai began running five kilometres around Gaborone Dam every Tuesday morning.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-02",
+    "text": "Farai signed a seasonal auctioning contract with Chobe Freshwater Fish Wholesalers.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2025-10-15",
+    "text": "Farai and Thato booked flights to Victoria Falls for a November holiday.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-10-15",
+    "text": "Waruna sprained his right wrist while shifting heavy baggage during a Dubai layover.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2025-10-28",
+    "text": "Waruna believes nighttime arrivals at Tokyo Narita provide the most stunning skyline view.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2025-10-28",
+    "text": "Farai prefers eating freshwater bream over sea fish because of its sweeter taste.",
+    "replaces": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-11-10",
+    "text": "Farai cancelled the holiday to Victoria Falls due to urgent repairs at the stalls.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-11-10",
+    "text": "Farai stopped his morning dam runs and enrolled at a local boxing gym.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-11-22",
+    "text": "Waruna traded his Nissan X-Trail for a hybrid Honda Vezel to save fuel.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-11-22",
+    "text": "Farai's younger brother Kago purchased a second-hand blue Toyota Corolla.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2025-12-05",
+    "text": "Waruna's right wrist fully healed after four weeks of structured physical therapy.",
+    "replaces": [
+     "s24"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2025-12-05",
+    "text": "Farai opened a backup savings account at First National Bank Botswana.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-07",
+    "text": "Farai left Chobe Wholesalers to become the primary auctioneer for Okavango Fisheries.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-07",
+    "text": "Waruna began baking sourdough loaves at home as an additional culinary hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-19",
+    "text": "Waruna visited an orchid sanctuary in Kandy during a brief family visit.",
+    "replaces": []
+   },
+   {
+    "id": "s36",
+    "date": "2026-01-19",
+    "text": "Farai replaced his cracked smartphone with a refurbished Google Pixel 7.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-04",
+    "text": "Farai attended an all-day traditional wedding in Mochudi alongside his wife Thato.",
+    "replaces": []
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-04",
+    "text": "Waruna moved from Beira Lake to a two-bedroom rental flat in Havelock Town.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-16",
+    "text": "Waruna's sister Dinithi moved into a university dormitory in Peradeniya for her studies.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-02-16",
+    "text": "Farai uses traditional rhythmic Setswana chants during morning fish auctions to engage bidders.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-03",
+    "text": "Waruna was reassigned from the London route to the Colombo to Tokyo sector.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-03",
+    "text": "Waruna sold his Honda Vezel and started commuting on the airport crew shuttle bus.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-15",
+    "text": "Farai felt exhausted after managing an intense four-hour auction at the market.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-03-15",
+    "text": "Waruna replaced his old hearing device with a water-resistant Phonak hearing aid.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-03-26",
+    "text": "Farai took up leatherworking to craft durable knife sheaths for local fishermen.",
+    "replaces": []
+   },
+   {
+    "id": "s46",
+    "date": "2026-03-26",
+    "text": "Waruna felt drained after navigating severe monsoon turbulence over the Bay of Bengal.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-04-07",
+    "text": "Waruna stopped using Western Union and now remits monthly money home through mobile banking.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-04-07",
+    "text": "Waruna thought about adopting an older cat from a Colombo animal rescue centre.",
+    "replaces": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-04-18",
+    "text": "Farai closed his First National Bank account and moved his gig savings to Absa.",
+    "replaces": [
+     "s32"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-04-18",
+    "text": "Waruna recounted learning to pilot gliders over the central highlands at age sixteen.",
+    "replaces": []
+   },
+   {
+    "id": "s51",
+    "date": "2026-04-26",
+    "text": "Farai cancelled his boxing membership and resumed running five kilometres around Gaborone Dam.",
+    "replaces": [
+     "s28"
+    ]
+   },
+   {
+    "id": "s52",
+    "date": "2026-04-26",
+    "text": "Farai recalled assisting with cattle dipping at his grandfather's homestead as a young boy.",
+    "replaces": []
+   },
+   {
+    "id": "s53",
+    "date": "2026-05-01",
+    "text": "Waruna transferred his routine monthly financial support to his parents' account in Kandy.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-05-01",
+    "text": "Farai is contemplating enrolling in a commercial boat piloting course later this year.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-05-04",
+    "text": "Waruna bought a handmade leather bookmark while browsing a street market in Colombo.",
+    "replaces": []
+   },
+   {
+    "id": "s56",
+    "date": "2026-05-04",
+    "text": "Farai completed another busy week of morning fish auctions at the Okavango Fisheries stall.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What craft hobbies does Farai engage in during his free time?",
+    "type": "current",
+    "answer_ids": [
+     "s18",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "What creative or culinary pursuits does Waruna enjoy outside of his aviation work?",
+    "type": "current",
+    "answer_ids": [
+     "s19",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What is Farai's primary occupation and how is his income determined?",
+    "type": "current",
+    "answer_ids": [
+     "s4",
+     "s5"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "How does Waruna travel to Bandaranaike airport for his flight duties?",
+    "type": "current",
+    "answer_ids": [
+     "s42"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "What exercise regimen does Farai maintain on weekday mornings?",
+    "type": "current",
+    "answer_ids": [
+     "s51"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "In which neighbourhood of Colombo does Waruna currently have his apartment?",
+    "type": "current",
+    "answer_ids": [
+     "s38"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What specific brand of hearing device is Waruna currently using?",
+    "type": "current",
+    "answer_ids": [
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "What vehicle was Waruna driving for his commute in October 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s15"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q9",
+    "text": "Which flight destination was Waruna regularly flying to in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s20"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q10",
+    "text": "Which wholesale company did Farai auction fish for in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2025-11-15"
+   },
+   {
+    "id": "q11",
+    "text": "What workout activity was Farai participating in during January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q12",
+    "text": "What mobile phones has Farai used since the conversations began?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What personal cars has Waruna owned during the past year?",
+    "type": "history",
+    "answer_ids": [
+     "s15",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "What physical injury did Waruna experience while abroad and how did he treat it?",
+    "type": "history",
+    "answer_ids": [
+     "s24",
+     "s31"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What vacation trip did Farai schedule with Thato and why was it called off?",
+    "type": "history",
+    "answer_ids": [
+     "s23",
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What banking institutions has Farai used to hold his emergency or gig funds?",
+    "type": "history",
+    "answer_ids": [
+     "s32",
+     "s49"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "Which flight routes has Waruna been officially assigned to fly?",
+    "type": "history",
+    "answer_ids": [
+     "s20",
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "Which commercial wholesale businesses has Farai worked under contract for?",
+    "type": "history",
+    "answer_ids": [
+     "s22",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What musical instrument does Farai play during family gatherings?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "Which commercial airline employs Waruna as a senior captain?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "What model of private motorboat does Farai keep for fishing on the reservoir?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog did Waruna adopt after settling into Colombo?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": []
  },
  {
   "scenario": "lek-ezzat-chiangmai",
@@ -8005,7 +8605,9 @@
     "id": "s21",
     "date": "2025-11-18",
     "text": "Ezzat plays games on a mid-range PC he built himself.",
-    "replaces": []
+    "replaces": [
+     "s7"
+    ]
    },
    {
     "id": "s22",
@@ -8085,7 +8687,9 @@
     "id": "s33",
     "date": "2026-02-20",
     "text": "Ezzat replaced his broken phone with a brand new Samsung S24.",
-    "replaces": []
+    "replaces": [
+     "s32"
+    ]
    },
    {
     "id": "s34",
@@ -8125,7 +8729,9 @@
     "id": "s39",
     "date": "2026-04-22",
     "text": "Ezzat upgraded his gaming PC with a top-tier RTX 4090 graphics card to play Aethelgard in 4K.",
-    "replaces": []
+    "replaces": [
+     "s21"
+    ]
    },
    {
     "id": "s40",
@@ -8279,7 +8885,8 @@
     "text": "What are Ezzat's current hobbies?",
     "type": "current",
     "answer_ids": [
-     "s16"
+     "s16",
+     "s39"
     ],
     "as_of": null
    },
@@ -8297,7 +8904,8 @@
     "text": "Where is Lek's phone repair shop located right now?",
     "type": "current",
     "answer_ids": [
-     "s40"
+     "s40",
+     "s53"
     ],
     "as_of": null
    },
@@ -8379,6 +8987,7 @@
     "type": "history",
     "answer_ids": [
      "s47",
+     "s51",
      "s6"
     ],
     "as_of": null
@@ -8400,6 +9009,7 @@
     "type": "history",
     "answer_ids": [
      "s23",
+     "s43",
      "s46"
     ],
     "as_of": null
@@ -8430,6 +9040,7 @@
     "type": "history",
     "answer_ids": [
      "s12",
+     "s22",
      "s28"
     ],
     "as_of": null
@@ -8439,7 +9050,8 @@
     "text": "What diets has Lek tried?",
     "type": "history",
     "answer_ids": [
-     "s14"
+     "s14",
+     "s29"
     ],
     "as_of": null
    },
@@ -8448,7 +9060,8 @@
     "text": "Did Lek have any injuries during his cycling trips?",
     "type": "history",
     "answer_ids": [
-     "s55"
+     "s55",
+     "s58"
     ],
     "as_of": null
    },
@@ -8474,19 +9087,620 @@
     "as_of": null
    }
   ],
-  "skip": [
-   [
-    "s21",
-    "s39"
-   ],
-   [
-    "s32",
-    "s33"
-   ],
-   [
-    "s7",
-    "s21"
-   ]
-  ]
+  "skip": []
+ },
+ {
+  "scenario": "pablo-walid-sanjose",
+  "speakers": [
+   "Pablo",
+   "Walid"
+  ],
+  "today": "2026-08-04",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-10-12",
+    "text": "Pablo relies on his monthly postal service pension to cover his living expenses in San José.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-10-12",
+    "text": "Pablo takes enalapril tablets every morning to manage his chronic high blood pressure.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-12",
+    "text": "Pablo cares for an elderly cockatiel named Paco that he has kept for twelve years.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-10-12",
+    "text": "Walid lives comfortably in Amman off the returns from his past engineering technology investments.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-10-12",
+    "text": "Walid manages his ADHD symptoms primarily by using a mobile focus timer app called Forest.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-10-12",
+    "text": "Walid drives a silver Kia Sportage to transport his three young children around Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-10-28",
+    "text": "Pablo cultivates heirloom tomatoes in a glass greenhouse behind his house.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-10-28",
+    "text": "Pablo brews and drinks black pour-over coffee every morning before breakfast.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-10-28",
+    "text": "Walid spends his free evenings assembling custom mechanical keyboards from individual electronic parts.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-10-28",
+    "text": "Walid rented a hot desk at the Oasis Coworking Space in central Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-28",
+    "text": "Pablo's son Diego moved into a shared apartment close to the university campus.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-11-15",
+    "text": "Pablo uses an old blue Motorola Moto G smartphone for his daily messaging.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-15",
+    "text": "Pablo volunteers every Tuesday morning sorting donated books at the San José library.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-15",
+    "text": "Walid started dating an architect named Rania whom he met through mutual friends.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-11-15",
+    "text": "Walid enrolled his eldest daughter Noor in weekly beginner karate classes.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-11-15",
+    "text": "Pablo reminisced about sharing a flat with Walid in Valencia during their bachelor years.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-12-04",
+    "text": "Pablo suffered a painful rotator cuff strain in his right shoulder while lifting soil.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-12-04",
+    "text": "Pablo believes that physical dashboard buttons in vehicles are far safer than digital touchscreens.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-04",
+    "text": "Walid feels exhausted helping all three of his children with their homework simultaneously.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2025-12-04",
+    "text": "Walid bought a pair of waterproof hiking boots for walking in the hills.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2025-12-22",
+    "text": "Pablo bought sturdy high-traction hiking boots for walking along Costa Rican mountain trails.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2025-12-22",
+    "text": "Pablo stopped drinking morning coffee entirely and switched to chamomile tea for acid reflux.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-12-22",
+    "text": "Walid booked flights and hotel reservations for a family trip to Istanbul in July.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-12-22",
+    "text": "Walid's brother Omar purchased a brand new red hybrid sedan in Dubai.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-01-10",
+    "text": "Pablo hiked to the crater lookout of Irazú Volcano alongside his son Diego.",
+    "replaces": []
+   },
+   {
+    "id": "s26",
+    "date": "2026-01-10",
+    "text": "Pablo replaced his broken Motorola phone by purchasing a refurbished iPhone 11.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2026-01-10",
+    "text": "Walid hired a private math tutor named Faris to assist his son Rami.",
+    "replaces": []
+   },
+   {
+    "id": "s28",
+    "date": "2026-01-10",
+    "text": "Walid believes that teaching children computer programming principles at an early age is vital.",
+    "replaces": []
+   },
+   {
+    "id": "s29",
+    "date": "2026-01-28",
+    "text": "Walid gave up his desk at Oasis Coworking and leased a studio at Hub01.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-28",
+    "text": "Pablo mentioned that his tomato greenhouse now has an automated drip irrigation system installed.",
+    "replaces": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-28",
+    "text": "Pablo stated that Diego's university graduation ceremony is scheduled for June 12th.",
+    "replaces": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-28",
+    "text": "Walid took his three children on a weekend stargazing trip to Wadi Rum.",
+    "replaces": []
+   },
+   {
+    "id": "s33",
+    "date": "2026-02-14",
+    "text": "Walid withdrew his daughter Noor from karate classes and enrolled her in competitive swimming.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-14",
+    "text": "Pablo took up birdwatching as an additional outdoor hobby in San José parks.",
+    "replaces": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-14",
+    "text": "Pablo switched his blood pressure medication from enalapril to losartan due to coughing.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-14",
+    "text": "Pablo's physician confirmed that his right shoulder rotator cuff strain has fully healed.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "Walid sold his Kia Sportage and bought a brand new Nissan Leaf electric vehicle.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-05",
+    "text": "Walid and Rania mutually ended their romantic relationship and decided to stay friends.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-05",
+    "text": "Pablo is considering signing up for conversational Portuguese lessons later this year.",
+    "replaces": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-05",
+    "text": "Pablo shared that he previously worked as an overnight delivery driver in Limón.",
+    "replaces": []
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-24",
+    "text": "Walid abandoned the Forest app and now manages his ADHD using a physical whiteboard.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-03-24",
+    "text": "Walid dismissed tutor Faris and subscribed Rami to an online learning academy called Abacus.",
+    "replaces": [
+     "s27"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-03-24",
+    "text": "Pablo attended a live outdoor salsa music performance at La Sabana Metropolitan Park.",
+    "replaces": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-12",
+    "text": "Pablo ceased volunteering at the library and began volunteering Tuesdays at the botanical garden.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-04-12",
+    "text": "Pablo clarified that Diego's graduation date is actually June 19th, correcting his previous date.",
+    "replaces": [
+     "s31"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-04-12",
+    "text": "Walid purchased a computerized telescope and took up astrophotography as an evening hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-02",
+    "text": "Walid cancelled the planned family holiday to Istanbul after his youngest son contracted chickenpox.",
+    "replaces": [
+     "s23"
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-02",
+    "text": "Pablo's twelve-year-old cockatiel Paco passed away peacefully due to advanced age.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-05-02",
+    "text": "Pablo felt deeply sorrowful throughout the weekend following the loss of his cockatiel.",
+    "replaces": []
+   },
+   {
+    "id": "s50",
+    "date": "2026-05-20",
+    "text": "Walid closed his studio at Hub01 and relocated all his projects to a home office.",
+    "replaces": [
+     "s29"
+    ]
+   },
+   {
+    "id": "s51",
+    "date": "2026-05-20",
+    "text": "Pablo's neighbor Carlos retired from his carpentry workshop after forty years of business.",
+    "replaces": []
+   },
+   {
+    "id": "s52",
+    "date": "2026-05-20",
+    "text": "Pablo returned to drinking black pour-over coffee every morning after his acid reflux subsided.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s53",
+    "date": "2026-06-08",
+    "text": "Walid took his three children to an interactive science exhibition held in Amman.",
+    "replaces": []
+   },
+   {
+    "id": "s54",
+    "date": "2026-06-08",
+    "text": "Pablo attended Diego's university graduation ceremony and celebrated with a family dinner.",
+    "replaces": []
+   },
+   {
+    "id": "s55",
+    "date": "2026-06-27",
+    "text": "Walid cancelled the Abacus tutoring subscription and took over tutoring Rami in mathematics himself.",
+    "replaces": [
+     "s42"
+    ]
+   },
+   {
+    "id": "s56",
+    "date": "2026-06-27",
+    "text": "Pablo planted two young dwarf lime trees in ceramic pots on his patio.",
+    "replaces": []
+   },
+   {
+    "id": "s57",
+    "date": "2026-06-27",
+    "text": "Walid reiterated how beneficial physical whiteboards are for keeping his ADHD thoughts organized.",
+    "replaces": []
+   },
+   {
+    "id": "s58",
+    "date": "2026-07-16",
+    "text": "Pablo expressed how satisfied he remains with his modest monthly postal pension income.",
+    "replaces": []
+   },
+   {
+    "id": "s59",
+    "date": "2026-07-16",
+    "text": "Walid registered his twin sons Zein and Rami for summer swimming alongside Noor.",
+    "replaces": []
+   },
+   {
+    "id": "s60",
+    "date": "2026-07-30",
+    "text": "Pablo bought a new wide-brimmed sun hat for his morning volunteer shifts in the garden.",
+    "replaces": []
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "How does Pablo fund his living costs in Costa Rica?",
+    "type": "current",
+    "answer_ids": [
+     "s1",
+     "s58"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "How does Walid support himself financially without a job?",
+    "type": "current",
+    "answer_ids": [
+     "s4"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "What creative hobbies does Walid pursue in his spare time?",
+    "type": "current",
+    "answer_ids": [
+     "s46",
+     "s9"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Where does Walid currently manage his professional engineering projects?",
+    "type": "current",
+    "answer_ids": [
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Who provides math tutoring for Walid's son Rami currently?",
+    "type": "current",
+    "answer_ids": [
+     "s55"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "What hot beverage does Pablo prepare when he wakes up?",
+    "type": "current",
+    "answer_ids": [
+     "s52"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q7",
+    "text": "What medication does Pablo take to control his hypertension?",
+    "type": "current",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q8",
+    "text": "Where was Walid working outside his home in November 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s10"
+    ],
+    "as_of": "2025-11-20"
+   },
+   {
+    "id": "q9",
+    "text": "What telephone was Pablo using for daily communications in December 2025?",
+    "type": "past",
+    "answer_ids": [
+     "s12"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q10",
+    "text": "What method was Walid using to manage his attention deficit hyperactivity disorder in January 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2026-01-15"
+   },
+   {
+    "id": "q11",
+    "text": "What hot drink was Pablo drinking in February 2026?",
+    "type": "past",
+    "answer_ids": [
+     "s22"
+    ],
+    "as_of": "2026-02-01"
+   },
+   {
+    "id": "q12",
+    "text": "What vehicles has Walid owned or driven?",
+    "type": "history",
+    "answer_ids": [
+     "s37",
+     "s6"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "What physical sports has Walid registered his daughter Noor for?",
+    "type": "history",
+    "answer_ids": [
+     "s15",
+     "s33"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Where has Pablo performed volunteer work on Tuesdays?",
+    "type": "history",
+    "answer_ids": [
+     "s13",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q15",
+    "text": "What shoulder problem did Pablo suffer from and recover from?",
+    "type": "history",
+    "answer_ids": [
+     "s17",
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q16",
+    "text": "What work spaces outside his residence has Walid rented?",
+    "type": "history",
+    "answer_ids": [
+     "s10",
+     "s29"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q17",
+    "text": "What history did Pablo and Walid share as roommates?",
+    "type": "history",
+    "answer_ids": [
+     "s16"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q18",
+    "text": "What past job did Pablo hold before working for the postal service?",
+    "type": "history",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q19",
+    "text": "What dates were mentioned by Pablo regarding Diego's college graduation?",
+    "type": "history",
+    "answer_ids": [
+     "s31",
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q20",
+    "text": "What musical instrument does Pablo play in his spare time?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q21",
+    "text": "Where did Walid complete his undergraduate engineering degree?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q22",
+    "text": "What breed of dog does Pablo keep at his home in San José?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q23",
+    "text": "What foreign language is Walid currently studying?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ],
+  "skip": []
  }
 ]

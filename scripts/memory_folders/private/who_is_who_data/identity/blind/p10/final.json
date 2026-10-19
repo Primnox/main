@@ -1,0 +1,1813 @@
+[
+ {
+  "scenario": "tiago-salvador-pilot",
+  "speaker": "Tiago",
+  "today": "2026-06-12",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-02-03",
+    "text": "oi, i am tiago, 31 years, first officer in long haul flights, based in salvador. now is only me and my wife mari at home",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "mari",
+      "type": "person",
+      "name": "Mari",
+      "relation": "my wife"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my wife mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-02-03",
+    "text": "her daughter nana went to sao paulo last week to study nursing, she live in the university dorm. the house is very quiet without her",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [
+     {
+      "id": "nana",
+      "type": "person",
+      "name": "Nana",
+      "relation": "Mari's daughter, my stepdaughter"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "her daughter nana",
+      "folder": "nana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-02-10",
+    "text": "funny thing, mari is mariana and nana is mariana too, mother and daughter same name. so we say mari and nana, if not both answer",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mari",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "mari",
+      "name": "Mariana"
+     },
+     {
+      "folder": "nana",
+      "name": "Mariana"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "mari",
+      "folder": "mari"
+     },
+     {
+      "text": "nana",
+      "folder": "nana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10,
+     112
+    ]
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-05",
+    "text": "company put me in the a330 now, mostly lisbon rotations, 9 hours each way. i like it",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "a330",
+      "type": "thing",
+      "name": "Airbus A330",
+      "relation": "the aircraft type I fly at work"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the a330",
+      "folder": "a330"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-20",
+    "text": "my chief pilot is beto, humberto ferraz on the paper. he approve all my schedule swaps, nice guy",
+    "kind": "fact",
+    "about": "person",
+    "folder": "beto",
+    "new_folders": [
+     {
+      "id": "beto",
+      "type": "person",
+      "name": "Humberto Ferraz",
+      "relation": "my chief pilot"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "beto",
+      "alias": "Beto"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "beto",
+      "folder": "beto"
+     },
+     {
+      "text": "humberto ferraz",
+      "folder": "beto"
+     },
+     {
+      "text": "he",
+      "folder": "beto"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     10
+    ]
+   },
+   {
+    "id": "s6",
+    "date": "2025-04-02",
+    "text": "dra cecilia, my pulmonologist, say the asthma is controled. symbicort 2 puffs morning and night. the flying medical cant have surprises",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "dra_cecilia",
+      "type": "person",
+      "name": "Cecilia",
+      "relation": "my pulmonologist"
+     },
+     {
+      "id": "cma",
+      "type": "thing",
+      "name": "flying medical",
+      "relation": "my pilot medical certificate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra cecilia",
+      "folder": "dra_cecilia"
+     },
+     {
+      "text": "the flying medical",
+      "folder": "cma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-05-14",
+    "text": "my cousin gustavo in feira de santana finished the aircraft mechanic course last year, still looking for job in a airline",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gu_cousin",
+    "new_folders": [
+     {
+      "id": "gu_cousin",
+      "type": "person",
+      "name": "Gustavo",
+      "relation": "my cousin in Feira de Santana"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin gustavo",
+      "folder": "gu_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-05-30",
+    "text": "my car is a fiat toro, silver, i love it. 40 thousand km already",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "toro_mine",
+      "type": "thing",
+      "name": "Fiat Toro",
+      "relation": "my car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "a fiat toro",
+      "folder": "toro_mine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-05-30",
+    "text": "dad see mine and bought a toro too, same silver color. now the family all drive toros lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pai",
+    "new_folders": [
+     {
+      "id": "pai",
+      "type": "person",
+      "name": null,
+      "relation": "my dad"
+     },
+     {
+      "id": "toro_dad",
+      "type": "thing",
+      "name": "dad's Fiat Toro",
+      "relation": "my dad's car"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dad",
+      "folder": "pai"
+     },
+     {
+      "text": "mine",
+      "folder": "toro_mine"
+     },
+     {
+      "text": "a toro",
+      "folder": "toro_dad"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     89
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-06-02",
+    "text": "my phone number end in 4471, the same since i was 18, everybody have it",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "num_4471",
+      "type": "thing",
+      "name": "phone number ending 4471",
+      "relation": "my phone number"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my phone number end in 4471",
+      "folder": "num_4471"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-06-02",
+    "text": "mari is the manager of a dental clinic in pituba, 12 years working there already",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mari",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-06-18",
+    "text": "gu got a place at azul!! hangar in campinas, start in july. he wait so long for this",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gu_cousin",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gu_cousin",
+      "alias": "gu"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "gu",
+      "folder": "gu_cousin"
+     },
+     {
+      "text": "he",
+      "folder": "gu_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-07-12",
+    "text": "bahia lost 3-0 at home yesterday, dad is not talking with nobody",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ec_bahia",
+    "new_folders": [
+     {
+      "id": "ec_bahia",
+      "type": "organisation",
+      "name": "Esporte Clube Bahia",
+      "relation": "the football club my dad supports"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "bahia",
+      "folder": "ec_bahia"
+     },
+     {
+      "text": "dad",
+      "folder": "pai"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     120
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-08-01",
+    "text": "asas da bahia, the flight school where i learned, was founded by capitao helio in 1986. small place in lauro de freitas",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "escola",
+    "new_folders": [
+     {
+      "id": "escola",
+      "type": "organisation",
+      "name": "Asas da Bahia",
+      "relation": "the flight school where I learned to fly"
+     },
+     {
+      "id": "helio",
+      "type": "person",
+      "name": "Helio",
+      "relation": "founder of Asas da Bahia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "asas da bahia",
+      "folder": "escola"
+     },
+     {
+      "text": "capitao helio",
+      "folder": "helio"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466,
+     120
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-08-01",
+    "text": "capitao helio died long time ago, the school belongs to his daughter regina now. she is very strict with the fees",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "escola",
+    "new_folders": [
+     {
+      "id": "regina",
+      "type": "person",
+      "name": "Regina",
+      "relation": "Helio's daughter, owner of Asas da Bahia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "capitao helio",
+      "folder": "helio"
+     },
+     {
+      "text": "the school",
+      "folder": "escola"
+     },
+     {
+      "text": "his daughter regina",
+      "folder": "regina"
+     },
+     {
+      "text": "she",
+      "folder": "regina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-08-09",
+    "text": "my vô raimundo is in the hospital in juazeiro, heart problem again. mom travel there tomorrow, i have a trip so i cant",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vo_raimundo",
+    "new_folders": [
+     {
+      "id": "vo_raimundo",
+      "type": "person",
+      "name": "Raimundo",
+      "relation": "my grandfather, mom's father"
+     },
+     {
+      "id": "mae",
+      "type": "person",
+      "name": null,
+      "relation": "my mom"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "vo_raimundo",
+      "alias": "vô"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "my vô raimundo",
+      "folder": "vo_raimundo"
+     },
+     {
+      "text": "mom",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s17",
+    "date": "2025-09-05",
+    "text": "nana came home for ten days, cooked for us every night. mari cried in the airport when she left",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nana",
+      "folder": "nana"
+     },
+     {
+      "text": "mari",
+      "folder": "mari"
+     },
+     {
+      "text": "she",
+      "folder": "nana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-09-27",
+    "text": "vô raimundo passed away this morning. mom is destroyed. i am trying to swap my rotation to go to juazeiro",
+    "kind": "fact",
+    "about": "person",
+    "folder": "vo_raimundo",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "vô raimundo",
+      "folder": "vo_raimundo"
+     },
+     {
+      "text": "mom",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [
+     "s16"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-28",
+    "text": "wake was in the farm last night, burial today in juazeiro and the mass is next saturday. not sure if all this is the funeral or only today",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "funeral",
+    "new_folders": [
+     {
+      "id": "funeral",
+      "type": "event",
+      "name": "vô Raimundo's funeral",
+      "relation": "my grandfather's funeral"
+     },
+     {
+      "id": "vo_farm",
+      "type": "place",
+      "name": "vô's farm",
+      "relation": "my grandfather's farm"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the farm",
+      "folder": "vo_farm"
+     },
+     {
+      "text": "the funeral",
+      "folder": "funeral"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     444
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-10-15",
+    "text": "mom says her lawyer told her vô left 300 thousand for each grandchild, she is very sure about it",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "inventario",
+    "new_folders": [
+     {
+      "id": "inventario",
+      "type": "thing",
+      "name": "vô Raimundo's inheritance",
+      "relation": "my grandfather's estate and will"
+     },
+     {
+      "id": "lawyer_mom",
+      "type": "person",
+      "name": null,
+      "relation": "the lawyer my mom talked to about vô's will"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mom",
+      "folder": "mae"
+     },
+     {
+      "text": "her lawyer",
+      "folder": "lawyer_mom"
+     },
+     {
+      "text": "vô",
+      "folder": "vo_raimundo"
+     },
+     {
+      "text": "she",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-21",
+    "text": "flew pr-ank today, is an a330 but the old one with this strange smell in the cabin. all crews hate it",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "pr_ank",
+    "new_folders": [
+     {
+      "id": "pr_ank",
+      "type": "thing",
+      "name": "PR-ANK",
+      "relation": "a specific A330 aircraft I flew"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "pr-ank",
+      "folder": "pr_ank"
+     },
+     {
+      "text": "an a330",
+      "folder": "a330"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     89
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-10-22",
+    "text": "dr nelson, the lawyer of the inventario, did the numbers. is around 200 thousand each after taxes, not 300 like mom said. nothing before march",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inventario",
+    "new_folders": [
+     {
+      "id": "dr_nelson",
+      "type": "person",
+      "name": "Nelson",
+      "relation": "lawyer handling vô's inventario"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr nelson",
+      "folder": "dr_nelson"
+     },
+     {
+      "text": "the inventario",
+      "folder": "inventario"
+     },
+     {
+      "text": "mom",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-04",
+    "text": "dra cecilia cut my symbicort to 1 puff morning and night, i am stable six months now. so happy",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra cecilia",
+      "folder": "dra_cecilia"
+     }
+    ],
+    "replaces": [
+     "s6"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-20",
+    "text": "gu called, he will pass by salvador saturday on his day off, wants moqueca with us",
+    "kind": "plan",
+    "about": "person",
+    "folder": "gu_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "gu",
+      "folder": "gu_cousin"
+     },
+     {
+      "text": "he",
+      "folder": "gu_cousin"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1,
+     445,
+     "N3"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-20",
+    "text": "so my cousin is visiting saturday, mari already planning the shrimp",
+    "kind": "plan",
+    "about": "person",
+    "folder": "gu_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my cousin",
+      "folder": "gu_cousin"
+     },
+     {
+      "text": "mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-23",
+    "text": "the gu who visited yesterday and got the place at azul is gustavo from my school class, not my cousin. my cousin we call tavo, he still has no job",
+    "kind": "correction",
+    "about": "person",
+    "folder": "gu_academy",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "gu_academy",
+      "alias": "gu"
+     },
+     {
+      "folder": "gu_cousin",
+      "alias": "tavo"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "the gu",
+      "folder": "gu_academy"
+     },
+     {
+      "text": "gustavo from my school class",
+      "folder": "gu_academy"
+     },
+     {
+      "text": "my cousin",
+      "folder": "gu_cousin"
+     },
+     {
+      "text": "tavo",
+      "folder": "gu_cousin"
+     }
+    ],
+    "replaces": [
+     "s25"
+    ],
+    "merge": null,
+    "split": {
+     "folder": "gu_cousin",
+     "new_folder": {
+      "id": "gu_academy",
+      "type": "person",
+      "name": "Gustavo",
+      "relation": "my classmate from Asas da Bahia"
+     },
+     "move": [
+      "s12",
+      "s24"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     1,
+     10,
+     445,
+     "N3"
+    ]
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-05",
+    "text": "the company announced the new chief pilot is selma, start in january. beto told us in the briefing, he looked so happy to finally leave",
+    "kind": "fact",
+    "about": "person",
+    "folder": "selma",
+    "new_folders": [
+     {
+      "id": "selma",
+      "type": "person",
+      "name": "Selma",
+      "relation": "my new chief pilot, starts in January"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "selma",
+      "folder": "selma"
+     },
+     {
+      "text": "beto",
+      "folder": "beto"
+     },
+     {
+      "text": "he",
+      "folder": "beto"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-12",
+    "text": "people at the base say selma used to teach instruments at asas da bahia, my old school. nobody is sure if is true",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "selma",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "selma",
+      "folder": "selma"
+     },
+     {
+      "text": "asas da bahia",
+      "folder": "escola"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-24",
+    "text": "found out mom's lawyer is dr nelson himself, he gave her the rough 300 number before doing the real calculation. christmas lunch was all about it",
+    "kind": "fact",
+    "about": "person",
+    "folder": "dr_nelson",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mom's lawyer",
+      "folder": "lawyer_mom"
+     },
+     {
+      "text": "dr nelson",
+      "folder": "dr_nelson"
+     },
+     {
+      "text": "he",
+      "folder": "dr_nelson"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "dr_nelson",
+     "lawyer_mom"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s30",
+    "date": "2026-01-09",
+    "text": "beto retired last friday and selma is my chief pilot now. she already canceled two of my swaps, she say only with 48 hours notice",
+    "kind": "fact",
+    "about": "person",
+    "folder": "selma",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "selma",
+      "relation": "my chief pilot"
+     },
+     {
+      "folder": "beto",
+      "relation": "my former chief pilot, retired"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "beto",
+      "folder": "beto"
+     },
+     {
+      "text": "selma",
+      "folder": "selma"
+     },
+     {
+      "text": "she",
+      "folder": "selma"
+     }
+    ],
+    "replaces": [
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-10",
+    "text": "selma told me herself she never teached at asas da bahia. the instruments teacher there is selma moura and still works there. two selmas lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "selma",
+    "new_folders": [
+     {
+      "id": "selma_moura",
+      "type": "person",
+      "name": "Selma Moura",
+      "relation": "instruments instructor at Asas da Bahia"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "selma",
+      "folder": "selma"
+     },
+     {
+      "text": "she",
+      "folder": "selma"
+     },
+     {
+      "text": "asas da bahia",
+      "folder": "escola"
+     },
+     {
+      "text": "selma moura",
+      "folder": "selma_moura"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     1,
+     "N1"
+    ]
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-15",
+    "text": "new phone, new sim. my new number end in 8830 and i gave the old sim with 4471 to dad, his number was full of spam",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "num_4471",
+      "relation": "my dad's phone number now, it was mine before"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "4471",
+      "folder": "num_4471"
+     },
+     {
+      "text": "dad",
+      "folder": "pai"
+     }
+    ],
+    "replaces": [
+     "s10"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254,
+     39
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-27",
+    "text": "if we adopt a dog one day i want to call him raimundo, like vô. mari already said no, she wants a cat",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "vô",
+      "folder": "vo_raimundo"
+     },
+     {
+      "text": "mari",
+      "folder": "mari"
+     },
+     {
+      "text": "she",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     74,
+     321
+    ]
+   },
+   {
+    "id": "s34",
+    "date": "2026-02-02",
+    "text": "regina sold asas da bahia to a group from sao paulo, my old instructors are afraid for their jobs",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "escola",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "regina",
+      "relation": "Helio's daughter, former owner of Asas da Bahia"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "regina",
+      "folder": "regina"
+     },
+     {
+      "text": "asas da bahia",
+      "folder": "escola"
+     }
+    ],
+    "replaces": [
+     "s15"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     466
+    ]
+   },
+   {
+    "id": "s35",
+    "date": "2026-02-14",
+    "text": "my mom says mariana got a job in the hospital, she saw on whatsapp",
+    "kind": "quote",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my mom",
+      "folder": "mae"
+     },
+     {
+      "text": "mariana",
+      "folder": "ask"
+     },
+     {
+      "text": "she",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "mari",
+     "nana"
+    ],
+    "cases": [
+     112,
+     "N2"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-15",
+    "text": "mari laughed, mom mixed again. the hospital thing is nana, paid internship at the hospital das clinicas. mari is still in her dental clinic",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mari",
+      "folder": "mari"
+     },
+     {
+      "text": "mom",
+      "folder": "mae"
+     },
+     {
+      "text": "nana",
+      "folder": "nana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     112,
+     "N2"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-03-05",
+    "text": "the toro is making a strange noise in the front again",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the toro",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "toro_mine",
+     "toro_dad"
+    ],
+    "cases": [
+     89,
+     "N4"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-03-06",
+    "text": "is dad's toro, not mine. i went with him to the mechanic, the bearing is dead",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toro_dad",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dad's toro",
+      "folder": "toro_dad"
+     },
+     {
+      "text": "mine",
+      "folder": "toro_mine"
+     },
+     {
+      "text": "him",
+      "folder": "pai"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     89
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-03-12",
+    "text": "nana left the dorm, now she share a flat in pinheiros with two girls. mari is happier like this",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nana",
+      "folder": "nana"
+     },
+     {
+      "text": "she",
+      "folder": "nana"
+     },
+     {
+      "text": "mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-18",
+    "text": "pollen plus a cold, dra cecilia put symbicort again to 2 puffs morning and night until she says different",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dra cecilia",
+      "folder": "dra_cecilia"
+     },
+     {
+      "text": "she",
+      "folder": "dra_cecilia"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     49
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-03-25",
+    "text": "my flying medical is due in july, i need spirometry before. hope the airport doctor dont make drama with the asthma",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "my flying medical",
+      "folder": "cma"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-03",
+    "text": "stop sending me reminders about the checkup, i know already, is too much",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the checkup",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dra_cecilia",
+     "cma"
+    ],
+    "cases": [
+     122
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-08",
+    "text": "dr nelson sent the partilha papers for the money and the farm. i answered 'ok, received' but did not sign, want mom to read first",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "dr nelson",
+      "folder": "dr_nelson"
+     },
+     {
+      "text": "the farm",
+      "folder": "vo_farm"
+     },
+     {
+      "text": "mom",
+      "folder": "mae"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     350
+    ]
+   },
+   {
+    "id": "s44",
+    "date": "2026-04-14",
+    "text": "first miami rotation of the year, landed early and it was hot like hell. mari want me to bring the good coffee next time",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-02",
+    "text": "signed the partilha with mom at dr nelson office last week and today the money arrived!! 212 thousand after taxes, finally. already looking at a jeep compass",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "inventario",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mom",
+      "folder": "mae"
+     },
+     {
+      "text": "dr nelson",
+      "folder": "dr_nelson"
+     }
+    ],
+    "replaces": [
+     "s22"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     79,
+     350
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "i bought a jeep compass, black, with part of the inheritance. sold the toro to a guy from lauro de freitas for 118 thousand",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "compass",
+      "type": "thing",
+      "name": "Jeep Compass",
+      "relation": "my new car"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "toro_mine",
+      "relation": "my old car, sold"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "a jeep compass",
+      "folder": "compass"
+     },
+     {
+      "text": "the inheritance",
+      "folder": "inventario"
+     },
+     {
+      "text": "the toro",
+      "folder": "toro_mine"
+     }
+    ],
+    "replaces": [
+     "s8"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     39,
+     89,
+     445
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-28",
+    "text": "so nana is coming for the july holidays right? which day she land? mari didnt told me",
+    "kind": "question",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "nana",
+      "folder": "nana"
+     },
+     {
+      "text": "she",
+      "folder": "nana"
+     },
+     {
+      "text": "mari",
+      "folder": "mari"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     425
+    ]
+   },
+   {
+    "id": "s48",
+    "date": "2026-05-29",
+    "text": "mari called nana about the exams. she passed everything and want to come on july 10",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nana",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "mari",
+      "folder": "mari"
+     },
+     {
+      "text": "nana",
+      "folder": "nana"
+     },
+     {
+      "text": "she",
+      "folder": "nana"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     13,
+     112
+    ]
+   },
+   {
+    "id": "s49",
+    "date": "2026-06-01",
+    "text": "somebody scratched the toro in the supermarket parking, dad is furious",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "toro_dad",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "the toro",
+      "folder": "toro_dad"
+     },
+     {
+      "text": "dad",
+      "folder": "pai"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     445,
+     89,
+     "N4"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-06-04",
+    "text": "4471 called me 5am while i was in lisbon, i thought emergency but was dad, he butt dialed from my old sim lol",
+    "kind": "fact",
+    "about": "person",
+    "folder": "pai",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "4471",
+      "folder": "num_4471"
+     },
+     {
+      "text": "dad",
+      "folder": "pai"
+     },
+     {
+      "text": "he",
+      "folder": "pai"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     254
+    ]
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "shared name rumour",
+    "description": "A rumour that the new chief pilot Selma is the Selma who taught at the flight school is later contradicted, because there are two different Selmas."
+   },
+   {
+    "id": "N2",
+    "name": "quote pinned on the wrong namesake",
+    "description": "The user's mom says 'mariana' got a hospital job, which could be the wife or the stepdaughter, and it later turns out to be the stepdaughter."
+   },
+   {
+    "id": "N3",
+    "name": "nickname that moves",
+    "description": "The short name 'gu' is first read as the cousin's nickname, then turns out to belong to the classmate, and the cousin gets a different nickname, 'tavo'."
+   },
+   {
+    "id": "N4",
+    "name": "same model, same colour, different owner",
+    "description": "Dad and the user own the same car model in the same colour, so 'the toro' needs context, and after the user sells theirs the same phrase points to dad's car."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "what car do i drive these days?",
+    "type": "current",
+    "answer_ids": [
+     "s46"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "how many puffs of the daily inhaler am i taking now?",
+    "type": "current",
+    "answer_ids": [
+     "s40"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "who is my boss at the airline right now?",
+    "type": "current",
+    "answer_ids": [
+     "s30"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "who started the flight school i trained at, and who has it today?",
+    "type": "current",
+    "answer_ids": [
+     "s14",
+     "s34"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "how many puffs of the inhaler was i on in the middle of december?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q6",
+    "text": "who was my chief pilot in august last year?",
+    "type": "past",
+    "answer_ids": [
+     "s5"
+    ],
+    "as_of": "2025-08-15"
+   },
+   {
+    "id": "q7",
+    "text": "where was nana living in october last year?",
+    "type": "past",
+    "answer_ids": [
+     "s2"
+    ],
+    "as_of": "2025-10-01"
+   },
+   {
+    "id": "q8",
+    "text": "has my cousin got an airline job yet?",
+    "type": "who",
+    "answer_ids": [
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q9",
+    "text": "where does gu work?",
+    "type": "who",
+    "answer_ids": [
+     "s12",
+     "s26"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "whose phone has the 4471 number now?",
+    "type": "who",
+    "answer_ids": [
+     "s32",
+     "s50"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "which mariana is doing the hospital internship?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "when is mari's birthday?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "who is mari's boss at the clinic?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

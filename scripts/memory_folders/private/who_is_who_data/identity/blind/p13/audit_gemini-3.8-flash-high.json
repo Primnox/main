@@ -1,0 +1,756 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "halima",
+     "type": "person",
+     "name": "Halima",
+     "relation": "my wife"
+    },
+    {
+     "id": "masjid_noor",
+     "type": "place",
+     "name": "Masjid Noor",
+     "relation": "mosque where I work as caretaker"
+    },
+    {
+     "id": "madrasa_noor",
+     "type": "organisation",
+     "name": "Madrasa Noor",
+     "relation": "the kids' class behind the mosque"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sheikh_yahya",
+   "new_folders": [
+    {
+     "id": "sheikh_yahya",
+     "type": "person",
+     "name": "Sheikh Yahya",
+     "relation": "my boss, the imam"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mandazi_boy",
+   "new_folders": [
+    {
+     "id": "mandazi_boy",
+     "type": "person",
+     "name": null,
+     "relation": "mandazi seller outside mosque gate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaka_omari",
+   "new_folders": [
+    {
+     "id": "kaka_omari",
+     "type": "person",
+     "name": "Kaka Omari",
+     "relation": "electrician at the mosque"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [
+    {
+     "id": "salim_cousin",
+     "type": "person",
+     "name": "Salim",
+     "relation": "Halima's cousin"
+    },
+    {
+     "id": "madam_zena",
+     "type": "person",
+     "name": "Madam Zena",
+     "relation": "Salim's boss at the port"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mzee_salim",
+   "new_folders": [
+    {
+     "id": "mzee_salim",
+     "type": "person",
+     "name": "Mzee Salim",
+     "relation": "mosque committee chairman"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "omari_brother",
+   "new_folders": [
+    {
+     "id": "omari_brother",
+     "type": "person",
+     "name": "Omari",
+     "relation": "my little brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [
+    {
+     "id": "hamisi_muadhini",
+     "type": "person",
+     "name": "Hamisi",
+     "relation": "muadhini at the mosque"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "joke",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_neighbour",
+   "new_folders": [
+    {
+     "id": "hamisi_neighbour",
+     "type": "person",
+     "name": "Hamisi",
+     "relation": "new neighbour next door"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "masjid_noor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "masjid_noor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "hamisi_muadhini",
+    "hamisi_neighbour"
+   ],
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "abdalla",
+   "new_folders": [
+    {
+     "id": "abdalla",
+     "type": "person",
+     "name": "Abdalla",
+     "relation": "oldest friend from Tanga madrasa days"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "madrasa_noor",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s1"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mzee_salim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "idi",
+   "new_folders": [
+    {
+     "id": "idi",
+     "type": "person",
+     "name": "Idi",
+     "relation": "my baba mdogo / dad's younger brother"
+    },
+    {
+     "id": "mzee_rashidi",
+     "type": "person",
+     "name": "Mzee Rashidi",
+     "relation": "my dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [
+    {
+     "id": "mr_kimaro",
+     "type": "person",
+     "name": "Mr Kimaro",
+     "relation": "Salim's new boss at the port"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [
+    {
+     "id": "selemani",
+     "type": "person",
+     "name": "Selemani",
+     "relation": "Salim's office mate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "salim_cousin",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mzee_kheri",
+   "new_folders": [
+    {
+     "id": "mzee_kheri",
+     "type": "person",
+     "name": "Mzee Kheri",
+     "relation": "first caretaker of Masjid Noor in 1974"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "question",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mandazi_boy",
+    "new"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mzee_salim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mzee_salim",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "kaka_omari",
+    "omari_brother"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "kaka_omari",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mjomba_rajabu",
+   "new_folders": [
+    {
+     "id": "mjomba_rajabu",
+     "type": "person",
+     "name": "Mjomba Rajabu",
+     "relation": "mum's brother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "rumour",
+   "about": "person",
+   "folder": "mjomba_rajabu",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "sheikh_ramadhani",
+   "new_folders": [
+    {
+     "id": "sheikh_ramadhani",
+     "type": "person",
+     "name": "Sheikh Ramadhani",
+     "relation": "my boss, the new imam"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s29"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wakili_mrema",
+   "new_folders": [
+    {
+     "id": "wakili_mrema",
+     "type": "person",
+     "name": "Wakili Mrema",
+     "relation": "lawyer handling Mjomba's estate"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mussa",
+   "new_folders": [
+    {
+     "id": "mussa",
+     "type": "person",
+     "name": "Mussa",
+     "relation": "my cousin / Mjomba's son"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "mwezi_wa_pili",
+   "new_folders": [
+    {
+     "id": "mwezi_wa_pili",
+     "type": "thing",
+     "name": "Mwezi wa Pili",
+     "relation": "book from Halima's shelf"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s15"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "hamisi_muadhini",
+    "new_folder": {
+     "id": "hamisi_neighbour",
+     "type": "person",
+     "name": "Hamisi",
+     "relation": "neighbour next door, night guard at a bank in Posta"
+    },
+    "move": [
+     "s11",
+     "s16"
+    ]
+   }
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "hamisi_muadhini",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "abdalla",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "wakili_mrema",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s36"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mussa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s37"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "hardware_shop",
+     "type": "thing",
+     "name": "Imara Hardware",
+     "relation": "planned hardware shop"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "hypothetical",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "dar_usiku",
+   "new_folders": [
+    {
+     "id": "dar_usiku",
+     "type": "thing",
+     "name": "Dar Usiku",
+     "relation": "movie/show watched with Halima"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s49": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s46"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s50": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "abdalla",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s42"
+   ],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s35"
+  ],
+  "q2": [
+   "s44"
+  ],
+  "q3": [
+   "s49"
+  ],
+  "q4": [
+   "s23"
+  ],
+  "q5": [
+   "s19"
+  ],
+  "q6": [
+   "s6"
+  ],
+  "q7": [
+   "s2"
+  ],
+  "q8": [
+   "s36"
+  ],
+  "q9": [
+   "s8"
+  ],
+  "q10": [
+   "s21"
+  ],
+  "q11": [
+   "s22"
+  ],
+  "q12": [
+   "s39"
+  ],
+  "q13": [],
+  "q14": []
+ }
+}

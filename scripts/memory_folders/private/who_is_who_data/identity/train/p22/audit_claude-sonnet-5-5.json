@@ -1,0 +1,851 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "mother_sina",
+     "type": "person",
+     "name": "Sina",
+     "relation": "my mother"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "jerry",
+     "type": "person",
+     "name": "Jerry",
+     "relation": "my broker at Island Pacific Realty"
+    },
+    {
+     "id": "island_pacific",
+     "type": "organisation",
+     "name": "Island Pacific Realty",
+     "relation": "agency I work under as a contractor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dad_tupuola",
+   "new_folders": [
+    {
+     "id": "dad_tupuola",
+     "type": "person",
+     "name": "Tupuola",
+     "relation": "my dad"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "dr_iosefo",
+     "type": "person",
+     "name": "Dr. Iosefo",
+     "relation": "my doctor at Motootua Hospital"
+    },
+    {
+     "id": "motootua_hospital",
+     "type": "organisation",
+     "name": "Motootua Hospital",
+     "relation": "hospital where my doctor works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nissan_sunny",
+   "new_folders": [
+    {
+     "id": "nissan_sunny",
+     "type": "thing",
+     "name": "Nissan Sunny",
+     "relation": "my 2004 silver sedan, daily driver"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "pacific_cove",
+   "new_folders": [
+    {
+     "id": "pacific_cove",
+     "type": "thing",
+     "name": "Pacific Cove",
+     "relation": "TV show I watch"
+    },
+    {
+     "id": "inspector_fale",
+     "type": "person",
+     "name": "Inspector Fale",
+     "relation": "character in Pacific Cove"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mika",
+   "new_folders": [
+    {
+     "id": "mika",
+     "type": "person",
+     "name": "Mika",
+     "relation": "young man who does maintenance for our landlord"
+    },
+    {
+     "id": "mr_faumuina",
+     "type": "person",
+     "name": "Mr. Faumuina",
+     "relation": "our landlord"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "alafua_house",
+   "new_folders": [
+    {
+     "id": "alafua_house",
+     "type": "thing",
+     "name": "Alafua house",
+     "relation": "three-bedroom house I have listed"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "uncle_sione",
+   "new_folders": [
+    {
+     "id": "uncle_sione",
+     "type": "person",
+     "name": "Sione",
+     "relation": "Dad's elder brother, my uncle"
+    },
+    {
+     "id": "salelologa",
+     "type": "place",
+     "name": "Salelologa",
+     "relation": "village in Savai'i where Uncle Sione lives"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_neighbour",
+   "new_folders": [
+    {
+     "id": "tavita_neighbour",
+     "type": "person",
+     "name": "Tavita",
+     "relation": "my next-door neighbour"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_fia",
+   "new_folders": [
+    {
+     "id": "cousin_fia",
+     "type": "person",
+     "name": "Fia",
+     "relation": "my cousin who sits with Dad on Tuesdays"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "joke",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_rehab",
+   "new_folders": [
+    {
+     "id": "tavita_rehab",
+     "type": "person",
+     "name": "Tavita",
+     "relation": "man at my pulmonary rehab class"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_sione",
+   "new_folders": [
+    {
+     "id": "cousin_sione",
+     "type": "person",
+     "name": "Sione",
+     "relation": "Uncle Sione's son, my cousin, a carpenter in Apia"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "mika",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s7"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "uncle_sione",
+    "cousin_sione"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_sione",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "motootua_clinic",
+     "type": "organisation",
+     "name": "Motootua Clinic",
+     "relation": "clinic where Dad has blood work"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s21": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "buyer_lead",
+   "new_folders": [
+    {
+     "id": "mrs_soliola",
+     "type": "person",
+     "name": "Mrs. Soliola",
+     "relation": "client whose late brother had a business partner"
+    },
+    {
+     "id": "buyer_lead",
+     "type": "person",
+     "name": null,
+     "relation": "late brother's former business partner of Mrs. Soliola, wants to view the Alafua property"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "tavita_neighbour",
+    "tavita_rehab"
+   ],
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "alafua_house",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "rumour",
+   "about": "thing",
+   "folder": "foreign_consortium",
+   "new_folders": [
+    {
+     "id": "foreign_consortium",
+     "type": "organisation",
+     "name": null,
+     "relation": "foreign consortium rumoured to have bought land behind the wharf"
+    },
+    {
+     "id": "coastal_land",
+     "type": "thing",
+     "name": null,
+     "relation": "vacant coastal land behind the main wharf"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "auntie_losa",
+   "new_folders": [
+    {
+     "id": "auntie_losa",
+     "type": "person",
+     "name": "Losa",
+     "relation": "my auntie who now sits with Dad on Tuesdays"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s12"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "fatu_shed",
+   "new_folders": [
+    {
+     "id": "keneti",
+     "type": "person",
+     "name": "Keneti",
+     "relation": "appraiser at Island Valuers"
+    },
+    {
+     "id": "island_valuers",
+     "type": "organisation",
+     "name": "Island Valuers",
+     "relation": "valuation firm that wrote the appraisal"
+    },
+    {
+     "id": "mr_fatu",
+     "type": "person",
+     "name": "Mr. Fatu",
+     "relation": "owner of the commercial storage shed in Vaitele"
+    },
+    {
+     "id": "fatu_shed",
+     "type": "thing",
+     "name": null,
+     "relation": "Mr. Fatu's commercial storage shed in Vaitele"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "samoa_heritage",
+     "type": "organisation",
+     "name": "Samoa Heritage Properties",
+     "relation": "agency I now work for as a commission agent"
+    },
+    {
+     "id": "luisa",
+     "type": "person",
+     "name": "Luisa",
+     "relation": "my principal broker at Samoa Heritage Properties"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s27"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "omron_monitor",
+   "new_folders": [
+    {
+     "id": "omron_monitor",
+     "type": "thing",
+     "name": "Omron Complete",
+     "relation": "blood pressure and ECG monitor I bought"
+    },
+    {
+     "id": "apia_pharmacy",
+     "type": "organisation",
+     "name": "Apia Pharmacy",
+     "relation": "pharmacy where I bought the monitor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "luisa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "nissan_sunny",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "marcus_vance",
+   "new_folders": [
+    {
+     "id": "marcus_vance",
+     "type": "person",
+     "name": "Marcus Vance",
+     "relation": "inquirer claiming to represent an offshore cash trust"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mr_tanu",
+   "new_folders": [
+    {
+     "id": "mr_tanu",
+     "type": "person",
+     "name": "Mr. Tanu",
+     "relation": "buyer of the Lotopa property"
+    },
+    {
+     "id": "lotopa_property",
+     "type": "thing",
+     "name": "Lotopa property",
+     "relation": "listing with a pending deposit"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tavita_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s22"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "tavita_neighbour",
+    "new_folder": {
+     "id": "tavita_gym",
+     "type": "person",
+     "name": "Tavita",
+     "relation": "man from my pulmonary rehab class"
+    },
+    "move": [
+     "s14"
+    ]
+   }
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "tavita_neighbour",
+    "tavita_gym"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "tavita_neighbour",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s16"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fiction",
+   "about": "thing",
+   "folder": "pacific_cove",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "vailele_bungalow",
+   "new_folders": [
+    {
+     "id": "vailele_bungalow",
+     "type": "thing",
+     "name": "Vailele bungalow",
+     "relation": "listing I have"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "question",
+   "about": "thing",
+   "folder": "vailele_bungalow",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "tavita_gym",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s14"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "quote",
+   "about": "person",
+   "folder": "luisa",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [
+    {
+     "id": "mrs_peseta",
+     "type": "person",
+     "name": "Mrs. Peseta",
+     "relation": "possible payer of the rental holding deposit"
+    },
+    {
+     "id": "malia_peseta",
+     "type": "person",
+     "name": "Malia",
+     "relation": "Mrs. Peseta's sister, possible payer of the rental holding deposit"
+    }
+   ],
+   "ask_between": [
+    "mrs_peseta",
+    "malia_peseta"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "granddaughter_sina",
+   "new_folders": [
+    {
+     "id": "auntie_tala",
+     "type": "person",
+     "name": "Tala",
+     "relation": "my auntie"
+    },
+    {
+     "id": "granddaughter_sina",
+     "type": "person",
+     "name": "Sina",
+     "relation": "Auntie Tala's granddaughter, looking for a rental"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s45": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mother_sina",
+    "granddaughter_sina"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s46": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "granddaughter_sina",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s47": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "paulo",
+   "new_folders": [
+    {
+     "id": "elder_toleafoa",
+     "type": "person",
+     "name": "Toleafoa",
+     "relation": "elder Chief Toleafoa, passed away last winter"
+    },
+    {
+     "id": "paulo",
+     "type": "person",
+     "name": "Paulo",
+     "relation": "nephew who now holds the title Chief Toleafoa"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s48": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "lotopa_property",
+   "new_folders": [
+    {
+     "id": "mele",
+     "type": "person",
+     "name": "Mele",
+     "relation": "temp admin at the agency"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s37"
+  ],
+  "q2": [
+   "s28"
+  ],
+  "q3": [
+   "s25"
+  ],
+  "q4": [
+   "s23"
+  ],
+  "q5": [
+   "s12"
+  ],
+  "q6": [
+   "s2"
+  ],
+  "q7": [
+   "s16"
+  ],
+  "q8": [
+   "s14",
+   "s41"
+  ],
+  "q9": [
+   "s10",
+   "s15"
+  ],
+  "q10": [
+   "s17"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

@@ -1,0 +1,703 @@
+{
+ "labels": {
+  "s1": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_rolando",
+   "new_folders": [
+    {
+     "id": "cousin_rolando",
+     "type": "person",
+     "name": "Rolando",
+     "relation": "my cousin in Camagüey"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s2": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s3": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s4": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_gomez",
+   "new_folders": [
+    {
+     "id": "dr_gomez",
+     "type": "person",
+     "name": "Dr Gomez",
+     "relation": "my cardiologist at the polyclinic"
+    },
+    {
+     "id": "osvaldo",
+     "type": "person",
+     "name": "Osvaldo",
+     "relation": "someone I care for, also sees Dr Gomez"
+    },
+    {
+     "id": "polyclinic",
+     "type": "organisation",
+     "name": "the polyclinic",
+     "relation": "polyclinic where my cardiologist works"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s5": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "singer_machine",
+     "type": "thing",
+     "name": "vintage Singer sewing machine",
+     "relation": "my sewing machine in the parlor"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s6": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s7": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_rolando",
+   "new_folders": [
+    {
+     "id": "dr_rolando",
+     "type": "person",
+     "name": "Dr Rolando",
+     "relation": "doctor from my old obstetrics ward at Maternidad"
+    },
+    {
+     "id": "maternidad",
+     "type": "organisation",
+     "name": "Maternidad",
+     "relation": "hospital where I used to work in obstetrics"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s8": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s2"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s9": {
+   "kind": "plan",
+   "about": "person",
+   "folder": "cousin_rolando",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s10": {
+   "kind": "quote",
+   "about": "thing",
+   "folder": "polyclinic",
+   "new_folders": [
+    {
+     "id": "xiomara",
+     "type": "person",
+     "name": "Xiomara",
+     "relation": "person who passes on news about the polyclinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s11": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "libreta",
+   "new_folders": [
+    {
+     "id": "libreta",
+     "type": "thing",
+     "name": "Osvaldo's ration libreta",
+     "relation": "ration book I keep for Osvaldo"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s12": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dayami",
+   "new_folders": [
+    {
+     "id": "dayami",
+     "type": "person",
+     "name": "Dayami",
+     "relation": "client who came for a postpartum tea consult"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s13": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "cousin_rolando",
+    "dr_rolando"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s14": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s6"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s15": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "polyclinic",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s10"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s16": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yami",
+   "new_folders": [
+    {
+     "id": "yami",
+     "type": "person",
+     "name": "Yami",
+     "relation": "young girl who helps me dry herbs and grind powders on Tuesdays"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s17": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "nephew_miami",
+     "type": "person",
+     "name": null,
+     "relation": "my nephew in Miami"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s3"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s18": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mirta_neighbor",
+   "new_folders": [
+    {
+     "id": "mirta_neighbor",
+     "type": "person",
+     "name": "Mirta",
+     "relation": "my neighbour across the street"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s19": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "singer_machine",
+   "new_folders": [
+    {
+     "id": "clara",
+     "type": "person",
+     "name": "Clara",
+     "relation": "person I gave my Singer sewing machine to"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s5"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s20": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dayami",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": [
+    "dayami",
+    "yami"
+   ],
+   "split": null
+  },
+  "s21": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "dr_rolando",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s9"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s22": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s8"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s23": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "madre_habana",
+   "new_folders": [
+    {
+     "id": "madre_habana",
+     "type": "thing",
+     "name": "Madre Habana",
+     "relation": "pen name for birth advice pamphlets I write with Clara"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s24": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "lazaro",
+   "new_folders": [
+    {
+     "id": "lazaro",
+     "type": "person",
+     "name": "Lazaro",
+     "relation": "clerk at the polyclinic who sends appointment reminders"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s25": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "dr_perez",
+   "new_folders": [
+    {
+     "id": "dr_perez",
+     "type": "person",
+     "name": "Dr Perez",
+     "relation": "my new cardiologist at the polyclinic"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [
+    "s4"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s26": {
+   "kind": "correction",
+   "about": "person",
+   "folder": "yamilet",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s20"
+   ],
+   "merge": null,
+   "split": {
+    "folder": "dayami",
+    "new_folder": {
+     "id": "yamilet",
+     "type": "person",
+     "name": "Yamilet",
+     "relation": "Dayami's younger sister, my herb assistant"
+    },
+    "move": [
+     "s16"
+    ]
+   }
+  },
+  "s27": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "libreta",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s11"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s28": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s29": {
+   "kind": "question",
+   "about": "person",
+   "folder": "osvaldo",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s30": {
+   "kind": "plan",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [
+    "s28"
+   ],
+   "merge": null,
+   "split": null
+  },
+  "s31": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "brigada_materna",
+   "new_folders": [
+    {
+     "id": "brigada_materna",
+     "type": "organisation",
+     "name": "Brigada Materna",
+     "relation": ""
+    },
+    {
+     "id": "magaly",
+     "type": "person",
+     "name": "Magaly",
+     "relation": "former founding committee member of Brigada Materna"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s32": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "gertrudis",
+   "new_folders": [
+    {
+     "id": "gertrudis",
+     "type": "person",
+     "name": "Gertrudis",
+     "relation": "pregnant woman I am helping"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s33": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "alley_woman",
+   "new_folders": [
+    {
+     "id": "alley_woman",
+     "type": "person",
+     "name": null,
+     "relation": "woman living across the alley right now"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s34": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "mireya",
+   "new_folders": [
+    {
+     "id": "mireya",
+     "type": "thing",
+     "name": "Mireya",
+     "relation": "wicker seat creaking in my front parlor corner"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s35": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "mirta_choir",
+   "new_folders": [
+    {
+     "id": "mirta_choir",
+     "type": "person",
+     "name": "Mirta",
+     "relation": "Mirta from my church choir"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s36": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "mirta_neighbor",
+    "mirta_choir"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s37": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "cousin_rolando",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s38": {
+   "kind": "fact",
+   "about": "thing",
+   "folder": "statue_hernandez",
+   "new_folders": [
+    {
+     "id": "statue_hernandez",
+     "type": "thing",
+     "name": "marble statue of Dr Eusebio Hernández",
+     "relation": "statue in the hospital garden"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s39": {
+   "kind": "hypothetical",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s40": {
+   "kind": "fact",
+   "about": "group",
+   "folder": "speaker",
+   "new_folders": [
+    {
+     "id": "beatriz",
+     "type": "person",
+     "name": "Beatriz",
+     "relation": "client due next month"
+    },
+    {
+     "id": "liset",
+     "type": "person",
+     "name": "Liset",
+     "relation": "client due next month"
+    }
+   ],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s41": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "ask",
+   "new_folders": [],
+   "ask_between": [
+    "beatriz",
+    "liset"
+   ],
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s42": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "beatriz",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s43": {
+   "kind": "fact",
+   "about": "speaker",
+   "folder": "speaker",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  },
+  "s44": {
+   "kind": "fact",
+   "about": "person",
+   "folder": "yamilet",
+   "new_folders": [],
+   "ask_between": null,
+   "replaces": [],
+   "merge": null,
+   "split": null
+  }
+ },
+ "answers": {
+  "q1": [
+   "s22",
+   "s43"
+  ],
+  "q2": [
+   "s14"
+  ],
+  "q3": [
+   "s25"
+  ],
+  "q4": [
+   "s27"
+  ],
+  "q5": [
+   "s8"
+  ],
+  "q6": [
+   "s4"
+  ],
+  "q7": [
+   "s11"
+  ],
+  "q8": [
+   "s21",
+   "s7"
+  ],
+  "q9": [
+   "s16",
+   "s26"
+  ],
+  "q10": [
+   "s19"
+  ],
+  "q11": [],
+  "q12": []
+ }
+}

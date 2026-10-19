@@ -1,0 +1,1733 @@
+[
+ {
+  "scenario": "gaelle-marseille-ballet-teacher",
+  "speaker": "Gaelle",
+  "today": "2026-08-14",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-04",
+    "text": "Prof de danse classique à Marseille, 43 ans. Le reste c'est des cachets, quand ça tombe.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-04",
+    "text": "Cours à Vauban mardi et jeudi, 50 le cours.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "studio_vauban",
+      "type": "organisation",
+      "name": "Studio Vauban",
+      "relation": "studio where I teach"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-03-04",
+    "text": "Coloc avec Camille et Maxime depuis 4 ans.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "camille_flat",
+      "type": "person",
+      "name": "Camille",
+      "relation": "my flatmate"
+     },
+     {
+      "id": "maxime",
+      "type": "person",
+      "name": "Maxime",
+      "relation": "my flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille",
+      "folder": "camille_flat"
+     },
+     {
+      "text": "Maxime",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-03-04",
+    "text": "Appart rue Paradis, 3e étage sans ascenseur, ma part 480.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "flat_paradis",
+      "type": "place",
+      "name": "Appart rue Paradis",
+      "relation": "the flat I share"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Appart rue Paradis",
+      "folder": "flat_paradis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-03-06",
+    "text": "Camille infirmière de nuit. Elle dort le jour, donc chut dans l'appart.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "camille_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille",
+      "folder": "camille_flat"
+     },
+     {
+      "text": "l'appart",
+      "folder": "flat_paradis"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-03-11",
+    "text": "Asthme depuis gamine. Toujours un inhalateur dans le sac. Le mistral me tue.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-03-18",
+    "text": "Mme Fabre dirige Vauban depuis 20 ans. C'est ma directrice.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "mme_fabre",
+    "new_folders": [
+     {
+      "id": "mme_fabre",
+      "type": "person",
+      "name": "Mme Fabre",
+      "relation": "director of Studio Vauban"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mme Fabre",
+      "folder": "mme_fabre"
+     },
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "ma directrice",
+      "folder": "mme_fabre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s8",
+    "date": "2025-03-18",
+    "text": "Elle veut Giselle en extraits pour le gala de juin. Je chorégraphie.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "giselle_piece",
+      "type": "event",
+      "name": "Giselle",
+      "relation": "ballet extracts for the June gala at Studio Vauban, I choreograph"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Elle",
+      "folder": "mme_fabre"
+     },
+     {
+      "text": "Giselle",
+      "folder": "giselle_piece"
+     },
+     {
+      "text": "le gala de juin",
+      "folder": "giselle_piece"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-03-25",
+    "text": "Lina, 10 ans, des pieds parfaits. Mon petit rat préféré.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lina",
+    "new_folders": [
+     {
+      "id": "lina",
+      "type": "person",
+      "name": "Lina",
+      "relation": "my student, 10 years old"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina"
+     },
+     {
+      "text": "Mon petit rat préféré",
+      "folder": "lina"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-04-02",
+    "text": "Mes petits rats du mardi, 14 gamins, au gymnase de Bonneveine.",
+    "kind": "fact",
+    "about": "group",
+    "folder": "petits_rats",
+    "new_folders": [
+     {
+      "id": "petits_rats",
+      "type": "group",
+      "name": "Petits rats du mardi",
+      "relation": "my Tuesday kids class"
+     },
+     {
+      "id": "gymnase_bonneveine",
+      "type": "place",
+      "name": "Gymnase de Bonneveine",
+      "relation": "sports hall where I teach the kids on Tuesdays"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Mes petits rats du mardi",
+      "folder": "petits_rats"
+     },
+     {
+      "text": "gymnase de Bonneveine",
+      "folder": "gymnase_bonneveine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N8",
+     "N3"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-04-15",
+    "text": "Ma pneumo c'est le Dr Lefèvre, depuis des années.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pneumo_lefevre",
+      "type": "person",
+      "name": "Dr Lefèvre",
+      "relation": "my pulmonologist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ma pneumo",
+      "folder": "pneumo_lefevre"
+     },
+     {
+      "text": "Dr Lefèvre",
+      "folder": "pneumo_lefevre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-04-16",
+    "text": "Symbicort depuis hier, une bouffée matin et soir.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "symbicort",
+      "type": "thing",
+      "name": "Symbicort",
+      "relation": "my asthma inhaler"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Symbicort",
+      "folder": "symbicort"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-05-06",
+    "text": "Le chien du 2e, Max, squatte chez nous, la porte reste ouverte. Il aboie dès 6h.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dog_max",
+    "new_folders": [
+     {
+      "id": "dog_max",
+      "type": "pet",
+      "name": "Max",
+      "relation": "dog from the 2nd floor"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Le chien du 2e",
+      "folder": "dog_max"
+     },
+     {
+      "text": "Max",
+      "folder": "dog_max"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-05-09",
+    "text": "Maxime a fait un risotto de dingue. Maintenant on l'appelle Max le chef.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "maxime",
+    "new_folders": [],
+    "updates": [
+     {
+      "folder": "maxime",
+      "alias": "Max"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Maxime",
+      "folder": "maxime"
+     },
+     {
+      "text": "Max le chef",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-05-20",
+    "text": "Max a dormi sur mon canapé cette nuit. Dégoûtée.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "dog_max",
+     "maxime"
+    ],
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-05-21",
+    "text": "Max sur le canapé c'était le chien. Maxime a sa chambre, lui.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "dog_max",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Max",
+      "folder": "dog_max"
+     },
+     {
+      "text": "le chien",
+      "folder": "dog_max"
+     },
+     {
+      "text": "Maxime",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-06-20",
+    "text": "Camille c'est ma vraie mère. Elle me nourrit, elle m'engueule.",
+    "kind": "joke",
+    "about": "person",
+    "folder": "camille_flat",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille",
+      "folder": "camille_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N11"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2025-07-03",
+    "text": "Tata Mado, ma tante préférée, 70 ans, zéro filtre. Elle débarque en août.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "tata_mado",
+    "new_folders": [
+     {
+      "id": "tata_mado",
+      "type": "person",
+      "name": "Mado",
+      "relation": "my aunt (tata)"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Tata Mado",
+      "folder": "tata_mado"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-09-09",
+    "text": "Rentrée. Nouvelle élève en cours adultes, Gisèle, 68 ans, jamais dansé. Adorable.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gisele_student",
+    "new_folders": [
+     {
+      "id": "gisele_student",
+      "type": "person",
+      "name": "Gisèle",
+      "relation": "adult class student, 68"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gisèle",
+      "folder": "gisele_student"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2025-09-30",
+    "text": "Gisele m'épuise ce mois-ci, deux fois par semaine.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gisele",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "giselle_piece",
+     "gisele_student"
+    ],
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2025-10-01",
+    "text": "Gisèle l'élève, pas le ballet. Elle veut tout comprendre, quatre questions par pas.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "gisele_student",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gisèle",
+      "folder": "gisele_student"
+     },
+     {
+      "text": "le ballet",
+      "folder": "giselle_piece"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2025-11-05",
+    "text": "Théâtre du Gymnase me confie la chorégraphie de Nuit blanche. Trois cachets de 600.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "theatre_gymnase",
+      "type": "organisation",
+      "name": "Théâtre du Gymnase",
+      "relation": "theatre that hired me to choreograph Nuit blanche"
+     },
+     {
+      "id": "nuit_blanche",
+      "type": "event",
+      "name": "Nuit blanche",
+      "relation": "theatre show I choreograph"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Théâtre du Gymnase",
+      "folder": "theatre_gymnase"
+     },
+     {
+      "text": "Nuit blanche",
+      "folder": "nuit_blanche"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2025-11-05",
+    "text": "Répèts de Nuit blanche les lundis soir, 20h-23h.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nuit blanche",
+      "folder": "nuit_blanche"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s24",
+    "date": "2025-11-19",
+    "text": "Gymnase annule cette semaine. Pas payée, évidemment.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Gymnase",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "gymnase_bonneveine",
+     "theatre_gymnase"
+    ],
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2025-11-20",
+    "text": "Le gymnase de Bonneveine, pas le théâtre. Tuyaux cassés, pas de chauffage.",
+    "kind": "fact",
+    "about": "thing",
+    "folder": "gymnase_bonneveine",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Le gymnase de Bonneveine",
+      "folder": "gymnase_bonneveine"
+     },
+     {
+      "text": "le théâtre",
+      "folder": "theatre_gymnase"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2025-11-26",
+    "text": "Ma sœur Noémie habite à Lyon avec sa fille Léna, 6 ans.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "noemie",
+    "new_folders": [
+     {
+      "id": "noemie",
+      "type": "person",
+      "name": "Noémie",
+      "relation": "my sister"
+     },
+     {
+      "id": "lena",
+      "type": "person",
+      "name": "Léna",
+      "relation": "my niece, Noémie's daughter, 6"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Ma sœur Noémie",
+      "folder": "noemie"
+     },
+     {
+      "text": "sa fille Léna",
+      "folder": "lena"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s27",
+    "date": "2025-12-03",
+    "text": "Nadia Perrin est la nouvelle directrice de Vauban. Fabre est partie à la retraite. Déjà trois mails ce matin.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nadia_perrin",
+    "new_folders": [
+     {
+      "id": "nadia_perrin",
+      "type": "person",
+      "name": "Nadia Perrin",
+      "relation": "director of Studio Vauban"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "mme_fabre",
+      "relation": "former director of Studio Vauban, retired"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Nadia Perrin",
+      "folder": "nadia_perrin"
+     },
+     {
+      "text": "la nouvelle directrice",
+      "folder": "nadia_perrin"
+     },
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "Fabre",
+      "folder": "mme_fabre"
+     }
+    ],
+    "replaces": [
+     "s7"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s28",
+    "date": "2025-12-03",
+    "text": "Vauban: lundi et jeudi maintenant, 55 le cours. Merci Nadia.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "Nadia",
+      "folder": "nadia_perrin"
+     }
+    ],
+    "replaces": [
+     "s2"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s29",
+    "date": "2025-12-10",
+    "text": "Le pianiste de Vauban dit que Nadia ferme le studio en août pour travaux.",
+    "kind": "quote",
+    "about": "thing",
+    "folder": "studio_vauban",
+    "new_folders": [
+     {
+      "id": "pianist",
+      "type": "person",
+      "name": null,
+      "relation": "pianist at Studio Vauban"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Le pianiste de Vauban",
+      "folder": "pianist"
+     },
+     {
+      "text": "Nadia",
+      "folder": "nadia_perrin"
+     },
+     {
+      "text": "le studio",
+      "folder": "studio_vauban"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6",
+     "N10"
+    ]
+   },
+   {
+    "id": "s30",
+    "date": "2025-12-17",
+    "text": "Lola me demande de la remplacer jeudi à Aix, 80 le cours.",
+    "kind": "plan",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "lola_aix",
+      "type": "person",
+      "name": "Lola",
+      "relation": "dance teacher in Aix who asked me to cover her class"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lola",
+      "folder": "lola_aix"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s31",
+    "date": "2026-01-08",
+    "text": "Rémi, le régisseur lumière du Théâtre du Gymnase, et moi on sort ensemble depuis hier. Chut.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "remi",
+    "new_folders": [
+     {
+      "id": "remi",
+      "type": "person",
+      "name": "Rémi",
+      "relation": "lighting technician at Théâtre du Gymnase, my boyfriend"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rémi",
+      "folder": "remi"
+     },
+     {
+      "text": "le régisseur lumière",
+      "folder": "remi"
+     },
+     {
+      "text": "Théâtre du Gymnase",
+      "folder": "theatre_gymnase"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s32",
+    "date": "2026-01-12",
+    "text": "Lola accouche en mars. Premier bébé, elle flippe.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lola_aix",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lola",
+      "folder": "lola_aix"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s33",
+    "date": "2026-01-14",
+    "text": "Répèts de Nuit blanche décalées au jeudi soir, la salle est prise les lundis.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nuit blanche",
+      "folder": "nuit_blanche"
+     }
+    ],
+    "replaces": [
+     "s23"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s34",
+    "date": "2026-01-20",
+    "text": "Quelqu'un connaît un kiné vers le Prado ? Mon dos lâche.",
+    "kind": "question",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s35",
+    "date": "2026-01-27",
+    "text": "Kiné trouvé : Camille, cabinet Prado, 40 la séance.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "kine_camille",
+      "type": "person",
+      "name": "Camille",
+      "relation": "my physio"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille",
+      "folder": "kine_camille"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s36",
+    "date": "2026-02-02",
+    "text": "Oups. Lola qui accouche c'est ma cousine, pas Lola d'Aix. Deux Lola.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "lola_cousin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lola qui accouche",
+      "folder": "lola_cousin"
+     },
+     {
+      "text": "Lola d'Aix",
+      "folder": "lola_aix"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": {
+     "folder": "lola_aix",
+     "new_folder": {
+      "id": "lola_cousin",
+      "type": "person",
+      "name": "Lola",
+      "relation": "my cousin"
+     },
+     "move": [
+      "s32"
+     ]
+    },
+    "ask_between": null,
+    "cases": [
+     "N7"
+    ]
+   },
+   {
+    "id": "s37",
+    "date": "2026-02-10",
+    "text": "Camille dit repos deux semaines. Donc zéro cachet.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "ask",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille",
+      "folder": "ask"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": [
+     "camille_flat",
+     "kine_camille"
+    ],
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s38",
+    "date": "2026-02-11",
+    "text": "Camille la kiné, pas la coloc. Mais la coloc m'aurait dit pareil.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "kine_camille",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille la kiné",
+      "folder": "kine_camille"
+     },
+     {
+      "text": "la coloc",
+      "folder": "camille_flat"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s39",
+    "date": "2026-02-24",
+    "text": "La directrice refuse l'avance sur mes cachets. Fabre disait oui. Et Vauban ferme pas en août, le pianiste racontait n'importe quoi.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "nadia_perrin",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "La directrice",
+      "folder": "nadia_perrin"
+     },
+     {
+      "text": "Fabre",
+      "folder": "mme_fabre"
+     },
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "le pianiste",
+      "folder": "pianist"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5",
+     "N10"
+    ]
+   },
+   {
+    "id": "s40",
+    "date": "2026-03-20",
+    "text": "Rêvé que Lina dansait Giselle sur le toit de Vauban. Fabre applaudissait. Délire.",
+    "kind": "fiction",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Lina",
+      "folder": "lina"
+     },
+     {
+      "text": "Giselle",
+      "folder": "giselle_piece"
+     },
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "Fabre",
+      "folder": "mme_fabre"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N4"
+    ]
+   },
+   {
+    "id": "s41",
+    "date": "2026-04-06",
+    "text": "Camille la coloc est partie hier, nuits à Aix maintenant. Hugo, le nouveau, prend sa chambre. Avec Maxime on est trois.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "camille_flat",
+    "new_folders": [
+     {
+      "id": "hugo",
+      "type": "person",
+      "name": "Hugo",
+      "relation": "my new flatmate"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Camille la coloc",
+      "folder": "camille_flat"
+     },
+     {
+      "text": "Hugo",
+      "folder": "hugo"
+     },
+     {
+      "text": "le nouveau",
+      "folder": "hugo"
+     },
+     {
+      "text": "Maxime",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [
+     "s3",
+     "s5"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N1"
+    ]
+   },
+   {
+    "id": "s42",
+    "date": "2026-04-14",
+    "text": "Paraît que Rémi quitte le Gymnase pour un théâtre à Paris.",
+    "kind": "rumour",
+    "about": "person",
+    "folder": "remi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rémi",
+      "folder": "remi"
+     },
+     {
+      "text": "le Gymnase",
+      "folder": "theatre_gymnase"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N3"
+    ]
+   },
+   {
+    "id": "s43",
+    "date": "2026-04-22",
+    "text": "Symbicort passe à deux bouffées matin et soir après ma crise d'hier.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Symbicort",
+      "folder": "symbicort"
+     }
+    ],
+    "replaces": [
+     "s12"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s44",
+    "date": "2026-05-04",
+    "text": "Sébastien, le cousin de Max, cherche un taf de pianiste. Il joue vraiment bien.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sebastien",
+    "new_folders": [
+     {
+      "id": "sebastien",
+      "type": "person",
+      "name": "Sébastien",
+      "relation": "Maxime's cousin, a pianist"
+     }
+    ],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Sébastien",
+      "folder": "sebastien"
+     },
+     {
+      "text": "Max",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N2"
+    ]
+   },
+   {
+    "id": "s45",
+    "date": "2026-05-12",
+    "text": "Dr Bensaid, nouveau pneumo, parce que Lefèvre est retraitée. Il me remet à une bouffée de Symbicort matin et soir.",
+    "kind": "fact",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [
+     {
+      "id": "pneumo_bensaid",
+      "type": "person",
+      "name": "Dr Bensaid",
+      "relation": "my pulmonologist"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "pneumo_lefevre",
+      "relation": "former pulmonologist, retired"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Dr Bensaid",
+      "folder": "pneumo_bensaid"
+     },
+     {
+      "text": "nouveau pneumo",
+      "folder": "pneumo_bensaid"
+     },
+     {
+      "text": "Lefèvre",
+      "folder": "pneumo_lefevre"
+     },
+     {
+      "text": "Symbicort",
+      "folder": "symbicort"
+     }
+    ],
+    "replaces": [
+     "s11",
+     "s43"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N5"
+    ]
+   },
+   {
+    "id": "s46",
+    "date": "2026-05-20",
+    "text": "Le pianiste de Vauban c'est Sébastien, le cousin de Max ! Petit monde.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "sebastien",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Le pianiste de Vauban",
+      "folder": "pianist"
+     },
+     {
+      "text": "Sébastien",
+      "folder": "sebastien"
+     },
+     {
+      "text": "Max",
+      "folder": "maxime"
+     }
+    ],
+    "replaces": [],
+    "merge": [
+     "sebastien",
+     "pianist"
+    ],
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N6"
+    ]
+   },
+   {
+    "id": "s47",
+    "date": "2026-05-26",
+    "text": "Noémie a déménagé à Toulouse avec Léna, mutation. Fini Lyon.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "noemie",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Noémie",
+      "folder": "noemie"
+     },
+     {
+      "text": "Léna",
+      "folder": "lena"
+     }
+    ],
+    "replaces": [
+     "s26"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s48",
+    "date": "2026-06-05",
+    "text": "Rémi part à Paris, c'est vrai. Donc c'est fini nous deux.",
+    "kind": "fact",
+    "about": "person",
+    "folder": "remi",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Rémi",
+      "folder": "remi"
+     }
+    ],
+    "replaces": [
+     "s31"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   },
+   {
+    "id": "s49",
+    "date": "2026-07-02",
+    "text": "Mado n'est pas ma vraie tante, juste la meilleure copine de maman depuis 50 ans. Tata par habitude.",
+    "kind": "correction",
+    "about": "person",
+    "folder": "tata_mado",
+    "new_folders": [
+     {
+      "id": "maman",
+      "type": "person",
+      "name": null,
+      "relation": "my mother"
+     }
+    ],
+    "updates": [
+     {
+      "folder": "tata_mado",
+      "relation": "my mother's best friend, called tata but not a real aunt"
+     }
+    ],
+    "mentions": [
+     {
+      "text": "Mado",
+      "folder": "tata_mado"
+     },
+     {
+      "text": "maman",
+      "folder": "maman"
+     }
+    ],
+    "replaces": [
+     "s18"
+    ],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": [
+     "N9"
+    ]
+   },
+   {
+    "id": "s50",
+    "date": "2026-07-10",
+    "text": "Si Nadia me donne les vendredis à Vauban, je lâche le gymnase de Bonneveine.",
+    "kind": "hypothetical",
+    "about": "speaker",
+    "folder": "speaker",
+    "new_folders": [],
+    "updates": [],
+    "mentions": [
+     {
+      "text": "Nadia",
+      "folder": "nadia_perrin"
+     },
+     {
+      "text": "Vauban",
+      "folder": "studio_vauban"
+     },
+     {
+      "text": "le gymnase de Bonneveine",
+      "folder": "gymnase_bonneveine"
+     }
+    ],
+    "replaces": [],
+    "merge": null,
+    "split": null,
+    "ask_between": null,
+    "cases": []
+   }
+  ],
+  "new_traps": [
+   {
+    "id": "N1",
+    "name": "two Camilles",
+    "description": "A flatmate Camille and a physio Camille exist at once, so a bare 'Camille dit ...' is ambiguous until the user says which one."
+   },
+   {
+    "id": "N2",
+    "name": "Max the dog and Max the flatmate",
+    "description": "The nickname Max belongs to both the flatmate Maxime and a neighbour's dog, so 'Max slept on my sofa' could be either."
+   },
+   {
+    "id": "N3",
+    "name": "le gymnase",
+    "description": "Le gymnase is a municipal sports hall in Bonneveine and also half the name of the Théâtre du Gymnase where the user choreographs, so a bare 'Gymnase cancelled' could be either."
+   },
+   {
+    "id": "N4",
+    "name": "Giselle the ballet vs Gisèle the student",
+    "description": "A ballet title and an adult student share almost the same spelling (and accents get dropped when typing), so 'Gisele wears me out' is unclear."
+   },
+   {
+    "id": "N5",
+    "name": "role holder changes",
+    "description": "'La directrice' and 'ma pneumo' name a role, and the person holding it changes (Fabre to Nadia, Lefèvre to Bensaid), so the same words point to different folders before and after."
+   },
+   {
+    "id": "N6",
+    "name": "unnamed person turns out to be a named one",
+    "description": "'The studio pianist' is filed as its own folder until the user reveals he is Sébastien, Maxime's cousin, which needs a merge."
+   },
+   {
+    "id": "N7",
+    "name": "one name, two people",
+    "description": "Only one Lola is known so the baby news is filed under her, until the user reveals it was a different Lola (a cousin), which needs a split."
+   },
+   {
+    "id": "N8",
+    "name": "singular vs plural petit rat",
+    "description": "'Mon petit rat préféré' is one girl (Lina) while 'mes petits rats' is the whole kids' class, two different folders for similar words."
+   },
+   {
+    "id": "N9",
+    "name": "loose kin term",
+    "description": "'Tata Mado, ma tante' is taken as an aunt until the user corrects that she is only mum's best friend called tata out of habit."
+   },
+   {
+    "id": "N10",
+    "name": "reported claim later denied",
+    "description": "A pianist's claim that the studio will close in August is a quote, not a fact, and the user later says it was nonsense."
+   },
+   {
+    "id": "N11",
+    "name": "joke with a kin word",
+    "description": "'Camille is my real mother' is a joke about a flatmate and must not create a mother relation."
+   }
+  ],
+  "questions": [
+   {
+    "id": "q1",
+    "text": "Vauban me paie combien le cours en ce moment ?",
+    "type": "current",
+    "answer_ids": [
+     "s28"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q2",
+    "text": "C'est qui la directrice du studio aujourd'hui ?",
+    "type": "current",
+    "answer_ids": [
+     "s27"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q3",
+    "text": "Je prends combien de bouffées d'inhalateur par jour ?",
+    "type": "current",
+    "answer_ids": [
+     "s45"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q4",
+    "text": "Ma sœur vit où maintenant ?",
+    "type": "current",
+    "answer_ids": [
+     "s47"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q5",
+    "text": "Qui habite avec moi à l'appart en ce moment ?",
+    "type": "current",
+    "answer_ids": [
+     "s41"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q6",
+    "text": "Avant décembre, qui dirigeait mon studio ?",
+    "type": "past",
+    "answer_ids": [
+     "s7"
+    ],
+    "as_of": "2025-11-01"
+   },
+   {
+    "id": "q7",
+    "text": "Les répèts du spectacle au théâtre, c'était quel soir au début ?",
+    "type": "past",
+    "answer_ids": [
+     "s23"
+    ],
+    "as_of": "2025-12-15"
+   },
+   {
+    "id": "q8",
+    "text": "Fin février, c'était qui mon pneumo ?",
+    "type": "past",
+    "answer_ids": [
+     "s11"
+    ],
+    "as_of": "2026-02-28"
+   },
+   {
+    "id": "q9",
+    "text": "Ma kiné me prend combien par séance ?",
+    "type": "who",
+    "answer_ids": [
+     "s35"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q10",
+    "text": "Max qui avait dormi sur mon canapé, c'était qui déjà ?",
+    "type": "who",
+    "answer_ids": [
+     "s16",
+     "s13"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q11",
+    "text": "La Lola qui a eu le bébé, c'est ma cousine ou celle qui donne cours ?",
+    "type": "who",
+    "answer_ids": [
+     "s36"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q12",
+    "text": "Le pianiste du studio, il est lié à qui dans mon entourage ?",
+    "type": "who",
+    "answer_ids": [
+     "s46",
+     "s44"
+    ],
+    "as_of": null
+   },
+   {
+    "id": "q13",
+    "text": "C'est quoi le nom de famille de Maxime ?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   },
+   {
+    "id": "q14",
+    "text": "Hugo bosse dans quoi ?",
+    "type": "absent",
+    "answer_ids": [],
+    "as_of": null
+   }
+  ]
+ }
+]

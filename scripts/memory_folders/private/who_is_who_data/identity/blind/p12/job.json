@@ -1,0 +1,34 @@
+{
+ "writer": "claude-sonnet-5-5",
+ "letter": "Y",
+ "who": "a parish priest in Durban, 25, lives with a sibling; health: long COVID; money: recently inherited money",
+ "style": [
+  "sarcastic humour",
+  "voice dictation: long run-on sentences"
+ ],
+ "today": "2026-08-16",
+ "cases": [
+  1,
+  51,
+  56,
+  71,
+  79,
+  109,
+  230,
+  245,
+  253,
+  256,
+  260,
+  264,
+  323,
+  348,
+  408,
+  412,
+  422,
+  466
+ ],
+ "combos": [
+  "C",
+  "G"
+ ]
+}
