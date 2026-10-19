@@ -1,0 +1,83 @@
+"""The shape library: everything a lesson can draw.
+
+Two kinds. ENGINE shapes (tree nodes, array cells, graph nodes, ...) are never
+placed by the model: the renderer draws them from the engine's state, so their
+ids follow a fixed convention ("n30", "i3", "v:a") that plans refer to.
+LIBRARY shapes (boxes, labels, callouts, code, source cards) are what a plan
+adds around them, each with an id the plan chooses.
+
+Versioned so a stored plan can say which library it was written against.
+Adding a shape here needs no change to the model or its prompts; the prompt
+lists `LIBRARY` names at call time.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+LIBRARY_VERSION = 1
+
+
+@dataclass(frozen=True)
+class Shape:
+    name: str
+    kind: str              # "engine" | "library"
+    size: tuple[int, int]  # default width, height in canvas units
+    anchors: tuple[str, ...] = ("top", "right", "bottom", "left")
+    needs_text: bool = False
+    max_chars: int = 0
+
+
+_SHAPES = [
+    # Engine shapes: drawn from engine state, never placed by a plan.
+    Shape("tree_node", "engine", (52, 52), ("top", "bottom")),
+    Shape("edge", "engine", (0, 0), ()),
+    Shape("array_cell", "engine", (48, 48), ("top", "bottom")),
+    Shape("pointer", "engine", (24, 18), ("top",)),
+    Shape("stack_frame", "engine", (120, 36)),
+    Shape("queue_slot", "engine", (48, 48)),
+    Shape("graph_node", "engine", (48, 48)),
+    # Library shapes: placed by a plan, around the engine object.
+    Shape("box", "library", (140, 56), needs_text=True, max_chars=60),
+    Shape("label", "library", (120, 24), needs_text=True, max_chars=60),
+    Shape("callout", "library", (200, 64), needs_text=True, max_chars=120),
+    Shape("code_block", "library", (280, 120), needs_text=True, max_chars=800),
+    Shape("source_card", "library", (240, 120), needs_text=True, max_chars=400),
+]
+SHAPES: dict[str, Shape] = {s.name: s for s in _SHAPES}
+LIBRARY: tuple[str, ...] = tuple(s.name for s in _SHAPES if s.kind == "library")
+
+ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
+    "avl": ("tree_node", "edge"),
+    "sorting": ("array_cell",),
+    "search": ("array_cell", "pointer"),
+    "linear": ("stack_frame", "queue_slot"),
+    "graph": ("graph_node", "edge"),
+}
+
+# A plan's own ids: short, lower-case, and never shaped like an engine id, so
+# "n30" always means tree node 30 and can't be shadowed by a drawn label.
+LIBRARY_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|engine)$")
+
+
+def engine_object_ids(engine: str, state: dict | None) -> set[str]:
+    """The ids of everything the renderer draws for this engine state."""
+    if not state:
+        return set()
+    if engine == "avl":
+        out: set[str] = set()
+        stack = [state.get("tree")]
+        while stack:
+            node = stack.pop()
+            if node:
+                out.add(f"n{node['key']}")
+                stack.extend((node["left"], node["right"]))
+        return out
+    if engine in ("sorting", "search"):
+        return {f"i{k}" for k in range(len(state.get("array") or []))}
+    if engine == "linear":
+        return {f"i{k}" for k in range(len(state.get("items") or []))}
+    if engine == "graph":
+        return {f"v:{n}" for n in state.get("nodes") or []}
+    return set()
