@@ -32,12 +32,16 @@ guess would eventually click Send in the wrong application.
 """
 from __future__ import annotations
 
+import difflib
+import time
+
 import win32gui
 
 from ..assets import service as assets
-from ..computer import (actions, chromium, failures, grants, observed,
-                        operations, recovery, session as sessions, targets,
-                        tree, vision, waiting, workflows)
+from ..computer import (actions, apps, chromium, cua_driver, failures, grants,
+                        input_watch, observed, operations, recovery,
+                        session as sessions, targets, tree, vision, waiting,
+                        workflows)
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
 
 
@@ -110,11 +114,45 @@ def _session(ctx: ToolContext, args: dict) -> sessions.Session:
                 + "; ".join(f"{s.grant.label} ({s.grant.handle})" for s in open_now)
                 + ". Use one of those handles, or call control_window to ask "
                 "the user for the window you actually want.")
+        if sessions.taken_back(ctx.conversation_id):
+            raise _denied(
+                "The user took back control. Do not ask to control a window again in "
+                "this reply: tell them what you did and what is left.",
+                failures.PERMISSION_DENIED)
         raise _denied(
             "No window is under control right now. Call control_window first "
             "and let the user approve it — nothing can be read or clicked "
             "until they do.", failures.PRECONDITION_FAILED)
     return active
+
+
+def _holding_input(strokes: list, stroke, seconds: float) -> "tuple[list[str], bool]":
+    """Run strokes on the real mouse with the user's own mouse and keyboard
+    held back, stopping if they hold Esc. Returns what was done and whether
+    it stopped early.
+
+    Checked between strokes: a stroke is a third of a second, and one already
+    under way finishes rather than being cut into a stray line.
+    """
+    done: list[str] = []
+    with input_watch.holding_input(seconds) as held:
+        for item in strokes:
+            if held is not None and held.released:
+                return done, True
+            done.append(stroke(item))
+        return done, held is not None and held.released
+
+
+def _taken_back_note(done: int, total: int) -> str:
+    return (f"Stopped after {done} of {total} strokes: the user held Esc to take back "
+            "control while Primnox was drawing. Nothing more was drawn. Do not carry on "
+            "unless they ask.")
+
+
+def _hold_seconds(strokes: int) -> float:
+    """How long to hold the user's input for this many strokes: their own time
+    and a margin, so a slow stroke does not hand the mouse back mid-line."""
+    return strokes * (STROKE_MS / 1000 + 0.5) + 5.0
 
 
 def _ok(summary: str, output: str = "", **extra) -> dict:
@@ -162,6 +200,28 @@ def _bounded(output: str, name: str, ctx: ToolContext) -> str:
     return (output[:cap] + f"\n… {remainder} more characters, not shown "
             "and not stored. This listing is INCOMPLETE — do not conclude that "
             "an element is absent from it.")
+
+
+def _app_hint(target) -> str:
+    """A line for an app Primnox has a better tool for than clicking through
+    it (tools/drawing.py). Imported late: drawing builds on this module."""
+    try:
+        from . import drawing
+    except ImportError:                                  # pragma: no cover
+        return ""
+    return drawing.hint_for(target)
+
+
+def _tree_room(*around: str) -> int:
+    """What is left of the inline budget for a tree, after the text around it.
+
+    A tree is shortened to fit this before `_bounded` can cut it, because a cut
+    lands wherever the characters run out. Measured on File Explorer: after
+    the navigation pane and the toolbar, and before the first file.
+    """
+    from .builtins import _inline_chars
+
+    return max(_inline_chars() - sum(len(text) + 1 for text in around), 0)
 
 
 def _fenced(body: str, *, source: str, active) -> str:
@@ -362,7 +422,116 @@ register(ToolSpec(
 ))
 
 
+# ── Programs that are not open yet ───────────────────────────────────────────
+
+APPS_LISTED = 40
+
+
+def _list_apps(args: dict, ctx: ToolContext) -> dict:
+    query = (args.get("query") or "").strip()
+    try:
+        found = apps.find(query) if query else apps.installed()
+    except (cua_driver.Unavailable, cua_driver.DriverError) as exc:
+        return _fail(f"The installed programs could not be listed: {exc}",
+                     failures.EXECUTION_FAILED)
+    if not found:
+        return _ok(f"no installed program matches {query!r}",
+                   f"No installed program's name contains {query!r}. Try a "
+                   "shorter part of the name, or call this with no query.")
+    lines = [f"{app.name}{'  (running)' if app.running else ''}"
+             for app in found[:APPS_LISTED]]
+    more = (f"\n… and {len(found) - APPS_LISTED} more; pass a query to narrow it."
+            if len(found) > APPS_LISTED else "")
+    return _ok(f"found {len(found)} installed programs",
+               "\n".join(lines) + more
+               + "\n\nStart one with launch_app, using the name exactly as shown.")
+
+
+def _launch_app(args: dict, ctx: ToolContext) -> dict:
+    name = (args.get("name") or "").strip()
+    try:
+        app = apps.resolve(name)
+        windows = apps.launch(app)
+    except apps.Refused as exc:
+        return _fail(str(exc), failures.PERMISSION_DENIED)
+    except apps.NotFound as exc:
+        return _fail(str(exc), failures.TARGET_NOT_FOUND)
+    except (cua_driver.Unavailable, cua_driver.DriverError) as exc:
+        return _fail(f"{name} could not be started: {exc}", failures.EXECUTION_FAILED)
+    if not windows:
+        return _ok(f"started {app.name}",
+                   f"Started {app.name}, but its window has not appeared yet. "
+                   "Call list_windows in a moment to find it.")
+    listed = "\n".join(f"{w.handle}  {w.label()}" for w in windows)
+    return _ok(f"started {app.name}",
+               f"Started {app.name}. It opened without taking the user's focus.\n"
+               f"{listed}\n\nTo work in it, call control_window with that handle.")
+
+
+def _describe_launch(args: dict) -> str:
+    """The sentence the user reads before a program starts. Resolved the same
+    way the handler resolves it, so the program approved is the one started."""
+    name = (args.get("name") or "").strip()
+    try:
+        app = apps.resolve(name)
+    except apps.Refused as exc:
+        return f"Primnox asked to start {name!r}. {exc} It will be refused either way."
+    except (apps.NotFound, cua_driver.Unavailable, cua_driver.DriverError):
+        return (f"Start a program called {name!r}? Primnox could not match that to an "
+                "installed program, so it will fail even if you allow it.")
+    again = " It is already running; this opens another window of it." if app.running else ""
+    return (f"Start {app.name} on this computer? It opens without taking your focus, "
+            f"and Primnox will still ask before it controls the window.{again}")
+
+
+def _driver_ready() -> bool:
+    return cua_driver.available()
+
+
+register(ToolSpec(
+    name="list_apps",
+    description=("Find programs installed on this computer, whether or not "
+                 "they are open. Use it to get the name launch_app needs."),
+    parameters={"query": {
+        "type": "string", "required": False,
+        "description": "Optional filter: part of the program's name."}},
+    danger=LOW,
+    available=_driver_ready,
+    handler=_list_apps,
+))
+
+register(ToolSpec(
+    name="launch_app",
+    description=("Start a program installed on this computer, by the name "
+                 "list_apps shows. It opens without taking the user's focus."),
+    parameters={"name": {
+        "type": "string", "required": True,
+        "description": "The program's name as list_apps shows it, e.g. 'Paint'."}},
+    # Outside any window grant, so nothing else would ask. Starting a program
+    # is visible, can do things of its own on launch, and the catalogue it
+    # comes from holds more than apps — hence asking every time, like
+    # control_window, and refusing uninstallers outright (see computer/apps.py).
+    danger=HIGH,
+    always_ask=True,
+    available=_driver_ready,
+    prompt=_describe_launch,
+    handler=_launch_app,
+))
+
+
 # ── The gate ─────────────────────────────────────────────────────────────────
+
+def _window_precheck(args: dict, ctx: ToolContext) -> "str | None":
+    """Why a tool that needs a controlled window cannot run, before its
+    approval card is shown. Measured through the app on 2026-09-25: after the
+    user took back control, a 9B asked to draw, and the user was shown a card
+    to approve a drawing that could only be refused."""
+    try:
+        _session(ctx, args)
+    except grants.Denied as refusal:
+        return str(refusal)
+    return None
+
 
 def _denied(message: str, code: str) -> grants.Denied:
     """A refusal that declares its own kind.
@@ -553,9 +722,8 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
         if snapshot.blind:
             body.append(_blind_advice(target))
         else:
-            body.append(f"\nElements you can act on:\n"
-                        f"{snapshot.render(only_actionable=True)}")
-            body.append(
+            heading = "\nElements you can act on:\n"
+            advice = (
                 "\nAct on these with click_element and type_into, using the "
                 "whole ref in brackets, including the part after @, "
                 "which says which read it came from. Quote it back "
@@ -564,6 +732,14 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
                 "than to whatever now sits in its place."
                 if scope == grants.ACT else
                 "\nThis session is read-only; nothing here can be clicked.")
+            listing = snapshot.render(only_actionable=True,
+                                      budget=_tree_room(*body, heading, advice))
+            body.append(heading + listing)
+            body.append(advice)
+
+        hint = _app_hint(target)
+        if hint and not snapshot.blind:
+            body.append(hint)
 
         others = [s for s in sessions.live(ctx.conversation_id) if s is not active]
         if others:
@@ -639,7 +815,8 @@ def _blind_advice(target: targets.Target) -> str:
         "assuming it landed.")
 
 
-def _tree_or_delta(active, snapshot, *, only: bool, full: bool) -> str:
+def _tree_or_delta(active, snapshot, *, only: bool, full: bool,
+                   budget: "int | None" = None) -> str:
     """The whole tree, or only what moved since the last read.
 
     Re-reading is the most common thing a model does and the most wasteful.
@@ -662,7 +839,7 @@ def _tree_or_delta(active, snapshot, *, only: bool, full: bool) -> str:
       model polling a window for a download to finish currently pays a full
       tree per check.
     """
-    whole = snapshot.render(only_actionable=only)
+    whole = snapshot.render(only_actionable=only, budget=budget)
     previous = active.previous
     if full or previous is None:
         return whole
@@ -681,6 +858,58 @@ def _tree_or_delta(active, snapshot, *, only: bool, full: bool) -> str:
         return whole
     return (f"{delta}\n\nEverything else is as it was at read "
             f"{previous.generation}. Pass full=true for the whole tree.")
+
+
+# Controls that open onto more controls when clicked (menus, folded ribbon
+# groups, drop-downs), by the state UIA reports for them.
+OPENABLE_STATES = ("collapsed",)
+# Reads in a row without any action before the read says so.
+READS_BEFORE_NUDGE = 4
+# Window chrome that opens, but never onto what anyone is looking for.
+NOT_OPENERS = {"System"}
+
+
+def _openers(active, snapshot, via_cua: bool) -> list[str]:
+    """Names of controls that open onto more controls — where something a
+    find missed may be. The Cua Driver's read drops UIA's collapsed state, so
+    on that route a native read supplies it (measured: in a narrow Paint,
+    'Tools' and 'Shapes' were plain buttons to the driver)."""
+    source = snapshot
+    if via_cua:
+        try:
+            source = tree.read(active.target)
+        except Exception:                                   # noqa: BLE001 — only a hint
+            return []
+    names: list[str] = []
+    for e in source.elements:
+        name = (e.name or "").strip()
+        if (e.state in OPENABLE_STATES and name and name not in NOT_OPENERS
+                and name not in names):
+            names.append(name)
+    return names
+
+
+def _find_miss(active, snapshot, via_cua: bool, needle: str) -> str:
+    """Where to look when a find matched nothing, instead of another guess."""
+    lines = [f"Nothing in this window is called {needle!r} right now."]
+    openers = _openers(active, snapshot, via_cua)
+    if openers:
+        lines.append("It may be folded inside one of these, which open when clicked: "
+                     + ", ".join(openers) + ". Click one with click_element — its result "
+                     "lists what it opened.")
+    names = sorted({(e.name or "").strip() for e in snapshot.elements
+                    if e.actionable() and (e.name or "").strip()})
+    close = difflib.get_close_matches(needle, names, n=5, cutoff=0.5)
+    if close:
+        lines.append("Names here that come closest: " + ", ".join(close) + ".")
+    return "\n".join(lines)
+
+
+def _showing(snapshot) -> tuple:
+    """What a read shows, without the per-read ref stamps that make every
+    read's text different even when the window has not changed."""
+    return (snapshot.title, tuple((e.role, e.name, e.value, e.state, e.enabled, tuple(e.bounds))
+                                  for e in snapshot.elements))
 
 
 def _read_window(args: dict, ctx: ToolContext) -> dict:
@@ -706,44 +935,65 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         # asked for. Refusing to volunteer the only usable view of it would
         # be technically obedient and useless.
         wants_image = _truthy(args.get("screenshot")) or snapshot.blind
-        body = [snapshot.title or active.target.label()]
+        source = snapshot.title or active.target.label()
+        body = [source]
         needle = (args.get("find") or "").strip()
+        same_as = None
+        matched = None
+        active.reads_since_action += 1
 
         if snapshot.blind:
             body.append(_blind_advice(active.target))
-        elif via_cua:
-            # Said out loud, for the same reason `recovery.py` says a recovery
-            # out loud: a route change nobody can see is a route change nobody
-            # can audit. The model also has to be told the refs look different,
-            # because `c4` and `e4` are different elements and it has just been
-            # handed the first kind after asking for a window.
-            # Why it went to the driver, accurately. The first version said
-            # "this window exposes no accessibility information" in both cases,
-            # which became false the moment the backend was selectable: a
-            # deliberately-routed read on an ordinary window told the model the
-            # window was unreadable when it plainly was not.
-            body.append(
-                "This window was read through the Cua Driver "
-                + ("because Primnox is configured to use it "
-                   "(PRIMNOX_COMPUTER_BACKEND=cua)."
-                   if _backend() == "cua" else
-                   "because it exposes no accessibility information to Primnox "
-                   "directly.")
-                + " The elements below are real and can be acted on exactly as "
-                "usual; their refs start with `c`. Use them as printed.")
-            body.append(_fenced(
-                snapshot.render(only_actionable=only),
-                source=snapshot.title or active.target.label(),
-                active=active))
-        elif needle:
-            body.append(_fenced(_found(snapshot, needle, only=only),
-                                source=snapshot.title or active.target.label(), active=active))
         else:
-            body.append(_fenced(
-                _tree_or_delta(active, snapshot, only=only,
-                               full=_truthy(args.get("full"))),
-                source=snapshot.title or active.target.label(),
-                active=active))
+            if via_cua:
+                # Said out loud, for the same reason `recovery.py` says a
+                # recovery out loud: a route change nobody can see is a route
+                # change nobody can audit. The model also has to be told the
+                # refs look different, because `c4` and `e4` are different
+                # elements and it has just been handed the first kind after
+                # asking for a window.
+                # Why it went to the driver, accurately. The first version said
+                # "this window exposes no accessibility information" in both
+                # cases, which became false the moment the backend was
+                # selectable: a deliberately-routed read on an ordinary window
+                # told the model the window was unreadable when it plainly was
+                # not.
+                body.append(
+                    "This window was read through the Cua Driver "
+                    + ("because Primnox is configured to use it "
+                       "(PRIMNOX_COMPUTER_BACKEND=cua)."
+                       if _backend() == "cua" else
+                       "because it exposes no accessibility information to Primnox "
+                       "directly.")
+                    + " The elements below are real and can be acted on exactly as "
+                    "usual; their refs start with `c`. Use them as printed.")
+            # `find` before the route: it is the advice every shortened read
+            # gives, and it was ignored on exactly the route those reads came
+            # from.
+            room = _tree_room(*body, observed.fence("", source=source))
+            if needle:
+                content = _found(snapshot, needle, only=only)
+                matched = len(_matching(snapshot.elements, needle, only=only))
+                if matched:
+                    _look_at(active, snapshot, needle, only=only)
+                else:
+                    content = _find_miss(active, snapshot, via_cua, needle)
+            elif via_cua:
+                content = snapshot.render(only_actionable=only, budget=room)
+            else:
+                content = _tree_or_delta(active, snapshot, only=only,
+                                         full=_truthy(args.get("full")), budget=room)
+            same_as = active.seen_before(
+                (needle.lower(), only, _truthy(args.get("full")), via_cua, _showing(snapshot)),
+                snapshot.generation)
+            if same_as is not None:
+                body.append(f"Same as read {same_as}: nothing in this window has changed since "
+                            "then, so reading it again will show the same thing. Act on what it "
+                            "shows, or answer.")
+            body.append(_fenced(content, source=source, active=active))
+            hint = _app_hint(active.target)
+            if hint:
+                body.append(hint)
 
         ref = None
         if wants_image:
@@ -800,7 +1050,14 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                    "change that; work from the screenshot or say it cannot be "
                    "driven"
                    if snapshot.blind else
-                   f"read {len(snapshot.elements)} elements from {snapshot.title}")
+                   (f"found {matched} element(s) matching {needle!r} in {snapshot.title}"
+                    if matched is not None else
+                    f"read {len(snapshot.elements)} elements from {snapshot.title}")
+                   + (f" — the same as read {same_as}, nothing has changed"
+                      if same_as is not None else "")
+                   + (f" — that is {active.reads_since_action} reads in a row without acting: "
+                      "answer from what you have, or act on it"
+                      if active.reads_since_action >= READS_BEFORE_NUDGE else ""))
         return _ok(summary,
                    _bounded("\n".join(body),
                             f"{snapshot.title or 'window'} tree.txt", ctx),
@@ -930,8 +1187,8 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
                 lambda: actions.select(element), at=_centre(element.bounds), route=actions.ROUTE_PATTERN)
             return _ok(result, f"{result}. It is selected, not opened.")
         reversal = _reversal_for(element)
-        step = workflows.step_for(
-            "click", tree.selector_for(active.snapshot, element), {})
+        before = active.snapshot_for(element.ref)
+        step = workflows.step_for("click", tree.selector_for(before, element), {})
         # Read BEFORE the click, or there is nothing to compare against.
         toggled_from = tree.live_toggle(element)
         result = active.act(
@@ -939,9 +1196,72 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
             lambda: actions.invoke(element), reversal=reversal, step=step,
             at=_centre(element.bounds), route=actions.ROUTE_PATTERN,
             verify=_verify_toggle(element, toggled_from))
+        if toggled_from is None:
+            pressed = _after_press(active, element, before)
+            if pressed is not None:
+                return _ok(f"{result.split(' — NOT VERIFIED')[0]} — {pressed[0]}", pressed[1])
         return _ok(result, f"{result}. Read the window again to see what "
                            "changed before acting further.")
     return _guard(run, verb='click', ctx=ctx, args=args)
+
+
+# How long a press is given to show its effect: Paint's Tools flyout was in
+# the tree within a second of the press (measured 2026-09-25).
+PRESS_SETTLE_S = (0.4, 0.8)
+# How many new controls a press's summary names; the rest are in its output.
+PRESS_NAMES = 8
+# Controls that take typed text.
+TEXT_FIELDS = ("Edit", "ComboBox")
+
+
+def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | None":
+    """What a plain button press changed in its window, read on the route its
+    ref came from. A press has no state of its own to read back, and "NOT
+    VERIFIED — read the window again" was all it said: measured on 2026-09-25,
+    a 9B pressed Paint's folded Tools and Toolbar options buttons and then
+    searched the window by guesswork until it ran out of steps, when the
+    press had put the Pencil, the Fill and the rest into the window.
+
+    None when there is nothing to compare against, or the read fails."""
+    if before is None:
+        return None
+    prefer = "cua" if element.ref.startswith("c") else "native"
+    changes: list = []
+    after = None
+    for wait in PRESS_SETTLE_S:
+        time.sleep(wait)
+        try:
+            after, _ = _read_for(active, prefer=prefer)
+        except Exception:                                   # noqa: BLE001 — the press itself worked
+            return None
+        if after.blind:
+            return None
+        changes = [c for c in tree.diff(before, after)
+                   if c.kind != "changed" or (c.element is not None and c.element.actionable())]
+        if changes:
+            break
+    if not changes:
+        return ("the window did not change",
+                "Nothing in this window changed after the press. If it opened something, it "
+                "is a separate window: list_windows shows it.")
+    added = [c.element for c in changes if c.kind == "added" and c.element.actionable()]
+    # Fields first: a press that opens a search page opens its box among
+    # dozens of results, and the box is the next thing to use.
+    added.sort(key=lambda e: e.role not in TEXT_FIELDS)
+    gone = sum(1 for c in changes if c.kind == "gone")
+    parts = []
+    if added:
+        named = [e.name for e in added if e.name][:PRESS_NAMES]
+        parts.append(f"it opened {len(added)} control(s)"
+                     + (f": {', '.join(named)}" if named else ""))
+    if gone:
+        parts.append(f"{gone} went away")
+    summary = "; ".join(parts) or "the window changed"
+    shown = changes[:40]
+    output = tree.render_diff(shown, generation=after.generation, against=before.generation)
+    if len(changes) > len(shown):
+        output += f"\n… and {len(changes) - len(shown)} more. read_window shows the whole window."
+    return summary, output + "\n\nThe refs above work now."
 
 
 def _pointer_click(active, element: tree.Element, button: str) -> dict:
@@ -1057,9 +1377,14 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
         if ref:
             element = active.element(ref)
         else:
-            if active.snapshot is None:
-                active.read_tree()
-            element = tree.find_text_target(active.snapshot)
+            # The window's latest read on the configured route. This used to
+            # read natively whatever the route, so with the Cua Driver
+            # configured the field typed into came from a different backend
+            # than every ref the model had been shown.
+            snapshot = active.cua if _backend() == "cua" else active.snapshot
+            if snapshot is None:
+                snapshot, _ = _read_for(active)
+            element = tree.find_text_target(snapshot)
             if element is None:
                 return _fail(
                     "This window has no obvious text field, so there is "
@@ -1080,7 +1405,7 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
         reversal = sessions.Reversal(
             f"setting {element.name or element.role}", restore)
         step = workflows.step_for(
-            "type", tree.selector_for(active.snapshot, element),
+            "type", tree.selector_for(active.snapshot_for(element.ref), element),
             {"text": args.get("text") or "", "append": _truthy(args.get("append"))})
 
         def write() -> str:
@@ -1140,11 +1465,8 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
     in the part cut off; asking for the words it is looking for returns just
     those elements, with refs that work like any other read's.
     """
-    words = needle.lower()
     elements = snapshot.elements
-    matched = [i for i, e in enumerate(elements)
-               if (words in (e.name or "").lower() or words in (e.value or "").lower())
-               and (not only or e.actionable())]
+    matched = _matching(elements, needle, only=only)
     if not matched:
         return f"No element's name or text contains {needle!r}."
 
@@ -1169,6 +1491,25 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
     head = f"{len(matched)} element(s) matching {needle!r}"
     head += f", with the {inside} element(s) inside them:" if inside > 0 else ":"
     return head + "\n" + "\n".join(e.describe(stamp).strip() for e in chosen.values())
+
+
+def _matching(elements: list, needle: str, *, only: bool) -> list[int]:
+    words = needle.lower()
+    return [i for i, e in enumerate(elements)
+            if (words in (e.name or "").lower() or words in (e.value or "").lower())
+            and (not only or e.actionable())]
+
+
+def _look_at(active, snapshot, needle: str, *, only: bool) -> None:
+    """Attention: the cursor goes to the first thing a `find` turned up, so
+    the user sees what Primnox is considering before it acts on it — the
+    part of "watching someone work" that a list of reads in the chat misses.
+    A match with no area on screen is passed over rather than pointed at."""
+    for index in _matching(snapshot.elements, needle, only=only):
+        centre = _centre(snapshot.elements[index].bounds)
+        if centre is not None:
+            active.point_at(centre)
+            return
 
 
 def _subtree(elements: list, index: int) -> list:
@@ -1362,6 +1703,114 @@ register(ToolSpec(
 ))
 
 
+# ── Dragging with the real mouse ─────────────────────────────────────────────
+#
+# Measured against real Paint on 2026-09-25: a background drag through the
+# Cua Driver changed nothing on the canvas (the driver answered "effect:
+# unverifiable", and captures before and after were identical); the same drag
+# in the foreground drew. Canvases read the real pointer. So this is the one
+# desktop tool that takes the user's mouse, and it asks every time, because the
+# control_window card promised the pointer would not move.
+
+MAX_STROKES = 40
+STROKE_MS = 350
+STROKE_STEPS = 24
+
+
+def _strokes(value, size: "tuple[int, int]") -> list[dict]:
+    """Every stroke checked before any is drawn."""
+    if not isinstance(value, list) or not value:
+        raise ValueError('drag_at needs a list of strokes, e.g. '
+                         '[{"from": [400, 300], "to": [600, 500]}].')
+    if len(value) > MAX_STROKES:
+        raise ValueError(f"{len(value)} strokes is more than one call may make "
+                         f"({MAX_STROKES}). Draw in parts.")
+    width, height = size
+    parsed = []
+    for index, stroke in enumerate(value, 1):
+        try:
+            (x1, y1), (x2, y2) = stroke["from"], stroke["to"]
+            x1, y1, x2, y2 = (int(round(float(v))) for v in (x1, y1, x2, y2))
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"stroke {index} needs 'from' and 'to' as [x, y].")
+        for x, y in ((x1, y1), (x2, y2)):
+            if not (0 <= x < width and 0 <= y < height):
+                raise ValueError(
+                    f"stroke {index} goes outside the window, which is {width}×{height} "
+                    "(coordinates from its top-left). Nothing was drawn.")
+        parsed.append({"from": (x1, y1), "to": (x2, y2),
+                       "shift": _truthy(stroke.get("shift"))})
+    return parsed
+
+
+def _drag_at(args: dict, ctx: ToolContext) -> dict:
+    def run() -> dict:
+        active = _session(ctx, args)
+        target = active.target
+        strokes = _strokes(args.get("strokes"), target.size)
+        left, top = target.bounds[0], target.bounds[1]
+
+        def one(stroke: dict) -> str:
+            (x1, y1), (x2, y2) = stroke["from"], stroke["to"]
+            held = {"modifier": ["shift"]} if stroke["shift"] else {}
+
+            def gesture() -> str:
+                cua_driver.call("drag", pid=target.pid, window_id=target.hwnd,
+                                from_x=x1, from_y=y1, to_x=x2, to_y=y2,
+                                duration_ms=STROKE_MS, steps=STROKE_STEPS,
+                                delivery_mode="foreground", **held)
+                return (f"dragged from ({x1}, {y1}) to ({x2}, {y2})"
+                        + (" holding Shift" if held else ""))
+
+            return active.act("drag", f"drag from ({x1}, {y1}) to ({x2}, {y2})",
+                              gesture, at=(left + x1, top + y1),
+                              route=actions.ROUTE_FOREGROUND)
+
+        done, stopped = _holding_input(strokes, one, _hold_seconds(len(strokes)))
+        if stopped:
+            return _fail(_taken_back_note(len(done), len(strokes)), failures.USER_INTERVENED)
+        return _ok(f"made {len(done)} drag(s) in {target.title}",
+                   "\n".join(done) + "\n\nRead the window, or capture it, to see the result.")
+    return _guard(run, verb="drag", ctx=ctx, args=args)
+
+
+def _describe_drag(args: dict) -> str:
+    strokes = args.get("strokes") if isinstance(args.get("strokes"), list) else []
+    count = len(strokes)
+    return (f"Primnox wants to use your mouse for a moment, to make {count} "
+            f"drag{'' if count == 1 else 's'} in the window it is controlling. That window "
+            "will come to the front, and your mouse and keyboard will be held for those "
+            "seconds so nothing you do gets mixed into the drawing. Hold Esc to stop it "
+            "at any time. Your window comes back afterwards.")
+
+
+register(ToolSpec(
+    name="drag_at",
+    description=("Press, move and release the mouse in a controlled window — to draw in "
+                 "Paint, or drag where only real mouse input works. Takes the user's "
+                 "mouse for a moment. Several strokes in one call."),
+    parameters={
+        **_window_argument(),
+        "strokes": {"type": "array", "required": True,
+                    # Measured through the app: asked for a sun, the model
+                    # dragged (868, 524) -> (1068, 524) with Shift, a box with
+                    # no height, so Paint drew a circle of size zero.
+                    "description": ("Each {\"from\": [x, y], \"to\": [x, y]}, in pixels from "
+                                    "the window's top-left (list_windows gives its size). A "
+                                    "shape tool draws inside the box between the two corners: "
+                                    "a circle of radius r at (cx, cy) is from [cx-r, cy-r] to "
+                                    "[cx+r, cy+r] with \"shift\": true. A line tool draws from "
+                                    "one end to the other. The same from and to is a click.")},
+    },
+    danger=HIGH,
+    always_ask=True,
+    available=_driver_ready,
+    prompt=_describe_drag,
+    precheck=_window_precheck,
+    handler=_drag_at,
+))
+
+
 def _client_to_screen(target, x: int, y: int) -> "tuple[int, int] | None":
     """Where a click_at coordinate actually is on the glass.
 
@@ -1516,6 +1965,12 @@ _BATCH_STEPS = {
                                      "timeout_s": s.get("timeout_s")}),
 }
 
+# A model writing a batch reaches for the names of the tools it already knows.
+# Measured on 2026-09-18: 4 of 18 steps were `press_keys` or `wait_for`, and
+# each one made the batch refuse the whole plan.
+_BATCH_ALIASES = {"read_window": "read", "click_element": "click", "type_into": "type",
+                  "scroll_window": "scroll", "press_keys": "keys", "wait_for": "wait"}
+
 # The action budget. Not a technical limit — it is the structural answer to a
 # small model that emits forty steps because it has lost track of what it is
 # doing. Eight is more than any single UI interaction needs and few enough
@@ -1546,6 +2001,7 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
                 return _fail(f"step {index} is not an object.",
                              failures.PRECONDITION_FAILED)
             verb = (step.get("verb") or step.get("kind") or "").strip().lower()
+            verb = _BATCH_ALIASES.get(verb, verb)
             if verb not in _BATCH_STEPS:
                 return _fail(
                     f"step {index}: {verb!r} is not something a batch can run. "
@@ -1570,7 +2026,7 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
         # already committed to. Worst case rather than average, for the same
         # reason `batch_severity` takes a max: nine reads and one send is a
         # send, and that is the sentence somebody needs before it runs.
-        active.record(
+        announced = active.record(
             "batch",
             f"about to run {len(parsed)} steps ({', '.join(v for v, _ in parsed)}) "
             f"— worst case {severity}",
@@ -1591,6 +2047,8 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
                     "whatever state step " + str(index - 1 if index > 1 else 1)
                     + " left it, which is not the state the rest of the plan "
                     "assumed — read it before continuing.")
+                active.settle(announced, "failed", announced["description"],
+                              f"stopped at step {index} of {len(parsed)} ({verb})")
                 return {"status": "error", "summary": "\n".join(lines),
                         "output": "\n".join(lines),
                         "code": result.get("code", failures.EXECUTION_FAILED),
@@ -1600,6 +2058,8 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
 
         lines.append(f"\nAll {len(parsed)} steps completed. Read the window to "
                      "see where it ended up.")
+        active.settle(announced, "done", announced["description"],
+                      f"all {len(parsed)} steps ran")
         return _ok(f"ran {len(parsed)} steps on {active.target.title}",
                    _bounded("\n".join(lines), "batch.txt", ctx))
 

@@ -175,3 +175,7 @@ web/**/.env
 web/**/.env.local
 web/client/.vite/
 .worktrees/
+
+# local tool state
+.primnox/
+.impeccable/

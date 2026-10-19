@@ -312,7 +312,14 @@ def type_characters(target: targets.Target, element: tree.Element, text: str, *,
         raise ActionFailed(f"{target.label()} did not come to the front, so nothing was typed.")
     try:
         live = getattr(element.control, "_element", element.control)   # a cached node's live element
-        live.SetFocus()
+        if hasattr(live, "SetFocus"):
+            live.SetFocus()
+        else:
+            # An element from the Cua Driver's read has no UIA handle to focus
+            # — it failed here with AttributeError (measured on Spotify's
+            # search box, 2026-09-26). Clicking a text field focuses it, and
+            # the driver delivers that click itself.
+            live._act("click")
     except Exception as exc:
         raise ActionFailed(f"Could not focus {element.name or element.role!r} ({type(exc).__name__}).")
     time.sleep(0.2)

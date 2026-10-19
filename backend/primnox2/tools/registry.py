@@ -103,6 +103,11 @@ class ToolSpec:
     available: "Callable[[], bool] | None" = None
     # Where this tool comes from, for Settings: "builtin", or an integration id.
     group: str = "builtin"
+    # Checked after the arguments and BEFORE the user is asked: a sentence
+    # saying why this call cannot run, or None. A plan that would be refused
+    # must not first be shown to someone as a thing to approve. Given the
+    # arguments and the ToolContext.
+    precheck: "Callable[[dict, ToolContext], str | None] | None" = None
 
     def is_available(self) -> bool:
         if self.available is None:
@@ -198,7 +203,8 @@ DESKTOP_TOOLS = frozenset({
     "list_windows", "control_window", "read_window", "read_page",
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
     "wait_for", "run_steps", "undo_last", "record_workflow",
-    "replay_workflow", "end_control", "drag_element",
+    "replay_workflow", "end_control", "drag_element", "list_apps", "launch_app",
+    "list_folder", "change_files", "drag_at", "draw", "open_item",
 })
 
 # The desktop tools that change something in the user's real applications.
@@ -206,7 +212,7 @@ DESKTOP_TOOLS = frozenset({
 # task, but the Tools page must not call typing into a window "low risk".
 ACTING_DESKTOP_TOOLS = frozenset({
     "click_element", "type_into", "click_at", "scroll_window", "press_keys",
-    "run_steps", "undo_last", "replay_workflow",
+    "run_steps", "undo_last", "replay_workflow", "drag_at", "draw",
 })
 
 
@@ -219,6 +225,18 @@ def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
                       "window you have let Primnox control, which always asks.")
     return spec.danger, spec.risk_note
 
+
+# Desktop reads whose output is what the next action is taken FROM: the refs,
+# the handles. Sent whole like READING_TOOLS, but framed as ordinary tool
+# output. Measured through the app on 2026-09-25: once a turn passed the
+# ledger's threshold, read_window came back as "Observation R9: read_window
+# completed…", the model had no refs to act on, read again, and spent 7 of its
+# 16 steps re-reading one Notepad window. Each output is already capped at
+# tools.inline_output_chars, so whole is bounded.
+SIGHT_TOOLS = frozenset({
+    "list_windows", "control_window", "read_window", "read_page", "wait_for",
+    "list_apps", "launch_app", "list_folder", "open_item",
+})
 
 # Tools whose output is the thing the model asked to read — a page, a file, a
 # transcript, a thread. Their results are always sent whole (see
@@ -259,6 +277,14 @@ ALWAYS_ADVERTISED = frozenset({
     "forget_memory",        # its counterpart — "forget what I said about X"
     "recall_memory",        # what the user already told us
     "recall_conversation",  # what this turn already did — the loop-breaker
+    # "search youtube for X" does not read as desktop work, and the answer to
+    # it — show the page — must not be narrowed away with the desktop tools.
+    "open_item",
+    # "how many screenshots did i take this month?" is about the user's files
+    # without sounding like it: with these narrowed away, a 9B tried the
+    # sandbox and told the user their files were out of reach.
+    "list_folder",
+    "change_files",
 })
 
 
@@ -308,7 +334,9 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
         # any other focus value, because isolating IT was measured to make
         # recall worse, not better — see the module docstring in
         # cognition/tool_domain.py.
-        specs = [s for s in specs if s.name not in DESKTOP_TOOLS]
+        # ALWAYS_ADVERTISED survives this too: the file tools and open_item
+        # answer requests that do not sound like desktop work.
+        specs = [s for s in specs if s.name not in DESKTOP_TOOLS or s.name in ALWAYS_ADVERTISED]
     if only:
         # A shortlist from `retrieval.candidates`, which ranks tools against
         # the request. Registry ORDER is preserved rather than ranking order:

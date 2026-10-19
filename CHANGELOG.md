@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (after 2.0.0-alpha.1)
+
+Both found by giving Ornith-1.5 9B everyday requests through the real app.
+
+- **Your files are reachable from any request.** "how many screenshots did i take
+  this month?" does not sound like desktop work, so the file tools were narrowed
+  away with the window tools; the model tried the sandbox and said your files
+  were out of reach. `list_folder`, `change_files` and `open_item` are now always
+  offered. It answered 44, which is right.
+- **A tool call missing one bracket is repaired, not refused.** A correct
+  packing-list plan with a single `]` missing was refused twice and the reply
+  ended with nothing done. Brackets are now balanced before a call is given up
+  on. The arguments are still checked, and a file plan is still shown whole
+  before it runs.
+
 ## 2.0.0-alpha refresh (2026-09-27)
 
 Found by driving the installed 2.0.0-alpha and, once it existed, by the new
@@ -25,7 +40,8 @@ end-to-end harness (`python -m scripts.harness`, see `scripts/harness/README.md`
 - **pandas and matplotlib work.** Packages installed after the one-time ACL grant
   were unreadable in the AppContainer (pip moves files with their old DACL), and
   the container had no home directory. Grants now follow `site-packages` changes;
-  the container gets a home inside its own directory.
+  matplotlib's config lives inside the container's own directory, and the home
+  stays one the sandbox cannot reach.
 - The library probe no longer caches a probe that never ran, and is keyed on the
   interpreter.
 
@@ -67,6 +83,56 @@ calendar (2) and the sandbox (9), graded from ground truth — window state file
 notes read back, calendar entries, files the sandbox created, exact numbers.
 Against the source build with qwen2.5:7b: everything passes except one sandbox
 scenario the model gets wrong itself (it summed the primes below 10,000).
+
+## 2.0.0-alpha.1 — 2026-09-27
+
+The first update delivered by the in-app updater.
+
+### 🖥️ Desktop control (still experimental)
+
+- **You can see and stop it.** The screen edges glow while Primnox controls a
+  window. Hold Esc, or press **Take back control** in the chat, to stop it at
+  once. Control also ends when the reply finishes. Mouse and keyboard are held
+  while it draws, so the two of you can't collide.
+- **Fewer loops on small local models**, each cause measured and closed:
+  - Chromium apps (Spotify, Discord, VS Code) build their tree lazily, so the
+    first read is now retried once.
+  - Invisible 0×0 controls, like Spotify's hidden browser address bar, are no
+    longer offered.
+  - A press says what it opened.
+  - A search that misses says where the thing may be folded.
+  - A control named where its ref belongs is accepted.
+  - Re-reading without acting is pointed out.
+- **Store apps start again.** The Cua Driver lists every packaged app as
+  `…!App`, and Spotify's id is `…!Spotify`, so launching it failed. Windows' own
+  registered id is used now.
+- **New `open_item` tool.** It opens a web address in your browser, or a folder
+  or document from your known folders in its usual app. It asks every time and
+  never opens a program.
+- **Quitting or updating clears the cursor at once.** Before, the Cua Driver's
+  cursor stayed on screen for up to a minute.
+
+### Fixed
+
+- Answering Primnox's multiple-choice questions works in the shared UI (the test
+  still expected the old send-as-message behaviour).
+
+## 2.0.0-alpha — 2026-09-26
+
+The first tester build of the new desktop app.
+
+- **In-app updates.** Primnox checks `Primnox/public` at launch and every six
+  hours, downloads new versions in the background, verifies them against its
+  signing key, and shows **Update ready** in the title bar. That includes the
+  sign-in screen, so a broken sign-in can still be fixed by an update.
+  Installing waits for you. See `docs/releasing.md`.
+- **Usage panel** in the title bar: replies, tokens and known cost, by model and
+  by chat. Cost is never estimated: local models are free, and cloud cost is
+  what the provider reported.
+- **The packaged backend starts.** It runs without a console, and uvicorn's
+  logging crashed on the missing `stdout` before the port opened, so every
+  installed copy sat on "Waiting for the Primnox service". Its output now goes
+  to `Documents\Primnox2\logs\backend.log`.
 
 ## Unreleased (2026-09-06)
 

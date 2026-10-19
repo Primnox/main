@@ -222,6 +222,14 @@ async def _startup() -> None:
     # it to answer takes seconds, and none of that belongs on the event loop.
     _spawn_omniroute_once()
 
+    # A packaged backend that was killed outright left the Cua Driver's cursor
+    # on screen (it lives in the driver's process). Dev runs and tests start
+    # the app over and over, and must not reach for the real driver each time.
+    if tools.COMPUTER_USE and getattr(sys, "frozen", False):
+        from .computer import cursor as computer_cursor
+        threading.Thread(target=computer_cursor.clear_leftover, name="primnox2-cursor-clear",
+                         daemon=True).start()
+
     print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:4109 · db={APPDATA / 'primnox.db'}")
 
 
@@ -750,7 +758,40 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
 async def cancel_turn(turn_id: str) -> dict:
     # CRS §9.1 — idempotent; cancelling an already-terminal turn succeeds.
     broker.cancel_for_turn(turn_id)
-    return turns.cancel(turn_id)
+    result = turns.cancel(turn_id)
+    # Stop means stop, on the desktop too. The grant would otherwise run on
+    # for five minutes after the user pressed it, with the screen still
+    # glowing and the cursor still up — "Primnox is in control" after they
+    # asked it to stop. The next request asks for the window again.
+    conversation_id = turns.conversation_of(turn_id)
+    if tools.COMPUTER_USE and conversation_id:
+        from .computer import session as computer_sessions
+        computer_sessions.close_all("the user stopped the reply", conversation_id=conversation_id)
+    return result
+
+
+@app.post("/computer/release")
+async def release_all_control() -> dict:
+    """Let go of every window, for every conversation — the desktop shell
+    calls this just before it stops the backend (quitting, or installing an
+    update). It stops by force, which skips every clean-up, and the Cua
+    Driver's cursor lives in the driver's process: it stayed on screen for up
+    to a minute over a Primnox that was gone."""
+    if not tools.COMPUTER_USE:
+        return {"ok": True, "released": 0}
+    from .computer import session as computer_sessions
+    return {"ok": True, "released": computer_sessions.close_all("Primnox is closing")}
+
+
+@app.delete("/conversations/{conversation_id}/computer")
+async def take_back_control(conversation_id: str) -> dict:
+    """The "Take back control" button on a window's timeline: every window
+    this conversation controls is let go at once — the screen stops glowing,
+    the cursor goes — and the model is told the user took control back."""
+    if not tools.COMPUTER_USE:
+        return {"ok": True, "released": 0}
+    from .computer import session as computer_sessions
+    return {"ok": True, "released": computer_sessions.take_back(conversation_id)}
 
 
 @app.post("/turns/{turn_id}/retry")

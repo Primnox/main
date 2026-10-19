@@ -37,6 +37,14 @@ _DESKTOP_SHAPE_RE = re.compile(
     # hidden, and the model replied that it could not control the computer.
     r'press|toggle|turn(?:ed)? (?:on|off)|switch (?:on|off|to)|button|toolbar|menu|'
     r'checkbox|dialog|tab|'
+    # Files on this computer, and the apps people name. Measured on
+    # 2026-09-18: "rename draft.txt in C:\...", "make a folder in Documents"
+    # and "open Microsoft Paint" matched nothing, the desktop tools were
+    # hidden from 13 of 17 real tasks, and the model used the sandboxed shell,
+    # which cannot reach the user's files ("Access is denied").
+    r'folders?|rename|downloads|file explorer|explorer|save as|'
+    r'paint|calculator|vs ?code|visual studio code|'
+    r'[a-z]:\\|'
     # Operating a media app, and naming the capability itself. Measured
     # 2026-09-26, every one of these hid the desktop tools: "can you play
     # shape of you in spotify", "skip this song on spotify", "pause the

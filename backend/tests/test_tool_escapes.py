@@ -14,6 +14,7 @@ from __future__ import annotations
 from primnox2.tools.runtime import _decode_escapes, parse_call
 
 BS = "\\"          # one literal backslash, spelled out so the tests are readable
+NL = chr(10)       # a literal line break
 
 
 def test_escaped_backslash_before_t_is_not_a_tab():
@@ -130,3 +131,34 @@ def test_a_properly_closed_block_never_reaches_the_fallback():
     path, unchanged."""
     call = parse_call('<tool name="run_python">{"code": "print(1)"}</tool>')
     assert call is not None and call["arguments"]["code"] == "print(1)"
+
+
+def test_a_multi_line_value_written_with_real_line_breaks_is_read():
+    """Ornith-1.5 9B, 2026-09-27: a packing list sent to change_files with its
+    lines broken for real inside the JSON string. Strict JSON refuses control
+    characters in strings, so the call "couldn't be read" and nothing ran."""
+    lines = NL.join(["Sunscreen", "Swimsuit", "Towel"])
+    body = '{"steps": [{"op": "write_file", "path": "Desktop/primnox-trip/list.txt", "text": "' + lines + '"}]}'
+    call = parse_call('<tool name="change_files">' + body + '</tool>')
+    assert call is not None and call["name"] == "change_files"
+    assert call["arguments"]["steps"][0]["text"] == lines
+
+
+def test_a_plan_missing_its_closing_bracket_is_read():
+    """Ornith-1.5 9B, 2026-09-27, twice in a row: the last step of a
+    change_files plan closed with `}}` where `}]}` belonged, and the turn
+    ended with nothing done."""
+    body = ('{"steps": [{"op": "make_folder", "path": "Desktop/primnox-trip"}, '
+            '{"op": "write_file", "path": "Desktop/primnox-trip/list.txt", "text": "Towel\nSunscreen\n"}}')
+    call = parse_call('<tool name="change_files">' + body + '</tool>\n</tool>')
+    assert call is not None and not call.get("malformed")
+    assert [s["op"] for s in call["arguments"]["steps"]] == ["make_folder", "write_file"]
+    assert call["arguments"]["steps"][1]["text"] == "Towel\nSunscreen\n"
+
+
+def test_brackets_inside_text_are_left_alone():
+    from primnox2.tools.runtime import _balance_brackets
+    assert _balance_brackets('{"a": "x}]"}') == '{"a": "x}]"}'
+    assert _balance_brackets('{"a": [1, 2}') == '{"a": [1, 2]}'
+    assert _balance_brackets('{"a": 1}}') == '{"a": 1}'
+    assert _balance_brackets('{"a": {"b": 1}') == '{"a": {"b": 1}}'

@@ -26,6 +26,12 @@ from ..kernel.events import bus
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
+from . import files  # noqa: F401  — the user's own folders
+from . import opening  # noqa: F401  — a page, folder or document, opened for the user
+try:
+    from . import drawing  # noqa: F401  — shapes on a Paint canvas
+except ImportError:                                      # pragma: no cover — not Windows
+    drawing = None
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
 
@@ -243,6 +249,12 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     return None
 
 
+def _advertised(name: str) -> bool:
+    """Whether the catalogue lists `name` right now."""
+    spec = get(name)
+    return spec is not None and spec.is_available()
+
+
 def _last_exchange(conversation_id: str) -> "list[str]":
     """The previous turn's user and assistant text — cheap, and never fatal."""
     try:
@@ -313,6 +325,7 @@ def system_prompt(*, incognito: bool = False,
     would silently re-enable the semantic path everywhere `user_text` is
     passed.
     """
+    focus = _focus(conversation_id, user_text)
     prompt = (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
@@ -362,7 +375,7 @@ def system_prompt(*, incognito: bool = False,
         "- Anything you write is captured automatically and shown to the user as a "
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
-            exclude_persistent=incognito, focus=_focus(conversation_id, user_text),
+            exclude_persistent=incognito, focus=focus,
             only=_shortlist(request))
     )
 
@@ -386,7 +399,21 @@ def system_prompt(*, incognito: bool = False,
         from ..computer import observed as _observed
         return _observed.SYSTEM_RULE
 
-    if COMPUTER_USE:
+    # Not on a turn whose catalogue has no desktop tools: teaching the three
+    # calls there told the model to call tools it had not been given. The
+    # observed-content rule stays, because web pages and documents are fenced
+    # the same way.
+    if COMPUTER_USE and focus == "no_desktop":
+        prompt += "\n\n" + observed_rule()
+        # Measured with Ornith-1.5 9B: "how many screenshots did i take this
+        # month?" read as no desktop work, so the model tried the sandbox four
+        # times and told the user their files were out of reach.
+        if _advertised("list_folder"):
+            prompt += ("\nrun_python and run_shell cannot see the user's own files. For anything in "
+                       "Documents, Desktop, Downloads, Pictures, Music or Videos, use list_folder"
+                       + (", and change_files to change them" if _advertised("change_files") else "")
+                       + ".\n")
+    elif COMPUTER_USE:
         prompt += (
             "\n\nUsing the desktop takes three calls, always in this order:\n"
             '  <tool name="list_windows">{}</tool>\n'
@@ -439,6 +466,35 @@ def system_prompt(*, incognito: bool = False,
             "above — never with run_python or run_shell, which cannot see or "
             "touch other applications. An app the user names (Files, Mail, "
             "Settings…) is a window on screen: find it with list_windows.\n"
+            # Measured through the app: asked to rename a file in a folder
+            # that File Explorer was showing, the model ran four run_python
+            # probes, found nothing — the sandbox has its own directory — and
+            # told the user it could not reach the folder.
+            "run_python and run_shell cannot see the user's own files either: "
+            "a folder or file on this computer (Documents, Desktop, Downloads, "
+            "any C:\\Users\\… path) is worked on with list_folder and "
+            "change_files — one plan for the whole job — or in File Explorer.\n"
+            # Only when launch_app is advertised: naming a tool the catalogue
+            # does not contain is the bug the no_desktop branch above fixes.
+            + ("If it is not open, start it with launch_app.\n"
+               if _advertised("launch_app") else "")
+            # Measured with Ornith-1.5 9B: "search youtube for lofi hip hop"
+            # went to fetch_url, which cannot see a page the browser builds.
+            + ("To show the user a web page, a search, a folder or a document, open it with "
+               "open_item; fetch_url only reads a page's text for you.\n"
+               if _advertised("open_item") else "")
+            # Measured through the app: asked for a sun, the model worked out
+            # its own pixels and drew nothing usable. draw takes shapes in
+            # canvas terms and does the geometry itself.
+            + ("To draw in Paint, control its window and call draw with shapes; "
+               "never work out pixel coordinates yourself.\n"
+               if _advertised("draw") else "")
+            # Measured through the app: after drawing the sun it was asked
+            # for, a 9B went on to click Paint's Save button unasked — a file
+            # on the user's disk nobody wanted, stopped only by Stop.
+            + "Do only what the user asked. When it is done, say so in a sentence "
+              "and stop: don't save, close, send or change anything they did not "
+              "ask for.\n"
             # The prompt-injection boundary, stated once. It belongs here
             # rather than repeated on every tool result: a rule restated on
             # every observation becomes furniture the model skims, and the
@@ -617,6 +673,49 @@ def correction_for(name: str, reason: str) -> str:
             f'is what went wrong.')
 
 
+_CLOSER = {"{": "}", "[": "]"}
+
+
+def _balance_brackets(body: str) -> str:
+    """The JSON with its brackets put right: a closer the structure did not
+    expect gets the missing ones inserted before it, one with nothing to close
+    is dropped, and whatever is still open at the end is closed.
+
+    Measured with Ornith-1.5 9B (2026-09-27): a change_files plan whose last
+    step closed with `}}` instead of `}]}` — one missing `]` in 990
+    characters, twice in a row, so the turn ended with nothing done. The
+    arguments this returns are still checked against the tool's schema, and a
+    change_files plan is still shown whole before it runs."""
+    out: list[str] = []
+    stack: list[str] = []
+    in_string = escaped = False
+    for ch in body:
+        if in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            continue
+        if ch == '"':
+            in_string = True
+        elif ch in _CLOSER:
+            stack.append(ch)
+        elif ch in ("}", "]"):
+            if ch not in (_CLOSER[s] for s in stack):
+                continue                      # closes nothing that is open
+            while _CLOSER[stack[-1]] != ch:
+                out.append(_CLOSER[stack.pop()])
+            stack.pop()
+        out.append(ch)
+    if in_string:
+        out.append('"')
+    out.extend(_CLOSER[s] for s in reversed(stack))
+    return "".join(out)
+
+
 def _parse_body(name: str, body: str) -> dict:
     """Turn a tool block's contents into arguments.
 
@@ -647,9 +746,20 @@ def _parse_body(name: str, body: str) -> dict:
         return {"name": name, "arguments": {}}
     if body.startswith("{"):
         try:
-            return {"name": name, "arguments": json.loads(body)}
+            # strict=False: a line break typed for real inside a string rather
+            # than as \n, which multi-line text invites.
+            return {"name": name, "arguments": json.loads(body, strict=False)}
         except json.JSONDecodeError as exc:
             malformed = f"{exc}"
+        repaired = _balance_brackets(body)
+        if repaired != body:
+            try:
+                arguments = json.loads(repaired, strict=False)
+            except json.JSONDecodeError:
+                pass
+            else:
+                if isinstance(arguments, dict):
+                    return {"name": name, "arguments": arguments}
         else:  # pragma: no cover - unreachable, json either raises or returns
             malformed = ""
     else:
@@ -836,7 +946,7 @@ def _looks_complete(body: str) -> bool:
         return False
     if body.startswith("{"):
         try:
-            json.loads(body)
+            json.loads(body, strict=False)
         except json.JSONDecodeError:
             return False
         return True
@@ -984,6 +1094,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
         return _error(name, "invalid_arguments", "; ".join(errors))
+    problem = spec.precheck(arguments, ctx) if spec.precheck else None
+    if problem:
+        return _error(name, "invalid_arguments", problem)
 
     if ctx.should_cancel():
         return _error(name, "cancelled", "Cancelled before the tool ran.")

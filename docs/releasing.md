@@ -56,6 +56,57 @@ then put the new `.pub` into `tauri.conf.json`.
    publishes it once every file is up. It stops before building if the tag and
    `tauri.conf.json` disagree, if the public key is missing, or if the signing secret is.
 
+## Building and publishing by hand
+
+The two releases so far were built on the release machine and published with `gh`, not
+by the workflow. The same steps, for when CI is not an option:
+
+1. Bump the version as above and commit.
+2. Build the backend, then check that it starts without a console (the packaged app has
+   none):
+
+   ```
+   cd backend
+   ..\backend\venv\Scripts\python.exe -m PyInstaller primnox_backend.spec --clean -y
+   ```
+
+   Start `backend\dist\primnox_backend\primnox_backend.exe` with `PRIMNOX2_PORT=4155` and a
+   throwaway `PRIMNOX2_HOME`, and check that `/health` answers. The backend's output goes
+   to `<home>\logs\backend.log`.
+3. Build and sign the installer with the **MSVC** Rust toolchain. On a machine whose
+   default is GNU, the link fails with "export ordinal too large".
+
+   ```
+   set RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc
+   set TAURI_SIGNING_PRIVATE_KEY=<contents of %USERPROFILE%\.tauri\primnox-updater.key>
+   npx --prefix frontend tauri build --config src-tauri/tauri.bundle.conf.json --config src-tauri/tauri.release.conf.json
+   ```
+
+   From a git worktree, the installer step (NSIS) can fail with `failed opening file` on
+   torch's licence files. The path passes Windows' 260-character limit through
+   `src-tauri\..\..\`. Pass a config that points `bundle.resources` at the backend's
+   absolute path instead. From the main checkout or CI the path is short enough.
+4. Write the manifest, then publish as a draft and only then make it public, so no
+   installed copy ever sees a `latest.json` whose installer is still uploading:
+
+   ```
+   python scripts/release/update_manifest.py --installer <…>/Primnox_X_x64-setup.exe --version X --tag vX --out latest.json
+   gh release create vX --repo Primnox/public --draft --title "Primnox vX" --notes-file notes.md <installer> latest.json
+   gh release edit vX --repo Primnox/public --draft=false --latest
+   ```
+
+   Never mark it a pre-release: `releases/latest` skips pre-releases, so installed copies
+   would not see it.
+5. Check that `https://github.com/Primnox/public/releases/latest/download/latest.json`
+   names the new version, and that the installer URL in it answers.
+
+## Released
+
+| Version | Date | Notes |
+|---|---|---|
+| 2.0.0-alpha | 2026-09-26 | First tester build, the first with the updater |
+| 2.0.0-alpha.1 | 2026-09-27 | Desktop control you can see and stop, fewer loops, `open_item`, Store apps start again |
+
 ## What testers see
 
 - **Update ready** in the title bar once a new version has downloaded — on the sign-in

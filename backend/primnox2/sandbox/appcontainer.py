@@ -487,12 +487,20 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
                 f'"{wrapper}"')
 
     if runtime == "shell":
+        # The script file runs, not the code pasted into the command line. The
+        # pasted form attached the capture redirect to the LAST command only:
+        # measured, `echo one & echo two` came back as "two", a two-line
+        # script as nothing, and a command's own `> file` was overridden.
         script = session_dir / "main.cmd"
-        script.write_text(code, encoding="utf-8", newline="")
+        body = code.replace("\r\n", "\n").replace("\n", "\r\n")
+        script.write_text("@echo off\r\n" + body, encoding="utf-8", newline="")
         comspec = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")
-        return f'"{comspec}" /c "{code} > "{stdout_path}" 2> "{stderr_path}""'
+        return f'"{comspec}" /c ""{script}" > "{stdout_path}" 2> "{stderr_path}""'
 
     raise ValueError(f"unknown runtime {runtime!r}")
+
+
+NO_HOME_NAME = "sandbox-cannot-reach-the-users-files"
 
 
 def _environment(session_dir: Path) -> dict:
@@ -519,14 +527,20 @@ def _environment(session_dir: Path) -> dict:
         "NUMBER_OF_PROCESSORS": os.environ.get("NUMBER_OF_PROCESSORS", "1"),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1",
-        # A home inside the execution's own directory. With none at all,
-        # Path.home() raises, and matplotlib — which looks for its config dir
-        # there on import — could not be imported in the sandbox, so charts
-        # were reported unavailable. Never the user's real profile.
-        "USERPROFILE": str(session_dir),
-        "HOME": str(session_dir),
+        # With no home at all, Path.home() raised and matplotlib could not be
+        # imported, so charts were reported unavailable. The home below is set
+        # but unreachable, so matplotlib's config goes in the execution's own
+        # directory. Measured 2026-09-27 in the AppContainer: pandas, matplotlib
+        # and a saved chart run, and `~/Desktop` is still refused.
         "MPLCONFIGDIR": str(session_dir / "temp"),
     }
+    # A home the sandbox cannot create. With none set, `~` stayed literal and
+    # "~/Desktop/PrimnoxTest" became a folder named `~` inside the sandbox:
+    # the run succeeded and the model told the user the folder was on their
+    # Desktop. Pointed here, reaching for the user's folders fails, with a
+    # path that says why.
+    no_home = rf"{system_root}\{NO_HOME_NAME}"
+    env.update(USERPROFILE=no_home, HOME=no_home, HOMEDRIVE=no_home[:2], HOMEPATH=no_home[2:])
     return env
 
 

@@ -1,6 +1,6 @@
 [package]
 name = "primnox2"
-version = "2.0.0-alpha"
+version = "2.0.0-alpha.1"
 description = "Primnox — a personal AI operating environment for your desktop"
 authors = ["Primnox"]
 license = "BUSL-1.1"

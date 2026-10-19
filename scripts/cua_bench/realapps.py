@@ -654,3 +654,10 @@ REAL_FAMILIES = {
 
 def generate(families: list[str] | None = None) -> list[Variant]:
     return [build() for name, build in REAL_FAMILIES.items() if not families or name in families]
+
+
+# Everyday requests in a person's own words (irl.py). Imported last: it builds
+# on the helpers above.
+from .irl import IRL_FAMILIES  # noqa: E402
+
+REAL_FAMILIES.update(IRL_FAMILIES)

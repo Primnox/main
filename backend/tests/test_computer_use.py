@@ -36,7 +36,7 @@ import pytest
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32", reason="Computer Use is Windows-only")
 
-from primnox2.computer import actions, grants, pointer
+from primnox2.computer import actions, cua_driver, grants, pointer
 from primnox2.computer import session as sessions, targets, tree
 from primnox2.computer import vision
 
@@ -406,8 +406,14 @@ POINTER_CONVERSATION = "conv_pointer_tests"
 
 
 @pytest.fixture
-def painted():
-    """A running overlay, torn down so no test inherits another's position."""
+def painted(monkeypatch):
+    """A running overlay, torn down so no test inherits another's position.
+
+    Primnox paints its own arrow only on a machine without the Cua Driver —
+    where there is one, the driver's `cua.default` cursor is shown instead
+    (computer/cursor.py) — so the driver is taken away for these tests.
+    """
+    monkeypatch.setattr(cua_driver, "available", lambda: False)
     pointer.shutdown()
     overlay = pointer.acquire()
     if overlay is None:
@@ -522,6 +528,27 @@ def test_the_pointer_leaves_when_the_grant_does(window, painted):
     active.close("test finished")
     time.sleep(0.3)
     assert not user32.IsWindowVisible(painted._hwnd)
+
+
+def test_a_pointer_started_after_another_stopped_calls_a_live_window_procedure(painted):
+    """Measured 2026-09-25: the process died with an access violation inside
+    the Esc watcher's keyboard hook, called from the pointer's ShowWindow.
+    The window class kept the first pointer's procedure after that pointer
+    stopped and it was collected; ctypes reused the memory for the hook, and
+    the next pointer's window messages ran the hook. The class must point at
+    a procedure that lives as long as the process."""
+    import gc
+
+    pointer.shutdown()
+    gc.collect()
+    second = pointer.acquire()
+    assert second is not None
+    GCLP_WNDPROC = -24
+    user32 = ctypes.windll.user32
+    user32.GetClassLongPtrW.restype = ctypes.c_void_p
+    user32.GetClassLongPtrW.argtypes = [ctypes.c_void_p, ctypes.c_int]
+    registered = user32.GetClassLongPtrW(second._hwnd, GCLP_WNDPROC)
+    assert registered == ctypes.cast(pointer._class_proc, ctypes.c_void_p).value
 
 
 def test_an_overlay_that_will_not_run_does_not_stop_the_work(window, monkeypatch):

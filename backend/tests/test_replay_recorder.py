@@ -60,6 +60,26 @@ def test_timeline_is_human_readable(conversation, scripted):
         "the timeline does not show the turn reaching streaming"
 
 
+def test_a_run_of_streamed_thoughts_is_one_line_of_the_timeline(conversation):
+    """Measured 2026-09-25: one thought of a local model was 232 lines of a
+    317-line timeline, one per streamed chunk, burying the tool calls."""
+    from primnox2.kernel.events import bus
+
+    turn = turns.create_turn(conversation, "think a lot")
+    tid = turn["turn_id"]
+    recorder.watch(tid)
+    for chunk in ("The", " user wants", " a sun."):
+        bus.emit("thinking", {"text": chunk}, conversation_id=conversation, turn_id=tid)
+    recorder.note(tid, "provider", action="stream_completion", messages=4, tokens=180)
+    for chunk in ("Draw", " it."):
+        bus.emit("thinking", {"text": chunk}, conversation_id=conversation, turn_id=tid)
+
+    thoughts = [line for line in recorder.timeline(tid) if "thinking" in line]
+    assert len(thoughts) == 2, thoughts
+    assert '×3' in thoughts[0] and '"The user wants a sun."' in thoughts[0]
+    assert '×2' in thoughts[1] and '"Draw it."' in thoughts[1]
+
+
 def test_notes_capture_what_events_do_not(conversation):
     """Provider calls and transactions are not events, and are exactly what
     you need when reconstructing a turn."""

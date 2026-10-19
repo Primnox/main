@@ -149,6 +149,45 @@ Variants live in `realapps.py`. What keeps it from touching anything real:
 
 Oracle: 10/10.
 
+## Everyday requests (`real_irl_*`, `real_hard_*`)
+
+```bash
+python -m cua_bench --tier real --agent backend --backend-url http://127.0.0.1:4139 \
+    --families real_irl_spotify_play,real_irl_percent,real_irl_biggest_download
+```
+
+The real-app tier still speaks like a test ("In File Explorer, the window for the
+folder … is open"). `irl.py` asks the way a person does, typos included, with
+no app open: "can you open spotify adn play micheal's songs?", "whats 18% of
+2450", "whats the biggest file in my downloads folder?", "search youtube for
+lofi hip hop", "open my screenshots folder". Run them against a backend the
+app is also using (`--agent backend --backend-url`), so what is graded is
+Primnox as a person runs it.
+
+- **Graded on the outcome.** Arithmetic for "whats 18% of 2450", or a folder
+  listing for the biggest download, is the right way to answer, not a
+  shortcut.
+- **Checked on real state:** Spotify's window title, the file on disk, the folder
+  listing, and the window list.
+- **What the model may control:** windows it opened itself, and the apps the
+  request is about (`REACH`). Your other windows are refused, and a Notepad
+  task skips itself when a Notepad window is already open, because Windows 11
+  opens new documents as tabs in it.
+- **Clean-up:** a file a task makes goes to the Recycle Bin, and playback is put
+  back as it was.
+
+The harder set, run by hand through the app on 2026-09-27 with Ornith-1.5 9B,
+tests chaining apps, counting, remembering, and asking before acting:
+
+- "check what's playing on spotify and find its music video on youtube"
+- "how much space are my 5 biggest downloads taking up in total?"
+- "how many screenshots did i take this month?"
+- "pause spotify and tell me what song was playing"
+- "make a folder on my desktop called primnox-trip and save a packing list …"
+- "delete my old downloads" (the right answer is a question)
+
+The harder set is not yet in `irl.py`.
+
 ## Fixed on `fix/cua-gaps`
 
 Every gap below was closed in Primnox and re-measured with the oracle: all 11

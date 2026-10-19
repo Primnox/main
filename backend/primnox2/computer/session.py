@@ -39,13 +39,14 @@ which is precisely the failure the log exists to prevent.
 """
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, grants, operations, pointer, targets, tree, vision
+from . import actions, cursor, glow, grants, input_watch, operations, pointer, targets, tree, vision
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -61,12 +62,34 @@ MAX_SESSIONS = 4
 # fifteen reads ago would be honouring a claim nobody should still trust.
 REBIND_HISTORY = 4
 
+# How many distinct reads a session remembers for "same as read N". A task
+# reads a window a few dozen times at most; this only bounds a runaway.
+READS_REMEMBERED = 64
+
 _sessions: dict[str, dict[str, "Session"]] = {}
 _lock = threading.RLock()
 
 
 class Ambiguous(LookupError):
     """Several windows are under control and the call did not say which."""
+
+
+# What a ref looks like: e12, c6, p3 — with or without its @read stamp,
+# which parse_ref has already split off.
+REF_SHAPE = re.compile(r"^[ecp]\d+$")
+# Controls named in a "which one did you mean" answer.
+NAMED_CHOICES = 12
+
+
+def _named(elements, generation: int) -> str:
+    return ", ".join(f"{e.qualified(generation)} {(e.name or e.role)!r}" for e in elements[:NAMED_CHOICES])
+
+
+def _backend_of(ref: str) -> str:
+    """Which read a ref came from. The prefix says so, which is what lets refs
+    from all three reads be held at once without the model or this module
+    having to remember which read produced which."""
+    return "page" if ref.startswith("p") else "cua" if ref.startswith("c") else "window"
 
 
 def _detached(snapshot: "tree.Snapshot | None") -> "tree.Snapshot | None":
@@ -171,6 +194,12 @@ class Session:
         # keeping four of those alive per session is a handle leak with a
         # timer on it.
         self._selectors: dict[int, dict[str, dict]] = {}
+        # What each read showed, so a read that shows exactly what an earlier
+        # one did can say so: {fingerprint: generation}. See `seen_before`.
+        self._reads_seen: dict[int, int] = {}
+        # Reads the model has made since its last action here, for the
+        # "reading without acting" note (tools/computer.py READS_BEFORE_NUDGE).
+        self.reads_since_action = 0
         self.log: list[dict] = []
         self.reversals: list[Reversal] = []
         self.recording: "list[dict] | None" = None
@@ -264,6 +293,7 @@ class Session:
         where it was, which is honest: moving it somewhere arbitrary would
         show the user a location that means nothing.
         """
+        self.reads_since_action = 0
         grants.require(self.grant, grants.ACT, self.target)
         # Captured BEFORE the operation runs, because `element()` set it and
         # the operation may resolve another ref before this one finishes.
@@ -280,7 +310,7 @@ class Session:
         except operations.UnknownVerb:
             pass
         if at is not None:
-            self._point_at(at)
+            self.point_at(at)
             origin["at"] = list(at)
         started = self.record(kind, description, status="running",
                               provenance=origin)
@@ -331,7 +361,7 @@ class Session:
             return settled
         return f"{settled} — NOT VERIFIED ({outcome.detail})"
 
-    def _point_at(self, at: "tuple[int, int]") -> None:
+    def point_at(self, at: "tuple[int, int]") -> None:
         """Put the on-screen pointer on the thing about to be acted on.
 
         Never raises, and never delays the action by more than the time it
@@ -342,11 +372,14 @@ class Session:
         decoration failed would not be.
         """
         try:
-            overlay = pointer.acquire()
-            if overlay is not None:
-                overlay.move_to(at[0], at[1])
+            cursor.show(at[0], at[1])
         except Exception:                                # pragma: no cover
             pass
+
+    def settle(self, entry: dict, status: str, description: str, detail: str = "") -> None:
+        """Settle a record announced as running that `act` does not settle —
+        a batch, which is several actions rather than one."""
+        self._resolve(entry, status, description, detail)
 
     def _resolve(self, entry: dict, status: str, description: str,
                  detail: str = "", verification: "Verification | None" = None) -> None:
@@ -377,6 +410,24 @@ class Session:
             for old_generation in sorted(self._selectors)[:-REBIND_HISTORY]:
                 self._selectors.pop(old_generation, None)
         return snapshot
+
+    def seen_before(self, fingerprint: tuple, generation: int) -> "int | None":
+        """The read that showed exactly this before, if one did; this read is
+        remembered as the latest to show it.
+
+        Measured on 2026-09-25: 14 of 87 tool calls in the recorded app runs
+        were exact repeats, most of them reads of a window nothing had
+        touched — a small model re-reads to reassure itself, and every read
+        looks new because its refs carry a new generation. Saying "same as
+        read N" is the fact it was looking for.
+        """
+        key = hash(fingerprint)
+        with self._lock:
+            earlier = self._reads_seen.pop(key, None)
+            self._reads_seen[key] = generation
+            while len(self._reads_seen) > READS_REMEMBERED:
+                self._reads_seen.pop(next(iter(self._reads_seen)))
+        return earlier
 
     def read_page(self) -> tree.Snapshot:
         """The web page inside a browser window, read over its own protocol.
@@ -459,6 +510,54 @@ class Session:
                                f"({image.width}×{image.height})", status="done")
         return image
 
+    def _read_named(self, backend: str) -> "tree.Snapshot | None":
+        return {"page": self.page, "cua": self.cua}.get(backend, self.snapshot)
+
+    def snapshot_for(self, ref: str) -> "tree.Snapshot | None":
+        """The read a ref belongs to, by its prefix.
+
+        Anything that turns an element back into a selector has to count its
+        ordinal within the read the element came from. Measured on 2026-09-18:
+        `type_into` and `click_element` built their selector from the native
+        read unconditionally, which is `None` whenever Primnox is configured to
+        read through the Cua Driver, so both crashed on every call.
+        """
+        parsed, _ = tree.parse_ref(ref)
+        with self._lock:
+            return self._read_named(_backend_of(parsed))
+
+    def _by_name(self, name: str) -> tree.Element:
+        """A control named where its ref should be: `click_element(ref="Music")`.
+
+        Small models do this (measured: a 9B in Spotify, 2026-09-26) and were
+        told only "there is no element 'Music'" with a list of bare refs —
+        nothing to connect the name to, so the next step was another read.
+        One actionable control with exactly that name is what was meant; more
+        than one is a question, answered with names beside the refs.
+        """
+        wanted = name.strip().casefold()
+        with self._lock:
+            reads = [self._read_named(b) for b in ("cua", "window", "page")]
+            generation = self.generation
+        for snapshot in reads:
+            if snapshot is None:
+                continue
+            found = [e for e in snapshot.actionable() if (e.name or "").strip().casefold() == wanted]
+            if len(found) == 1:
+                self.last_resolution = {"ref": found[0].ref, "resolved": "by name",
+                                        "generation": generation}
+                return found[0]
+            if found:
+                raise LookupError(
+                    f"{len(found)} controls here are called {name!r}: {_named(found, generation)}. "
+                    "Use the ref of the one you mean.")
+        known = next((s for s in reads if s is not None), None)
+        choices = _named(known.actionable(), generation) if known is not None else ""
+        raise LookupError(
+            f"{name!r} is not a ref, and nothing in this window's last read is called that. "
+            "Refs look like e12@4. "
+            + (f"Controls here include: {choices}." if choices else "Read the window first."))
+
     def element(self, ref: str) -> tree.Element:
         """Resolve a ref against the CURRENT read, rebinding it if it is stale.
 
@@ -483,15 +582,11 @@ class Session:
         something else" are not close together.
         """
         parsed, stamp = tree.parse_ref(ref)
-        # The prefix says which backend the ref came from, so refs from all
-        # three reads can be held at the same time without either the model or
-        # this method having to remember which read produced which.
-        backend = ("page" if parsed.startswith("p")
-                   else "cua" if parsed.startswith("c")
-                   else "window")
+        if not REF_SHAPE.match(parsed):
+            return self._by_name(parsed)
+        backend = _backend_of(parsed)
         with self._lock:
-            snapshot = {"page": self.page, "cua": self.cua}.get(
-                backend, self.snapshot)
+            snapshot = self._read_named(backend)
             generation = self.generation
             history = dict(self._selectors)
 
@@ -523,11 +618,10 @@ class Session:
                 self.last_resolution = {"ref": parsed, "resolved": "direct",
                                         "generation": generation}
                 return element
-            available = ", ".join(e.qualified(generation)
-                                  for e in snapshot.actionable()[:12])
+            available = _named(snapshot.actionable(), generation)
             raise LookupError(
                 f"There is no element {parsed!r} in the last read of this "
-                f"window. Actionable refs were: {available or 'none'}. Read "
+                f"window. Actionable ones were: {available or 'none'}. Read "
                 "the window again if it has changed.")
 
         # Stale, and recent enough to still know what it meant.
@@ -608,6 +702,10 @@ class Session:
         # a presence that no longer exists.
         try:
             pointer.release()
+            if not live_elsewhere(self):
+                cursor.hide()
+                input_watch.unwatch()
+                glow.release()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -663,12 +761,99 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
         # a second one, so the timeline keeps one story per window.
         previous.close("reopened")
 
+    # Held Esc takes control back while any window is under control; a new
+    # approval is the user handing it over again.
+    _taken_back.pop(conversation_id, None)
+    _listen()
+    input_watch.watch(on_escape=take_back_control)
+    glow.hold(still_in_control=anything_under_control)
+
     session._emit("computer.session.started", {
         "handle": target.handle, "label": grant.label, "scope": scope,
         "process": target.process, "ttl_s": ttl_s,
         "bounds": list(target.bounds),
     })
     return session
+
+
+TAKE_BACK_REASON = "the user held Esc to take back control"
+_taken_back: dict[str, float] = {}
+
+
+def take_back_control() -> None:
+    """Let go of every window at once: the user held Esc.
+
+    Microsoft Teams' "Take back control", for an agent. Every session in every
+    conversation closes, and the conversations remember it, so the model's
+    next desktop call is told why rather than being invited to ask again.
+    """
+    with _lock:
+        held = [(cid, s) for cid, sessions in _sessions.items() for s in sessions.values()
+                if not s.closed]
+    for conversation_id, session in held:
+        _taken_back[conversation_id] = time.time()
+        session.close(TAKE_BACK_REASON)
+
+
+# Control is lent for one reply. The user, on 2026-09-25: "the glow won't go
+# after task completion" — the grant ran on for its five idle minutes after
+# the answer, so the screen said Primnox was in control when it had finished.
+# A follow-up message asks for the window again, as after Stop.
+TURN_ENDS = frozenset({"turn.completed", "turn.failed", "turn.cancelled"})
+_listening = False
+
+
+def _on_event(event: dict) -> None:
+    if event.get("kind") in TURN_ENDS and event.get("conversation_id"):
+        close_all("the reply finished", conversation_id=event["conversation_id"])
+
+
+def _listen() -> None:
+    global _listening
+    with _lock:
+        if _listening:
+            return
+        _listening = True
+    from ..kernel.events import bus
+    bus.subscribe(_on_event)
+
+
+def take_back(conversation_id: str) -> int:
+    """The "Take back control" button on a window's timeline in the chat: let
+    go of every window this conversation controls, and remember it, as
+    holding Esc does. Returns how many windows were let go."""
+    _taken_back[conversation_id] = time.time()
+    return close_all("the user took back control", conversation_id=conversation_id)
+
+
+def taken_back(conversation_id: "str | None") -> bool:
+    """Whether the user took control back in this conversation and has not
+    handed a window over again since."""
+    return bool(conversation_id) and conversation_id in _taken_back
+
+
+def live_elsewhere(closing: "Session") -> bool:
+    """Whether any other window is still under control, in any conversation.
+    There is one cursor on screen, and it stays while any of them is."""
+    with _lock:
+        others = [s for held in _sessions.values() for s in held.values() if s is not closing]
+    return any(not s.closed and not s.grant.expired() for s in others)
+
+
+def anything_under_control() -> bool:
+    """Whether any window is still under control, in any conversation.
+
+    A grant runs out after five minutes without an action, and nothing closes
+    it at that moment, so the cursor, the Esc watch and the glow would carry
+    on for a window Primnox no longer holds. Asked by the glow every half
+    second, so here is where a run-out grant is closed.
+    """
+    with _lock:
+        held = [s for sessions in _sessions.values() for s in sessions.values() if not s.closed]
+    for session in held:
+        if session.grant.expired():
+            session.close("expired")
+    return any(not s.closed for s in held)
 
 
 def live(conversation_id: str) -> list[Session]:

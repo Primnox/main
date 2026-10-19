@@ -173,11 +173,15 @@ def test_stale_interpreter_grants_reprovision_a_configured_profile(monkeypatch):
     assert appcontainer.ensure_provisioned() and calls == [1]
 
 
-def test_the_sandbox_has_a_home_inside_its_own_directory(tmp_path):
-    """No home at all made Path.home() raise, and matplotlib could not import."""
+def test_the_sandbox_home_is_unreachable_and_matplotlib_config_is_its_own(tmp_path):
+    """No home at all made Path.home() raise, and matplotlib could not import.
+    The home is set but unreachable, so `~/Desktop` fails instead of landing in
+    the sandbox (test_sandbox_reach_is_honest.py); matplotlib's config goes in
+    the execution's own directory."""
     from primnox2.sandbox import appcontainer
     env = appcontainer._environment(tmp_path)
-    assert env["USERPROFILE"] == str(tmp_path) and env["HOME"] == str(tmp_path)
+    assert env["USERPROFILE"] == env["HOME"]
+    assert env["USERPROFILE"].endswith(appcontainer.NO_HOME_NAME)
     assert env["MPLCONFIGDIR"].startswith(str(tmp_path))
 
 

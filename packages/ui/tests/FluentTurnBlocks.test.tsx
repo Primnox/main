@@ -118,6 +118,14 @@ describe('QuestionPrompt', () => {
     expect(onAnswer).toHaveBeenCalledWith('q1', 'q4');
   });
 
+  it('says so when an answer could not be sent, and offers the options again', async () => {
+    const onAnswer = vi.fn().mockRejectedValue(new Error('The question has expired.'));
+    wrap(<QuestionPrompt question={QUESTION} onAnswer={onAnswer} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Q4' }));
+    expect(await screen.findByText('The question has expired.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Q3' })).toBeEnabled();
+  });
+
   it('stops offering options once answered', () => {
     wrap(<QuestionPrompt question={{ ...QUESTION, answered: 'q3' }} onAnswer={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Q3' })).not.toBeInTheDocument();
