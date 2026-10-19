@@ -319,13 +319,13 @@ def ask(new: str, old: str) -> Verdict | None:
 
 
 # ── Recording ────────────────────────────────────────────────────────────────
-def _record(job: Job, cand: dict, verdict: Verdict, applied: bool) -> None:
+def _record(job: Job, cand: dict, verdict: Verdict, applied: bool, *, model: str | None = None) -> None:
     try:
         with db.tx() as c:
             c.execute(
                 "INSERT INTO memory_verifications (ts,model,new_id,old_id,new_text,old_text,"
                 "similarity,relation,confidence,applied,ms) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                (int(time.time() * 1000), model_name(), job.new_id, cand["id"], job.text,
+                (int(time.time() * 1000), model or model_name(), job.new_id, cand["id"], job.text,
                  cand["text"], cand["sim"], verdict.relation, verdict.confidence,
                  int(applied), verdict.ms))
     except Exception:

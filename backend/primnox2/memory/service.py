@@ -200,10 +200,10 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         result, pending, job = _file(text, category, provenance, conversation_id, turn_id)
     bus.deferred_fanout(pending)
     # After the lock and the return value are settled: the answer comes later.
-    # With the memory head installed it has the last word, and asks the
-    # verifier's model itself where it is unsure (memory/head.py).
+    # With the memory judge on, Gemma has the last word, and looks again with
+    # its reasoning on where it is unsure (memory/head.py).
     if result["stored"] and head.available():
-        head.submit(head.Job(result["id"], text))
+        head.submit(head.Job(result["id"], text, fallback=job))
     else:
         verifier.submit([job])
     return result

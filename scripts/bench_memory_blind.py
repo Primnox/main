@@ -52,12 +52,12 @@ Arms:
                   scenario's load. Prints calls per save and latency per question.
                   --verify-log FILE appends every question and answer, labelled
                   with the dataset's truth, as JSONL.
-  --head DIR      memory.head: the trained memory head (a Laya checkpoint in DIR)
-                  has the last word on what each save replaced, asking the
-                  verifier's model where it is unsure (memory.head_supervise; set
-                  PRIMNOX2_MEMORY_VERIFY_MODEL to choose it). Each save is judged
-                  before the next is made, as messages seconds apart are in the
-                  app. Prints comparisons per save and the time they took.
+  --head [MODEL]  memory.head: the memory judge, an Ollama model (default
+                  gemma4:26b-a4b-it-q4_K_M), has the last word on what each save
+                  replaced, looking again with its reasoning on where it is unsure
+                  (memory.head_supervise). Each save is judged before the next is
+                  made, as messages seconds apart are in the app. Prints
+                  comparisons per save and the time they took.
   --mcnemar A B   paired exact McNemar test between two `--json` outputs.
 
 Usage:
@@ -190,7 +190,7 @@ def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = Fa
         os.environ["PRIMNOX2_MEMORY_LLM_VERIFY"] = "1"
     if head_model:
         os.environ["PRIMNOX2_MEMORY_HEAD"] = "1"
-        os.environ["PRIMNOX2_MEMORY_HEAD_MODEL"] = str(Path(head_model).resolve())
+        os.environ["PRIMNOX2_MEMORY_HEAD_MODEL"] = head_model
     # Whatever is on, as the app ships it (the arms are on by default), is waited for:
     # nothing is scored against the word-rules fallback while the encoder warms up.
     from primnox2.settings import tunables
@@ -210,7 +210,7 @@ def enable_arms(embeddings: str | None, actor_guard: bool, llm_verify: bool = Fa
     if tunables.get("memory.head"):
         from primnox2.memory import head
         if not head.prepare():
-            raise SystemExit(f"the memory head could not be loaded from {head.model_path()}; "
+            raise SystemExit(f"the memory judge {head.model_name()} could not be reached in Ollama; "
                              "refusing to score the rules under its name")
 
 
@@ -396,15 +396,15 @@ def report(results: list[dict], show_misses: bool) -> None:
 
     hd = [r["judged"] for r in results if r.get("judged")]
     if hd:
-        th = {k: sum(h[k] for h in hd) for k in ("jobs", "scored", "escalated", "retired", "restored",
-                                                  "failed", "seconds")}
+        th = {k: sum(h.get(k, 0) for h in hd) for k in ("jobs", "scored", "unanswered", "escalated", "retired",
+                                                         "restored", "failed", "ms", "seconds")}
         saves = sum(r["loaded"]["statements"] for r in results)
         print(f"\nmemory head: {th['jobs']} saves judged of {saves}, {th['scored']} comparisons "
               f"({th['scored'] / max(1, th['jobs']):.1f} per save), {th['retired']} retired, "
-              f"{th['restored']} rule retirements undone, {th['escalated']} sent to the supervisor, "
-              f"{th['failed']} failed")
+              f"{th['restored']} rule retirements undone, {th['escalated']} given a second look, "
+              f"{th['unanswered']} unanswered, {th['failed']} failed")
         print(f"  {th['seconds']:.0f} s judging, {1000 * th['seconds'] / max(1, th['scored']):.0f} ms per comparison "
-              f"on {hd[0].get('device')}")
+              f"({th['ms'] / max(1, th['scored'] - th['unanswered']):.0f} ms per first look) on {hd[0].get('device')}")
 
     if show_misses:
         print("\nmisses (DEV ONLY)")
@@ -471,8 +471,8 @@ def main() -> int:
                     help="memory.llm_verify: the local model checks uncertain updates in the background "
                          "(needs Ollama; the queue is drained before each scenario is scored).")
     ap.add_argument("--verify-log", help="append each verifier question and answer to this JSONL file")
-    ap.add_argument("--head", metavar="DIR",
-                    help="memory.head: the trained memory head in DIR has the last word on updates")
+    ap.add_argument("--head", metavar="MODEL", nargs="?", const="gemma4:26b-a4b-it-q4_K_M",
+                    help="memory.head: the memory judge (an Ollama model, default Gemma 4) has the last word on updates")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
@@ -502,7 +502,7 @@ def main() -> int:
               f"{' embeddings=' + args.embeddings if args.embeddings else ''}"
               f"{' actor-guard' if args.actor_guard else ''}"
               f"{' llm-verify' if args.llm_verify else ''}"
-              f"{' head=' + Path(args.head).name if args.head else ''}")
+              f"{' head=' + args.head if args.head else ''}")
     t = time.perf_counter()
     results = [run_scenario(sc, args.load, args.query, args.model, args.verify_log) for sc in data]
     import primnox2

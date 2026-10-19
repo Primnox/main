@@ -214,39 +214,40 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Each is a model call, most similar first, stopping at the first the model "
        "says is replaced. More finds updates the encoder ranked lower."),
     _t("memory.head", 0, int, 0, 1,
-       "Let the memory head, a small trained model, have the last word on which "
-       "older memories a new one replaced. 1 is on. Needs the model installed "
-       "(PRIMNOX2_MEMORY_HEAD_MODEL, about 800 MB) and the laya package.",
-       "A save is still stored and judged by the rules at once; seconds later, in "
-       "the background, the head retires what they missed and undoes retirements "
-       "it does not back. On the blind set it noticed 85% of real changes against "
-       "the rules' 55%, with 2 wrong retirements in 112. Costs about 0.4 s of CPU "
-       "per comparison, ~10 per save. Without the model it does nothing and saves "
-       "go to the verifier as before."),
+       "Let the local Gemma 4 have the last word on which older memories a new one "
+       "replaced. 1 is on. Needs Ollama with the model pulled "
+       "(PRIMNOX2_MEMORY_HEAD_MODEL, default gemma4:26b-a4b-it-q4_K_M, about 17 GB).",
+       "A save is still stored and judged by the rules at once; in the background "
+       "Gemma then retires what they missed and undoes retirements it does not back. "
+       "Each comparison is one short Gemma call (seconds, against 47 ms for the trained "
+       "head it replaced), about ten per save, and it shares the GPU with chat. "
+       "With Ollama down or the model missing it does nothing and saves go to the "
+       "verifier as before."),
     _t("memory.head_threshold", 0.5, float, 0.0, 1.0,
-       "Probability of 'replaces' at which the head retires an older memory.",
+       "Probability of 'replaces', read from the tokens Gemma weighed, at which an "
+       "older memory is retired.",
        "Fixed in advance at 0.5 and never tuned on a test set. Lower retires more "
        "real updates and more true facts; higher leaves more stale memories standing."),
     _t("memory.head_candidates", 15, int, 1, 100,
-       "Most similar standing memories the head compares each save with.",
+       "Most similar standing memories each save is compared with.",
        "Top 15 reached 80% of real replacements at 200 memories, top 50 93%; each "
-       "is one comparison (about 0.4 s on CPU)."),
+       "is one Gemma call."),
     _t("memory.head_linked", 12, int, 0, 100,
        "Further memories compared because they share a named person or thing with "
        "the save, beyond the similarity cap.",
        "What catches one statement ending several ('we broke up' and 'weekend trips "
        "with Tom'). Zero compares by similarity alone."),
     _t("memory.head_supervise", 1, int, 0, 1,
-       "Ask the verifier's model about pairs the head is unsure of. 1 is on.",
-       "Its answer overrides the head only when it is at least "
-       "memory.llm_verify_confidence sure; letting it override at will added errors "
-       "on the development pairs. Off, the head decides alone. Safety facts are "
-       "never retired by the head alone either way."),
+       "Have Gemma look again, reasoning first, at pairs it is unsure of. 1 is on.",
+       "The second look overrides the first only when it is at least "
+       "memory.llm_verify_confidence sure. It costs half a minute or so a pair, so "
+       "it is kept to the unsure band. Off, the first look decides alone. Safety "
+       "facts are never retired on the first look alone either way."),
     _t("memory.head_unsure", 0.3, float, 0.0, 0.5,
-       "How far from the threshold the head's probability may be and still count as "
+       "How far from the threshold Gemma's probability may be and still count as "
        "unsure (0.3 means 0.2 to 0.8).",
-       "Wider asks the verifier's model more often. On the development pairs 0.2-0.8 "
-       "escalated 4% of decisions and held 14 of the head's 17 errors."),
+       "Wider sends more pairs to the second look. Gemma's first-look probabilities "
+       "sit near 0 or 1 for most pairs, so few land in the band."),
 
     # ── Assets ───────────────────────────────────────────────────────────
     _t("assets.chunk_chars", 1200, int, 200, 20_000,
