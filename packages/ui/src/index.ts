@@ -69,3 +69,6 @@ export * from './lib/on-device';
 export * from './lib/files';
 export { AssetChips, ComputerTimeline, ExecutionRun, PlanNote, Reasoning, ToolCallRow } from './components/FluentProcessBlocks';
 export * from './lib/line-diff';
+
+// ── Study ───────────────────────────────────────────────────────────────────
+export * from './study';

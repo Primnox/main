@@ -1,0 +1,1310 @@
+{
+ "title": "AVL rotations",
+ "level": "beginner",
+ "engine": {
+  "name": "avl",
+  "params": {},
+  "ops": [
+   {
+    "op": "insert",
+    "args": {
+     "key": 30
+    }
+   },
+   {
+    "op": "insert",
+    "args": {
+     "key": 20
+    }
+   },
+   {
+    "op": "insert",
+    "args": {
+     "key": 10
+    }
+   },
+   {
+    "op": "insert",
+    "args": {
+     "key": 40
+    }
+   },
+   {
+    "op": "insert",
+    "args": {
+     "key": 50
+    }
+   },
+   {
+    "op": "insert",
+    "args": {
+     "key": 35
+    }
+   }
+  ]
+ },
+ "beats": [
+  {
+   "index": 0,
+   "beat": {
+    "steps": [
+     0,
+     0
+    ],
+    "say": "Insert 30. It becomes the root.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      }
+     ],
+     "links": [],
+     "highlight": [
+      "n30"
+     ],
+     "width": 116,
+     "height": 116
+    }
+   ],
+   "durationS": 2.85,
+   "stepOffsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 1,
+   "beat": {
+    "steps": [
+     1,
+     1
+    ],
+    "say": "Insert 20. Walk 30, then place it.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n30",
+       "dst": "n20",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n20"
+     ],
+     "width": 180,
+     "height": 192
+    }
+   ],
+   "durationS": 3.225,
+   "stepOffsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 2,
+   "beat": {
+    "steps": [
+     2,
+     3
+    ],
+    "say": "Insert 10. Walk 30 \u2192 20, then place it. 30 is out of balance (+2). This is the left-left case.",
+    "draw": [
+     {
+      "id": "note",
+      "shape": "callout",
+      "text": "Left side is two levels taller",
+      "near": "n30"
+     }
+    ],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "30 is out of balance. Which move fixes it?",
+     "choices": [
+      {
+       "text": "Rotate right at 30",
+       "expect": {
+        "kind": "rotate_right",
+        "at": 30
+       }
+      },
+      {
+       "text": "Rotate left at 30",
+       "expect": {
+        "kind": "rotate_left",
+        "at": 30
+       }
+      },
+      {
+       "text": "Rotate left at 20, then right at 30",
+       "expect": {
+        "kind": "rotate_left",
+        "at": 20
+       }
+      }
+     ],
+     "answer": 0
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "note",
+       "shape": "callout",
+       "x": 236,
+       "y": 32,
+       "w": 200,
+       "h": 64,
+       "text": "Left side is two levels taller",
+       "kind": "library"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n20",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n10"
+     ],
+     "width": 468,
+     "height": 268
+    },
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "note",
+       "shape": "callout",
+       "x": 236,
+       "y": 32,
+       "w": 200,
+       "h": 64,
+       "text": "Left side is two levels taller",
+       "kind": "library"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n20",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n30"
+     ],
+     "width": 468,
+     "height": 268
+    }
+   ],
+   "durationS": 8.1,
+   "stepOffsets": [
+    0.0,
+    4.05
+   ]
+  },
+  {
+   "index": 3,
+   "beat": {
+    "steps": [
+     4,
+     4
+    ],
+    "say": "Rotate right at 30. 20 moves up, and the keys stay in the same order.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n30",
+      "n20"
+     ],
+     "width": 244,
+     "height": 192
+    }
+   ],
+   "durationS": 6.225,
+   "stepOffsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 4,
+   "beat": {
+    "steps": [
+     5,
+     5
+    ],
+    "say": "Insert 40. Walk 20 \u2192 30, then place it.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n40"
+     ],
+     "width": 308,
+     "height": 268
+    }
+   ],
+   "durationS": 3.975,
+   "stepOffsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 5,
+   "beat": {
+    "steps": [
+     6,
+     7
+    ],
+    "say": "Insert 50. Walk 20 \u2192 30 \u2192 40, then place it. 30 is out of balance (-2). This is the right-right case.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "30 is out of balance. Which move fixes it?",
+     "choices": [
+      {
+       "text": "Rotate right at 30",
+       "expect": {
+        "kind": "rotate_right",
+        "at": 30
+       }
+      },
+      {
+       "text": "Rotate left at 30",
+       "expect": {
+        "kind": "rotate_left",
+        "at": 30
+       }
+      },
+      {
+       "text": "Rotate right at 40, then left at 30",
+       "expect": {
+        "kind": "rotate_right",
+        "at": 40
+       }
+      }
+     ],
+     "answer": 1
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n50"
+     ],
+     "width": 372,
+     "height": 344
+    },
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n30"
+     ],
+     "width": 372,
+     "height": 344
+    }
+   ],
+   "durationS": 8.85,
+   "stepOffsets": [
+    0.0,
+    4.425
+   ]
+  },
+  {
+   "index": 6,
+   "beat": {
+    "steps": [
+     8,
+     8
+    ],
+    "say": "Rotate left at 30. 40 moves up, and the keys stay in the same order.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n30",
+      "n40"
+     ],
+     "width": 372,
+     "height": 268
+    }
+   ],
+   "durationS": 6.225,
+   "stepOffsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 7,
+   "beat": {
+    "steps": [
+     9,
+     10
+    ],
+    "say": "Insert 35. Walk 20 \u2192 40 \u2192 30, then place it. 20 is out of balance (-2). This is the right-left case.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "20 is out of balance. Which move fixes it?",
+     "choices": [
+      {
+       "text": "Rotate right at 20",
+       "expect": {
+        "kind": "rotate_right",
+        "at": 20
+       }
+      },
+      {
+       "text": "Rotate left at 20",
+       "expect": {
+        "kind": "rotate_left",
+        "at": 20
+       }
+      },
+      {
+       "text": "Rotate left at 10, then right at 20",
+       "expect": {
+        "kind": "rotate_left",
+        "at": 10
+       }
+      },
+      {
+       "text": "Rotate right at 40, then left at 20",
+       "expect": {
+        "kind": "rotate_right",
+        "at": 40
+       }
+      }
+     ],
+     "answer": 3
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n35",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "35",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 352,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n35",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n35"
+     ],
+     "width": 436,
+     "height": 344
+    },
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n35",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "35",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 352,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n35",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n20"
+     ],
+     "width": 436,
+     "height": 344
+    }
+   ],
+   "durationS": 8.85,
+   "stepOffsets": [
+    0.0,
+    4.425
+   ]
+  },
+  {
+   "index": 8,
+   "beat": {
+    "steps": [
+     11,
+     12
+    ],
+    "say": "Rotate right at 40 to straighten the bend. Rotate left at 20. 30 moves up, and the keys stay in the same order.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n35",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "35",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 352,
+       "y": 260,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n20",
+       "dst": "n30",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n35",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n40",
+      "n30"
+     ],
+     "width": 436,
+     "height": 344
+    },
+    {
+     "objects": [
+      {
+       "id": "n10",
+       "shape": "tree_node",
+       "x": 32,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "10",
+       "kind": "engine"
+      },
+      {
+       "id": "n20",
+       "shape": "tree_node",
+       "x": 96,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "20",
+       "kind": "engine"
+      },
+      {
+       "id": "n30",
+       "shape": "tree_node",
+       "x": 160,
+       "y": 32,
+       "w": 52,
+       "h": 52,
+       "text": "30",
+       "kind": "engine"
+      },
+      {
+       "id": "n35",
+       "shape": "tree_node",
+       "x": 224,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "35",
+       "kind": "engine"
+      },
+      {
+       "id": "n40",
+       "shape": "tree_node",
+       "x": 288,
+       "y": 108,
+       "w": 52,
+       "h": 52,
+       "text": "40",
+       "kind": "engine"
+      },
+      {
+       "id": "n50",
+       "shape": "tree_node",
+       "x": 352,
+       "y": 184,
+       "w": 52,
+       "h": 52,
+       "text": "50",
+       "kind": "engine"
+      }
+     ],
+     "links": [
+      {
+       "src": "n20",
+       "dst": "n10",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n20",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n30",
+       "dst": "n40",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n35",
+       "label": "",
+       "kind": "edge"
+      },
+      {
+       "src": "n40",
+       "dst": "n50",
+       "label": "",
+       "kind": "edge"
+      }
+     ],
+     "highlight": [
+      "n20",
+      "n30"
+     ],
+     "width": 436,
+     "height": 268
+    }
+   ],
+   "durationS": 9.225,
+   "stepOffsets": [
+    0.0,
+    4.612
+   ]
+  }
+ ]
+}

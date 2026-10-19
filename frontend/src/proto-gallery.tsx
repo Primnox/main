@@ -22,6 +22,7 @@ import FamiliarityDesignProto from './components/proto/familiarity-design'
 import { LongRunningAgentsDemo } from './components/proto/long-running-agents/Demo'
 import { BenchmarkRoadmapDemo } from './components/proto/benchmark-roadmap'
 import { FluentFoundationDemo } from './components/proto/fluent-foundation/Demo'
+import { StudyPipelineDemo } from './components/proto/study-pipeline/Demo'
 
 // The thirteen research units each built a prototype in isolation, on its own
 // port, against its own mock data. That was right for producing them and wrong
@@ -147,6 +148,15 @@ const PROTOS: Proto[] = [
     title: 'Fluent foundation',
     blurb: 'Theme tokens, radius, and shadow proved against real Fluent v9 components.',
     render: () => <FluentFoundationDemo />,
+  },
+  // Also infrastructure (unit 0): the study module's lesson renderer, playing
+  // a lesson the backend drawing pipeline built from its AVL engine.
+  {
+    id: 'study-pipeline',
+    unit: 0,
+    title: 'Study drawing pipeline',
+    blurb: 'An engine-computed AVL lesson: drawn beats, captions, and predictions to answer.',
+    render: () => <StudyPipelineDemo />,
   },
 ]
 
