@@ -1,0 +1,97 @@
+"""`build_plan`: the one entry point the lesson canvas calls.
+
+It runs generation, lays out and times each beat as it is ready, streams it
+out through `emit`, and records how the run went in `study_plan_runs`. The
+lesson canvas (a later spec) owns where events go and where the plan is
+stored; here `emit` is just a callable, so the suite and tests can collect
+events without a socket.
+
+Events:
+  lesson.plan_ready  the skeleton exists: title, level, engine, beat count
+  lesson.beat        one beat: its plan entry, frames, duration, step offsets
+  lesson.fallback    no plan could be made at all, with the reason
+"""
+from __future__ import annotations
+
+import json
+import time
+from typing import Callable
+
+from ..ids import new_id
+from ..models import oneshot
+from ..storage import db
+from . import generate, layout, timing, validate
+from .plan_schema import SCHEMA_VERSION
+
+now_ms = lambda: int(time.time() * 1000)
+
+
+def _frames_and_times(plan: dict, sources: list[dict] | None, limits: generate.Limits,
+                      max_array_shown: int, wpm: int):
+    report = validate.validate(plan, page_text=generate._page_resolver(sources),
+                               max_words=limits.max_words)
+    frames = layout.lay_out(report, max_array_shown=max_array_shown)
+    durations = timing.beat_durations([b["say"] for b in plan["beats"]], wpm=wpm)
+    return frames, durations
+
+
+def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | None = None,
+               brief: str | None = None, lesson_id: str | None = None,
+               emit: Callable[[str, dict], None] | None = None,
+               cancelled: Callable[[], bool] | None = None, call: Callable | None = None,
+               model: str | None = None, base_url: str | None = None) -> dict:
+    from ..settings import tunables
+    started = time.monotonic()
+    limits = generate.Limits.from_tunables()
+    max_array_shown = int(tunables.get("drawing.max_array_shown"))
+    wpm = int(tunables.get("drawing.words_per_minute"))
+    emit = emit or (lambda kind, payload: None)
+    run_id = new_id("spr")
+    base = {"run_id": run_id, "lesson_id": lesson_id}
+
+    def on_plan(plan: dict) -> None:
+        emit("lesson.plan_ready", {**base, "title": plan["title"], "level": plan["level"],
+                                   "concepts": plan["concepts"], "engine": plan["engine"],
+                                   "beats": len(plan["beats"])})
+
+    def on_beat(index: int, plan: dict) -> None:
+        frames, durations = _frames_and_times(plan, sources, limits, max_array_shown, wpm)
+        beat_frames = frames[index] if index < len(frames) else []
+        emit("lesson.beat", {**base, "index": index, "beat": plan["beats"][index],
+                             "frames": [f.to_dict() for f in beat_frames],
+                             "duration_s": durations[index],
+                             "step_offsets": timing.step_offsets(durations[index],
+                                                                 len(beat_frames))})
+
+    result = generate.generate_plan(
+        topic, level=level, brief=brief, sources=sources, limits=limits,
+        call=call or oneshot.complete_json, on_plan=on_plan, on_beat=on_beat,
+        cancelled=cancelled, model=model, base_url=base_url)
+
+    frames: list = []
+    durations: list = []
+    if result.plan is not None:
+        f, durations = _frames_and_times(result.plan, sources, limits, max_array_shown, wpm)
+        frames = [[x.to_dict() for x in beat] for beat in f]
+    else:
+        emit("lesson.fallback", {**base, "reason": result.reason})
+
+    _record(run_id, lesson_id, topic, result, int((time.monotonic() - started) * 1000))
+    return {**base, "outcome": result.outcome, "plan": result.plan, "frames": frames,
+            "durations": durations, "reason": result.reason, "repairs": result.repairs,
+            "fallback_beats": result.fallback_beats, "failures": result.failures}
+
+
+def _record(run_id: str, lesson_id: str | None, topic: str,
+            result: generate.GenerationResult, duration_ms: int) -> None:
+    plan = result.plan or {}
+    ts = now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO study_plan_runs (id, lesson_id, topic, schema_version, model, engine,"
+            " beats, repair_rounds, fallback_beats, outcome, failures, duration_ms,"
+            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (run_id, lesson_id, topic[:500], SCHEMA_VERSION, result.model,
+             (plan.get("engine") or {}).get("name"), len(plan.get("beats") or []),
+             result.repairs, result.fallback_beats, result.outcome,
+             json.dumps(result.failures[:50]), duration_ms, ts, ts))

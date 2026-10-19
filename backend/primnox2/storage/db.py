@@ -36,7 +36,11 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # constraint change like v2's, so it needs the same rebuild-and-copy dance.
 #
 # v11 adds `integrations` and `calendar_events` — pure table additions.
-SCHEMA_VERSION = 11
+#
+# v12 adds `study_plan_runs` (study/service.py) — a pure table addition. The
+# anti-drift harness branch also claims v12 for `drift_checks`; whichever of
+# the two merges second becomes v13, a bump with no migration function.
+SCHEMA_VERSION = 12
 
 _local = threading.local()
 _db_path: Path | None = None

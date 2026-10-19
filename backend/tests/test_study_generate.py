@@ -1,0 +1,262 @@
+"""Generation, repair, fallback and the service (plan tasks 12-13).
+
+The model is scripted: each test hands `generate_plan` a fake `call` that
+answers outline and narration requests from a queue. What is under test is
+everything around the model: the skeleton code builds, the validation of each
+beat, the repair loop, the fallback to computed captions, and that a lesson
+always comes out playable.
+"""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from primnox2.models.oneshot import JsonResult
+from primnox2.study import generate, plan_schema, prompts, service, skeleton, validate
+from primnox2.storage import db
+from study_fixtures import PAGE
+
+AVL_OUTLINE = {"title": "AVL rotations", "concepts": ["AVL tree", "rotation"],
+               "engine": {"name": "avl", "params": {},
+                          "ops": [{"op": "insert", "args": {"key": k}} for k in (30, 20, 10)]},
+               "beat_goals": ["Build the tree", "See the imbalance", "Fix it"]}
+
+
+def narration(say, **extra):
+    return {"say": say, "draw": [], "connect": [], "highlight": [], "sources": [],
+            "defines": [], **extra}
+
+
+class Script:
+    """A fake `complete_json`: outline answers and narration answers in order."""
+
+    def __init__(self, outlines, narrations):
+        self.outlines = list(outlines)
+        self.narrations = list(narrations)
+        self.calls = []
+
+    def __call__(self, messages, schema, **kw):
+        self.calls.append((schema, messages))
+        queue = self.outlines if schema is plan_schema.OUTLINE_SCHEMA else self.narrations
+        item = queue.pop(0) if queue else narration("Fallback narration.")
+        if isinstance(item, str):
+            return JsonResult(None, item, "", 1, 5, "fake")
+        return JsonResult(item, None, json.dumps(item), 1, 5, "fake")
+
+
+def limits(**kw):
+    base = dict(max_words=40, repair_rounds=1, max_objects=40, max_beats=14, timeout_s=10)
+    base.update(kw)
+    return generate.Limits(**base)
+
+
+# ── skeleton ─────────────────────────────────────────────────────────────────
+def test_avl_steps_split_before_each_insert_and_before_the_rotation():
+    from primnox2.study import engines
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (30, 20, 10)])
+    beats = skeleton.partition("avl", steps, max_beats=14)
+    kinds = [[steps[i].kind for i in b] for b in beats]
+    assert kinds == [["insert"], ["insert"], ["insert", "unbalanced"], ["rotate_right"]]
+
+
+def test_a_double_rotation_stays_in_one_reveal_beat():
+    from primnox2.study import engines
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (30, 10, 20)])
+    beats = skeleton.partition("avl", steps, max_beats=14)
+    assert [steps[i].kind for i in beats[-1]] == ["rotate_left", "rotate_right"]
+
+
+def test_the_beat_cap_merges_beats_rather_than_dropping_steps():
+    from primnox2.study import engines
+    steps = engines.run("avl", [("insert", {"key": k}) for k in range(12)])
+    beats = skeleton.partition("avl", steps, max_beats=4)
+    assert len(beats) <= 4
+    assert sorted(i for b in beats for i in b) == list(range(len(steps)))
+
+
+def test_the_skeleton_predicts_the_rotation_with_a_single_right_answer():
+    skel = skeleton.build("avl", AVL_OUTLINE["engine"], beat_goals=[], level="beginner",
+                          title="AVL", concepts=[], max_beats=14, max_words=40)
+    report = validate.validate(skel)
+    assert report.ok, [f.message for f in report.findings]
+    predicted = [b for b in skel["beats"] if b["predict"]]
+    assert len(predicted) == 1 and "30" in predicted[0]["predict"]["question"]
+
+
+def test_skeleton_captions_come_from_the_engine():
+    skel = skeleton.build("avl", AVL_OUTLINE["engine"], beat_goals=[], level="beginner",
+                          title="AVL", concepts=[], max_beats=14, max_words=40)
+    assert "Insert 30" in skel["beats"][0]["say"]
+    assert "out of balance" in skel["beats"][2]["say"]
+
+
+def test_binary_search_gets_a_prediction_at_each_look():
+    engine = {"name": "search", "params": {"array": [1, 3, 5, 7, 9, 11, 13]},
+              "ops": [{"op": "binary_search", "args": {"target": 11}}]}
+    skel = skeleton.build("search", engine, beat_goals=[], level="beginner", title="Search",
+                          concepts=[], max_beats=20, max_words=40)
+    assert validate.validate(skel).ok
+    assert sum(1 for b in skel["beats"] if b["predict"]) >= 2
+
+
+# ── generation ───────────────────────────────────────────────────────────────
+def test_a_good_run_produces_a_valid_plan_and_streams_every_beat():
+    script = Script([AVL_OUTLINE], [narration(f"Narrated beat {i}.") for i in range(4)])
+    seen = []
+    result = generate.generate_plan("AVL rotations", limits=limits(), call=script,
+                                    on_beat=lambda i, plan: seen.append(i))
+    assert result.outcome == "ok" and result.report.ok
+    assert len(result.plan["beats"]) == 4 and seen == [0, 1, 2, 3]
+    assert result.plan["beats"][0]["say"] == "Narrated beat 0."
+
+
+def test_the_model_cannot_overwrite_steps_or_predictions():
+    bad = narration("Narrated.", steps=[0, 4], predict=None)
+    script = Script([AVL_OUTLINE], [narration("a"), narration("b"), bad, narration("d")])
+    result = generate.generate_plan("AVL", limits=limits(), call=script)
+    assert result.plan["beats"][2]["steps"] == [2, 3]
+    assert result.plan["beats"][2]["predict"] is not None
+
+
+def test_a_failing_beat_is_repaired_with_the_exact_findings():
+    fake_quote = narration("Node 30 tips over.",
+                           sources=[{"asset_id": "as_41", "page": 312, "quote": "Invented in 1962."}])
+    fixed = narration("Node 30 tips over.",
+                      sources=[{"asset_id": "as_41", "page": 312,
+                                "quote": "The first node whose subtrees differ in height by two"}])
+    script = Script([AVL_OUTLINE], [narration("a"), narration("b"), fake_quote, fixed, narration("d")])
+    result = generate.generate_plan(
+        "AVL", limits=limits(), call=script,
+        sources=[{"asset_id": "as_41", "page": 312, "text": PAGE}])
+    assert result.outcome == "ok" and result.repairs == 1
+    repair_prompt = script.calls[4][1][-1]["content"]
+    assert "not on p.312" in repair_prompt
+
+
+def test_a_beat_that_fails_every_repair_keeps_its_computed_caption():
+    long_ = narration(" ".join(["word"] * 80))
+    script = Script([AVL_OUTLINE], [narration("a"), long_, long_, narration("c"), narration("d")])
+    result = generate.generate_plan("AVL", limits=limits(), call=script)
+    assert result.report.ok and result.fallback_beats == 1
+    assert "Insert 20" in result.plan["beats"][1]["say"]
+    assert result.outcome == "fallback"
+
+
+def test_an_illegal_outline_op_is_repaired_once():
+    bad = json.loads(json.dumps(AVL_OUTLINE))
+    bad["engine"]["ops"].append({"op": "insert", "args": {"key": 30}})
+    script = Script([bad, AVL_OUTLINE], [narration(str(i)) for i in range(4)])
+    result = generate.generate_plan("AVL", limits=limits(), call=script)
+    assert result.report.ok and len(result.plan["engine"]["ops"]) == 3
+    assert "already in the tree" in script.calls[1][1][-1]["content"]
+
+
+def test_an_outline_that_stays_illegal_becomes_a_lesson_without_an_engine():
+    bad = json.loads(json.dumps(AVL_OUTLINE))
+    bad["engine"]["ops"].append({"op": "insert", "args": {"key": 30}})
+    script = Script([bad, bad], [narration(str(i)) for i in range(3)])
+    result = generate.generate_plan("AVL", limits=limits(), call=script)
+    assert result.report.ok and result.plan["engine"] is None
+    assert len(result.plan["beats"]) == len(AVL_OUTLINE["beat_goals"])
+
+
+def test_too_many_engine_ops_are_cut_to_the_limit():
+    big = json.loads(json.dumps(AVL_OUTLINE))
+    big["engine"]["ops"] = [{"op": "insert", "args": {"key": k}} for k in range(50)]
+    script = Script([big], [])
+    result = generate.generate_plan("AVL", limits=limits(max_objects=6), call=script)
+    assert len(result.plan["engine"]["ops"]) == 6
+
+
+def test_a_topic_without_an_engine_is_built_from_its_goals():
+    outline = {"title": "Hash functions", "concepts": ["hashing"], "engine": None,
+               "beat_goals": ["What a hash is", "Why collisions happen"]}
+    script = Script([outline], [
+        narration("A hash turns a key into a slot.",
+                  draw=[{"id": "key", "shape": "box", "text": "key", "near": None}]),
+        narration("Two keys can land in one slot.")])
+    result = generate.generate_plan("Hash functions", limits=limits(), call=script)
+    assert result.report.ok and result.plan["engine"] is None
+    assert len(result.plan["beats"]) == 2
+
+
+def test_no_model_means_a_failed_result_not_an_exception():
+    script = Script(["No local model is selected."], [])
+    result = generate.generate_plan("AVL", limits=limits(), call=script)
+    assert result.outcome == "failed" and result.plan is None
+    assert "local model" in result.reason
+
+
+def test_stopping_partway_keeps_a_playable_plan():
+    script = Script([AVL_OUTLINE], [narration("a"), narration("b"), narration("c"), narration("d")])
+    calls = {"n": 0}
+
+    def stop():
+        calls["n"] += 1
+        return calls["n"] > 2
+
+    result = generate.generate_plan("AVL", limits=limits(), call=script, cancelled=stop)
+    assert result.outcome == "partial" and result.report.ok
+    assert len(result.plan["beats"]) == 4
+    assert "Insert 10" in result.plan["beats"][2]["say"], "unfinished beats keep computed captions"
+
+
+def test_a_depth_change_renarrates_without_touching_the_engine():
+    script = Script([AVL_OUTLINE], [narration(str(i)) for i in range(4)])
+    first = generate.generate_plan("AVL", limits=limits(), call=script)
+    again = Script([], [narration(f"Detailed {i}.") for i in range(4)])
+    detailed = generate.renarrate(first.plan, level="detailed", limits=limits(), call=again)
+    assert detailed.plan["engine"] == first.plan["engine"]
+    assert [b["steps"] for b in detailed.plan["beats"]] == [b["steps"] for b in first.plan["beats"]]
+    assert detailed.plan["level"] == "detailed"
+    assert detailed.plan["beats"][0]["say"] == "Detailed 0."
+    assert all(s is not plan_schema.OUTLINE_SCHEMA for s, _ in again.calls)
+
+
+def test_prompts_list_the_engines_and_the_shapes():
+    msgs = prompts.outline_messages("AVL rotations", level="beginner", brief=None, sources=None,
+                                    max_objects=20, max_beats=10)
+    text = " ".join(m["content"] for m in msgs)
+    assert "avl" in text and "binary_search" in text
+    beat = prompts.narration_messages(title="AVL", level="beginner", brief=None, goal="",
+                                      steps=["Insert 30."], drawn=["n30"], sources=None,
+                                      max_words=40)
+    btext = " ".join(m["content"] for m in beat)
+    assert "callout" in btext and "40" in btext and "n30" in btext
+
+
+# ── service ──────────────────────────────────────────────────────────────────
+@pytest.fixture
+def clean_runs():
+    with db.tx() as c:
+        c.execute("DELETE FROM study_plan_runs")
+    yield
+    with db.tx() as c:
+        c.execute("DELETE FROM study_plan_runs")
+
+
+def test_build_plan_streams_frames_and_records_a_run(clean_runs, fresh_db):
+    events = []
+    script = Script([AVL_OUTLINE], [narration(str(i)) for i in range(4)])
+    out = service.build_plan("AVL rotations", call=script,
+                             emit=lambda kind, payload: events.append((kind, payload)))
+    assert out["outcome"] == "ok"
+    kinds = [k for k, _ in events]
+    assert kinds[0] == "lesson.plan_ready" and kinds.count("lesson.beat") == 4
+    beat0 = next(p for k, p in events if k == "lesson.beat")
+    assert beat0["index"] == 0 and beat0["frames"] and beat0["duration_s"] > 0
+    row = db.connect().execute("SELECT * FROM study_plan_runs").fetchone()
+    assert row["outcome"] == "ok" and row["beats"] == 4 and row["engine"] == "avl"
+
+
+def test_build_plan_failure_emits_a_fallback_event_and_records_it(clean_runs, fresh_db):
+    events = []
+    script = Script(["No local model is selected."], [])
+    out = service.build_plan("AVL", call=script,
+                             emit=lambda kind, payload: events.append((kind, payload)))
+    assert out["outcome"] == "failed"
+    assert [k for k, _ in events] == ["lesson.fallback"]
+    assert "local model" in events[0][1]["reason"]
+    row = db.connect().execute("SELECT outcome FROM study_plan_runs").fetchone()
+    assert row["outcome"] == "failed"

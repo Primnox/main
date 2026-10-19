@@ -1,0 +1,220 @@
+"""Generation: outline, skeleton, then narration beat by beat, each one checked.
+
+The flow, and why each step is where it is:
+
+1. Outline (one model call): title, concepts, engine and its operations. The
+   operations are dry-run immediately; an illegal one goes back to the model
+   once with the engine's own message, and if it is still illegal the lesson
+   is built without an engine rather than failing.
+2. Skeleton (code): steps, beats, computed captions, predictions. From here
+   on there is always a valid, playable lesson.
+3. Narration (one call per beat): the model may replace a beat's caption and
+   add callouts and citations. Steps and predictions are never taken from the
+   model. Each beat is validated with the whole plan; failures go back with
+   the validator's exact messages, up to `repair_rounds`, after which the beat
+   keeps its computed caption.
+"""
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+from typing import Callable
+
+from ..models import oneshot
+from . import engines, plan_schema, prompts, shapes, skeleton, validate
+from .engines import EngineError
+
+
+@dataclass
+class Limits:
+    max_words: int = 40
+    repair_rounds: int = 1
+    max_objects: int = 40
+    max_beats: int = 14
+    timeout_s: float = 180.0
+    outline_tokens: int = 900
+    beat_tokens: int = 500
+
+    @classmethod
+    def from_tunables(cls) -> "Limits":
+        from ..settings import tunables
+        return cls(max_words=tunables.get("drawing.max_words_per_beat"),
+                   repair_rounds=tunables.get("drawing.repair_rounds"),
+                   max_objects=tunables.get("drawing.max_objects"),
+                   max_beats=tunables.get("drawing.max_beats"),
+                   timeout_s=tunables.get("drawing.call_timeout_s"))
+
+
+@dataclass
+class GenerationResult:
+    outcome: str                       # ok | fallback | partial | failed
+    plan: dict | None = None
+    report: validate.Report | None = None
+    repairs: int = 0
+    fallback_beats: int = 0
+    failures: list[str] = field(default_factory=list)
+    reason: str | None = None
+    model: str | None = None
+
+
+def _page_resolver(sources: list[dict] | None):
+    pages = {(s["asset_id"], int(s["page"])): s.get("text") or "" for s in sources or []}
+    if not pages:
+        return None
+    return lambda asset_id, page: pages.get((asset_id, page))
+
+
+def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
+    """A cleaned engine spec, or why it can't run. Ops and item lists are cut
+    to `max_objects` before the dry run, so a model that asks for 50 inserts
+    gets a lesson of `max_objects` inserts rather than an error."""
+    if raw is None:
+        return None, None
+    if not isinstance(raw, dict) or engines.get(str(raw.get("name"))) is None:
+        return None, f"engine must be one of {', '.join(engines.NAMES)}, or null."
+    params = dict(raw.get("params") or {})
+    for key in ("keys", "array", "items", "nodes"):
+        if isinstance(params.get(key), list):
+            params[key] = params[key][:max_objects]
+    ops = [o for o in (raw.get("ops") or []) if isinstance(o, dict) and o.get("op")][:max_objects]
+    clean = {"name": raw["name"], "params": params,
+             "ops": [{"op": o["op"], "args": dict(o.get("args") or {})} for o in ops]}
+    result = engines.run(clean["name"], [(o["op"], o["args"]) for o in clean["ops"]], **params)
+    if isinstance(result, EngineError):
+        return None, result.message
+    if not result:
+        return None, "the engine has no operations to run, so nothing would be drawn."
+    return clean, None
+
+
+def _merge(beat: dict, data: dict) -> dict:
+    """The model's narration over the skeleton beat. Only narration fields are
+    taken; steps and predict always stay the skeleton's."""
+    out = dict(beat)
+    say = data.get("say")
+    if isinstance(say, str) and say.strip():
+        out["say"] = say.strip()
+    for key in ("draw", "connect", "highlight", "sources", "defines"):
+        if isinstance(data.get(key), list):
+            out[key] = data[key]
+    return out
+
+
+def _drawn_ids(plan: dict, report: validate.Report, index: int) -> list[str]:
+    engine = plan["engine"]["name"] if plan.get("engine") else None
+    state = None
+    for k in range(index + 1):
+        if k < len(report.beat_steps) and report.beat_steps[k]:
+            state = report.beat_steps[k][-1].state
+    if state is None and engine:
+        state = engines.get(engine).initial(**plan["engine"]["params"])
+    ids = set(shapes.engine_object_ids(engine, state)) if engine else set()
+    for beat in plan["beats"][:index]:
+        ids.update(d["id"] for d in beat.get("draw") or [] if isinstance(d, dict) and d.get("id"))
+    return sorted(ids)
+
+
+def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
+             sources: list[dict] | None, limits: Limits, call: Callable, call_kw: dict,
+             on_beat: Callable | None, cancelled: Callable | None,
+             result: GenerationResult) -> dict:
+    page_text = _page_resolver(sources)
+    report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
+    for i, beat in enumerate(plan["beats"]):
+        if cancelled and cancelled():
+            result.outcome = "partial"
+            break
+        steps_text = [s.event for s in report.beat_steps[i]] if i < len(report.beat_steps) else []
+        msgs = prompts.narration_messages(
+            title=plan["title"], level=level, brief=brief,
+            goal=goals[i] if i < len(goals) else "", steps=steps_text,
+            drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words)
+        accepted = False
+        for attempt in range(limits.repair_rounds + 1):
+            res = call(msgs, prompts.NARRATION_SCHEMA, max_tokens=limits.beat_tokens, **call_kw)
+            if not res.ok:
+                result.failures.append(f"Beat {i + 1}: {res.error}")
+                break
+            trial = copy.deepcopy(plan)
+            trial["beats"][i] = _merge(beat, res.data)
+            trial_report = validate.validate(trial, page_text=page_text, max_words=limits.max_words)
+            problems = [f.message for f in trial_report.findings
+                        if f.severity == "error" and f.beat in (i + 1, None)]
+            if not problems:
+                plan, report, accepted = trial, trial_report, True
+                break
+            if attempt < limits.repair_rounds:
+                result.repairs += 1
+                msgs = msgs + [{"role": "assistant", "content": res.raw},
+                               {"role": "user", "content": prompts.repair_message(problems)}]
+            else:
+                result.failures.extend(problems)
+        if not accepted:
+            result.fallback_beats += 1
+        if on_beat:
+            on_beat(i, plan)
+    result.plan = plan
+    result.report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
+    if result.outcome != "partial":
+        result.outcome = "fallback" if result.fallback_beats else "ok"
+    return plan
+
+
+def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = None,
+                  sources: list[dict] | None = None, limits: Limits | None = None,
+                  call: Callable = oneshot.complete_json, on_plan: Callable | None = None,
+                  on_beat: Callable | None = None, cancelled: Callable | None = None,
+                  model: str | None = None, base_url: str | None = None) -> GenerationResult:
+    limits = limits or Limits()
+    call_kw = {"model": model, "base_url": base_url, "timeout_s": limits.timeout_s}
+    result = GenerationResult(outcome="ok")
+
+    msgs = prompts.outline_messages(topic, level=level, brief=brief, sources=sources,
+                                    max_objects=limits.max_objects, max_beats=limits.max_beats)
+    out = call(msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=limits.outline_tokens, **call_kw)
+    result.model = getattr(out, "model", None)
+    if not out.ok:
+        result.outcome, result.reason = "failed", out.error
+        return result
+    outline = out.data
+    engine, problem = _check_engine(outline.get("engine"), limits.max_objects)
+    if problem:
+        retry_msgs = msgs + [{"role": "assistant", "content": out.raw},
+                             {"role": "user", "content": prompts.outline_repair_message(problem)}]
+        again = call(retry_msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=limits.outline_tokens,
+                     **call_kw)
+        if again.ok:
+            outline = again.data
+            engine, problem = _check_engine(outline.get("engine"), limits.max_objects)
+        if problem:
+            result.failures.append(f"Engine dropped: {problem}")
+            engine = None
+
+    title = str(outline.get("title") or topic).strip() or topic
+    concepts = [str(c) for c in outline.get("concepts") or [] if str(c).strip()]
+    goals = [str(g).strip() for g in outline.get("beat_goals") or [] if str(g).strip()]
+    plan = skeleton.build(engine["name"] if engine else None, engine, beat_goals=goals or [title],
+                          level=level, title=title, concepts=concepts,
+                          max_beats=limits.max_beats, max_words=limits.max_words)
+    if on_plan:
+        on_plan(plan)
+    _narrate(plan, goals if not engine else [], level=level, brief=brief, sources=sources,
+             limits=limits, call=call, call_kw=call_kw, on_beat=on_beat, cancelled=cancelled,
+             result=result)
+    return result
+
+
+def renarrate(plan: dict, *, level: str, brief: str | None = None, sources: list[dict] | None = None,
+              limits: Limits | None = None, call: Callable = oneshot.complete_json,
+              on_beat: Callable | None = None, model: str | None = None,
+              base_url: str | None = None) -> GenerationResult:
+    """New narration at a different depth. The engine, its steps and every
+    prediction are untouched, so the drawing is exactly the same lesson."""
+    limits = limits or Limits()
+    plan = copy.deepcopy(plan)
+    plan["level"] = level
+    result = GenerationResult(outcome="ok")
+    _narrate(plan, [], level=level, brief=brief, sources=sources, limits=limits, call=call,
+             call_kw={"model": model, "base_url": base_url, "timeout_s": limits.timeout_s},
+             on_beat=on_beat, cancelled=None, result=result)
+    return result

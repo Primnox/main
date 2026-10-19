@@ -665,3 +665,29 @@ CREATE TABLE IF NOT EXISTS calendar_events (
     CHECK (ends_at >= starts_at)
 );
 CREATE INDEX IF NOT EXISTS idx_calendar_events_start ON calendar_events(starts_at);
+
+-- v12 — one row per lesson plan the study pipeline builds (study/service.py).
+-- It records how planning went (beats, repairs, fallbacks, time), never the
+-- lesson's content: the plan itself lives with the lesson. Feeds the topic
+-- suite's numbers and Settings › Diagnostics. `lesson_id` has no FK because a
+-- plan can be built before (or without) a lesson row, as the suite does.
+CREATE TABLE IF NOT EXISTS study_plan_runs (
+    id             TEXT    PRIMARY KEY,
+    lesson_id      TEXT,
+    topic          TEXT    NOT NULL,
+    schema_version INTEGER NOT NULL,
+    model          TEXT,
+    engine         TEXT,
+    beats          INTEGER NOT NULL DEFAULT 0,
+    repair_rounds  INTEGER NOT NULL DEFAULT 0,
+    fallback_beats INTEGER NOT NULL DEFAULT 0,
+    outcome        TEXT    NOT NULL,              -- ok | fallback | failed | partial
+    failures       TEXT    NOT NULL DEFAULT '[]', -- JSON: validator messages that survived repair
+    duration_ms    INTEGER NOT NULL DEFAULT 0,
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    deleted_at     INTEGER,
+    CHECK (outcome IN ('ok','fallback','failed','partial'))
+);
+CREATE INDEX IF NOT EXISTS idx_study_plan_runs_created ON study_plan_runs(created_at)
+    WHERE deleted_at IS NULL;

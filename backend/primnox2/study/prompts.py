@@ -1,0 +1,91 @@
+"""The two prompts the pipeline sends, and the repair message.
+
+Small and dedicated, never the chat system prompt: each call has one job, so a
+local model spends its context on that job. The outline call picks an engine
+and a small example; the narration call writes one beat's caption for steps
+that have already been computed.
+"""
+from __future__ import annotations
+
+from . import shapes
+from .plan_schema import BEAT_SCHEMA
+
+NARRATION_KEYS = ("say", "draw", "connect", "highlight", "sources", "defines")
+NARRATION_SCHEMA = {"type": "object",
+                    "properties": {k: BEAT_SCHEMA["properties"][k] for k in NARRATION_KEYS},
+                    "required": list(NARRATION_KEYS)}
+
+ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null):
+- avl: an AVL tree. params {"keys": [whole numbers]} for a starting tree, or {}.
+  ops: insert {"key": n}, delete {"key": n}.
+- sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick"}.
+- search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.
+- linear: params {"kind": "stack" | "queue", "items": []}.
+  ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.
+- graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
+  ops: bfs {"start": node}, dfs {"start": node}.
+- null: for an idea no engine can show; the lesson is then drawn with boxes and arrows."""
+
+_LEVELS = {
+    "beginner": "The learner is new to this. Use plain words and explain any technical term "
+                "the first time you use it.",
+    "detailed": "The learner knows the basics. Be precise and use the proper terms.",
+}
+
+
+def _sources_block(sources: list[dict] | None, limit: int = 1500) -> str:
+    if not sources:
+        return "No source material: do not cite anything."
+    parts = ["Source pages you may quote (copy the words exactly when you cite):"]
+    for s in sources:
+        parts.append(f"[asset {s['asset_id']}, page {s['page']}]\n{(s.get('text') or '')[:limit]}")
+    return "\n\n".join(parts)
+
+
+def outline_messages(topic: str, *, level: str, brief: str | None, sources: list[dict] | None,
+                     max_objects: int, max_beats: int) -> list[dict]:
+    system = (
+        "You plan short visual lessons about computer science. You do not draw anything: "
+        "you choose an engine and the operations it will run, and the app computes and draws "
+        "every step.\n\n" + ENGINE_CATALOG + "\n\n"
+        f"Rules: choose a small example that shows the interesting case for the topic (for "
+        f"rotations, insert keys that cause one). Use at most {max_objects} operations or items. "
+        f"Give up to {max_beats} beat_goals: one short line each on what that part teaches. "
+        f"{_LEVELS.get(level, _LEVELS['beginner'])} Reply with JSON only.")
+    if brief:
+        system += f"\n\nKeep in mind:\n{brief}"
+    user = f"Topic: {topic}\n\n{_sources_block(sources, limit=800)}"
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
+                       steps: list[str], drawn: list[str], sources: list[dict] | None,
+                       max_words: int) -> list[dict]:
+    system = (
+        "You write the caption for one beat of a visual lesson. The drawing is already "
+        "computed; say what these steps show and why it happens, in at most "
+        f"{max_words} words. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
+        f"You may add up to two items with short text, using these shapes: "
+        f"{', '.join(shapes.LIBRARY)}. Give each a new lower-case id. 'near' may name a drawn "
+        f"id to place it beside. 'connect' and 'highlight' may only use ids that are drawn. "
+        f"List any technical term you explain in 'defines'. Cite a source only by quoting its "
+        f"exact words. Reply with JSON only: say, draw, connect, highlight, sources, defines.")
+    if brief:
+        system += f"\n\nKeep in mind:\n{brief}"
+    lines = [f"Lesson: {title}"]
+    if goal:
+        lines.append(f"This beat teaches: {goal}")
+    if steps:
+        lines.append("What the drawing shows in this beat (computed):\n- " + "\n- ".join(steps))
+    lines.append("Drawn ids you can refer to: " + (", ".join(drawn) if drawn else "none yet"))
+    lines.append(_sources_block(sources))
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
+
+
+def repair_message(problems: list[str]) -> str:
+    return ("That beat has problems. Fix them and send the whole beat again as JSON:\n- "
+            + "\n- ".join(problems))
+
+
+def outline_repair_message(problem: str) -> str:
+    return (f"The engine plan doesn't work: {problem} Send the corrected outline as JSON.")

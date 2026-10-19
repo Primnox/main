@@ -1,0 +1,138 @@
+"""One structured call to the LOCAL model: a JSON object, or a reason there isn't one.
+
+Chat streams; planning a lesson, grading an answer or judging a reply wants a
+single JSON object back. This sends Ollama's native `/api/chat` the schema as
+`format`, thinking off (Gemma 4's reasoning would otherwise spend the token
+budget before any JSON appears), and the context size Primnox uses for chat.
+
+Two things it does not trust. The `format` constraint narrows what the model
+writes but is not proof: output is parsed, unwrapped from a code fence if the
+model added one, and on failure the model is asked once to send valid JSON.
+And it is local only. These calls carry the learner's own material, so with
+no local model there is no call, rather than a quiet hop to a cloud provider.
+
+Errors come back as values (`JsonResult.error`), never as exceptions: a
+caller deciding between "repair", "fall back" and "give up" needs to branch
+on the outcome, not catch it.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from typing import Callable
+
+from . import gateway
+
+_FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
+REPAIR_PROMPT = ("Your last answer was not valid JSON for the requested shape. "
+                 "Reply again with only the corrected JSON object, nothing else.")
+
+
+class HttpError(Exception):
+    def __init__(self, status: int, body: str):
+        super().__init__(f"HTTP {status}: {body[:200]}")
+        self.status = status
+
+
+@dataclass
+class JsonResult:
+    data: dict | None
+    error: str | None
+    raw: str
+    attempts: int
+    duration_ms: int
+    model: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.data is not None
+
+
+def _http_post(url: str, payload: dict, timeout: float) -> dict:
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise HttpError(e.code, e.read().decode("utf-8", "replace")) from e
+
+
+def _parse(text: str) -> dict | None:
+    text = (text or "").strip()
+    candidates = [text]
+    fenced = _FENCE.search(text)
+    if fenced:
+        candidates.insert(0, fenced.group(1).strip())
+    brace = text.find("{")
+    if brace > 0:
+        candidates.append(text[brace:text.rfind("}") + 1])
+    for c in candidates:
+        try:
+            value = json.loads(c)
+        except (ValueError, TypeError):
+            continue
+        if isinstance(value, dict):
+            return value
+    return None
+
+
+def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
+    """(root URL, model) for the call, or why there is no local model."""
+    if not base_url:
+        provider, active_model = gateway.active_provider()
+        base_url = getattr(provider, "base_url", "") or ""
+        model = model or active_model
+        if not gateway.is_local_url(base_url):
+            return ("Study lessons are planned on a local model, and the active model is "
+                    "in the cloud. Choose a local model in Settings › Models.")
+    root = base_url.rstrip("/")
+    root = root[:-3] if root.endswith("/v1") else root
+    if not model:
+        return "No local model is selected. Choose one in Settings › Models."
+    return root, model
+
+
+def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
+                  base_url: str | None = None, max_tokens: int = 1024,
+                  timeout_s: float = 180.0,
+                  post: Callable[[str, dict, float], dict] | None = None) -> JsonResult:
+    started = time.monotonic()
+    target = _target(model, base_url)
+    if isinstance(target, str):
+        return JsonResult(None, target, "", 0, 0, model)
+    root, model = target
+    post = post or _http_post
+    from ..settings import tunables
+    payload = {
+        "model": model, "messages": list(messages), "stream": False, "think": False,
+        "format": schema,
+        "options": {"num_ctx": int(tunables.get("models.ollama_context")),
+                    "num_predict": max_tokens, "temperature": 0},
+    }
+    raw = ""
+    for attempt in (1, 2):
+        try:
+            reply = post(f"{root}/api/chat", payload, timeout_s)
+        except HttpError as e:
+            return JsonResult(None, f"The local model returned an error ({e.status}).", raw,
+                              attempt, _ms(started), model)
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            return JsonResult(None, f"The local model didn't answer: {e}.", raw, attempt,
+                              _ms(started), model)
+        raw = ((reply or {}).get("message") or {}).get("content") or ""
+        data = _parse(raw)
+        if data is not None:
+            return JsonResult(data, None, raw, attempt, _ms(started), model)
+        payload = {**payload, "messages": list(messages) + [
+            {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]}
+    return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
+                      raw, 2, _ms(started), model)
+
+
+def _ms(started: float) -> int:
+    return int((time.monotonic() - started) * 1000)

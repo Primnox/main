@@ -232,6 +232,37 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "healthy; lower it and a dead one is retried more often. Restarting "
        "Primnox clears every breaker regardless."),
 
+    # ── Study lessons: drawing pipeline (study/) ─────────────────────────
+    _t("drawing.max_words_per_beat", 40, int, 10, 120,
+       "Longest caption one lesson step may have.",
+       "Long captions turn a drawing into a wall of text the learner reads "
+       "instead of watching; short ones force the model to drop the reason a "
+       "step happens."),
+    _t("drawing.words_per_minute", 160, int, 80, 320,
+       "Reading speed used to time each step when there is no voice.",
+       "Too fast and steps change before the caption is read; too slow and a "
+       "lesson drags. A local voice's own timing replaces this when installed."),
+    _t("drawing.repair_rounds", 1, int, 0, 3,
+       "Times a step that fails the checks is sent back to the model.",
+       "Each round is another model call the learner waits for. After the last "
+       "round the step keeps its plain, computed caption instead."),
+    _t("drawing.max_objects", 40, int, 5, 200,
+       "Most engine operations or items one lesson may draw.",
+       "More makes long lessons the canvas has to shrink to fit; fewer cuts "
+       "examples short. Sorting and trees get slow to follow past about 30."),
+    _t("drawing.max_beats", 14, int, 2, 40,
+       "Most steps a single lesson is split into.",
+       "Every beat is a model call for its caption, so this bounds how long a "
+       "lesson takes to prepare on a local model."),
+    _t("drawing.max_array_shown", 40, int, 8, 400,
+       "Array items drawn before the middle is shown as an ellipsis.",
+       "Past this, cells get too small to read; the first and last items stay "
+       "visible either way."),
+    _t("drawing.call_timeout_s", 180.0, float, 10.0, 1800.0,
+       "Seconds one lesson-planning model call may take.",
+       "Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives "
+       "up on calls that would have finished, a long one holds a stuck lesson."),
+
     # ── Backup (account/backup.py) ───────────────────────────────────────
     _t("backup.interval_hours", 24, int, 1, 720,
        "How often the encrypted backup is pushed to your GitHub repo, at most.",
