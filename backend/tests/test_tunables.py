@@ -119,3 +119,26 @@ def test_an_out_of_range_value_is_clamped_and_reported(fresh_db):
         "the value was silently altered with nothing said about it"
     assert runtime.max_tool_steps() == 1, \
         "a zero step ceiling reached the runtime; it can no longer call a tool"
+
+
+# The anti-drift harness reads these (plan task 3). Declared before the code
+# that reads them exists, so each one has a range and a stated cost from day one
+# rather than starting life as a constant in cognition/harness.py.
+DRIFT_KEYS = ["drift.brief_tokens", "drift.retries", "drift.judge_threshold",
+              "drift.graph_distance", "drift.log_days", "drift.check_timeout_s"]
+
+
+@pytest.mark.parametrize("key", DRIFT_KEYS)
+def test_each_drift_tunable_is_declared_with_a_sane_range(key, fresh_db):
+    spec = tunables.REGISTRY.get(key)
+    assert spec is not None, f"{key} is not declared"
+    assert spec.minimum <= spec.default <= spec.maximum
+    assert spec.summary and spec.cost, f"{key} has no stated summary or cost"
+    assert tunables.get(key) == spec.default
+
+
+def test_drift_retries_cannot_exceed_its_ceiling(fresh_db, monkeypatch):
+    """Each retry is a full regeneration the learner waits through. The ceiling
+    is the latency budget, so an operator override is clamped to it."""
+    monkeypatch.setenv("PRIMNOX2_DRIFT_RETRIES", "9")
+    assert tunables.get("drift.retries") == tunables.REGISTRY["drift.retries"].maximum

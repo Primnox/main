@@ -37,6 +37,7 @@ const GROUPS: Record<string, string> = {
   skills: 'Skills',
   tools: 'Tools',
   models: 'Providers',
+  drift: 'Staying on topic',
 };
 const ORDER = Object.keys(GROUPS);
 

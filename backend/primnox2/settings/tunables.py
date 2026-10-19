@@ -232,6 +232,36 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "healthy; lower it and a dead one is retried more often. Restarting "
        "Primnox clears every breaker regardless."),
 
+    # ── Anti-drift harness (cognition/harness.py) ────────────────────────
+    _t("drift.brief_tokens", 600, int, 150, 4_000,
+       "Token budget for the 'keeping in mind' brief sent with each turn.",
+       "Too small and established facts drop out of the brief, so a reply can "
+       "contradict them unnoticed. Too large and the brief crowds out history; "
+       "Gemma 4 loses track in very long inputs, which is why the brief exists."),
+    _t("drift.retries", 1, int, 0, 3,
+       "How many times a tutor reply that fails its checks is regenerated.",
+       "Each retry is a full regeneration the learner waits through (about the "
+       "time of the first reply again). 0 goes straight to the source-quoted "
+       "fallback; above 1 rarely fixes what one retry did not."),
+    _t("drift.judge_threshold", 0.5, float, 0.05, 0.95,
+       "Model confidence a check needs before it fails a reply.",
+       "Low values fail more good replies (false positives the learner never "
+       "sees but waits for as retries); high values let more drift through. "
+       "Small judges lean lenient, so the default is not set lower."),
+    _t("drift.graph_distance", 1, int, 0, 4,
+       "How many course-graph steps away a reply may wander before it is a branch.",
+       "0 keeps every reply on the exact concept; 2 or more lets a lesson drift "
+       "into neighbouring topics without being asked."),
+    _t("drift.log_days", 30, int, 1, 365,
+       "Days per-check results are kept for Diagnostics and the drift suite.",
+       "Rows are small, but every turn writes up to seven; long retention grows "
+       "the database for numbers nobody reads after the next release."),
+    _t("drift.check_timeout_s", 20.0, float, 2.0, 300.0,
+       "Seconds one model-judged check may take before it is skipped.",
+       "A skipped check never blocks the reply, it is logged as skipped. Too "
+       "short and checks skip under load; too long and a stuck call holds a "
+       "tutor reply for that long."),
+
     # ── Backup (account/backup.py) ───────────────────────────────────────
     _t("backup.interval_hours", 24, int, 1, 720,
        "How often the encrypted backup is pushed to your GitHub repo, at most.",

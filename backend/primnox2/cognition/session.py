@@ -189,6 +189,35 @@ def note_stated_facts(session_ctx: "SessionContext", text: str, *, turn: int = 0
 
 
 QUESTION, ASSUMPTION, FACT = "sq", "sa", "sf"
+# The anti-drift harness's additions. `QUESTION` above is a question the
+# ASSISTANT asked; a USER_QUESTION is the user's own, kept verbatim, because
+# "did the reply answer what was asked" can only be checked against the exact
+# words, not a paraphrase of them.
+USER_QUESTION, CONVENTION = "uq", "sc"
+
+# Where the conversation's attention is. `topic` is main chat; the other two
+# are a lesson's step and the object selected on its canvas.
+FOCUS_KINDS = {"topic", "lesson_step", "object"}
+LEVELS = {"beginner", "detailed"}
+
+# The origin every item carries when nothing more specific is known: it was
+# settled somewhere in this conversation. Others name a source span
+# ("source:<asset>:<page>:<start>-<end>"), an engine result ("engine:<op>"),
+# the user ("user") or an unverified model inference ("model").
+DEFAULT_ORIGIN = "conversation"
+
+
+def _next_ref(letter: str, *lists: list[dict]) -> str:
+    """The next `Q3` / `C2` / `F7`, counting retired items too — a ref that
+    was ever handed out is never reused, or a reply that cites Q1 could end up
+    pointing at a different question than the one it answered."""
+    highest = 0
+    for items in lists:
+        for item in items:
+            ref = item.get("ref") or ""
+            if ref[:1] == letter and ref[1:].isdigit():
+                highest = max(highest, int(ref[1:]))
+    return f"{letter}{highest + 1}"
 
 NOT_STARTED, IN_PROGRESS, BLOCKED, DONE = "not_started", "in_progress", "blocked", "done"
 TASK_STATES = {NOT_STARTED, IN_PROGRESS, BLOCKED, DONE}
@@ -261,6 +290,17 @@ class SessionContext:
         self.assumptions: list[dict] = []
         self.working_facts: list[dict] = []
         self.task_state: str = NOT_STARTED
+        # Anti-drift harness state (see "harness state" below).
+        self.user_questions: list[dict] = []
+        self.focus: dict | None = None
+        self.focus_history: list[dict] = []
+        self.conventions: list[dict] = []
+        self.level: dict | None = None
+        # Superseded and removed items. Kept apart from the live lists on
+        # purpose: `working_facts` is read elsewhere (memory.render_for_prompt,
+        # `contradictions`) as "currently true", and a status flag those
+        # callers do not know to check would leak a retracted fact into them.
+        self.retired: list[dict] = []
         self.created_at = now_ms()
         self.dirty = False
 
@@ -334,7 +374,7 @@ class SessionContext:
 
     # ── working facts ───────────────────────────────────────────────────────
     def note_fact(self, text: str, *, turn: int = 0, scope: str = TASK,
-                  ttl_turns: int | None = None) -> str | None:
+                  ttl_turns: int | None = None, origin: str = DEFAULT_ORIGIN) -> str | None:
         text = (text or "").strip()
         if not text:
             return None
@@ -347,6 +387,10 @@ class SessionContext:
             "id": fid, "text": text, "turn": turn, "scope": scope,
             "expires_at_turn": (turn + ttl_turns) if ttl_turns is not None else None,
             "promoted": False,
+            # The ref is what a reply cites ("builds on F2"); the origin is how
+            # the "Keeping in mind" panel says where the fact came from.
+            "ref": _next_ref("F", self.working_facts, self.retired),
+            "origin": origin or DEFAULT_ORIGIN,
         })
         self.dirty = True
         return fid
@@ -427,7 +471,182 @@ class SessionContext:
             self.goal is None and not self.goal_history
             and not self.open_questions and not self.assumptions
             and not self.working_facts and self.task_state == NOT_STARTED
+            and not self.user_questions and self.focus is None
+            and not self.focus_history and not self.conventions
+            and self.level is None and not self.retired
         )
+
+    # ── harness state: the user's own questions ─────────────────────────────
+    # The anti-drift harness checks every reply against these: "did it answer
+    # what was asked" needs the exact words, and a stable ref (Q7) so a reply
+    # can say which question it answers and a check can verify the claim.
+    def note_user_question(self, text: str, *, turn: int = 0) -> dict | None:
+        text = (text or "").strip()
+        if not text:
+            return None
+        q = {
+            "id": new_id(USER_QUESTION),
+            "ref": _next_ref("Q", self.user_questions, self.retired),
+            "text": text, "turn": turn, "status": "open",
+            "answered_turn": None, "origin": "user",
+        }
+        self.user_questions.append(q)
+        self.dirty = True
+        return q
+
+    def resolve_user_question(self, key: str, *, turn: int = 0) -> bool:
+        """Mark answered, by id or by ref. Only an open question resolves."""
+        for q in self.user_questions:
+            if key in (q["id"], q["ref"]) and q["status"] == "open":
+                q["status"] = "resolved"
+                q["answered_turn"] = turn
+                self.dirty = True
+                return True
+        return False
+
+    def open_user_questions(self) -> list[dict]:
+        return [q for q in self.user_questions if q["status"] == "open"]
+
+    # ── harness state: focus, level, conventions ────────────────────────────
+    def set_focus(self, kind: str, label: str, *, ref: str | None = None,
+                  turn: int = 0) -> bool:
+        """Move the conversation's attention, keeping where it was.
+
+        History is kept for the same reason `set_goal` keeps it: "back to step
+        4" after a branch needs the earlier focus to still exist."""
+        label = (label or "").strip()
+        if kind not in FOCUS_KINDS or not label:
+            return False
+        if self.focus is not None and (self.focus["kind"], self.focus["label"],
+                                       self.focus["ref"]) == (kind, label, ref):
+            return True
+        if self.focus is not None:
+            self.focus_history.append(dict(self.focus))
+        self.focus = {"kind": kind, "label": label, "ref": ref, "turn": turn}
+        self.dirty = True
+        return True
+
+    def set_level(self, level: str, *, style: str | None = None) -> bool:
+        if level not in LEVELS:
+            return False
+        style = (style or "").strip() or None
+        self.level = {"level": level, "style": style}
+        self.dirty = True
+        return True
+
+    def note_convention(self, text: str, *, origin: str = DEFAULT_ORIGIN,
+                        turn: int = 0) -> str | None:
+        """A convention or constraint to keep for the rest of the conversation.
+
+        Deduplicated by exact text only, never by word overlap: "left minus
+        right" and "right minus left" are the same five words, and a similarity
+        check would call the correction a restatement and drop it. Changing a
+        convention is `supersede`'s job, done on purpose."""
+        text = (text or "").strip()
+        if not text:
+            return None
+        for c in self.conventions:
+            if c["text"].casefold() == text.casefold():
+                return c["id"]
+        cid = new_id(CONVENTION)
+        self.conventions.append({
+            "id": cid, "ref": _next_ref("C", self.conventions, self.retired),
+            "text": text, "turn": turn, "origin": origin or DEFAULT_ORIGIN,
+        })
+        self.dirty = True
+        return cid
+
+    # ── harness state: edit, remove, supersede ──────────────────────────────
+    def _find(self, item_id: str) -> tuple[str, list[dict], dict] | None:
+        for kind, items in (("fact", self.working_facts),
+                            ("convention", self.conventions),
+                            ("question", self.user_questions)):
+            for item in items:
+                if item["id"] == item_id:
+                    return kind, items, item
+        return None
+
+    def _retire(self, kind: str, items: list[dict], item: dict, *, status: str,
+                superseded_by: str | None, turn: int) -> None:
+        items.remove(item)
+        self.retired.append({**item, "kind": kind, "status": status,
+                             "superseded_by": superseded_by, "retired_turn": turn})
+        self.dirty = True
+
+    def supersede(self, item_id: str, new_text: str, *, origin: str,
+                  turn: int = 0) -> dict | None:
+        """Replace a fact, convention or question with a new version.
+
+        The old one moves to `retired` with a pointer to its replacement rather
+        than disappearing: a person reading "Keeping in mind" can see what
+        changed, and nothing downstream still reads the old text as true."""
+        found = self._find(item_id)
+        new_text = (new_text or "").strip()
+        if found is None or not new_text:
+            return None
+        kind, items, old = found
+        # Retire first: the old item then counts toward the next ref (so the
+        # replacement never inherits its number) and cannot match the dedup in
+        # `note_convention`.
+        self._retire(kind, items, old, status="superseded", superseded_by=None, turn=turn)
+        retired = self.retired[-1]
+        if kind == "fact":
+            new_id_ = self.note_fact(new_text, turn=turn, scope=old.get("scope", TASK),
+                                     origin=origin)
+            new = next(f for f in self.working_facts if f["id"] == new_id_)
+        elif kind == "convention":
+            new_id_ = self.note_convention(new_text, origin=origin, turn=turn)
+            new = next(c for c in self.conventions if c["id"] == new_id_)
+        else:
+            new = self.note_user_question(new_text, turn=turn)
+            new["origin"] = origin or "user"
+        retired["superseded_by"] = new["id"]
+        return new
+
+    def edit_item(self, item_id: str, new_text: str, *, turn: int = 0) -> dict | None:
+        """A person's edit from the panel. The goal changes through `set_goal`
+        (so its history is kept); everything else is superseded with origin
+        "user"."""
+        if item_id == "goal":
+            new_text = (new_text or "").strip()
+            if not new_text:
+                return None
+            self.set_goal(new_text, turn=turn)
+            return {"id": "goal", "kind": "goal", "text": self.goal,
+                    "origin": "user", "status": "open"}
+        return self.supersede(item_id, new_text, origin="user", turn=turn)
+
+    def remove_item(self, item_id: str, *, turn: int = 0) -> bool:
+        found = self._find(item_id)
+        if found is None:
+            return False
+        kind, items, item = found
+        self._retire(kind, items, item, status="removed", superseded_by=None, turn=turn)
+        return True
+
+    def items(self) -> list[dict]:
+        """Everything the "Keeping in mind" panel lists, flat: live items with
+        status "open" (questions may be "resolved"), then retired ones with
+        their own status. Each carries id, kind, text, origin and status."""
+        out: list[dict] = []
+        if self.goal:
+            out.append({"id": "goal", "kind": "goal", "text": self.goal,
+                        "origin": DEFAULT_ORIGIN, "status": "open"})
+        if self.focus:
+            out.append({"id": "focus", "kind": "focus", "text": self.focus["label"],
+                        "ref": self.focus["ref"], "origin": DEFAULT_ORIGIN, "status": "open"})
+        if self.level:
+            text = self.level["level"] + (f" · {self.level['style']}" if self.level["style"] else "")
+            out.append({"id": "level", "kind": "level", "text": text,
+                        "origin": DEFAULT_ORIGIN, "status": "open"})
+        for q in self.user_questions:
+            out.append({**q, "kind": "question"})
+        for f in self.working_facts:
+            out.append({**f, "kind": "fact", "status": "open"})
+        for c in self.conventions:
+            out.append({**c, "kind": "convention", "status": "open"})
+        out.extend(dict(r) for r in self.retired)
+        return out
 
     # ── contradiction detection ─────────────────────────────────────────────
     def contradictions(self, memories: list[dict]) -> list[dict]:
@@ -479,6 +698,20 @@ class SessionContext:
         lines: list[str] = []
         if self.goal:
             lines.append(f"Current goal: {self.goal} (status: {self.task_state})")
+        if self.focus:
+            lines.append(f"Current focus: {self.focus['label']}")
+        asked = self.open_user_questions()
+        if asked:
+            lines.append("The user asked (not yet answered):")
+            for q in asked[:10]:
+                lines.append(f"  - {q['ref']} \"{q['text']}\"")
+        if self.conventions:
+            lines.append("Conventions to keep:")
+            for c in self.conventions[:10]:
+                lines.append(f"  - {c['text']}")
+        if self.level:
+            style = f" ({self.level['style']})" if self.level["style"] else ""
+            lines.append(f"Level: {self.level['level']}{style}")
         unresolved = self.unresolved()
         if unresolved:
             lines.append("Open questions:")
@@ -506,6 +739,12 @@ class SessionContext:
             "assumptions": [dict(a) for a in self.assumptions],
             "working_facts": [dict(f) for f in self.working_facts],
             "task_state": self.task_state,
+            "user_questions": [dict(q) for q in self.user_questions],
+            "focus": dict(self.focus) if self.focus else None,
+            "focus_history": [dict(f) for f in self.focus_history],
+            "conventions": [dict(c) for c in self.conventions],
+            "level": dict(self.level) if self.level else None,
+            "retired": [dict(r) for r in self.retired],
         }
 
     def restore(self, data: dict) -> None:
@@ -515,8 +754,21 @@ class SessionContext:
         self.goal_history = list(data.get("goal_history") or [])
         self.open_questions = [dict(q) for q in (data.get("open_questions") or [])]
         self.assumptions = [dict(a) for a in (data.get("assumptions") or [])]
-        self.working_facts = [dict(f) for f in (data.get("working_facts") or [])]
         self.task_state = data.get("task_state") or NOT_STARTED
+        # Harness fields. A snapshot written before they existed has none of
+        # these keys, and must load as "nothing tracked yet", not fail.
+        self.user_questions = [dict(q) for q in (data.get("user_questions") or [])]
+        self.focus = dict(data["focus"]) if data.get("focus") else None
+        self.focus_history = [dict(f) for f in (data.get("focus_history") or [])]
+        self.conventions = [dict(c) for c in (data.get("conventions") or [])]
+        self.level = dict(data["level"]) if data.get("level") else None
+        self.retired = [dict(r) for r in (data.get("retired") or [])]
+        facts = [dict(f) for f in (data.get("working_facts") or [])]
+        for f in facts:
+            f.setdefault("origin", DEFAULT_ORIGIN)
+            if not f.get("ref"):
+                f["ref"] = _next_ref("F", facts, self.retired)
+        self.working_facts = facts
         self.dirty = True
 
     # ── persistence ─────────────────────────────────────────────────────────
