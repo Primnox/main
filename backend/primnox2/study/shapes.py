@@ -46,6 +46,10 @@ _SHAPES = [
 ]
 SHAPES: dict[str, Shape] = {s.name: s for s in _SHAPES}
 LIBRARY: tuple[str, ...] = tuple(s.name for s in _SHAPES if s.kind == "library")
+# Notes about a moment ("left side is two levels taller") are wiped when their
+# beat ends, as a teacher wipes them, because two beats later they are false.
+# Boxes, code and source cards are reference material and stay on the board.
+TRANSIENT: frozenset[str] = frozenset({"callout", "label"})
 
 ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "avl": ("tree_node", "edge"),

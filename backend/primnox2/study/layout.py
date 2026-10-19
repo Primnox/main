@@ -232,7 +232,8 @@ def lay_out(report: Report, *, max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> li
     step it shows (a beat with no steps gets one frame of the current state).
 
     Library items are placed once, in the beat that draws them, against the
-    engine objects of that beat's first frame, and keep their place after."""
+    engine objects of that beat's first frame, and keep their place after;
+    notes (shapes.TRANSIENT) are wiped when their beat ends."""
     plan = report.plan
     if plan is None:
         return []
@@ -257,17 +258,33 @@ def lay_out(report: Report, *, max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> li
             anchors[placed.id] = placed
         connects += [Link(c.src, c.dst, c.label, "connect") for c in beat.connect]
         frames = []
-        for st in states:
+        for i, st in enumerate(states):
             objs, links = engine_scene(engine, st, max_array_shown=max_array_shown)
             # A later engine frame can grow into space a library item took;
             # the item moves down below the engine objects rather than overlap.
             settled = [_settle(item, objs) for item in library]
             everything = objs + settled
             width, height = _bounds(everything)
-            frames.append(Frame(everything, links + connects, list(beat.highlight), width, height))
+            # The engine knows what each step touched (the unbalanced node, the
+            # two cells compared), so the frame points at it even when the
+            # narration names nothing; an id the frame doesn't draw is dropped.
+            drawn = {o.id for o in everything}
+            changed = list(steps[i].changed) if i < len(steps) else []
+            highlight = list(dict.fromkeys(h for h in [*beat.highlight, *changed] if h in drawn))
+            joined = [c for c in connects if c.src in drawn and c.dst in drawn]
+            frames.append(Frame(everything, links + joined, highlight, width, height))
         beats.append(frames)
         state = states[-1]
+        library = [item for item in library if item.shape not in shapes.TRANSIENT]
+        kept = {o.id for o in library}
+        connects = [c for c in connects if _survives(c, kept)]
     return beats
+
+
+def _survives(link: Link, library_ids: set[str]) -> bool:
+    """A connection stays while neither end is a wiped note. Engine ends are
+    judged per frame (a node can leave the tree), library ends here."""
+    return all(end in library_ids or shapes.ENGINE_ID.match(end) for end in (link.src, link.dst))
 
 
 def _settle(item: Placed, engine_objects: list[Placed]) -> Placed:

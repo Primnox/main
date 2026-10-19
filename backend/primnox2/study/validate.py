@@ -149,7 +149,8 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     add = report.findings.append
     engine_name = plan.engine.name if plan.engine else None
     state = initial_state
-    drawn: set[str] = set()
+    drawn: set[str] = set()      # every id ever drawn: ids are never reused
+    on_board: set[str] = set()   # what is still there: notes leave with their beat
     defined: set[str] = set()
     for n, beat in enumerate(plan.beats, 1):
         beat_steps = report.beat_steps[n - 1] if n - 1 < len(report.beat_steps) else []
@@ -177,7 +178,8 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
             drawn.add(item.id)
 
         # references
-        available = shapes.engine_object_ids(engine_name, state) | drawn
+        this_beat = {item.id for item in beat.draw}
+        available = shapes.engine_object_ids(engine_name, state) | on_board | this_beat
         refs = [("highlights", h) for h in beat.highlight]
         refs += [("connects", c.src) for c in beat.connect] + [("connects", c.dst) for c in beat.connect]
         refs += [("places something near", d.near) for d in beat.draw if d.near]
@@ -185,6 +187,8 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
             if ref not in available:
                 add(Finding("reference", f"Beat {n} {verb} {ref}, which is not drawn at that "
                                          f"point. Drawn objects are: {_listed(available)}.", n))
+
+        on_board |= {item.id for item in beat.draw if item.shape not in shapes.TRANSIENT}
 
         # citations
         for src in beat.sources:

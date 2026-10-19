@@ -68,6 +68,8 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"You may add up to two items with short text, using these shapes: "
         f"{', '.join(shapes.LIBRARY)}. Give each a new lower-case id. 'near' may name a drawn "
         f"id to place it beside. 'connect' and 'highlight' may only use ids that are drawn. "
+        f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
+        f"remark about this moment; use a box for something later beats should still show. "
         f"List any technical term you explain in 'defines'. Cite a source only by quoting its "
         f"exact words. Reply with JSON only: say, draw, connect, highlight, sources, defines.")
     if brief:

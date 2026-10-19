@@ -266,3 +266,20 @@ def test_findings_say_which_beat_they_are_about():
     plan["beats"][2]["highlight"] = ["n99"]
     found = errors(check(plan), "reference")
     assert found[0].beat == 3 and found[0].message.startswith("Beat 3")
+
+
+# ── notes last one beat ──────────────────────────────────────────────────────
+def test_a_note_is_wiped_after_its_beat_so_a_later_beat_cannot_point_at_it():
+    plan = good_plan()
+    plan["beats"][1]["highlight"] = ["note"]
+    report = validate.validate(plan, page_text=page_text)
+    assert any(f.rule == "reference" and f.beat == 2 and "note" in f.message
+               for f in report.findings), report.findings
+
+
+def test_a_box_stays_on_the_board_for_later_beats():
+    plan = good_plan()
+    plan["beats"][0]["draw"].append({"id": "rule", "shape": "box", "text": "Balance is left minus right"})
+    plan["beats"][1]["highlight"] = ["rule"]
+    report = validate.validate(plan, page_text=page_text)
+    assert report.ok, report.findings

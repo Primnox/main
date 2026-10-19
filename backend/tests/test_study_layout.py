@@ -102,11 +102,11 @@ def test_a_library_item_near_an_engine_object_is_placed_beside_it_without_overla
     _assert_no_overlap(first.objects)
 
 
-def test_lay_out_gives_one_frame_per_step_and_keeps_drawn_items():
+def test_lay_out_gives_one_frame_per_step_and_draws_the_beats_note():
     report = validate.validate(good_plan(), page_text=page_text)
     scenes = layout.lay_out(report)
     assert [len(frames) for frames in scenes] == [3, 1, 1]
-    assert "note" in {o.id for o in scenes[2][0].objects}, "a drawn item vanished later"
+    assert all("note" in {o.id for o in frame.objects} for frame in scenes[0])
     rotated = {o.id: o for o in scenes[2][0].objects}
     assert rotated["n20"].y < rotated["n10"].y, "the rotation did not move 20 up"
 
@@ -159,3 +159,52 @@ def test_supplied_word_timings_override_the_estimate():
 def test_steps_inside_a_beat_share_its_time_in_order():
     offsets = timing.step_offsets(6.0, 3)
     assert offsets == [0.0, 2.0, 4.0]
+
+
+# ── highlights come from the engine ──────────────────────────────────────────
+def _skeleton_frames(engine_name, ops, **params):
+    from primnox2.study import skeleton
+    engine = {"name": engine_name, "params": params,
+              "ops": [{"op": op, "args": args} for op, args in ops]}
+    plan = skeleton.build(engine_name, engine, beat_goals=[], level="beginner",
+                          title="t", concepts=[], max_beats=14, max_words=40)
+    report = validate.validate(plan)
+    assert report.ok, report.findings
+    return report, layout.lay_out(report)
+
+
+def test_each_frame_highlights_what_its_engine_step_changed():
+    report, frames = _skeleton_frames("avl", [("insert", {"key": k}) for k in (30, 20, 10)])
+    flat = [(step, frame) for steps, beat_frames in zip(report.beat_steps, frames)
+            for step, frame in zip(steps, beat_frames)]
+    unbalanced = next(frame for step, frame in flat if step.kind == "unbalanced")
+    assert unbalanced.highlight == ["n30"]
+    rotation = next(frame for step, frame in flat if step.kind == "rotate_right")
+    assert set(rotation.highlight) == {"n30", "n20"}
+
+
+def test_a_highlight_never_names_an_object_the_frame_does_not_draw():
+    report, frames = _skeleton_frames("search", [("binary_search", {"target": 7})],
+                                      array=[1, 3, 5, 7, 9, 11])
+    for beat_frames in frames:
+        for frame in beat_frames:
+            drawn = {o.id for o in frame.objects}
+            assert set(frame.highlight) <= drawn
+
+
+def test_a_note_is_wiped_when_its_beat_ends_and_a_box_stays():
+    plan = good_plan()
+    plan["beats"][0]["draw"].append({"id": "rule", "shape": "box", "text": "Balance is left minus right"})
+    report = validate.validate(plan, page_text=page_text)
+    assert report.ok, report.findings
+    frames = layout.lay_out(report)
+
+    def ids(frame):
+        return {o.id for o in frame.objects}
+
+    assert {"note", "rule"} <= ids(frames[0][-1])
+    for beat_frames in frames[1:]:
+        for frame in beat_frames:
+            assert "note" not in ids(frame)
+            assert "rule" in ids(frame)
+            assert all("note" not in (link.src, link.dst) for link in frame.links)

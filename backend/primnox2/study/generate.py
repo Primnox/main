@@ -109,8 +109,11 @@ def _drawn_ids(plan: dict, report: validate.Report, index: int) -> list[str]:
     if state is None and engine:
         state = engines.get(engine).initial(**plan["engine"]["params"])
     ids = set(shapes.engine_object_ids(engine, state)) if engine else set()
+    # Earlier beats' notes were wiped when their beat ended; only what is
+    # still on the board can be pointed at.
     for beat in plan["beats"][:index]:
-        ids.update(d["id"] for d in beat.get("draw") or [] if isinstance(d, dict) and d.get("id"))
+        ids.update(d["id"] for d in beat.get("draw") or []
+                   if isinstance(d, dict) and d.get("id") and d.get("shape") not in shapes.TRANSIENT)
     return sorted(ids)
 
 
