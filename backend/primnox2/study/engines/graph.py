@@ -1,0 +1,97 @@
+"""Breadth-first and depth-first traversal, step by step.
+
+Neighbours are visited in the order the nodes were declared, so the same graph
+always gives the same traversal; a lesson's caption ("next we visit c") must
+not change between two plays of the same plan.
+"""
+from __future__ import annotations
+
+from collections import deque
+
+from .base import Engine, EngineError, Step
+
+
+class GraphEngine(Engine):
+    name = "graph"
+    ops = frozenset({"bfs", "dfs"})
+
+    def initial(self, nodes: list | None = None, edges: list | None = None,
+                directed: bool = False) -> dict | EngineError:
+        nodes = [str(n) for n in (nodes or [])]
+        known = set(nodes)
+        clean = []
+        for edge in edges or []:
+            a, b = str(edge[0]), str(edge[1])
+            if a not in known or b not in known:
+                return EngineError(f"Edge {a}–{b} names a node that isn't in the graph.")
+            clean.append([a, b])
+        return {"nodes": nodes, "edges": clean, "directed": bool(directed),
+                "order": [], "frontier": [], "visited": []}
+
+    @staticmethod
+    def _neighbours(state: dict) -> dict[str, list[str]]:
+        rank = {n: i for i, n in enumerate(state["nodes"])}
+        adj: dict[str, set[str]] = {n: set() for n in state["nodes"]}
+        for a, b in state["edges"]:
+            adj[a].add(b)
+            if not state["directed"]:
+                adj[b].add(a)
+        return {n: sorted(adj[n], key=rank.__getitem__) for n in adj}
+
+    @staticmethod
+    def _snap(state: dict, order, frontier, visited) -> dict:
+        return {**{k: state[k] for k in ("nodes", "edges", "directed")},
+                "order": list(order), "frontier": list(frontier), "visited": sorted(visited)}
+
+    def op_bfs(self, state: dict, start) -> list[Step] | EngineError:
+        start = str(start)
+        if start not in state["nodes"]:
+            return EngineError(f"{start} is not a node in this graph.", "bfs")
+        adj = self._neighbours(state)
+        order, visited, queue = [], {start}, deque([start])
+        distance = {start: 0}
+        steps = [Step(self._snap(state, order, queue, visited), "start",
+                      f"Start at {start}. The queue holds just {start}.", (f"v:{start}",),
+                      {"start": start})]
+        while queue:
+            node = queue.popleft()
+            order.append(node)
+            found = [n for n in adj[node] if n not in visited]
+            for n in found:
+                visited.add(n)
+                distance[n] = distance[node] + 1
+                queue.append(n)
+            extra = f" Add {', '.join(found)} to the back of the queue." if found else ""
+            steps.append(Step(self._snap(state, order, queue, visited), "visit",
+                              f"Visit {node}.{extra}",
+                              (f"v:{node}",) + tuple(f"v:{n}" for n in found),
+                              {"node": node, "discovered": found}))
+        steps.append(Step(self._snap(state, order, [], visited), "done",
+                          f"Every node reachable from {start} has been visited.", (),
+                          {"distance": distance}))
+        return steps
+
+    def op_dfs(self, state: dict, start) -> list[Step] | EngineError:
+        start = str(start)
+        if start not in state["nodes"]:
+            return EngineError(f"{start} is not a node in this graph.", "dfs")
+        adj = self._neighbours(state)
+        order, visited, stack = [], set(), [start]
+        steps = [Step(self._snap(state, order, stack, visited), "start",
+                      f"Start at {start}. The stack holds just {start}.", (f"v:{start}",),
+                      {"start": start})]
+        while stack:
+            node = stack.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            order.append(node)
+            pending = [n for n in reversed(adj[node]) if n not in visited]
+            stack.extend(pending)
+            steps.append(Step(self._snap(state, order, stack, visited), "visit",
+                              f"Visit {node} and go as deep as possible before backing up.",
+                              (f"v:{node}",), {"node": node}))
+        steps.append(Step(self._snap(state, order, [], visited), "done",
+                          f"Every node reachable from {start} has been visited.", (),
+                          {"order": list(order)}))
+        return steps
