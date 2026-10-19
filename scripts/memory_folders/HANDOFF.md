@@ -212,3 +212,24 @@ type 79.3 (always person), asks 71 times, 3 right. Voted blind labels have NO po
   Voted merges: 0 in blind and open; splits 1 / 2 -> merge/split still unmeasured.
 - Caveat: Sonnet wrote blind p10-18 + open AND audited every training person.
 - Round 10d (private/primnox-r10d): r10c recipe + seeds, all 44 people -> paired with r10c per seed.
+
+## Round 10d results (pushed 2026-10-19 09:43 IST, finished ~18:45; private/results_r10d/)
+| test | r9 | r10c / r10c2 | r10d / r10d2 |
+|---|---|---|---|
+| blind v2 changes | 101, 0 wrong | 98, 0 / 101, 0 | 101, 3 wrong / 100, 2 wrong |
+| LME KU F1 | 0.78 | 0.76 / 0.76 | 0.75 / 0.77 |
+| DNLI test / verified | 0.57 / 0.64 | 0.52/0.59, 0.50/0.57 | 0.49/0.56, 0.50/0.57 |
+| filing folder/type/slot | 92/95/71 | 92/90/71, 92/90/70 | 92/90/72, 92/86/71 |
+| blind v2 search own filing (top-1/top-3) | 86.5/97.7 | 87.1/97.7, 87.7/97.7 | 88.3/97.7, 88.9/96.5 |
+| who-is-who FULL blind (2,763): folder / held-out | 19.7 / 12.0 | pending | 66.7/59.8, 66.7/62.0 |
+| about / kind / type | 60.1 / 58.6 / 58.3 | pending | 82.3/86.8/89.7, 83.2/88.0/90.4 |
+| open set (942): folder / about / kind | 24.0 / 61.9 / 56.6 | pending | 65.0/84.4/90.4, 66.5/83.7/92.2 |
+| ask right/asked (31 gold blind) ; conf. wrong blind/open | 0/35 ; 59/18 | — | 11/31, 18/47 ; 73/24, 52/18 |
+- Code-only: blind folder 27.4 / about 37.3 / kind 76.6 (always fact 80.3); open 23.2 / 35.8 / 79.7 (78.6).
+- r10c re-score on the complete sets: kaggle job primnox-r10c-rescore pushed 18:17 IST, still QUEUED at 21:05;
+  Kaggle output downloads also failing (IncompleteRead, then HTTP 502 from kaggleusercontent) -> could not run
+  it locally either. When it runs: `python -m kaggle kernels output anikethpani/primnox-r10c-rescore -p out`,
+  then add the r10c columns to folders_README (public_copy) + top README. Local fallback ready:
+  scratchpad make_local_ideval.py (needs the r10c models; direct links via ListKernelSessionOutput + curl -C -).
+- Public Memory-system updated: 8dad5b7 (round 10d).
+- Open questions: DNLI falls with who-is-who data on every run; r10d makes 2-3 wrong retirements (r10c 0).
