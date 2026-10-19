@@ -233,3 +233,7 @@ type 79.3 (always person), asks 71 times, 3 right. Voted blind labels have NO po
   scratchpad make_local_ideval.py (needs the r10c models; direct links via ListKernelSessionOutput + curl -C -).
 - Public Memory-system updated: 8dad5b7 (round 10d).
 - Open questions: DNLI falls with who-is-who data on every run; r10d makes 2-3 wrong retirements (r10c 0).
+- **r10c re-score done 2026-10-20 00:17** (it sat ~6 h in Kaggle's queue; private/results_r10c_rescore/). Same rows,
+  per seed r10c -> r10d: blind folder 50.7 -> 66.7, 61.5 -> 66.7; held-out 48.9 -> 59.8, 56.5 -> 62.0; open folder
+  42.9 -> 65.0, 59.8 -> 66.5; about/kind/type flat (82-92); asks right 6 -> 11, 6 -> 18; confidently wrong blind
+  22 -> 73, 57 -> 52. More people = better folder choice AND the seeds converge. Public: cc9e480.
