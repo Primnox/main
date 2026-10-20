@@ -13,7 +13,8 @@ const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFl
 
 const lesson = (over: Partial<LessonSummary>): LessonSummary => ({
   id: 'ls_1', title: 'AVL rotations', topic: 'AVL rotations', depth: 'beginner', style: 'clean', status: 'ready',
-  current_step: 0, beats: 9, reason: null, created_at: 1, updated_at: 1, ...over,
+  current_step: 0, beats: 9, reason: null, engine: 'avl', minutes_left: 3, predictions: 3, answered: 0, right: 0,
+  missed_steps: [], waiting_at_prediction: false, created_at: 1, updated_at: 1, ...over,
 });
 
 describe('lesson path', () => {

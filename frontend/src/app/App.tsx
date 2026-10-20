@@ -340,7 +340,7 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
-              {activeView === 'study' && <StudyView onTitle={setStudyTitle} />}
+              {activeView === 'study' && <StudyView onTitle={setStudyTitle} onSearch={openSearch} />}
             </>
           )}
         </main>

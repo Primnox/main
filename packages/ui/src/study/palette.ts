@@ -60,6 +60,20 @@ const DARK = {
   paperLink: '#4F527B',
   sticky: '#F2D58A',
   stickyInk: '#2A2410',
+  // The Study home's card art: one tint per family of topic.
+  artBrand: '#15161F',
+  artBrandInk: '#5B5F8F',
+  artAmber: '#1C1810',
+  artAmberInk: '#B08A3E',
+  artTeal: '#111A18',
+  artTealInk: '#3E8C7E',
+  homeCard: '#17171C',
+  homeBorder: '#23232A',
+  continueBorder: '#2E2F40',
+  miniCanvas: '#111115',
+  miniDot: '#25252C',
+  barRest: '#4F527B',
+  track: '#26262D',
 } as const;
 
 type Palette = { [K in keyof typeof DARK]: string };
@@ -108,6 +122,19 @@ const LIGHT: Palette = {
   paperLink: '#4F527B',
   sticky: '#F2D58A',
   stickyInk: '#2A2410',
+  artBrand: '#EEF0FA',
+  artBrandInk: '#8086CF',
+  artAmber: '#FBF4E6',
+  artAmberInk: '#B08A3E',
+  artTeal: '#E9F4F1',
+  artTealInk: '#3E8C7E',
+  homeCard: '#FFFFFF',
+  homeBorder: '#E2E2E8',
+  continueBorder: '#D4D6EE',
+  miniCanvas: '#F1F1F5',
+  miniDot: '#D8D8DF',
+  barRest: '#C5C8EF',
+  track: '#E6E6EC',
 };
 
 export const STUDY_FONT = "'Segoe UI Variable Text', 'Segoe UI', Geist, system-ui, sans-serif";

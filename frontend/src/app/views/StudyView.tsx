@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
-import { makeStyles } from '@fluentui/react-components';
+import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import {
   STUDY_FONT,
+  STUDY_MONO,
   StudyStage,
   objectLabel,
   onDeviceFor,
@@ -37,8 +38,10 @@ import {
 } from './study/StudyCards';
 import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from './study/StudyBars';
 import { snippetFor } from './study/codeSnippets';
+import { StudyHome, lessonToContinue } from './study/StudyHome';
 
-/* The Study screen: the design board's lesson canvas, with real lessons.
+/* The Study screen: the design board's Home, then its lesson canvas, with
+ * real lessons.
  *
  * Positions are the board's, in canvas units: the lesson path at the left
  * edge, the lesson card and its prediction in the middle, branches and related
@@ -80,6 +83,23 @@ const useStyles = makeStyles({
   },
   crumbs: { display: 'flex', alignItems: 'center', columnGap: '8px', fontSize: '13px', color: v('text3'), fontFamily: STUDY_FONT },
   crumbNow: { color: v('text'), fontWeight: 600 },
+  crumbBack: {
+    pointerEvents: 'auto', border: 0, padding: '2px 4px', margin: '0 -4px', borderRadius: '4px', background: 'transparent',
+    color: v('text3'), font: 'inherit', cursor: 'pointer',
+    ':hover': { color: v('text') },
+    ':focus-visible': { outline: `2px solid ${v('brand')}` },
+  },
+  search: {
+    pointerEvents: 'auto', width: 'min(460px, 36vw)', height: '30px', display: 'flex', alignItems: 'center', columnGap: '8px',
+    padding: '0 12px', borderRadius: '8px', backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`,
+    color: v('text3'), fontSize: '13px', fontFamily: STUDY_FONT, boxSizing: 'border-box', cursor: 'text', textAlign: 'left',
+    ':hover': { border: `1px solid ${v('line')}` },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
+  },
+  searchText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+  searchKey: { fontFamily: STUDY_MONO, fontSize: '11px' },
+  homeBar: { position: 'relative', display: 'flex', alignItems: 'center' },
+  homeChip: { position: 'absolute', left: 'calc(100% + 16px)' },
   modelChip: { display: 'inline-flex', alignItems: 'center', columnGap: '6px', height: '24px', padding: '0 10px', fontSize: '12px', color: v('text2') },
   modelDot: { width: '7px', height: '7px', borderRadius: '50%', backgroundColor: v('brand') },
   modelDotWarn: { backgroundColor: v('amber') },
@@ -129,12 +149,21 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => void } = {}) {
+export function StudyView({ onTitle, onSearch }: {
+  onTitle?: (node: ReactNode | null) => void;
+  /* Opens the app's search, from the search box the home puts in the title bar. */
+  onSearch?: () => void;
+} = {}) {
   const s = useStyles();
   const vars = useStudyVars();
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
+  const [screen, setScreen] = useState<'home' | 'lesson'>('home');
   const [rows, setRows] = useState<LessonSummary[] | null>(null);
+  const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
+  const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
+  // A step to open at, for a lesson that is still loading (the home's "Fix").
+  const pendingStep = useRef<number | null>(null);
   const [builtIn, setBuiltIn] = useState<{ key: string; title: string }[]>([]);
   const [selected, setSelected] = useState<string | null>(remembered);
   const [detail, setDetail] = useState<LessonDetail | null>(null);
@@ -155,6 +184,7 @@ export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => v
       const out = await api.lessons();
       setRows(out.lessons);
       setBuiltIn(out.built_in);
+      setRecentAnswers(out.recent_answers ?? []);
       if (!out.lessons.length) setStarting(true);
     } catch {
       setRows([]);
@@ -172,10 +202,30 @@ export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => v
     if (!selected) { setDetail(null); return; }
     let live = true;
     api.lesson(selected)
-      .then((d) => { if (live) { setDetail(d); setStarting(false); } })
+      .then((d) => {
+        if (!live) return;
+        const at = pendingStep.current;
+        pendingStep.current = null;
+        if (at !== null && at !== d.current_step) {
+          api.setLessonStep(d.id, at).catch(() => undefined);
+          setDetail({ ...d, current_step: at });
+          setJump({ beat: at, n: 1 });
+        } else {
+          setDetail(d);
+        }
+        setStarting(false);
+      })
       .catch(() => { if (live) { setDetail(null); setSelected(null); } });
     return () => { live = false; };
   }, [selected]);
+
+  const contId = rows ? lessonToContinue(rows)?.id ?? null : null;
+  useEffect(() => {
+    if (screen !== 'home' || !contId || contId === detail?.id) return;
+    let live = true;
+    api.lesson(contId).then((d) => { if (live) setContDetail(d); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [screen, contId, detail?.id]);
 
   /* While the model writes, poll; each saved beat joins the card. */
   useEffect(() => {
@@ -206,21 +256,35 @@ export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => v
   const local = activeProfile ? onDeviceFor(activeProfile.kind, activeProfile.base_url) : false;
   useEffect(() => {
     if (!onTitle) return;
-    onTitle(
+    const chip = activeProfile && (
+      <span className={mergeClasses(s.modelChip, screen === 'home' && s.homeChip)}>
+        <span className={mergeClasses(s.modelDot, !local && s.modelDotWarn)} aria-hidden="true" />
+        {local ? `${modelLabel(activeProfile.model)} · on this PC` : 'Study needs a local model'}
+      </span>
+    );
+    onTitle(screen === 'home' ? (
+      <div className={s.homeBar} style={vars}>
+        <button type="button" className={s.search} onClick={onSearch} aria-keyshortcuts="Control+K">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" />
+          </svg>
+          <span className={s.searchText}>Search chats, documents and memory</span>
+          <span className={s.searchKey} aria-hidden="true">Ctrl K</span>
+        </button>
+        {chip}
+      </div>
+    ) : (
       <div style={{ ...vars, display: 'flex', alignItems: 'center', columnGap: 16 }}>
         <nav aria-label="Breadcrumb" className={s.crumbs}>
-          <span>Study</span>
-          {detail && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
+          <button type="button" className={s.crumbBack} onClick={() => goHome()}>Study</button>
+          {detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
         </nav>
-        {activeProfile && (
-          <span className={s.modelChip}>
-            <span className={`${s.modelDot} ${local ? '' : s.modelDotWarn}`} aria-hidden="true" />
-            {local ? `${modelLabel(activeProfile.model)} · on this PC` : 'Study needs a local model'}
-          </span>
-        )}
-      </div>,
-    );
-  }, [onTitle, detail?.title, activeProfile?.model, local, vars, s, detail]);
+        {chip}
+      </div>
+    ));
+    // goHome only reads setters and refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
 
   const objectsHere = useMemo(() => {
@@ -271,6 +335,29 @@ export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => v
     });
 
   // ── actions ───────────────────────────────────────────────────────────────
+  const goHome = () => {
+    setScreen('home');
+    setTool('select');
+    void refresh();
+  };
+
+  const openLesson = (id: string, at?: number) => {
+    setStarting(false);
+    setFormat('visual');
+    setScreen('lesson');
+    if (id === selected && detail?.id === id) {
+      if (at !== undefined && at !== detail.current_step) goToStep(at);
+      return;
+    }
+    pendingStep.current = at ?? null;
+    setSelected(id);
+  };
+
+  const newLesson = () => {
+    setStarting(true);
+    setScreen('lesson');
+  };
+
   const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }) => {
     setBusy(true);
     setStartError(null);
@@ -473,6 +560,22 @@ export function StudyView({ onTitle }: { onTitle?: (node: ReactNode | null) => v
   }
 
   const selectionChips = selection.map((id) => ({ id, label: label(id) }));
+
+  if (screen === 'home') {
+    return (
+      <div className={s.page} style={vars}>
+        {rows && (
+          <StudyHome
+            rows={rows}
+            recentAnswers={recentAnswers}
+            continueDetail={contId && contId === detail?.id ? detail : contDetail}
+            onOpen={openLesson}
+            onNew={newLesson}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={s.page} style={vars}>

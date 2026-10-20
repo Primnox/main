@@ -1277,7 +1277,7 @@ export const api = {
     fetch(`${API}/workspaces/${id}/diff?a=${a}&b=${b}`).then(json),
 
   /* ── Study (backend/primnox2/study/routes.py) ──────────────────────────── */
-  lessons: (): Promise<{ lessons: LessonSummary[]; built_in: { key: string; title: string }[] }> =>
+  lessons: (): Promise<{ lessons: LessonSummary[]; built_in: { key: string; title: string }[]; recent_answers: number[] }> =>
     fetch(`${API}/lessons`).then(json),
   createLesson: (body: { topic: string; depth?: LessonDepth; style?: StudyStyle; quick?: boolean }): Promise<LessonDetail> =>
     fetch(`${API}/lessons`, {
@@ -1336,6 +1336,17 @@ export type LessonSummary = {
   current_step: number;
   beats: number;
   reason: string | null;
+  /** The engine that draws it ("avl", "search", ...), or null for a plain lesson. */
+  engine: string | null;
+  /** Reading time left from the current step, by each step's timing. */
+  minutes_left: number;
+  predictions: number;
+  /** First answers only: a retry doesn't change what the learner first thought. */
+  answered: number;
+  right: number;
+  missed_steps: number[];
+  /** The current step asks a prediction that hasn't been answered. */
+  waiting_at_prediction: boolean;
   created_at: number;
   updated_at: number;
 };
