@@ -18,6 +18,8 @@ from .validate import Report
 MARGIN = 32
 TREE_GAP_X = 64
 TREE_GAP_Y = 76
+GRAPH_CHAR_W = 9
+GRAPH_PAD_X = 22
 CELL_GAP = 8
 POINTER_GAP = 10
 LIBRARY_GAP = 24
@@ -34,6 +36,10 @@ class Placed:
     h: float
     text: str = ""
     kind: str = "engine"          # engine | library
+    # What the engine knows about the object beyond its label, drawn beside
+    # it: a tree node's balance, a graph node's visit order.
+    badge: str = ""
+    tone: str = ""                # alert | visited | frontier | ""
 
 
 @dataclass(frozen=True)
@@ -42,6 +48,7 @@ class Link:
     dst: str
     label: str = ""
     kind: str = "edge"            # edge (engine structure) | connect (plan)
+    directed: bool = False
 
 
 @dataclass
@@ -68,14 +75,18 @@ def _tree(state: dict) -> tuple[list[Placed], list[Link]]:
     objects: list[Placed] = []
     links: list[Link] = []
     order = [0]
+    balance = state.get("balance") or {}
 
     def walk(node, depth, parent):
         if node is None:
             return
         walk(node["left"], depth + 1, node)
+        bal = balance.get(str(node["key"]), 0)
         objects.append(Placed(f"n{node['key']}", "tree_node",
                               MARGIN + order[0] * TREE_GAP_X, MARGIN + depth * TREE_GAP_Y,
-                              w, h, str(node["key"])))
+                              w, h, str(node["key"]),
+                              badge=f"+{bal}" if bal > 0 else str(bal),
+                              tone="alert" if abs(bal) > 1 else ""))
         order[0] += 1
         walk(node["right"], depth + 1, node)
         if parent is not None:
@@ -164,13 +175,21 @@ def _graph(state: dict) -> tuple[list[Placed], list[Link]]:
     layers: dict[int, list[str]] = {}
     for n in nodes:
         layers.setdefault(level.get(n, unreachable), []).append(n)
-    w, h = _size("graph_node")
+    base_w, h = _size("graph_node")
+    order = list(state.get("order") or [])
+    frontier = set(state.get("frontier") or [])
     objects = []
     for depth, members in sorted(layers.items()):
-        for i, n in enumerate(members):
-            objects.append(Placed(f"v:{n}", "graph_node", MARGIN + i * (w + TREE_GAP_X),
-                                  MARGIN + depth * (h + TREE_GAP_Y), w, h, n))
-    links = [Link(f"v:{a}", f"v:{b}") for a, b in edges]
+        x = MARGIN
+        for n in members:
+            # Names, not keys: a node is as wide as its name needs.
+            w = max(base_w, len(str(n)) * GRAPH_CHAR_W + GRAPH_PAD_X)
+            tone = "visited" if n in order else "frontier" if n in frontier else ""
+            objects.append(Placed(f"v:{n}", "graph_node", x, MARGIN + depth * (h + TREE_GAP_Y), w, h, n,
+                                  badge=str(order.index(n) + 1) if n in order else "", tone=tone))
+            x += w + TREE_GAP_X
+    directed = bool(state.get("directed"))
+    links = [Link(f"v:{a}", f"v:{b}", directed=directed) for a, b in edges]
     return objects, links
 
 

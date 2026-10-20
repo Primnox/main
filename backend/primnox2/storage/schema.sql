@@ -838,3 +838,23 @@ CREATE TABLE IF NOT EXISTS study_branches (
 );
 CREATE INDEX IF NOT EXISTS idx_study_branches_lesson ON study_branches(lesson_id)
     WHERE deleted_at IS NULL;
+
+-- Things the learner puts on a lesson's canvas: sticky notes for now
+-- (study-lesson-canvas spec). Positions are canvas units; `data_json` holds
+-- the note's text. Pure addition within v14, which nothing has shipped.
+CREATE TABLE IF NOT EXISTS study_canvas_objects (
+    id          TEXT    PRIMARY KEY,
+    lesson_id   TEXT    NOT NULL,
+    kind        TEXT    NOT NULL CHECK (kind IN ('note')),
+    x           REAL    NOT NULL,
+    y           REAL    NOT NULL,
+    w           REAL    NOT NULL,
+    h           REAL    NOT NULL,
+    data_json   TEXT    NOT NULL DEFAULT '{}',
+    created_by  TEXT    NOT NULL DEFAULT 'user' CHECK (created_by IN ('user', 'plan')),
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_canvas_objects_lesson ON study_canvas_objects(lesson_id)
+    WHERE deleted_at IS NULL;

@@ -208,3 +208,30 @@ def test_a_note_is_wiped_when_its_beat_ends_and_a_box_stays():
             assert "note" not in ids(frame)
             assert "rule" in ids(frame)
             assert all("note" not in (link.src, link.dst) for link in frame.links)
+
+
+# ── what the engine knows is drawn, not just narrated ────────────────────────
+def test_tree_nodes_carry_their_balance_and_an_unbalanced_one_is_flagged():
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (30, 20, 10)])
+    unbalanced = next(s for s in steps if s.kind == "unbalanced")
+    nodes = {o.id: o for o in layout.engine_scene("avl", unbalanced.state)[0]}
+    assert (nodes["n30"].badge, nodes["n30"].tone) == ("+2", "alert")
+    assert (nodes["n20"].badge, nodes["n20"].tone) == ("+1", "")
+    assert nodes["n10"].badge == "0"
+
+
+def test_graph_nodes_show_visit_order_and_the_frontier():
+    steps = engines.run("graph", [("bfs", {"start": "a"})], nodes=["a", "b", "c"], edges=[["a", "b"], ["a", "c"]])
+    after_a = next(s for s in steps if s.kind == "visit")
+    nodes = {o.id: o for o in layout.engine_scene("graph", after_a.state)[0]}
+    assert (nodes["v:a"].badge, nodes["v:a"].tone) == ("1", "visited")
+    assert nodes["v:b"].tone == "frontier" and nodes["v:b"].badge == ""
+
+
+def test_directed_graph_edges_say_so_and_long_names_get_wider_nodes():
+    state = engines.run("graph", [("dfs", {"start": "intro"})], nodes=["intro", "algorithms"],
+                        edges=[["intro", "algorithms"]], directed=True)[-1].state
+    objects, links = layout.engine_scene("graph", state)
+    assert all(link.directed for link in links)
+    widths = {o.id: o.w for o in objects}
+    assert widths["v:algorithms"] > widths["v:intro"] >= 48

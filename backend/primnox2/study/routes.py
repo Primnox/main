@@ -99,6 +99,37 @@ def ask(lesson_id: str, body: AskBody) -> dict:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+class TryBody(BaseModel):
+    value: int | str
+
+
+class ObjectsBody(BaseModel):
+    objects: list[dict] = Field(max_length=50)
+
+
+@router.post("/lessons/{lesson_id}/insert")
+def try_value(lesson_id: str, body: TryBody) -> dict:
+    try:
+        return _found(lessons.try_value(lesson_id, body.value))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/objects")
+def save_objects(lesson_id: str, body: ObjectsBody) -> dict:
+    try:
+        return _found(lessons.save_objects(lesson_id, body.objects))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lessons/{lesson_id}/objects/{object_id}")
+def delete_object(lesson_id: str, object_id: str) -> dict:
+    if not lessons.delete_object(lesson_id, object_id):
+        raise HTTPException(status_code=404, detail="That note doesn't exist any more.")
+    return {"deleted": True}
+
+
 @router.delete("/lessons/{lesson_id}/branches/{branch_id}")
 def delete_branch(lesson_id: str, branch_id: str) -> dict:
     if not lessons.delete_branch(lesson_id, branch_id):

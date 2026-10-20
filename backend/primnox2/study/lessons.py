@@ -23,7 +23,7 @@ import threading
 
 from ..ids import new_id
 from ..storage import db
-from . import ask as asking, service, skeleton, validate
+from . import ask as asking, engines, service, skeleton, validate
 from .plan_schema import LEVELS
 
 log = logging.getLogger(__name__)
@@ -162,7 +162,16 @@ def get(lesson_id: str) -> dict | None:
             "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
                           "created_at": a["created_at"]} for a in attempts],
-            "branches": [_branch(b) for b in branches]}
+            "branches": [_branch(b) for b in branches],
+            "objects": [_object(o) for o in db.connect().execute(
+                "SELECT * FROM study_canvas_objects WHERE lesson_id = ? AND deleted_at IS NULL"
+                " ORDER BY created_at", (lesson_id,)).fetchall()],
+            "try_value": _try_value_kind(json.loads(row["lesson_json"]) if row["lesson_json"] else None)}
+
+
+def _object(row) -> dict:
+    return {"id": row["id"], "kind": row["kind"], "x": row["x"], "y": row["y"], "w": row["w"],
+            "h": row["h"], "data": json.loads(row["data_json"]), "created_by": row["created_by"]}
 
 
 def _branch(row) -> dict:
@@ -381,6 +390,122 @@ def delete_branch(lesson_id: str, branch_id: str) -> bool:
         cur = c.execute("UPDATE study_branches SET deleted_at = ?, updated_at = ?"
                         " WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
                         (ts, ts, branch_id, lesson_id))
+    return cur.rowcount > 0
+
+
+# ── trying your own value ────────────────────────────────────────────────────
+# The op a learner's value runs as, per engine; engines not listed don't take
+# a value (a sort has nothing to add, a traversal no key to insert).
+TRY_OPS = {"avl": ("insert", "key"), "search": ("binary_search", "target")}
+TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue"}
+
+
+def _try_value_kind(lesson: dict | None) -> str | None:
+    """What the Insert box is called for this lesson, or None when it has none."""
+    engine = (lesson or {}).get("engine") or {}
+    name = engine.get("name")
+    if name == "linear":
+        return TRY_LABELS[(engine.get("params") or {}).get("kind", "stack")]
+    return TRY_LABELS.get(name) if name in TRY_OPS else None
+
+
+def try_value(lesson_id: str, value) -> dict | None:
+    """Run the learner's own value through the lesson's engine and append the
+    steps it produces as new beats, captioned by the skeleton. The beats
+    before stay exactly as they were, narration included."""
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    if row["status"] == "generating":
+        raise LessonError("Wait until the lesson has finished being written.")
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    kind = _try_value_kind(lesson)
+    if kind is None:
+        raise LessonError("This lesson doesn't take a value of your own.")
+    engine = dict(lesson["engine"])
+    name = engine["name"]
+    if name == "linear":
+        op, arg = ("push", "value") if kind == "Push" else ("enqueue", "value")
+        value = str(value).strip()[:12]
+        if not value:
+            raise LessonError("Type a value to add.")
+    else:
+        op, arg = TRY_OPS[name]
+        if isinstance(value, str):
+            try:
+                value = int(value.strip())
+            except ValueError as exc:
+                raise LessonError("Type a whole number.") from exc
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise LessonError("Type a whole number.")
+    from ..settings import tunables
+    old_ops = list(engine.get("ops") or [])
+    if len(old_ops) >= int(tunables.get("drawing.max_objects")):
+        raise LessonError("This lesson is as big as it gets; start a new one to keep going.")
+    params = engine.get("params") or {}
+    old_steps = engines.run(name, [(o["op"], o.get("args") or {}) for o in old_ops], **params)
+    if isinstance(old_steps, engines.EngineError):
+        raise LessonError("This lesson's drawing can't be extended.")
+    engine["ops"] = old_ops + [{"op": op, "args": {arg: value}}]
+    steps = engines.run(name, [(o["op"], o.get("args") or {}) for o in engine["ops"]], **params)
+    if isinstance(steps, engines.EngineError):
+        raise LessonError(steps.message)
+    # A whole skeleton for the longer run, then only the beats that start at
+    # the first new step: partitioning is local, so the earlier ones match.
+    full = skeleton.build(name, engine, beat_goals=[], level=lesson.get("level", row["depth"]),
+                          title=lesson.get("title", row["title"]), concepts=lesson.get("concepts") or [],
+                          max_beats=len(steps) + 1,
+                          max_words=int(tunables.get("drawing.max_words_per_beat")))
+    new_beats = [b for b in full["beats"] if b["steps"] and b["steps"][0] >= len(old_steps)]
+    old_beats = [b["beat"] for b in sorted(lesson["beats"], key=lambda b: b["index"])]
+    plan = {"schema_version": full["schema_version"], "title": lesson.get("title", row["title"]),
+            "level": lesson.get("level", row["depth"]), "concepts": lesson.get("concepts") or [],
+            "engine": engine, "beats": old_beats + new_beats}
+    report = validate.validate(plan)
+    if not report.ok:
+        log.warning("try_value %s produced an invalid plan: %s", lesson_id, report.findings[:3])
+        raise LessonError("That value couldn't be added to this lesson.")
+    _update(lesson_id, lesson_json=json.dumps(service.assemble(plan)), current_step=len(old_beats))
+    return get(lesson_id)
+
+
+# ── canvas objects ───────────────────────────────────────────────────────────
+NOTE_MAX_CHARS = 500
+
+
+def save_objects(lesson_id: str, objects: list[dict]) -> dict | None:
+    """Create or update the learner's notes. Unknown ids are created; known
+    ones are moved or re-worded. Engine objects are never stored here."""
+    if _row(lesson_id) is None:
+        return None
+    if any(o.get("kind") != "note" for o in objects):
+        raise LessonError("Only notes can be saved on the canvas.")
+    ts = service.now_ms()
+    with db.tx() as c:
+        for o in objects:
+            text = str((o.get("data") or {}).get("text", ""))[:NOTE_MAX_CHARS]
+            oid = str(o.get("id") or new_id("co"))
+            exists = c.execute("SELECT 1 FROM study_canvas_objects WHERE id = ? AND lesson_id = ?",
+                               (oid, lesson_id)).fetchone()
+            vals = (float(o.get("x", 0)), float(o.get("y", 0)), float(o.get("w", 150)),
+                    float(o.get("h", 110)), json.dumps({"text": text}))
+            if exists:
+                c.execute("UPDATE study_canvas_objects SET x = ?, y = ?, w = ?, h = ?, data_json = ?,"
+                          " updated_at = ?, deleted_at = NULL WHERE id = ? AND lesson_id = ?",
+                          (*vals, ts, oid, lesson_id))
+            else:
+                c.execute("INSERT INTO study_canvas_objects (id, lesson_id, kind, x, y, w, h, data_json,"
+                          " created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                          (oid, lesson_id, "note", *vals, "user", ts, ts))
+    return get(lesson_id)
+
+
+def delete_object(lesson_id: str, object_id: str) -> bool:
+    ts = service.now_ms()
+    with db.tx() as c:
+        cur = c.execute("UPDATE study_canvas_objects SET deleted_at = ?, updated_at = ?"
+                        " WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
+                        (ts, ts, object_id, lesson_id))
     return cur.rowcount > 0
 
 
