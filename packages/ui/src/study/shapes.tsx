@@ -5,6 +5,7 @@
  * jumping. A newly appearing object draws its stroke from start to end.
  */
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import type { CSSProperties } from 'react';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
 
@@ -83,6 +84,20 @@ export function wrapText(text: string, width: number, charWidth: number): string
   return lines;
 }
 
+/* A name like "Charlie" in a 48px graph node spills over the outline at the
+   normal size, so text in a round or boxed engine shape shrinks to fit. */
+const BASE_FONT_PX = { board: 15, clean: 14 };
+const GLYPH_RATIO = 0.62;
+const FIT_INSET = 10;
+
+function fitStyle(obj: StudyObject, board: boolean): CSSProperties | undefined {
+  if (!ROUND.has(obj.shape) && !BOXED.has(obj.shape)) return undefined;
+  const base = board ? BASE_FONT_PX.board : BASE_FONT_PX.clean;
+  const needed = obj.text.length * base * GLYPH_RATIO;
+  const room = obj.w - FIT_INSET;
+  return needed > room ? { fontSize: `${Math.max((base * room) / needed, 8).toFixed(1)}px` } : undefined;
+}
+
 interface ShapeProps {
   obj: StudyObject;
   style: StudyStyle;
@@ -147,6 +162,7 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced }: Shap
       {obj.text && !PROSE.has(obj.shape) && (
         <text
           className={text}
+          style={fitStyle(obj, board)}
           x={obj.w / 2}
           y={obj.shape === 'pointer' ? obj.h + 12 : obj.h / 2}
           textAnchor="middle"

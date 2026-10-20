@@ -149,8 +149,9 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     add = report.findings.append
     engine_name = plan.engine.name if plan.engine else None
     state = initial_state
-    drawn: set[str] = set()      # every id ever drawn: ids are never reused
-    on_board: set[str] = set()   # what is still there: notes leave with their beat
+    # What is still on the board. Notes leave with their beat, so a wiped
+    # note's id is free again; the model reuses names like "callout_1".
+    on_board: set[str] = set()
     defined: set[str] = set()
     for n, beat in enumerate(plan.beats, 1):
         beat_steps = report.beat_steps[n - 1] if n - 1 < len(report.beat_steps) else []
@@ -161,6 +162,7 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         labels: set[str] = set()
         for st in [s.state for s in beat_steps] or [state]:
             labels |= shapes.engine_labels(engine_name, st)
+        seen: set[str] = set()
         for item in beat.draw:
             if item.shape == "source_card":
                 add(Finding("shape", f"Beat {n} draws a source_card. Source cards are made from "
@@ -183,10 +185,10 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
                 add(Finding("shape", f"Beat {n}: {item.id!r} can't be used as an id. Use short "
                                      f"lower-case names like 'note' or 'step_hint'; ids like "
                                      f"n30, i3 and v:a belong to the engine.", n))
-            elif item.id in drawn:
+            elif item.id in on_board or item.id in seen:
                 add(Finding("shape", f"Beat {n} draws {item.id!r} again; it already exists. "
                                      f"Give the new item its own id.", n))
-            drawn.add(item.id)
+            seen.add(item.id)
 
         # references
         this_beat = {item.id for item in beat.draw}

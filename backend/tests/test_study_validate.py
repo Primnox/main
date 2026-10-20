@@ -89,7 +89,8 @@ def test_a_drawn_id_that_looks_like_an_engine_id_is_refused():
 
 def test_a_duplicate_drawn_id_is_refused():
     plan = good_plan()
-    plan["beats"][2]["draw"] = [{"id": "note", "shape": "label", "text": "again"}]
+    plan["beats"][2]["draw"] = [{"id": "hint", "shape": "label", "text": "once"},
+                                {"id": "hint", "shape": "label", "text": "twice"}]
     assert errors(check(plan), "shape")
 
 
@@ -302,3 +303,14 @@ def test_a_plan_cannot_redraw_an_engine_object_as_a_box_or_label(shape):
     report = validate.validate(plan, page_text=page_text)
     assert any(f.rule == "shape" and f.beat == 1 and "already draws" in f.message
                for f in report.findings), report.findings
+
+
+def test_a_wiped_notes_id_can_name_a_new_note_but_a_kept_box_cannot_be_redrawn():
+    plan = good_plan()
+    plan["beats"][2]["draw"] = [{"id": "note", "shape": "callout", "text": "20 moved up"}]
+    assert validate.validate(plan, page_text=page_text).ok
+    plan = good_plan()
+    plan["beats"][0]["draw"].append({"id": "rule", "shape": "box", "text": "Balance is left minus right"})
+    plan["beats"][2]["draw"] = [{"id": "rule", "shape": "box", "text": "Another rule"}]
+    report = validate.validate(plan, page_text=page_text)
+    assert any(f.rule == "shape" and "already exists" in f.message for f in report.findings)

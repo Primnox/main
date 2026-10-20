@@ -30,8 +30,9 @@ class Model:
     """A fake local model: one outline, then a caption per beat. `seen` keeps
     how many beats the lesson row held at each narration call."""
 
-    def __init__(self, outline=OUTLINE, fail=None):
+    def __init__(self, outline=OUTLINE, fail=None, bad_narration=False):
         self.outline, self.fail, self.seen = outline, fail, []
+        self.bad_narration = bad_narration
 
     def __call__(self, messages, schema, **kw):
         if self.fail:
@@ -44,6 +45,8 @@ class Model:
         saved = json.loads(row["lesson_json"]) if row and row["lesson_json"] else {"beats": []}
         self.seen.append(len(saved["beats"]))
         data = narration("Watch the tree as each key goes in.")
+        if self.bad_narration:
+            data["highlight"] = ["n99"]  # not drawn: every beat fails its checks
         return JsonResult(data, None, json.dumps(data), 1, 1, "fake")
 
 
@@ -102,6 +105,12 @@ def test_a_model_lesson_is_saved_beat_by_beat_and_ends_ready():
     assert out["lesson"]["beats"][0]["beat"]["say"] == "Watch the tree as each key goes in."
     # Each narration call after the first found the earlier beats already saved.
     assert model.seen == sorted(model.seen) and model.seen[-1] >= 1
+
+
+def test_a_model_lesson_with_computed_captions_is_ready_and_says_how_many():
+    out = lessons.create("AVL rotations", background=False, call=Model(bad_narration=True))
+    assert out["status"] == "ready"
+    assert f"{out['beats']} of {out['beats']} steps use Primnox's own captions" in out["reason"]
 
 
 def test_when_the_model_is_down_a_known_topic_falls_back_to_the_built_in_lesson():

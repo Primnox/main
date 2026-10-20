@@ -425,7 +425,7 @@ export function StudyView() {
               </div>
 
               {detail.reason && detail.status !== 'generating' && (
-                <MessageBar intent={detail.status === 'failed' ? 'error' : 'warning'}>
+                <MessageBar intent={detail.status === 'failed' ? 'error' : detail.status === 'ready' ? 'info' : 'warning'}>
                   <MessageBarBody>{detail.reason}</MessageBarBody>
                   {detail.status === 'failed' && (
                     <MessageBarActions>

@@ -32,7 +32,10 @@ STYLES = ("whiteboard", "clean")
 TOPIC_MAX_CHARS = 300
 
 # Status of a lesson row. `generating` only while a thread here owns it.
-_OUTCOME_STATUS = {"ok": "ready", "fallback": "fallback", "partial": "partial", "failed": "failed"}
+# A model lesson where some beats kept their computed captions is still the
+# model's lesson, so it is ready (with a note); `fallback` is reserved for a
+# lesson that is wholly the built-in one.
+_OUTCOME_STATUS = {"ok": "ready", "fallback": "ready", "partial": "partial", "failed": "failed"}
 
 _running: set[str] = set()
 _running_lock = threading.Lock()
@@ -252,8 +255,12 @@ def _generate(lesson_id: str, topic: str, depth: str, call) -> None:
         if out["plan"] is not None:
             # Rebuilt from the final plan: a beat repaired after it was first
             # saved, or a step offset that changed, is now what is stored.
+            reason = out["reason"]
+            if out["fallback_beats"]:
+                reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
+                          f"Primnox's own captions, because the model's didn't pass the checks.")
             _update(lesson_id, title=out["plan"]["title"][:120],
-                    status=_OUTCOME_STATUS[out["outcome"]], reason=out["reason"],
+                    status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
                     lesson_json=json.dumps(service.assemble(out["plan"])))
             return
         key = match_built_in(topic)
