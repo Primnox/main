@@ -52,7 +52,8 @@ def _found(lesson: dict | None) -> dict:
 
 @router.get("/lessons")
 def list_lessons() -> dict:
-    return {"lessons": lessons.list_lessons(), "built_in": lessons.built_in_topics()}
+    return {"lessons": lessons.list_lessons(), "built_in": lessons.built_in_topics(),
+            "recent_answers": lessons.recent_answers()}
 
 
 @router.post("/lessons")

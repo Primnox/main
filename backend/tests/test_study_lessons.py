@@ -181,3 +181,25 @@ def test_a_deleted_lesson_is_gone_from_the_list_and_from_reads(client):
 def test_the_list_offers_the_built_in_topics(client):
     built_in = client.get("/lessons").json()["built_in"]
     assert {b["key"] for b in built_in} == set(lessons.BUILT_IN)
+
+
+# ── what the Study home shows ────────────────────────────────────────────────
+def test_the_list_says_how_far_along_each_lesson_is_and_how_the_predictions_went(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    steps = [b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"]]
+    first = lesson["lesson"]["beats"][steps[0]]["beat"]["predict"]
+    second = lesson["lesson"]["beats"][steps[1]]["beat"]["predict"]
+    wrong = next(i for i in range(len(first["choices"])) if i != first["answer"])
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[0], "choice": wrong})
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[0], "choice": first["answer"]})
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[1], "choice": second["answer"]})
+    client.post(f"/lessons/{lesson['id']}/step", json={"step": steps[2]})
+
+    out = client.get("/lessons").json()
+    row = next(r for r in out["lessons"] if r["id"] == lesson["id"])
+    assert row["engine"] == "avl"
+    assert (row["predictions"], row["answered"], row["right"]) == (len(steps), 2, 1)
+    assert row["missed_steps"] == [steps[0]]  # the first answer counts, not the retry
+    assert row["waiting_at_prediction"] is True
+    assert 0 < row["minutes_left"] <= 2
+    assert len(out["recent_answers"]) >= 3

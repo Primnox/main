@@ -119,12 +119,51 @@ def built_in_plan(key: str, level: str) -> dict:
 
 
 # ── rows ─────────────────────────────────────────────────────────────────────
-def _summary(row) -> dict:
+def _summary(row, answers: list[tuple[int, bool]] | None = None) -> dict:
+    """A lesson as a list row, with what the Study home shows about it.
+
+    `answers` is the learner's first answer to each prediction, (step,
+    correct); a later re-answer doesn't overwrite what they first thought."""
     lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    beats = sorted(lesson["beats"], key=lambda b: b["index"]) if lesson else []
+    step = row["current_step"]
+    left_s = sum(b.get("duration_s", 0) for b in beats if b["index"] >= step)
+    predict_steps = [b["index"] for b in beats if b["beat"].get("predict")]
+    answers = answers or []
     return {"id": row["id"], "title": row["title"], "topic": row["topic"], "depth": row["depth"],
-            "style": row["style"], "status": row["status"], "current_step": row["current_step"],
-            "beats": len(lesson["beats"]) if lesson else 0, "reason": row["reason"],
+            "style": row["style"], "status": row["status"], "current_step": step,
+            "beats": len(beats), "reason": row["reason"],
+            "engine": ((lesson or {}).get("engine") or {}).get("name"),
+            "minutes_left": int(-(-left_s // 60)) if beats else 0,
+            "predictions": len(predict_steps),
+            "answered": len(answers),
+            "right": sum(1 for _, ok in answers if ok),
+            "missed_steps": [s for s, ok in answers if not ok],
+            "waiting_at_prediction": step in predict_steps and step not in {s for s, _ in answers},
             "created_at": row["created_at"], "updated_at": row["updated_at"]}
+
+
+def _first_answers() -> dict[str, list[tuple[int, bool]]]:
+    out: dict[str, dict[int, bool]] = {}
+    for a in db.connect().execute(
+            "SELECT lesson_id, step, correct FROM study_attempts WHERE deleted_at IS NULL ORDER BY created_at"):
+        out.setdefault(a["lesson_id"], {}).setdefault(a["step"], bool(a["correct"]))
+    return {k: sorted(v.items()) for k, v in out.items()}
+
+
+# How far back the Study home's week of activity looks, with a day's slack so
+# the oldest local day is whole in any timezone.
+ACTIVITY_MS = 8 * 24 * 3600 * 1000
+
+
+def recent_answers() -> list[int]:
+    """When the learner answered predictions lately (UTC ms); the screen
+    groups them into its own local days."""
+    since = service.now_ms() - ACTIVITY_MS
+    return [r["created_at"] for r in db.connect().execute(
+        "SELECT a.created_at FROM study_attempts a JOIN study_lessons l ON l.id = a.lesson_id"
+        " WHERE a.deleted_at IS NULL AND l.deleted_at IS NULL AND a.created_at >= ?"
+        " ORDER BY a.created_at", (since,))]
 
 
 def _row(lesson_id: str):
@@ -144,7 +183,8 @@ def list_lessons() -> list[dict]:
     _settle_orphans()
     rows = db.connect().execute(
         "SELECT * FROM study_lessons WHERE deleted_at IS NULL ORDER BY updated_at DESC").fetchall()
-    return [_summary(r) for r in rows]
+    answers = _first_answers()
+    return [_summary(r, answers.get(r["id"])) for r in rows]
 
 
 def get(lesson_id: str) -> dict | None:
@@ -158,7 +198,7 @@ def get(lesson_id: str) -> dict | None:
     branches = db.connect().execute(
         "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
         (lesson_id,)).fetchall()
-    return {**_summary(row),
+    return {**_summary(row, _first_answers().get(lesson_id)),
             "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
                           "created_at": a["created_at"]} for a in attempts],
