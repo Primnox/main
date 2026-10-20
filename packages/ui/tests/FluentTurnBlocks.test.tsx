@@ -92,9 +92,22 @@ describe('PermissionPrompt', () => {
     expect(screen.getByText(/You chose/)).toBeInTheDocument();
   });
 
-  /* A policy decision needs nothing from the user, and the execution row
-     already records what ran — a full card per call just repeated it. */
-  it('renders nothing for a policy decision', () => {
+  /* A policy decision needs nothing from the user, so no card. But the
+     execution row shows output, not the program: the code that was allowed
+     to run is shown here or nowhere. */
+  it('shows the code a policy decision let run, without the card around it', () => {
+    const code = 'import os\nprint(os.listdir("."))';
+    const { container } = wrap(
+      <PermissionPrompt request={{ ...PERMISSION, code, auto: true, resolved: 'allow_auto' }} onResolve={vi.fn()} />,
+    );
+    expect(container.querySelector('pre')?.textContent).toBe(code);
+    expect(screen.getByText('Allowed automatically')).toBeInTheDocument();
+    expect(screen.queryByText(/Reliability Monitor/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(container.textContent).not.toContain('allow_auto');
+  });
+
+  it('renders nothing for a policy decision with no code to show', () => {
     const { container } = wrap(
       <PermissionPrompt request={{ ...PERMISSION, auto: true, resolved: 'allow' }} onResolve={vi.fn()} />,
     );

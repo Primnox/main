@@ -11,6 +11,7 @@ import {
   MessageBar,
   MessageBarBody,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { QuestionCircleRegular, ShieldCheckmarkRegular } from '@fluentui/react-icons';
@@ -46,6 +47,15 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground3,
     color: tokens.colorNeutralForeground1,
+  },
+  flush: { marginBottom: 0 },
+  record: { marginTop: tokens.spacingVerticalS },
+  recordHead: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    marginBottom: tokens.spacingVerticalXS,
+    color: tokens.colorNeutralForeground3,
   },
   options: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   resolved: { color: tokens.colorNeutralForeground3 },
@@ -134,10 +144,25 @@ export function PermissionPrompt({
     }
   };
 
-  // Policy already decided an automatic grant, and the execution row below
-  // records what ran. A full card per call repeated the code and the sandbox
-  // line for nothing a person had to do.
-  if (request.auto || request.resolved === 'allow_auto') return null;
+  // Policy already decided an automatic grant, so there is no card: nothing to
+  // choose, and the detail repeats the sandbox line the execution row shows.
+  // The code is kept. No other row shows it (the execution row has the output,
+  // not the program), and with automatic approval the default, this record is
+  // the only place the chat says what was allowed to run. Without code, the
+  // tool's own row already says what happened.
+  if (request.auto || request.resolved === 'allow_auto') {
+    if (!request.code) return null;
+    return (
+      <div className={styles.record}>
+        <div className={styles.recordHead}>
+          <ShieldCheckmarkRegular />
+          <Caption1>Allowed automatically</Caption1>
+          <Caption1>· {request.action}</Caption1>
+        </div>
+        <pre className={mergeClasses(styles.code, styles.flush)}>{request.code}</pre>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.card}>
