@@ -14,6 +14,10 @@ export interface StudyObject {
   h: number;
   text: string;
   kind: 'engine' | 'library' | string;
+  /* What the engine knows beyond the label: a tree node's balance ("+2"),
+     a graph node's visit order. Drawn beside the object. */
+  badge?: string;
+  tone?: 'alert' | 'visited' | 'frontier' | '' | string;
 }
 
 export interface StudyLink {
@@ -21,6 +25,7 @@ export interface StudyLink {
   dst: string;
   label: string;
   kind: 'edge' | 'connect' | string;
+  directed?: boolean;
 }
 
 export interface StudyFrame {
@@ -29,6 +34,8 @@ export interface StudyFrame {
   highlight: string[];
   width: number;
   height: number;
+  /* The engine step this frame shows ("insert", "rotate_right", ...). */
+  kind?: string;
 }
 
 export interface StudyChoice {

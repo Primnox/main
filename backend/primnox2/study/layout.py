@@ -16,8 +16,8 @@ from . import shapes
 from .validate import Report
 
 MARGIN = 32
-TREE_GAP_X = 64
-TREE_GAP_Y = 76
+TREE_GAP_X = 80   # the design board's spacing: 80 across, 70 down
+TREE_GAP_Y = 70
 GRAPH_CHAR_W = 9
 GRAPH_PAD_X = 22
 CELL_GAP = 8
@@ -58,11 +58,16 @@ class Frame:
     highlight: list[str] = field(default_factory=list)
     width: float = 0.0
     height: float = 0.0
+    # The engine step this frame shows ("insert", "rotate_right", "compare"),
+    # so a code view can mark the line that did it. Empty for a beat with no
+    # engine step.
+    kind: str = ""
 
     def to_dict(self) -> dict:
         return {"objects": [asdict(o) for o in self.objects],
                 "links": [asdict(l) for l in self.links],
-                "highlight": list(self.highlight), "width": self.width, "height": self.height}
+                "highlight": list(self.highlight), "width": self.width, "height": self.height,
+                "kind": self.kind}
 
 
 def _size(shape: str) -> tuple[int, int]:
@@ -288,10 +293,15 @@ def lay_out(report: Report, *, max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> li
             # two cells compared), so the frame points at it even when the
             # narration names nothing; an id the frame doesn't draw is dropped.
             drawn = {o.id for o in everything}
+            # What changed earlier in the same beat stays marked, as the board
+            # keeps the key just inserted lit while the node it unbalanced
+            # turns red: the beat is one thought, not a series of resets.
+            earlier = [h for j in range(min(i, len(steps))) for h in steps[j].changed]
             changed = list(steps[i].changed) if i < len(steps) else []
-            highlight = list(dict.fromkeys(h for h in [*beat.highlight, *changed] if h in drawn))
+            highlight = list(dict.fromkeys(h for h in [*beat.highlight, *earlier, *changed] if h in drawn))
             joined = [c for c in connects if c.src in drawn and c.dst in drawn]
-            frames.append(Frame(everything, links + joined, highlight, width, height))
+            frames.append(Frame(everything, links + joined, highlight, width, height,
+                                kind=steps[i].kind if i < len(steps) else ""))
         beats.append(frames)
         state = states[-1]
         library = [item for item in library if item.shape not in shapes.TRANSIENT]

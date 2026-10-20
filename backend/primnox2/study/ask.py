@@ -178,10 +178,13 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
     system = (
         "You are the tutor inside one visual lesson. Answer the learner's question about what is "
         f"on the board, in at most {max_words} words. {level}\n\n"
-        "Use only the facts listed under 'On the board' and 'What happened so far'. Never invent "
-        "a number, a node or a step. If the facts don't settle the question, say what they do show.\n"
-        "If the question is about something other than this lesson, set on_topic to false and say "
-        "in one sentence that it's outside this lesson.\n"
+        "Anything you say about this drawing (its nodes, numbers, steps) must come from the facts "
+        "under 'On the board' and 'What happened so far'; never invent one. You may explain the "
+        "general idea behind them in your own words, such as why a rotation keeps the keys in "
+        "order: that is teaching, not inventing.\n"
+        "on_topic is true for anything about this lesson's subject. Set it to false only for a "
+        "question about something else entirely, and say in one sentence that it's outside this "
+        "lesson.\n"
         "refers_to: the ids of the objects your answer is about, only ids listed on the board.\n"
         "Reply with JSON only: answer, on_topic, refers_to.")
     if open_prediction:

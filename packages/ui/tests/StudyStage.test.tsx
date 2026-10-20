@@ -4,7 +4,7 @@
  * the fixture with scripts/study_suite/sample_lesson.py and these fail first.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider } from '../src/components/PrimnoxFluentProvider';
 import {
@@ -24,13 +24,14 @@ const objectIds = (container: HTMLElement) =>
 const node = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-object-id="${id}"]`) as SVGGElement | null;
 const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next step' }));
+const caption = () => document.querySelector('p[aria-live="polite"]')?.textContent?.replace(/\s+/g, ' ').trim();
 
 describe('StudyStage', () => {
   it('opens on the first beat with its caption and drawing', () => {
     const { container } = wrap(<StudyStage lesson={sampleAvlLesson} />);
-    expect(screen.getByText('Insert 30. It becomes the root.')).toBeInTheDocument();
+    expect(caption()).toBe('Insert 30. It becomes the root.');
     expect(objectIds(container)).toEqual(['n30']);
-    expect(screen.getByText('Step 1 of 9')).toBeInTheDocument();
+    expect(screen.getByText('step 1 / 9')).toBeInTheDocument();
     expect(screen.getByText('Computed by the AVL engine')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous step' })).toBeDisabled();
   });
@@ -38,7 +39,7 @@ describe('StudyStage', () => {
   it('Next moves to the following beat and draws what it adds', () => {
     const { container } = wrap(<StudyStage lesson={sampleAvlLesson} />);
     next();
-    expect(screen.getByText('Insert 20. Walk 30, then place it.')).toBeInTheDocument();
+    expect(caption()).toBe('Insert 20. Walk 30, then place it.');
     expect(objectIds(container).sort()).toEqual(['n20', 'n30']);
     // Only the new node draws its stroke in; the root was already on the board.
     expect(node(container, 'n20')?.getAttribute('data-animate')).toBe('true');
@@ -57,7 +58,7 @@ describe('StudyStage', () => {
     expect(screen.getByRole('button', { name: 'Rotate left at 30' })).toBeDisabled();
 
     next();
-    expect(screen.getByText(/^Rotate right at 30\./)).toBeInTheDocument();
+    expect(caption()).toMatch(/^Rotate right at 30\./);
   });
 
   it('a wrong answer names the right one, and skipping reveals it too', () => {
@@ -86,32 +87,39 @@ describe('StudyStage', () => {
     expect(container.querySelector('[data-links-delayed]')?.getAttribute('data-links-delayed')).toBe('true');
   });
 
-  it('centres each frame in the board so a growing tree grows from the middle', () => {
+  it('keeps a tree\'s root on the card\'s centre line while the tree grows', () => {
     const { container } = wrap(<StudyStage lesson={sampleAvlLesson} />);
-    const offset = () => Number(container.querySelector('[data-frame-offset]')?.getAttribute('data-frame-offset'));
-    const alone = offset();
+    // Where node 30's centre lands on the card: the group's offset plus the
+    // node's own position, both scaled.
+    const rootCentre = () => {
+      const g = container.querySelector<SVGGElement>('[data-frame-offset]');
+      const k = Number(g?.getAttribute('data-frame-scale'));
+      const offset = Number(g?.getAttribute('data-frame-offset'));
+      const x = Number(node(container, 'n30')?.style.transform.match(/translate\(([-\d.]+)px/)?.[1]);
+      return Math.round(offset + (x + 26) * k);
+    };
+    expect(rootCentre()).toBe(260);
     next();
-    next();
-    expect(alone).toBeGreaterThan(0);
-    expect(offset()).toBeLessThan(alone);
+    expect(rootCentre()).toBe(260);
   });
 
   it('switching style redraws the strokes but keeps every position', () => {
-    const { container } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={3} />);
-    const paths = () => [...container.querySelectorAll('[data-object-id] path')].map((p) => p.getAttribute('d'));
-    const transforms = () => [...container.querySelectorAll<SVGGElement>('[data-object-id]')].map((g) => g.style.transform);
-    const boardPaths = paths();
-    const boardTransforms = transforms();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Clean' }));
-    expect(paths()).not.toEqual(boardPaths);
-    expect(transforms()).toEqual(boardTransforms);
-    expect(screen.getByRole('button', { name: 'Clean' })).toHaveAttribute('aria-pressed', 'true');
+    const paths = (c: HTMLElement) => [...c.querySelectorAll('[data-object-id] path')].map((p) => p.getAttribute('d'));
+    const transforms = (c: HTMLElement) =>
+      [...c.querySelectorAll<SVGGElement>('[data-object-id]')].map((g) => g.style.transform);
+    const clean = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={3} style="clean" />).container;
+    const cleanPaths = paths(clean);
+    const cleanTransforms = transforms(clean);
+    cleanup();
+    const board = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={3} style="whiteboard" />).container;
+    expect(paths(board)).not.toEqual(cleanPaths);
+    expect(transforms(board)).toEqual(cleanTransforms);
   });
 
   it('draws the same lesson identically every time', () => {
-    const first = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={8} />).container.querySelector('svg')?.outerHTML;
-    const second = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={8} />).container.querySelectorAll('svg');
+    const drawing = 'svg[role="img"]';
+    const first = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={8} />).container.querySelector(drawing)?.outerHTML;
+    const second = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={8} />).container.querySelectorAll(drawing);
     expect(second[second.length - 1]?.outerHTML).toBe(first);
   });
 
@@ -144,15 +152,15 @@ describe('StudyStage', () => {
     wrap(<StudyStage lesson={sampleAvlLesson} />);
     const stage = screen.getByRole('img').parentElement as HTMLElement;
     fireEvent.keyDown(stage, { key: 'ArrowRight' });
-    expect(screen.getByText('Insert 20. Walk 30, then place it.')).toBeInTheDocument();
+    expect(caption()).toBe('Insert 20. Walk 30, then place it.');
     fireEvent.keyDown(stage, { key: 'ArrowLeft' });
-    expect(screen.getByText('Insert 30. It becomes the root.')).toBeInTheDocument();
+    expect(caption()).toBe('Insert 30. It becomes the root.');
   });
 
   it('the step dots jump straight to a beat', () => {
     wrap(<StudyStage lesson={sampleAvlLesson} />);
     fireEvent.click(screen.getByRole('button', { name: 'Go to step 5' }));
-    expect(screen.getByText(/^Insert 40\./)).toBeInTheDocument();
+    expect(caption()).toMatch(/^Insert 40\./);
     expect(screen.getByRole('button', { name: 'Go to step 5' })).toHaveAttribute('aria-current', 'step');
   });
 
@@ -214,32 +222,32 @@ describe('StudyStage', () => {
     expect(node(container, 'n30')?.getAttribute('role')).toBeNull();
     unmount();
     wrap(<StudyStage lesson={sampleAvlLesson} onSelect={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Node 30' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /^Node 30\b/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('clicking or pressing Enter on an object toggles it in the selection', () => {
     const onSelect = vi.fn();
     const { rerender } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onSelect={onSelect} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Node 30' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Node 30\b/ }));
     expect(onSelect).toHaveBeenLastCalledWith(['n30']);
     rerender(
       <PrimnoxFluentProvider>
         <StudyStage lesson={sampleAvlLesson} initialBeat={2} onSelect={onSelect} selected={['n30']} />
       </PrimnoxFluentProvider>,
     );
-    expect(screen.getByRole('button', { name: 'Node 30' })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Node 20' }), { key: 'Enter' });
+    expect(screen.getByRole('button', { name: /^Node 30\b/ })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Node 20\b/ }), { key: 'Enter' });
     expect(onSelect).toHaveBeenLastCalledWith(['n30', 'n20']);
-    fireEvent.click(screen.getByRole('button', { name: 'Node 30' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Node 30\b/ }));
     expect(onSelect).toHaveBeenLastCalledWith([]);
   });
 
   it('Esc on the drawing clears the selection, and Enter on an object does not step the lesson', () => {
     const onSelect = vi.fn();
     wrap(<StudyStage lesson={sampleAvlLesson} onSelect={onSelect} selected={['n30']} />);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Node 30' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Node 30\b/ }), { key: 'Escape' });
     expect(onSelect).toHaveBeenLastCalledWith([]);
-    expect(screen.getByText('Insert 30. It becomes the root.')).toBeInTheDocument();
+    expect(caption()).toBe('Insert 30. It becomes the root.');
   });
 
   it('answers attached to an object show as numbered pins on it', () => {
@@ -248,6 +256,52 @@ describe('StudyStage', () => {
     );
     expect(container.querySelector('[data-object-id="n30"] [data-pin]')?.getAttribute('data-pin')).toBe('1,2');
     expect(container.querySelector('[data-object-id="n20"] [data-pin]')).toBeNull();
+  });
+
+  it('tree nodes show the balance the engine computed, and the unbalanced one is flagged', () => {
+    const { container } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} />);
+    next();
+    expect(node(container, 'n30')?.getAttribute('data-tone')).toBe('alert');
+    expect(node(container, 'n30')?.querySelector('[data-badge]')?.textContent).toBe('+2');
+    expect(node(container, 'n20')?.querySelector('[data-badge]')?.textContent).toBe('+1');
+  });
+
+  it('the caption leads with its first sentence in bold', () => {
+    const { container } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} />);
+    expect(container.querySelector('p[aria-live="polite"] b')?.textContent).toBe('Insert 10.');
+  });
+
+  it('number keys answer an open prediction, but not while typing', () => {
+    const onAnswer = vi.fn();
+    wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onAnswer={onAnswer} tryLabel="Insert" onTryValue={vi.fn()} />);
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Insert a value of your own' }), { key: '2' });
+    expect(onAnswer).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: '2' });
+    expect(onAnswer).toHaveBeenCalledWith(2, 1);
+  });
+
+  it('the value box hands the learner\'s value over and clears when it works', async () => {
+    const onTryValue = vi.fn().mockResolvedValue(undefined);
+    wrap(<StudyStage lesson={sampleAvlLesson} tryLabel="Insert" onTryValue={onTryValue} />);
+    const box = screen.getByRole('textbox', { name: 'Insert a value of your own' });
+    fireEvent.change(box, { target: { value: '25' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onTryValue).toHaveBeenCalledWith('25');
+    await screen.findByDisplayValue('');
+  });
+
+  it('a refused value shows why', async () => {
+    const onTryValue = vi.fn().mockRejectedValue(new Error('30 is already in the tree.'));
+    wrap(<StudyStage lesson={sampleAvlLesson} tryLabel="Insert" onTryValue={onTryValue} />);
+    const box = screen.getByRole('textbox', { name: 'Insert a value of your own' });
+    fireEvent.change(box, { target: { value: '30' } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('30 is already in the tree.');
+  });
+
+  it('a lesson whose engine takes no value has no value box', () => {
+    wrap(<StudyStage lesson={sampleAvlLesson} />);
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
   it('a lesson with no beats says so instead of crashing', () => {

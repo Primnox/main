@@ -302,6 +302,7 @@ describe('smoke — every exported component mounts', () => {
       'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
+      'STUDY_FONT', 'STUDY_MONO',
     ]);
     const exported = Object.keys(barrel).filter(
       k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),

@@ -1303,6 +1303,18 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/ask`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     }).then(json),
+  tryLessonValue: (id: string, value: string): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/insert`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }),
+    }).then(json),
+  saveLessonObjects: (id: string, objects: Partial<LessonCanvasObject>[]): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/objects`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ objects }),
+    }).then(json),
+  deleteLessonObject: (id: string, objectId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/objects/${encodeURIComponent(objectId)}`, {
+      method: 'DELETE',
+    }).then(json),
   deleteLessonBranch: (id: string, branchId: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/branches/${encodeURIComponent(branchId)}`, {
       method: 'DELETE',
@@ -1342,10 +1354,25 @@ export type LessonBranch = {
   created_at: number;
 };
 
+/** Something the learner put on the canvas: a sticky note, for now. */
+export type LessonCanvasObject = {
+  id: string;
+  kind: 'note';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  data: { text?: string; links?: string[] };
+  created_by: 'user' | 'plan';
+};
+
 export type LessonDetail = LessonSummary & {
   lesson: StudyLesson | null;
   attempts: { step: number; choice: number; correct: boolean; created_at: number }[];
   branches: LessonBranch[];
+  objects: LessonCanvasObject[];
+  /** The label of the lesson's "try your own value" box, or null when its engine takes none. */
+  try_value: string | null;
 };
 
 export type ModelProfileRow = {

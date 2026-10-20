@@ -178,7 +178,8 @@ def test_each_frame_highlights_what_its_engine_step_changed():
     flat = [(step, frame) for steps, beat_frames in zip(report.beat_steps, frames)
             for step, frame in zip(steps, beat_frames)]
     unbalanced = next(frame for step, frame in flat if step.kind == "unbalanced")
-    assert unbalanced.highlight == ["n30"]
+    # 10 was inserted earlier in the same beat and stays marked; 30 is the new change.
+    assert unbalanced.highlight == ["n10", "n30"]
     rotation = next(frame for step, frame in flat if step.kind == "rotate_right")
     assert set(rotation.highlight) == {"n30", "n20"}
 
@@ -235,3 +236,10 @@ def test_directed_graph_edges_say_so_and_long_names_get_wider_nodes():
     assert all(link.directed for link in links)
     widths = {o.id: o.w for o in objects}
     assert widths["v:algorithms"] > widths["v:intro"] >= 48
+
+
+def test_each_frame_names_the_engine_step_it_shows():
+    report, frames = _skeleton_frames("avl", [("insert", {"key": k}) for k in (30, 20, 10)])
+    kinds = [f.kind for beat in frames for f in beat]
+    assert kinds == [s.kind for steps in report.beat_steps for s in steps]
+    assert "rotate_right" in kinds and frames[0][0].to_dict()["kind"] == "insert"

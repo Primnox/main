@@ -3,6 +3,7 @@ import {
   Body1,
   Caption1,
   Switch,
+  ToggleButton,
   Title3,
   makeStyles,
   tokens,
@@ -73,7 +74,7 @@ export function StudyPipelineDemo() {
   const [mode, setMode] = useState<'dark' | 'light'>('dark');
   // The provider remounts on a theme change; these keep the learner's place.
   const [beat, setBeat] = useState(0);
-  const [style, setStyle] = useState<StudyStyle>('whiteboard');
+  const [style, setStyle] = useState<StudyStyle>('clean');
 
   return (
     <PrimnoxFluentProvider key={mode} mode={mode}>
@@ -92,6 +93,9 @@ export function StudyPipelineDemo() {
               onChange={(_, data) => setMode(data.checked ? 'light' : 'dark')}
               label={mode === 'dark' ? 'Dark theme' : 'Light theme'}
             />
+            <ToggleButton size="small" checked={style === 'whiteboard'} onClick={() => setStyle(style === 'clean' ? 'whiteboard' : 'clean')}>
+              Hand-drawn
+            </ToggleButton>
           </div>
 
           <StudyStage
@@ -99,7 +103,6 @@ export function StudyPipelineDemo() {
             initialBeat={beat}
             onBeatChange={setBeat}
             style={style}
-            onStyleChange={setStyle}
           />
 
           <ul className={s.facts} aria-label="Who did what">

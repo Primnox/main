@@ -3,14 +3,20 @@
  * Objects are positioned with a CSS transform so that, when the same id moves
  * between frames (a node after a rotation), the browser glides it instead of
  * jumping. A newly appearing object draws its stroke from start to end.
+ *
+ * Two looks. "clean" is the design board's lesson canvas: dark discs, Geist
+ * Mono keys, the engine's badge beside each node, red for what is out of
+ * balance, periwinkle for what just changed. "whiteboard" is a hand-drawn
+ * marker look on paper, kept as an alternative.
  */
-import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
+import { STUDY_FONT, STUDY_MONO, v } from './palette';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
 
 /* The whiteboard is a physical-board metaphor, so it keeps its own ink and
-   paper in either app theme; the clean style uses the theme's tokens. */
+   paper in either app theme. */
 export const BOARD = {
   paper: '#F6F4EE',
   grid: '#E9E5DB',
@@ -25,15 +31,30 @@ export const BOARD = {
 
 const useStyles = makeStyles({
   stroke: { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' },
+  // ── clean (the board) ──
+  cleanNode: { fill: v('raised'), stroke: v('nodeLine'), strokeWidth: '2px' },
+  cleanChanged: { fill: v('brandSoft'), stroke: v('brand') },
+  cleanAlert: { fill: v('alertSoft'), stroke: v('alert') },
+  cleanVisited: { fill: v('brandSoft'), stroke: v('brandLine') },
+  cleanFrontier: { stroke: v('brand'), strokeDasharray: '4 4' },
+  cleanNote: { fill: v('card'), stroke: v('cardBorder'), strokeWidth: '1px' },
+  glow: { fill: 'none', stroke: v('alertGlow'), strokeWidth: '6px' },
+  cleanKey: { fill: v('text'), fontFamily: STUDY_MONO, fontWeight: 700, fontSize: '17px' },
+  cleanCell: { fill: v('text'), fontFamily: STUDY_MONO, fontWeight: 600, fontSize: '15px' },
+  cleanSmall: { fill: v('text3'), fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '11px' },
+  cleanProse: { fill: v('text2'), fontFamily: STUDY_FONT, fontSize: '12px' },
+  cleanLabel: { fill: v('text3'), fontFamily: STUDY_FONT, fontSize: '11px' },
+  badge: { fill: v('text3'), fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '12px' },
+  badgeAlert: { fill: v('alert'), fontWeight: 700 },
+  pointer: { fill: v('brand'), stroke: 'none' },
+  // ── whiteboard ──
   boardInk: { stroke: BOARD.ink, strokeWidth: '2.5px' },
-  // StrokeAccessible, not Stroke1: Primnox's dark strokes sit a few shades off
-  // the page (1.2:1) and the drawing vanished; this one is made for 3:1.
-  cleanInk: { stroke: tokens.colorNeutralStrokeAccessible, strokeWidth: '1.5px' },
   boardFill: { fill: BOARD.card, fillOpacity: 0.55 },
-  cleanFill: { fill: tokens.colorNeutralBackground1 },
-  highlightBoard: { stroke: BOARD.alert, strokeWidth: '3.5px' },
-  highlightClean: { stroke: tokens.colorBrandStroke1, strokeWidth: '2.5px' },
-  noteBoard: { stroke: BOARD.note },
+  boardHighlight: { stroke: BOARD.alert, strokeWidth: '3.5px' },
+  boardNote: { stroke: BOARD.note },
+  boardText: { fill: BOARD.ink, fontFamily: "'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive", fontSize: '15px' },
+  boardBadge: { fill: BOARD.inkSoft, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '12px' },
+  // ── both ──
   draw: {
     strokeDasharray: 1,
     animationName: { from: { strokeDashoffset: 1 }, to: { strokeDashoffset: 0 } },
@@ -41,35 +62,16 @@ const useStyles = makeStyles({
     animationTimingFunction: 'ease-out',
     animationFillMode: 'both',
   },
-  textBoard: {
-    fill: BOARD.ink,
-    fontFamily: "'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive",
-    fontSize: '15px',
-  },
-  textClean: {
-    fill: tokens.colorNeutralForeground1,
-    fontFamily: tokens.fontFamilyBase,
-    fontSize: tokens.fontSizeBase300,
-    fontWeight: tokens.fontWeightSemibold,
-  },
-  textMono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   selectable: {
     cursor: 'pointer',
     outlineStyle: 'none',
-    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '4px' },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '4px' },
   },
   // Dashed, so a selection never reads as the engine's solid highlight.
-  ring: { fill: 'none', strokeWidth: '2px', strokeDasharray: '5 4' },
+  ring: { fill: 'none', strokeWidth: '2px', strokeDasharray: '4 4', stroke: v('brandLine') },
   ringBoard: { stroke: BOARD.accent },
-  ringClean: { stroke: tokens.colorBrandStroke1 },
-  pinDot: { fill: tokens.colorBrandBackground },
-  pinText: {
-    fill: tokens.colorNeutralForegroundOnBrand,
-    fontFamily: tokens.fontFamilyBase,
-    fontSize: '11px',
-    fontWeight: tokens.fontWeightSemibold,
-  },
-  label: { fontSize: tokens.fontSizeBase200 },
+  pinDot: { fill: v('brand') },
+  pinText: { fill: v('onBrand'), fontFamily: STUDY_FONT, fontSize: '11px', fontWeight: 600 },
 });
 
 const ROUND = new Set(['tree_node', 'graph_node']);
@@ -81,8 +83,7 @@ const TEXT_INSET = 12;
 const LINE_HEIGHT = 18;
 
 /* Greedy word wrap by an average glyph width. The backend caps a shape's
-   characters, so this only has to split a short note across two or three
-   lines; it never has to fit a paragraph. */
+   characters, so this only has to split a short note across a few lines. */
 export function wrapText(text: string, width: number, charWidth: number): string[] {
   const perLine = Math.max(Math.floor(width / charWidth), 4);
   const lines: string[] = [];
@@ -100,15 +101,13 @@ export function wrapText(text: string, width: number, charWidth: number): string
   return lines;
 }
 
-/* A name like "Charlie" in a 48px graph node spills over the outline at the
+/* A name like "Charlie" in a small node would spill over the outline at the
    normal size, so text in a round or boxed engine shape shrinks to fit. */
-const BASE_FONT_PX = { board: 15, clean: 14 };
 const GLYPH_RATIO = 0.62;
 const FIT_INSET = 10;
 
-function fitStyle(obj: StudyObject, board: boolean): CSSProperties | undefined {
+function fitStyle(obj: StudyObject, base: number): CSSProperties | undefined {
   if (!ROUND.has(obj.shape) && !BOXED.has(obj.shape)) return undefined;
-  const base = board ? BASE_FONT_PX.board : BASE_FONT_PX.clean;
   const needed = obj.text.length * base * GLYPH_RATIO;
   const room = obj.w - FIT_INSET;
   return needed > room ? { fontSize: `${Math.max((base * room) / needed, 8).toFixed(1)}px` } : undefined;
@@ -146,40 +145,53 @@ interface ShapeProps {
   pin?: string;
 }
 
-const SELECT_PAD = 5;
+const SELECT_PAD = 6;
 const PIN_R = 9;
+const GLOW_PAD = 3;
+const BADGE_GAP = 6;
 
 export function StudyShape({ obj, style, highlighted, appearing, reduced, onToggle, selected = false, pin }: ShapeProps) {
   const s = useStyles();
   const board = style === 'whiteboard';
   const seed = seedFrom(`${obj.id}:${obj.shape}`);
-  const ink = mergeClasses(
-    s.stroke,
-    board ? s.boardInk : s.cleanInk,
-    board && obj.kind === 'library' && s.noteBoard,
-    highlighted && (board ? s.highlightBoard : s.highlightClean),
-    appearing && !reduced && s.draw,
-  );
-  const fill = board ? s.boardFill : s.cleanFill;
-  const text = mergeClasses(board ? s.textBoard : s.textClean,
-    obj.shape === 'code_block' && s.textMono,
-    (obj.shape === 'pointer' || obj.shape === 'label') && s.label);
+  const library = obj.kind === 'library';
+  const alert = obj.tone === 'alert';
+  const animate = appearing && !reduced;
+  const round = ROUND.has(obj.shape);
+
+  const outlineClass = board
+    ? mergeClasses(s.stroke, s.boardInk, library && s.boardNote, (highlighted || alert) && s.boardHighlight, animate && s.draw)
+    : mergeClasses(
+        s.stroke,
+        library ? s.cleanNote : s.cleanNode,
+        obj.tone === 'visited' && s.cleanVisited,
+        obj.tone === 'frontier' && s.cleanFrontier,
+        highlighted && s.cleanChanged,
+        alert && s.cleanAlert,
+        animate && s.draw,
+      );
 
   let outline: string | null = null;
-  if (ROUND.has(obj.shape)) {
+  if (round) {
     outline = ellipsePath(obj.w / 2, obj.h / 2, obj.w / 2, obj.h / 2, style, seed);
   } else if (BOXED.has(obj.shape)) {
-    outline = rectPath(0, 0, obj.w, obj.h, style, seed);
-  } else if (obj.shape === 'pointer') {
-    outline = `M${obj.w / 2},0 L${obj.w},${obj.h * 0.55} L0,${obj.h * 0.55} Z`;
+    outline = board ? rectPath(0, 0, obj.w, obj.h, style, seed) : roundedRect(obj.w, obj.h, library ? 10 : 8);
   }
+
+  const textClass = board ? s.boardText
+    : round ? s.cleanKey
+    : obj.shape === 'label' ? s.cleanLabel
+    : PROSE.has(obj.shape) ? s.cleanProse
+    : s.cleanCell;
+  const baseFont = board ? 15 : round ? 17 : 15;
 
   return (
     <g
       data-object-id={obj.id}
       data-shape={obj.shape}
       data-highlighted={highlighted ? 'true' : 'false'}
-      data-animate={appearing && !reduced ? 'true' : 'false'}
+      data-tone={obj.tone || undefined}
+      data-animate={animate ? 'true' : 'false'}
       data-selected={selected ? 'true' : 'false'}
       className={onToggle ? s.selectable : undefined}
       style={{
@@ -190,29 +202,36 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced, onTogg
         role: 'button',
         tabIndex: 0,
         'aria-pressed': selected,
-        'aria-label': objectLabel(obj),
+        'aria-label': objectLabel(obj) + (obj.badge && obj.shape === 'tree_node' ? `, balance ${obj.badge}` : ''),
         onClick: (e: MouseEvent) => { e.stopPropagation(); onToggle(obj.id); },
         onKeyDown: (e: KeyboardEvent) => {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(obj.id); }
         },
       } : {})}
     >
-      {selected && (ROUND.has(obj.shape)
+      {alert && !board && round && (
+        <ellipse cx={obj.w / 2} cy={obj.h / 2} rx={obj.w / 2 + GLOW_PAD} ry={obj.h / 2 + GLOW_PAD} className={s.glow} />
+      )}
+      {selected && (round
         ? <ellipse cx={obj.w / 2} cy={obj.h / 2} rx={obj.w / 2 + SELECT_PAD} ry={obj.h / 2 + SELECT_PAD}
-            className={mergeClasses(s.ring, board ? s.ringBoard : s.ringClean)} />
+            className={mergeClasses(s.ring, board && s.ringBoard)} />
         : <rect x={-SELECT_PAD} y={-SELECT_PAD} width={obj.w + SELECT_PAD * 2} height={obj.h + SELECT_PAD * 2}
-            rx={6} className={mergeClasses(s.ring, board ? s.ringBoard : s.ringClean)} />)}
-      {outline && (
-        <>
-          <path d={outline} className={fill} stroke="none" />
-          <path d={outline} className={ink} pathLength={1} />
-        </>
+            rx={8} className={mergeClasses(s.ring, board && s.ringBoard)} />)}
+      {/* The whiteboard keeps a translucent fill under its wobbly stroke; the
+          clean look fills the outline path itself. */}
+      {outline && board && <path d={outline} className={s.boardFill} stroke="none" />}
+      {outline && <path d={outline} className={outlineClass} pathLength={1} />}
+      {obj.shape === 'pointer' && (
+        <path
+          d={`M${obj.w / 2},0 L${obj.w},${obj.h * 0.55} L0,${obj.h * 0.55} Z`}
+          className={board ? mergeClasses(s.stroke, s.boardInk) : s.pointer}
+        />
       )}
       {obj.text && PROSE.has(obj.shape) && (() => {
-        const lines = wrapText(obj.text, obj.w - TEXT_INSET * 2, board ? 8.4 : 7.4);
+        const lines = wrapText(obj.text, obj.w - TEXT_INSET * 2, board ? 8.4 : 6.6);
         const top = obj.h / 2 - ((lines.length - 1) * LINE_HEIGHT) / 2;
         return (
-          <text className={text} x={TEXT_INSET} textAnchor="start" dominantBaseline="central">
+          <text className={textClass} x={TEXT_INSET} textAnchor="start" dominantBaseline="central">
             {lines.map((line, i) => (
               <tspan key={i} x={TEXT_INSET} y={top + i * LINE_HEIGHT}>{line}</tspan>
             ))}
@@ -221,57 +240,91 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced, onTogg
       })()}
       {obj.text && !PROSE.has(obj.shape) && (
         <text
-          className={text}
-          style={fitStyle(obj, board)}
-          x={obj.w / 2}
+          className={obj.shape === 'pointer' ? (board ? s.boardText : s.cleanSmall) : textClass}
+          style={obj.shape === 'pointer' ? undefined : fitStyle(obj, baseFont)}
+          x={obj.shape === 'label' ? 0 : obj.w / 2}
           y={obj.shape === 'pointer' ? obj.h + 12 : obj.h / 2}
-          textAnchor="middle"
+          textAnchor={obj.shape === 'label' ? 'start' : 'middle'}
           dominantBaseline="central"
         >
           {obj.text}
         </text>
       )}
+      {obj.badge && (
+        <text
+          data-badge={obj.badge}
+          className={board ? s.boardBadge : mergeClasses(s.badge, alert && s.badgeAlert)}
+          x={obj.w + BADGE_GAP}
+          y={-4}
+          dominantBaseline="hanging"
+        >
+          {obj.badge}
+        </text>
+      )}
       {pin && (
         <g data-pin={pin} aria-hidden="true">
-          <circle cx={obj.w} cy={0} r={PIN_R} className={s.pinDot} />
-          <text x={obj.w} y={0} textAnchor="middle" dominantBaseline="central" className={s.pinText}>{pin}</text>
+          <circle cx={obj.w} cy={obj.h} r={PIN_R} className={s.pinDot} />
+          <text x={obj.w} y={obj.h} textAnchor="middle" dominantBaseline="central" className={s.pinText}>{pin}</text>
         </g>
       )}
     </g>
   );
 }
 
+function roundedRect(w: number, h: number, r: number): string {
+  return `M${r},0 H${w - r} Q${w},0 ${w},${r} V${h - r} Q${w},${h} ${w - r},${h} H${r} Q0,${h} 0,${h - r} V${r} Q0,0 ${r},0 Z`;
+}
+
 const useLinkStyles = makeStyles({
   line: { fill: 'none', strokeLinecap: 'round' },
   edgeBoard: { stroke: BOARD.inkSoft, strokeWidth: '2px' },
-  edgeClean: { stroke: tokens.colorNeutralForeground4, strokeWidth: '1.5px' },
+  edgeClean: { stroke: v('nodeLine'), strokeWidth: '2px' },
   connectBoard: { stroke: BOARD.note, strokeWidth: '2px', strokeDasharray: '6 5' },
-  connectClean: { stroke: tokens.colorBrandStroke2, strokeWidth: '1.5px', strokeDasharray: '5 4' },
+  connectClean: { stroke: v('brand'), strokeWidth: '2px', strokeDasharray: '6 6' },
+  arrowBoard: { fill: BOARD.inkSoft },
+  arrowClean: { fill: v('nodeLine') },
   labelBoard: { fill: BOARD.note, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '13px' },
-  labelClean: { fill: tokens.colorNeutralForeground2, fontFamily: tokens.fontFamilyBase, fontSize: tokens.fontSizeBase200 },
+  labelClean: { fill: v('text3'), fontFamily: STUDY_FONT, fontSize: '11px' },
 });
+
+const ARROW = 9;
+
+/* Where the line from an object's centre towards (tx, ty) leaves its outline. */
+function edgePoint(o: StudyObject, tx: number, ty: number): [number, number] {
+  const cx = o.x + o.w / 2;
+  const cy = o.y + o.h / 2;
+  const dx = tx - cx;
+  const dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  if (ROUND.has(o.shape)) {
+    const t = 1 / Math.sqrt((dx / (o.w / 2)) ** 2 + (dy / (o.h / 2)) ** 2);
+    return [cx + dx * t, cy + dy * t];
+  }
+  const t = Math.min((o.w / 2) / Math.abs(dx || 1e-9), (o.h / 2) / Math.abs(dy || 1e-9));
+  return [cx + dx * t, cy + dy * t];
+}
 
 export function StudyLinkLine({ link, from, to, style }: {
   link: StudyLink; from: StudyObject; to: StudyObject; style: StudyStyle;
 }) {
   const s = useLinkStyles();
   const board = style === 'whiteboard';
-  // Structure edges run parent-bottom to child-top; plan connections join the
-  // nearest sides, so a callout's line meets the node it points at.
   const edge = link.kind === 'edge';
-  const x1 = from.x + from.w / 2;
-  const x2 = to.x + to.w / 2;
-  let y1 = from.y + from.h / 2;
-  let y2 = to.y + to.h / 2;
-  if (edge) {
-    y1 = from.y + from.h;
-    y2 = to.y;
-  }
+  // Centre to centre, cut at each outline, so the line works for a tree, a
+  // graph with edges inside one layer, and a note pointing at a node alike.
+  const [x1, y1] = edgePoint(from, to.x + to.w / 2, to.y + to.h / 2);
+  const [x2, y2] = edgePoint(to, from.x + from.w / 2, from.y + from.h / 2);
   const d = linePath(x1, y1, x2, y2, style, seedFrom(`${link.src}>${link.dst}`));
   const cls = mergeClasses(s.line, edge ? (board ? s.edgeBoard : s.edgeClean) : (board ? s.connectBoard : s.connectClean));
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const head = link.directed
+    ? `M${x2},${y2} L${x2 - ARROW * Math.cos(angle - 0.45)},${y2 - ARROW * Math.sin(angle - 0.45)} `
+      + `L${x2 - ARROW * Math.cos(angle + 0.45)},${y2 - ARROW * Math.sin(angle + 0.45)} Z`
+    : null;
   return (
-    <g data-link={`${link.src}>${link.dst}`}>
+    <g data-link={`${link.src}>${link.dst}`} data-directed={link.directed ? 'true' : undefined}>
       <path d={d} className={cls} />
+      {head && <path d={head} className={board ? s.arrowBoard : s.arrowClean} />}
       {link.label && (
         <text className={board ? s.labelBoard : s.labelClean} x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} textAnchor="middle">
           {link.label}

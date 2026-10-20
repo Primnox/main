@@ -110,6 +110,8 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
+  // Study puts its breadcrumb and model chip in the title bar, as the board does.
+  const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -257,6 +259,7 @@ function Shell() {
   return (
     <div className={styles.frame}>
       <FluentTitleBar
+        center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={
           <>
             <UsageButton onOpenConversation={goToConversation} />
@@ -337,7 +340,7 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
-              {activeView === 'study' && <StudyView />}
+              {activeView === 'study' && <StudyView onTitle={setStudyTitle} />}
             </>
           )}
         </main>

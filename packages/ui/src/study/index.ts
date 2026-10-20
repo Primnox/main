@@ -1,4 +1,5 @@
-export { StudyStage, type StudyStageProps } from './StudyStage';
+export { StudyStage, engineTitle, splitLead, type StudyStageProps } from './StudyStage';
+export { STUDY_FONT, STUDY_MONO, studyVars, useStudyVars, v as studyVar } from './palette';
 export { StudyLinkLine, StudyShape, objectLabel, wrapText } from './shapes';
 export { ellipsePath, linePath, rectPath, rng, seedFrom } from './strokes';
 export type {
