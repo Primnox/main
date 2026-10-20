@@ -17,14 +17,17 @@ export const BOARD = {
   inkSoft: '#6B6A70',
   accent: '#4457C8',
   alert: '#C2453F',
-  note: '#B7791F',
+  // Dark enough for 4.5:1 on the paper: it colours label text as well as lines.
+  note: '#8A5A12',
   card: '#FFFFFF',
 } as const;
 
 const useStyles = makeStyles({
   stroke: { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' },
   boardInk: { stroke: BOARD.ink, strokeWidth: '2.5px' },
-  cleanInk: { stroke: tokens.colorNeutralStroke1, strokeWidth: '1.5px' },
+  // StrokeAccessible, not Stroke1: Primnox's dark strokes sit a few shades off
+  // the page (1.2:1) and the drawing vanished; this one is made for 3:1.
+  cleanInk: { stroke: tokens.colorNeutralStrokeAccessible, strokeWidth: '1.5px' },
   boardFill: { fill: BOARD.card, fillOpacity: 0.55 },
   cleanFill: { fill: tokens.colorNeutralBackground1 },
   highlightBoard: { stroke: BOARD.alert, strokeWidth: '3.5px' },
@@ -159,7 +162,7 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced }: Shap
 const useLinkStyles = makeStyles({
   line: { fill: 'none', strokeLinecap: 'round' },
   edgeBoard: { stroke: BOARD.inkSoft, strokeWidth: '2px' },
-  edgeClean: { stroke: tokens.colorNeutralStroke2, strokeWidth: '1.5px' },
+  edgeClean: { stroke: tokens.colorNeutralForeground4, strokeWidth: '1.5px' },
   connectBoard: { stroke: BOARD.note, strokeWidth: '2px', strokeDasharray: '6 5' },
   connectClean: { stroke: tokens.colorBrandStroke2, strokeWidth: '1.5px', strokeDasharray: '5 4' },
   labelBoard: { fill: BOARD.note, fontFamily: "'Segoe Print', 'Bradley Hand', cursive", fontSize: '13px' },

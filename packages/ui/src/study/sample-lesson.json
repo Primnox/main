@@ -81,8 +81,8 @@
      "height": 116
     }
    ],
-   "durationS": 2.85,
-   "stepOffsets": [
+   "duration_s": 2.85,
+   "step_offsets": [
     0.0
    ]
   },
@@ -140,8 +140,8 @@
      "height": 192
     }
    ],
-   "durationS": 3.225,
-   "stepOffsets": [
+   "duration_s": 3.225,
+   "step_offsets": [
     0.0
    ]
   },
@@ -321,8 +321,8 @@
      "height": 268
     }
    ],
-   "durationS": 8.1,
-   "stepOffsets": [
+   "duration_s": 8.1,
+   "step_offsets": [
     0.0,
     4.05
    ]
@@ -398,8 +398,8 @@
      "height": 192
     }
    ],
-   "durationS": 6.225,
-   "stepOffsets": [
+   "duration_s": 6.225,
+   "step_offsets": [
     0.0
    ]
   },
@@ -489,8 +489,8 @@
      "height": 268
     }
    ],
-   "durationS": 3.975,
-   "stepOffsets": [
+   "duration_s": 3.975,
+   "step_offsets": [
     0.0
    ]
   },
@@ -707,8 +707,8 @@
      "height": 344
     }
    ],
-   "durationS": 8.85,
-   "stepOffsets": [
+   "duration_s": 8.85,
+   "step_offsets": [
     0.0,
     4.425
    ]
@@ -816,8 +816,8 @@
      "height": 268
     }
    ],
-   "durationS": 6.225,
-   "stepOffsets": [
+   "duration_s": 6.225,
+   "step_offsets": [
     0.0
    ]
   },
@@ -1073,8 +1073,8 @@
      "height": 344
     }
    ],
-   "durationS": 8.85,
-   "stepOffsets": [
+   "duration_s": 8.85,
+   "step_offsets": [
     0.0,
     4.425
    ]
@@ -1300,8 +1300,8 @@
      "height": 268
     }
    ],
-   "durationS": 9.225,
-   "stepOffsets": [
+   "duration_s": 9.225,
+   "step_offsets": [
     0.0,
     4.612
    ]

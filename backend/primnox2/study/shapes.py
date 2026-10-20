@@ -69,6 +69,23 @@ LIBRARY_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|engine)$")
 
 
+def engine_labels(engine: str, state: dict | None) -> set[str]:
+    """The text the renderer writes on the engine's objects ("10" on node
+    n10, "16" in a cell). A plan box or label carrying one of these is the
+    model redrawing the engine's drawing beside it."""
+    if not state:
+        return set()
+    if engine == "avl":
+        return {i[1:] for i in engine_object_ids(engine, state)}
+    if engine in ("sorting", "search"):
+        return {str(v) for v in state.get("array") or []}
+    if engine == "linear":
+        return {str(v) for v in state.get("items") or []}
+    if engine == "graph":
+        return {str(n) for n in state.get("nodes") or []}
+    return set()
+
+
 def engine_object_ids(engine: str, state: dict | None) -> set[str]:
     """The ids of everything the renderer draws for this engine state."""
     if not state:

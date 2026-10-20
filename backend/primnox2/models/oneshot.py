@@ -87,9 +87,16 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
         provider, active_model = gateway.active_provider()
         base_url = getattr(provider, "base_url", "") or ""
         model = model or active_model
-        if not gateway.is_local_url(base_url):
+        if not base_url:
+            return "No local model is selected. Choose one in Settings › Models."
+        # The provider knows what an address can't show: a gateway listening
+        # on 127.0.0.1 (OmniRoute, LiteLLM) forwards to the cloud.
+        on_device = getattr(provider, "is_local", None)
+        if not (on_device if isinstance(on_device, bool) else gateway.is_local_url(base_url)):
             return ("Study lessons are planned on a local model, and the active model is "
                     "in the cloud. Choose a local model in Settings › Models.")
+    elif not gateway.is_local_url(base_url):
+        return "Study lessons are planned on a local model, and that address isn't on this PC."
     root = base_url.rstrip("/")
     root = root[:-3] if root.endswith("/v1") else root
     if not model:

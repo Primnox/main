@@ -293,3 +293,12 @@ def test_a_plan_cannot_draw_its_own_source_card():
     report = validate.validate(plan, page_text=page_text)
     assert not report.ok
     assert any(f.rule == "shape" and "source_card" in f.message for f in report.findings)
+
+
+@pytest.mark.parametrize("shape", ["box", "label"])
+def test_a_plan_cannot_redraw_an_engine_object_as_a_box_or_label(shape):
+    plan = good_plan()
+    plan["beats"][0]["draw"].append({"id": "node_10", "shape": shape, "text": " 10 "})
+    report = validate.validate(plan, page_text=page_text)
+    assert any(f.rule == "shape" and f.beat == 1 and "already draws" in f.message
+               for f in report.findings), report.findings

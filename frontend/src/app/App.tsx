@@ -10,6 +10,7 @@ import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
+import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
 import { useWindowWidth } from './useWidth';
 
@@ -336,6 +337,7 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
+              {activeView === 'study' && <StudyView />}
             </>
           )}
         </main>

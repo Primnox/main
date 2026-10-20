@@ -1,5 +1,5 @@
-/* The lesson the renderer plays, as the backend's study service produces it
- * (backend/primnox2/study/service.py, `lesson.beat` events). Frames carry
+/* The lesson the renderer plays, exactly as the backend sends it
+ * (backend/primnox2/study/service.py: `beat_payload` and `assemble`). Frames carry
  * finished coordinates: the renderer draws them and glides objects between
  * frames by id; it never lays anything out itself. */
 
@@ -59,8 +59,10 @@ export interface StudyLessonBeat {
   index: number;
   beat: StudyBeat;
   frames: StudyFrame[];
-  durationS: number;
-  stepOffsets: number[];
+  /* Snake case on purpose: this is the backend's wire shape as it arrives
+     (service.beat_payload), not a converted copy, so there is one shape. */
+  duration_s: number;
+  step_offsets: number[];
 }
 
 export interface StudyLesson {

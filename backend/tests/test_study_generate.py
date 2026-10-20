@@ -277,3 +277,11 @@ def test_an_outline_the_engines_cant_run_still_gives_a_lesson(engine):
                                  limits=limits(), call=Script([bad, bad], []))
     assert out.outcome in ("ok", "fallback")
     assert out.plan is not None and out.plan["engine"] is None
+
+
+def test_a_search_prediction_says_what_it_is_looking_for():
+    from primnox2.study import engines
+    steps = engines.run("search", [("binary_search", {"target": 23})], array=[2, 5, 8, 12, 16, 23, 38])
+    ask = next(s for s in steps if s.kind == "mid")
+    reveal = steps[steps.index(ask) + 1]
+    assert skeleton.predict("search", ask, reveal)["question"].startswith("We're looking for 23.")

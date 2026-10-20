@@ -49,7 +49,9 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
         "you choose an engine and the operations it will run, and the app computes and draws "
         "every step.\n\n" + ENGINE_CATALOG + "\n\n"
         f"Rules: choose a small example that shows the interesting case for the topic (for "
-        f"rotations, insert keys that cause one). Use at most {max_objects} operations or items. "
+        f"rotations, insert keys that cause one). Build the structure from empty with ops, so "
+        f"the learner watches each step; use params for a starting structure only when building "
+        f"it isn't the point. Use at most {max_objects} operations or items. "
         f"Give up to {max_beats} beat_goals: one short line each on what that part teaches. "
         f"{_LEVELS.get(level, _LEVELS['beginner'])} Reply with JSON only.")
     if brief:
@@ -68,6 +70,8 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"You may add up to two items with short text, using these shapes: "
         f"{', '.join(shapes.DRAWABLE)}. Give each a new lower-case id. 'near' may name a drawn "
         f"id to place it beside. 'connect' and 'highlight' may only use ids that are drawn. "
+        f"The engine's objects (ids like n30, i3, v:a) are already drawn: never draw them again "
+        f"as boxes or labels; point at them by id. "
         f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
         f"remark about this moment; use a box for something later beats should still show. "
         f"List any technical term you explain in 'defines'. Cite a source only by quoting its "

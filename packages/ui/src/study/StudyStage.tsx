@@ -13,6 +13,7 @@ import {
   Body1,
   Button,
   Caption1,
+  Spinner,
   Subtitle2,
   ToggleButton,
   makeStyles,
@@ -74,15 +75,9 @@ const useStyles = makeStyles({
     animationDelay: '400ms',
     animationFillMode: 'both',
   },
-  provenance: {
-    position: 'absolute',
-    top: tokens.spacingVerticalS,
-    right: tokens.spacingHorizontalS,
-    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackgroundAlpha2,
-    color: tokens.colorNeutralForeground2,
-  },
+  // Under the board, not over it: as an overlay it covered the last array
+  // cells of a wide drawing.
+  provenance: { color: tokens.colorNeutralForeground3, marginTop: `-${tokens.spacingVerticalS}` },
   caption: { minHeight: '48px', maxWidth: '68ch' },
   controls: {
     display: 'flex',
@@ -119,6 +114,12 @@ const useStyles = makeStyles({
   },
   choices: { display: 'flex', flexDirection: 'column', rowGap: tokens.spacingVerticalXS },
   choice: { justifyContent: 'flex-start', textAlign: 'left' },
+  pending: {
+    display: 'flex',
+    alignItems: 'center',
+    columnGap: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground3,
+  },
 });
 
 function usePrefersReducedMotion(): boolean {
@@ -144,10 +145,20 @@ export interface StudyStageProps {
   autoPlay?: boolean;
   /* Where the learner is, for saving progress and resuming there later. */
   onBeatChange?: (index: number) => void;
+  /* Predictions already answered (beat index -> choice), for resuming. */
+  initialAnswers?: Record<number, number>;
+  /* Reports an answer so it can be graded and kept; the stage still shows the
+     verdict at once from the plan, which holds the engine-checked answer. */
+  onAnswer?: (beat: number, choice: number) => void;
+  /* More beats are still being written; the end of what has arrived is not
+     the end of the lesson. Pass `key={lessonId}` so a different lesson starts
+     fresh rather than inheriting this one's place. */
+  pending?: boolean;
 }
 
 export function StudyStage({
   lesson, style: controlled, onStyleChange, initialBeat = 0, autoPlay = false, onBeatChange,
+  initialAnswers, onAnswer, pending = false,
 }: StudyStageProps) {
   const s = useStyles();
   const reduced = usePrefersReducedMotion();
@@ -155,11 +166,12 @@ export function StudyStage({
   const style = controlled ?? own;
   const setStyle = (next: StudyStyle) => (onStyleChange ? onStyleChange(next) : setOwn(next));
 
-  const beats = lesson.beats;
+  // Beats can be saved out of order while they are written; play them in order.
+  const beats = useMemo(() => [...lesson.beats].sort((a, b) => a.index - b.index), [lesson.beats]);
   const [beatIndex, setBeatIndex] = useState(Math.min(Math.max(initialBeat, 0), Math.max(beats.length - 1, 0)));
   const [stepIndex, setStepIndex] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
-  const [answers, setAnswers] = useState<Record<number, number | 'skipped'>>({});
+  const [answers, setAnswers] = useState<Record<number, number | 'skipped'>>(() => ({ ...initialAnswers }));
 
   useEffect(() => {
     onBeatChange?.(beatIndex);
@@ -201,10 +213,14 @@ export function StudyStage({
       else if (at !== `${o.x + dx},${o.y}`) shifted = true;
     }
     return { appearing: fresh, moved: shifted };
-  }, [frame, dx]);
+    // Keyed to the step shown, not the frame object: a parent re-rendering
+    // with a fresh copy of the same lesson must not cut a draw-in short.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beatIndex, stepIndex, dx]);
   useEffect(() => {
     shownBefore.current = new Map((frame?.objects ?? []).map((o) => [o.id, `${o.x + dx},${o.y}`]));
-  }, [frame, dx]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beatIndex, stepIndex, dx]);
 
   const goTo = (beat: number, step = 0) => {
     setBeatIndex(Math.min(Math.max(beat, 0), beats.length - 1));
@@ -223,14 +239,14 @@ export function StudyStage({
      any prediction the learner hasn't answered. */
   useEffect(() => {
     if (!playing || !current) return;
-    const offsets = current.stepOffsets.length ? current.stepOffsets : [0];
+    const offsets = current.step_offsets?.length ? current.step_offsets : [0];
     const lastStep = stepIndex >= frames.length - 1;
     if (lastStep && (waiting || beatIndex >= beats.length - 1)) {
       setPlaying(false);
       return;
     }
     const delay = lastStep
-      ? Math.max(current.durationS - (offsets[stepIndex] ?? 0), 0.4)
+      ? Math.max((current.duration_s ?? 0) - (offsets[stepIndex] ?? 0), 0.4)
       : Math.max((offsets[stepIndex + 1] ?? 0) - (offsets[stepIndex] ?? 0), 0.4);
     const timer = window.setTimeout(next, delay * 1000);
     return () => window.clearTimeout(timer);
@@ -268,6 +284,9 @@ export function StudyStage({
       <div
         className={mergeClasses(s.stage, style === 'whiteboard' ? s.stageBoard : s.stageClean)}
         tabIndex={0}
+        role="group"
+        aria-label="Drawing. Use the left and right arrow keys to step through the lesson."
+        aria-keyshortcuts="ArrowLeft ArrowRight"
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
           if (e.key === 'ArrowLeft') { e.preventDefault(); previous(); }
@@ -311,10 +330,10 @@ export function StudyStage({
             ))}
           </g>
         </svg>
-        <Caption1 className={s.provenance}>
-          {engineName ? `Computed by the ${engineName}` : 'Drawn from the lesson plan'}
-        </Caption1>
       </div>
+      <Caption1 className={s.provenance}>
+        {engineName ? `Computed by the ${engineName}` : 'Drawn from the lesson plan'}
+      </Caption1>
 
       <Body1 className={s.caption} aria-live="polite">{current.beat.say}</Body1>
 
@@ -330,7 +349,7 @@ export function StudyStage({
                 appearance={answered === i ? 'primary' : 'secondary'}
                 aria-pressed={answered === i}
                 disabled={answered !== undefined}
-                onClick={() => setAnswers({ ...answers, [beatIndex]: i })}
+                onClick={() => { setAnswers({ ...answers, [beatIndex]: i }); onAnswer?.(beatIndex, i); }}
               >
                 {c.text}
               </Button>
@@ -373,6 +392,12 @@ export function StudyStage({
           ))}
         </div>
       </div>
+      {pending && atEnd && (
+        <div className={s.pending} role="status">
+          <Spinner size="extra-tiny" />
+          <Caption1>Writing the next step…</Caption1>
+        </div>
+      )}
     </section>
   );
 }

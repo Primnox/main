@@ -106,3 +106,21 @@ def test_the_active_local_provider_is_used_when_none_is_named(monkeypatch):
 def test_raw_text_is_kept_for_diagnostics():
     post = FakePost('{"say": "x"}')
     assert json.loads(call(post).raw) == {"say": "x"}
+
+
+def test_a_local_address_that_forwards_to_the_cloud_is_refused(monkeypatch):
+    class Gateway:
+        base_url = "http://127.0.0.1:20128/v1"
+        is_local = False
+    monkeypatch.setattr(oneshot.gateway, "active_provider", lambda: (Gateway(), "routed-model"))
+    post = FakePost('{"say": "x"}')
+    result = oneshot.complete_json([{"role": "user", "content": "hi"}], SCHEMA, post=post)
+    assert not result.ok and "local model" in result.error
+    assert post.calls == []
+
+
+def test_an_explicit_cloud_address_is_refused():
+    post = FakePost('{"say": "x"}')
+    result = oneshot.complete_json([{"role": "user", "content": "hi"}], SCHEMA, model="m",
+                                   base_url="https://api.example.com", post=post)
+    assert not result.ok and post.calls == []

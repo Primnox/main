@@ -45,7 +45,7 @@ export { COMPUTER_TOOLS, TERMINAL } from '@primnox/ui';
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
-import type { AssetVersionsData, ConversationState, Turn, TurnStatus } from '@primnox/ui';
+import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -1275,6 +1275,54 @@ export const api = {
     fetch(`${API}/assets/reprocess`, { method: 'POST' }).then(json),
   workspaceDiff: (id: string, a: number, b: number): Promise<{ created: string[]; modified: string[]; deleted: string[] }> =>
     fetch(`${API}/workspaces/${id}/diff?a=${a}&b=${b}`).then(json),
+
+  /* ── Study (backend/primnox2/study/routes.py) ──────────────────────────── */
+  lessons: (): Promise<{ lessons: LessonSummary[]; built_in: { key: string; title: string }[] }> =>
+    fetch(`${API}/lessons`).then(json),
+  createLesson: (body: { topic: string; depth?: LessonDepth; style?: StudyStyle; quick?: boolean }): Promise<LessonDetail> =>
+    fetch(`${API}/lessons`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  lesson: (id: string): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}`).then(json),
+  setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/step`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }),
+    }).then(json),
+  setLessonStyle: (id: string, style: StudyStyle): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/settings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style }),
+    }).then(json),
+  answerPrediction: (id: string, step: number, choice: number): Promise<{ correct: boolean; answer: number; answer_text: string }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/predict`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, choice }),
+    }).then(json),
+  deleteLesson: (id: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+};
+
+// ── Study lessons ────────────────────────────────────────────────────────────
+export type LessonStatus = 'generating' | 'ready' | 'partial' | 'fallback' | 'failed';
+export type LessonDepth = 'beginner' | 'detailed';
+
+/** A row of GET /lessons. Snake case, as the backend sends it. */
+export type LessonSummary = {
+  id: string;
+  title: string;
+  topic: string;
+  depth: LessonDepth;
+  style: StudyStyle;
+  status: LessonStatus;
+  current_step: number;
+  beats: number;
+  reason: string | null;
+  created_at: number;
+  updated_at: number;
+};
+
+export type LessonDetail = LessonSummary & {
+  lesson: StudyLesson | null;
+  attempts: { step: number; choice: number; correct: boolean; created_at: number }[];
 };
 
 export type ModelProfileRow = {

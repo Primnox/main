@@ -117,7 +117,11 @@ def predict(engine: str, ask_step: Step, reveal: Step) -> dict | None:
     elif engine == "search" and ask_step.kind == "mid":
         mid = ask_step.data["mid"]
         value = ask_step.state["array"][mid]
-        question = f"Position {mid} holds {value}. What happens next?"
+        # The target has to be in the question: without it the learner is
+        # asked to guess a comparison they can't see.
+        target = ask_step.data.get("target")
+        looking = f"We're looking for {target}. " if target is not None else ""
+        question = f"{looking}Position {mid} holds {value}. What happens next?"
         choices = [{"text": f"{value} is the target: found", "expect": {"kind": "found", "index": mid}},
                    {"text": f"Keep the half to the right of {value}", "expect": {"kind": "move_lo"}},
                    {"text": f"Keep the half to the left of {value}", "expect": {"kind": "move_hi"}}]

@@ -158,6 +158,9 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
             state = beat_steps[-1].state
 
         # shapes and ids
+        labels: set[str] = set()
+        for st in [s.state for s in beat_steps] or [state]:
+            labels |= shapes.engine_labels(engine_name, st)
         for item in beat.draw:
             if item.shape == "source_card":
                 add(Finding("shape", f"Beat {n} draws a source_card. Source cards are made from "
@@ -166,6 +169,10 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
             elif item.shape not in shapes.DRAWABLE:
                 add(Finding("shape", f"Beat {n} draws a {item.shape!r}, which isn't a shape "
                                      f"this app has. Use one of: {', '.join(shapes.DRAWABLE)}.", n))
+            elif item.shape in ("box", "label") and item.text.strip() in labels:
+                add(Finding("shape", f"Beat {n} draws {item.text.strip()!r} as a {item.shape}, but "
+                                     f"the engine already draws it. Don't draw the engine's objects "
+                                     f"again: highlight or connect to their ids instead.", n))
             elif shapes.SHAPES[item.shape].needs_text and not item.text:
                 add(Finding("shape", f"Beat {n}: the {item.shape} {item.id!r} needs text.", n))
             elif len(item.text) > shapes.SHAPES[item.shape].max_chars:

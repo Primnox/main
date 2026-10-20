@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from primnox2.study import layout, skeleton, timing, validate  # noqa: E402
+from primnox2.study import layout, service, skeleton, timing, validate  # noqa: E402
 
 ENGINE = {"name": "avl", "params": {},
           "ops": [{"op": "insert", "args": {"key": k}} for k in (30, 20, 10, 40, 50, 35)]}
@@ -35,13 +35,11 @@ def main(out: str) -> int:
         return 1
     frames = layout.lay_out(report)
     durations = timing.beat_durations([b["say"] for b in plan["beats"]])
+    # beat_payload is what `lesson.beat` events and saved lessons carry, so
+    # the fixture is the real wire shape, not a renamed copy of it.
     lesson = {
         "title": plan["title"], "level": plan["level"], "engine": plan["engine"],
-        "beats": [{"index": i, "beat": beat,
-                   "frames": [f.to_dict() for f in frames[i]],
-                   "durationS": durations[i],
-                   "stepOffsets": timing.step_offsets(durations[i], len(frames[i]))}
-                  for i, beat in enumerate(plan["beats"])],
+        "beats": [service.beat_payload(i, plan, frames, durations) for i in range(len(plan["beats"]))],
     }
     Path(out).write_text(json.dumps(lesson, indent=1) + "\n", encoding="utf-8")
     print(f"{len(lesson['beats'])} beats -> {out}")
@@ -49,4 +47,5 @@ def main(out: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "sample-lesson.json"))
+    default = Path(__file__).resolve().parents[2] / "packages/ui/src/study/sample-lesson.json"
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else str(default)))

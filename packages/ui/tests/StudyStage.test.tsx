@@ -4,7 +4,7 @@
  * the fixture with scripts/study_suite/sample_lesson.py and these fail first.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider } from '../src/components/PrimnoxFluentProvider';
 import {
@@ -161,6 +161,52 @@ describe('StudyStage', () => {
     wrap(<StudyStage lesson={sampleAvlLesson} onBeatChange={onBeatChange} />);
     next();
     expect(onBeatChange).toHaveBeenLastCalledWith(1);
+  });
+
+  it('resumes with earlier answers, so an answered prediction no longer holds the lesson', () => {
+    wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} initialAnswers={{ 2: 0 }} />);
+    expect(screen.getByText('Right. Watch it happen next.')).toBeInTheDocument();
+    next();
+    expect(screen.getByRole('button', { name: 'Next step' })).not.toBeDisabled();
+  });
+
+  it('reports an answer so it can be graded and kept, and not a skip', () => {
+    const onAnswer = vi.fn();
+    const { unmount } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onAnswer={onAnswer} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate left at 30' }));
+    expect(onAnswer).toHaveBeenCalledWith(2, 1);
+    unmount();
+    const onSkip = vi.fn();
+    wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onAnswer={onSkip} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(onSkip).not.toHaveBeenCalled();
+  });
+
+  it('while more beats are being written, the end of what arrived says so', () => {
+    const partial = { ...sampleAvlLesson, beats: sampleAvlLesson.beats.slice(0, 2) };
+    const { rerender } = wrap(<StudyStage lesson={partial} initialBeat={1} pending />);
+    expect(screen.getByText('Writing the next step…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled();
+    rerender(
+      <PrimnoxFluentProvider>
+        <StudyStage lesson={{ ...sampleAvlLesson, beats: sampleAvlLesson.beats.slice(0, 3) }} initialBeat={1} pending />
+      </PrimnoxFluentProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Next step' })).not.toBeDisabled();
+  });
+
+  it('Play steps through the real wire data on its timing and stops at a prediction', () => {
+    vi.useFakeTimers();
+    try {
+      wrap(<StudyStage lesson={sampleAvlLesson} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+      // In chunks: each step's timer is scheduled after the previous render.
+      for (let i = 0; i < 30; i++) act(() => { vi.advanceTimersByTime(2_000); });
+      expect(screen.getByText('30 is out of balance. Which move fixes it?')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Play' })).toBeDisabled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a lesson with no beats says so instead of crashing', () => {

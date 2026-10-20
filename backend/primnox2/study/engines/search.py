@@ -41,7 +41,7 @@ class SearchEngine(Engine):
             mid = (lo + hi) // 2
             steps.append(Step(snap(lo, hi, mid), "mid",
                               f"The middle of {lo}–{hi} is position {mid}, holding {a[mid]}.",
-                              (f"i{mid}",), {"lo": lo, "hi": hi, "mid": mid}))
+                              (f"i{mid}",), {"lo": lo, "hi": hi, "mid": mid, "target": target}))
             if a[mid] == target:
                 steps.append(Step(snap(lo, hi, mid), "found",
                                   f"Found {target} at position {mid}.",
