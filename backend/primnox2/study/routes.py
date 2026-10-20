@@ -38,6 +38,12 @@ class SettingsBody(BaseModel):
     style: str
 
 
+class AskBody(BaseModel):
+    question: str = Field(max_length=lessons.QUESTION_MAX_CHARS * 2)
+    selected: list[str] = Field(default_factory=list, max_length=20)
+    step: int = Field(ge=0)
+
+
 def _found(lesson: dict | None) -> dict:
     if lesson is None:
         raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
@@ -81,6 +87,23 @@ def predict(lesson_id: str, body: PredictBody) -> dict:
         return _found(lessons.record_attempt(lesson_id, body.step, body.choice))
     except lessons.LessonError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/ask")
+def ask(lesson_id: str, body: AskBody) -> dict:
+    """Plain def on purpose: the model call takes seconds and runs on the
+    thread pool, so the socket streaming a chat reply never waits on it."""
+    try:
+        return _found(lessons.ask(lesson_id, body.question, body.selected, body.step))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lessons/{lesson_id}/branches/{branch_id}")
+def delete_branch(lesson_id: str, branch_id: str) -> dict:
+    if not lessons.delete_branch(lesson_id, branch_id):
+        raise HTTPException(status_code=404, detail="That answer doesn't exist any more.")
+    return {"deleted": True}
 
 
 @router.delete("/lessons/{lesson_id}")

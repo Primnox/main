@@ -262,6 +262,10 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Seconds one lesson-planning model call may take.",
        "Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives "
        "up on calls that would have finished, a long one holds a stuck lesson."),
+    _t("drawing.ask_max_words", 90, int, 20, 300,
+       "Longest answer to a question asked about the drawing.",
+       "Answers attach to a node on the board; long ones bury it and drift off "
+       "the object asked about, short ones drop the reason."),
 
     # ── Backup (account/backup.py) ───────────────────────────────────────
     _t("backup.interval_hours", 24, int, 1, 720,

@@ -729,3 +729,23 @@ CREATE TABLE IF NOT EXISTS study_attempts (
 );
 CREATE INDEX IF NOT EXISTS idx_study_attempts_lesson ON study_attempts(lesson_id)
     WHERE deleted_at IS NULL;
+
+-- A question asked about the drawing and its answer, attached to the objects
+-- it is about. `checked` is 0 when the model's answers failed the checks and
+-- the learner was shown the board's own facts instead.
+CREATE TABLE IF NOT EXISTS study_branches (
+    id            TEXT    PRIMARY KEY,
+    lesson_id     TEXT    NOT NULL,
+    step          INTEGER NOT NULL,
+    question      TEXT    NOT NULL,
+    selected_json TEXT    NOT NULL DEFAULT '[]',
+    answer        TEXT    NOT NULL,
+    refers_json   TEXT    NOT NULL DEFAULT '[]',
+    on_topic      INTEGER NOT NULL DEFAULT 1 CHECK (on_topic IN (0, 1)),
+    checked       INTEGER NOT NULL DEFAULT 1 CHECK (checked IN (0, 1)),
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_branches_lesson ON study_branches(lesson_id)
+    WHERE deleted_at IS NULL;

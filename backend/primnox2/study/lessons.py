@@ -23,13 +23,14 @@ import threading
 
 from ..ids import new_id
 from ..storage import db
-from . import service, skeleton, validate
+from . import ask as asking, service, skeleton, validate
 from .plan_schema import LEVELS
 
 log = logging.getLogger(__name__)
 
 STYLES = ("whiteboard", "clean")
 TOPIC_MAX_CHARS = 300
+QUESTION_MAX_CHARS = 500
 
 # Status of a lesson row. `generating` only while a thread here owns it.
 # A model lesson where some beats kept their computed captions is still the
@@ -154,10 +155,21 @@ def get(lesson_id: str) -> dict | None:
     attempts = db.connect().execute(
         "SELECT step, choice, correct, created_at FROM study_attempts"
         " WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at", (lesson_id,)).fetchall()
+    branches = db.connect().execute(
+        "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
+        (lesson_id,)).fetchall()
     return {**_summary(row),
             "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
-                          "created_at": a["created_at"]} for a in attempts]}
+                          "created_at": a["created_at"]} for a in attempts],
+            "branches": [_branch(b) for b in branches]}
+
+
+def _branch(row) -> dict:
+    return {"id": row["id"], "step": row["step"], "question": row["question"],
+            "selected": json.loads(row["selected_json"]), "answer": row["answer"],
+            "refers_to": json.loads(row["refers_json"]), "on_topic": bool(row["on_topic"]),
+            "checked": bool(row["checked"]), "created_at": row["created_at"]}
 
 
 def _settle_orphans() -> None:
@@ -320,6 +332,51 @@ def record_attempt(lesson_id: str, step: int, choice: int) -> dict | None:
             (new_id("sa"), lesson_id, step, predict["question"], choice, int(correct), ts, ts))
     return {"correct": correct, "answer": predict["answer"],
             "answer_text": predict["choices"][predict["answer"]]["text"]}
+
+
+def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=None) -> dict | None:
+    """Answer a question about the board at `step`, from the engine's facts,
+    and keep it as a branch attached to the objects it is about."""
+    question = " ".join((question or "").split())
+    if not question:
+        raise LessonError("Type a question about the drawing.")
+    if len(question) > QUESTION_MAX_CHARS:
+        raise LessonError(f"Keep the question under {QUESTION_MAX_CHARS} characters.")
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    if not lesson or not any(b["index"] == step for b in lesson["beats"]):
+        raise LessonError("That step isn't in this lesson yet.")
+    board = asking.board_at(lesson, step)
+    unknown = [s for s in selected if s not in board.facts]
+    if unknown:
+        raise LessonError("Select objects that are on the drawing at this step.")
+    from ..settings import tunables
+    result = asking.answer(board, question, selected,
+                           max_words=int(tunables.get("drawing.ask_max_words")),
+                           repair_rounds=int(tunables.get("drawing.repair_rounds")),
+                           timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call)
+    branch_id = new_id("sb")
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO study_branches (id, lesson_id, step, question, selected_json, answer,"
+            " refers_json, on_topic, checked, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (branch_id, lesson_id, step, question, json.dumps(selected), result.answer,
+             json.dumps(result.refers_to), int(result.on_topic), int(result.checked), ts, ts))
+    _update(lesson_id)  # the lesson was used: it moves to the top of the list
+    row = db.connect().execute("SELECT * FROM study_branches WHERE id = ?", (branch_id,)).fetchone()
+    return _branch(row)
+
+
+def delete_branch(lesson_id: str, branch_id: str) -> bool:
+    ts = service.now_ms()
+    with db.tx() as c:
+        cur = c.execute("UPDATE study_branches SET deleted_at = ?, updated_at = ?"
+                        " WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
+                        (ts, ts, branch_id, lesson_id))
+    return cur.rowcount > 0
 
 
 def delete(lesson_id: str) -> bool:
