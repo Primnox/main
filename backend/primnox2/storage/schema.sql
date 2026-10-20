@@ -691,3 +691,41 @@ CREATE TABLE IF NOT EXISTS study_plan_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_study_plan_runs_created ON study_plan_runs(created_at)
     WHERE deleted_at IS NULL;
+
+-- Study lessons (study-lesson-canvas spec). A lesson is stored as the renderer
+-- plays it: `lesson_json` holds the plan's beats with their frames and timing,
+-- written beat by beat while Gemma narrates so a reopened or polled lesson
+-- shows what has arrived. Pure additions within v12, which this branch owns.
+CREATE TABLE IF NOT EXISTS study_lessons (
+    id            TEXT    PRIMARY KEY,
+    title         TEXT    NOT NULL,
+    topic         TEXT    NOT NULL,
+    depth         TEXT    NOT NULL DEFAULT 'beginner' CHECK (depth IN ('beginner', 'detailed')),
+    style         TEXT    NOT NULL DEFAULT 'whiteboard' CHECK (style IN ('whiteboard', 'clean')),
+    status        TEXT    NOT NULL DEFAULT 'generating'
+                  CHECK (status IN ('generating', 'ready', 'partial', 'fallback', 'failed')),
+    current_step  INTEGER NOT NULL DEFAULT 0,
+    lesson_json   TEXT,
+    reason        TEXT,
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_lessons_updated ON study_lessons(updated_at)
+    WHERE deleted_at IS NULL;
+
+-- A prediction the learner answered. `correct` is checked against the stored
+-- plan, which the engine computed; the model never grades.
+CREATE TABLE IF NOT EXISTS study_attempts (
+    id          TEXT    PRIMARY KEY,
+    lesson_id   TEXT    NOT NULL,
+    step        INTEGER NOT NULL,
+    question    TEXT    NOT NULL,
+    choice      INTEGER NOT NULL,
+    correct     INTEGER NOT NULL CHECK (correct IN (0, 1)),
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_attempts_lesson ON study_attempts(lesson_id)
+    WHERE deleted_at IS NULL;

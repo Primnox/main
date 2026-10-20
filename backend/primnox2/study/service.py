@@ -14,6 +14,7 @@ Events:
 from __future__ import annotations
 
 import json
+import logging
 import time
 from typing import Callable
 
@@ -23,7 +24,11 @@ from ..storage import db
 from . import generate, layout, timing, validate
 from .plan_schema import SCHEMA_VERSION
 
-now_ms = lambda: int(time.time() * 1000)
+log = logging.getLogger(__name__)
+
+
+def now_ms() -> int:
+    return int(time.time() * 1000)
 
 
 def _frames_and_times(plan: dict, sources: list[dict] | None, limits: generate.Limits,
@@ -33,6 +38,26 @@ def _frames_and_times(plan: dict, sources: list[dict] | None, limits: generate.L
     frames = layout.lay_out(report, max_array_shown=max_array_shown)
     durations = timing.beat_durations([b["say"] for b in plan["beats"]], wpm=wpm)
     return frames, durations
+
+
+def beat_payload(index: int, plan: dict, frames: list, durations: list) -> dict:
+    """One beat as the renderer plays it. `lesson.beat` events and a saved
+    lesson carry exactly this shape, so the two can never drift apart."""
+    beat_frames = frames[index] if index < len(frames) else []
+    return {"index": index, "beat": plan["beats"][index],
+            "frames": [f.to_dict() for f in beat_frames],
+            "duration_s": durations[index],
+            "step_offsets": timing.step_offsets(durations[index], len(beat_frames))}
+
+
+def assemble(plan: dict, sources: list[dict] | None = None) -> dict:
+    """A whole validated plan as the renderer plays it."""
+    from ..settings import tunables
+    frames, durations = _frames_and_times(
+        plan, sources, generate.Limits.from_tunables(),
+        int(tunables.get("drawing.max_array_shown")), int(tunables.get("drawing.words_per_minute")))
+    return {"title": plan["title"], "level": plan["level"], "engine": plan.get("engine"),
+            "beats": [beat_payload(i, plan, frames, durations) for i in range(len(plan["beats"]))]}
 
 
 def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | None = None,
@@ -56,12 +81,7 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
 
     def on_beat(index: int, plan: dict) -> None:
         frames, durations = _frames_and_times(plan, sources, limits, max_array_shown, wpm)
-        beat_frames = frames[index] if index < len(frames) else []
-        emit("lesson.beat", {**base, "index": index, "beat": plan["beats"][index],
-                             "frames": [f.to_dict() for f in beat_frames],
-                             "duration_s": durations[index],
-                             "step_offsets": timing.step_offsets(durations[index],
-                                                                 len(beat_frames))})
+        emit("lesson.beat", {**base, **beat_payload(index, plan, frames, durations)})
 
     result = generate.generate_plan(
         topic, level=level, brief=brief, sources=sources, limits=limits,
@@ -76,7 +96,12 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
     else:
         emit("lesson.fallback", {**base, "reason": result.reason})
 
-    _record(run_id, lesson_id, topic, result, int((time.monotonic() - started) * 1000))
+    # The stats row is diagnostics; failing to write it must not throw away
+    # a lesson that was already generated.
+    try:
+        _record(run_id, lesson_id, topic, result, int((time.monotonic() - started) * 1000))
+    except Exception:
+        log.exception("couldn't record study plan run %s", run_id)
     return {**base, "outcome": result.outcome, "plan": result.plan, "frames": frames,
             "durations": durations, "reason": result.reason, "repairs": result.repairs,
             "fallback_beats": result.fallback_beats, "failures": result.failures}

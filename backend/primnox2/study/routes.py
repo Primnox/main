@@ -1,0 +1,90 @@
+"""HTTP for the Study screen (study-lesson-canvas spec, first slice).
+
+A router of its own, the way account/routes.py is: lessons share no state with
+the conversation runtime. Handlers are plain `def`, so FastAPI runs them on
+its thread pool; creating a Gemma lesson returns at once with status
+`generating` and the screen polls `GET /lessons/{id}` as beats are saved.
+
+Errors are `{"detail": message}` with the message written for a person, which
+is what the front end's request helper already shows.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from . import lessons
+
+router = APIRouter()
+
+
+class NewLesson(BaseModel):
+    topic: str = Field(max_length=lessons.TOPIC_MAX_CHARS * 2)
+    depth: str = "beginner"
+    style: str = "whiteboard"
+    quick: bool = False
+
+
+class StepBody(BaseModel):
+    step: int = Field(ge=0)
+
+
+class PredictBody(BaseModel):
+    step: int = Field(ge=0)
+    choice: int = Field(ge=0)
+
+
+class SettingsBody(BaseModel):
+    style: str
+
+
+def _found(lesson: dict | None) -> dict:
+    if lesson is None:
+        raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
+    return lesson
+
+
+@router.get("/lessons")
+def list_lessons() -> dict:
+    return {"lessons": lessons.list_lessons(), "built_in": lessons.built_in_topics()}
+
+
+@router.post("/lessons")
+def create_lesson(body: NewLesson) -> dict:
+    try:
+        return lessons.create(body.topic, depth=body.depth, style=body.style, quick=body.quick)
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/lessons/{lesson_id}")
+def get_lesson(lesson_id: str) -> dict:
+    return _found(lessons.get(lesson_id))
+
+
+@router.post("/lessons/{lesson_id}/step")
+def set_step(lesson_id: str, body: StepBody) -> dict:
+    return _found(lessons.set_step(lesson_id, body.step))
+
+
+@router.post("/lessons/{lesson_id}/settings")
+def set_settings(lesson_id: str, body: SettingsBody) -> dict:
+    try:
+        return _found(lessons.set_style(lesson_id, body.style))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/predict")
+def predict(lesson_id: str, body: PredictBody) -> dict:
+    try:
+        return _found(lessons.record_attempt(lesson_id, body.step, body.choice))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lessons/{lesson_id}")
+def delete_lesson(lesson_id: str) -> dict:
+    if not lessons.delete(lesson_id):
+        raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
+    return {"deleted": True}
