@@ -209,6 +209,47 @@ describe('StudyStage', () => {
     }
   });
 
+  it('objects are only buttons when the learner can ask about them', () => {
+    const { container, unmount } = wrap(<StudyStage lesson={sampleAvlLesson} />);
+    expect(node(container, 'n30')?.getAttribute('role')).toBeNull();
+    unmount();
+    wrap(<StudyStage lesson={sampleAvlLesson} onSelect={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Node 30' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('clicking or pressing Enter on an object toggles it in the selection', () => {
+    const onSelect = vi.fn();
+    const { rerender } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Node 30' }));
+    expect(onSelect).toHaveBeenLastCalledWith(['n30']);
+    rerender(
+      <PrimnoxFluentProvider>
+        <StudyStage lesson={sampleAvlLesson} initialBeat={2} onSelect={onSelect} selected={['n30']} />
+      </PrimnoxFluentProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Node 30' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Node 20' }), { key: 'Enter' });
+    expect(onSelect).toHaveBeenLastCalledWith(['n30', 'n20']);
+    fireEvent.click(screen.getByRole('button', { name: 'Node 30' }));
+    expect(onSelect).toHaveBeenLastCalledWith([]);
+  });
+
+  it('Esc on the drawing clears the selection, and Enter on an object does not step the lesson', () => {
+    const onSelect = vi.fn();
+    wrap(<StudyStage lesson={sampleAvlLesson} onSelect={onSelect} selected={['n30']} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Node 30' }), { key: 'Escape' });
+    expect(onSelect).toHaveBeenLastCalledWith([]);
+    expect(screen.getByText('Insert 30. It becomes the root.')).toBeInTheDocument();
+  });
+
+  it('answers attached to an object show as numbered pins on it', () => {
+    const { container } = wrap(
+      <StudyStage lesson={sampleAvlLesson} initialBeat={2} pins={[{ id: 'n30', label: '1' }, { id: 'n30', label: '2' }]} />,
+    );
+    expect(container.querySelector('[data-object-id="n30"] [data-pin]')?.getAttribute('data-pin')).toBe('1,2');
+    expect(container.querySelector('[data-object-id="n20"] [data-pin]')).toBeNull();
+  });
+
   it('a lesson with no beats says so instead of crashing', () => {
     const empty: StudyLesson = { title: 'Nothing', level: 'intro', engine: null, beats: [] };
     wrap(<StudyStage lesson={empty} />);

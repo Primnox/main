@@ -352,8 +352,13 @@ def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=N
     unknown = [s for s in selected if s not in board.facts]
     if unknown:
         raise LessonError("Select objects that are on the drawing at this step.")
+    predict = next(b for b in lesson["beats"] if b["index"] == step)["beat"].get("predict")
+    answered = db.connect().execute(
+        "SELECT 1 FROM study_attempts WHERE lesson_id = ? AND step = ? AND deleted_at IS NULL",
+        (lesson_id, step)).fetchone()
     from ..settings import tunables
     result = asking.answer(board, question, selected,
+                           open_prediction=predict["question"] if predict and not answered else None,
                            max_words=int(tunables.get("drawing.ask_max_words")),
                            repair_rounds=int(tunables.get("drawing.repair_rounds")),
                            timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call)

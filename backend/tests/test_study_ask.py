@@ -176,3 +176,17 @@ def test_a_bad_question_says_what_to_change(client, body, needle):
     lesson = avl_lesson()
     r = client.post(f"/lessons/{lesson['id']}/ask", json=body)
     assert r.status_code == 400 and needle in r.json()["detail"]
+
+
+def test_before_the_prediction_is_answered_the_tutor_gives_a_hint_not_the_answer(client, monkeypatch):
+    lesson = avl_lesson()
+    step = unbalanced_step(lesson)
+    model = Script(reply("Look at which side is taller.", refers_to=["n30"]),
+                   reply("Rotate right: the left side is taller.", refers_to=["n30"]))
+    monkeypatch.setattr(ask.oneshot, "complete_json", model)
+    client.post(f"/lessons/{lesson['id']}/ask", json={"question": "which rotation?", "selected": [], "step": step})
+    assert "Don't give its answer away" in model.calls[0][0]["content"]
+
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": 0})
+    client.post(f"/lessons/{lesson['id']}/ask", json={"question": "which rotation?", "selected": [], "step": step})
+    assert "Don't give its answer away" not in model.calls[1][0]["content"]

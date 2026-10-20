@@ -20,8 +20,9 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { DeleteRegular, HatGraduationRegular } from '@fluentui/react-icons';
-import { StudyStage, type StudyStyle } from '@primnox/ui';
-import { api, type LessonDepth, type LessonDetail, type LessonStatus, type LessonSummary } from '../../lib/crs';
+import { StudyStage, type StudyObject, type StudyStyle } from '@primnox/ui';
+import { api, type LessonBranch, type LessonDepth, type LessonDetail, type LessonStatus, type LessonSummary } from '../../lib/crs';
+import { StudyAsk, answersAt } from './StudyAsk';
 
 /* The Study screen: lessons drawn and narrated step by step.
  *
@@ -111,7 +112,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
   },
   layout: { display: 'flex', columnGap: tokens.spacingHorizontalXXL, alignItems: 'flex-start' },
-  stage: { flex: 1, minWidth: 0 },
+  stage: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', rowGap: tokens.spacingVerticalL },
   path: {
     width: '240px',
     flex: 'none',
@@ -193,6 +194,9 @@ export function StudyView() {
   // Bumped to remount the player at a beat picked from the lesson path.
   const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
   const stepTimer = useRef<number | null>(null);
+  // Objects picked on the drawing to ask about; facts are per step, so a new
+  // step starts with nothing picked.
+  const [selection, setSelection] = useState<string[]>([]);
 
   const refresh = useCallback(async () => {
     try {
@@ -210,6 +214,7 @@ export function StudyView() {
   useEffect(() => {
     setConfirmDelete(false);
     setJump(null);
+    setSelection([]);
     remember(selected);
     if (!selected) { setDetail(null); return; }
     let live = true;
@@ -261,8 +266,14 @@ export function StudyView() {
         .then((d) => setRows((r) => r?.map((x) => (x.id === id ? { ...x, current_step: d.current_step } : x)) ?? r))
         .catch(() => undefined);
     }, STEP_SAVE_MS);
+    if (detail.current_step !== index) setSelection([]);
     setDetail((d) => (d && d.id === id ? { ...d, current_step: index } : d));
   };
+
+  const addBranch = (branch: LessonBranch) =>
+    setDetail((d) => (d ? { ...d, branches: [...(d.branches ?? []), branch] } : d));
+  const removeBranch = (id: string) =>
+    setDetail((d) => (d ? { ...d, branches: (d.branches ?? []).filter((b) => b.id !== id) } : d));
 
   const saveStyle = (style: StudyStyle) => {
     if (!detail) return;
@@ -306,6 +317,17 @@ export function StudyView() {
   // Stable between renders, so saving the step doesn't hand the player a new
   // lesson (which would restart what it is drawing).
   const playable = useMemo(() => (lesson ? { ...lesson, beats } : null), [lesson, beats]);
+  const step = detail?.current_step ?? 0;
+  const objectsHere = useMemo(() => {
+    const map = new Map<string, StudyObject>();
+    for (const frame of beats[step]?.frames ?? []) for (const o of frame.objects) map.set(o.id, o);
+    return map;
+  }, [beats, step]);
+  const branches = detail?.branches ?? [];
+  const pins = useMemo(
+    () => answersAt(branches, step).flatMap((b, i) => b.refers_to.map((id) => ({ id, label: String(i + 1) }))),
+    [branches, step],
+  );
 
   return (
     <div className={s.root}>
@@ -448,6 +470,20 @@ export function StudyView() {
                       initialAnswers={initialAnswers}
                       onAnswer={answer}
                       pending={generating}
+                      selected={selection}
+                      onSelect={setSelection}
+                      pins={pins}
+                    />
+                    <StudyAsk
+                      lessonId={detail.id}
+                      step={step}
+                      objects={objectsHere}
+                      selection={selection}
+                      onSelectionChange={setSelection}
+                      branches={branches}
+                      onBranchAdded={addBranch}
+                      onBranchRemoved={removeBranch}
+                      onGoToStep={(beat) => setJump({ beat, n: (jump?.n ?? 0) + 1 })}
                     />
                   </div>
                   <nav className={s.path} aria-label="Lesson path">

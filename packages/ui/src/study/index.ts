@@ -1,5 +1,5 @@
 export { StudyStage, type StudyStageProps } from './StudyStage';
-export { StudyLinkLine, StudyShape, wrapText } from './shapes';
+export { StudyLinkLine, StudyShape, objectLabel, wrapText } from './shapes';
 export { ellipsePath, linePath, rectPath, rng, seedFrom } from './strokes';
 export type {
   StudyBeat, StudyChoice, StudyFrame, StudyLesson, StudyLessonBeat, StudyLink,

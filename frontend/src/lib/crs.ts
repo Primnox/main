@@ -1299,6 +1299,14 @@ export const api = {
     }).then(json),
   deleteLesson: (id: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  askLesson: (id: string, body: { question: string; selected: string[]; step: number }): Promise<LessonBranch> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/ask`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  deleteLessonBranch: (id: string, branchId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/branches/${encodeURIComponent(branchId)}`, {
+      method: 'DELETE',
+    }).then(json),
 };
 
 // ── Study lessons ────────────────────────────────────────────────────────────
@@ -1320,9 +1328,24 @@ export type LessonSummary = {
   updated_at: number;
 };
 
+/** A question asked about the drawing and its answer (study/ask.py). */
+export type LessonBranch = {
+  id: string;
+  step: number;
+  question: string;
+  selected: string[];
+  answer: string;
+  refers_to: string[];
+  on_topic: boolean;
+  /** False when the model's answers failed the checks and these are the board's facts. */
+  checked: boolean;
+  created_at: number;
+};
+
 export type LessonDetail = LessonSummary & {
   lesson: StudyLesson | null;
   attempts: { step: number; choice: number; correct: boolean; created_at: number }[];
+  branches: LessonBranch[];
 };
 
 export type ModelProfileRow = {

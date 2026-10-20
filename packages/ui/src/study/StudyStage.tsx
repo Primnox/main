@@ -154,11 +154,17 @@ export interface StudyStageProps {
      the end of the lesson. Pass `key={lessonId}` so a different lesson starts
      fresh rather than inheriting this one's place. */
   pending?: boolean;
+  /* Objects picked to ask about. With onSelect, objects become buttons:
+     click or Enter toggles one, Esc clears them all. */
+  selected?: string[];
+  onSelect?: (ids: string[]) => void;
+  /* Numbered markers for answers attached to objects. */
+  pins?: { id: string; label: string }[];
 }
 
 export function StudyStage({
   lesson, style: controlled, onStyleChange, initialBeat = 0, autoPlay = false, onBeatChange,
-  initialAnswers, onAnswer, pending = false,
+  initialAnswers, onAnswer, pending = false, selected = [], onSelect, pins = [],
 }: StudyStageProps) {
   const s = useStyles();
   const reduced = usePrefersReducedMotion();
@@ -260,6 +266,14 @@ export function StudyStage({
     return map;
   }, [frame]);
   const highlighted = new Set(frame?.highlight ?? []);
+  const toggle = (id: string) =>
+    onSelect?.(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  // Several answers can attach to one object; its pin lists them all.
+  const pinLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of pins) map.set(p.id, map.has(p.id) ? `${map.get(p.id)},${p.label}` : p.label);
+    return map;
+  }, [pins]);
 
   const answered = answers[beatIndex];
   const engineName = lesson.engine ? ENGINE_NAMES[lesson.engine.name] ?? `${lesson.engine.name} engine` : null;
@@ -290,6 +304,7 @@ export function StudyStage({
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
           if (e.key === 'ArrowLeft') { e.preventDefault(); previous(); }
+          if (e.key === 'Escape' && onSelect && selected.length) { e.preventDefault(); onSelect([]); }
         }}
       >
         <svg
@@ -326,6 +341,9 @@ export function StudyStage({
                 highlighted={highlighted.has(obj.id)}
                 appearing={appearing.has(obj.id)}
                 reduced={reduced}
+                selected={selected.includes(obj.id)}
+                onToggle={onSelect ? toggle : undefined}
+                pin={pinLabels.get(obj.id)}
               />
             ))}
           </g>

@@ -5,7 +5,7 @@
  * jumping. A newly appearing object draws its stroke from start to end.
  */
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
 
@@ -53,6 +53,22 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
   },
   textMono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  selectable: {
+    cursor: 'pointer',
+    outlineStyle: 'none',
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '4px' },
+  },
+  // Dashed, so a selection never reads as the engine's solid highlight.
+  ring: { fill: 'none', strokeWidth: '2px', strokeDasharray: '5 4' },
+  ringBoard: { stroke: BOARD.accent },
+  ringClean: { stroke: tokens.colorBrandStroke1 },
+  pinDot: { fill: tokens.colorBrandBackground },
+  pinText: {
+    fill: tokens.colorNeutralForegroundOnBrand,
+    fontFamily: tokens.fontFamilyBase,
+    fontSize: '11px',
+    fontWeight: tokens.fontWeightSemibold,
+  },
   label: { fontSize: tokens.fontSizeBase200 },
 });
 
@@ -98,15 +114,42 @@ function fitStyle(obj: StudyObject, board: boolean): CSSProperties | undefined {
   return needed > room ? { fontSize: `${Math.max((base * room) / needed, 8).toFixed(1)}px` } : undefined;
 }
 
+/* What a screen reader and the ask bar call an object. */
+export function objectLabel(obj: StudyObject): string {
+  if (obj.id === 'ellipsis') return 'Hidden cells';
+  switch (obj.shape) {
+    case 'tree_node':
+    case 'graph_node':
+      return `Node ${obj.text}`;
+    case 'array_cell':
+      return `Cell ${obj.id.slice(1)} (${obj.text})`;
+    case 'pointer':
+      return `${obj.text || obj.id.slice(2)} pointer`;
+    case 'stack_frame':
+    case 'queue_slot':
+      return `Item ${obj.text}`;
+    default:
+      return `Note: ${obj.text.length > 40 ? `${obj.text.slice(0, 39)}…` : obj.text}`;
+  }
+}
+
 interface ShapeProps {
   obj: StudyObject;
   style: StudyStyle;
   highlighted: boolean;
   appearing: boolean;
   reduced: boolean;
+  /* Set when the learner can pick objects to ask about. */
+  onToggle?: (id: string) => void;
+  selected?: boolean;
+  /* The number of an answer attached to this object. */
+  pin?: string;
 }
 
-export function StudyShape({ obj, style, highlighted, appearing, reduced }: ShapeProps) {
+const SELECT_PAD = 5;
+const PIN_R = 9;
+
+export function StudyShape({ obj, style, highlighted, appearing, reduced, onToggle, selected = false, pin }: ShapeProps) {
   const s = useStyles();
   const board = style === 'whiteboard';
   const seed = seedFrom(`${obj.id}:${obj.shape}`);
@@ -137,11 +180,28 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced }: Shap
       data-shape={obj.shape}
       data-highlighted={highlighted ? 'true' : 'false'}
       data-animate={appearing && !reduced ? 'true' : 'false'}
+      data-selected={selected ? 'true' : 'false'}
+      className={onToggle ? s.selectable : undefined}
       style={{
         transform: `translate(${obj.x}px, ${obj.y}px)`,
         transition: reduced ? undefined : 'transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}
+      {...(onToggle ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-pressed': selected,
+        'aria-label': objectLabel(obj),
+        onClick: (e: MouseEvent) => { e.stopPropagation(); onToggle(obj.id); },
+        onKeyDown: (e: KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onToggle(obj.id); }
+        },
+      } : {})}
     >
+      {selected && (ROUND.has(obj.shape)
+        ? <ellipse cx={obj.w / 2} cy={obj.h / 2} rx={obj.w / 2 + SELECT_PAD} ry={obj.h / 2 + SELECT_PAD}
+            className={mergeClasses(s.ring, board ? s.ringBoard : s.ringClean)} />
+        : <rect x={-SELECT_PAD} y={-SELECT_PAD} width={obj.w + SELECT_PAD * 2} height={obj.h + SELECT_PAD * 2}
+            rx={6} className={mergeClasses(s.ring, board ? s.ringBoard : s.ringClean)} />)}
       {outline && (
         <>
           <path d={outline} className={fill} stroke="none" />
@@ -170,6 +230,12 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced }: Shap
         >
           {obj.text}
         </text>
+      )}
+      {pin && (
+        <g data-pin={pin} aria-hidden="true">
+          <circle cx={obj.w} cy={0} r={PIN_R} className={s.pinDot} />
+          <text x={obj.w} y={0} textAnchor="middle" dominantBaseline="central" className={s.pinText}>{pin}</text>
+        </g>
       )}
     </g>
   );

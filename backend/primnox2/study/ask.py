@@ -171,7 +171,8 @@ def board_at(lesson: dict, step: int) -> Board:
                  engine=(spec or {}).get("name"), state=state)
 
 
-def messages(board: Board, question: str, selected: list[str], max_words: int) -> list[dict]:
+def messages(board: Board, question: str, selected: list[str], max_words: int,
+             open_prediction: str | None = None) -> list[dict]:
     level = ("The learner is new to this: plain words, explain any term." if board.level == "beginner"
              else "The learner knows the basics: be precise.")
     system = (
@@ -183,7 +184,13 @@ def messages(board: Board, question: str, selected: list[str], max_words: int) -
         "in one sentence that it's outside this lesson.\n"
         "refers_to: the ids of the objects your answer is about, only ids listed on the board.\n"
         "Reply with JSON only: answer, on_topic, refers_to.")
-    chosen = [board.facts[i] for i in selected if i in board.facts]
+    if open_prediction:
+        # Predicting before the reveal is where the learning is; a tutor that
+        # answers the prediction for the learner removes it.
+        system += ("\n\nThe learner hasn't answered this step's prediction yet: "
+                   f"“{open_prediction}” Don't give its answer away; give a hint that helps them "
+                   "work it out from the facts.")
+    chosen =[board.facts[i] for i in selected if i in board.facts]
     lines = [f"Lesson: {board.title}",
              f"The step on screen: {board.caption}",
              "What happened so far (computed by the engine):\n- " + "\n- ".join(board.steps_so_far[-12:]),
@@ -239,9 +246,10 @@ class Answer:
 
 
 def answer(board: Board, question: str, selected: list[str], *, max_words: int,
-           repair_rounds: int, call: Callable | None = None, timeout_s: float = 180.0) -> Answer:
+           repair_rounds: int, call: Callable | None = None, timeout_s: float = 180.0,
+           open_prediction: str | None = None) -> Answer:
     call = call or oneshot.complete_json
-    msgs = messages(board, question, selected, max_words)
+    msgs = messages(board, question, selected, max_words, open_prediction)
     repairs = 0
     error = None
     for attempt in range(repair_rounds + 1):
