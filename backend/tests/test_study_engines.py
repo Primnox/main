@@ -265,3 +265,34 @@ def test_steps_are_frozen_values():
     assert isinstance(steps[0], Step)
     with pytest.raises(Exception):
         steps[0].kind = "changed"
+
+
+# ── model input that doesn't fit is an error value, never a crash ─────────────
+# Each case is something a language model plausibly writes in an outline. The
+# engines are fed model output, so every one of these must come back as an
+# EngineError the repair prompt can quote, not an exception.
+@pytest.mark.parametrize("name,params,ops", [
+    ("search", {"array": [1, 3, 5, 7]}, [("binary_search", {"target": "5"})]),
+    ("search", {"array": [1, 3, 5, 7], "target": 5}, [("binary_search", {"target": 5})]),
+    ("search", {"array": [3, "x"]}, [("binary_search", {"target": 3})]),
+    ("avl", {"keys": 5}, []),
+    ("sorting", {"array": 5}, [("sort", {})]),
+    ("sorting", {"array": [1, "b", 3]}, [("sort", {})]),
+    ("linear", {"kind": "stack", "items": 5}, []),
+    ("linear", {"kind": ["stack"]}, []),
+    ("graph", {"nodes": 5}, []),
+    ("graph", {"nodes": ["a", "b"], "edges": [["a"]]}, []),
+    ("graph", {"nodes": ["a", "b", "a"]}, []),
+    ("avl", {}, [(["x"], {})]),
+    ("avl", {}, [("insert", [1])]),
+])
+def test_malformed_model_input_is_an_error_value_not_a_crash(name, params, ops):
+    result = engines.run(name, ops, **params)
+    assert isinstance(result, engines.EngineError), result
+    assert result.message
+
+
+def test_an_unknown_param_is_named_in_the_error():
+    result = engines.run("search", [("binary_search", {"target": 5})], array=[1, 5], target=5)
+    assert isinstance(result, engines.EngineError)
+    assert "target" in result.message and "array" in result.message

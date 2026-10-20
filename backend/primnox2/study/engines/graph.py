@@ -17,10 +17,20 @@ class GraphEngine(Engine):
 
     def initial(self, nodes: list | None = None, edges: list | None = None,
                 directed: bool = False) -> dict | EngineError:
+        if nodes is not None and not isinstance(nodes, list):
+            return EngineError(f"nodes must be a list of names; got {nodes!r}.")
+        if edges is not None and not isinstance(edges, list):
+            return EngineError(f"edges must be a list of [from, to] pairs; got {edges!r}.")
         nodes = [str(n) for n in (nodes or [])]
         known = set(nodes)
+        # Two nodes with one name would be one drawn object with two meanings.
+        repeated = sorted({n for n in nodes if nodes.count(n) > 1})
+        if repeated:
+            return EngineError(f"Node names must be unique; {', '.join(repeated)} appears twice.")
         clean = []
         for edge in edges or []:
+            if not isinstance(edge, (list, tuple)) or len(edge) != 2:
+                return EngineError(f"Each edge is a [from, to] pair; got {edge!r}.")
             a, b = str(edge[0]), str(edge[1])
             if a not in known or b not in known:
                 return EngineError(f"Edge {a}–{b} names a node that isn't in the graph.")

@@ -260,3 +260,20 @@ def test_build_plan_failure_emits_a_fallback_event_and_records_it(clean_runs, fr
     assert "local model" in events[0][1]["reason"]
     row = db.connect().execute("SELECT outcome FROM study_plan_runs").fetchone()
     assert row["outcome"] == "failed"
+
+
+# ── junk from the model never escapes as an exception ────────────────────────
+@pytest.mark.parametrize("engine", [
+    {"name": "search", "params": {"array": [1, 3, 5, 7]},
+     "ops": [{"op": "binary_search", "args": {"target": "5"}}]},
+    {"name": "graph", "params": {"nodes": ["a", "b"], "edges": [["a"]]},
+     "ops": [{"op": "bfs", "args": {"start": "a"}}]},
+    {"name": "avl", "params": ["keys"], "ops": [{"op": "insert", "args": [1]}]},
+    {"name": "linear", "params": {"kind": ["stack"]}, "ops": [{"op": ["push"], "args": {}}]},
+])
+def test_an_outline_the_engines_cant_run_still_gives_a_lesson(engine):
+    bad = {**AVL_OUTLINE, "engine": engine}
+    out = generate.generate_plan("t", level="beginner", brief=None, sources=None,
+                                 limits=limits(), call=Script([bad, bad], []))
+    assert out.outcome in ("ok", "fallback")
+    assert out.plan is not None and out.plan["engine"] is None

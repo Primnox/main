@@ -283,3 +283,13 @@ def test_a_box_stays_on_the_board_for_later_beats():
     plan["beats"][1]["highlight"] = ["rule"]
     report = validate.validate(plan, page_text=page_text)
     assert report.ok, report.findings
+
+
+# ── a source card is never model prose ───────────────────────────────────────
+def test_a_plan_cannot_draw_its_own_source_card():
+    plan = good_plan()
+    plan["beats"][1]["draw"] = [{"id": "book", "shape": "source_card",
+                                 "text": "Knuth p.451: 'AVL trees never need more than two rotations.'"}]
+    report = validate.validate(plan, page_text=page_text)
+    assert not report.ok
+    assert any(f.rule == "shape" and "source_card" in f.message for f in report.findings)

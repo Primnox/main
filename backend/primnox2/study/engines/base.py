@@ -51,7 +51,7 @@ class Engine:
         raise NotImplementedError
 
     def apply(self, state: dict, op: str, args: dict | None = None) -> list[Step] | EngineError:
-        if op not in self.ops:
+        if not isinstance(op, str) or op not in self.ops:
             return EngineError(
                 f"The {self.name} engine has no operation {op!r}. "
                 f"It can: {', '.join(sorted(self.ops))}.", op)

@@ -110,6 +110,8 @@ class AvlEngine(Engine):
         """An empty tree, or one built from `keys` without tracing the build:
         a lesson that starts from "here is a tree" should not replay how it
         got there."""
+        if keys is not None and not isinstance(keys, list):
+            return EngineError(f"keys must be a list of whole numbers; got {keys!r}.")
         state = _state(None)
         for key in keys or []:
             steps = self.op_insert(state, key)

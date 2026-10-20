@@ -21,6 +21,8 @@ class SortingEngine(Engine):
     ops = frozenset({"sort"})
 
     def initial(self, array: list | None = None) -> dict | EngineError:
+        if array is not None and not isinstance(array, list):
+            return EngineError(f"array must be a list of numbers; got {array!r}.")
         array = list(array or [])
         if not all(_is_number(v) for v in array):
             return EngineError("Sorting works on numbers; the array has something else in it.")

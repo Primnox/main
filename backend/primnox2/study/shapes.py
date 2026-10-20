@@ -50,6 +50,10 @@ LIBRARY: tuple[str, ...] = tuple(s.name for s in _SHAPES if s.kind == "library")
 # beat ends, as a teacher wipes them, because two beats later they are false.
 # Boxes, code and source cards are reference material and stay on the board.
 TRANSIENT: frozenset[str] = frozenset({"callout", "label"})
+# A source card shows quoted page text, so it is only ever built from a
+# citation the validator checked; a plan that drew one could put model prose
+# on screen dressed as a quote.
+DRAWABLE: tuple[str, ...] = tuple(s for s in LIBRARY if s != "source_card")
 
 ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "avl": ("tree_node", "edge"),

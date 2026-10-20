@@ -4,14 +4,27 @@ from __future__ import annotations
 from .base import Engine, EngineError, Step
 
 
+
+def _is_number(value) -> bool:
+    # `True` is an int in Python; a target of True is a bug, not a 1.
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 class SearchEngine(Engine):
     name = "search"
     ops = frozenset({"binary_search"})
 
-    def initial(self, array: list | None = None) -> dict:
+    def initial(self, array: list | None = None) -> dict | EngineError:
+        if array is not None and not isinstance(array, list):
+            return EngineError(f"array must be a list of numbers; got {array!r}.")
+        if not all(_is_number(v) for v in array or []):
+            return EngineError("Binary search works on numbers; the array has something else in it.")
         return {"array": list(array or []), "lo": None, "hi": None, "mid": None}
 
     def op_binary_search(self, state: dict, target) -> list[Step] | EngineError:
+        if not _is_number(target):
+            return EngineError(f"The target must be a number, like 23; got {target!r}.",
+                               "binary_search")
         a = list(state["array"])
         if a != sorted(a):
             return EngineError("Binary search needs a sorted array. Sort it first.",

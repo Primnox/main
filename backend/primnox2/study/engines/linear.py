@@ -12,8 +12,10 @@ class LinearEngine(Engine):
     ops = frozenset({"push", "pop", "enqueue", "dequeue"})
 
     def initial(self, kind: str = "stack", items: list | None = None) -> dict | EngineError:
-        if kind not in _OPS_FOR:
+        if not isinstance(kind, str) or kind not in _OPS_FOR:
             return EngineError(f"Unknown kind {kind!r}; use stack or queue.")
+        if items is not None and not isinstance(items, list):
+            return EngineError(f"items must be a list; got {items!r}.")
         return {"kind": kind, "items": list(items or [])}
 
     @staticmethod

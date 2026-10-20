@@ -66,7 +66,7 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         "computed; say what these steps show and why it happens, in at most "
         f"{max_words} words. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
         f"You may add up to two items with short text, using these shapes: "
-        f"{', '.join(shapes.LIBRARY)}. Give each a new lower-case id. 'near' may name a drawn "
+        f"{', '.join(shapes.DRAWABLE)}. Give each a new lower-case id. 'near' may name a drawn "
         f"id to place it beside. 'connect' and 'highlight' may only use ids that are drawn. "
         f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
         f"remark about this moment; use a box for something later beats should still show. "

@@ -72,11 +72,17 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
         return None, None
     if not isinstance(raw, dict) or engines.get(str(raw.get("name"))) is None:
         return None, f"engine must be one of {', '.join(engines.NAMES)}, or null."
-    params = dict(raw.get("params") or {})
+    params = raw.get("params") or {}
+    if not isinstance(params, dict):
+        return None, f"params must be an object, like {{\"array\": [...]}}; got {params!r}."
+    params = dict(params)
     for key in ("keys", "array", "items", "nodes"):
         if isinstance(params.get(key), list):
             params[key] = params[key][:max_objects]
     ops = [o for o in (raw.get("ops") or []) if isinstance(o, dict) and o.get("op")][:max_objects]
+    for o in ops:
+        if not isinstance(o["op"], str) or not isinstance(o.get("args") or {}, dict):
+            return None, f"each op is {{\"op\": name, \"args\": {{...}}}}; got {o!r}."
     clean = {"name": raw["name"], "params": params,
              "ops": [{"op": o["op"], "args": dict(o.get("args") or {})} for o in ops]}
     result = engines.run(clean["name"], [(o["op"], o["args"]) for o in clean["ops"]], **params)
