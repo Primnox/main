@@ -1,0 +1,2169 @@
+[
+ {
+  "scenario": "alejandro-buenos-aires-student",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-03-15",
+    "text": "First year at UBA studying architecture.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-03-25",
+    "text": "Living in a shared apartment in Palermo with Matias.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-04-10",
+    "text": "I take the D line subway to campus every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-04-20",
+    "text": "Drinking so much mate to stay awake for studio projects.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-05-05",
+    "text": "Went to Lollapalooza Argentina this weekend, it was insane!",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-05-18",
+    "text": "Started dating Camila.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-06-02",
+    "text": "My laptop is a clunky old ThinkPad from 2019.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-06-15",
+    "text": "Started going to a climbing gym in Belgrano.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-07-01",
+    "text": "Switched my major to Industrial Design.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-07-20",
+    "text": "Moved out of the Palermo flat. Rented a tiny studio in Almagro just for myself.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-08-05",
+    "text": "The Almagro studio has a great view of the street.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-08-15",
+    "text": "Taking the bus, colectivo 132, to class now instead of the subway.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-09-02",
+    "text": "Got a part-time job as a barista at a specialty coffee shop.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-09-20",
+    "text": "Camila and I broke up. It just wasn't working out.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-10-10",
+    "text": "My sister Valentina just got accepted into medical school!",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-10-25",
+    "text": "Finally upgraded my laptop. Bought an M2 MacBook Air for design work.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-11-12",
+    "text": "I'm trying a vegan diet this month to see how it makes me feel.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-11-28",
+    "text": "Quit the barista job. It was taking up too much time from my studies.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2025-12-15",
+    "text": "Thinking about doing a semester abroad in Spain next year.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-01-05",
+    "text": "Adopted a street dog! Named him Tango.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-01-20",
+    "text": "Actually, I gave up on being vegan. Missed asado way too much.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-02-02",
+    "text": "Started a new internship at a local design agency called Forma.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-12",
+    "text": "Still loving my industrial design classes.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-02-25",
+    "text": "Tango destroyed my favorite pair of sneakers today.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-02-28",
+    "text": "Forma agency promoted me from intern to junior designer!",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-03-02",
+    "text": "Joined a casual weekend football league with some friends.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "fatima-accra-retired-teacher",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-01",
+    "text": "Enjoying my retirement, living in Osu near the busy markets.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-15",
+    "text": "Still driving my old Toyota Yaris everywhere.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-30",
+    "text": "Taking medication for my high blood pressure every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-10",
+    "text": "My daughter Aisha had a baby boy! I'm a grandmother again.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-25",
+    "text": "I spend my Tuesdays volunteering at the local library.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-10",
+    "text": "Using a basic Nokia phone just for calls and texts.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-28",
+    "text": "My knees have been hurting, so the doctor told me to stop taking long walks.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-14",
+    "text": "Went to Cape Coast for a beautiful weekend trip with my sisters.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-30",
+    "text": "Sold the Yaris. My eyesight isn't great at night so I've stopped driving.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-15",
+    "text": "My son bought me an iPhone so I can finally video call the grandkids!",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-02",
+    "text": "I love using WhatsApp on the new iPhone to send morning prayers.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-10-20",
+    "text": "Moved out of Osu. I bought a quieter bungalow in East Legon.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-05",
+    "text": "My sister Khadija moved into the spare room in East Legon with me.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-20",
+    "text": "Aisha went back to work at the bank this week.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-12-08",
+    "text": "Stopped volunteering at the library. It was getting too tiring to commute.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-12-24",
+    "text": "Instead, I've started a small garden in my backyard for exercise.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-01-10",
+    "text": "I really hope I can visit Mecca next year if my health allows.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-01-25",
+    "text": "Blood pressure has been excellent, so the doctor took me off the medication entirely!",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-02-10",
+    "text": "Khadija went back to her own village, so I'm living alone again.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-02-28",
+    "text": "I hired a young lady named Grace who comes twice a week to help with cleaning.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-03-15",
+    "text": "The garden is blooming beautifully, it brings me so much joy.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-03-25",
+    "text": "I've taken up knitting to keep my hands busy in the evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-04-02",
+    "text": "Grace found a full-time job, so she doesn't clean for me anymore.",
+    "replaces": [
+     "s20"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-04-10",
+    "text": "Now a boy named Kwame comes on Saturdays to help with the heavy garden work.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-04-15",
+    "text": "My knees are feeling much better, doctor cleared me for short morning walks!",
+    "replaces": [
+     "s7"
+    ]
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "budi-jakarta-software-engineer",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-01",
+    "text": "Working as a backend dev at Tokopedia, mostly writing Go.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-10",
+    "text": "I report to Rina on the payments team.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-25",
+    "text": "Renting a tiny kost in South Jakarta to be close to the office.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-05",
+    "text": "My daily commute on the MRT is honestly the best part of my morning.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-20",
+    "text": "The kost doesn't have a kitchen, but there are so many warungs nearby.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-08",
+    "text": "Eating mostly vegetarian these days to try and lose some weight.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-25",
+    "text": "Got myself a mechanical keyboard, a Keychron K2, for my home setup.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-09-10",
+    "text": "Flew to Bali for the weekend to attend a friend's wedding!",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-09-22",
+    "text": "Rina got promoted, so now I report to a guy named Arif.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-10-15",
+    "text": "Also bought an ultrawide monitor for coding.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-11-05",
+    "text": "Left Tokopedia entirely. Joined a crypto startup called NusaCoin as a senior engineer.",
+    "replaces": [
+     "s1",
+     "s9"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-11-20",
+    "text": "My brother Andi just bought a new car.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-12-10",
+    "text": "NusaCoin is fully remote, so I don't have a commute anymore.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-12-28",
+    "text": "Since I work remotely, I moved out of the kost and rented a bigger apartment in Depok.",
+    "replaces": [
+     "s3",
+     "s5"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-01-15",
+    "text": "The crypto market crashed and NusaCoin laid off half the staff, including me.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-02-05",
+    "text": "Gave up on the vegetarian thing, I was craving chicken satay way too much.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-02-20",
+    "text": "Thinking about just freelancing for a while until the job market recovers.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-03-05",
+    "text": "Started a new job as a full-stack developer at Gojek.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-03-20",
+    "text": "My manager at Gojek is a woman named Sari.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-04-02",
+    "text": "Really enjoying being back at a large, stable company.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-04-15",
+    "text": "Gojek wants us in the office 3 days a week, so I'm riding a GoRide motorcycle taxi to work now.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-04-28",
+    "text": "Spilled coffee all over my Keychron K2, completely ruined it.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-05-05",
+    "text": "Replaced the broken keyboard with a Logitech MX Keys.",
+    "replaces": [
+     "s22"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-05-10",
+    "text": "Finally got around to buying a decent ergonomic office chair for my apartment.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s5",
+    "s14"
+   ],
+   [
+    "s13",
+    "s15"
+   ],
+   [
+    "s17",
+    "s18"
+   ],
+   [
+    "s13",
+    "s21"
+   ]
+  ]
+ },
+ {
+  "scenario": "daria-warsaw-graphic-designer",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-07-10",
+    "text": "Just moved into a cozy flat in Mokotów with my boyfriend Tomasz.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-07-22",
+    "text": "Currently freelancing full-time, taking on mainly branding projects.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-08-05",
+    "text": "Driving a leased Skoda Octavia, which is great for weekend trips.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-08-18",
+    "text": "We adopted a rescue cat named Luna!",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-09-02",
+    "text": "I've been doing yoga every morning to deal with back pain.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-09-15",
+    "text": "Attended a massive design conference in Berlin last week.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-10-01",
+    "text": "Switched my main design tool from Illustrator to Figma for everything.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-10-20",
+    "text": "Tomasz and I broke up, so I am staying on a friend's couch temporarily.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2025-11-05",
+    "text": "Finally got my own apartment in the Praga district.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-11-20",
+    "text": "The new place in Praga has amazing high ceilings.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-12-10",
+    "text": "I got tired of freelancing and accepted a senior designer role at an agency called PixelArt.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-12-28",
+    "text": "Returned the Skoda lease. I'm just using trams and buses now to save money.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2026-01-15",
+    "text": "My friend Kasia is getting married next summer!",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2026-02-02",
+    "text": "Started taking pottery classes on Thursday evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2026-02-20",
+    "text": "PixelArt lost a major client, so they let go of a bunch of people, including me.",
+    "replaces": [
+     "s11"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-03-10",
+    "text": "Thinking about moving to Spain for a few months to clear my head.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-03-25",
+    "text": "Back to freelancing for now. Mostly doing UI work.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-04-10",
+    "text": "My yoga studio closed down, so I've started swimming instead for my back.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-04-28",
+    "text": "Got a new MacBook Pro 14-inch to handle heavy rendering.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-05-15",
+    "text": "Also bought an iPad Pro for sketching out ideas.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-05-25",
+    "text": "Decided I hate swimming. I bought a stationary bike for the apartment.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-06-05",
+    "text": "Luna the cat is still my best little coworker.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-06-15",
+    "text": "I started seeing someone new, a guy named Piotr.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-06-25",
+    "text": "He's a chef, so we've been eating incredibly well.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "hassan-cairo-pharmacist",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-09-05",
+    "text": "Working the night shift at El-Ezaby Pharmacy in Nasr City.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-09-20",
+    "text": "Living with my parents in Heliopolis while I save up money.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-08",
+    "text": "Driving my dad's old Hyundai Elantra to work every day.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-10-25",
+    "text": "I play squash at the local club every Tuesday evening.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-11-10",
+    "text": "I drink like four cups of Turkish coffee a day just to survive the night shifts.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-11-28",
+    "text": "Got engaged to my fiancée, Layla! We are so happy.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-12-15",
+    "text": "We had a huge engagement party at a hotel by the Nile.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-01-05",
+    "text": "Transferred to the day shift at El-Ezaby, finally sleeping normally.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2026-01-22",
+    "text": "Since I'm on days now, I cut back to just one cup of coffee in the morning.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2026-02-10",
+    "text": "We are hoping to get married next summer and find a place in New Cairo.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2026-02-28",
+    "text": "Layla broke off the engagement. It's a long story, but we are done.",
+    "replaces": [
+     "s6",
+     "s10"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2026-03-15",
+    "text": "My cousin Omar just moved to Dubai for an engineering job.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2026-04-02",
+    "text": "I couldn't stand being at the old job after the breakup, so I quit El-Ezaby.",
+    "replaces": [
+     "s8"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2026-04-20",
+    "text": "Found a new job as a clinical pharmacist at Dar El Fouad Hospital.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-05-05",
+    "text": "The hospital is too far to drive, so I take the company shuttle bus now.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-05-22",
+    "text": "The hospital shuttle is surprisingly comfortable and has AC.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-06-10",
+    "text": "Finally moved out of my parents' house! Rented a small flat in 6th of October City.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-06-25",
+    "text": "Adopted a parrot to keep me company in the new apartment. Named him Zazu.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-07-08",
+    "text": "Also started collecting vintage Egyptian stamps as a quiet hobby.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-07-20",
+    "text": "Zazu was too noisy for an apartment, so I gave him to a friend who has an aviary.",
+    "replaces": [
+     "s18"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-07-28",
+    "text": "Loving the new job at the hospital, the clinical work is so rewarding.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-08-01",
+    "text": "Picked up a quiet Siamese cat named Cleo instead. Much better for apartment life.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-08-05",
+    "text": "Changed my mind about the coffee, I'm back to drinking three cups a day because the hospital is so busy.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-08-08",
+    "text": "My favorite food is definitely koshary from Abou Tarek.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-08-10",
+    "text": "Cleo loves to sleep right on my keyboard when I'm reading.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s10",
+    "s11"
+   ],
+   [
+    "s13",
+    "s14"
+   ]
+  ]
+ },
+ {
+  "scenario": "chloe-auckland-marine-biologist",
+  "writer": "v3-gemini-3.1-pro",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-11-10",
+    "text": "I work as a researcher at the university doing marine biology surveys.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-11-25",
+    "text": "Living in a flatshare in Ponsonby with two flatmates.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-12-05",
+    "text": "I'm severely allergic to peanuts, have to carry an EpiPen everywhere.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-12-20",
+    "text": "Discovered I'm also slightly allergic to kiwi fruit, it makes my mouth itch.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2026-01-12",
+    "text": "Currently using a Samsung Galaxy S23.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2026-01-28",
+    "text": "Taking the ferry every day across the harbor for my fieldwork.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2026-02-15",
+    "text": "My flatmate Liam is moving to Australia next month.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-03-02",
+    "text": "Decided I wanted my own space. Moved out of the Ponsonby flatshare into a 1-bedroom in Devonport.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s9",
+    "date": "2026-03-20",
+    "text": "Dropped my Samsung in the ocean during a survey.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2026-03-22",
+    "text": "Bought an iPhone 15 Pro to replace the phone I drowned.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2026-04-10",
+    "text": "The camera on this iPhone is amazing for taking photos of tidal pools.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2026-04-28",
+    "text": "My fieldwork phase ended, so now I just take the bus to the main campus for lab work.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2026-05-15",
+    "text": "Started training for a half marathon!",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2026-06-05",
+    "text": "Went to a massive rugby match at Eden Park this weekend.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2026-06-22",
+    "text": "My funding ran out, so I left the university.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-07-10",
+    "text": "Got hired by a private environmental consultancy called EcoOcean.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-07-28",
+    "text": "EcoOcean gave me a company car, a Toyota Hilux, so I drive everywhere now.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-08-15",
+    "text": "Hurt my knee running, so the doctor said absolutely no more marathon training.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-08-25",
+    "text": "Took up paddleboarding instead, since it's lower impact on my joints.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-09-02",
+    "text": "I'd love to do a research trip to Antarctica someday.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-09-12",
+    "text": "The iPhone screen shattered completely, completely unusable.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-09-15",
+    "text": "Reverted to a cheap Motorola Moto G I bought second-hand.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-09-20",
+    "text": "We adopted a rescue greyhound named Dash!",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-09-22",
+    "text": "Paddleboarding has been incredibly peaceful on the weekends.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-09-28",
+    "text": "I'm keeping Dash on a strict grain-free diet since he has a sensitive stomach.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s5",
+    "s9"
+   ],
+   [
+    "s5",
+    "s10"
+   ],
+   [
+    "s9",
+    "s10"
+   ],
+   [
+    "s12",
+    "s15"
+   ],
+   [
+    "s15",
+    "s16"
+   ],
+   [
+    "s12",
+    "s17"
+   ],
+   [
+    "s10",
+    "s21"
+   ],
+   [
+    "s11",
+    "s21"
+   ],
+   [
+    "s10",
+    "s22"
+   ],
+   [
+    "s21",
+    "s22"
+   ]
+  ]
+ },
+ {
+  "scenario": "patrick-montreal-student",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-04-05",
+    "text": "Moved into my first dorm room in Upper Residence at McGill yesterday, unpacked all two boxes.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-04-20",
+    "text": "Got a refurbished Dell XPS 13 for my computer science classes, keyboard feels super crisp.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-05-08",
+    "text": "My older sister Maya sent me an espresso maker as a dorm housewarming gift.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-05-22",
+    "text": "Signed up for student cafeteria meal plan tier A so daily breakfast is sorted.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-06-09",
+    "text": "Joined the McGill climbing club, gonna hit the bouldering wall three nights a week.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-06-27",
+    "text": "Hate walking up the hill in summer humidity so I bought an Opus card for the metro.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-07-14",
+    "text": "Started working weekend shifts as a barista at Café Olimpico on Saint-Viateur.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-07-30",
+    "text": "Adopted a tiny orange shelter kitten named Cheddar, he sleeps right on my notebooks.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-08-15",
+    "text": "Dorm lease ended so I moved into a shared three bedroom apartment on Avenue du Parc with two roommates.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s10",
+    "date": "2025-08-22",
+    "text": "The new Parc apartment has huge double windows facing Mount Royal, awesome morning light.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2025-09-03",
+    "text": "No more dining hall food, canceled the meal plan and I cook big batches of pasta every night.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-09-20",
+    "text": "Spilled iced matcha all over the Dell XPS, total fried motherboard, borrowing an old lab ThinkPad for now.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-10-06",
+    "text": "Picked up a cheap used road bike on Kijiji, riding to campus while streets are dry.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-10-24",
+    "text": "Scraped together savings and bought an M3 MacBook Air in midnight blue, runs Xcode like a dream.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-11-10",
+    "text": "My flatmate brought home a tuxedo kitten named Pepper, so now we have two cats wrestling in the hall.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2025-11-26",
+    "text": "First heavy snowfall hit Montreal today, so bike is locked in the basement and I am back on the metro.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2025-12-12",
+    "text": "My manager Marc at Olimpico gave me the prime Saturday morning espresso bar shift.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2025-12-29",
+    "text": "Hit up Schwartz Deli with visiting high school friends for smoked meat sandwiches yesterday.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-01-14",
+    "text": "Marc left Olimpico to open his own bakery, so Chloe is managing the café now.",
+    "replaces": [
+     "s17"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-01-28",
+    "text": "Sprained my right shoulder on a tough climbing route, doctor ordered zero bouldering for two months.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-02-10",
+    "text": "Cleared for low impact cardio so I took up lap swimming at the McGill memorial pool.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-02-19",
+    "text": "Still working weekend bar shifts with Chloe at Olimpico, tips have been great lately.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-02-27",
+    "text": "Handed in my two weeks notice at Olimpico because I got hired as a paid research assistant in the robotics lab.",
+    "replaces": [
+     "s7",
+     "s19",
+     "s22"
+    ]
+   },
+   {
+    "id": "s24",
+    "date": "2026-03-03",
+    "text": "Started learning ROS2 for my new robotics lab projects, steep learning curve but fascinating.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-03-08",
+    "text": "Thinking about doing an intensive French course in Quebec City during July if my summer grant allows.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s6",
+    "s13"
+   ],
+   [
+    "s19",
+    "s23"
+   ],
+   [
+    "s22",
+    "s23"
+   ]
+  ]
+ },
+ {
+  "scenario": "rohan-pune-copywriter",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-05-10",
+    "text": "Renting a cozy one-bedroom flat in Koregaon Park, close to all the leafy cafes.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-05-25",
+    "text": "Commuting to the ad agency on my trusty Honda Activa scooter every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-06-12",
+    "text": "Reporting to Ananya at Ogilvy Pune, she runs the copy desk with iron discipline.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-06-28",
+    "text": "Using an old OnePlus 9 as my daily personal handset, battery barely lasts till evening.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-07-15",
+    "text": "Playing competitive badminton every Tuesday night with my buddy Varun at the club.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-07-30",
+    "text": "My girlfriend Priya and I started planning weekend road trips around Maharashtra together.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-08-14",
+    "text": "Agency assigned me a separate office iPhone SE exclusively for client WhatsApp groups.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-08-28",
+    "text": "My younger brother Nikhil just got admitted to engineering college in Delhi, super proud of him.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-09-12",
+    "text": "Adopted a stray golden indie puppy from the shelter, named him Chai.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-09-26",
+    "text": "Activa engine seized up completely on FC Road; mechanic said repairs exceed value so taking auto rickshaws.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-10",
+    "text": "Landlord spiked rent by thirty percent, so packed up and shifted to a two-bedroom in Kalyani Nagar.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2025-10-18",
+    "text": "The Kalyani Nagar flat has a breezy north-facing balcony where Chai loves napping in the afternoon breeze.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-04",
+    "text": "Ananya transferred to the Mumbai headquarters, so Deepak is my new creative director now.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2025-11-20",
+    "text": "Treated the whole creative team to dinner at Malaka Spice to celebrate winning the big fintech pitch.",
+    "replaces": []
+   },
+   {
+    "id": "s15",
+    "date": "2025-12-08",
+    "text": "Tired of negotiating auto fares daily, bought an Ather 450X electric scooter for office commutes.",
+    "replaces": [
+     "s10"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2025-12-24",
+    "text": "Priya and I had a mutual breakup last weekend; decided to part ways and stopped taking weekend trips.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-01-12",
+    "text": "Severe lower back spasm during a smash shot, physio strictly ruled out badminton for three months.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-01-28",
+    "text": "Started gentle morning yoga and lumbar stretching routines at home to heal my spinal disc.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-02-14",
+    "text": "Agency rolled out a unified device policy, so surrendered the work iPhone and bought a OnePlus 12 for everything.",
+    "replaces": [
+     "s4",
+     "s7"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-02-28",
+    "text": "Chai the indie pup is thriving, still loves chasing tennis balls on the building terrace.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-03-12",
+    "text": "Brought home an indie rescue kitten named Maska to keep Chai company during working hours.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-03-24",
+    "text": "Deepak resigned unexpectedly to launch an agency, so Meera has stepped in as our interim creative director.",
+    "replaces": [
+     "s13"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-04-02",
+    "text": "Meera promoted me to senior copywriter on the automotive brand account today, feeling energized.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-04-10",
+    "text": "Thinking about taking a two-week pottery sabbatical in Goa after monsoon season begins.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "ren-kyoto-potter",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-06-15",
+    "text": "Sharing a collective ceramic workshop in northern Sakyo-ku with three independent potters.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-06-28",
+    "text": "Selling my handmade stoneware bowls through a personal Etsy online shop.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-07-12",
+    "text": "Commuting across Kyoto every morning on a vintage green mamachari bicycle.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-07-26",
+    "text": "Drinking hot roasted hojicha from Uji every morning before centering clay on the wheel.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-08-10",
+    "text": "Consigning my glazed teacups at a small independent craft boutique in Kawaramachi.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-08-24",
+    "text": "Firing all my larger vessels in Master Tanizaki traditional wood-fired climbing kiln.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-09-08",
+    "text": "Living in a small traditional machiya townhouse near Demachiyanagi station.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-09-22",
+    "text": "Keeping a quiet calico cat named Koma who sleeps near the warm pottery shelves.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-10-06",
+    "text": "Took on an energetic pottery apprentice named Haruki to help prepare daily clay batches.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-10-22",
+    "text": "Rented my own private studio in Yamashina, packed up my wheel and moved out of Sakyo-ku.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-10-30",
+    "text": "The Yamashina studio has high cedar beams and wonderful northern exposure for glazing.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2025-11-14",
+    "text": "Master Tanizaki permanently shut down his wood kiln, so I bought a modern electric kiln for my firings.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2025-11-28",
+    "text": "My studio friend Kenji just opened a solo woodcut print exhibition in Tokyo.",
+    "replaces": []
+   },
+   {
+    "id": "s14",
+    "date": "2025-12-12",
+    "text": "Cycling over Higashiyama ridge with heavy clay bags got too taxing, so bought a used Daihatsu mini truck.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2025-12-28",
+    "text": "Gathered with close neighborhood artisans for year-end soba noodles at Honke Owariya.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2026-01-15",
+    "text": "Haruki decided to return to graphic design, so I am managing all studio clay preparation alone again.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-01-30",
+    "text": "Developed mild wrist inflammation from kneading grog clay; purchased an electric pugmill machine to wedge clay.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-02-16",
+    "text": "The Daihatsu mini truck engine gave out on the bypass; scrapped it and bought an electric cargo e-bike.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-03-05",
+    "text": "Landlord converted the Demachiyanagi townhouse into tourist lodgings, so I relocated to a quiet flat in Kita-ku.",
+    "replaces": [
+     "s7"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-03-14",
+    "text": "The Kita-ku flat has a charming small moss garden right outside the engawa veranda.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-03-30",
+    "text": "Swapped roasted hojicha for organic sencha green tea from Wazuka for my morning brew.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-04-14",
+    "text": "Koma the calico cat is doing wonderfully, enjoying sunbeams in the Kita-ku garden.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-04-28",
+    "text": "Adopted a rescued Shiba puppy named Taro, so Koma now has an affectionate little companion.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-05-10",
+    "text": "Signed an exclusive gallery agreement with Gallery Kodama in Gion, closing my Etsy shop and pulling pieces from Kawaramachi.",
+    "replaces": [
+     "s2",
+     "s5"
+    ]
+   },
+   {
+    "id": "s25",
+    "date": "2026-05-18",
+    "text": "Considering building a small wood-fired test kiln out in Shiga prefecture sometime next spring.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "nicolas-lyon-retiree",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-08-02",
+    "text": "Settled comfortably in our fourth floor apartment on the slopes of Croix-Rousse with Geneviève.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-08-18",
+    "text": "Volunteering every Tuesday morning cataloging medieval manuscripts at the Lyon municipal archives.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-09-04",
+    "text": "Driving our old Peugeot 206 for the weekly produce market run down at Saint-Antoine.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-09-20",
+    "text": "Managing my personal pension disbursements through my longtime checking account at BNP Paribas.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-10-06",
+    "text": "Enjoying a customary glass of Côtes du Rhône red wine every evening with dinner.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-10-22",
+    "text": "Keeping our family emergency reserve funds in a passbook savings account at Crédit Agricole.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-11-08",
+    "text": "Walking our wirehaired dachshund Henri along the banks of the Saône every morning.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2025-11-22",
+    "text": "My grandson Lucas passed his university entrance exams in Paris, our family is delighted.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2025-12-08",
+    "text": "Joined the Croix-Rousse boules association to play pétanque on Thursday afternoons.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2025-12-22",
+    "text": "Climbing four flights of stairs became too painful for Geneviève knees, so we relocated to a ground floor garden flat in Monplaisir.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s11",
+    "date": "2025-12-30",
+    "text": "The Monplaisir garden flat features a beautiful mature fig tree that provides welcome shade.",
+    "replaces": []
+   },
+   {
+    "id": "s12",
+    "date": "2026-01-15",
+    "text": "The archives completed the medieval parchment project; the curator assigned me to classify nineteenth-century postal maps instead.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s13",
+    "date": "2026-01-30",
+    "text": "Cardiologist noted elevated blood pressure at my annual review; strictly instructed me to eliminate all evening wine.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2026-02-14",
+    "text": "The Peugeot 206 failed technical inspection with rusted axles; sold it to salvage and bought an annual TCL transit pass.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-03-02",
+    "text": "Hosted a lovely family anniversary lunch at Brasserie Georges with Lucas and his parents.",
+    "replaces": []
+   },
+   {
+    "id": "s16",
+    "date": "2026-03-18",
+    "text": "Adopted an elderly rescue basset hound named Barnabé, who gets along peacefully with Henri.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-04-05",
+    "text": "Lingering hip stiffness in damp weather forced me to step away from the pétanque club matches.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-04-22",
+    "text": "Geneviève and I commenced gentle morning water aerobics at the Monplaisir municipal pool twice weekly.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-05-08",
+    "text": "TCL bus line schedules through Monplaisir were cut back, so I purchased a Gitane electric bicycle for market errands.",
+    "replaces": [
+     "s14"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-05-24",
+    "text": "Henri and Barnabé spent the entire warm afternoon resting together under the fig tree.",
+    "replaces": []
+   },
+   {
+    "id": "s21",
+    "date": "2026-06-08",
+    "text": "Consolidated all our pensions and savings into a joint account at La Banque Postale, officially closing our accounts at BNP Paribas and Crédit Agricole.",
+    "replaces": [
+     "s4",
+     "s6"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-06-18",
+    "text": "The postal map collection was transferred to regional conservation, so the archives director asked me to index municipal council registers.",
+    "replaces": [
+     "s12"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-06-25",
+    "text": "The council registers contain fascinating debates from the 1870s regarding Lyon urban sanitation.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-07-01",
+    "text": "Contemplating booking a small seaside cottage in Brittany for two weeks of quiet reading in September.",
+    "replaces": []
+   }
+  ],
+  "skip": [
+   [
+    "s14",
+    "s19"
+   ]
+  ]
+ },
+ {
+  "scenario": "zola-capetown-accountant",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-09-15",
+    "text": "Renting a modern second-floor apartment in Sea Point, love walking along the promenade after work.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-10-02",
+    "text": "Working as an audit manager at KPMG Cape Town under senior partner Thandeka.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-10-18",
+    "text": "Driving my silver Volkswagen Polo Vivo for client visits around the Western Cape.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-11-04",
+    "text": "Running the technical trails up Lion Head every Saturday morning with my trail running pack.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-11-20",
+    "text": "Relying on a portable 1kW trolley inverter to keep Wi-Fi and monitors alive during evening loadshedding.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-12-05",
+    "text": "Using an Apple Watch Series 7 for daily heart rate and step monitoring.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2025-12-20",
+    "text": "Carrying a handheld Garmin eTrex GPS navigator for topographic route mapping on remote mountain trails.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-01-08",
+    "text": "Adopted an energetic Rhodesian ridgeback cross puppy named Simba from the animal welfare clinic.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2026-01-22",
+    "text": "Following a strict pescatarian diet, cooking local hake and yellowtail at home every evening.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2026-02-05",
+    "text": "My sister Lerato began her specialized pediatric residency at Inkosi Albert Luthuli hospital in Durban.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2026-02-18",
+    "text": "Sea Point building underwent noisy redevelopment, so I moved into a garden townhouse in Tamboerskloof.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2026-02-25",
+    "text": "The Tamboerskloof townhouse garden has an uninterrupted view of Table Mountain face.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2026-03-12",
+    "text": "Thandeka relocated to lead the London financial services practice, so Johan has taken over as lead audit partner.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2026-03-26",
+    "text": "Doctor diagnosed iron deficiency anemia, so I reversed my pescatarian diet and started eating venison and beef braai.",
+    "replaces": [
+     "s9"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-04-10",
+    "text": "The Polo Vivo transmission suffered complete clutch failure; sold it off and started riding the MyCiTi bus.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-04-24",
+    "text": "Celebrated Freedom Day weekend with a big seaside braai at friends holiday house in Hermanus.",
+    "replaces": []
+   },
+   {
+    "id": "s17",
+    "date": "2026-05-10",
+    "text": "Severely twisted my right ankle descending nursery ravine; orthopedic specialist prohibited trail running for three months.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s18",
+    "date": "2026-05-24",
+    "text": "Enrolled in low-impact strength training and indoor stationary cycling at Virgin Active to maintain stamina.",
+    "replaces": []
+   },
+   {
+    "id": "s19",
+    "date": "2026-06-08",
+    "text": "Bought a high-end Garmin Fenix 8 sapphire multisport watch that does both heart rate and topo mapping, retiring my Apple Watch and handheld eTrex.",
+    "replaces": [
+     "s6",
+     "s7"
+    ]
+   },
+   {
+    "id": "s20",
+    "date": "2026-06-22",
+    "text": "Repeated Stage 6 loadshedding burnt out the small inverter; installed a permanent 5kW rooftop solar system with lithium battery storage.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-07-06",
+    "text": "MyCiTi evening feeder bus schedule was drastically reduced; purchased a Toyota Corolla Cross hybrid for daily commute.",
+    "replaces": [
+     "s15"
+    ]
+   },
+   {
+    "id": "s22",
+    "date": "2026-07-20",
+    "text": "Simba the ridgeback is growing fast and loves chasing pine cones in the Tamboerskloof park.",
+    "replaces": []
+   },
+   {
+    "id": "s23",
+    "date": "2026-08-02",
+    "text": "Adopted a friendly rescue border collie named Nala, so Simba now has an energetic companion.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-08-08",
+    "text": "Johan recommended me for the directorship promotion track at the national partnership meeting.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-08-14",
+    "text": "Thinking about participating in the two Oceans half marathon next year once my ankle is fully rehabilitated.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ },
+ {
+  "scenario": "rustam-tashkent-baker",
+  "writer": "v3-gemini-3.8-flash",
+  "statements": [
+   {
+    "id": "s1",
+    "date": "2025-10-15",
+    "text": "Renting a small second floor flat in Chilanzar district near the subway station.",
+    "replaces": []
+   },
+   {
+    "id": "s2",
+    "date": "2025-10-30",
+    "text": "Baking traditional non flatbreads at my uncle Mansur bakery workshop near Chorsu Bazaar.",
+    "replaces": []
+   },
+   {
+    "id": "s3",
+    "date": "2025-11-14",
+    "text": "Baking all our daily bread in wood-fired clay tandoor ovens using dried fruitwood logs.",
+    "replaces": []
+   },
+   {
+    "id": "s4",
+    "date": "2025-11-28",
+    "text": "Delivering fresh morning bread baskets to local teahouses on a noisy Lifan 125cc moped.",
+    "replaces": []
+   },
+   {
+    "id": "s5",
+    "date": "2025-12-12",
+    "text": "Drinking five bowls of sweet black tea with white sugar cubes every morning during bread shifts.",
+    "replaces": []
+   },
+   {
+    "id": "s6",
+    "date": "2025-12-28",
+    "text": "Training in traditional Kurash wrestling at the neighborhood sports complex on Wednesday evenings.",
+    "replaces": []
+   },
+   {
+    "id": "s7",
+    "date": "2026-01-12",
+    "text": "Purchasing all our white wheat flour from a local private miller based in Yangiyul.",
+    "replaces": []
+   },
+   {
+    "id": "s8",
+    "date": "2026-01-26",
+    "text": "Procuring organic whole grain rye and barley flour from a cooperative farm in Parkent.",
+    "replaces": []
+   },
+   {
+    "id": "s9",
+    "date": "2026-02-08",
+    "text": "Adopted a Central Asian shepherd puppy named Bars to watch over the bakery storage room.",
+    "replaces": []
+   },
+   {
+    "id": "s10",
+    "date": "2026-02-20",
+    "text": "My cousin Alisher moved to Samarkand to work as an engineer at a textile manufacturing plant.",
+    "replaces": []
+   },
+   {
+    "id": "s11",
+    "date": "2026-03-05",
+    "text": "Opened my own independent artisanal bakery shop in Mirzo Ulugbek district, parting ways with uncle Mansur.",
+    "replaces": [
+     "s2"
+    ]
+   },
+   {
+    "id": "s12",
+    "date": "2026-03-12",
+    "text": "The Mirzo Ulugbek bakery features large glass display windows and clean white ceramic tile counters.",
+    "replaces": []
+   },
+   {
+    "id": "s13",
+    "date": "2026-03-25",
+    "text": "Relocated from Chilanzar into an apartment located right above my new Mirzo Ulugbek bakery.",
+    "replaces": [
+     "s1"
+    ]
+   },
+   {
+    "id": "s14",
+    "date": "2026-04-08",
+    "text": "Commercial zoning prohibited wood smoke, so I installed modern electric stone deck ovens for baking all bread.",
+    "replaces": [
+     "s3"
+    ]
+   },
+   {
+    "id": "s15",
+    "date": "2026-04-22",
+    "text": "Dentist identified early tooth decay; strictly eliminated sugar cubes and switched to unsweetened green tea.",
+    "replaces": [
+     "s5"
+    ]
+   },
+   {
+    "id": "s16",
+    "date": "2026-05-06",
+    "text": "The Lifan moped frame fractured during delivery runs; leased a Daewoo Damas mini van for wholesale deliveries.",
+    "replaces": [
+     "s4"
+    ]
+   },
+   {
+    "id": "s17",
+    "date": "2026-05-20",
+    "text": "Prepared an enormous celebratory plov feast for my grandmother birthday at her courtyard home.",
+    "replaces": []
+   },
+   {
+    "id": "s18",
+    "date": "2026-06-04",
+    "text": "Pulled a hamstring during a Kurash match; coach instructed me to cease wrestling workouts for three months.",
+    "replaces": [
+     "s6"
+    ]
+   },
+   {
+    "id": "s19",
+    "date": "2026-06-18",
+    "text": "Began practicing morning bodyweight mobility calisthenics and kettlebell presses in the courtyard.",
+    "replaces": []
+   },
+   {
+    "id": "s20",
+    "date": "2026-07-02",
+    "text": "Signed a unified supply contract with Bekabad Flour Mills for both white and specialty whole grains, ending agreements with Yangiyul and Parkent.",
+    "replaces": [
+     "s7",
+     "s8"
+    ]
+   },
+   {
+    "id": "s21",
+    "date": "2026-07-16",
+    "text": "Hired an apprentice baker named Timur to manage dough shaping and stone oven rotations.",
+    "replaces": []
+   },
+   {
+    "id": "s22",
+    "date": "2026-07-30",
+    "text": "Daewoo Damas commercial lease expired; bought a brand new Chevrolet Labo small pickup truck for flour sacks and deliveries.",
+    "replaces": [
+     "s16"
+    ]
+   },
+   {
+    "id": "s23",
+    "date": "2026-08-14",
+    "text": "Bars the shepherd dog has grown immense and sleeps peacefully guarding the courtyard gate.",
+    "replaces": []
+   },
+   {
+    "id": "s24",
+    "date": "2026-08-28",
+    "text": "Rescued a small ginger kitten named Zanjabil who catches mice around the flour storage area.",
+    "replaces": []
+   },
+   {
+    "id": "s25",
+    "date": "2026-09-10",
+    "text": "Timur left to pursue university studies in Almaty, so veteran baker Farrukh has taken over as head oven assistant.",
+    "replaces": [
+     "s21"
+    ]
+   },
+   {
+    "id": "s26",
+    "date": "2026-09-20",
+    "text": "Thinking of launching an outdoor stall at Tashkent central railway station next spring if holiday sales go well.",
+    "replaces": []
+   }
+  ],
+  "skip": []
+ }
+]

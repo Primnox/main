@@ -133,6 +133,140 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Memory is injected into every prompt whole, on the assumption that it "
        "is small. One pasted paragraph spends the entire budget and silently "
        "clips every other fact out of the prompt."),
+    _t("memory.embeddings", 1, int, 0, 1,
+       "Blend meaning-based matching into memory search. 1 is on.",
+       "On, 'what pets do I have' finds 'My dog is called Biscuit'. The first "
+       "search after startup answers by words alone while the encoder loads "
+       "in the background (seconds of CPU, about 90 MB), and so does any search "
+       "that would first have to embed a store of more than a few dozen "
+       "memories: that is done on a thread. Every search after it pays one "
+       "query encoding and a comparison with each memory, under 10 ms at a "
+       "few hundred. Off, nothing changes."),
+    _t("memory.search_encoder", 1, int, 0, 1,
+       "Rank memory search with its own encoder (gte-small, about 130 MB) rather "
+       "than the shared one. 1 is on. Needs memory.embeddings.",
+       "The shared encoder scores a question about a category low against its "
+       "members ('what creative hobbies do I do' / 'I knit'), so such questions came "
+       "back empty; on the dev questions this took search from 35/45 to 42/45. Loads "
+       "in the background on the first search; until then, and if it fails, search "
+       "ranks as before. Each memory is encoded once per run of the app."),
+    _t("memory.search_min_similarity", 0.80, float, 0.0, 1.0,
+       "Similarity to a question that a memory needs to count as a meaning-based "
+       "match, on the search encoder's own scale (it runs 0.7-0.9, not 0.2-0.6).",
+       "Lower returns something for more questions about things never said; higher "
+       "drops real answers. 0.80 kept 92% of dev answers and left a third of the "
+       "never-said questions empty, as the shared encoder's 0.30 floor did."),
+    _t("memory.embeddings_min_similarity", 0.30, float, 0.0, 1.0,
+       "Cosine similarity a memory needs to count as a meaning-based match.",
+       "Too low and every question returns something, including questions "
+       "about things never said; too high and the synonym gap this exists to "
+       "close reopens."),
+    _t("memory.embeddings_supersede", 1, int, 0, 1,
+       "Let meaning-based similarity flag a new memory as updating an old one. "
+       "1 is on.",
+       "Catches updates that share no words with what they replace ('Got a "
+       "Pixel 9' after 'My phone is an iPhone 13'), when the new memory is "
+       "also worded as a change, not a second one of something, and clearly "
+       "closer to one memory than to any other. Costs one encoding on every "
+       "write while the encoder is up; with the encoder down, writes are judged "
+       "by words alone. Similarity cannot tell a replacement from an addition, "
+       "so it can still retire a memory that is true."),
+    _t("memory.embeddings_supersede_similarity", 0.30, float, 0.0, 1.0,
+       "Cosine similarity at which a new memory, worded as a change, is taken "
+       "to fill the same slot as an old one that shares no word with it.",
+       "Lower finds more updates and retires more memories that were never "
+       "replaced; higher is safer and misses updates phrased differently. A "
+       "memory that does share a specific word with the new one needs only "
+       "0.25 (cognition/conflict.py::ANCHORED_FLOOR)."),
+    _t("memory.actor_guard", 1, int, 0, 1,
+       "A statement about someone else never updates one about you. 1 is on. "
+       "Not an embeddings setting.",
+       "Off, 'My brother works at Google' retires 'I work at Acme' and 'My "
+       "sister lives in Madrid' retires 'I live in Leeds', because they fill "
+       "the same slot. On, whose statement it is must match. Judged from the "
+       "relatives named in the first words, so it can miss a third party "
+       "introduced later in the sentence."),
+    _t("memory.llm_verify", 0, int, 0, 1,
+       "Have the local model, in the background, check updates the rules were "
+       "unsure of. 1 is on.",
+       "A save never waits for it and never needs it: the rule-based result is "
+       "stored at once, and a retirement the model confirms is applied a few "
+       "seconds later. It catches implicit updates and paraphrases the word and "
+       "meaning rules cannot tie to one slot. On, every save with a plausible "
+       "candidate costs the local model one or more short calls (each is also "
+       "recorded in memory_verifications), which competes with chat for the GPU; "
+       "with Ollama unreachable it does nothing. A wrong 'replaces' removes a true "
+       "fact from the prompt, so the confidence bar below is what keeps it safe."),
+    _t("memory.llm_verify_confidence", 0.95, float, 0.0, 1.0,
+       "Probability the model must give 'replaces' (read from the tokens it chose "
+       "between, not the number it states) before a memory is retired.",
+       "Lower retires more of the real updates and more true facts with them; "
+       "higher is safer and leaves more stale memories standing. On the dev "
+       "sets every real update scored 0.98 or more, and 0.9 let a second wrong "
+       "pair through."),
+    _t("memory.llm_verify_similarity", 0.15, float, 0.0, 1.0,
+       "Cosine similarity a standing memory needs to be put to the model at all.",
+       "Lower asks about more pairs (more model calls per save, more updates "
+       "found); higher skips pairs whose wording is too far apart for the encoder "
+       "to see they share a slot."),
+    _t("memory.llm_verify_candidates", 4, int, 1, 10,
+       "Most memories one save is checked against.",
+       "Each is a model call, most similar first, stopping at the first the model "
+       "says is replaced. More finds updates the encoder ranked lower."),
+    _t("memory.agent", 1, int, 0, 1,
+       "Let the local Gemma 4 keep memory organised: file each saved memory in "
+       "folders and a slot, and say which earlier memory it replaced, through tools. "
+       "1 is on. Needs Ollama with the model pulled (PRIMNOX2_MEMORY_AGENT_MODEL, "
+       "default gemma4:26b-a4b-it-q4_K_M); without it, nothing changes. Takes "
+       "precedence over memory.head.",
+       "A save is still stored and judged by the rules at once; seconds later, in the "
+       "background, Gemma files it and retires what it replaced, which code allows only "
+       "within the same slot. A few seconds of GPU per save (one to three short calls), "
+       "shared with chat. With Ollama down it does nothing and saves go to the verifier."),
+    _t("memory.agent_steps", 8, int, 1, 20,
+       "Most model turns the memory agent may take for one save.",
+       "Each turn is one call (a second or two warm). Most saves need two or three: "
+       "file, replace, done. Fewer can cut a job off before it files the memory."),
+    _t("memory.agent_related", 15, int, 1, 100,
+       "Earlier memories the agent is shown with each save: the most similar, plus "
+       "those filed in folders the new memory names.",
+       "More shows it more to choose from and costs prompt reading (about 300 tokens a "
+       "second); fewer can hide the memory a change replaced."),
+    _t("memory.head", 0, int, 0, 1,
+       "Let the local Gemma 4 have the last word on which older memories a new one "
+       "replaced. 1 is on. Needs Ollama with the model pulled "
+       "(PRIMNOX2_MEMORY_HEAD_MODEL, default gemma4:26b-a4b-it-q4_K_M, about 17 GB).",
+       "A save is still stored and judged by the rules at once; in the background "
+       "Gemma then retires what they missed and undoes retirements it does not back. "
+       "Each comparison is one short Gemma call (seconds, against 47 ms for the trained "
+       "head it replaced), about ten per save, and it shares the GPU with chat. "
+       "With Ollama down or the model missing it does nothing and saves go to the "
+       "verifier as before."),
+    _t("memory.head_threshold", 0.5, float, 0.0, 1.0,
+       "Probability of 'replaces', read from the tokens Gemma weighed, at which an "
+       "older memory is retired.",
+       "Fixed in advance at 0.5 and never tuned on a test set. Lower retires more "
+       "real updates and more true facts; higher leaves more stale memories standing."),
+    _t("memory.head_candidates", 15, int, 1, 100,
+       "Most similar standing memories each save is compared with.",
+       "Top 15 reached 80% of real replacements at 200 memories, top 50 93%; each "
+       "is one Gemma call."),
+    _t("memory.head_linked", 12, int, 0, 100,
+       "Further memories compared because they share a named person or thing with "
+       "the save, beyond the similarity cap.",
+       "What catches one statement ending several ('we broke up' and 'weekend trips "
+       "with Tom'). Zero compares by similarity alone."),
+    _t("memory.head_supervise", 1, int, 0, 1,
+       "Have Gemma look again, reasoning first, at pairs it is unsure of. 1 is on.",
+       "The second look overrides the first only when it is at least "
+       "memory.llm_verify_confidence sure. It costs half a minute or so a pair, so "
+       "it is kept to the unsure band. Off, the first look decides alone. Safety "
+       "facts are never retired on the first look alone either way."),
+    _t("memory.head_unsure", 0.3, float, 0.0, 0.5,
+       "How far from the threshold Gemma's probability may be and still count as "
+       "unsure (0.3 means 0.2 to 0.8).",
+       "Wider sends more pairs to the second look. Gemma's first-look probabilities "
+       "sit near 0 or 1 for most pairs, so few land in the band."),
 
     # ── Assets ───────────────────────────────────────────────────────────
     _t("assets.chunk_chars", 1200, int, 200, 20_000,
