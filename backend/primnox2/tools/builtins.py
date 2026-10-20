@@ -427,14 +427,36 @@ register(ToolSpec(
 def _recall_memory(args: dict, ctx: ToolContext) -> dict:
     """Search what is already known. Memory is injected into every prompt, but
     the injection is capped — this reaches past the cap for an older fact."""
-    from ..memory import service as memory
+    from datetime import datetime
 
-    hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10))
+    from ..memory import service as memory, when as time_words
+
+    # The user's own words in `when` are turned into a date here, not by the model,
+    # which got relative phrases wrong (memory/when.py).
+    as_of = time_words.as_of_for(
+        when=args.get("when"), as_of=args.get("as_of") or None, query=args.get("query") or "",
+        today=datetime.fromtimestamp(memory.now_ms() / 1000).date())
+    if as_of is not None and memory.parse_as_of(as_of) is None:
+        return {"status": "error", "summary": "unreadable date",
+                "output": f"as_of {as_of!r} is not a date. Use YYYY-MM or YYYY-MM-DD."}
+    hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10),
+                         as_of=as_of)
     if not hits:
         return {"status": "success", "summary": "nothing known",
-                "output": "Nothing remembered about that."}
-    return {"status": "success", "summary": f"{len(hits)} remembered",
-            "output": "\n".join(f"- {h['text']}" for h in hits)}
+                "output": ("Nothing remembered about that as of " + str(as_of) + "."
+                           if as_of else "Nothing remembered about that.")}
+    from ..memory import agent
+    if agent.enabled():
+        # The day each was said and where it is filed, so a model can tell which
+        # of two answers is the newer one, and whose it is.
+        from ..memory import folders
+        from ..memory.head import _day
+        where = folders.labels(h["id"] for h in hits)
+        lines = [f"- {_day(h['created_at'])} " + (f"[{where[h['id']]}] " if h["id"] in where else "") + h["text"]
+                 for h in hits]
+    else:
+        lines = [f"- {h['text']}" for h in hits]
+    return {"status": "success", "summary": f"{len(hits)} remembered", "output": "\n".join(lines)}
 
 
 register(ToolSpec(
@@ -452,16 +474,48 @@ register(ToolSpec(
     # So each description now names its own subject AND points at the other
     # tool by name, because "this is for X" is weaker guidance than "this is
     # for X, that is for Y" when the choice is what's being got wrong.
-    description=("THE tool for questions about the user — preferences, habits, "
-                 "their setup, anything they told you before. Use it whenever "
-                 "the question says 'I', 'my' or 'me'. It does not search code; "
-                 "graph_query does, and cannot answer for the user. If the fact "
-                 "is already stated in a message visible above, just answer from "
-                 "it — do not call this to look up something you can already see."),
+    # The time arguments are the ones a small model gets wrong in a way that costs an
+    # answer. Told today's date, the local 9B put it (or the month) in as_of on 79%
+    # of questions about NOW, and every such call asks memory how things stood on a
+    # day the user did not mean. Saying "only for the past" once, after the
+    # description, did not move it; putting the rule FIRST and naming the present-
+    # tense wording ("these days", "currently") and the two things it must not hold
+    # (today, this month) took it to 3% (1 of 36 now-questions) while all 15
+    # questions about the past still carried a date. Measured on the dev split with
+    # `bench_memory_blind.py --query model`.
+    #
+    # Dating the past was the other failure: asked to turn "back in October" into a
+    # date, it wrote 2026-10 on 20 September 2026, a year off. So it now copies the
+    # user's words into `when` (all 15 dev past questions) and memory/when.py does
+    # the calendar.
+    description=("RULE: fill `when` only when the user asks about a time in the "
+                 "PAST, with their own words copied, not converted: 'back in "
+                 "March', 'last summer', 'around Christmas', 'two months ago'. A "
+                 "question about now — 'currently', 'these days', 'nowadays', "
+                 "'still', 'at the moment', 'right now', or one with no time in "
+                 "it — never gets `when` or as_of, not today's date and not this "
+                 "month, even though you know them. THE tool for questions about "
+                 "the user — preferences, habits, their setup, anything they told "
+                 "you before. Use it whenever the question says 'I', 'my' or 'me'. "
+                 "It does not search code; graph_query does, and cannot answer for "
+                 "the user. If the fact is already stated in a message visible "
+                 "above, just answer from it — do not call this to look up "
+                 "something you can already see. Without `when` it returns what is "
+                 "true now; with `when` ('what did I use back in March') it returns "
+                 "how things stood then."),
     parameters={
         "query": {"type": "string", "required": False,
                   "description": "What to look for. Omit for everything."},
         "limit": {"type": "integer", "required": False, "description": "Max results."},
+        "when": {"type": "string", "required": False,
+                 "description": ("Leave empty unless the question is about a PAST "
+                                 "time; then the user's own words for it, copied "
+                                 "exactly, e.g. 'last summer', 'back in March', "
+                                 "'around Christmas', 'two months ago'. Never a date, "
+                                 "never today, never this month.")},
+        "as_of": {"type": "string", "required": False,
+                  "description": ("Leave empty. Only when the user gave an exact date "
+                                  "(YYYY-MM or YYYY-MM-DD); otherwise use `when`.")},
     },
     danger=LOW,
     handler=_recall_memory,
@@ -485,7 +539,9 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": "Say what to forget — a word or phrase from the "
                           "fact. To clear everything, the user does that from "
                           "the Memory tab."}
-    hits = memory.search(query, limit=int(args.get("limit") or 5))
+    # Retired versions too: "forget what I said about coffee" means every
+    # version of it, not just the current one.
+    hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
     if not hits:
         return {"status": "success", "summary": "nothing matched",
                 "output": f"No stored fact matches {query!r}."}

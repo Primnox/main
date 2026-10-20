@@ -542,6 +542,12 @@ CREATE TABLE IF NOT EXISTS memories (
     superseded_by   TEXT    REFERENCES memories(id) ON DELETE SET NULL,
     supersedes      TEXT,                      -- JSON array of memory ids this one replaced
     disputed        INTEGER NOT NULL DEFAULT 0,
+    -- What the statement is ABOUT and whether it is a standing fact or a dated
+    -- event (cognition/topics.py). topic NULL = never classified (the memory
+    -- service backfills it), '' = classified, no nameable slot — conflict.py
+    -- then falls back to its original overlap rules for that memory.
+    topic           TEXT,
+    kind            TEXT    NOT NULL DEFAULT 'fact',
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
     deleted_at      INTEGER
@@ -550,6 +556,89 @@ CREATE TABLE IF NOT EXISTS memories (
 CREATE INDEX IF NOT EXISTS idx_memories_live
     ON memories(created_at DESC) WHERE deleted_at IS NULL;
 
+-- backfill_topics() asks "is anything unclassified?" before every search and
+-- write. Empty in a steady state, so the answer costs nothing; without it the
+-- answer was a scan of the whole table each time.
+CREATE INDEX IF NOT EXISTS idx_memories_unclassified
+    ON memories(id) WHERE topic IS NULL;
+
+-- The memory service reads every forgotten row's successor link to decide what
+-- stands in for a retired fact (memory/service.py::_successor), on each scan.
+-- Few rows, so as a covering partial index that read never touches the table.
+CREATE INDEX IF NOT EXISTS idx_memories_forgotten
+    ON memories(id, superseded_by) WHERE deleted_at IS NOT NULL;
+
+-- Every question the local model was asked about whether one memory replaces
+-- another (memory/verifier.py), with its answer. Kept to train a small local
+-- decision model; never sent anywhere. In primnox.db rather than a file beside it
+-- so the vault encrypts it with everything else it holds about the user. The texts
+-- are copied, as a forgotten memory's row is: no FK, nothing here follows a delete.
+CREATE TABLE IF NOT EXISTS memory_verifications (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          INTEGER NOT NULL,
+    model       TEXT    NOT NULL,
+    new_id      TEXT    NOT NULL,
+    old_id      TEXT    NOT NULL,
+    new_text    TEXT    NOT NULL,
+    old_text    TEXT    NOT NULL,
+    similarity  REAL,
+    relation    TEXT    NOT NULL,
+    confidence  REAL    NOT NULL,
+    applied     INTEGER NOT NULL DEFAULT 0,
+    ms          INTEGER
+);
+
+
+-- ── Memory folders (memory/folders.py, memory/agent.py) ────────────────────
+-- How the memory agent organises `memories`: one folder per person, pet,
+-- place, organisation, thing or activity, plus the speaker; every memory filed
+-- in each folder it is about, under one slot ("<folder id>.<key>"). Derived
+-- from the memories and always rebuildable: a memory with no filing is still
+-- a memory, found by search as before.
+CREATE TABLE IF NOT EXISTS memory_folders (
+    id          TEXT    PRIMARY KEY,               -- F1, F2, ...: short, because the agent reads them
+    name        TEXT    NOT NULL,
+    type        TEXT    NOT NULL,                  -- speaker | person | pet | place | organisation | thing | activity
+    aliases     TEXT    NOT NULL DEFAULT '[]',     -- JSON array: "my sister", "sis"
+    link        TEXT    NOT NULL DEFAULT '',       -- how it relates to the user: "my sister"
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS memory_slots (
+    folder_id   TEXT    NOT NULL REFERENCES memory_folders(id) ON DELETE CASCADE,
+    key         TEXT    NOT NULL,                  -- lives_in, employer, hobby, events, ...
+    holds       TEXT    NOT NULL DEFAULT 'one',    -- one value at a time, or many
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (folder_id, key)
+);
+
+CREATE TABLE IF NOT EXISTS memory_filing (
+    memory_id   TEXT    NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+    folder_id   TEXT    NOT NULL REFERENCES memory_folders(id) ON DELETE CASCADE,
+    slot        TEXT    NOT NULL,                  -- "<folder id>.<key>": a memory may set several
+    kind        TEXT    NOT NULL DEFAULT 'fact',   -- fact | event | plan | preference | other
+    is_primary  INTEGER NOT NULL DEFAULT 0,        -- the slot's own folder
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (memory_id, folder_id, slot)
+);
+CREATE INDEX IF NOT EXISTS idx_memory_filing_folder ON memory_filing(folder_id);
+CREATE INDEX IF NOT EXISTS idx_memory_filing_slot ON memory_filing(slot);
+
+-- Every change the agent (or a person) makes to folders, filing or retirement,
+-- with what it was before, so any of it can be undone.
+CREATE TABLE IF NOT EXISTS memory_actions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          INTEGER NOT NULL,
+    actor       TEXT    NOT NULL,                  -- agent | user | code
+    op          TEXT    NOT NULL,                  -- new_folder | update_folder | file | replace | keep
+    memory_id   TEXT,
+    folder_id   TEXT,
+    detail      TEXT,                              -- JSON
+    undone_at   INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_memory_actions_memory ON memory_actions(memory_id);
 
 -- ── Session Context ─────────────────────────────────────────────────────────
 -- cognition/session.py. One conversation's temporary cognitive workspace —
