@@ -73,10 +73,10 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
 
 def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
                        steps: list[str], drawn: list[str], sources: list[dict] | None,
-                       max_words: int, can_draw: bool = True) -> list[dict]:
+                       max_words: int, can_draw: bool = True, earlier: list[str] | None = None) -> list[dict]:
     if not can_draw:
         return _narration_words_only(title=title, level=level, brief=brief, goal=goal, steps=steps,
-                                     drawn=drawn, sources=sources, max_words=max_words)
+                                     drawn=drawn, sources=sources, max_words=max_words, earlier=earlier)
     system = (
         "You write the caption for one beat of a visual lesson. The drawing is already "
         "computed; say what these steps show and why it happens, in at most "
@@ -99,13 +99,14 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
     if steps:
         lines.append("What the drawing shows in this beat (computed):\n- " + "\n- ".join(steps))
     lines.append("Drawn ids you can refer to: " + (", ".join(drawn) if drawn else "none yet"))
+    lines += _earlier_block(earlier)
     lines.append(_sources_block(sources))
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
 
 
 def _narration_words_only(*, title: str, level: str, brief: str | None, goal: str,
                           steps: list[str], drawn: list[str], sources: list[dict] | None,
-                          max_words: int) -> list[dict]:
+                          max_words: int, earlier: list[str] | None = None) -> list[dict]:
     """For a diagram or sequence: the drawing is the whole picture, so the
     caption explains it and nothing is added beside it."""
     system = (
@@ -124,8 +125,16 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
     if steps:
         lines.append("What the drawing adds in this beat:\n- " + "\n- ".join(steps))
     lines.append("Drawn ids you can highlight: " + (", ".join(drawn) if drawn else "none yet"))
+    lines += _earlier_block(earlier)
     lines.append(_sources_block(sources))
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
+
+
+def _earlier_block(earlier: list[str] | None, keep: int = 3) -> list[str]:
+    """The last few captions, so a beat says something new instead of
+    introducing the lesson again."""
+    said = [e for e in (earlier or []) if e][-keep:]
+    return ["Earlier beats already said (build on this; don't repeat it):\n- " + "\n- ".join(said)] if said else []
 
 
 def repair_message(problems: list[str]) -> str:

@@ -147,7 +147,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
             title=plan["title"], level=level, brief=brief,
             goal=goals[i] if i < len(goals) else "", steps=steps_text,
             drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words,
-            can_draw=can_draw)
+            can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]])
         accepted = False
         for attempt in range(limits.repair_rounds + 1):
             res = call(msgs, prompts.NARRATION_SCHEMA, max_tokens=limits.beat_tokens, **call_kw)

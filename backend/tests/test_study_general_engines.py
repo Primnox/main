@@ -255,3 +255,14 @@ def test_narration_on_a_diagram_adds_no_notes_beside_it():
     merged = _merge(beat, {"say": "The CPU asks first.", "draw": [{"id": "n", "shape": "label", "text": "fast"}],
                            "connect": [], "highlight": ["d:cpu"]}, can_draw=False)
     assert merged["draw"] == [] and merged["highlight"] == ["d:cpu"] and merged["say"] == "The CPU asks first."
+
+
+def test_each_caption_is_told_what_earlier_ones_said():
+    msgs = prompts.narration_messages(title="t", level="beginner", brief=None, goal="", steps=["Add Leaf."],
+                                      drawn=[], sources=None, max_words=40, can_draw=False,
+                                      earlier=["One.", "Two.", "Three.", "Four."])
+    user = msgs[1]["content"]
+    assert "don't repeat it" in user and "Four." in user and "One." not in user  # the last three
+    first = prompts.narration_messages(title="t", level="beginner", brief=None, goal="", steps=[],
+                                       drawn=[], sources=None, max_words=40, earlier=[])
+    assert "Earlier beats" not in first[1]["content"]
