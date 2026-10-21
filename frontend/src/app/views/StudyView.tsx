@@ -170,7 +170,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   // The course page open, and the course a new lesson is started in.
   const [courseId, setCourseId] = useState<string | null>(null);
   const [startCourse, setStartCourse] = useState<string | null>(null);
-  const [courseForm, setCourseForm] = useState<{ course: StudyCourse | null } | null>(null);
+  // The course stays while the dialog fades out, so its title doesn't flip.
+  const [courseForm, setCourseForm] = useState<{ course: StudyCourse | null; open: boolean }>({ course: null, open: false });
   const [rows, setRows] = useState<LessonSummary[] | null>(null);
   const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
   const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
@@ -410,7 +411,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   };
 
   const saveCourse = async (input: { name: string; code?: string; subject?: string; exam_at?: number | null }) => {
-    const editing = courseForm?.course;
+    const editing = courseForm.course;
     const saved = editing ? await api.updateCourse(editing.id, input) : await api.createCourse(input);
     setCourses((list) => [saved, ...list.filter((c) => c.id !== saved.id)]);
     if (!editing) openCourse(saved.id);
@@ -640,11 +641,11 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
 
   const form = (
     <StudyCourseForm
-      open={courseForm !== null}
-      course={courseForm?.course ?? null}
+      open={courseForm.open}
+      course={courseForm.course}
       subjects={subjects}
       onSave={saveCourse}
-      onClose={() => setCourseForm(null)}
+      onClose={() => setCourseForm((f) => ({ ...f, open: false }))}
     />
   );
 
@@ -657,7 +658,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           rows={(rows ?? []).filter((r) => r.course_id === openedCourse.id)}
           onOpen={openLesson}
           onNewLesson={() => newLesson(openedCourse.id)}
-          onEdit={() => setCourseForm({ course: openedCourse })}
+          onEdit={() => setCourseForm({ course: openedCourse, open: true })}
           onDelete={() => void removeCourse(openedCourse.id)}
         />
         {form}
@@ -679,7 +680,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
             onNew={() => newLesson()}
             courses={courses}
             onOpenCourse={openCourse}
-            onNewCourse={() => setCourseForm({ course: null })}
+            onNewCourse={() => setCourseForm({ course: null, open: true })}
           />
         )}
         {form}

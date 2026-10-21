@@ -38,10 +38,15 @@ LINK_LABEL_PAD = 24
 # Sequences: an actor per column, a message per row below them.
 ACTOR_MIN_W = 84
 ACTOR_MAX_W = 160
-ACTOR_GAP_MIN = 150
+ACTOR_GAP_MIN = 120
 ACTOR_GAP_MAX = 260
+ACTOR_CLEAR = 20          # space between two actor boxes side by side
 MESSAGE_GAP = 32
 MESSAGE_TOP = 20
+MESSAGE_LABEL_PAD = 12
+# A long exchange shows its latest messages; the card stays readable and the
+# learner has already watched the earlier ones go by.
+MESSAGES_SHOWN = 5
 
 
 @dataclass(frozen=True)
@@ -321,20 +326,37 @@ def _sequence(state: dict) -> tuple[list[Placed], list[Link]]:
     actors = state.get("actors") or []
     messages = state.get("messages") or []
     _, ah = _size("actor")
-    longest = max((len(m["message"]) for m in messages), default=0)
-    gap = min(max(ACTOR_GAP_MIN, longest * LINK_LABEL_CHAR_W + 2 * LINK_LABEL_PAD), ACTOR_GAP_MAX)
     widths = [min(max(len(a) * PART_CHAR_W + PART_PAD_X, ACTOR_MIN_W), ACTOR_MAX_W) for a in actors]
-    column = max(widths, default=ACTOR_MIN_W)
-    centre = {a: MARGIN + column / 2 + k * gap for k, a in enumerate(actors)}
+    col = {a: k for k, a in enumerate(actors)}
+    # Each pair of neighbouring actors is as far apart as the messages between
+    # them need; a message spanning two gaps has the room of both.
+    need = [max(ACTOR_GAP_MIN, (widths[i] + widths[i + 1]) / 2 + ACTOR_CLEAR) for i in range(len(actors) - 1)]
+    for m in messages:
+        a, b = sorted((col[m["from"]], col[m["to"]]))
+        per = (len(m["message"]) * LINK_LABEL_CHAR_W + 2 * MESSAGE_LABEL_PAD) / max(b - a, 1)
+        for i in range(a, b):
+            need[i] = max(need[i], min(per, ACTOR_GAP_MAX))
+    centre: dict[str, float] = {}
+    x = MARGIN + (widths[0] / 2 if widths else 0)
+    for k, a in enumerate(actors):
+        centre[a] = x
+        if k < len(need):
+            x += need[k]
+    first = max(0, len(messages) - MESSAGES_SHOWN)
+    shown = messages[first:]
     top = MARGIN + ah + MESSAGE_TOP
-    bottom = top + max(len(messages), 1) * MESSAGE_GAP
+    bottom = top + max(len(shown), 1) * MESSAGE_GAP
     objects = [Placed(f"s:{a}", "actor", centre[a] - w / 2, MARGIN, w, ah, a)
                for a, w in zip(actors, widths)]
     objects += [Placed(f"l:{a}", "lifeline", centre[a], MARGIN + ah, 0, bottom - MARGIN - ah)
                 for a in actors]
+    if first:
+        objects.append(Placed("l:earlier", "label", MARGIN, MARGIN + ah + 2, 120, MESSAGE_TOP - 4,
+                              f"↑ {first} earlier"))
     links = []
-    for k, m in enumerate(messages):
-        y = top + k * MESSAGE_GAP + MESSAGE_GAP / 2
+    for row, m in enumerate(shown):
+        k = first + row
+        y = top + row * MESSAGE_GAP + MESSAGE_GAP / 2
         objects.append(Placed(f"m{k}:a", "anchor", centre[m["from"]], y, 0, 0))
         objects.append(Placed(f"m{k}:b", "anchor", centre[m["to"]], y, 0, 0))
         links.append(Link(f"m{k}:a", f"m{k}:b", m["message"], directed=True,

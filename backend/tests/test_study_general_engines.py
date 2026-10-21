@@ -266,3 +266,22 @@ def test_each_caption_is_told_what_earlier_ones_said():
     first = prompts.narration_messages(title="t", level="beginner", brief=None, goal="", steps=[],
                                        drawn=[], sources=None, max_words=40, earlier=[])
     assert "Earlier beats" not in first[1]["content"]
+
+
+def test_a_long_exchange_shows_its_latest_messages_and_says_how_many_came_before():
+    sends = [("send", {"from": "Browser" if k % 2 == 0 else "Server", "to": "Server" if k % 2 == 0 else "Browser",
+                       "message": f"message {k}"}) for k in range(8)]
+    objects, links = layout.engine_scene("sequence", engines.run("sequence", sends, actors=["Browser", "Server"])[-1].state)
+    assert [l.label for l in links] == [f"message {k}" for k in range(3, 8)]
+    assert next(o.text for o in objects if o.id == "l:earlier") == "↑ 3 earlier"
+    assert links[-1].tone == "now"
+
+
+def test_actors_are_spaced_by_the_messages_between_them():
+    sends = [("send", {"from": "A", "to": "B", "message": "a long message for b here"}),
+             ("send", {"from": "B", "to": "C", "message": "hi"})]
+    objects, _ = layout.engine_scene("sequence", engines.run("sequence", sends, actors=["A", "B", "C"])[-1].state)
+    x = {o.id: o.x + o.w / 2 for o in objects if o.shape == "actor"}
+    assert x["s:B"] - x["s:A"] > x["s:C"] - x["s:B"]
+    boxes = sorted((o for o in objects if o.shape == "actor"), key=lambda o: o.x)
+    assert all(a.x + a.w <= b.x for a, b in zip(boxes, boxes[1:]))
