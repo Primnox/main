@@ -9,7 +9,7 @@ import {
   studyVar as v,
   type StudyLesson,
 } from '@primnox/ui';
-import type { LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
+import type { CourseSource, LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
 
 /* The Study home, as the design board's Home screen draws it, from what
@@ -154,6 +154,12 @@ const useStyles = makeStyles({
   spotText: { flex: 1, minWidth: 0 },
   spotTitle: { fontSize: '14px', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   spotSub: { fontSize: '12px', color: v('text3') },
+  spotWarn: { color: v('amber') },
+  docKind: {
+    flex: 'none', minWidth: '40px', padding: '3px 6px', boxSizing: 'border-box', borderRadius: '6px', textAlign: 'center',
+    border: `1px solid ${v('line')}`, fontFamily: STUDY_MONO, fontSize: '10px', fontWeight: 600, color: v('text2'),
+  },
+  addMaterial: { marginTop: '14px' },
   empty: { marginTop: '12px', fontSize: '13px', lineHeight: '19px', color: v('text3') },
   week: { marginTop: '16px', height: '84px', display: 'flex', alignItems: 'flex-end', columnGap: '10px' },
   day: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', rowGap: '6px', height: '100%', justifyContent: 'flex-end' },
@@ -646,8 +652,22 @@ export function StudyHome({
 }
 
 /* ── a course ────────────────────────────────────────────────────────────── */
+const extensionOf = (m: CourseSource) =>
+  (m.name.includes('.') ? m.name.slice(m.name.lastIndexOf('.') + 1) : m.kind).slice(0, 4).toUpperCase();
+
+/* What a course's document is up to, in the words the card shows. */
+function materialState(m: CourseSource): string {
+  switch (m.state) {
+    case 'waiting': return 'The Library is still reading it';
+    case 'reading': return `Reading its ${m.unit}s…`;
+    case 'ready': return `${m.pages} ${m.unit}${m.pages === 1 ? '' : 's'}`;
+    case 'no_text': return 'No text to quote; it may be a scan';
+    default: return 'The Library couldn’t read this file';
+  }
+}
+
 export function StudyCoursePage({
-  course, rows, onOpen, onNewLesson, onEdit, onDelete,
+  course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial,
 }: {
   course: StudyCourse;
   /* This course's lessons. */
@@ -656,9 +676,14 @@ export function StudyCoursePage({
   onNewLesson: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /* The course's documents; null while they load. */
+  material: CourseSource[] | null;
+  onAddMaterial: () => void;
+  onRemoveMaterial: (assetId: string) => void;
 }) {
   const s = useStyles();
   const [confirm, setConfirm] = useState(false);
+  const quotes = (material ?? []).some((m) => m.state === 'ready');
   const exam = examLabel(course.exam_at);
   const soon = course.exam_at !== null && course.exam_at - Date.now() < 7 * 86400000 && course.exam_at > Date.now() - 86400000;
   const missed = rows.filter((r) => r.missed_steps.length > 0);
@@ -691,13 +716,41 @@ export function StudyCoursePage({
             </div>
           ) : (
             <div className={mergeClasses(s.card, s.emptyCard)} style={{ marginTop: 14 }}>
-              No lessons yet. Start one and your local model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}.
+              No lessons yet. Start one and your local model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
             </div>
           )}
         </section>
       </div>
 
       <aside className={s.aside}>
+        <section className={mergeClasses(s.card, s.pad)} aria-label="Course material">
+          <div className={s.lbl}>Course material</div>
+          {material === null ? (
+            <div className={s.empty}>Loading…</div>
+          ) : material.length ? (
+            <div className={s.spots}>
+              {material.map((m) => (
+                <div key={m.asset_id} className={s.spot}>
+                  <span className={s.docKind} aria-hidden="true">{extensionOf(m)}</span>
+                  <div className={s.spotText}>
+                    <div className={s.spotTitle} title={m.name}>{m.name}</div>
+                    <div className={mergeClasses(s.spotSub, (m.state === 'no_text' || m.state === 'failed') && s.spotWarn)}>
+                      <span>{materialState(m)}</span>
+                    </div>
+                  </div>
+                  <button type="button" className={mergeClasses(s.btn, s.small)} aria-label={`Remove ${m.name} from this course`}
+                    onClick={() => onRemoveMaterial(m.asset_id)}>Remove</button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={s.empty}>
+              Add your syllabus, slides or textbook. Lessons you start in this course quote them, and show the page each quote is from.
+            </div>
+          )}
+          <button type="button" className={mergeClasses(s.btn, s.small, s.addMaterial)} onClick={onAddMaterial}>Add from Library</button>
+        </section>
+
         <section className={mergeClasses(s.card, s.pad)} aria-label="Weak spots">
           <div className={s.lbl}>Weak spots in this course</div>
           {missed.length ? (

@@ -4,7 +4,7 @@ export { StudyLinkLine, StudyShape, objectLabel, wrapText } from './shapes';
 export { ellipsePath, linePath, rectPath, rng, seedFrom } from './strokes';
 export type {
   StudyBeat, StudyChoice, StudyFrame, StudyLesson, StudyLessonBeat, StudyLink,
-  StudyObject, StudyPredict, StudySource, StudyStyle,
+  StudyMaterialPage, StudyObject, StudyPredict, StudySource, StudyStyle,
 } from './types';
 import sample from './sample-lesson.json';
 import type { StudyLesson } from './types';

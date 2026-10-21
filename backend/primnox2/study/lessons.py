@@ -23,7 +23,7 @@ import threading
 
 from ..ids import new_id
 from ..storage import db
-from . import ask as asking, courses, engines, service, skeleton, validate
+from . import ask as asking, courses, engines, material, service, skeleton, validate
 from .plan_schema import LEVELS
 
 log = logging.getLogger(__name__)
@@ -287,12 +287,12 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
     elif background:
         with _running_lock:
             _running.add(lesson_id)
-        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief),
+        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief, course_id),
                          name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
     else:
         with _running_lock:
             _running.add(lesson_id)
-        _generate(lesson_id, topic, depth, call, brief)
+        _generate(lesson_id, topic, depth, call, brief, course_id)
     return get(lesson_id)
 
 
@@ -316,8 +316,25 @@ def _finish_built_in(lesson_id: str, key: str, depth: str, *, reason: str | None
             lesson_json=json.dumps(service.assemble(plan)))
 
 
-def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = None) -> None:
-    saved: dict = {"title": topic[:120], "level": depth, "engine": None, "beats": []}
+def _material(course_id: str | None, topic: str) -> list[dict]:
+    """The course's pages most about the topic, for the lesson to quote. A
+    lesson without them is still a lesson, so a failure here only logs."""
+    if course_id is None:
+        return []
+    try:
+        return material.pick(course_id, topic)
+    except Exception:
+        log.exception("couldn't pick course material for %r", topic)
+        return []
+
+
+def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = None,
+              course_id: str | None = None) -> None:
+    sources = _material(course_id, topic)
+    # The pages it was given go with the lesson, so the canvas can say which
+    # document and page each citation came from.
+    saved: dict = {"title": topic[:120], "level": depth, "engine": None, "beats": [],
+                   "material": sources}
 
     def cancelled() -> bool:
         return _row(lesson_id) is None  # deleted while it was being written
@@ -332,8 +349,8 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
             _update(lesson_id, lesson_json=json.dumps(saved))
 
     try:
-        out = service.build_plan(topic, level=depth, brief=brief, lesson_id=lesson_id, emit=emit,
-                                 cancelled=cancelled, call=call)
+        out = service.build_plan(topic, level=depth, sources=sources or None, brief=brief,
+                                 lesson_id=lesson_id, emit=emit, cancelled=cancelled, call=call)
         if cancelled():
             return
         if out["plan"] is not None:
@@ -345,7 +362,8 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
                           f"Primnox's own captions, because the model's didn't pass the checks.")
             _update(lesson_id, title=out["plan"]["title"][:120],
                     status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
-                    lesson_json=json.dumps(service.assemble(out["plan"])))
+                    lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
+                                            "material": sources}))
             return
         key = match_built_in(topic)
         if key is not None:

@@ -95,13 +95,15 @@ def get(course_id: str) -> dict | None:
 
 
 def delete(course_id: str) -> bool:
-    """The course goes; its lessons stay, outside any course."""
+    """The course goes; its lessons stay, outside any course, and its
+    material stays in the Library."""
     if _row(course_id) is None:
         return False
     ts = _now()
     with db.tx() as c:
         c.execute("UPDATE study_courses SET deleted_at = ?, updated_at = ? WHERE id = ?", (ts, ts, course_id))
         c.execute("DELETE FROM study_course_lessons WHERE course_id = ?", (course_id,))
+        c.execute("DELETE FROM study_course_sources WHERE course_id = ?", (course_id,))
     return True
 
 

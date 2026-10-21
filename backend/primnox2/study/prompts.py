@@ -43,12 +43,18 @@ _LEVELS = {
 }
 
 
-def _sources_block(sources: list[dict] | None, limit: int = 1500) -> str:
+# What the model sees of one source page while narrating. study/material.py
+# cuts a long page to this, so a quote is always from text that is checked.
+SOURCE_CHARS = 1500
+
+
+def _sources_block(sources: list[dict] | None, limit: int = SOURCE_CHARS) -> str:
     if not sources:
         return "No source material: do not cite anything."
     parts = ["Source pages you may quote (copy the words exactly when you cite):"]
     for s in sources:
-        parts.append(f"[asset {s['asset_id']}, page {s['page']}]\n{(s.get('text') or '')[:limit]}")
+        name = f" of {s['name']}" if s.get("name") else ""
+        parts.append(f"[asset {s['asset_id']}, page {s['page']}{name}]\n{(s.get('text') or '')[:limit]}")
     return "\n\n".join(parts)
 
 

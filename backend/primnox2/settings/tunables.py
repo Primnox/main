@@ -396,6 +396,10 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Seconds one lesson-planning model call may take.",
        "Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives "
        "up on calls that would have finished, a long one holds a stuck lesson."),
+    _t("drawing.source_pages", 3, int, 1, 8,
+       "Pages of a course's material a lesson started in it is given to quote.",
+       "Every planning call carries them, so more pages make each step slower "
+       "to write on a local model; fewer leave a lesson little to cite."),
     _t("drawing.ask_max_words", 90, int, 20, 300,
        "Longest answer to a question asked about the drawing.",
        "Answers attach to a node on the board; long ones bury it and drift off "
