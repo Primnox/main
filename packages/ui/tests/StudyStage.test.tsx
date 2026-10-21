@@ -72,6 +72,21 @@ describe('StudyStage', () => {
     expect(screen.getByText('The answer: Rotate right at 30.')).toBeInTheDocument();
   });
 
+  it('a held Next says why, and a miss can be tried again and graded again', () => {
+    const onAnswer = vi.fn();
+    wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} onAnswer={onAnswer} />);
+    next();
+    expect(screen.getByText('Answer the prediction below, or skip it, to go on.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate left at 30' }));
+    expect(screen.queryByText('Answer the prediction below, or skip it, to go on.')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Rotate right at 30' }));
+    expect(screen.getByText('Right. Watch it happen next.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    expect(onAnswer.mock.calls).toEqual([[2, 1], [2, 0]]);
+  });
+
   it('a rotation keeps each node by id and moves it, rather than redrawing it', () => {
     const { container } = wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} />);
     next();
@@ -286,6 +301,16 @@ describe('StudyStage', () => {
     const box = screen.getByRole('textbox', { name: 'Insert a value of your own' });
     fireEvent.change(box, { target: { value: '25' } });
     fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onTryValue).toHaveBeenCalledWith('25');
+    await screen.findByDisplayValue('');
+  });
+
+  it('the value box gets an Add button once something is typed', async () => {
+    const onTryValue = vi.fn().mockResolvedValue(undefined);
+    wrap(<StudyStage lesson={sampleAvlLesson} tryLabel="Insert" onTryValue={onTryValue} />);
+    expect(screen.queryByRole('button', { name: 'Add' })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Insert a value of your own' }), { target: { value: '25' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(onTryValue).toHaveBeenCalledWith('25');
     await screen.findByDisplayValue('');
   });

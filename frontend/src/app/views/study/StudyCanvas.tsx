@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MutableRefObject, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { STUDY_FONT, STUDY_MONO, studyVar as v } from '@primnox/ui';
 
 /* The lesson canvas's surface: the board's dotted plane that pans and zooms,
@@ -34,6 +34,8 @@ export interface CanvasApi {
   /* The middle of what is on screen, in canvas units. */
   viewCenter: () => { x: number; y: number };
   zoom: () => number;
+  /* Whether a box in board units is wholly on screen. */
+  shows: (x: number, y: number, w: number, h: number) => boolean;
 }
 
 /* The board's plane: 1376 x 856 at 100%, a 64px rail to the left of it. */
@@ -41,6 +43,14 @@ export const BOARD_W = 1376;
 export const BOARD_H = 856;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2;
+/* The first view never shrinks below this: under it the cards' text is too
+   small to read, and a view you pan is better than a board you can't read. */
+const FIT_MIN = 0.85;
+/* In board units: the lesson path starts at 20; the lesson card spans 316-836. */
+const PATH_LEFT = 20;
+const CARD_RIGHT = 836;
+const CARD_CENTER = 576;
+const EDGE = 8;
 const ZOOM_STEP = 0.1;
 const DOT_GAP = 22;
 const DRAG_SLOP = 4;
@@ -97,6 +107,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: v('raised'), color: v('text') },
     ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
   },
+  fitBtn: { width: 'auto', padding: '0 8px', fontSize: '12px', fontWeight: 600, fontFamily: STUDY_FONT },
   zoomValue: { fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '12px', color: v('text2'), padding: '0 4px', minWidth: '40px', textAlign: 'center' },
   mini: {
     position: 'absolute',
@@ -131,6 +142,18 @@ const useStyles = makeStyles({
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
 const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/* The whole board when it fits; otherwise the lesson path and the lesson
+   card, and as much to their right as there is room for; in a very narrow
+   window, the lesson card alone. */
+export function fitView(w: number): { x: number; y: number; zoom: number } {
+  const zoom = clamp(Math.floor((w / BOARD_W) * 20) / 20, FIT_MIN, 1);
+  if (BOARD_W * zoom <= w) return { x: Math.round((w - BOARD_W * zoom) / 2), y: 0, zoom };
+  // As far left as keeps the path's edge in view, so more of the right shows.
+  let x = Math.max(EDGE - PATH_LEFT * zoom, w - BOARD_W * zoom);
+  if (x + CARD_RIGHT * zoom > w) x = w / 2 - CARD_CENTER * zoom;
+  return { x: Math.round(x), y: 0, zoom };
+}
 
 interface Box { x: number; y: number; w: number; h: number; kind: string }
 
@@ -173,25 +196,33 @@ export function StudyCanvas({
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean; id: number } | null>(null);
   // Measuring runs after every render; only a real change may cause another.
   const lastMeasure = useRef('');
+  // Until the learner pans or zooms, the view follows the window's size.
+  const moved = useRef(false);
 
-  /* Fit the board's width on first show, never past 100%. */
   useLayoutEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
-    const fit = clamp(Math.floor((root.clientWidth / BOARD_W) * 20) / 20, ZOOM_MIN, 1);
-    setView({ x: 0, y: 0, zoom: fit });
+    if (root) setView(fitView(root.clientWidth));
   }, []);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const ro = new ResizeObserver(() => setSize({ w: root.clientWidth, h: root.clientHeight }));
+    const ro = new ResizeObserver(() => {
+      setSize({ w: root.clientWidth, h: root.clientHeight });
+      if (!moved.current) setView(fitView(root.clientWidth));
+    });
     ro.observe(root);
     setSize({ w: root.clientWidth, h: root.clientHeight });
     return () => ro.disconnect();
   }, []);
 
+  const fitToScreen = () => {
+    moved.current = false;
+    if (rootRef.current) setView(fitView(rootRef.current.clientWidth));
+  };
+
   const zoomAt = useCallback((next: number, cx: number, cy: number) => {
+    moved.current = true;
     setView((cur) => {
       const zoom = clamp(round2(next), ZOOM_MIN, ZOOM_MAX);
       // Keep the canvas point under (cx, cy) where it is.
@@ -210,6 +241,7 @@ export function StudyCanvas({
       const target = e.target as HTMLElement;
       if (target.closest('[data-canvas-scroll]')) return; // a scrolling list inside a card
       e.preventDefault();
+      moved.current = true;
       const rect = root.getBoundingClientRect();
       if (e.ctrlKey || e.metaKey) {
         setView((cur) => {
@@ -262,6 +294,7 @@ export function StudyCanvas({
     const dy = e.clientY - d.y;
     if (!d.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
     d.moved = true;
+    moved.current = true;
     setPanning(true);
     setView((cur) => ({ ...cur, x: d.vx + dx, y: d.vy + dy }));
   };
@@ -325,6 +358,11 @@ export function StudyCanvas({
     apiRef.current = {
       viewCenter: () => ({ x: (size.w / 2 - view.x) / view.zoom, y: (size.h / 2 - view.y) / view.zoom }),
       zoom: () => view.zoom,
+      shows: (x, y, w, h) => {
+        const left = -view.x / view.zoom;
+        const top = -view.y / view.zoom;
+        return x >= left && y >= top && x + w <= left + size.w / view.zoom && y + h <= top + size.h / view.zoom;
+      },
     };
   }
 
@@ -384,6 +422,9 @@ export function StudyCanvas({
         <button type="button" className={s.zoomBtn} aria-label="Zoom out" onClick={() => zoomAt(view.zoom - ZOOM_STEP, size.w / 2, size.h / 2)}>−</button>
         <span className={s.zoomValue} aria-live="polite">{Math.round(view.zoom * 100)}%</span>
         <button type="button" className={s.zoomBtn} aria-label="Zoom in" onClick={() => zoomAt(view.zoom + ZOOM_STEP, size.w / 2, size.h / 2)}>+</button>
+        <Tooltip content="Back to the whole lesson" relationship="description" withArrow>
+          <button type="button" className={mergeClasses(s.zoomBtn, s.fitBtn)} onClick={fitToScreen}>Fit</button>
+        </Tooltip>
       </div>
 
       <div className={mergeClasses(s.card, s.mini)}>
@@ -395,6 +436,7 @@ export function StudyCanvas({
             const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
             const cx = (e.clientX - r.left) / scale + bounds.x0;
             const cy = (e.clientY - r.top) / scale + bounds.y0;
+            moved.current = true;
             setView((cur) => ({ ...cur, x: size.w / 2 - cx * cur.zoom, y: size.h / 2 - cy * cur.zoom }));
           }}
         >

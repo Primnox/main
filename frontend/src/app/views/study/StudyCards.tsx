@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
-import { Spinner, makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { STUDY_FONT, STUDY_MONO, studyVar as v } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary } from '../../../lib/crs';
 
@@ -61,6 +61,7 @@ const useStyles = makeStyles({
   dotTodo: { width: '18px', height: '18px', flex: 'none', borderRadius: '50%', border: `1.5px solid ${v('nodeLine')}`, boxSizing: 'border-box' },
   dotFailed: { width: '18px', height: '18px', flex: 'none', borderRadius: '50%', border: `1.5px solid ${v('alert')}`, boxSizing: 'border-box' },
   dotCheck: { width: '18px', height: '18px', flex: 'none', borderRadius: '5px', border: `1.5px solid ${v('amber')}`, boxSizing: 'border-box' },
+  pathDate: { marginLeft: 'auto', flex: 'none', fontSize: '11px', color: v('text3') },
   count: { marginLeft: 'auto', fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '11px', color: v('brandText'), flex: 'none' },
   iconbtn: {
     width: '28px', height: '28px', borderRadius: '8px', border: 0, backgroundColor: 'transparent', color: v('text3'),
@@ -179,7 +180,28 @@ const useStyles = makeStyles({
   status: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', rowGap: '10px', fontSize: '13px', color: v('text2') },
   statusTitle: { fontWeight: 600, fontSize: '14px', color: v('text') },
   error: { marginTop: '8px', fontSize: '12px', color: v('alert') },
+  drawn: { marginTop: '10px', fontSize: '12px', lineHeight: '18px', color: v('text3') },
+  needsModel: {
+    marginTop: '12px', padding: '10px 12px', borderRadius: '10px', backgroundColor: v('alertSoft'), color: v('alertText'),
+    fontSize: '13px', lineHeight: '19px', display: 'flex', alignItems: 'center', columnGap: '12px', flexWrap: 'wrap', rowGap: '8px',
+  },
+  statusActions: { display: 'flex', columnGap: '8px' },
+  secondary: {
+    height: '32px', padding: '0 12px', borderRadius: '8px', border: `1px solid ${v('line')}`, backgroundColor: v('raised'),
+    color: v('text'), fontFamily: STUDY_FONT, fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+    ':hover': { border: `1px solid ${v('nodeLine')}` },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '2px' },
+  },
 });
+
+/* When a lesson was started, to tell apart lessons with the same title: the
+   date, and the time too when one with that title started the same day. */
+export function startedLabel(lesson: LessonSummary, all: LessonSummary[]): string {
+  const day = (ms: number) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(ms));
+  const date = day(lesson.created_at);
+  const twin = all.some((o) => o.id !== lesson.id && o.title === lesson.title && day(o.created_at) === date);
+  return twin ? `${date}, ${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(lesson.created_at))}` : date;
+}
 
 /* ── lesson path ─────────────────────────────────────────────────────────── */
 export function LessonPathCard({
@@ -199,13 +221,17 @@ export function LessonPathCard({
   const [confirm, setConfirm] = useState(false);
   useEffect(() => setConfirm(false), [currentId]);
   const done = (l: LessonSummary) => l.beats > 0 && l.current_step >= l.beats - 1 && l.status !== 'generating';
+  const seen = new Map<string, number>();
+  for (const l of lessons) seen.set(l.title, (seen.get(l.title) ?? 0) + 1);
   return (
     <section className={s.card} aria-label="Lesson path">
       <div className={s.headRow}>
         <div className={s.lbl}>Lesson path</div>
-        <button type="button" className={s.iconbtn} aria-label="New lesson" onClick={onNew}>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-        </button>
+        <Tooltip content="New lesson" relationship="label" withArrow>
+          <button type="button" className={s.iconbtn} onClick={onNew}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+          </button>
+        </Tooltip>
       </div>
       <div className={s.pathTitle}>Your lessons</div>
       <div className={s.pathList} data-canvas-scroll="">
@@ -225,7 +251,8 @@ export function LessonPathCard({
                     : done(l) ? <span className={s.dotDone} aria-hidden="true">✓</span>
                       : <span className={s.dotTodo} aria-hidden="true" />}
               <span className={s.pathText}>{l.title}</span>
-              {now && beats > 0 && <span className={s.count}>{Math.min(step + 1, beats)}/{beats}</span>}
+              {now && beats > 0 ? <span className={s.count}>{Math.min(step + 1, beats)}/{beats}</span>
+                : (seen.get(l.title) ?? 0) > 1 && <span className={s.pathDate}>{startedLabel(l, lessons)}</span>}
             </button>
           );
         })}
@@ -286,9 +313,11 @@ export function BranchCard({
         {number && <span className={s.num} aria-hidden="true">{number}</span>}
         <span className={mergeClasses(s.lbl, s.branchLbl)}>Branch</span>
         {fromLabel && <span className={s.from}>from {fromLabel.toLowerCase()}</span>}
-        <button type="button" className={mergeClasses(s.iconbtn, s.removeBtn)} aria-label={`Remove the answer to “${branch.question}”`} onClick={onRemove}>
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
-        </button>
+        <Tooltip content="Remove this answer" relationship="description" withArrow>
+          <button type="button" className={mergeClasses(s.iconbtn, s.removeBtn)} aria-label={`Remove the answer to “${branch.question}”`} onClick={onRemove}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
+          </button>
+        </Tooltip>
       </div>
       <div className={s.bubble}>{branch.question}</div>
       <p className={s.answer} aria-live="polite">{branch.answer}</p>
@@ -439,17 +468,22 @@ export function StickyNote({
         aria-label="Note text"
         onChange={(e) => changeText(e.target.value)}
       />
-      <button type="button" className={s.stickyDelete} aria-label="Delete note" onClick={onDelete}>
-        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
-      </button>
+      <Tooltip content="Delete note" relationship="label" withArrow>
+        <button type="button" className={s.stickyDelete} onClick={onDelete}>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
+        </button>
+      </Tooltip>
     </aside>
   );
 }
 
 /* ── starting a lesson ───────────────────────────────────────────────────── */
 export function StartLessonCard({
-  builtIn, busy, error, onStart, onCancel,
+  builtIn, busy, error, onStart, onCancel, needsLocalModel = false, onManageModels,
 }: {
+  /* The active model is in the cloud, and lessons are planned only on this PC. */
+  needsLocalModel?: boolean;
+  onManageModels?: () => void;
   builtIn: { key: string; title: string }[];
   busy: boolean;
   error: string | null;
@@ -467,7 +501,7 @@ export function StartLessonCard({
         <div className={s.startTitle}>Start a lesson</div>
         {onCancel && <button type="button" className={s.textBtn} onClick={onCancel}>Cancel</button>}
       </div>
-      <div className={s.startNote}>Your local model plans it; Primnox computes every step of the drawing, so each one is right.</div>
+      <div className={s.startNote}>Your local model writes it, on this PC. Ask about anything; the topics below are drawn step by step.</div>
       <form className={s.startForm} onSubmit={(e) => { e.preventDefault(); if (topic.trim()) onStart({ topic, depth }); }}>
         <input
           ref={input}
@@ -483,12 +517,24 @@ export function StartLessonCard({
       </form>
       <div className={s.segs} role="radiogroup" aria-label="Depth">
         {(['beginner', 'detailed'] as const).map((d) => (
-          <button key={d} type="button" role="radio" aria-checked={depth === d} className={mergeClasses(s.seg, depth === d && s.segOn)} onClick={() => setDepth(d)}>
-            {d === 'beginner' ? 'Beginner' : 'Detailed'}
-          </button>
+          <Tooltip key={d} content={d === 'beginner' ? 'Plain words, one idea at a time' : 'The proper terms, and more of the why'} relationship="description" withArrow>
+            <button type="button" role="radio" aria-checked={depth === d} className={mergeClasses(s.seg, depth === d && s.segOn)} onClick={() => setDepth(d)}>
+              {d === 'beginner' ? 'Beginner' : 'Detailed'}
+            </button>
+          </Tooltip>
         ))}
       </div>
       {error && <div className={s.error} role="alert">{error}</div>}
+      {needsLocalModel && (
+        <div className={s.needsModel} role="note">
+          <span>Lessons are written by a model on this PC, and the one you have selected runs in the cloud.</span>
+          {onManageModels && <button type="button" className={s.secondary} onClick={onManageModels}>Choose a local model</button>}
+        </div>
+      )}
+      <div className={s.drawn}>
+        Drawn and checked step by step: AVL trees, sorting, binary search, stacks and queues, and graph search (BFS, DFS).
+        Other topics get explained with labelled notes.
+      </div>
       {builtIn.length > 0 && (
         <>
           <div className={mergeClasses(s.lbl, s.quickLbl)}>Or open a built-in lesson now</div>
@@ -505,7 +551,11 @@ export function StartLessonCard({
   );
 }
 
-export function StatusCard({ title, body, busy, action }: { title: string; body: string; busy?: boolean; action?: { label: string; run: () => void } }) {
+export function StatusCard({ title, body, busy, action, secondary }: {
+  title: string; body: string; busy?: boolean;
+  action?: { label: string; run: () => void };
+  secondary?: { label: string; run: () => void };
+}) {
   const s = useStyles();
   return (
     <section className={s.card} aria-label={title} role={busy ? 'status' : undefined}>
@@ -513,7 +563,12 @@ export function StatusCard({ title, body, busy, action }: { title: string; body:
         {busy && <Spinner size="small" />}
         <span className={s.statusTitle}>{title}</span>
         <span>{body}</span>
-        {action && <button type="button" className={s.primary} onClick={action.run}>{action.label}</button>}
+        {(action || secondary) && (
+          <span className={s.statusActions}>
+            {action && <button type="button" className={s.primary} onClick={action.run}>{action.label}</button>}
+            {secondary && <button type="button" className={s.secondary} onClick={secondary.run}>{secondary.label}</button>}
+          </span>
+        )}
       </div>
     </section>
   );

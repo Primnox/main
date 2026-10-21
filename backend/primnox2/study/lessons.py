@@ -119,11 +119,12 @@ def built_in_plan(key: str, level: str) -> dict:
 
 
 # ── rows ─────────────────────────────────────────────────────────────────────
-def _summary(row, answers: list[tuple[int, bool]] | None = None) -> dict:
+def _summary(row, answers: list[tuple[int, bool, bool]] | None = None) -> dict:
     """A lesson as a list row, with what the Study home shows about it.
 
-    `answers` is the learner's first answer to each prediction, (step,
-    correct); a later re-answer doesn't overwrite what they first thought."""
+    `answers` holds, per prediction answered, (step, first answer correct,
+    answered correctly since). What they first thought is what `right`
+    counts; a miss stays a weak spot only until they get it right."""
     lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
     beats = sorted(lesson["beats"], key=lambda b: b["index"]) if lesson else []
     step = row["current_step"]
@@ -137,18 +138,20 @@ def _summary(row, answers: list[tuple[int, bool]] | None = None) -> dict:
             "minutes_left": int(-(-left_s // 60)) if beats else 0,
             "predictions": len(predict_steps),
             "answered": len(answers),
-            "right": sum(1 for _, ok in answers if ok),
-            "missed_steps": [s for s, ok in answers if not ok],
-            "waiting_at_prediction": step in predict_steps and step not in {s for s, _ in answers},
+            "right": sum(1 for _, ok, _ in answers if ok),
+            "missed_steps": [s for s, _, fixed in answers if not fixed],
+            "waiting_at_prediction": step in predict_steps and step not in {s for s, _, _ in answers},
             "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
 
-def _first_answers() -> dict[str, list[tuple[int, bool]]]:
-    out: dict[str, dict[int, bool]] = {}
+def _first_answers() -> dict[str, list[tuple[int, bool, bool]]]:
+    out: dict[str, dict[int, tuple[bool, bool]]] = {}
     for a in db.connect().execute(
             "SELECT lesson_id, step, correct FROM study_attempts WHERE deleted_at IS NULL ORDER BY created_at"):
-        out.setdefault(a["lesson_id"], {}).setdefault(a["step"], bool(a["correct"]))
-    return {k: sorted(v.items()) for k, v in out.items()}
+        steps = out.setdefault(a["lesson_id"], {})
+        first, fixed = steps.get(a["step"], (bool(a["correct"]), False))
+        steps[a["step"]] = (first, fixed or bool(a["correct"]))
+    return {k: [(s, first, fixed) for s, (first, fixed) in sorted(v.items())] for k, v in out.items()}
 
 
 # How far back the Study home's week of activity looks, with a day's slack so

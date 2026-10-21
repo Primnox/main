@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider, sampleAvlLesson } from '@primnox/ui';
-import { BranchCard, LessonPathCard, StartLessonCard } from '../src/app/views/study/StudyCards';
+import { BranchCard, LessonPathCard, StartLessonCard, StatusCard } from '../src/app/views/study/StudyCards';
 import { AskBar, CanvasToolbar, CodeLesson } from '../src/app/views/study/StudyBars';
+import { BOARD_W, fitView } from '../src/app/views/study/StudyCanvas';
 import type { LessonBranch, LessonSummary } from '../src/lib/crs';
 
 const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
@@ -118,5 +119,39 @@ describe('branch card', () => {
     expect(screen.getByRole('region', { name: 'Branch' })).toBeInTheDocument();
     rerender(<PrimnoxFluentProvider><BranchCard branch={branch} number={2} fromLabel="Node 30" refLabels={[]} onRemove={vi.fn()} onSelectRef={vi.fn()} /></PrimnoxFluentProvider>);
     expect(screen.getByRole('region', { name: 'Branch 2' })).toBeInTheDocument();
+  });
+});
+
+describe('canvas first view', () => {
+  it('shows the whole board, centred, when there is room, never past 100%', () => {
+    expect(fitView(1600)).toEqual({ x: Math.round((1600 - BOARD_W) / 2), y: 0, zoom: 1 });
+    expect(fitView(1200)).toEqual({ x: Math.round((1200 - BOARD_W * 0.85) / 2), y: 0, zoom: 0.85 });
+  });
+
+  it('in a narrow window it stays readable and keeps the lesson card on screen', () => {
+    const narrow = fitView(708);
+    expect(narrow.zoom).toBe(0.85);
+    expect(narrow.x + 836 * narrow.zoom).toBeLessThanOrEqual(708); // the card's right edge
+    expect(narrow.x + 20 * narrow.zoom).toBeGreaterThanOrEqual(8); // and the lesson path's left edge
+    const tiny = fitView(400);
+    expect(tiny.zoom).toBe(0.85);
+    expect(Math.round(tiny.x + 576 * tiny.zoom)).toBe(200); // the card centred
+  });
+});
+
+describe('starting and writing a lesson', () => {
+  it('a lesson being written can be stopped', () => {
+    const stop = vi.fn();
+    wrap(<StatusCard busy title="Your local model is planning this lesson" body="0:42 so far." secondary={{ label: 'Stop', run: stop }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it('the start card says which topics are drawn, and how to fix a cloud model', () => {
+    const onManageModels = vi.fn();
+    wrap(<StartLessonCard builtIn={[]} busy={false} error={null} onStart={vi.fn()} needsLocalModel onManageModels={onManageModels} />);
+    expect(screen.getByText(/Drawn and checked step by step: AVL trees/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
+    expect(onManageModels).toHaveBeenCalled();
   });
 });

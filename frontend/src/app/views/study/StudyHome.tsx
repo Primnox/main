@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import {
   STUDY_FONT,
@@ -9,6 +10,7 @@ import {
   type StudyLesson,
 } from '@primnox/ui';
 import type { LessonDetail, LessonSummary } from '../../../lib/crs';
+import { startedLabel } from './StudyCards';
 
 /* The Study home, as the design board's Home screen draws it, from what
  * Primnox actually knows: your lessons, how far along each is, and how your
@@ -93,7 +95,7 @@ const useStyles = makeStyles({
   secHead: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', columnGap: '12px', flexWrap: 'wrap' },
   h2: { margin: 0, fontSize: '18px', fontWeight: 600 },
   secNote: { fontSize: '13px', color: v('text3') },
-  next: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '10px' },
+  next: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '10px' },
   nextCard: {
     padding: '14px', borderRadius: '12px', textAlign: 'left', cursor: 'pointer', fontFamily: STUDY_FONT, color: v('text'),
     backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`,
@@ -107,7 +109,12 @@ const useStyles = makeStyles({
   nextSub: { marginTop: '4px', fontSize: '12px', color: v('text3') },
   nextSubOn: { color: v('brandText') },
   // ── lessons grid ──
-  grid: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '14px' },
+  grid: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' },
+  more: { marginTop: '12px' },
+  notice: {
+    padding: '14px 16px', borderRadius: '12px', backgroundColor: v('alertSoft'), color: v('alertText'),
+    fontSize: '14px', lineHeight: '20px', display: 'flex', alignItems: 'center', columnGap: '14px', rowGap: '10px', flexWrap: 'wrap',
+  },
   lessonCard: {
     overflow: 'hidden', textAlign: 'left', padding: 0, cursor: 'pointer', fontFamily: STUDY_FONT, color: v('text'),
     ':hover': { border: `1px solid ${v('nodeLine')}` },
@@ -257,6 +264,16 @@ function titleFor(r: LessonSummary): string {
   return r.engine ? engineTitle({ title: r.title, level: 'beginner', engine: { name: r.engine }, beats: [] } as StudyLesson) : 'Lesson';
 }
 
+/* Right out of what was answered, and what's still to answer: an unanswered
+   prediction isn't a wrong one. */
+function predictionLine(r: LessonSummary): string {
+  if (!r.predictions) return '';
+  const left = r.predictions - r.answered;
+  const toGo = `${left} prediction${left === 1 ? '' : 's'} to make`;
+  if (!r.answered) return toGo;
+  return `${r.right} of ${r.answered} right${left ? ` · ${left} to go` : ''}`;
+}
+
 function weekOf(answers: number[]): { label: string; count: number; today: boolean }[] {
   const days: { label: string; count: number; today: boolean }[] = [];
   const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
@@ -273,8 +290,11 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 }
 
 export function StudyHome({
-  rows, recentAnswers, continueDetail, onOpen, onNew,
+  rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, onManageModels,
 }: {
+  /* The active model runs in the cloud; lessons are written only on this PC. */
+  needsLocalModel?: boolean;
+  onManageModels?: () => void;
   rows: LessonSummary[];
   recentAnswers: number[];
   continueDetail: LessonDetail | null;
@@ -282,6 +302,7 @@ export function StudyHome({
   onNew: () => void;
 }) {
   const s = useStyles();
+  const [all, setAll] = useState(false);
   const open = rows.filter(unfinished);
   const cont = lessonToContinue(rows);
   const date = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
@@ -294,7 +315,8 @@ export function StudyHome({
   const right = rows.reduce((n, r) => n + r.right, 0);
   const wrong = rows.reduce((n, r) => n + (r.answered - r.right), 0);
   const finished = rows.filter((r) => r.beats > 0 && !unfinished(r) && r.status !== 'generating' && r.status !== 'failed').length;
-  const pct = total ? Math.round((right / total) * 100) : 0;
+  const answered = right + wrong;
+  const pct = answered ? Math.round((right / answered) * 100) : 0;
   const C = 2 * Math.PI * 46;
   const rightLen = total ? (right / total) * C : 0;
   const wrongLen = total ? (wrong / total) * C : 0;
@@ -310,6 +332,13 @@ export function StudyHome({
           <div className={s.date}>{date}</div>
           <h1 className={s.h1}>{cont ? 'Pick up where you left off' : 'What do you want to learn?'}</h1>
         </div>
+
+        {needsLocalModel && (
+          <div className={s.notice} role="note">
+            <span>New lessons are written by a model on this PC, and the one selected runs in the cloud. Lessons you have keep working.</span>
+            {onManageModels && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onManageModels}>Choose a local model</button>}
+          </div>
+        )}
 
         {cont ? (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Continue">
@@ -367,14 +396,14 @@ export function StudyHome({
           <section aria-label="Your lessons">
             <h2 className={s.h2}>Your lessons</h2>
             <div className={s.grid}>
-              {rows.slice(0, GRID).map((r) => {
+              {(all ? rows : rows.slice(0, GRID)).map((r) => {
                 const through = r.beats ? Math.round(((Math.min(r.current_step + 1, r.beats)) / r.beats) * 100) : 0;
                 const missedShare = r.predictions ? ((r.answered - r.right) / r.predictions) * 100 : 0;
                 return (
                   <button key={r.id} type="button" className={mergeClasses(s.card, s.lessonCard)} onClick={() => onOpen(r.id)}>
                     <Art engine={r.engine} />
                     <div className={s.lessonBody}>
-                      <div className={s.kicker}>{titleFor(r)}</div>
+                      <div className={s.kicker}>{titleFor(r)} · {startedLabel(r, rows)}</div>
                       <div className={s.lessonTitle}>{r.title}</div>
                       <div className={s.track} aria-hidden="true">
                         <i className={s.fillBrand} style={{ width: `${through}%` }} />
@@ -382,13 +411,18 @@ export function StudyHome({
                       </div>
                       <div className={s.foot}>
                         <span>{r.status === 'generating' ? 'Being written' : r.status === 'failed' ? 'Couldn’t be written' : `${through}% through`}</span>
-                        <span>{!r.predictions ? '' : r.answered ? `${r.right}/${r.predictions} predictions right` : `${r.predictions} prediction${r.predictions === 1 ? '' : 's'} to make`}</span>
+                        <span>{predictionLine(r)}</span>
                       </div>
                     </div>
                   </button>
                 );
               })}
             </div>
+            {rows.length > GRID && (
+              <button type="button" className={mergeClasses(s.btn, s.small, s.more)} aria-expanded={all} onClick={() => setAll(!all)}>
+                {all ? 'Show fewer' : `Show all ${rows.length} lessons`}
+              </button>
+            )}
           </section>
         )}
       </div>
@@ -397,7 +431,8 @@ export function StudyHome({
         <section className={mergeClasses(s.card, s.pad)} aria-label="Your predictions">
           <div className={s.lbl}>Your predictions</div>
           <div className={s.ringRow}>
-            <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={`${pct} percent of predictions right`}>
+            <svg width="112" height="112" viewBox="0 0 112 112" role="img"
+              aria-label={answered ? `${pct} percent of your answers right` : 'No predictions answered yet'}>
               <circle cx="56" cy="56" r="46" fill="none" stroke={v('track')} strokeWidth="10" />
               {rightLen > 0 && (
                 <circle cx="56" cy="56" r="46" fill="none" stroke={v('brand')} strokeWidth="10" strokeLinecap="round"
@@ -407,12 +442,15 @@ export function StudyHome({
                 <circle cx="56" cy="56" r="46" fill="none" stroke={v('amber')} strokeWidth="10"
                   strokeDasharray={`${wrongLen} ${C}`} strokeDashoffset={-(rightLen + 4)} transform="rotate(-90 56 56)" />
               )}
-              <text x="56" y="54" textAnchor="middle" fill={v('text')} style={{ font: `600 24px ${STUDY_FONT}` }}>{pct}%</text>
-              <text x="56" y="73" textAnchor="middle" fill={v('text3')} style={{ font: `11px ${STUDY_FONT}` }}>right</text>
+              <text x="56" y="54" textAnchor="middle" fill={v('text')} style={{ font: `600 24px ${STUDY_FONT}` }}>{answered ? `${pct}%` : '–'}</text>
+              <text x="56" y="73" textAnchor="middle" fill={v('text3')} style={{ font: `11px ${STUDY_FONT}` }}>{answered ? 'right' : 'no answers'}</text>
             </svg>
             <div>
               <div className={s.big}>{finished} lesson{finished === 1 ? '' : 's'}</div>
-              <div className={s.bigSub}>finished · {right} of {total} predictions right first time</div>
+              <div className={s.bigSub}>
+                finished · {answered ? `${right} of ${answered} answers right first time` : 'no predictions answered yet'}
+                {total > answered ? `, ${total - answered} still to make` : ''}
+              </div>
             </div>
           </div>
           <div className={s.legend}>

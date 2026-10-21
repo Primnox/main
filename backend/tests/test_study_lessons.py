@@ -199,7 +199,22 @@ def test_the_list_says_how_far_along_each_lesson_is_and_how_the_predictions_went
     row = next(r for r in out["lessons"] if r["id"] == lesson["id"])
     assert row["engine"] == "avl"
     assert (row["predictions"], row["answered"], row["right"]) == (len(steps), 2, 1)
-    assert row["missed_steps"] == [steps[0]]  # the first answer counts, not the retry
+    assert row["missed_steps"] == []  # put right since, so no longer a weak spot
     assert row["waiting_at_prediction"] is True
     assert 0 < row["minutes_left"] <= 2
     assert len(out["recent_answers"]) >= 3
+
+
+def test_a_miss_stays_a_weak_spot_until_it_is_answered_right(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    predict = lesson["lesson"]["beats"][step]["beat"]["predict"]
+    wrong = [i for i in range(len(predict["choices"])) if i != predict["answer"]]
+    for choice in wrong:
+        client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": choice})
+    row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == lesson["id"])
+    assert (row["right"], row["missed_steps"]) == (0, [step])
+
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]})
+    row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == lesson["id"])
+    assert (row["right"], row["missed_steps"]) == (0, [])  # fixed, but the first answer still counts

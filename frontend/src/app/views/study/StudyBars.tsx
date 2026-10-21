@@ -214,10 +214,12 @@ export function CanvasToolbar({
         })}
       </div>
       <div className={s.sep} aria-hidden="true" />
-      <button type="button" className={s.seg} onClick={onBranch}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="4" cy="3.5" r="1.5" /><circle cx="4" cy="12.5" r="1.5" /><circle cx="12" cy="6" r="1.5" /><path d="M4 5v6M12 7.5c0 2.5-3 2.5-8 3.5" /></svg>
-        Branch
-      </button>
+      <Tooltip content="Ask a side question about this step" relationship="description" withArrow>
+        <button type="button" className={s.seg} onClick={onBranch}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="4" cy="3.5" r="1.5" /><circle cx="4" cy="12.5" r="1.5" /><circle cx="12" cy="6" r="1.5" /><path d="M4 5v6M12 7.5c0 2.5-3 2.5-8 3.5" /></svg>
+          Branch
+        </button>
+      </Tooltip>
     </div>
   );
 }

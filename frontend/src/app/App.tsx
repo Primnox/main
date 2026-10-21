@@ -197,7 +197,10 @@ function Shell() {
     else newChat();
   }, [conversationsLoaded, conversations, openConversation, newChat]);
 
+  // Clicking Study while already in it goes back to the Study home.
+  const [studyHome, setStudyHome] = useState(0);
   const navigate = (view: RailView) => {
+    if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
     setSettingsOpen(false);
     setActiveView(view);
     setRailOverlay(false);
@@ -340,7 +343,15 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
-              {activeView === 'study' && <StudyView onTitle={setStudyTitle} onSearch={openSearch} />}
+              {activeView === 'study' && <StudyView
+                  onTitle={setStudyTitle}
+                  onSearch={openSearch}
+                  homeSignal={studyHome}
+                  onManageModels={() => {
+                    setSettingsTab('Models');
+                    setSettingsOpen(true);
+                  }}
+                />}
             </>
           )}
         </main>

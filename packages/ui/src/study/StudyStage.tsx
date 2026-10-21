@@ -11,7 +11,7 @@
  * answers or skips, because the beat after it is the reveal.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Spinner, makeStyles, mergeClasses } from '@fluentui/react-components';
+import { Button, Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { BOARD, StudyLinkLine, StudyShape } from './shapes';
 import { STUDY_FONT, STUDY_MONO, useStudyVars, v } from './palette';
 import type { StudyFrame, StudyLesson, StudyObject, StudyStyle } from './types';
@@ -176,6 +176,12 @@ const useStyles = makeStyles({
     '::placeholder': { color: v('text3') },
   },
   note: { padding: '0 18px 14px', fontSize: '12px', color: v('text3'), display: 'flex', alignItems: 'center', columnGap: '8px' },
+  held: { padding: '0 18px 14px', fontSize: '12px', color: v('brandText') },
+  tryGo: {
+    minWidth: 0, height: '30px', padding: '0 10px', borderRadius: '8px', border: `1px solid ${v('line')}`,
+    backgroundColor: v('raised'), color: v('text'), fontFamily: STUDY_FONT, fontSize: '12px', fontWeight: 600,
+    ':hover': { backgroundColor: v('raised'), color: v('text'), border: `1px solid ${v('nodeLine')}` },
+  },
   error: { padding: '0 18px 14px', fontSize: '12px', color: v('alert') },
   connector: { alignSelf: 'center', width: '2px', height: '24px', backgroundColor: v('brandLine') },
   predict: { padding: '16px', display: 'flex', flexDirection: 'column' },
@@ -574,27 +580,33 @@ export function StudyStage({
         </p>
 
         <div className={s.controls}>
-          <Button
-            className={s.ctl}
-            icon={<PrevIcon />}
-            onClick={previous}
-            disabled={beatIndex === 0 && stepIndex === 0}
-            aria-label="Previous step"
-          />
-          <Button
-            className={mergeClasses(s.ctl, s.play)}
-            icon={playing ? <PauseIcon /> : <PlayIcon />}
-            onClick={() => setPlaying(!playing)}
-            disabled={!playing && (atEnd || heldAtPrediction)}
-            aria-label={playing ? 'Pause' : 'Play'}
-          />
-          <Button
-            className={s.ctl}
-            icon={<NextIcon />}
-            onClick={next}
-            disabled={atEnd || heldAtPrediction}
-            aria-label="Next step"
-          />
+          <Tooltip content="Previous step (←)" relationship="description" withArrow>
+            <Button
+              className={s.ctl}
+              icon={<PrevIcon />}
+              onClick={previous}
+              disabled={beatIndex === 0 && stepIndex === 0}
+              aria-label="Previous step"
+            />
+          </Tooltip>
+          <Tooltip content={playing ? 'Pause' : 'Play the lesson'} relationship="description" withArrow>
+            <Button
+              className={mergeClasses(s.ctl, s.play)}
+              icon={playing ? <PauseIcon /> : <PlayIcon />}
+              onClick={() => setPlaying(!playing)}
+              disabled={!playing && (atEnd || heldAtPrediction)}
+              aria-label={playing ? 'Pause' : 'Play'}
+            />
+          </Tooltip>
+          <Tooltip content="Next step (→)" relationship="description" withArrow>
+            <Button
+              className={s.ctl}
+              icon={<NextIcon />}
+              onClick={next}
+              disabled={atEnd || heldAtPrediction}
+              aria-label="Next step"
+            />
+          </Tooltip>
           <div className={s.bars} role="group" aria-label="Lesson steps">
             {beats.map((b, i) => (
               <button
@@ -620,10 +632,16 @@ export function StudyStage({
                 onChange={(e) => setTryValue(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitTry(); } }}
               />
+              {tryValue.trim() && (
+                <Button className={s.tryGo} onClick={() => void submitTry()} disabled={trying || pending}>Add</Button>
+              )}
             </label>
           )}
         </div>
         {tryError && <div className={s.error} role="alert">{tryError}</div>}
+        {heldAtPrediction && !pending && (
+          <div className={s.held}>Answer the prediction below, or skip it, to go on.</div>
+        )}
         {trying && (
           <div className={s.note} role="status"><Spinner size="extra-tiny" />Working out the new steps…</div>
         )}
@@ -675,6 +693,18 @@ export function StudyStage({
                       ? 'Right. Watch it happen next.'
                       : `Not quite. The answer is ${predict.choices[correct]?.text}. Watch why next.`}
                 </span>
+                {answered !== correct && (
+                  <Button
+                    className={s.skip}
+                    onClick={() => {
+                      const rest = { ...answers };
+                      delete rest[beatIndex];
+                      setAnswers(rest);
+                    }}
+                  >
+                    Try again
+                  </Button>
+                )}
               </div>
             )}
           </section>

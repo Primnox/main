@@ -149,10 +149,14 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch }: {
+export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   onTitle?: (node: ReactNode | null) => void;
   /* Opens the app's search, from the search box the home puts in the title bar. */
   onSearch?: () => void;
+  /* Changes when the rail's Study item is clicked while Study is open. */
+  homeSignal?: number;
+  /* Opens Settings › Models, for when the active model isn't a local one. */
+  onManageModels?: () => void;
 } = {}) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -178,6 +182,7 @@ export function StudyView({ onTitle, onSearch }: {
   // Bumped to remount the card at a beat picked from elsewhere on the canvas.
   const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
   const stepTimer = useRef<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   const refresh = useCallback(async () => {
     try {
@@ -242,6 +247,17 @@ export function StudyView({ onTitle, onSearch }: {
     }, POLL_MS);
     return () => window.clearInterval(timer);
   }, [detail?.id, detail?.status, refresh]);
+
+  /* While a lesson is written, say how long it has taken: a minute of
+     silence reads as broken. */
+  useEffect(() => {
+    if (detail?.status !== 'generating') return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [detail?.status]);
+  const elapsed = detail?.status === 'generating' && detail.created_at
+    ? (() => { const s = Math.max(0, Math.round((now - detail.created_at) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; })()
+    : null;
 
   const lesson = detail?.lesson ?? null;
   const beats = useMemo(() => [...(lesson?.beats ?? [])].sort((a, b) => a.index - b.index), [lesson]);
@@ -333,6 +349,13 @@ export function StudyView({ onTitle, onSearch }: {
       const studied = studiedTitles.some((t) => t.includes(name.toLowerCase().split(' ')[0]));
       return { name, state: studied ? 'done' : 'now', note: studied ? 'Studied' : 'Not yet' };
     });
+
+  const firstSignal = useRef(homeSignal);
+  useEffect(() => {
+    if (homeSignal !== firstSignal.current) goHome();
+    // goHome only reads setters and refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeSignal]);
 
   // ── actions ───────────────────────────────────────────────────────────────
   const goHome = () => {
@@ -433,11 +456,12 @@ export function StudyView({ onTitle, onSearch }: {
   const addNote = () => {
     if (!detail) return;
     const c = canvas.current?.viewCenter() ?? { x: COL.note.x, y: COL.note.y };
-    const free = notes.length === 0;
+    const free = notes.length === 0 && (canvas.current?.shows(COL.note.x, COL.note.y, COL.note.w, COL.note.h) ?? true);
     const note: LessonCanvasObject = {
       id: `co_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       kind: 'note',
-      // The first note goes where the board keeps it; later ones where you are looking.
+      // The first note goes where the board keeps it, if that's on screen;
+      // otherwise, and for later ones, where you are looking.
       x: free ? COL.note.x : c.x - COL.note.w / 2,
       y: free ? COL.note.y : c.y - COL.note.h / 2,
       w: COL.note.w,
@@ -518,6 +542,8 @@ export function StudyView({ onTitle, onSearch }: {
   if (starting || !detail) {
     middle = (
       <StartLessonCard
+        needsLocalModel={activeProfile ? !local : false}
+        onManageModels={onManageModels}
         builtIn={builtIn}
         busy={busy}
         error={startError}
@@ -548,7 +574,14 @@ export function StudyView({ onTitle, onSearch }: {
       );
     }
   } else if (generating) {
-    middle = <StatusCard busy title="Your local model is planning this lesson" body="The first step usually takes a little while. Steps appear here as they are written." />;
+    middle = (
+      <StatusCard
+        busy
+        title="Your local model is planning this lesson"
+        body={`Usually a minute or two on this PC; steps appear here as they're written.${elapsed !== null ? ` ${elapsed} so far.` : ''}`}
+        secondary={{ label: 'Stop', run: () => void removeLesson() }}
+      />
+    );
   } else {
     middle = (
       <StatusCard
@@ -569,6 +602,8 @@ export function StudyView({ onTitle, onSearch }: {
             rows={rows}
             recentAnswers={recentAnswers}
             continueDetail={contId && contId === detail?.id ? detail : contDetail}
+            needsLocalModel={activeProfile ? !local : false}
+            onManageModels={onManageModels}
             onOpen={openLesson}
             onNew={newLesson}
           />

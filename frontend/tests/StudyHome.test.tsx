@@ -48,7 +48,8 @@ describe('study home', () => {
     expect(within(next).queryByText('Finish Merge sort')).not.toBeInTheDocument();
     const grid = screen.getByRole('region', { name: 'Your lessons' });
     expect(within(grid).getByText('100% through')).toBeInTheDocument();
-    expect(within(grid).getByText('1/2 predictions right')).toBeInTheDocument();
+    expect(within(grid).getByText('1 of 2 right')).toBeInTheDocument();
+    expect(within(grid).getAllByText('3 predictions to make')).toHaveLength(1);
   });
 
   it('a missed prediction is a weak spot whose Fix opens that step', () => {
@@ -59,8 +60,9 @@ describe('study home', () => {
     expect(within(spots).getByText('1 of 2 predictions right')).toBeInTheDocument();
     fireEvent.click(within(spots).getByRole('button', { name: 'Fix Merge sort' }));
     expect(onOpen).toHaveBeenCalledWith('c', 4);
-    expect(screen.getByRole('img', { name: '33 percent of predictions right' })).toBeInTheDocument();
-    expect(screen.getByText(/1 of 3 predictions right first time/)).toBeInTheDocument();
+    // Of what was answered: an unanswered prediction isn't a wrong one.
+    expect(screen.getByRole('img', { name: '50 percent of your answers right' })).toBeInTheDocument();
+    expect(screen.getByText(/1 of 2 answers right first time, 1 still to make/)).toBeInTheDocument();
   });
 
   it('with no lessons it asks what to learn instead of inventing progress', () => {
@@ -84,5 +86,32 @@ describe('study home', () => {
     const detail = { ...lesson({ current_step: 2 }), lesson: sampleAvlLesson, attempts: [], branches: [], objects: [], try_value: null } as LessonDetail;
     const { container } = wrap(<StudyHome {...props} rows={[lesson({ current_step: 2 })]} continueDetail={detail} />);
     expect(container.querySelectorAll('[data-study-home] svg [data-object-id]').length).toBeGreaterThan(0);
+  });
+
+  it('shows every lesson on request, with dates to tell the same titles apart', () => {
+    const rows = Array.from({ length: 8 }, (_, i) => lesson({ id: `l${i}`, created_at: Date.UTC(2026, 9, 10 + i, 12) }));
+    wrap(<StudyHome {...props} rows={rows} />);
+    const grid = screen.getByRole('region', { name: 'Your lessons' });
+    expect(within(grid).getAllByRole('button', { name: /AVL rotations/ })).toHaveLength(6);
+    fireEvent.click(within(grid).getByRole('button', { name: 'Show all 8 lessons' }));
+    expect(within(grid).getAllByRole('button', { name: /AVL rotations/ })).toHaveLength(8);
+    // Same title, different days: the date tells them apart.
+    expect(within(grid).getAllByText(/^AVL tree · (\d+ Oct|Oct \d+)$/).length).toBe(8);
+  });
+
+  it('says when the selected model can’t write lessons, with the way to fix it', () => {
+    const onManageModels = vi.fn();
+    wrap(<StudyHome {...props} rows={[lesson({})]} needsLocalModel onManageModels={onManageModels} />);
+    expect(screen.getByRole('note')).toHaveTextContent(/runs in the cloud/);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
+    expect(onManageModels).toHaveBeenCalled();
+  });
+
+  it('lessons with the same title started the same day also show the time', () => {
+    const rows = [lesson({ id: 'a', created_at: Date.UTC(2026, 9, 20, 9, 5) }), lesson({ id: 'b', created_at: Date.UTC(2026, 9, 20, 15, 40) })];
+    wrap(<StudyHome {...props} rows={rows} />);
+    const kickers = within(screen.getByRole('region', { name: 'Your lessons' })).getAllByText(/^AVL tree · /).map((e) => e.textContent);
+    expect(new Set(kickers).size).toBe(2);
+    expect(kickers.every((k) => /\d:\d\d/.test(k ?? ''))).toBe(true);
   });
 });
