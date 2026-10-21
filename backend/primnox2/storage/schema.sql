@@ -858,3 +858,24 @@ CREATE TABLE IF NOT EXISTS study_canvas_objects (
 );
 CREATE INDEX IF NOT EXISTS idx_study_canvas_objects_lesson ON study_canvas_objects(lesson_id)
     WHERE deleted_at IS NULL;
+
+-- Study courses: a name, a code, a subject and an exam date, with the lessons
+-- in them (study/courses.py). A lesson's course is a row in the link table,
+-- not a column on study_lessons, so these are pure additions: created here on
+-- start, with no version bump and nothing to migrate.
+CREATE TABLE IF NOT EXISTS study_courses (
+    id          TEXT    PRIMARY KEY,
+    name        TEXT    NOT NULL,
+    code        TEXT    NOT NULL DEFAULT '',
+    subject     TEXT    NOT NULL DEFAULT 'other',
+    exam_at     INTEGER,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE TABLE IF NOT EXISTS study_course_lessons (
+    lesson_id   TEXT    PRIMARY KEY,
+    course_id   TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_course_lessons_course ON study_course_lessons(course_id);

@@ -150,7 +150,7 @@ describe('starting and writing a lesson', () => {
   it('the start card says which topics are drawn, and how to fix a cloud model', () => {
     const onManageModels = vi.fn();
     wrap(<StartLessonCard builtIn={[]} busy={false} error={null} onStart={vi.fn()} needsLocalModel onManageModels={onManageModels} />);
-    expect(screen.getByText(/Drawn and checked step by step: AVL trees/)).toBeInTheDocument();
+    expect(screen.getByText(/Computed step by step, so every state is right: AVL trees/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
     expect(onManageModels).toHaveBeenCalled();
   });

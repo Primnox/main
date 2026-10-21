@@ -9,7 +9,7 @@ import {
   studyVar as v,
   type StudyLesson,
 } from '@primnox/ui';
-import type { LessonDetail, LessonSummary } from '../../../lib/crs';
+import type { LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
 
 /* The Study home, as the design board's Home screen draws it, from what
@@ -111,6 +111,18 @@ const useStyles = makeStyles({
   // ── lessons grid ──
   grid: { marginTop: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '14px' },
   more: { marginTop: '12px' },
+  newCourse: {
+    minHeight: '150px', padding: '20px', borderRadius: '16px', border: `1px dashed ${v('line')}`, backgroundColor: 'transparent',
+    color: v('text2'), fontFamily: STUDY_FONT, fontSize: '14px', lineHeight: '20px', textAlign: 'left', cursor: 'pointer',
+    display: 'flex', flexDirection: 'column', justifyContent: 'center', rowGap: '6px',
+    ':hover': { border: `1px dashed ${v('nodeLine')}`, color: v('text') },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '2px' },
+  },
+  newCourseTitle: { fontWeight: 600, color: v('text') },
+  pageHead: { display: 'flex', flexDirection: 'column', rowGap: '8px' },
+  examLine: { fontSize: '14px', color: v('text2') },
+  examSoon: { color: v('amber') },
+  emptyCard: { padding: '22px', fontSize: '14px', lineHeight: '21px', color: v('text2') },
   notice: {
     padding: '14px 16px', borderRadius: '12px', backgroundColor: v('alertSoft'), color: v('alertText'),
     fontSize: '14px', lineHeight: '20px', display: 'flex', alignItems: 'center', columnGap: '14px', rowGap: '10px', flexWrap: 'wrap',
@@ -154,7 +166,8 @@ const useStyles = makeStyles({
 /* ── card art, one per engine, in the board's style ─────────────────────── */
 function Art({ engine }: { engine: string | null }) {
   const s = useStyles();
-  const tone = engine === 'sorting' ? 'amber' : engine === 'search' || engine === 'linear' ? 'teal' : 'brand';
+  const tone = engine === 'sorting' || engine === 'sequence' ? 'amber'
+    : engine === 'search' || engine === 'linear' || engine === 'diagram' ? 'teal' : 'brand';
   const bg = tone === 'amber' ? v('artAmber') : tone === 'teal' ? v('artTeal') : v('artBrand');
   const ink = tone === 'amber' ? v('artAmberInk') : tone === 'teal' ? v('artTealInk') : v('artBrandInk');
   let glyph;
@@ -187,6 +200,24 @@ function Art({ engine }: { engine: string | null }) {
           <g stroke={ink} strokeWidth="1.5" fill="none"><path d="M70 30 L120 22 L170 36 M70 30 L96 70 L150 74 L170 36 M120 22 L150 74" /></g>
           <g fill={v('brand')}>{[[70, 30], [120, 22], [170, 36], [96, 70], [150, 74]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="5" />)}</g>
         </>
+      );
+      break;
+    case 'diagram':
+      glyph = (
+        <g fill="none" stroke={ink} strokeWidth="1.5">
+          <rect x="34" y="38" width="44" height="20" rx="4" /><rect x="98" y="22" width="44" height="20" rx="4" />
+          <rect x="98" y="54" width="44" height="20" rx="4" /><rect x="162" y="38" width="44" height="20" rx="4" />
+          <path d="M78 48h10l10-16M88 48l10 16M142 32l20 12M142 64l20-12" />
+        </g>
+      );
+      break;
+    case 'sequence':
+      glyph = (
+        <g fill="none" stroke={ink} strokeWidth="1.5">
+          <rect x="62" y="12" width="40" height="14" rx="3" /><rect x="138" y="12" width="40" height="14" rx="3" />
+          <path d="M82 26v62M158 26v62" strokeDasharray="3 4" />
+          <path d="M82 40h76M152 36l6 4-6 4M158 56H82M88 52l-6 4 6 4M82 72h76M152 68l6 4-6 4" />
+        </g>
       );
       break;
     default:
@@ -253,6 +284,115 @@ function Miniature({ detail }: { detail: LessonDetail | null }) {
   );
 }
 
+/* ── subject art for course cards ────────────────────────────────────────── */
+function SubjectArt({ subject }: { subject: string }) {
+  const s = useStyles();
+  if (subject === 'computer_science') return <Art engine="avl" />;
+  const amber = ['maths', 'economics', 'history'].includes(subject);
+  const teal = ['physics', 'chemistry', 'biology'].includes(subject);
+  const bg = amber ? v('artAmber') : teal ? v('artTeal') : v('artBrand');
+  const ink = amber ? v('artAmberInk') : teal ? v('artTealInk') : v('artBrandInk');
+  let glyph;
+  switch (subject) {
+    case 'maths': // the board's own course art for discrete maths
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><circle cx="100" cy="48" r="28" /><circle cx="140" cy="48" r="28" /><path d="M40 20h20v20H40zM180 56h20v20h-20z" /></g>;
+      break;
+    case 'physics':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><path d="M30 48c15-30 30 30 45 0s30 30 45 0 30 30 45 0 30 30 45 0" /><circle cx="120" cy="48" r="4" fill={ink} /></g>;
+      break;
+    case 'chemistry':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><path d="M100 30l17-10 17 10v20l-17 10-17-10z" /><path d="M134 50l17 10v20M100 50l-17 10" /></g>;
+      break;
+    case 'biology':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><ellipse cx="120" cy="48" rx="46" ry="28" /><circle cx="108" cy="44" r="10" /><circle cx="140" cy="56" r="4" /><circle cx="134" cy="36" r="3" /></g>;
+      break;
+    case 'economics':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><path d="M50 80V20M50 80h140" /><path d="M60 70l30-20 25 10 30-28 30 12" /></g>;
+      break;
+    case 'history':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><path d="M40 48h160" />{[60, 100, 140, 180].map((x) => <circle key={x} cx={x} cy="48" r="5" fill={x === 140 ? ink : 'none'} />)}</g>;
+      break;
+    case 'languages':
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><rect x="70" y="22" width="60" height="36" rx="8" /><path d="M86 58l-6 14 18-14" /><rect x="120" y="40" width="50" height="30" rx="8" /></g>;
+      break;
+    default:
+      glyph = <g stroke={ink} strokeWidth="1.5" fill="none"><rect x="80" y="24" width="80" height="48" rx="6" /><path d="M92 40h56M92 52h40" /></g>;
+  }
+  return (
+    <svg className={s.art} width="100%" height="96" viewBox="0 0 240 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ backgroundColor: bg }}>
+      {glyph}
+    </svg>
+  );
+}
+
+/* "Exam in 12 days", with the number of whole days counted from today. */
+export function examLabel(examAt: number | null, now = Date.now()): string {
+  if (examAt === null) return '';
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((new Date(examAt).setHours(0, 0, 0, 0) - today.getTime()) / 86400000);
+  if (days > 1) return `Exam in ${days} days`;
+  if (days === 1) return 'Exam tomorrow';
+  if (days === 0) return 'Exam today';
+  return `Exam was ${new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(examAt))}`;
+}
+
+const through = (r: LessonSummary) => (r.beats ? Math.round((Math.min(r.current_step + 1, r.beats) / r.beats) * 100) : 0);
+
+function LessonCard({ r, rows, course, onOpen }: {
+  r: LessonSummary; rows: LessonSummary[]; course?: StudyCourse; onOpen: (id: string) => void;
+}) {
+  const s = useStyles();
+  const pct = through(r);
+  const missedShare = r.predictions ? ((r.answered - r.right) / r.predictions) * 100 : 0;
+  return (
+    <button type="button" className={mergeClasses(s.card, s.lessonCard)} onClick={() => onOpen(r.id)}>
+      <Art engine={r.engine} />
+      <div className={s.lessonBody}>
+        <div className={s.kicker}>
+          {course ? `${course.code || course.name} · ` : ''}{titleFor(r)} · {startedLabel(r, rows)}
+        </div>
+        <div className={s.lessonTitle}>{r.title}</div>
+        <div className={s.track} aria-hidden="true">
+          <i className={s.fillBrand} style={{ width: `${pct}%` }} />
+          <i className={s.fillAmber} style={{ width: `${Math.min(missedShare, 100 - pct)}%` }} />
+        </div>
+        <div className={s.foot}>
+          <span>{r.status === 'generating' ? 'Being written' : r.status === 'failed' ? 'Couldn’t be written' : `${pct}% through`}</span>
+          <span>{predictionLine(r)}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function CourseCard({ course, lessons, onOpen }: { course: StudyCourse; lessons: LessonSummary[]; onOpen: () => void }) {
+  const s = useStyles();
+  const made = lessons.filter((r) => r.beats > 0);
+  const pct = made.length ? Math.round(made.reduce((n, r) => n + through(r), 0) / made.length) : 0;
+  const predictions = lessons.reduce((n, r) => n + r.predictions, 0);
+  const missed = lessons.reduce((n, r) => n + (r.answered - r.right), 0);
+  const missedShare = predictions ? (missed / predictions) * 100 : 0;
+  const exam = examLabel(course.exam_at);
+  return (
+    <button type="button" className={mergeClasses(s.card, s.lessonCard)} onClick={onOpen}>
+      <SubjectArt subject={course.subject} />
+      <div className={s.lessonBody}>
+        <div className={s.kicker}>{course.code || course.subject_label}</div>
+        <div className={s.lessonTitle}>{course.name}</div>
+        <div className={s.track} aria-hidden="true">
+          <i className={s.fillBrand} style={{ width: `${pct}%` }} />
+          <i className={s.fillAmber} style={{ width: `${Math.min(missedShare, 100 - pct)}%` }} />
+        </div>
+        <div className={s.foot}>
+          <span>{lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}</span>
+          <span>{exam}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 const unfinished = (r: LessonSummary) =>
   r.beats > 0 && r.status !== 'generating' && r.status !== 'failed' && (r.current_step < r.beats - 1 || r.waiting_at_prediction);
@@ -291,7 +431,11 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 
 export function StudyHome({
   rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, onManageModels,
+  courses = [], onOpenCourse, onNewCourse,
 }: {
+  courses?: StudyCourse[];
+  onOpenCourse?: (id: string) => void;
+  onNewCourse?: () => void;
   /* The active model runs in the cloud; lessons are written only on this PC. */
   needsLocalModel?: boolean;
   onManageModels?: () => void;
@@ -392,31 +536,33 @@ export function StudyHome({
           </section>
         )}
 
+        {onNewCourse && (
+          <section aria-label="Your courses">
+            <div className={s.secHead}>
+              <h2 className={s.h2}>Your courses</h2>
+              {courses.length > 0 && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onNewCourse}>New course</button>}
+            </div>
+            <div className={s.grid}>
+              {courses.map((c) => (
+                <CourseCard key={c.id} course={c} lessons={rows.filter((r) => r.course_id === c.id)} onOpen={() => onOpenCourse?.(c.id)} />
+              ))}
+              {courses.length === 0 && (
+                <button type="button" className={s.newCourse} onClick={onNewCourse}>
+                  <span className={s.newCourseTitle}>Add a course</span>
+                  <span>Group lessons by course: a name, a code like MA 204, its subject and the exam date. Lessons you start in it are planned for that subject.</span>
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+
         {rows.length > 0 && (
           <section aria-label="Your lessons">
             <h2 className={s.h2}>Your lessons</h2>
             <div className={s.grid}>
-              {(all ? rows : rows.slice(0, GRID)).map((r) => {
-                const through = r.beats ? Math.round(((Math.min(r.current_step + 1, r.beats)) / r.beats) * 100) : 0;
-                const missedShare = r.predictions ? ((r.answered - r.right) / r.predictions) * 100 : 0;
-                return (
-                  <button key={r.id} type="button" className={mergeClasses(s.card, s.lessonCard)} onClick={() => onOpen(r.id)}>
-                    <Art engine={r.engine} />
-                    <div className={s.lessonBody}>
-                      <div className={s.kicker}>{titleFor(r)} · {startedLabel(r, rows)}</div>
-                      <div className={s.lessonTitle}>{r.title}</div>
-                      <div className={s.track} aria-hidden="true">
-                        <i className={s.fillBrand} style={{ width: `${through}%` }} />
-                        <i className={s.fillAmber} style={{ width: `${Math.min(missedShare, 100 - through)}%` }} />
-                      </div>
-                      <div className={s.foot}>
-                        <span>{r.status === 'generating' ? 'Being written' : r.status === 'failed' ? 'Couldn’t be written' : `${through}% through`}</span>
-                        <span>{predictionLine(r)}</span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {(all ? rows : rows.slice(0, GRID)).map((r) => (
+                <LessonCard key={r.id} r={r} rows={rows} course={courses.find((c) => c.id === r.course_id)} onOpen={onOpen} />
+              ))}
             </div>
             {rows.length > GRID && (
               <button type="button" className={mergeClasses(s.btn, s.small, s.more)} aria-expanded={all} onClick={() => setAll(!all)}>
@@ -493,6 +639,83 @@ export function StudyHome({
               </div>
             ))}
           </div>
+        </section>
+      </aside>
+    </div>
+  );
+}
+
+/* ── a course ────────────────────────────────────────────────────────────── */
+export function StudyCoursePage({
+  course, rows, onOpen, onNewLesson, onEdit, onDelete,
+}: {
+  course: StudyCourse;
+  /* This course's lessons. */
+  rows: LessonSummary[];
+  onOpen: (id: string, step?: number) => void;
+  onNewLesson: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const s = useStyles();
+  const [confirm, setConfirm] = useState(false);
+  const exam = examLabel(course.exam_at);
+  const soon = course.exam_at !== null && course.exam_at - Date.now() < 7 * 86400000 && course.exam_at > Date.now() - 86400000;
+  const missed = rows.filter((r) => r.missed_steps.length > 0);
+  return (
+    <div className={s.main} data-study-course={course.id}>
+      <div className={s.col}>
+        <div className={s.pageHead}>
+          <div className={s.date}>{[course.code, course.subject_label].filter(Boolean).join(' · ')}</div>
+          <h1 className={s.h1} style={{ margin: 0 }}>{course.name}</h1>
+          {exam && <div className={mergeClasses(s.examLine, soon && s.examSoon)}>{exam}</div>}
+          <div className={s.actions}>
+            <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={onNewLesson}>Start a lesson in this course</button>
+            <button type="button" className={s.btn} onClick={onEdit}>Edit course</button>
+            {confirm ? (
+              <>
+                <button type="button" className={s.btn} style={{ color: 'var(--st-alert)' }} onClick={onDelete}>Delete it; keep the lessons</button>
+                <button type="button" className={s.btn} onClick={() => setConfirm(false)}>Cancel</button>
+              </>
+            ) : (
+              <button type="button" className={s.btn} onClick={() => setConfirm(true)}>Delete course</button>
+            )}
+          </div>
+        </div>
+
+        <section aria-label="Lessons in this course">
+          <h2 className={s.h2}>Lessons</h2>
+          {rows.length ? (
+            <div className={s.grid}>
+              {rows.map((r) => <LessonCard key={r.id} r={r} rows={rows} onOpen={onOpen} />)}
+            </div>
+          ) : (
+            <div className={mergeClasses(s.card, s.emptyCard)} style={{ marginTop: 14 }}>
+              No lessons yet. Start one and your local model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}.
+            </div>
+          )}
+        </section>
+      </div>
+
+      <aside className={s.aside}>
+        <section className={mergeClasses(s.card, s.pad)} aria-label="Weak spots">
+          <div className={s.lbl}>Weak spots in this course</div>
+          {missed.length ? (
+            <div className={s.spots}>
+              {missed.slice(0, 5).map((r) => (
+                <div key={r.id} className={s.spot}>
+                  <span className={s.spotDot} style={{ backgroundColor: r.right * 2 < r.answered ? v('alert') : v('amber') }} />
+                  <div className={s.spotText}>
+                    <div className={s.spotTitle}>{r.title}</div>
+                    <div className={s.spotSub}>{r.right} of {r.answered} predictions right</div>
+                  </div>
+                  <button type="button" className={mergeClasses(s.btn, s.small)} aria-label={`Fix ${r.title}`} onClick={() => onOpen(r.id, r.missed_steps[0])}>Fix</button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className={s.empty}>Nothing yet. A prediction you get wrong in this course shows up here.</div>
+          )}
         </section>
       </aside>
     </div>

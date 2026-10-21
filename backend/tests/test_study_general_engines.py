@@ -206,3 +206,52 @@ def test_the_outline_prompt_offers_the_general_engines():
                                       max_objects=12, max_beats=8)[0]["content"]
     assert "diagram:" in system and "sequence:" in system
     assert "about computer science" not in system
+
+
+# ── what the model writes, tidied before it runs ─────────────────────────────
+def test_a_diagram_written_boxes_first_is_regrown_box_by_arrow():
+    from primnox2.study.engines.diagram import grow_order
+    ops = [{"op": "add", "args": {"id": i, "label": i.title()}} for i in ("new", "ready", "running", "lonely")]
+    ops += [{"op": "connect", "args": {"from": "new", "to": "ready"}},
+            {"op": "connect", "args": {"from": "ready", "to": "running"}}]
+    grown = grow_order(ops)
+    assert [(o["op"], o["args"].get("id") or o["args"]["to"]) for o in grown] == [
+        ("add", "lonely"), ("add", "new"), ("add", "ready"), ("connect", "ready"),
+        ("add", "running"), ("connect", "running")]
+    before = engines.run("diagram", [(o["op"], o["args"]) for o in ops])[-1].state
+    after = engines.run("diagram", [(o["op"], o["args"]) for o in grown])[-1].state
+    assert sorted(p["id"] for p in before["parts"]) == sorted(p["id"] for p in after["parts"])
+    assert before["links"] == after["links"]
+
+
+def test_a_diagram_with_no_arrows_goes_back_to_the_model():
+    from primnox2.study.generate import _check_engine
+    raw = {"name": "diagram", "params": {}, "ops": [{"op": "add", "args": {"id": "cpu", "label": "CPU"}},
+                                                    {"op": "add", "args": {"id": "ram", "label": "RAM"}}]}
+    engine, problem = _check_engine(raw, 40)
+    assert engine is None and "needs arrows" in problem
+    raw["ops"].append({"op": "connect", "args": {"from": "cpu", "to": "ram", "label": "reads"}})
+    engine, problem = _check_engine(raw, 40)
+    assert problem is None and [o["op"] for o in engine["ops"]] == ["add", "add", "connect"]
+
+
+def test_a_long_part_label_wraps_to_a_taller_box_not_a_wider_one():
+    assert layout.part_lines("CPU") == ["CPU"]
+    assert layout.part_lines("Carbon Dioxide (CO2)") == ["Carbon", "Dioxide (CO2)"]  # the narrowest split
+    ops = [("add", {"id": "co2", "label": "Carbon Dioxide (CO2)"}), ("add", {"id": "leaf", "label": "Leaf"}),
+           ("connect", {"from": "co2", "to": "leaf"})]
+    objects, _ = layout.engine_scene("diagram", engines.run("diagram", ops)[-1].state)
+    co2 = next(o for o in objects if o.id == "d:co2")
+    assert co2.w < len("Carbon Dioxide (CO2)") * layout.PART_CHAR_W
+    assert co2.h > shapes.SHAPES["part"].size[1]
+
+
+def test_narration_on_a_diagram_adds_no_notes_beside_it():
+    from primnox2.study.generate import _merge
+    msgs = prompts.narration_messages(title="t", level="beginner", brief=None, goal="", steps=["Add CPU."],
+                                      drawn=["d:cpu"], sources=None, max_words=40, can_draw=False)
+    assert "leave draw and connect empty" in msgs[0]["content"]
+    beat = {"say": "x", "draw": [], "connect": [], "highlight": [], "sources": [], "defines": []}
+    merged = _merge(beat, {"say": "The CPU asks first.", "draw": [{"id": "n", "shape": "label", "text": "fast"}],
+                           "connect": [], "highlight": ["d:cpu"]}, can_draw=False)
+    assert merged["draw"] == [] and merged["highlight"] == ["d:cpu"] and merged["say"] == "The CPU asks first."

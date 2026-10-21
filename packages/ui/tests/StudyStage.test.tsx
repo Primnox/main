@@ -18,7 +18,12 @@ import {
   type StudyLesson,
 } from '../src';
 
+import diagramFixture from './fixtures/sample-diagram.json';
+import sequenceFixture from './fixtures/sample-sequence.json';
+
 const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
+const diagramLesson = diagramFixture as unknown as StudyLesson;
+const sequenceLesson = sequenceFixture as unknown as StudyLesson;
 const objectIds = (container: HTMLElement) =>
   [...container.querySelectorAll('[data-object-id]')].map((el) => el.getAttribute('data-object-id'));
 const node = (container: HTMLElement, id: string) =>
@@ -363,5 +368,28 @@ describe('strokes', () => {
     expect(wrapText('Left side is two levels taller', 176, 8.4)).toEqual(['Left side is two', 'levels taller']);
     expect(wrapText('short', 176, 8.4)).toEqual(['short']);
     expect(wrapText('', 176, 8.4)).toEqual([]);
+  });
+
+  it('a diagram draws named parts and labelled arrows, the newest in brand, and says the content is the model’s', () => {
+    const last = diagramLesson.beats.length - 1;
+    const { container } = wrap(<StudyStage lesson={diagramLesson} initialBeat={last} />);
+    expect(screen.getByText('From your model, laid out by Primnox')).toBeInTheDocument();
+    const parts = [...container.querySelectorAll('[data-shape="part"]')].map((g) => g.textContent);
+    expect(parts).toEqual(expect.arrayContaining(['CPU', 'Cache', 'Main memory', 'Disk']));
+    const arrows = [...container.querySelectorAll('[data-link]')];
+    expect(arrows.map((a) => a.getAttribute('data-directed'))).toEqual(['true', 'true', 'true']);
+    expect(arrows.map((a) => a.textContent)).toEqual(['asks first', 'on a miss', 'page fault']);
+    expect(arrows.filter((a) => a.getAttribute('data-tone') === 'now')).toHaveLength(1);
+  });
+
+  it('a sequence draws actors and lifelines, and only the actors can be asked about', () => {
+    const { container } = wrap(<StudyStage lesson={sequenceLesson} initialBeat={2} onSelect={() => undefined} />);
+    expect(container.querySelectorAll('[data-shape="lifeline"] line')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Client' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Server' })).toBeInTheDocument();
+    const anchors = [...container.querySelectorAll('[data-shape="anchor"]')];
+    expect(anchors.length).toBe(6);
+    expect(anchors.every((a) => !a.hasAttribute('role'))).toBe(true);
+    expect([...container.querySelectorAll('[data-link]')].map((a) => a.textContent)).toEqual(['SYN', 'SYN-ACK', 'ACK']);
   });
 });

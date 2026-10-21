@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { STUDY_FONT, STUDY_MONO, studyVar as v } from '@primnox/ui';
-import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary } from '../../../lib/crs';
+import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
 
 /* The cards on the lesson canvas, drawn as the design board draws them:
  * lesson path, source excerpt, branch, related concepts, sticky note, and the
@@ -181,6 +181,12 @@ const useStyles = makeStyles({
   statusTitle: { fontWeight: 600, fontSize: '14px', color: v('text') },
   error: { marginTop: '8px', fontSize: '12px', color: v('alert') },
   drawn: { marginTop: '10px', fontSize: '12px', lineHeight: '18px', color: v('text3') },
+  courseRow: { marginTop: '12px', display: 'flex', alignItems: 'center', columnGap: '8px', fontSize: '13px', color: v('text2') },
+  select: {
+    height: '32px', minWidth: 0, flex: 1, maxWidth: '280px', borderRadius: '8px', border: `1px solid ${v('line')}`,
+    backgroundColor: v('input'), color: v('text'), fontFamily: STUDY_FONT, fontSize: '13px', padding: '0 8px',
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
+  },
   needsModel: {
     marginTop: '12px', padding: '10px 12px', borderRadius: '10px', backgroundColor: v('alertSoft'), color: v('alertText'),
     fontSize: '13px', lineHeight: '19px', display: 'flex', alignItems: 'center', columnGap: '12px', flexWrap: 'wrap', rowGap: '8px',
@@ -205,8 +211,10 @@ export function startedLabel(lesson: LessonSummary, all: LessonSummary[]): strin
 
 /* ── lesson path ─────────────────────────────────────────────────────────── */
 export function LessonPathCard({
-  lessons, currentId, step, beats, predictions, onOpen, onNew, onDelete, onCheckpoint,
+  lessons, currentId, step, beats, predictions, onOpen, onNew, onDelete, onCheckpoint, title = 'Your lessons',
 }: {
+  /* The course whose lessons these are, or "Your lessons". */
+  title?: string;
   lessons: LessonSummary[];
   currentId: string | null;
   step: number;
@@ -233,7 +241,7 @@ export function LessonPathCard({
           </button>
         </Tooltip>
       </div>
-      <div className={s.pathTitle}>Your lessons</div>
+      <div className={s.pathTitle}>{title}</div>
       <div className={s.pathList} data-canvas-scroll="">
         {lessons.map((l) => {
           const now = l.id === currentId;
@@ -480,7 +488,12 @@ export function StickyNote({
 /* ── starting a lesson ───────────────────────────────────────────────────── */
 export function StartLessonCard({
   builtIn, busy, error, onStart, onCancel, needsLocalModel = false, onManageModels,
+  courses = [], courseId = null, onCourse,
 }: {
+  /* The courses a lesson can be started in, and the one chosen. */
+  courses?: StudyCourse[];
+  courseId?: string | null;
+  onCourse?: (id: string | null) => void;
   /* The active model is in the cloud, and lessons are planned only on this PC. */
   needsLocalModel?: boolean;
   onManageModels?: () => void;
@@ -524,6 +537,15 @@ export function StartLessonCard({
           </Tooltip>
         ))}
       </div>
+      {courses.length > 0 && onCourse && (
+        <label className={s.courseRow}>
+          Course
+          <select className={s.select} value={courseId ?? ''} onChange={(e) => onCourse(e.target.value || null)}>
+            <option value="">No course</option>
+            {courses.map((c) => <option key={c.id} value={c.id}>{c.code ? `${c.code} · ${c.name}` : c.name}</option>)}
+          </select>
+        </label>
+      )}
       {error && <div className={s.error} role="alert">{error}</div>}
       {needsLocalModel && (
         <div className={s.needsModel} role="note">
@@ -532,8 +554,9 @@ export function StartLessonCard({
         </div>
       )}
       <div className={s.drawn}>
-        Drawn and checked step by step: AVL trees, sorting, binary search, stacks and queues, and graph search (BFS, DFS).
-        Other topics get explained with labelled notes.
+        Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search.
+        Anything else is drawn as a diagram of parts and arrows or a sequence of messages: your model decides what's in it,
+        Primnox lays it out.
       </div>
       {builtIn.length > 0 && (
         <>

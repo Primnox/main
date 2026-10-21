@@ -23,7 +23,7 @@ import threading
 
 from ..ids import new_id
 from ..storage import db
-from . import ask as asking, engines, service, skeleton, validate
+from . import ask as asking, courses, engines, service, skeleton, validate
 from .plan_schema import LEVELS
 
 log = logging.getLogger(__name__)
@@ -119,7 +119,8 @@ def built_in_plan(key: str, level: str) -> dict:
 
 
 # ── rows ─────────────────────────────────────────────────────────────────────
-def _summary(row, answers: list[tuple[int, bool, bool]] | None = None) -> dict:
+def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
+             course_id: str | None = None) -> dict:
     """A lesson as a list row, with what the Study home shows about it.
 
     `answers` holds, per prediction answered, (step, first answer correct,
@@ -141,6 +142,7 @@ def _summary(row, answers: list[tuple[int, bool, bool]] | None = None) -> dict:
             "right": sum(1 for _, ok, _ in answers if ok),
             "missed_steps": [s for s, _, fixed in answers if not fixed],
             "waiting_at_prediction": step in predict_steps and step not in {s for s, _, _ in answers},
+            "course_id": course_id,
             "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
 
@@ -187,7 +189,8 @@ def list_lessons() -> list[dict]:
     rows = db.connect().execute(
         "SELECT * FROM study_lessons WHERE deleted_at IS NULL ORDER BY updated_at DESC").fetchall()
     answers = _first_answers()
-    return [_summary(r, answers.get(r["id"])) for r in rows]
+    in_course = courses.course_ids()
+    return [_summary(r, answers.get(r["id"]), in_course.get(r["id"])) for r in rows]
 
 
 def get(lesson_id: str) -> dict | None:
@@ -201,7 +204,7 @@ def get(lesson_id: str) -> dict | None:
     branches = db.connect().execute(
         "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
         (lesson_id,)).fetchall()
-    return {**_summary(row, _first_answers().get(lesson_id)),
+    return {**_summary(row, _first_answers().get(lesson_id), courses.course_ids().get(lesson_id)),
             "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
                           "created_at": a["created_at"]} for a in attempts],
@@ -247,7 +250,8 @@ class LessonError(ValueError):
 
 
 def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
-           quick: bool = False, background: bool = True, call=None) -> dict:
+           quick: bool = False, background: bool = True, call=None,
+           course_id: str | None = None) -> dict:
     topic = " ".join((topic or "").split())
     if not topic:
         raise LessonError("Type a topic to learn, like “AVL rotations”.")
@@ -257,6 +261,10 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
         raise LessonError(f"Depth must be one of: {', '.join(LEVELS)}.")
     if style not in STYLES:
         raise LessonError(f"Style must be one of: {', '.join(STYLES)}.")
+
+    if course_id is not None and courses.get(course_id) is None:
+        raise LessonError("That course doesn't exist any more.")
+    brief = courses.brief(course_id)
 
     key = match_built_in(topic)
     if quick and key is None:
@@ -271,18 +279,30 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
             " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
             (lesson_id, BUILT_IN[key]["title"] if quick else topic[:120], topic, depth, style,
              "generating", 0, ts, ts))
+    if course_id is not None:
+        courses.assign(lesson_id, course_id)
 
     if quick:
         _finish_built_in(lesson_id, key, depth, reason=None, status="ready")
     elif background:
         with _running_lock:
             _running.add(lesson_id)
-        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call),
+        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief),
                          name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
     else:
         with _running_lock:
             _running.add(lesson_id)
-        _generate(lesson_id, topic, depth, call)
+        _generate(lesson_id, topic, depth, call, brief)
+    return get(lesson_id)
+
+
+def set_course(lesson_id: str, course_id: str | None) -> dict | None:
+    if _row(lesson_id) is None:
+        return None
+    try:
+        courses.assign(lesson_id, course_id)
+    except courses.CourseError as exc:
+        raise LessonError(str(exc)) from exc
     return get(lesson_id)
 
 
@@ -296,7 +316,7 @@ def _finish_built_in(lesson_id: str, key: str, depth: str, *, reason: str | None
             lesson_json=json.dumps(service.assemble(plan)))
 
 
-def _generate(lesson_id: str, topic: str, depth: str, call) -> None:
+def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = None) -> None:
     saved: dict = {"title": topic[:120], "level": depth, "engine": None, "beats": []}
 
     def cancelled() -> bool:
@@ -312,7 +332,7 @@ def _generate(lesson_id: str, topic: str, depth: str, call) -> None:
             _update(lesson_id, lesson_json=json.dumps(saved))
 
     try:
-        out = service.build_plan(topic, level=depth, lesson_id=lesson_id, emit=emit,
+        out = service.build_plan(topic, level=depth, brief=brief, lesson_id=lesson_id, emit=emit,
                                  cancelled=cancelled, call=call)
         if cancelled():
             return

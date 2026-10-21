@@ -25,14 +25,16 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
 - graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
   ops: bfs {"start": node}, dfs {"start": node}.
 - diagram: parts and the arrows between them, for how something is built or how it flows
-  (CPU, cache and memory; the states of a process; the layers of a network). params {}.
+  (CPU, cache and memory; the states of a process; light, water and CO2 going into a leaf and
+  sugar and oxygen coming out; supply and demand setting a price). params {}.
   ops: add {"id": "cpu", "label": "CPU"} and connect {"from": "cpu", "to": "ram", "label": "reads"}.
   ids are short lower-case words; labels up to 24 characters; arrow labels a verb or two, or "".
   Add the parts an arrow joins just before it, so the picture grows as you explain it.
 - sequence: who sends what to whom, in order (a TCP handshake, logging in, a DNS lookup).
   params {"actors": ["Client", "Server"]} (2 to 4 names). ops: send {"from": "Client", "to": "Server",
   "message": "SYN"}, messages up to 28 characters.
-- null: only for an idea none of these can show; the lesson is then a few labelled notes."""
+- null: almost never. Only for an idea with no parts, no steps and no exchange at all; the
+  lesson is then a few text notes, which teach less than any drawing."""
 
 _LEVELS = {
     "beginner": "The learner is new to this. Use plain words and explain any technical term "
@@ -71,7 +73,10 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
 
 def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
                        steps: list[str], drawn: list[str], sources: list[dict] | None,
-                       max_words: int) -> list[dict]:
+                       max_words: int, can_draw: bool = True) -> list[dict]:
+    if not can_draw:
+        return _narration_words_only(title=title, level=level, brief=brief, goal=goal, steps=steps,
+                                     drawn=drawn, sources=sources, max_words=max_words)
     system = (
         "You write the caption for one beat of a visual lesson. The drawing is already "
         "computed; say what these steps show and why it happens, in at most "
@@ -94,6 +99,31 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
     if steps:
         lines.append("What the drawing shows in this beat (computed):\n- " + "\n- ".join(steps))
     lines.append("Drawn ids you can refer to: " + (", ".join(drawn) if drawn else "none yet"))
+    lines.append(_sources_block(sources))
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
+
+
+def _narration_words_only(*, title: str, level: str, brief: str | None, goal: str,
+                          steps: list[str], drawn: list[str], sources: list[dict] | None,
+                          max_words: int) -> list[dict]:
+    """For a diagram or sequence: the drawing is the whole picture, so the
+    caption explains it and nothing is added beside it."""
+    system = (
+        "You write the caption for one beat of a visual lesson. The drawing is already made; "
+        f"say what this beat adds and why it matters, in at most {max_words} words, without "
+        f"repeating what earlier beats said. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
+        "Don't add drawn items: leave draw and connect empty. You may list drawn ids in "
+        "'highlight' to point at them. List any technical term you explain in 'defines'. Cite a "
+        "source only by quoting its exact words. Reply with JSON only: say, draw, connect, "
+        "highlight, sources, defines.")
+    if brief:
+        system += f"\n\nKeep in mind:\n{brief}"
+    lines = [f"Lesson: {title}"]
+    if goal:
+        lines.append(f"This beat teaches: {goal}")
+    if steps:
+        lines.append("What the drawing adds in this beat:\n- " + "\n- ".join(steps))
+    lines.append("Drawn ids you can highlight: " + (", ".join(drawn) if drawn else "none yet"))
     lines.append(_sources_block(sources))
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
 

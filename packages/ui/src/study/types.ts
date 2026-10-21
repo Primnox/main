@@ -26,6 +26,8 @@ export interface StudyLink {
   label: string;
   kind: 'edge' | 'connect' | string;
   directed?: boolean;
+  /* "now": the arrow this step added (a diagram's newest, a sequence's latest message). */
+  tone?: string;
 }
 
 export interface StudyFrame {

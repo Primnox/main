@@ -28,7 +28,9 @@ DEFAULT_ARRAY_SHOWN = 40
 PART_CHAR_W = 8.5
 PART_PAD_X = 28
 PART_MIN_W = 72
-PART_MAX_W = 190
+PART_MAX_W = 170
+PART_WRAP = 14           # a label longer than this wraps onto two lines
+PART_LINE_H = 16
 DIAGRAM_GAP_X = 64
 DIAGRAM_GAP_Y = 28
 LINK_LABEL_CHAR_W = 6.5
@@ -215,8 +217,23 @@ def _graph(state: dict) -> tuple[list[Placed], list[Link]]:
     return objects, links
 
 
-def _part_w(label: str) -> float:
-    return min(max(len(label) * PART_CHAR_W + PART_PAD_X, PART_MIN_W), PART_MAX_W)
+def part_lines(label: str) -> list[str]:
+    """One line, or two balanced ones for a label longer than PART_WRAP, so a
+    long name makes a taller box rather than a very wide one. The renderer
+    wraps at the same width."""
+    words = label.split()
+    if len(label) <= PART_WRAP or len(words) < 2:
+        return [label]
+    best = min(range(1, len(words)),
+               key=lambda k: max(len(" ".join(words[:k])), len(" ".join(words[k:]))))
+    return [" ".join(words[:best]), " ".join(words[best:])]
+
+
+def _part_size(label: str) -> tuple[float, float]:
+    lines = part_lines(label)
+    _, h = _size("part")
+    w = min(max(max(len(l) for l in lines) * PART_CHAR_W + PART_PAD_X, PART_MIN_W), PART_MAX_W)
+    return w, h + (len(lines) - 1) * PART_LINE_H
 
 
 def _ranks(parts: list[str], links: list[tuple[str, str]]) -> dict[str, int]:
@@ -276,19 +293,20 @@ def _diagram(state: dict) -> tuple[list[Placed], list[Link]]:
             members.sort(key=pull)
         for k, p in enumerate(members):
             row[p] = k
-    _, h = _size("part")
-    tallest = max((len(m) for m in columns.values()), default=0)
+    size = {p: _part_size(label[p]) for p in ids}
+    height = {r: sum(size[p][1] for p in m) + DIAGRAM_GAP_Y * (len(m) - 1) for r, m in columns.items()}
+    tallest = max(height.values(), default=0)
     objects: list[Placed] = []
     x = MARGIN
     fresh = state.get("fresh")
     for r in sorted(columns):
         members = columns[r]
-        width = max(_part_w(label[p]) for p in members)
-        offset = (tallest - len(members)) * (h + DIAGRAM_GAP_Y) / 2
-        for k, p in enumerate(members):
-            w = _part_w(label[p])
-            objects.append(Placed(f"d:{p}", "part", x + (width - w) / 2,
-                                  MARGIN + offset + k * (h + DIAGRAM_GAP_Y), w, h, label[p]))
+        width = max(size[p][0] for p in members)
+        y = MARGIN + (tallest - height[r]) / 2
+        for p in members:
+            w, h = size[p]
+            objects.append(Placed(f"d:{p}", "part", x + (width - w) / 2, y, w, h, label[p]))
+            y += h + DIAGRAM_GAP_Y
         # Room for the labels on the arrows leaving this column.
         out_labels = [len(l["label"]) for l in links if rank.get(l["from"]) == r and l["label"]]
         gap = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)

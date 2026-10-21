@@ -23,6 +23,7 @@ from typing import Callable
 from ..models import oneshot
 from . import engines, plan_schema, prompts, shapes, skeleton, validate
 from .engines import EngineError
+from .engines.diagram import grow_order
 
 
 @dataclass
@@ -85,6 +86,11 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
             return None, f"each op is {{\"op\": name, \"args\": {{...}}}}; got {o!r}."
     clean = {"name": raw["name"], "params": params,
              "ops": [{"op": o["op"], "args": dict(o.get("args") or {})} for o in ops]}
+    if clean["name"] == "diagram":
+        if not any(o["op"] == "connect" for o in clean["ops"]):
+            return None, ("a diagram needs arrows: after adding the parts, connect each one to what it "
+                          "feeds, calls or turns into, with connect ops.")
+        clean["ops"] = grow_order(clean["ops"])
     result = engines.run(clean["name"], [(o["op"], o["args"]) for o in clean["ops"]], **params)
     if isinstance(result, EngineError):
         return None, result.message
@@ -93,14 +99,16 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
     return clean, None
 
 
-def _merge(beat: dict, data: dict) -> dict:
+def _merge(beat: dict, data: dict, can_draw: bool = True) -> dict:
     """The model's narration over the skeleton beat. Only narration fields are
-    taken; steps and predict always stay the skeleton's."""
+    taken; steps and predict always stay the skeleton's, and on a diagram or
+    sequence nothing is drawn beside the picture."""
     out = dict(beat)
     say = data.get("say")
     if isinstance(say, str) and say.strip():
         out["say"] = say.strip()
-    for key in ("draw", "connect", "highlight", "sources", "defines"):
+    keys = ("draw", "connect", "highlight", "sources", "defines") if can_draw else ("highlight", "sources", "defines")
+    for key in keys:
         if isinstance(data.get(key), list):
             out[key] = data[key]
     return out
@@ -129,6 +137,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
              result: GenerationResult) -> dict:
     page_text = _page_resolver(sources)
     report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
+    can_draw = not (plan.get("engine") and plan["engine"]["name"] in engines.GENERAL)
     for i, beat in enumerate(plan["beats"]):
         if cancelled and cancelled():
             result.outcome = "partial"
@@ -137,7 +146,8 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
         msgs = prompts.narration_messages(
             title=plan["title"], level=level, brief=brief,
             goal=goals[i] if i < len(goals) else "", steps=steps_text,
-            drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words)
+            drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words,
+            can_draw=can_draw)
         accepted = False
         for attempt in range(limits.repair_rounds + 1):
             res = call(msgs, prompts.NARRATION_SCHEMA, max_tokens=limits.beat_tokens, **call_kw)
@@ -145,7 +155,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
                 result.failures.append(f"Beat {i + 1}: {res.error}")
                 break
             trial = copy.deepcopy(plan)
-            trial["beats"][i] = _merge(beat, res.data)
+            trial["beats"][i] = _merge(beat, res.data, can_draw)
             trial_report = validate.validate(trial, page_text=page_text, max_words=limits.max_words)
             problems = [f.message for f in trial_report.findings
                         if f.severity == "error" and f.beat in (i + 1, None)]

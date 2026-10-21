@@ -23,6 +23,7 @@ import {
   type LessonDetail,
   type LessonSummary,
   type ModelProfiles,
+  type StudyCourse,
 } from '../../lib/crs';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
 import {
@@ -38,7 +39,8 @@ import {
 } from './study/StudyCards';
 import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from './study/StudyBars';
 import { snippetFor } from './study/codeSnippets';
-import { StudyHome, lessonToContinue } from './study/StudyHome';
+import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
+import { StudyCourseForm } from './study/StudyCourseForm';
 
 /* The Study screen: the design board's Home, then its lesson canvas, with
  * real lessons.
@@ -162,7 +164,13 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const vars = useStudyVars();
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
-  const [screen, setScreen] = useState<'home' | 'lesson'>('home');
+  const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
+  const [courses, setCourses] = useState<StudyCourse[]>([]);
+  const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
+  // The course page open, and the course a new lesson is started in.
+  const [courseId, setCourseId] = useState<string | null>(null);
+  const [startCourse, setStartCourse] = useState<string | null>(null);
+  const [courseForm, setCourseForm] = useState<{ course: StudyCourse | null } | null>(null);
   const [rows, setRows] = useState<LessonSummary[] | null>(null);
   const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
   const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
@@ -190,6 +198,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
       setRows(out.lessons);
       setBuiltIn(out.built_in);
       setRecentAnswers(out.recent_answers ?? []);
+      api.courses().then((c) => { setCourses(c.courses); setSubjects(c.subjects); }).catch(() => undefined);
       if (!out.lessons.length) setStarting(true);
     } catch {
       setRows([]);
@@ -267,6 +276,10 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const branches = detail?.branches ?? [];
   const notes = detail?.objects ?? [];
 
+  const courseOf = (id: string | null | undefined) => (id ? courses.find((c) => c.id === id) ?? null : null);
+  const crumbCourse = screen === 'course' ? courseOf(courseId)
+    : screen === 'lesson' ? courseOf(starting ? startCourse : detail?.course_id) : null;
+
   /* The title bar carries the board's breadcrumb and the model chip. */
   const activeProfile = models?.profiles.find((p) => p.name === models.active) ?? null;
   const local = activeProfile ? onDeviceFor(activeProfile.kind, activeProfile.base_url) : false;
@@ -293,14 +306,22 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
       <div style={{ ...vars, display: 'flex', alignItems: 'center', columnGap: 16 }}>
         <nav aria-label="Breadcrumb" className={s.crumbs}>
           <button type="button" className={s.crumbBack} onClick={() => goHome()}>Study</button>
-          {detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
+          {crumbCourse && (
+            <>
+              <span aria-hidden="true">›</span>
+              {screen === 'course'
+                ? <span className={s.crumbNow}>{crumbCourse.code || crumbCourse.name}</span>
+                : <button type="button" className={s.crumbBack} onClick={() => openCourse(crumbCourse.id)}>{crumbCourse.code || crumbCourse.name}</button>}
+            </>
+          )}
+          {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
         </nav>
         {chip}
       </div>
     ));
     // goHome only reads setters and refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail]);
+  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
 
   const objectsHere = useMemo(() => {
@@ -376,16 +397,36 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     setSelected(id);
   };
 
-  const newLesson = () => {
+  const newLesson = (inCourse: string | null = null) => {
+    setStartCourse(inCourse);
     setStarting(true);
     setScreen('lesson');
+  };
+
+  const openCourse = (id: string) => {
+    setCourseId(id);
+    setScreen('course');
+    void refresh();
+  };
+
+  const saveCourse = async (input: { name: string; code?: string; subject?: string; exam_at?: number | null }) => {
+    const editing = courseForm?.course;
+    const saved = editing ? await api.updateCourse(editing.id, input) : await api.createCourse(input);
+    setCourses((list) => [saved, ...list.filter((c) => c.id !== saved.id)]);
+    if (!editing) openCourse(saved.id);
+  };
+
+  const removeCourse = async (id: string) => {
+    await api.deleteCourse(id).catch(() => undefined);
+    setCourses((list) => list.filter((c) => c.id !== id));
+    goHome();
   };
 
   const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }) => {
     setBusy(true);
     setStartError(null);
     try {
-      const made = await api.createLesson({ ...body, style: 'clean' });
+      const made = await api.createLesson({ ...body, style: 'clean', course_id: startCourse });
       setDetail(made);
       setSelected(made.id);
       setStarting(false);
@@ -542,6 +583,9 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   if (starting || !detail) {
     middle = (
       <StartLessonCard
+        courses={courses}
+        courseId={startCourse}
+        onCourse={setStartCourse}
         needsLocalModel={activeProfile ? !local : false}
         onManageModels={onManageModels}
         builtIn={builtIn}
@@ -594,7 +638,34 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
 
   const selectionChips = selection.map((id) => ({ id, label: label(id) }));
 
-  if (screen === 'home') {
+  const form = (
+    <StudyCourseForm
+      open={courseForm !== null}
+      course={courseForm?.course ?? null}
+      subjects={subjects}
+      onSave={saveCourse}
+      onClose={() => setCourseForm(null)}
+    />
+  );
+
+  const openedCourse = courseOf(courseId);
+  if (screen === 'course' && openedCourse) {
+    return (
+      <div className={s.page} style={vars}>
+        <StudyCoursePage
+          course={openedCourse}
+          rows={(rows ?? []).filter((r) => r.course_id === openedCourse.id)}
+          onOpen={openLesson}
+          onNewLesson={() => newLesson(openedCourse.id)}
+          onEdit={() => setCourseForm({ course: openedCourse })}
+          onDelete={() => void removeCourse(openedCourse.id)}
+        />
+        {form}
+      </div>
+    );
+  }
+
+  if (screen !== 'lesson') {
     return (
       <div className={s.page} style={vars}>
         {rows && (
@@ -605,9 +676,13 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
             needsLocalModel={activeProfile ? !local : false}
             onManageModels={onManageModels}
             onOpen={openLesson}
-            onNew={newLesson}
+            onNew={() => newLesson()}
+            courses={courses}
+            onOpenCourse={openCourse}
+            onNewCourse={() => setCourseForm({ course: null })}
           />
         )}
+        {form}
       </div>
     );
   }
@@ -649,13 +724,14 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
         <div className={s.column} style={at(COL.left.x, COL.left.y, COL.left.w)}>
           <div data-canvas-item="path">
             <LessonPathCard
-              lessons={rows ?? []}
+              lessons={(rows ?? []).filter((r) => !detail?.course_id || r.course_id === detail.course_id)}
+              title={courseOf(detail?.course_id)?.name ?? 'Your lessons'}
               currentId={detail?.id ?? null}
               step={step}
               beats={beats.length}
               predictions={{ total: predictionBeats.length, answered: predictionBeats.filter((b) => answeredSteps.has(b.index)).length }}
               onOpen={(id) => { setStarting(false); setSelected(id); }}
-              onNew={() => setStarting(true)}
+              onNew={() => newLesson(detail?.course_id ?? null)}
               onDelete={() => void removeLesson()}
               onCheckpoint={() => {
                 const open = predictionBeats.find((b) => !answeredSteps.has(b.index)) ?? predictionBeats[0];

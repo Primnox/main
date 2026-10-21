@@ -1279,7 +1279,7 @@ export const api = {
   /* ── Study (backend/primnox2/study/routes.py) ──────────────────────────── */
   lessons: (): Promise<{ lessons: LessonSummary[]; built_in: { key: string; title: string }[]; recent_answers: number[] }> =>
     fetch(`${API}/lessons`).then(json),
-  createLesson: (body: { topic: string; depth?: LessonDepth; style?: StudyStyle; quick?: boolean }): Promise<LessonDetail> =>
+  createLesson: (body: { topic: string; depth?: LessonDepth; style?: StudyStyle; quick?: boolean; course_id?: string | null }): Promise<LessonDetail> =>
     fetch(`${API}/lessons`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     }).then(json),
@@ -1299,6 +1299,22 @@ export const api = {
     }).then(json),
   deleteLesson: (id: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  courses: (): Promise<{ courses: StudyCourse[]; subjects: { key: string; label: string }[] }> =>
+    fetch(`${API}/courses`).then(json),
+  createCourse: (body: CourseInput): Promise<StudyCourse> =>
+    fetch(`${API}/courses`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  updateCourse: (id: string, body: CourseInput): Promise<StudyCourse> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  deleteCourse: (id: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  setLessonCourse: (id: string, courseId: string | null): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/course`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course_id: courseId }),
+    }).then(json),
   askLesson: (id: string, body: { question: string; selected: string[]; step: number }): Promise<LessonBranch> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/ask`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -1347,9 +1363,25 @@ export type LessonSummary = {
   missed_steps: number[];
   /** The current step asks a prediction that hasn't been answered. */
   waiting_at_prediction: boolean;
+  /** The course the lesson belongs to, if any (study/courses.py). */
+  course_id: string | null;
   created_at: number;
   updated_at: number;
 };
+
+/** A course: lessons grouped under a name and code, with a subject and an exam date. */
+export type StudyCourse = {
+  id: string;
+  name: string;
+  code: string;
+  subject: string;
+  subject_label: string;
+  exam_at: number | null;
+  created_at: number;
+  updated_at: number;
+};
+
+export type CourseInput = { name: string; code?: string; subject?: string; exam_at?: number | null };
 
 /** A question asked about the drawing and its answer (study/ask.py). */
 export type LessonBranch = {

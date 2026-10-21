@@ -26,6 +26,9 @@ _ENGINES: dict[str, Engine] = {e.name: e for e in (
     AvlEngine(), SortingEngine(), SearchEngine(), LinearEngine(), GraphEngine(),
     DiagramEngine(), SequenceEngine())}
 NAMES: tuple[str, ...] = tuple(_ENGINES)
+# Engines that lay out what the model said rather than compute it. Their
+# drawing is the whole picture, so narration adds no notes beside it.
+GENERAL: frozenset[str] = frozenset({"diagram", "sequence"})
 
 
 def get(name: str) -> Engine | None:

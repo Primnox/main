@@ -71,3 +71,23 @@ class DiagramEngine(Engine):
         event = f"{a} → {b}: {label}." if label else f"{a} connects to {b}."
         return [Step(nxt, "connect", event, (f"d:{src}", f"d:{dst}"),
                      {"from": src, "to": dst, "label": label, "from_label": a, "to_label": b})]
+
+
+def grow_order(ops: list[dict]) -> list[dict]:
+    """The same diagram, with each part added just before the first arrow that
+    uses it, so the picture grows as the lesson explains it rather than every
+    box appearing first and every arrow after. The final drawing is
+    unchanged; parts no arrow uses keep their place at the start."""
+    adds = {o["args"].get("id"): o for o in ops if o.get("op") == "add"}
+    used: set = set()
+    grown: list[dict] = []
+    for o in ops:
+        if o.get("op") != "connect":
+            continue
+        for end in (o["args"].get("from"), o["args"].get("to")):
+            if end in adds and end not in used:
+                grown.append(adds[end])
+                used.add(end)
+        grown.append(o)
+    alone = [o for o in ops if o.get("op") == "add" and o["args"].get("id") not in used]
+    return alone + grown

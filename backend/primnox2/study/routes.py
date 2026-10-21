@@ -13,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from . import lessons
+from . import courses, lessons
 
 router = APIRouter()
 
@@ -23,6 +23,18 @@ class NewLesson(BaseModel):
     depth: str = "beginner"
     style: str = "whiteboard"
     quick: bool = False
+    course_id: str | None = None
+
+
+class CourseBody(BaseModel):
+    name: str = Field(max_length=courses.NAME_MAX * 2)
+    code: str = Field(default="", max_length=courses.CODE_MAX * 2)
+    subject: str = "other"
+    exam_at: int | None = None
+
+
+class LessonCourseBody(BaseModel):
+    course_id: str | None = None
 
 
 class StepBody(BaseModel):
@@ -59,7 +71,49 @@ def list_lessons() -> dict:
 @router.post("/lessons")
 def create_lesson(body: NewLesson) -> dict:
     try:
-        return lessons.create(body.topic, depth=body.depth, style=body.style, quick=body.quick)
+        return lessons.create(body.topic, depth=body.depth, style=body.style, quick=body.quick,
+                              course_id=body.course_id)
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/courses")
+def list_courses() -> dict:
+    return {"courses": courses.list_courses(),
+            "subjects": [{"key": k, "label": v} for k, v in courses.SUBJECTS.items()]}
+
+
+@router.post("/courses")
+def create_course(body: CourseBody) -> dict:
+    try:
+        return courses.create(body.name, code=body.code, subject=body.subject, exam_at=body.exam_at)
+    except courses.CourseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/courses/{course_id}")
+def update_course(course_id: str, body: CourseBody) -> dict:
+    try:
+        found = courses.update(course_id, name=body.name, code=body.code, subject=body.subject,
+                               exam_at=body.exam_at)
+    except courses.CourseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if found is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return found
+
+
+@router.delete("/courses/{course_id}")
+def delete_course(course_id: str) -> dict:
+    if not courses.delete(course_id):
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return {"deleted": True}
+
+
+@router.post("/lessons/{lesson_id}/course")
+def set_lesson_course(lesson_id: str, body: LessonCourseBody) -> dict:
+    try:
+        return _found(lessons.set_course(lesson_id, body.course_id))
     except lessons.LessonError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

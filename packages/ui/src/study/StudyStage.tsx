@@ -23,6 +23,8 @@ const ENGINE_NAMES: Record<string, string> = {
   linear: 'stack and queue engine',
   graph: 'graph engine',
 };
+/* Engines that lay out what the model said rather than compute it. */
+const GENERAL = new Set(['diagram', 'sequence']);
 
 /* The lesson card's title: what is drawn, not the lesson's whole name. */
 export function engineTitle(lesson: StudyLesson): string {
@@ -514,7 +516,10 @@ export function StudyStage({
             <span className={s.title}>{title}</span>
             <span className={s.step}>step {beatIndex + 1} / {beats.length}</span>
           </div>
-          <span className={s.chip}>{engineName ? `Computed by the ${engineName}` : 'Drawn from the lesson plan'}</span>
+          <span className={s.chip}>
+            {lesson.engine && GENERAL.has(lesson.engine.name) ? 'From your model, laid out by Primnox'
+              : engineName ? `Computed by the ${engineName}` : 'Drawn from the lesson plan'}
+          </span>
         </div>
 
         <div
