@@ -101,4 +101,12 @@ describe('courses', () => {
     fireEvent.change(screen.getByRole('combobox', { name: /Course/ }), { target: { value: 'crs_1' } });
     expect(onCourse).toHaveBeenCalledWith('crs_1');
   });
+
+  it('a diagram or sequence lesson says so above its title, not its title again', () => {
+    wrap(<StudyHome {...home} rows={[lesson({ id: 'd', engine: 'diagram', title: 'How photosynthesis works' }),
+      lesson({ id: 's', engine: 'sequence', title: 'The TCP handshake' })]} />);
+    const grid = screen.getByRole('region', { name: 'Your lessons' });
+    expect(within(grid).getByText(/^Diagram · /)).toBeInTheDocument();
+    expect(within(grid).getByText(/^Sequence · /)).toBeInTheDocument();
+  });
 });

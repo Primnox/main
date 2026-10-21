@@ -55,6 +55,9 @@ const ZOOM_STEP = 0.1;
 const DOT_GAP = 22;
 const DRAG_SLOP = 4;
 const MINI_W = 160;
+/* Below this canvas width the minimap would sit on the cards; it goes, and the
+   zoom controls take its corner. */
+const MINIMAP_MIN_W = 1000;
 const MINI_H = 92;
 
 const useStyles = makeStyles({
@@ -418,7 +421,7 @@ export function StudyCanvas({
 
       {overlays}
 
-      <div className={mergeClasses(s.card, s.zoom)} role="group" aria-label="Zoom">
+      <div className={mergeClasses(s.card, s.zoom)} role="group" aria-label="Zoom" style={size.w < MINIMAP_MIN_W ? { right: 20 } : undefined}>
         <button type="button" className={s.zoomBtn} aria-label="Zoom out" onClick={() => zoomAt(view.zoom - ZOOM_STEP, size.w / 2, size.h / 2)}>−</button>
         <span className={s.zoomValue} aria-live="polite">{Math.round(view.zoom * 100)}%</span>
         <button type="button" className={s.zoomBtn} aria-label="Zoom in" onClick={() => zoomAt(view.zoom + ZOOM_STEP, size.w / 2, size.h / 2)}>+</button>
@@ -427,7 +430,7 @@ export function StudyCanvas({
         </Tooltip>
       </div>
 
-      <div className={mergeClasses(s.card, s.mini)}>
+      {size.w >= MINIMAP_MIN_W && <div className={mergeClasses(s.card, s.mini)}>
         <button
           type="button"
           className={s.miniInner}
@@ -449,7 +452,7 @@ export function StudyCanvas({
           ))}
           <i className={s.miniView} style={mini(visible.x, visible.y, visible.w, visible.h)} />
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

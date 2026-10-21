@@ -400,7 +400,10 @@ const unfinished = (r: LessonSummary) =>
 /* The lesson the home offers to resume: the latest one you haven't finished. */
 export const lessonToContinue = (rows: LessonSummary[]): LessonSummary | null => rows.find(unfinished) ?? null;
 
+/* What kind of drawing a lesson is, for the small line above its title. */
 function titleFor(r: LessonSummary): string {
+  if (r.engine === 'diagram') return 'Diagram';
+  if (r.engine === 'sequence') return 'Sequence';
   return r.engine ? engineTitle({ title: r.title, level: 'beginner', engine: { name: r.engine }, beats: [] } as StudyLesson) : 'Lesson';
 }
 
