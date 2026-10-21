@@ -107,6 +107,39 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         elif items and i == 0 and kind == "queue":
             end = ", the front of the queue (in first, out next)"
         return f"{oid}: {kind} item {value}{end}."
+    if engine == "diagram" and oid.startswith("d:"):
+        pid = oid[2:]
+        parts = {p["id"]: p["label"] for p in state.get("parts") or []}
+        if pid not in parts:
+            return f"{oid}: a part not on the diagram yet."
+        out = []
+        for link in state.get("links") or []:
+            if link["from"] == pid:
+                said = f" ({link['label']})" if link["label"] else ""
+                out.append(parts[link["to"]] + said)
+        into = [parts[l["from"]] for l in state.get("links") or [] if l["to"] == pid]
+        line = f"{oid}: the part labelled “{parts[pid]}”"
+        if out:
+            line += f"; arrows to {', '.join(out)}"
+        if into:
+            line += f"; arrows in from {', '.join(into)}"
+        return line + "."
+    if engine == "sequence" and oid[:2] in ("s:", "l:"):
+        actor = oid[2:]
+        sent = [m["message"] for m in state.get("messages") or [] if m["from"] == actor]
+        got = [m["message"] for m in state.get("messages") or [] if m["to"] == actor]
+        line = f"{oid}: the actor {actor}"
+        if sent:
+            line += f"; has sent {', '.join(sent)}"
+        if got:
+            line += f"; has received {', '.join(got)}"
+        return line + "."
+    if engine == "sequence" and oid.startswith("m") and ":" in oid:
+        k = int(oid[1:oid.index(":")])
+        msgs = state.get("messages") or []
+        if k < len(msgs):
+            m = msgs[k]
+            return f"{oid}: message {k + 1}, {m['from']} sends {m['message']} to {m['to']}."
     if engine == "graph" and oid.startswith("v:"):
         name = oid[2:]
         directed = bool(state.get("directed"))

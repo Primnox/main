@@ -27,13 +27,23 @@ _STARTS = {
     "linear": {"push", "pop", "enqueue", "dequeue"},
     "graph": {"start", "visit"},
     "sorting": set(),
+    "sequence": {"send"},
 }
+# A diagram's beat is a few parts appearing, then the arrows between them: a
+# new beat starts at a part added after an arrow.
+_STARTS_AFTER = {"diagram": ({"connect"}, {"add"})}
 # Reveal steps: the outcome a prediction asks about. A run of them (a double
 # rotation) stays in one beat, so the question comes before the whole fix.
 _REVEALS = {
     "avl": {"rotate_left", "rotate_right"},
     "search": {"move_lo", "move_hi", "found", "not_found"},
+    "diagram": {"connect"},
 }
+# Every boundary of a diagram or sequence could ask something, and a question
+# at every step is a quiz, not a lesson: these keep at most this many,
+# spread through the lesson.
+_PREDICTION_CAP = {"diagram": 3, "sequence": 3}
+MAX_CHOICES = 3
 # A beat ends after these: sorting groups compares and swaps up to the moment
 # a stretch of the array is settled.
 _ENDS = {"sorting": {"placed", "merged"}}
@@ -43,13 +53,16 @@ MAX_STEPS_PER_BEAT = 8
 def partition(engine: str, steps: list[Step], *, max_beats: int) -> list[list[int]]:
     """Step indices grouped into beats, in order, every step exactly once."""
     starts = _STARTS.get(engine, set())
+    after, then = _STARTS_AFTER.get(engine, (set(), set()))
     reveals = _REVEALS.get(engine, set())
     ends = _ENDS.get(engine, set())
     beats: list[list[int]] = []
     current: list[int] = []
     for i, step in enumerate(steps):
         begins_reveal = step.kind in reveals and (i == 0 or steps[i - 1].kind not in reveals)
-        if current and (step.kind in starts or begins_reveal or len(current) >= MAX_STEPS_PER_BEAT):
+        begins_after = step.kind in then and i > 0 and steps[i - 1].kind in after
+        if current and (step.kind in starts or begins_reveal or begins_after
+                        or len(current) >= MAX_STEPS_PER_BEAT):
             beats.append(current)
             current = []
         current.append(i)
@@ -125,7 +138,24 @@ def predict(engine: str, ask_step: Step, reveal: Step) -> dict | None:
         choices = [{"text": f"{value} is the target: found", "expect": {"kind": "found", "index": mid}},
                    {"text": f"Keep the half to the right of {value}", "expect": {"kind": "move_lo"}},
                    {"text": f"Keep the half to the left of {value}", "expect": {"kind": "move_hi"}}]
-    if not choices:
+    elif engine == "diagram" and reveal.kind == "connect":
+        src, dst = reveal.data["from"], reveal.data["to"]
+        parts = [p for p in ask_step.state["parts"] if p["id"] != src]
+        linked = {l["to"] for l in ask_step.state["links"] if l["from"] == src}
+        # The right part and the nearest others not already joined to it, in
+        # the order they were added; then shown in that order, so the answer
+        # isn't always first.
+        others = [p for p in reversed(parts) if p["id"] != dst and p["id"] not in linked][:MAX_CHOICES - 1]
+        keep = {dst} | {p["id"] for p in others}
+        how = f" (the arrow says “{reveal.data['label']}”)" if reveal.data.get("label") else ""
+        question = f"What does {reveal.data['from_label']} connect to next?{how}"
+        choices = [{"text": p["label"], "expect": {"kind": "connect", "to": p["id"]}}
+                   for p in parts if p["id"] in keep]
+    elif engine == "sequence" and reveal.kind == "send":
+        question = "Who sends the next message?"
+        choices = [{"text": a, "expect": {"kind": "send", "from": a}}
+                   for a in ask_step.state["actors"][:MAX_CHOICES + 1]]
+    if len(choices) < 2:
         return None
     right_answers = [i for i, c in enumerate(choices) if matches(c["expect"], reveal)]
     if len(right_answers) != 1:
@@ -141,11 +171,11 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
         ops = [(o["op"], dict(o.get("args") or {})) for o in engine.get("ops") or []]
         steps = engines.run(engine_name, ops, **(engine.get("params") or {}))
         groups = partition(engine_name, steps, max_beats=max_beats)
-        for k, group in enumerate(groups):
+        asks = [predict(engine_name, steps[g[-1]], steps[groups[k + 1][0]]) if k + 1 < len(groups) else None
+                for k, g in enumerate(groups)]
+        asks = _spread(asks, _PREDICTION_CAP.get(engine_name))
+        for group, ask in zip(groups, asks):
             beat_steps = [steps[i] for i in group]
-            ask = None
-            if k + 1 < len(groups):
-                ask = predict(engine_name, beat_steps[-1], steps[groups[k + 1][0]])
             beats.append(_beat(caption(beat_steps, max_words), [group[0], group[-1]], ask))
     else:
         engine = None
@@ -154,6 +184,15 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
             beats.append(_beat(" ".join(words[:max_words]) or title, None, None))
     return {"schema_version": SCHEMA_VERSION, "title": title, "level": level,
             "concepts": list(concepts), "engine": engine, "beats": beats}
+
+
+def _spread(asks: list, cap: int | None) -> list:
+    """At most `cap` predictions, evenly spaced through the ones available."""
+    have = [i for i, a in enumerate(asks) if a]
+    if cap is None or len(have) <= cap:
+        return asks
+    keep = {have[round(j * (len(have) - 1) / max(cap - 1, 1))] for j in range(cap)}
+    return [a if i in keep else None for i, a in enumerate(asks)]
 
 
 def _beat(say: str, steps: list[int] | None, ask: dict | None) -> dict:

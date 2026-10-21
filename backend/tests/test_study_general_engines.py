@@ -1,0 +1,208 @@
+"""The general engines: diagram (parts and arrows) and sequence (who sends
+what to whom). The model supplies their content; these tests guard what code
+promises about it: the structure stays consistent, the layout is tidy and
+the same every time, and every prediction has exactly one right answer.
+"""
+from __future__ import annotations
+
+import pytest
+
+from primnox2.study import engines, layout, prompts, service, shapes, skeleton, validate
+from primnox2.study.engines import EngineError
+
+
+def _diagram_ops(*ops):
+    return [(op, args) for op, args in ops]
+
+
+CPU = _diagram_ops(
+    ("add", {"id": "cpu", "label": "CPU"}),
+    ("add", {"id": "cache", "label": "Cache"}),
+    ("connect", {"from": "cpu", "to": "cache", "label": "asks first"}),
+    ("add", {"id": "ram", "label": "Main memory"}),
+    ("connect", {"from": "cache", "to": "ram", "label": "on a miss"}),
+    ("add", {"id": "disk", "label": "Disk"}),
+    ("connect", {"from": "ram", "to": "disk", "label": "page fault"}),
+)
+
+TCP = [("send", {"from": "Client", "to": "Server", "message": "SYN"}),
+       ("send", {"from": "Server", "to": "Client", "message": "SYN-ACK"}),
+       ("send", {"from": "Client", "to": "Server", "message": "ACK"}),
+       ("send", {"from": "Client", "to": "Server", "message": "GET /"}),
+       ("send", {"from": "Server", "to": "Client", "message": "200 OK"})]
+
+
+# ── diagram engine ───────────────────────────────────────────────────────────
+def test_a_diagram_grows_a_part_or_an_arrow_per_step():
+    steps = engines.run("diagram", CPU)
+    assert [s.kind for s in steps] == ["add", "add", "connect", "add", "connect", "add", "connect"]
+    assert steps[2].event == "CPU → Cache: asks first."
+    assert steps[2].changed == ("d:cpu", "d:cache")
+    assert [p["id"] for p in steps[-1].state["parts"]] == ["cpu", "cache", "ram", "disk"]
+
+
+@pytest.mark.parametrize("ops, says", [
+    ([("add", {"id": "CPU", "label": "CPU"})], "lower-case"),
+    ([("add", {"id": "cpu", "label": ""})], "needs a label"),
+    ([("add", {"id": "cpu", "label": "x" * 30})], "24 or fewer"),
+    ([("add", {"id": "cpu", "label": "CPU"}), ("add", {"id": "cpu", "label": "Again"})], "already a part"),
+    ([("add", {"id": "cpu", "label": "CPU"}), ("connect", {"from": "cpu", "to": "ram"})], "added before it"),
+    ([("add", {"id": "cpu", "label": "CPU"}), ("connect", {"from": "cpu", "to": "cpu"})], "two different parts"),
+    ([("add", {"id": "a", "label": "A"}), ("add", {"id": "b", "label": "B"}),
+      ("connect", {"from": "a", "to": "b"}), ("connect", {"from": "a", "to": "b"})], "already an arrow"),
+    ([("add", {"id": "a", "label": "A"}), ("add", {"id": "b", "label": "B"}),
+      ("connect", {"from": "a", "to": "b", "via": "c"})], "takes from, to and label"),
+])
+def test_a_bad_diagram_op_is_an_error_value_that_says_what_to_do(ops, says):
+    result = engines.run("diagram", ops)
+    assert isinstance(result, EngineError)
+    assert says in result.message
+
+
+def test_a_diagram_reads_left_to_right_with_each_part_level_with_what_points_at_it():
+    objects, links = layout.engine_scene("diagram", engines.run("diagram", CPU)[-1].state)
+    x = {o.id: o.x for o in objects}
+    assert x["d:cpu"] < x["d:cache"] < x["d:ram"] < x["d:disk"]
+    y = {o.id: o.y for o in objects}
+    assert len(set(y.values())) == 1  # a chain is one row
+    assert [(l.src, l.dst, l.directed) for l in links][0] == ("d:cpu", "d:cache", True)
+    assert [l.tone for l in links] == ["", "", "now"]  # the arrow this step added
+
+
+def test_a_loop_back_doesnt_tangle_the_ranks():
+    ops = _diagram_ops(("add", {"id": "ready", "label": "Ready"}), ("add", {"id": "running", "label": "Running"}),
+                       ("add", {"id": "blocked", "label": "Blocked"}),
+                       ("connect", {"from": "ready", "to": "running", "label": "scheduled"}),
+                       ("connect", {"from": "running", "to": "blocked", "label": "waits"}),
+                       ("connect", {"from": "blocked", "to": "ready", "label": "done"}),
+                       ("connect", {"from": "running", "to": "ready", "label": "time up"}))
+    objects, links = layout.engine_scene("diagram", engines.run("diagram", ops)[-1].state)
+    x = {o.id: o.x for o in objects}
+    assert x["d:ready"] < x["d:running"] < x["d:blocked"]
+    assert len(links) == 4  # the loops are still drawn
+
+
+def test_parts_never_overlap_and_arrow_labels_get_room():
+    objects, _ = layout.engine_scene("diagram", engines.run("diagram", CPU)[-1].state)
+    for a in objects:
+        for b in objects:
+            if a.id < b.id:
+                assert a.x + a.w <= b.x or b.x + b.w <= a.x or a.y + a.h <= b.y or b.y + b.h <= a.y
+    by_x = sorted(objects, key=lambda o: o.x)
+    gap = by_x[1].x - (by_x[0].x + by_x[0].w)
+    assert gap >= len("asks first") * layout.LINK_LABEL_CHAR_W
+
+
+def test_a_branching_diagram_stacks_a_column_and_centres_the_shorter_one():
+    ops = _diagram_ops(("add", {"id": "app", "label": "App"}), ("add", {"id": "db", "label": "Database"}),
+                       ("add", {"id": "cache", "label": "Cache"}),
+                       ("connect", {"from": "app", "to": "db"}), ("connect", {"from": "app", "to": "cache"}))
+    objects, _ = layout.engine_scene("diagram", engines.run("diagram", ops)[-1].state)
+    o = {p.id: p for p in objects}
+    assert o["d:db"].x == pytest.approx(o["d:cache"].x, abs=60)
+    assert o["d:db"].y != o["d:cache"].y
+    mid = (o["d:db"].y + o["d:cache"].y) / 2
+    assert o["d:app"].y == pytest.approx(mid)
+
+
+# ── sequence engine ──────────────────────────────────────────────────────────
+def test_a_sequence_sends_one_message_per_step():
+    steps = engines.run("sequence", TCP, actors=["Client", "Server"])
+    assert [s.data["message"] for s in steps] == ["SYN", "SYN-ACK", "ACK", "GET /", "200 OK"]
+    assert steps[1].event == "Server sends SYN-ACK to Client."
+
+
+@pytest.mark.parametrize("actors, ops, says", [
+    (["Client"], [], "at least two actors"),
+    (["A", "B", "C", "D", "E"], [], "at most 4"),
+    (["A", "A"], [], "unique"),
+    (["Client", "Server"], [("send", {"from": "Client", "to": "Proxy", "message": "hi"})], "one of the actors"),
+    (["Client", "Server"], [("send", {"from": "Client", "to": "Client", "message": "hi"})], "another"),
+    (["Client", "Server"], [("send", {"from": "Client", "to": "Server", "message": ""})], "needs a message"),
+    (["Client", "Server"], [("send", {"from": "Client", "to": "Server", "message": "x" * 40})], "28"),
+])
+def test_a_bad_sequence_is_an_error_value(actors, ops, says):
+    result = engines.run("sequence", ops, actors=actors)
+    assert isinstance(result, EngineError)
+    assert says in result.message
+
+
+def test_a_sequence_puts_each_message_on_its_own_row_between_the_lifelines():
+    state = engines.run("sequence", TCP, actors=["Client", "Server"])[-1].state
+    objects, links = layout.engine_scene("sequence", state)
+    o = {p.id: p for p in objects}
+    client = o["s:Client"].x + o["s:Client"].w / 2
+    server = o["s:Server"].x + o["s:Server"].w / 2
+    assert o["l:Client"].x == client and o["l:Server"].x == server
+    rows = [o[f"m{k}:a"].y for k in range(5)]
+    assert rows == sorted(rows) and len(set(rows)) == 5
+    assert o["m1:a"].x == server and o["m1:b"].x == client  # the reply goes back
+    assert o["l:Client"].y + o["l:Client"].h > rows[-1]  # lifelines reach the last message
+    assert [l.label for l in links] == ["SYN", "SYN-ACK", "ACK", "GET /", "200 OK"]
+    assert [l.tone for l in links][-1] == "now" and links[0].tone == ""
+
+
+# ── lessons built on them ────────────────────────────────────────────────────
+def _plan(engine: dict) -> dict:
+    return skeleton.build(engine["name"], engine, beat_goals=[], level="beginner", title="t",
+                          concepts=[], max_beats=14, max_words=40)
+
+
+def _engine(name, ops, **params):
+    return {"name": name, "params": params, "ops": [{"op": o, "args": a} for o, a in ops]}
+
+
+@pytest.mark.parametrize("engine", [_engine("diagram", CPU), _engine("sequence", TCP, actors=["Client", "Server"])])
+def test_a_general_lesson_validates_and_lays_out(engine):
+    plan = _plan(engine)
+    report = validate.validate(plan)
+    assert report.ok, report.findings
+    frames = layout.lay_out(report)
+    assert len(frames) == len(plan["beats"])
+    lesson = service.assemble(plan)
+    assert lesson["beats"] and all(b["frames"] for b in lesson["beats"])
+
+
+def test_diagram_beats_show_parts_then_ask_where_the_arrow_goes():
+    plan = _plan(_engine("diagram", CPU))
+    steps = engines.run("diagram", CPU)
+    kinds = [[steps[i].kind for i in range(b["steps"][0], b["steps"][1] + 1)] for b in plan["beats"]]
+    assert kinds[0] == ["add", "add"] and kinds[1][0] == "connect"
+    # With only one other part on screen the answer would be given away, so
+    # the first arrow isn't asked about; the first real choice is.
+    assert plan["beats"][0]["predict"] is None
+    ask = next(b["predict"] for b in plan["beats"] if b["predict"])
+    assert ask["question"] == "What does Cache connect to next? (the arrow says “on a miss”)"
+    assert ask["choices"][ask["answer"]]["text"] == "Main memory"
+    assert len(ask["choices"]) >= 2
+
+
+def test_sequence_predictions_ask_who_speaks_next_and_are_capped():
+    plan = _plan(_engine("sequence", TCP, actors=["Client", "Server"]))
+    asks = [b["predict"] for b in plan["beats"] if b["predict"]]
+    assert 1 <= len(asks) <= 3
+    for b, nxt in zip(plan["beats"], plan["beats"][1:]):
+        if b["predict"]:
+            sender = engines.run("sequence", TCP, actors=["Client", "Server"])[nxt["steps"][0]].data["from"]
+            assert b["predict"]["choices"][b["predict"]["answer"]]["text"] == sender
+
+
+def test_the_model_may_not_redraw_a_part_as_a_box():
+    plan = _plan(_engine("diagram", CPU))
+    plan["beats"][1]["draw"] = [{"id": "note", "shape": "box", "text": "Cache"}]
+    report = validate.validate(plan)
+    assert not report.ok
+    assert any("already draws" in f.message for f in report.findings)
+
+
+def test_engine_ids_cover_the_new_shapes():
+    for oid in ("d:cpu", "s:Client", "l:Server", "m3:a", "m0:b"):
+        assert shapes.ENGINE_ID.match(oid)
+    assert not shapes.LIBRARY_ID.match("d:cpu")
+
+
+def test_the_outline_prompt_offers_the_general_engines():
+    system = prompts.outline_messages("TCP handshake", level="beginner", brief=None, sources=None,
+                                      max_objects=12, max_beats=8)[0]["content"]
+    assert "diagram:" in system and "sequence:" in system
+    assert "about computer science" not in system

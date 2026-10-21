@@ -24,6 +24,22 @@ CELL_GAP = 8
 POINTER_GAP = 10
 LIBRARY_GAP = 24
 DEFAULT_ARRAY_SHOWN = 40
+# Diagrams read left to right: a column per rank, parts stacked in it.
+PART_CHAR_W = 8.5
+PART_PAD_X = 28
+PART_MIN_W = 72
+PART_MAX_W = 190
+DIAGRAM_GAP_X = 64
+DIAGRAM_GAP_Y = 28
+LINK_LABEL_CHAR_W = 6.5
+LINK_LABEL_PAD = 24
+# Sequences: an actor per column, a message per row below them.
+ACTOR_MIN_W = 84
+ACTOR_MAX_W = 160
+ACTOR_GAP_MIN = 150
+ACTOR_GAP_MAX = 260
+MESSAGE_GAP = 32
+MESSAGE_TOP = 20
 
 
 @dataclass(frozen=True)
@@ -49,6 +65,7 @@ class Link:
     label: str = ""
     kind: str = "edge"            # edge (engine structure) | connect (plan)
     directed: bool = False
+    tone: str = ""                # now: the arrow this step added
 
 
 @dataclass
@@ -198,6 +215,115 @@ def _graph(state: dict) -> tuple[list[Placed], list[Link]]:
     return objects, links
 
 
+def _part_w(label: str) -> float:
+    return min(max(len(label) * PART_CHAR_W + PART_PAD_X, PART_MIN_W), PART_MAX_W)
+
+
+def _ranks(parts: list[str], links: list[tuple[str, str]]) -> dict[str, int]:
+    """Longest path from a part with nothing pointing at it, so a flow reads
+    left to right. An arrow back to a part already on the current path (a
+    loop: ready → running → ready) is left out of the ranking, in the order
+    the parts were added, so the same diagram always ranks the same."""
+    out: dict[str, list[str]] = {p: [] for p in parts}
+    for a, b in links:
+        out[a].append(b)
+    forward: list[tuple[str, str]] = []
+    state: dict[str, int] = {}  # 1 on the path, 2 done
+
+    def visit(p: str) -> None:
+        state[p] = 1
+        for q in out[p]:
+            if state.get(q) == 1:
+                continue  # a loop back: drawn, not ranked
+            forward.append((p, q))
+            if q not in state:
+                visit(q)
+        state[p] = 2
+
+    for p in parts:
+        if p not in state:
+            visit(p)
+    rank = {p: 0 for p in parts}
+    for _ in parts:  # longest path by relaxation; at most len(parts) rounds
+        changed = False
+        for a, b in forward:
+            if rank[b] < rank[a] + 1:
+                rank[b] = rank[a] + 1
+                changed = True
+        if not changed:
+            break
+    return rank
+
+
+def _diagram(state: dict) -> tuple[list[Placed], list[Link]]:
+    parts = state.get("parts") or []
+    links = state.get("links") or []
+    ids = [p["id"] for p in parts]
+    label = {p["id"]: p["label"] for p in parts}
+    rank = _ranks(ids, [(l["from"], l["to"]) for l in links])
+    columns: dict[int, list[str]] = {}
+    for p in ids:
+        columns.setdefault(rank[p], []).append(p)
+    # One pass of the barycentre heuristic: a part sits level with the parts
+    # that point at it, which removes most crossings in a small diagram.
+    row: dict[str, float] = {}
+    for r in sorted(columns):
+        members = columns[r]
+        if r > 0:
+            def pull(p: str, members=members) -> tuple[float, int]:
+                sources = [row[l["from"]] for l in links if l["to"] == p and l["from"] in row]
+                return (sum(sources) / len(sources) if sources else float("inf"), ids.index(p))
+            members.sort(key=pull)
+        for k, p in enumerate(members):
+            row[p] = k
+    _, h = _size("part")
+    tallest = max((len(m) for m in columns.values()), default=0)
+    objects: list[Placed] = []
+    x = MARGIN
+    fresh = state.get("fresh")
+    for r in sorted(columns):
+        members = columns[r]
+        width = max(_part_w(label[p]) for p in members)
+        offset = (tallest - len(members)) * (h + DIAGRAM_GAP_Y) / 2
+        for k, p in enumerate(members):
+            w = _part_w(label[p])
+            objects.append(Placed(f"d:{p}", "part", x + (width - w) / 2,
+                                  MARGIN + offset + k * (h + DIAGRAM_GAP_Y), w, h, label[p]))
+        # Room for the labels on the arrows leaving this column.
+        out_labels = [len(l["label"]) for l in links if rank.get(l["from"]) == r and l["label"]]
+        gap = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)
+        x += width + gap
+    drawn = [Link(f"d:{l['from']}", f"d:{l['to']}", l["label"], directed=True,
+                  tone="now" if fresh == f"link:{i}" else "")
+             for i, l in enumerate(links)]
+    return objects, drawn
+
+
+def _sequence(state: dict) -> tuple[list[Placed], list[Link]]:
+    actors = state.get("actors") or []
+    messages = state.get("messages") or []
+    _, ah = _size("actor")
+    longest = max((len(m["message"]) for m in messages), default=0)
+    gap = min(max(ACTOR_GAP_MIN, longest * LINK_LABEL_CHAR_W + 2 * LINK_LABEL_PAD), ACTOR_GAP_MAX)
+    widths = [min(max(len(a) * PART_CHAR_W + PART_PAD_X, ACTOR_MIN_W), ACTOR_MAX_W) for a in actors]
+    column = max(widths, default=ACTOR_MIN_W)
+    centre = {a: MARGIN + column / 2 + k * gap for k, a in enumerate(actors)}
+    top = MARGIN + ah + MESSAGE_TOP
+    bottom = top + max(len(messages), 1) * MESSAGE_GAP
+    objects = [Placed(f"s:{a}", "actor", centre[a] - w / 2, MARGIN, w, ah, a)
+               for a, w in zip(actors, widths)]
+    objects += [Placed(f"l:{a}", "lifeline", centre[a], MARGIN + ah, 0, bottom - MARGIN - ah)
+                for a in actors]
+    links = []
+    for k, m in enumerate(messages):
+        y = top + k * MESSAGE_GAP + MESSAGE_GAP / 2
+        objects.append(Placed(f"m{k}:a", "anchor", centre[m["from"]], y, 0, 0))
+        objects.append(Placed(f"m{k}:b", "anchor", centre[m["to"]], y, 0, 0))
+        links.append(Link(f"m{k}:a", f"m{k}:b", m["message"], directed=True,
+                          tone="now" if k == len(messages) - 1 else ""))
+    return objects, links
+
+
 def engine_scene(engine: str | None, state: dict | None, *,
                  max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> tuple[list[Placed], list[Link]]:
     if not engine or not state:
@@ -212,6 +338,10 @@ def engine_scene(engine: str | None, state: dict | None, *,
         return _linear(state), []
     if engine == "graph":
         return _graph(state)
+    if engine == "diagram":
+        return _diagram(state)
+    if engine == "sequence":
+        return _sequence(state)
     return [], []
 
 

@@ -24,7 +24,15 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
   ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.
 - graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
   ops: bfs {"start": node}, dfs {"start": node}.
-- null: for an idea no engine can show; the lesson is then drawn with boxes and arrows."""
+- diagram: parts and the arrows between them, for how something is built or how it flows
+  (CPU, cache and memory; the states of a process; the layers of a network). params {}.
+  ops: add {"id": "cpu", "label": "CPU"} and connect {"from": "cpu", "to": "ram", "label": "reads"}.
+  ids are short lower-case words; labels up to 24 characters; arrow labels a verb or two, or "".
+  Add the parts an arrow joins just before it, so the picture grows as you explain it.
+- sequence: who sends what to whom, in order (a TCP handshake, logging in, a DNS lookup).
+  params {"actors": ["Client", "Server"]} (2 to 4 names). ops: send {"from": "Client", "to": "Server",
+  "message": "SYN"}, messages up to 28 characters.
+- null: only for an idea none of these can show; the lesson is then a few labelled notes."""
 
 _LEVELS = {
     "beginner": "The learner is new to this. Use plain words and explain any technical term "
@@ -45,9 +53,10 @@ def _sources_block(sources: list[dict] | None, limit: int = 1500) -> str:
 def outline_messages(topic: str, *, level: str, brief: str | None, sources: list[dict] | None,
                      max_objects: int, max_beats: int) -> list[dict]:
     system = (
-        "You plan short visual lessons about computer science. You do not draw anything: "
-        "you choose an engine and the operations it will run, and the app computes and draws "
-        "every step.\n\n" + ENGINE_CATALOG + "\n\n"
+        "You plan short visual lessons. You do not draw anything: you choose an engine and the "
+        "operations it will run, and the app draws every step. Prefer an algorithm engine when "
+        "the topic is one; most other ideas are a diagram (parts and arrows) or a sequence (a "
+        "back-and-forth in order).\n\n" + ENGINE_CATALOG + "\n\n"
         f"Rules: choose a small example that shows the interesting case for the topic (for "
         f"rotations, insert keys that cause one). Build the structure from empty with ops, so "
         f"the learner watches each step; use params for a starting structure only when building "
@@ -70,7 +79,8 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"You may add up to two items with short text, using these shapes: "
         f"{', '.join(shapes.DRAWABLE)}. Give each a new lower-case id. 'near' may name a drawn "
         f"id to place it beside. 'connect' and 'highlight' may only use ids that are drawn. "
-        f"The engine's objects (ids like n30, i3, v:a) are already drawn: never draw them again "
+        f"The engine's objects (ids like n30, i3, v:a, d:cpu, s:Client) are already drawn: never "
+        f"draw them again "
         f"as boxes or labels; point at them by id. "
         f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
         f"remark about this moment; use a box for something later beats should still show. "

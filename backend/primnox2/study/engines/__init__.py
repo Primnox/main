@@ -1,8 +1,11 @@
-"""The V1 engines and the registry the validator and service look them up in.
+"""The engines and the registry the validator and service look them up in.
 
-V1 is computer science only (user decision, 2026-10-19): trees, sorting,
-searching, stacks and queues, graph traversal. Adding a subject means adding
-an engine here, never teaching the model to draw that subject itself.
+The algorithm engines (trees, sorting, searching, stacks and queues, graph
+traversal) compute every state, so their drawings are right by construction.
+The general ones, diagram (parts and arrows) and sequence (who sends what to
+whom), take their content from the model and make the structure and its
+order exact. Adding a subject means adding an engine here, never teaching the
+model to draw that subject itself.
 """
 from __future__ import annotations
 
@@ -10,15 +13,18 @@ import inspect
 
 from .avl import AvlEngine
 from .base import Engine, EngineError, Step
+from .diagram import DiagramEngine
 from .graph import GraphEngine
 from .linear import LinearEngine
 from .search import SearchEngine
+from .sequence import SequenceEngine
 from .sorting import SortingEngine
 
 __all__ = ["Engine", "EngineError", "Step", "NAMES", "get", "run", "start"]
 
 _ENGINES: dict[str, Engine] = {e.name: e for e in (
-    AvlEngine(), SortingEngine(), SearchEngine(), LinearEngine(), GraphEngine())}
+    AvlEngine(), SortingEngine(), SearchEngine(), LinearEngine(), GraphEngine(),
+    DiagramEngine(), SequenceEngine())}
 NAMES: tuple[str, ...] = tuple(_ENGINES)
 
 

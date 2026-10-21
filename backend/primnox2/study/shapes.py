@@ -37,6 +37,11 @@ _SHAPES = [
     Shape("stack_frame", "engine", (120, 36)),
     Shape("queue_slot", "engine", (48, 48)),
     Shape("graph_node", "engine", (48, 48)),
+    Shape("part", "engine", (120, 44)),
+    Shape("actor", "engine", (110, 34), ("bottom",)),
+    Shape("lifeline", "engine", (0, 0), ()),
+    # The invisible end of a message arrow on a lifeline.
+    Shape("anchor", "engine", (0, 0), ()),
     # Library shapes: placed by a plan, around the engine object.
     Shape("box", "library", (140, 56), needs_text=True, max_chars=60),
     Shape("label", "library", (120, 24), needs_text=True, max_chars=60),
@@ -61,12 +66,14 @@ ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "search": ("array_cell", "pointer"),
     "linear": ("stack_frame", "queue_slot"),
     "graph": ("graph_node", "edge"),
+    "diagram": ("part", "edge"),
+    "sequence": ("actor", "lifeline", "anchor", "edge"),
 }
 
 # A plan's own ids: short, lower-case, and never shaped like an engine id, so
 # "n30" always means tree node 30 and can't be shadowed by a drawn label.
 LIBRARY_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
-ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|engine)$")
+ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|d:.+|s:.+|l:.+|m\d+:[ab]|engine)$")
 
 
 def engine_labels(engine: str, state: dict | None) -> set[str]:
@@ -83,6 +90,10 @@ def engine_labels(engine: str, state: dict | None) -> set[str]:
         return {str(v) for v in state.get("items") or []}
     if engine == "graph":
         return {str(n) for n in state.get("nodes") or []}
+    if engine == "diagram":
+        return {p["label"] for p in state.get("parts") or []}
+    if engine == "sequence":
+        return set(state.get("actors") or []) | {m["message"] for m in state.get("messages") or []}
     return set()
 
 
@@ -105,4 +116,10 @@ def engine_object_ids(engine: str, state: dict | None) -> set[str]:
         return {f"i{k}" for k in range(len(state.get("items") or []))}
     if engine == "graph":
         return {f"v:{n}" for n in state.get("nodes") or []}
+    if engine == "diagram":
+        return {f"d:{p['id']}" for p in state.get("parts") or []}
+    if engine == "sequence":
+        actors = state.get("actors") or []
+        ends = {f"m{k}:{e}" for k in range(len(state.get("messages") or [])) for e in "ab"}
+        return {f"s:{a}" for a in actors} | {f"l:{a}" for a in actors} | ends
     return set()

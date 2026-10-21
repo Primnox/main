@@ -76,7 +76,7 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
     if not isinstance(params, dict):
         return None, f"params must be an object, like {{\"array\": [...]}}; got {params!r}."
     params = dict(params)
-    for key in ("keys", "array", "items", "nodes"):
+    for key in ("keys", "array", "items", "nodes", "actors"):
         if isinstance(params.get(key), list):
             params[key] = params[key][:max_objects]
     ops = [o for o in (raw.get("ops") or []) if isinstance(o, dict) and o.get("op")][:max_objects]
