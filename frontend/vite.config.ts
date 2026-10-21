@@ -40,6 +40,8 @@ export default defineConfig({
       'motion',
       'react-markdown',
       'remark-gfm',
+      // Study typesets maths with it, and the chat's markdown does too.
+      'katex',
     ],
   },
   // Serving from source means Vite reads files above its own root, which it

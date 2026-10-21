@@ -24,6 +24,7 @@ from ..models import oneshot
 from . import engines, plan_schema, prompts, shapes, skeleton, validate
 from .engines import EngineError
 from .engines.diagram import grow_order
+from .engines.maths import plain_caption, tidy
 
 
 @dataclass
@@ -65,10 +66,12 @@ def _page_resolver(sources: list[dict] | None):
     return lambda asset_id, page: pages.get((asset_id, page))
 
 
-def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
+def _check_engine(raw, max_objects: int, *, salvage: bool = False) -> tuple[dict | None, str | None]:
     """A cleaned engine spec, or why it can't run. Ops and item lists are cut
     to `max_objects` before the dry run, so a model that asks for 50 inserts
-    gets a lesson of `max_objects` inserts rather than an error."""
+    gets a lesson of `max_objects` inserts rather than an error. `salvage` is
+    the last chance, after a repair: maths keeps the working up to a move it
+    can't make, which still teaches more than notes."""
     if raw is None:
         return None, None
     if not isinstance(raw, dict) or engines.get(str(raw.get("name"))) is None:
@@ -91,6 +94,11 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
             return None, ("a diagram needs arrows: after adding the parts, connect each one to what it "
                           "feeds, calls or turns into, with connect ops.")
         clean["ops"] = grow_order(clean["ops"])
+    if clean["name"] == "maths":
+        tidied = tidy(params, clean["ops"], keep_prefix=salvage)
+        if isinstance(tidied, EngineError):
+            return None, tidied.message
+        clean["ops"] = tidied
     result = engines.run(clean["name"], [(o["op"], o["args"]) for o in clean["ops"]], **params)
     if isinstance(result, EngineError):
         return None, result.message
@@ -101,8 +109,8 @@ def _check_engine(raw, max_objects: int) -> tuple[dict | None, str | None]:
 
 def _merge(beat: dict, data: dict, can_draw: bool = True) -> dict:
     """The model's narration over the skeleton beat. Only narration fields are
-    taken; steps and predict always stay the skeleton's, and on a diagram or
-    sequence nothing is drawn beside the picture."""
+    taken; steps and predict always stay the skeleton's, and on a diagram,
+    sequence or maths lesson nothing is drawn beside the picture."""
     out = dict(beat)
     say = data.get("say")
     if isinstance(say, str) and say.strip():
@@ -137,7 +145,8 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
              result: GenerationResult) -> dict:
     page_text = _page_resolver(sources)
     report = validate.validate(plan, page_text=page_text, max_words=limits.max_words)
-    can_draw = not (plan.get("engine") and plan["engine"]["name"] in engines.GENERAL)
+    name = plan["engine"]["name"] if plan.get("engine") else None
+    can_draw = name not in engines.NO_NOTES
     for i, beat in enumerate(plan["beats"]):
         if cancelled and cancelled():
             result.outcome = "partial"
@@ -147,15 +156,18 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
             title=plan["title"], level=level, brief=brief,
             goal=goals[i] if i < len(goals) else "", steps=steps_text,
             drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words,
-            can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]])
+            can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]], computed=name == "maths")
         accepted = False
         for attempt in range(limits.repair_rounds + 1):
             res = call(msgs, prompts.NARRATION_SCHEMA, max_tokens=limits.beat_tokens, **call_kw)
             if not res.ok:
                 result.failures.append(f"Beat {i + 1}: {res.error}")
                 break
+            data = res.data
+            if name == "maths" and isinstance(data.get("say"), str):
+                data = {**data, "say": plain_caption(data["say"])}
             trial = copy.deepcopy(plan)
-            trial["beats"][i] = _merge(beat, res.data, can_draw)
+            trial["beats"][i] = _merge(beat, data, can_draw)
             trial_report = validate.validate(trial, page_text=page_text, max_words=limits.max_words)
             problems = [f.message for f in trial_report.findings
                         if f.severity == "error" and f.beat in (i + 1, None)]
@@ -204,7 +216,7 @@ def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = No
                      **call_kw)
         if again.ok:
             outline = again.data
-            engine, problem = _check_engine(outline.get("engine"), limits.max_objects)
+            engine, problem = _check_engine(outline.get("engine"), limits.max_objects, salvage=True)
         if problem:
             result.failures.append(f"Engine dropped: {problem}")
             engine = None

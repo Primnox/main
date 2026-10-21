@@ -211,6 +211,14 @@ function Art({ engine }: { engine: string | null }) {
         </g>
       );
       break;
+    case 'maths':
+      glyph = (
+        <>
+          <g fill="none" stroke={ink} strokeWidth="1.5"><path d="M60 56H184M120 12V86" /><path d="M80 20Q120 116 160 20" /></g>
+          <g fill={v('brand')}>{[[100, 56], [140, 56], [120, 68]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="4" />)}</g>
+        </>
+      );
+      break;
     case 'sequence':
       glyph = (
         <g fill="none" stroke={ink} strokeWidth="1.5">
@@ -404,6 +412,7 @@ export const lessonToContinue = (rows: LessonSummary[]): LessonSummary | null =>
 function titleFor(r: LessonSummary): string {
   if (r.engine === 'diagram') return 'Diagram';
   if (r.engine === 'sequence') return 'Sequence';
+  if (r.engine === 'maths') return 'Maths';
   return r.engine ? engineTitle({ title: r.title, level: 'beginner', engine: { name: r.engine }, beats: [] } as StudyLesson) : 'Lesson';
 }
 

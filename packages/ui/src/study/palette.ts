@@ -137,6 +137,20 @@ const LIGHT: Palette = {
   track: '#E6E6EC',
 };
 
+/* The whiteboard is a physical-board metaphor, so it keeps its own ink and
+   paper in either app theme. */
+export const BOARD = {
+  paper: '#F6F4EE',
+  grid: '#E9E5DB',
+  ink: '#2A2A30',
+  inkSoft: '#6B6A70',
+  accent: '#4457C8',
+  alert: '#C2453F',
+  // Dark enough for 4.5:1 on the paper: it colours label text as well as lines.
+  note: '#8A5A12',
+  card: '#FFFFFF',
+} as const;
+
 export const STUDY_FONT = "'Segoe UI Variable Text', 'Segoe UI', Geist, system-ui, sans-serif";
 export const STUDY_MONO = "'Geist Mono', ui-monospace, 'Cascadia Mono', monospace";
 

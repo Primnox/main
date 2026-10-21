@@ -42,6 +42,15 @@ _SHAPES = [
     Shape("lifeline", "engine", (0, 0), ()),
     # The invisible end of a message arrow on a lifeline.
     Shape("anchor", "engine", (0, 0), ()),
+    # Maths: a typeset line of working, the move that made it, and a plot's
+    # axes, grid, curve, labels and marked points.
+    Shape("formula", "engine", (160, 34), ("left", "right")),
+    Shape("move", "engine", (120, 34), ()),
+    Shape("axis", "engine", (0, 0), ()),
+    Shape("grid", "engine", (0, 0), ()),
+    Shape("curve", "engine", (0, 0), ()),
+    Shape("tick", "engine", (28, 14), ()),
+    Shape("point", "engine", (10, 10), ()),
     # Library shapes: placed by a plan, around the engine object.
     Shape("box", "library", (140, 56), needs_text=True, max_chars=60),
     Shape("label", "library", (120, 24), needs_text=True, max_chars=60),
@@ -68,12 +77,13 @@ ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "graph": ("graph_node", "edge"),
     "diagram": ("part", "edge"),
     "sequence": ("actor", "lifeline", "anchor", "edge"),
+    "maths": ("formula", "move", "axis", "grid", "curve", "tick", "point"),
 }
 
 # A plan's own ids: short, lower-case, and never shaped like an engine id, so
 # "n30" always means tree node 30 and can't be shadowed by a drawn label.
 LIBRARY_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
-ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|d:.+|s:.+|l:.+|m\d+:[ab]|engine)$")
+ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|d:.+|s:.+|l:.+|m\d+:[ab]|f:.+|g:.+|engine)$")
 
 
 def engine_labels(engine: str, state: dict | None) -> set[str]:
@@ -94,6 +104,8 @@ def engine_labels(engine: str, state: dict | None) -> set[str]:
         return {p["label"] for p in state.get("parts") or []}
     if engine == "sequence":
         return set(state.get("actors") or []) | {m["message"] for m in state.get("messages") or []}
+    if engine == "maths":
+        return {line["text"] for line in state.get("lines") or []}
     return set()
 
 
@@ -122,4 +134,27 @@ def engine_object_ids(engine: str, state: dict | None) -> set[str]:
         actors = state.get("actors") or []
         ends = {f"m{k}:{e}" for k in range(len(state.get("messages") or [])) for e in "ab"}
         return {f"s:{a}" for a in actors} | {f"l:{a}" for a in actors} | ends
+    if engine == "maths":
+        return maths_object_ids(state)
     return set()
+
+
+def maths_object_ids(state: dict) -> set[str]:
+    """Each line of working, and the pieces of the plot sketched so far. The
+    plot's ticks and labels are drawn too, but nothing needs to point at them."""
+    out = {f"f:{k}" for k in range(len(state.get("lines") or []))}
+    plot = state.get("plot") or {}
+    shown = plot.get("shown") or []
+    if "axes" in shown:
+        out.add("g:xaxis")
+        if plot["from"] <= 0 <= plot["to"]:
+            out.add("g:yaxis")
+    if "crosses" in shown:
+        out |= {f"g:root{k}" for k in range(len(plot.get("crosses") or []))}
+    if "y_intercept" in shown:
+        out.add("g:yint")
+    if "turning" in shown:
+        out |= {f"g:turn{k}" for k in range(len(plot.get("turning") or []))}
+    if "curve" in shown:
+        out.add("g:curve")
+    return out

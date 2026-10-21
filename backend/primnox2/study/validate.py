@@ -19,6 +19,11 @@ from . import engines, plan_schema, shapes
 from .engines import EngineError, Step
 
 DEFAULT_MAX_WORDS = 40
+# Numbers a maths caption may say without the working showing them: "both
+# sides", "one step", a zero written as a digit.
+_ANY_NUMBER = {0.0, 1.0, 2.0}
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹", "0123456789")
 MIN_QUOTE_CHARS = 12
 _MAX_LISTED = 12
 
@@ -153,6 +158,7 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     # note's id is free again; the model reuses names like "callout_1".
     on_board: set[str] = set()
     defined: set[str] = set()
+    worked = set(_ANY_NUMBER)
     for n, beat in enumerate(plan.beats, 1):
         beat_steps = report.beat_steps[n - 1] if n - 1 < len(report.beat_steps) else []
         if beat_steps:
@@ -228,6 +234,26 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         if words > max_words:
             add(Finding("narration", f"Beat {n}'s caption is {words} words; keep it to "
                                      f"{max_words} or fewer.", n))
+        # The prompt lists drawn ids to highlight, and a model will sometimes
+        # write one into the sentence ("each term of f:0").
+        leaked = sorted(i for i in shapes.engine_object_ids(engine_name, state) if ":" in i
+                        and re.search(rf"(?<![\w:]){re.escape(i)}(?![\w:])", beat.say))
+        if leaked:
+            add(Finding("narration", f"Beat {n}'s caption names {', '.join(leaked)}, which is an id for "
+                                     f"highlighting, not words. Say what it is instead, like \"the "
+                                     f"first line\" or \"the cache\".", n))
+        if engine_name == "maths":
+            # The working is computed; a number the caption says that the
+            # board hasn't shown is maths the model did itself, and could be wrong.
+            for step in beat_steps:
+                worked |= _numbers(step.event)
+            stray = sorted(_numbers(beat.say) - worked)
+            if stray:
+                said = ", ".join(_num_text(v) for v in stray)
+                add(Finding("narration", f"Beat {n}'s caption says {said}, which the working on the board "
+                                         f"doesn't show at this point. Use only numbers the board shows; "
+                                         f"the app works out every result, and the next one is the "
+                                         f"learner's to predict.", n))
         defined.update(beat.defines)
         if plan.level == "beginner":
             said = beat.say.lower()
@@ -240,6 +266,14 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         # predictions
         if beat.predict is not None:
             _check_predict(n, beat, plan, report)
+
+
+def _numbers(text: str) -> set[float]:
+    return {float(m) for m in _NUMBER.findall(text.translate(_DIGITS))}
+
+
+def _num_text(v: float) -> str:
+    return str(int(v)) if v == int(v) else str(v)
 
 
 def _check_predict(n: int, beat, plan, report: Report) -> None:

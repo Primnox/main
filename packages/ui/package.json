@@ -25,6 +25,7 @@
     "@types/react-dom": "^18.2.7",
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^25.0.1",
+    "katex": "^0.16.47",
     "lucide-react": "^0.263.1",
     "motion": "^12.39.0",
     "react": "^18.2.0",

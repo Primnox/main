@@ -19,10 +19,12 @@ import {
 } from '../src';
 
 import diagramFixture from './fixtures/sample-diagram.json';
+import mathsFixture from './fixtures/sample-maths.json';
 import sequenceFixture from './fixtures/sample-sequence.json';
 
 const wrap = (ui: ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
 const diagramLesson = diagramFixture as unknown as StudyLesson;
+const mathsLesson = mathsFixture as unknown as StudyLesson;
 const sequenceLesson = sequenceFixture as unknown as StudyLesson;
 const objectIds = (container: HTMLElement) =>
   [...container.querySelectorAll('[data-object-id]')].map((el) => el.getAttribute('data-object-id'));
@@ -391,5 +393,54 @@ describe('strokes', () => {
     expect(anchors.length).toBe(6);
     expect(anchors.every((a) => !a.hasAttribute('role'))).toBe(true);
     expect([...container.querySelectorAll('[data-link]')].map((a) => a.textContent)).toEqual(['SYN', 'SYN-ACK', 'ACK']);
+  });
+
+  /* The maths fixture (scripts/study_suite/sample_maths.py): x² − 4 factored,
+     then sketched from −4 to 4. */
+  it('a maths lesson typesets each line with KaTeX and says the engine computed it', () => {
+    const { container } = wrap(<StudyStage lesson={mathsLesson} initialBeat={1} />);
+    expect(screen.getByText('Computed by the maths engine')).toBeInTheDocument();
+    expect(screen.getByText('Function plot')).toBeInTheDocument();
+    const lines = [...container.querySelectorAll('[data-shape="formula"]')];
+    expect(lines.map((g) => g.getAttribute('data-object-id'))).toEqual(['f:0', 'f:1']);
+    expect(lines.every((g) => g.querySelector('foreignObject .katex'))).toBe(true);
+    // KaTeX's MathML copy carries the maths for a screen reader.
+    expect(node(container, 'f:1')?.querySelector('math')?.textContent).toContain('x−2');
+    expect(node(container, 'f:1')?.getAttribute('data-highlighted')).toBe('true');
+    expect(node(container, 'f:1:move')?.textContent).toBe('factor');
+  });
+
+  it('asks the factoring before it is shown, with the engine’s wrong answers', () => {
+    wrap(<StudyStage lesson={mathsLesson} />);
+    expect(screen.getByText('Factor x² − 4. What do you get?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '(x + 2)²' }));
+    expect(screen.getByText(/Not quite\. The answer is \(x − 2\)\(x \+ 2\)/)).toBeInTheDocument();
+  });
+
+  it('a plot draws its axes and marks before the curve, and the curve last', () => {
+    const { container } = wrap(<StudyStage lesson={mathsLesson} initialBeat={3} />);
+    expect(container.querySelectorAll('[data-shape="axis"]')).toHaveLength(2);
+    expect(node(container, 'g:grid')?.querySelector('path')?.getAttribute('d')).toMatch(/^M/);
+    expect(node(container, 'g:curve')).toBeNull();
+    expect(node(container, 'g:root0')?.getAttribute('data-highlighted')).toBe('true');
+    expect(node(container, 'g:root0:label')?.textContent).toBe('(−2, 0)');
+    cleanup();
+
+    const last = mathsLesson.beats.length - 1;
+    const done = wrap(<StudyStage lesson={mathsLesson} initialBeat={last} />).container;
+    const curve = node(done, 'g:curve');
+    expect(curve?.querySelector('path')?.getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+( L[\d.]+,[\d.]+)+$/);
+    expect(curve?.getAttribute('data-highlighted')).toBe('true');
+    expect(node(done, 'g:turn0:label')?.textContent).toBe('(0, −4)');
+    const ticks = [...done.querySelectorAll('[data-shape="tick"]')].map((t) => t.textContent);
+    expect(ticks).toEqual(expect.arrayContaining(['−4', '−2', '2', '4', 'x', 'y']));
+  });
+
+  it('only lines of working and marked points can be asked about', () => {
+    const last = mathsLesson.beats.length - 1;
+    wrap(<StudyStage lesson={mathsLesson} initialBeat={last} onSelect={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'x² − 4' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Point (−2, 0)' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /axis|grid|factor/ })).toBeNull();
   });
 });

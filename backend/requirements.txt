@@ -34,6 +34,11 @@ transformers>=4.40.0
 sentencepiece
 numpy
 
+# Study's maths engine (study/engines/maths.py) works every line of algebra and
+# every point of a plot. torch already pulls it in; listed because Study
+# imports it directly.
+sympy
+
 # Knowledge graph extraction (`graphifyy` on PyPI; the module name is
 # `graphify`, a double letter apart from the package name — not a typo).
 graphifyy

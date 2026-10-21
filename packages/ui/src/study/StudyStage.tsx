@@ -22,13 +22,14 @@ const ENGINE_NAMES: Record<string, string> = {
   search: 'binary search engine',
   linear: 'stack and queue engine',
   graph: 'graph engine',
+  maths: 'maths engine',
 };
 /* Engines that lay out what the model said rather than compute it. */
 const GENERAL = new Set(['diagram', 'sequence']);
 
 /* The lesson card's title: what is drawn, not the lesson's whole name. */
 export function engineTitle(lesson: StudyLesson): string {
-  const engine = lesson.engine as { name?: string; params?: Record<string, unknown>; ops?: { args?: Record<string, unknown> }[] } | null;
+  const engine = lesson.engine as { name?: string; params?: Record<string, unknown>; ops?: { op?: string; args?: Record<string, unknown> }[] } | null;
   switch (engine?.name) {
     case 'avl': return 'AVL tree';
     case 'search': return 'Binary search';
@@ -38,6 +39,7 @@ export function engineTitle(lesson: StudyLesson): string {
       const algo = String(engine.ops?.[0]?.args?.algorithm ?? 'insertion');
       return `${algo[0].toUpperCase()}${algo.slice(1)} sort`;
     }
+    case 'maths': return engine.ops?.some((o) => o.op === 'plot') ? 'Function plot' : 'Worked steps';
     default: return lesson.title;
   }
 }

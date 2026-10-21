@@ -4,8 +4,9 @@ The algorithm engines (trees, sorting, searching, stacks and queues, graph
 traversal) compute every state, so their drawings are right by construction.
 The general ones, diagram (parts and arrows) and sequence (who sends what to
 whom), take their content from the model and make the structure and its
-order exact. Adding a subject means adding an engine here, never teaching the
-model to draw that subject itself.
+order exact. The maths engine works a formula line by line and sketches a
+function, with sympy making every move. Adding a subject means adding an
+engine here, never teaching the model to draw that subject itself.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from .base import Engine, EngineError, Step
 from .diagram import DiagramEngine
 from .graph import GraphEngine
 from .linear import LinearEngine
+from .maths import MathsEngine
 from .search import SearchEngine
 from .sequence import SequenceEngine
 from .sorting import SortingEngine
@@ -24,11 +26,14 @@ __all__ = ["Engine", "EngineError", "Step", "NAMES", "get", "run", "start"]
 
 _ENGINES: dict[str, Engine] = {e.name: e for e in (
     AvlEngine(), SortingEngine(), SearchEngine(), LinearEngine(), GraphEngine(),
-    DiagramEngine(), SequenceEngine())}
+    DiagramEngine(), SequenceEngine(), MathsEngine())}
 NAMES: tuple[str, ...] = tuple(_ENGINES)
-# Engines that lay out what the model said rather than compute it. Their
-# drawing is the whole picture, so narration adds no notes beside it.
+# Engines that lay out what the model said rather than compute it.
 GENERAL: frozenset[str] = frozenset({"diagram", "sequence"})
+# Engines whose drawing is the whole picture, so narration adds no notes
+# beside it: the general ones, and maths, where a note would be maths the
+# model wrote itself next to working that was computed.
+NO_NOTES: frozenset[str] = GENERAL | {"maths"}
 
 
 def get(name: str) -> Engine | None:

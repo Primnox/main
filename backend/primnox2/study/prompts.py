@@ -33,6 +33,15 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
 - sequence: who sends what to whom, in order (a TCP handshake, logging in, a DNS lookup).
   params {"actors": ["Client", "Server"]} (2 to 4 names). ops: send {"from": "Client", "to": "Server",
   "message": "SYN"}, messages up to 28 characters.
+- maths: algebra worked line by line, and graphs of functions. The app does every step with a
+  computer algebra system; you only choose the starting expression and name the moves.
+  params {"expression": "(x + 2)(x - 3)"} or an equation {"expression": "2x + 3 = 11"}
+  (letters like x, ^ for powers, sqrt(), sin(), cos(), exp(), log()).
+  ops: expand {}, factor {}, simplify {}, solve {"for": "x"}, differentiate {"by": "x"},
+  add / subtract / multiply / divide {"value": "3"} (the same to both sides of an equation),
+  plot {"from": -5, "to": 5} (sketches the first line: where it crosses the axes, where it
+  turns, then the curve; plot is always the last op). Each op must change the line. Pick small
+  numbers with whole-number answers.
 - null: almost never. Only for an idea with no parts, no steps and no exchange at all; the
   lesson is then a few text notes, which teach less than any drawing."""
 
@@ -57,8 +66,8 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
     system = (
         "You plan short visual lessons. You do not draw anything: you choose an engine and the "
         "operations it will run, and the app draws every step. Prefer an algorithm engine when "
-        "the topic is one; most other ideas are a diagram (parts and arrows) or a sequence (a "
-        "back-and-forth in order).\n\n" + ENGINE_CATALOG + "\n\n"
+        "the topic is one, and maths for algebra, equations, derivatives and graphs of functions; "
+        "most other ideas are a diagram (parts and arrows) or a sequence (a back-and-forth in order).\n\n" + ENGINE_CATALOG + "\n\n"
         f"Rules: choose a small example that shows the interesting case for the topic (for "
         f"rotations, insert keys that cause one). Build the structure from empty with ops, so "
         f"the learner watches each step; use params for a starting structure only when building "
@@ -73,10 +82,12 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
 
 def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
                        steps: list[str], drawn: list[str], sources: list[dict] | None,
-                       max_words: int, can_draw: bool = True, earlier: list[str] | None = None) -> list[dict]:
+                       max_words: int, can_draw: bool = True, earlier: list[str] | None = None,
+                       computed: bool = False) -> list[dict]:
     if not can_draw:
         return _narration_words_only(title=title, level=level, brief=brief, goal=goal, steps=steps,
-                                     drawn=drawn, sources=sources, max_words=max_words, earlier=earlier)
+                                     drawn=drawn, sources=sources, max_words=max_words, earlier=earlier,
+                                     computed=computed)
     system = (
         "You write the caption for one beat of a visual lesson. The drawing is already "
         "computed; say what these steps show and why it happens, in at most "
@@ -106,9 +117,10 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
 
 def _narration_words_only(*, title: str, level: str, brief: str | None, goal: str,
                           steps: list[str], drawn: list[str], sources: list[dict] | None,
-                          max_words: int, earlier: list[str] | None = None) -> list[dict]:
-    """For a diagram or sequence: the drawing is the whole picture, so the
-    caption explains it and nothing is added beside it."""
+                          max_words: int, earlier: list[str] | None = None,
+                          computed: bool = False) -> list[dict]:
+    """For a diagram, sequence or maths: the drawing is the whole picture, so
+    the caption explains it and nothing is added beside it."""
     system = (
         "You write the caption for one beat of a visual lesson. The drawing is already made; "
         f"say what this beat adds and why it matters, in at most {max_words} words, without "
@@ -117,6 +129,11 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
         "'highlight' to point at them. List any technical term you explain in 'defines'. Cite a "
         "source only by quoting its exact words. Reply with JSON only: say, draw, connect, "
         "highlight, sources, defines.")
+    if computed:
+        system += ("\n\nEvery line of working is computed. Explain why each move is made; don't work "
+                   "anything out yourself, and use only the numbers listed below. Never say what a "
+                   "later step will give: the learner is about to predict it. Write maths as plain "
+                   "text, like x² − 4 or 2x = 8, never LaTeX or $ signs.")
     if brief:
         system += f"\n\nKeep in mind:\n{brief}"
     lines = [f"Lesson: {title}"]

@@ -10,6 +10,7 @@ from the top-left; the renderer fits the frame's width and height to its view.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field
 
 from . import shapes
@@ -47,6 +48,28 @@ MESSAGE_LABEL_PAD = 12
 # A long exchange shows its latest messages; the card stays readable and the
 # learner has already watched the earlier ones go by.
 MESSAGES_SHOWN = 5
+# Maths: the working is a column of typeset lines, the move that made each
+# one in a column beside it, and a plot to the right. Widths are estimated
+# from the readable text, generously; the renderer shrinks a line that
+# typesets wider than its box.
+FORMULA_CHAR_W = 8.5
+FORMULA_PAD = 12
+FORMULA_MIN_W = 48
+FORMULA_H = 34
+FORMULA_TALL_H = 52       # a fraction stands taller
+FORMULA_GAP = 10
+MOVE_GAP = 20
+MOVE_CHAR_W = 6.5
+LINES_SHOWN = 6
+PLOT_GAP = 36
+PLOT_W = 260
+PLOT_H = 160
+TICK_W = 30
+TICK_H = 14
+TICK_GAP = 4
+LABEL_CHAR_W = 6.5
+POINT_R = 5
+MAX_TICKS = 8
 
 
 @dataclass(frozen=True)
@@ -63,6 +86,19 @@ class Placed:
     # it: a tree node's balance, a graph node's visit order.
     badge: str = ""
     tone: str = ""                # alert | visited | frontier | ""
+    # Maths only: the line as LaTeX for the renderer to typeset (text stays
+    # the readable form), and a plot's lines and curve as SVG path data in
+    # the object's own coordinates.
+    tex: str = ""
+    path: str = ""
+
+
+# Left out of a frame when empty, so engines without them send what they did.
+_OPTIONAL = ("tex", "path")
+
+
+def _object_dict(o: Placed) -> dict:
+    return {k: v for k, v in asdict(o).items() if v or k not in _OPTIONAL}
 
 
 @dataclass(frozen=True)
@@ -88,7 +124,7 @@ class Frame:
     kind: str = ""
 
     def to_dict(self) -> dict:
-        return {"objects": [asdict(o) for o in self.objects],
+        return {"objects": [_object_dict(o) for o in self.objects],
                 "links": [asdict(l) for l in self.links],
                 "highlight": list(self.highlight), "width": self.width, "height": self.height,
                 "kind": self.kind}
@@ -364,6 +400,168 @@ def _sequence(state: dict) -> tuple[list[Placed], list[Link]]:
     return objects, links
 
 
+def _working(lines: list[dict]) -> list[Placed]:
+    """The latest lines of working, top to bottom, with each move in a column
+    to the right of the widest line."""
+    first = max(0, len(lines) - LINES_SHOWN)
+    y = MARGIN + (TICK_H + FORMULA_GAP if first else 0)
+    rows = []
+    for k in range(first, len(lines)):
+        line = lines[k]
+        h = FORMULA_TALL_H if "\\frac" in line["tex"] else FORMULA_H
+        w = max(len(line["text"]) * FORMULA_CHAR_W + FORMULA_PAD, FORMULA_MIN_W)
+        rows.append(Placed(f"f:{k}", "formula", MARGIN, y, w, h, line["text"], tex=line["tex"]))
+        y += h + FORMULA_GAP
+    column = max((r.w for r in rows), default=0)
+    moves = [Placed(f"{r.id}:move", "move", MARGIN + column + MOVE_GAP, r.y,
+                    len(lines[int(r.id[2:])]["note"]) * MOVE_CHAR_W + 8, r.h, lines[int(r.id[2:])]["note"])
+             for r in rows if lines[int(r.id[2:])]["note"]]
+    earlier = [Placed("f:earlier", "tick", MARGIN, MARGIN, 120, TICK_H, f"↑ {first} earlier")] if first else []
+    return earlier + rows + moves
+
+
+def _nice_step(span: float) -> float:
+    """1, 2 or 5 times a power of ten, giving at most MAX_TICKS ticks."""
+    raw = span / MAX_TICKS
+    power = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1
+    return next(m * power for m in (1, 2, 5, 10) if m * power >= raw)
+
+
+def _ticks(lo: float, hi: float) -> list[float]:
+    step = _nice_step(hi - lo)
+    start = math.ceil(lo / step - 1e-9)
+    return [round(k * step, 10) for k in range(start, math.floor(hi / step + 1e-9) + 1)]
+
+
+def _num(v: float) -> str:
+    return (str(int(v)) if v == int(v) else f"{v:g}").replace("-", "−")
+
+
+def _curve_path(points: list, sx, sy, y_lo: float, y_hi: float) -> str:
+    """The sampled curve as path data, broken where it leaves the frame or has
+    no value (a pole, a square root of a negative), and cut exactly at the
+    frame's edge where it crosses it."""
+    parts: list[str] = []
+    pen = False
+
+    def put(x: float, y: float) -> None:
+        nonlocal pen
+        parts.append(f"{'L' if pen else 'M'}{sx(x):.1f},{sy(y):.1f}")
+        pen = True
+
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        if y0 is None or y1 is None:
+            pen = False
+            continue
+        in0, in1 = y_lo <= y0 <= y_hi, y_lo <= y1 <= y_hi
+        if in0 and not pen:
+            put(x0, y0)
+        if in0 and in1:
+            put(x1, y1)
+        elif in0 != in1:
+            edge = y_hi if max(y0, y1) > y_hi else y_lo
+            t = (edge - y0) / (y1 - y0)
+            if in0:
+                put(x0 + t * (x1 - x0), edge)
+                pen = False
+            else:
+                pen = False
+                put(x0 + t * (x1 - x0), edge)
+                put(x1, y1)
+        else:
+            pen = False
+    return " ".join(parts)
+
+
+def _maths(state: dict) -> list[Placed]:
+    objects = _working(state.get("lines") or [])
+    plot = state.get("plot") or {}
+    shown = plot.get("shown") or []
+    if "axes" not in shown:
+        return objects
+    lo, hi, y_lo, y_hi = float(plot["from"]), float(plot["to"]), float(plot["y_from"]), float(plot["y_to"])
+    left = max((o.x + o.w for o in objects), default=MARGIN) + PLOT_GAP + TICK_W
+    top = MARGIN
+
+    def sx(x: float) -> float:
+        return left + (x - lo) / (hi - lo) * PLOT_W
+
+    def sy(y: float) -> float:
+        return top + (y_hi - y) / (y_hi - y_lo) * PLOT_H
+
+    has_y_axis = lo <= 0 <= hi
+    x0 = sx(0) if has_y_axis else left
+    y0 = sy(0)
+    xs, ys = _ticks(lo, hi), _ticks(y_lo, y_hi)
+    grid = " ".join([f"M{sx(t) - left:.1f},0V{PLOT_H}" for t in xs]
+                    + [f"M0,{sy(t) - top:.1f}H{PLOT_W}" for t in ys])
+    out = [Placed("g:grid", "grid", left, top, PLOT_W, PLOT_H, path=grid),
+           Placed("g:xaxis", "axis", left, y0, PLOT_W, 0, "x-axis")]
+    if has_y_axis:
+        out.append(Placed("g:yaxis", "axis", x0, top, 0, PLOT_H, "y-axis"))
+    if "curve" in shown:
+        out.append(Placed("g:curve", "curve", left, top, PLOT_W, PLOT_H, plot["fn"],
+                          path=_curve_path(plot["points"], lambda x: sx(x) - left, lambda y: sy(y) - top,
+                                           y_lo, y_hi)))
+    out += [Placed(f"g:xt:{_num(t)}", "tick", sx(t) - TICK_W / 2, y0 + POINT_R + TICK_GAP / 2, TICK_W, TICK_H, _num(t))
+            for t in xs if not (has_y_axis and t == 0)]
+    out += [Placed(f"g:yt:{_num(t)}", "tick", x0 - TICK_W - TICK_GAP, sy(t) - TICK_H / 2, TICK_W, TICK_H, _num(t))
+            for t in ys if t != 0]
+    if has_y_axis:
+        out.append(Placed("g:origin", "tick", x0 - TICK_W - TICK_GAP, y0 + POINT_R + TICK_GAP / 2, TICK_W, TICK_H, "0"))
+    out.append(Placed("g:xname", "tick", left + PLOT_W + TICK_GAP, y0 - TICK_H / 2, TICK_H, TICK_H, plot["var"]))
+    if has_y_axis:
+        out.append(Placed("g:yname", "tick", x0 + TICK_GAP, top - TICK_H - TICK_GAP, TICK_H, TICK_H, "y"))
+
+    # Marked points, in the order they were found. A later mark on the same
+    # spot (a low point that is also the y-intercept) takes its place.
+    marks: list[tuple[str, float, float, str, str]] = []
+    if "crosses" in shown:
+        marks += [(f"g:root{k}", c["x"], 0.0, c["text"], "above") for k, c in enumerate(plot["crosses"])]
+    if "y_intercept" in shown and plot.get("y_intercept"):
+        marks.append(("g:yint", 0.0, plot["y_intercept"]["y"], plot["y_intercept"]["text"], "right"))
+    if "turning" in shown:
+        marks += [(f"g:turn{k}", t["x"], t["y"], t["text"], "below" if t["how"] == "low point" else "above")
+                  for k, t in enumerate(plot["turning"])]
+    spots: dict[tuple[int, int], tuple[str, float, float, str, str]] = {}
+    for mid, x, y, text, side in marks:
+        if lo <= x <= hi and y_lo <= y <= y_hi:
+            spots[(round(sx(x)), round(sy(y)))] = (mid, sx(x), sy(y), text, side)
+    dots = [Placed(mid, "point", cx - POINT_R, cy - POINT_R, 2 * POINT_R, 2 * POINT_R, text)
+            for mid, cx, cy, text, _ in spots.values()]
+    # A marked point matters more than the number on the axis beside it.
+    out = [o for o in out if not (o.shape == "tick" and any(_overlap(o, d, gap=0) for d in dots))]
+    # Each label takes the first free place around its point, preferring the
+    # side the curve leaves open; one with no free place is left off, and the
+    # point keeps its coordinates for a screen reader and the ask bar.
+    taken = [o for o in out if o.shape == "tick"] + dots
+    if has_y_axis:
+        taken.append(Placed("g:yaxis", "axis", x0 - 1, top, 2, PLOT_H))
+    labels: list[Placed] = []
+    for mid, cx, cy, text, side in spots.values():
+        w = len(text) * LABEL_CHAR_W + 8
+        centred = min(max(cx - w / 2, left), left + PLOT_W - w)
+        places = {"above": (centred, cy - POINT_R - TICK_GAP - TICK_H),
+                  "below": (centred, cy + POINT_R + TICK_GAP),
+                  "right": (cx + POINT_R + TICK_GAP, cy - TICK_H / 2),
+                  "left": (cx - POINT_R - TICK_GAP - w, cy - TICK_H / 2)}
+        order = [side] + [s for s in ("above", "below", "right", "left") if s != side]
+        for s in order:
+            lx, ly = places[s]
+            label = Placed(f"{mid}:label", "tick", lx, ly, w, TICK_H, text)
+            inside = left <= lx and lx + w <= left + PLOT_W + TICK_W and top - TICK_H <= ly <= top + PLOT_H
+            if inside and not any(_overlap(label, o) for o in taken):
+                labels.append(label)
+                taken.append(label)
+                break
+    return objects + out + labels + dots
+
+
+def _overlap(a: Placed, b: Placed, gap: float = 2) -> bool:
+    return not (a.x + a.w + gap <= b.x or b.x + b.w + gap <= a.x
+                or a.y + a.h + gap <= b.y or b.y + b.h + gap <= a.y)
+
+
 def engine_scene(engine: str | None, state: dict | None, *,
                  max_array_shown: int = DEFAULT_ARRAY_SHOWN) -> tuple[list[Placed], list[Link]]:
     if not engine or not state:
@@ -382,6 +580,8 @@ def engine_scene(engine: str | None, state: dict | None, *,
         return _diagram(state)
     if engine == "sequence":
         return _sequence(state)
+    if engine == "maths":
+        return _maths(state), []
     return [], []
 
 

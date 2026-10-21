@@ -18,6 +18,11 @@ export interface StudyObject {
      a graph node's visit order. Drawn beside the object. */
   badge?: string;
   tone?: 'alert' | 'visited' | 'frontier' | '' | string;
+  /* Maths only: the line as LaTeX, typeset by KaTeX (text keeps the readable
+     form), and a plot's grid, axes or curve as SVG path data in the object's
+     own coordinates. */
+  tex?: string;
+  path?: string;
 }
 
 export interface StudyLink {

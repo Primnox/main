@@ -554,7 +554,8 @@ export function StartLessonCard({
         </div>
       )}
       <div className={s.drawn}>
-        Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search.
+        Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search,
+        and maths: algebra worked line by line, derivatives, and graphs of functions.
         Anything else is drawn as a diagram of parts and arrows or a sequence of messages: your model decides what's in it,
         Primnox lays it out.
       </div>
