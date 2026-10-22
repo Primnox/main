@@ -532,11 +532,15 @@ def _maths(state: dict) -> list[Placed]:
     # A marked point matters more than the number on the axis beside it.
     out = [o for o in out if not (o.shape == "tick" and any(_overlap(o, d, gap=0) for d in dots))]
     # Each label takes the first free place around its point, preferring the
-    # side the curve leaves open; one with no free place is left off, and the
-    # point keeps its coordinates for a screen reader and the ask bar.
-    taken = [o for o in out if o.shape == "tick"] + dots
+    # side the curve leaves open. Where every place touches an axis number,
+    # the label outranks the number: it takes the first place clear of
+    # everything else and the numbers under it give way. Only a label with no
+    # such place is left off; its point keeps its coordinates for a screen
+    # reader and the ask bar.
+    numbers = ("g:xt:", "g:yt:", "g:origin")
+    marks_taken: list[Placed] = dots + [o for o in out if o.id in ("g:xname", "g:yname")]
     if has_y_axis:
-        taken.append(Placed("g:yaxis", "axis", x0 - 1, top, 2, PLOT_H))
+        marks_taken.append(Placed("g:yaxis", "axis", x0 - 1, top, 2, PLOT_H))
     labels: list[Placed] = []
     for mid, cx, cy, text, side in spots.values():
         w = len(text) * LABEL_CHAR_W + 8
@@ -546,14 +550,18 @@ def _maths(state: dict) -> list[Placed]:
                   "right": (cx + POINT_R + TICK_GAP, cy - TICK_H / 2),
                   "left": (cx - POINT_R - TICK_GAP - w, cy - TICK_H / 2)}
         order = [side] + [s for s in ("above", "below", "right", "left") if s != side]
-        for s in order:
-            lx, ly = places[s]
-            label = Placed(f"{mid}:label", "tick", lx, ly, w, TICK_H, text)
-            inside = left <= lx and lx + w <= left + PLOT_W + TICK_W and top - TICK_H <= ly <= top + PLOT_H
-            if inside and not any(_overlap(label, o) for o in taken):
-                labels.append(label)
-                taken.append(label)
-                break
+        candidates = [Placed(f"{mid}:label", "tick", places[s][0], places[s][1], w, TICK_H, text) for s in order]
+        candidates = [c for c in candidates if left <= c.x and c.x + c.w <= left + PLOT_W + TICK_W
+                      and top - TICK_H <= c.y <= top + PLOT_H
+                      and not any(_overlap(c, o) for o in marks_taken)]
+        ticks = [o for o in out if o.id.startswith(numbers)]
+        label = next((c for c in candidates if not any(_overlap(c, t) for t in ticks)),
+                     candidates[0] if candidates else None)
+        if label is None:
+            continue
+        out = [o for o in out if not (o.id.startswith(numbers) and _overlap(label, o))]
+        labels.append(label)
+        marks_taken.append(label)
     return objects + out + labels + dots
 
 

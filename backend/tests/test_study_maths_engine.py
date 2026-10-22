@@ -399,3 +399,19 @@ def test_a_tick_label_gives_way_to_a_marked_point():
         for d in dots:
             assert tick.x + tick.w <= d.x or d.x + d.w <= tick.x or tick.y + tick.h <= d.y or d.y + d.h <= tick.y, \
                 (tick.id, d.id)
+
+
+def test_a_marked_point_keeps_its_label_even_where_axis_numbers_crowd_it():
+    # Real Gemma's sketch of x² − 2x − 3: the y-intercept (0, −3) sits between
+    # the origin's 0 and the 1 on the x-axis, and its label was left off.
+    steps = _run("x^2 - 2x - 3", ("factor", {}), ("solve", {"for": "x"}), ("plot", {"from": -4, "to": 4}))
+    for s in steps:
+        if s.kind in ("y_intercept", "turning", "curve"):
+            objects = {o.id: o for o in layout.engine_scene("maths", s.state)[0]}
+            assert objects["g:yint:label"].text == "(0, −3)", s.kind
+            texts = [o for o in objects.values() if o.shape == "tick"]
+            for a in texts:
+                for b in texts:
+                    if a.id < b.id:
+                        assert a.x + a.w <= b.x or b.x + b.w <= a.x or a.y + a.h <= b.y or b.y + b.h <= a.y
+            assert "g:xname" in objects and "g:yname" in objects
