@@ -37,9 +37,11 @@ def _now() -> int:
 
 
 def _view(row) -> dict:
+    documents = db.connect().execute(
+        "SELECT COUNT(*) FROM study_course_sources WHERE course_id = ?", (row["id"],)).fetchone()[0]
     return {"id": row["id"], "name": row["name"], "code": row["code"], "subject": row["subject"],
             "subject_label": SUBJECTS.get(row["subject"], SUBJECTS["other"]), "exam_at": row["exam_at"],
-            "created_at": row["created_at"], "updated_at": row["updated_at"]}
+            "documents": documents, "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
 
 def _row(course_id: str):

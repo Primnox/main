@@ -399,7 +399,10 @@ function CourseCard({ course, lessons, onOpen }: { course: StudyCourse; lessons:
           <i className={s.fillAmber} style={{ width: `${Math.min(missedShare, 100 - pct)}%` }} />
         </div>
         <div className={s.foot}>
-          <span>{lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}</span>
+          <span>
+            {lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}
+            {course.documents ? ` · ${course.documents} document${course.documents === 1 ? '' : 's'}` : ''}
+          </span>
           <span>{exam}</span>
         </div>
       </div>

@@ -110,4 +110,9 @@ describe('courses', () => {
     expect(within(grid).getByText(/^Diagram · /)).toBeInTheDocument();
     expect(within(grid).getByText(/^Sequence · /)).toBeInTheDocument();
   });
+
+  it('a course card counts the documents its lessons can quote', () => {
+    wrap(<StudyHome {...home} rows={[]} courses={[course({ documents: 3 })]} onNewCourse={vi.fn()} />);
+    expect(within(screen.getByRole('region', { name: 'Your courses' })).getByText(/No lessons yet · 3 documents/)).toBeInTheDocument();
+  });
 });

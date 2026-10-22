@@ -1386,6 +1386,8 @@ export type StudyCourse = {
   subject: string;
   subject_label: string;
   exam_at: number | null;
+  /** How many Library documents the course's lessons can quote. */
+  documents?: number;
   created_at: number;
   updated_at: number;
 };
