@@ -896,3 +896,110 @@ CREATE TABLE IF NOT EXISTS study_source_pages (
     text        TEXT    NOT NULL,
     PRIMARY KEY (asset_id, page)
 );
+
+-- Study practice, review and exams (study/questions.py, study/practice.py).
+-- Pure additions: no version bump, and no existing table changes.
+-- The question bank, per lesson: its predictions (checked by the engine),
+-- short answers the local model writes with a rubric whose every point quotes
+-- the lesson or its course material, and flashcards. `key` is stable within a
+-- lesson (predict:3, short:0, card:0), so rebuilding the bank updates in place.
+CREATE TABLE IF NOT EXISTS study_questions (
+    id            TEXT    PRIMARY KEY,
+    lesson_id     TEXT    NOT NULL,
+    key           TEXT    NOT NULL,
+    kind          TEXT    NOT NULL CHECK (kind IN ('choice', 'short', 'card')),
+    prompt        TEXT    NOT NULL,
+    context       TEXT    NOT NULL DEFAULT '',
+    answer        TEXT    NOT NULL,              -- reference answer, the right choice, a card's back
+    explain       TEXT    NOT NULL DEFAULT '',   -- choice: the lesson's caption that reveals it
+    choices_json  TEXT    NOT NULL DEFAULT '[]',
+    correct       INTEGER,                       -- choice: index of the right one
+    points_json   TEXT    NOT NULL DEFAULT '[]', -- short: rubric, one mark a point, each with its evidence
+    step          INTEGER,                       -- the lesson beat it comes from
+    source_json   TEXT,                          -- where its evidence is: a course page, or a lesson step
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_study_questions_key ON study_questions(lesson_id, key);
+-- Whether the model has written a lesson's questions, so it is asked once.
+CREATE TABLE IF NOT EXISTS study_question_banks (
+    lesson_id   TEXT    PRIMARY KEY,
+    status      TEXT    NOT NULL CHECK (status IN ('writing', 'ready', 'failed')),
+    written     INTEGER NOT NULL DEFAULT 0,
+    dropped     INTEGER NOT NULL DEFAULT 0,      -- items that failed the checks twice
+    reason      TEXT,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+-- A question as a review card, scheduled FSRS-style (study/fsrs.py).
+CREATE TABLE IF NOT EXISTS study_cards (
+    question_id    TEXT    PRIMARY KEY,
+    reason         TEXT    NOT NULL CHECK (reason IN ('prediction', 'practice', 'exam', 'lesson')),
+    state          TEXT    NOT NULL DEFAULT 'new' CHECK (state IN ('new', 'learning', 'review', 'relearning')),
+    stability      REAL,
+    difficulty     REAL,
+    reps           INTEGER NOT NULL DEFAULT 0,
+    lapses         INTEGER NOT NULL DEFAULT 0,
+    due_at         INTEGER NOT NULL,
+    last_review_at INTEGER,
+    note           TEXT,                           -- what put it here, e.g. the choice picked
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    deleted_at     INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_cards_due ON study_cards(due_at) WHERE deleted_at IS NULL;
+CREATE TABLE IF NOT EXISTS study_reviews (
+    id           TEXT    PRIMARY KEY,
+    question_id  TEXT    NOT NULL,
+    rating       INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 4),
+    typed        TEXT    NOT NULL DEFAULT '',
+    recall       REAL,                           -- predicted recall when it was shown
+    stability    REAL    NOT NULL,
+    difficulty   REAL    NOT NULL,
+    due_at       INTEGER NOT NULL,
+    duration_ms  INTEGER NOT NULL DEFAULT 0,
+    created_at   INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_reviews_created ON study_reviews(created_at);
+-- A practice set or a timed exam over a course's questions.
+CREATE TABLE IF NOT EXISTS study_sessions (
+    id                 TEXT    PRIMARY KEY,
+    kind               TEXT    NOT NULL CHECK (kind IN ('practice', 'exam')),
+    course_id          TEXT,
+    title              TEXT    NOT NULL,
+    question_ids_json  TEXT    NOT NULL,
+    flags_json         TEXT    NOT NULL DEFAULT '[]',
+    minutes            INTEGER,
+    state              TEXT    NOT NULL DEFAULT 'open' CHECK (state IN ('open', 'marking', 'done')),
+    started_at         INTEGER NOT NULL,
+    ends_at            INTEGER,
+    submitted_at       INTEGER,
+    created_at         INTEGER NOT NULL,
+    updated_at         INTEGER NOT NULL,
+    deleted_at         INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_sessions_course ON study_sessions(course_id) WHERE deleted_at IS NULL;
+-- An answer and its mark. `checked` is 0 when the model's marks failed the
+-- checks and the learner was shown the reference answer instead.
+CREATE TABLE IF NOT EXISTS study_answers (
+    id           TEXT    PRIMARY KEY,
+    session_id   TEXT    NOT NULL,
+    question_id  TEXT    NOT NULL,
+    answer       TEXT    NOT NULL DEFAULT '',
+    choice       INTEGER,
+    score        REAL    NOT NULL DEFAULT 0,
+    out_of       INTEGER NOT NULL,
+    verdict      TEXT    NOT NULL DEFAULT 'pending'
+                 CHECK (verdict IN ('pending', 'right', 'partly', 'wrong', 'unmarked')),
+    marks_json   TEXT    NOT NULL DEFAULT '[]',
+    wrong_json   TEXT    NOT NULL DEFAULT '[]',
+    mistake      TEXT,
+    checked      INTEGER NOT NULL DEFAULT 1 CHECK (checked IN (0, 1)),
+    marked_by    TEXT    NOT NULL DEFAULT 'none' CHECK (marked_by IN ('none', 'code', 'model', 'you')),
+    reason       TEXT,
+    created_at   INTEGER NOT NULL,
+    updated_at   INTEGER NOT NULL,
+    deleted_at   INTEGER
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_study_answers_session ON study_answers(session_id, question_id);
