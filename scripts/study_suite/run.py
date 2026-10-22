@@ -12,6 +12,7 @@ code is 1 when a real run misses it, so the suite can gate a model change.
     python scripts/study_suite/run.py              # real Gemma, local Ollama
     python scripts/study_suite/run.py --dry-run    # scripted model, no Ollama
     python scripts/study_suite/run.py --only bfs,merge-sort
+    python scripts/study_suite/run.py --topics maths_topics.json   # the maths engine's four
 
 A real run loads the local model and takes a while (minutes per topic on a
 partly offloaded 26B), so it is on demand, never part of the test suite. It
@@ -194,12 +195,13 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--dry-run", action="store_true", help="use the scripted model; no Ollama")
     ap.add_argument("--only", help="comma-separated topic ids")
+    ap.add_argument("--topics", default="topics.json", help="topics file, beside this script")
     ap.add_argument("--model", help="Ollama model name (default: the active profile's)")
     ap.add_argument("--base-url", help="Ollama URL (default: the active profile's)")
     ap.add_argument("--out", help="report path (.md); a .json with the raw rows goes beside it")
     args = ap.parse_args(argv)
 
-    topics = load_topics(only=set(args.only.split(",")) if args.only else None)
+    topics = load_topics(HERE / args.topics, only=set(args.only.split(",")) if args.only else None)
     if not topics:
         print("No topics matched.", file=sys.stderr)
         return 2

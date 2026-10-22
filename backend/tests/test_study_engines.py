@@ -29,7 +29,7 @@ def _json_safe(steps):
 
 # ── registry and protocol (task 1) ──────────────────────────────────────────
 def test_the_registry_knows_every_engine():
-    assert set(engines.NAMES) == {"avl", "sorting", "search", "linear", "graph", "diagram", "sequence"}
+    assert set(engines.NAMES) == {"avl", "sorting", "search", "linear", "graph", "diagram", "sequence", "maths"}
     for name in engines.NAMES:
         eng = engines.get(name)
         assert eng.name == name and eng.ops

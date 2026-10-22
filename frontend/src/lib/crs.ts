@@ -1311,6 +1311,15 @@ export const api = {
     }).then(json),
   deleteCourse: (id: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/courses/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  courseSources: (id: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources`).then(json),
+  addCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ asset_id: assetId }),
+    }).then(json),
+  /** The document leaves the course; it stays in the Library. */
+  removeCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources/${encodeURIComponent(assetId)}`, { method: 'DELETE' }).then(json),
   setLessonCourse: (id: string, courseId: string | null): Promise<LessonDetail> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/course`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course_id: courseId }),
@@ -1377,11 +1386,27 @@ export type StudyCourse = {
   subject: string;
   subject_label: string;
   exam_at: number | null;
+  /** How many Library documents the course's lessons can quote. */
+  documents?: number;
   created_at: number;
   updated_at: number;
 };
 
 export type CourseInput = { name: string; code?: string; subject?: string; exam_at?: number | null };
+
+/** A Library document a course holds, so its lessons quote it (study/material.py). */
+export type CourseSource = {
+  asset_id: string;
+  name: string;
+  kind: string;
+  /** What a citation of it counts: a PDF's pages, a deck's slides, or parts of about a page. */
+  unit: 'page' | 'slide' | 'part';
+  /** waiting: the Library is still reading the file; reading: it is being split into pages;
+      no_text: it has nothing to quote (a scan, say); failed: the Library couldn't read it. */
+  state: 'waiting' | 'reading' | 'ready' | 'no_text' | 'failed';
+  pages: number;
+  added_at: number;
+};
 
 /** A question asked about the drawing and its answer (study/ask.py). */
 export type LessonBranch = {

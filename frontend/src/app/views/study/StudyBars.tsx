@@ -3,6 +3,7 @@ import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { STUDY_FONT, STUDY_MONO, splitLead, studyVar as v, type StudyLesson } from '@primnox/ui';
 import type { CanvasTool } from './StudyCanvas';
 import { markedLines, snippetFor } from './codeSnippets';
+import { citationOf } from './StudyCards';
 
 /* The lesson canvas's floating controls (tool bar, ask bar) and its two other
  * formats (Text, Code), drawn as the design board draws them. */
@@ -127,6 +128,7 @@ const useStyles = makeStyles({
   },
   paraNow: { backgroundColor: v('brandSoft'), color: v('text'), ':hover': { backgroundColor: v('brandSoft') } },
   paraNum: { fontFamily: STUDY_MONO, fontSize: '12px', color: v('text3'), minWidth: '18px', paddingTop: '2px' },
+  paraCite: { display: 'block', marginTop: '2px', fontSize: '12px', lineHeight: '18px', color: v('text3'), overflowWrap: 'anywhere' },
   code: { margin: 0, padding: '12px 0', fontFamily: STUDY_MONO, fontSize: '13px', lineHeight: '21px', overflowX: 'auto' },
   codeLine: { display: 'flex', padding: '0 16px', whiteSpace: 'pre' },
   codeOn: { backgroundColor: v('brandSoft'), boxShadow: `inset 3px 0 ${v('brand')}` },
@@ -300,7 +302,17 @@ export function TextLesson({ lesson, step, onStep }: { lesson: StudyLesson; step
           <button key={b.index} type="button" className={mergeClasses(s.para, i === step && s.paraNow)}
             aria-current={i === step ? 'step' : undefined} onClick={() => onStep(i)}>
             <span className={s.paraNum}>{i + 1}</span>
-            <span>{b.beat.say}</span>
+            <span>
+              {b.beat.say}
+              {(b.beat.sources ?? []).length > 0 && (
+                <span className={s.paraCite}>
+                  {[...new Set(b.beat.sources.map((src) => {
+                    const c = citationOf(lesson.material, src);
+                    return `${c.name ?? 'Source'}, ${c.where}`;
+                  }))].join('; ')}
+                </span>
+              )}
+            </span>
           </button>
         ))}
       </div>

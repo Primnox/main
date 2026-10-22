@@ -140,6 +140,25 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         if k < len(msgs):
             m = msgs[k]
             return f"{oid}: message {k + 1}, {m['from']} sends {m['message']} to {m['to']}."
+    if engine == "maths" and oid.startswith("f:"):
+        lines = state.get("lines") or []
+        k = int(oid[2:].split(":")[0]) if oid[2:].split(":")[0].isdigit() else -1
+        if not 0 <= k < len(lines):
+            return f"{oid}: {text}"
+        if oid.endswith(":move"):
+            return f"{oid}: the move that made line {k + 1} of the working: {lines[k]['note']}."
+        how = f", made from line {k} by {lines[k]['note']}" if k and lines[k]["note"] else ", the starting line"
+        return f"{oid}: line {k + 1} of the working, {lines[k]['text']}{how}."
+    if engine == "maths" and oid.startswith("g:"):
+        plot = state.get("plot") or {}
+        what = {"g:xaxis": "the x-axis", "g:yaxis": "the y-axis", "g:yint": "where the curve crosses the y-axis",
+                "g:curve": f"the curve {plot.get('fn', '')}, from x = {plot.get('from')} to {plot.get('to')}"}
+        if oid.startswith("g:root"):
+            return f"{oid}: where the curve crosses the x-axis, at {text}."
+        if oid.startswith("g:turn"):
+            return f"{oid}: a point where the curve turns, at {text}."
+        if oid in what:
+            return f"{oid}: {what[oid]}{', at ' + text if oid == 'g:yint' else ''}."
     if engine == "graph" and oid.startswith("v:"):
         name = oid[2:]
         directed = bool(state.get("directed"))

@@ -14,8 +14,11 @@ reveals it, not written by the model.
 """
 from __future__ import annotations
 
+import zlib
+
 from . import engines
 from .engines import Step
+from .engines.maths import PLOT_STEPS, TRANSFORMS
 from .plan_schema import SCHEMA_VERSION
 from .validate import matches
 
@@ -28,6 +31,8 @@ _STARTS = {
     "graph": {"start", "visit"},
     "sorting": set(),
     "sequence": {"send"},
+    # Every line of working and every stage of a sketch is its own moment.
+    "maths": {"start", *TRANSFORMS, *PLOT_STEPS},
 }
 # A diagram's beat is a few parts appearing, then the arrows between them: a
 # new beat starts at a part added after an arrow.
@@ -38,11 +43,12 @@ _REVEALS = {
     "avl": {"rotate_left", "rotate_right"},
     "search": {"move_lo", "move_hi", "found", "not_found"},
     "diagram": {"connect"},
+    "maths": {*TRANSFORMS, "crosses", "turning"},
 }
 # Every boundary of a diagram or sequence could ask something, and a question
 # at every step is a quiz, not a lesson: these keep at most this many,
 # spread through the lesson.
-_PREDICTION_CAP = {"diagram": 3, "sequence": 3}
+_PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3}
 MAX_CHOICES = 3
 # A beat ends after these: sorting groups compares and swaps up to the moment
 # a stretch of the array is settled.
@@ -155,6 +161,15 @@ def predict(engine: str, ask_step: Step, reveal: Step) -> dict | None:
         question = "Who sends the next message?"
         choices = [{"text": a, "expect": {"kind": "send", "from": a}}
                    for a in ask_step.state["actors"][:MAX_CHOICES + 1]]
+    elif engine == "maths" and reveal.data.get("question") and reveal.data.get("wrong"):
+        # The engine computed the right result and the classic slips for this
+        # move. The right one's place comes from the question, so it isn't
+        # always first, and the same lesson always asks it the same way.
+        question = reveal.data["question"]
+        right = reveal.data["result"]
+        texts = [right] + [w for w in reveal.data["wrong"] if w != right][:MAX_CHOICES - 1]
+        texts.insert(zlib.crc32(question.encode("utf-8")) % len(texts), texts.pop(0))
+        choices = [{"text": t, "expect": {"kind": reveal.kind, "result": t}} for t in texts]
     if len(choices) < 2:
         return None
     right_answers = [i for i, c in enumerate(choices) if matches(c["expect"], reveal)]

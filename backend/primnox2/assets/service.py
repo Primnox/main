@@ -502,7 +502,8 @@ def delete(asset_id: str) -> bool:
 
     Attach a message to it before this runs and it stops being deletable —
     intentional: a turn that referenced an asset needs it to keep meaning
-    what it meant when it was sent. Returns False rather than raising, so a
+    what it meant when it was sent. A Study course's material is kept the
+    same way, since its lessons quote it. Returns False rather than raising, so a
     UI's "remove attachment" action can call this best-effort without a
     turn's history becoming reason to show the user an error over a chip
     they were just trying to clear.
@@ -519,7 +520,8 @@ def delete(asset_id: str) -> bool:
     if row is None:
         return False
     referenced = db.connect().execute(
-        "SELECT 1 FROM turn_assets WHERE asset_id=? LIMIT 1", (asset_id,)).fetchone()
+        "SELECT 1 FROM turn_assets WHERE asset_id=? UNION ALL"
+        " SELECT 1 FROM study_course_sources WHERE asset_id=? LIMIT 1", (asset_id, asset_id)).fetchone()
     if referenced is not None:
         return False
     with db.tx() as c:

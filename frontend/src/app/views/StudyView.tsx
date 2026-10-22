@@ -23,6 +23,7 @@ import {
   type LessonDetail,
   type LessonSummary,
   type ModelProfiles,
+  type CourseSource,
   type StudyCourse,
 } from '../../lib/crs';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
@@ -35,12 +36,14 @@ import {
   StartLessonCard,
   StatusCard,
   StickyNote,
+  citationOf,
   type ConceptLine,
 } from './study/StudyCards';
 import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from './study/StudyBars';
 import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
+import { StudyMaterialPicker } from './study/StudyMaterialPicker';
 
 /* The Study screen: the design board's Home, then its lesson canvas, with
  * real lessons.
@@ -172,6 +175,9 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const [startCourse, setStartCourse] = useState<string | null>(null);
   // The course stays while the dialog fades out, so its title doesn't flip.
   const [courseForm, setCourseForm] = useState<{ course: StudyCourse | null; open: boolean }>({ course: null, open: false });
+  // The open course's documents (null while they load), and the picker that adds them.
+  const [material, setMaterial] = useState<CourseSource[] | null>(null);
+  const [picking, setPicking] = useState(false);
   const [rows, setRows] = useState<LessonSummary[] | null>(null);
   const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
   const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
@@ -269,6 +275,23 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     ? (() => { const s = Math.max(0, Math.round((now - detail.created_at) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; })()
     : null;
 
+  // A course's documents are read after they're added; the card says how far
+  // along that is until each one has its pages (or turns out to have none).
+  const materialFor = screen === 'course' ? courseId : null;
+  const stillReading = (material ?? []).some((m) => m.state === 'waiting' || m.state === 'reading');
+  useEffect(() => {
+    if (!materialFor) return;
+    setMaterial(null);
+    api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => setMaterial([]));
+  }, [materialFor]);
+  useEffect(() => {
+    if (!materialFor || !stillReading) return;
+    const timer = window.setInterval(() => {
+      api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [materialFor, stillReading]);
+
   const lesson = detail?.lesson ?? null;
   const beats = useMemo(() => [...(lesson?.beats ?? [])].sort((a, b) => a.index - b.index), [lesson]);
   const playable = useMemo(() => (lesson ? { ...lesson, beats } : null), [lesson, beats]);
@@ -361,7 +384,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail?.id, jump?.n]);
 
-  const source = beats.flatMap((b) => b.beat.sources ?? [])[0] ?? null;
+  // What the caption at this step quotes, each with the document and page it is from.
+  const cited = (beats.find((b) => b.index === step)?.beat.sources ?? []).slice(0, 3);
 
   const related = relatedFor(lesson);
   const studiedTitles = (rows ?? []).filter((r) => r.beats > 0 && r.current_step >= r.beats - 1).map((r) => r.title.toLowerCase());
@@ -415,6 +439,26 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     const saved = editing ? await api.updateCourse(editing.id, input) : await api.createCourse(input);
     setCourses((list) => [saved, ...list.filter((c) => c.id !== saved.id)]);
     if (!editing) openCourse(saved.id);
+  };
+
+  const addMaterial = async (assetId: string) => {
+    if (!courseId) return;
+    setMaterial((await api.addCourseSource(courseId, assetId)).sources);
+  };
+
+  const uploadMaterial = async (file: File) => {
+    if (!courseId) return;
+    const asset = await api.upload(file);
+    await addMaterial(asset.id);
+  };
+
+  const removeMaterial = (assetId: string) => {
+    if (!courseId) return;
+    setMaterial((list) => list && list.filter((m) => m.asset_id !== assetId));
+    api.removeCourseSource(courseId, assetId)
+      .catch(() => api.courseSources(courseId))  // put back what is really there
+      .then((r) => setMaterial(r.sources))
+      .catch(() => undefined);
   };
 
   const removeCourse = async (id: string) => {
@@ -548,7 +592,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   // ── connectors ────────────────────────────────────────────────────────────
   const lessonCard = '[data-canvas-part="lesson"]';
   const connectors: ConnectorSpec[] = [];
-  if (source && format === 'visual') {
+  if (cited.length && format === 'visual') {
     connectors.push({ id: 'source', from: { selector: '[data-source-card]', side: 'right', at: 0.4 }, to: { selector: lessonCard, side: 'left', at: 0.55 }, tone: 'source', endDot: true });
   }
   const newest = hereBranches[hereBranches.length - 1];
@@ -660,6 +704,17 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           onNewLesson={() => newLesson(openedCourse.id)}
           onEdit={() => setCourseForm({ course: openedCourse, open: true })}
           onDelete={() => void removeCourse(openedCourse.id)}
+          material={material}
+          onAddMaterial={() => setPicking(true)}
+          onRemoveMaterial={removeMaterial}
+        />
+        <StudyMaterialPicker
+          open={picking}
+          attached={(material ?? []).map((m) => m.asset_id)}
+          load={() => api.assets().then((r) => r.assets)}
+          onAdd={addMaterial}
+          onUpload={uploadMaterial}
+          onClose={() => setPicking(false)}
         />
         {form}
       </div>
@@ -743,11 +798,11 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           {detail?.reason && !generating && detail.status !== 'failed' && (
             <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} /></div>
           )}
-          {source && (
-            <div data-canvas-item="source" data-source-card="">
-              <SourceExcerpt quote={source.quote} page={source.page} label="Source" />
+          {cited.map((src, i) => (
+            <div key={`${src.asset_id}:${src.page}:${i}`} data-canvas-item="source" data-source-card={i === 0 ? '' : undefined}>
+              <SourceExcerpt quote={src.quote} {...citationOf(lesson?.material, src)} />
             </div>
-          )}
+          ))}
         </div>
 
         <div className={s.column} style={at(COL.lesson.x, COL.lesson.y, COL.lesson.w)} data-canvas-item="lesson">

@@ -37,9 +37,11 @@ def _now() -> int:
 
 
 def _view(row) -> dict:
+    documents = db.connect().execute(
+        "SELECT COUNT(*) FROM study_course_sources WHERE course_id = ?", (row["id"],)).fetchone()[0]
     return {"id": row["id"], "name": row["name"], "code": row["code"], "subject": row["subject"],
             "subject_label": SUBJECTS.get(row["subject"], SUBJECTS["other"]), "exam_at": row["exam_at"],
-            "created_at": row["created_at"], "updated_at": row["updated_at"]}
+            "documents": documents, "created_at": row["created_at"], "updated_at": row["updated_at"]}
 
 
 def _row(course_id: str):
@@ -95,13 +97,15 @@ def get(course_id: str) -> dict | None:
 
 
 def delete(course_id: str) -> bool:
-    """The course goes; its lessons stay, outside any course."""
+    """The course goes; its lessons stay, outside any course, and its
+    material stays in the Library."""
     if _row(course_id) is None:
         return False
     ts = _now()
     with db.tx() as c:
         c.execute("UPDATE study_courses SET deleted_at = ?, updated_at = ? WHERE id = ?", (ts, ts, course_id))
         c.execute("DELETE FROM study_course_lessons WHERE course_id = ?", (course_id,))
+        c.execute("DELETE FROM study_course_sources WHERE course_id = ?", (course_id,))
     return True
 
 

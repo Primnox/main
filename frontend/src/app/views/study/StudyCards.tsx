@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Spinner, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, studyVar as v } from '@primnox/ui';
+import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
 
 /* The cards on the lesson canvas, drawn as the design board draws them:
@@ -87,9 +87,9 @@ const useStyles = makeStyles({
     transform: 'rotate(-1deg)',
   },
   paperMeta: { display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist, sans-serif', fontWeight: 600, fontSize: '10px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('paperMeta') },
-  paperTitle: { marginTop: '8px', font: "600 15px/20px Charter, 'Iowan Old Style', Georgia, serif" },
+  paperTitle: { marginTop: '8px', font: "600 15px/20px Charter, 'Iowan Old Style', Georgia, serif", overflowWrap: 'anywhere' },
   paperText: { margin: '8px 0 0', font: "13px/20px Charter, 'Iowan Old Style', Georgia, serif" },
-  paperMark: { backgroundColor: v('paperMark'), boxShadow: `inset 0 -2px ${v('paperMarkLine')}` },
+  paperMark: { color: 'inherit', backgroundColor: v('paperMark'), boxShadow: `inset 0 -2px ${v('paperMarkLine')}` },
   // ── branch ──
   branchHead: { display: 'flex', alignItems: 'center', columnGap: '8px' },
   branchLbl: { color: v('brandText') },
@@ -292,12 +292,57 @@ export function LessonPathCard({
 }
 
 /* ── source excerpt ──────────────────────────────────────────────────────── */
-export function SourceExcerpt({ quote, page, label }: { quote: string; page: number; label: string }) {
+export type Citation = {
+  /* The document's name, or null for a lesson saved before it kept its material. */
+  name: string | null;
+  where: string;
+  /* The page as the lesson was given it, to show the quote in. */
+  context: string | null;
+};
+
+/* Where a citation came from: the document and page among the course
+   material the lesson was given. */
+export function citationOf(material: StudyMaterialPage[] | undefined, src: StudySource): Citation {
+  const page = material?.find((m) => m.asset_id === src.asset_id && m.page === src.page)
+    ?? material?.find((m) => m.asset_id === src.asset_id);
+  const unit = page?.unit ?? 'page';
+  return {
+    name: page?.name ?? null,
+    where: unit === 'page' ? `p.${src.page}` : `${unit} ${src.page}`,
+    context: page && page.page === src.page ? page.text : null,
+  };
+}
+
+/* The citation checks ignore case, spacing and curly quotes, so finding a
+   quote in its page does too. Each character folds to one, so positions in
+   the folded text are positions in the page. */
+const fold = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').toLowerCase();
+
+/* The quote with some of the page either side, cut at words: [before,
+   quote as the page has it, after], or null when the page doesn't have it. */
+export function excerptAround(context: string, quote: string, radius = 160): [string, string, string] | null {
+  const text = context.replace(/\s+/g, ' ').trim();
+  const q = quote.replace(/\s+/g, ' ').trim();
+  const at = q ? fold(text).indexOf(fold(q)) : -1;
+  if (at < 0) return null;
+  const end = at + q.length;
+  let before = text.slice(Math.max(0, at - radius), at);
+  if (at > radius) before = `…${before.slice(before.indexOf(' ') + 1)}`;
+  let after = text.slice(end, end + radius);
+  if (end + radius < text.length) after = `${after.slice(0, after.lastIndexOf(' '))}…`;
+  return [before, text.slice(at, end), after];
+}
+
+export function SourceExcerpt({ quote, name, where, context }: { quote: string } & Citation) {
   const s = useStyles();
+  const around = context ? excerptAround(context, quote) : null;
   return (
-    <article className={s.paper} aria-label="Source excerpt">
-      <div className={s.paperMeta}><span>{label}</span><span>p.{page}</span></div>
-      <p className={s.paperText}><span className={s.paperMark}>{quote}</span></p>
+    <article className={s.paper} aria-label={`Source: ${name ? `${name}, ` : ''}${where}`}>
+      <div className={s.paperMeta}><span>Source</span><span>{where}</span></div>
+      {name && <div className={s.paperTitle}>{name}</div>}
+      <p className={s.paperText}>
+        {around ? <>{around[0]}<mark className={s.paperMark}>{around[1]}</mark>{around[2]}</> : <mark className={s.paperMark}>{quote}</mark>}
+      </p>
     </article>
   );
 }
@@ -554,7 +599,8 @@ export function StartLessonCard({
         </div>
       )}
       <div className={s.drawn}>
-        Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search.
+        Computed step by step, so every state is right: AVL trees, sorting, binary search, stacks and queues, graph search,
+        and maths: algebra worked line by line, derivatives, and graphs of functions.
         Anything else is drawn as a diagram of parts and arrows or a sequence of messages: your model decides what's in it,
         Primnox lays it out.
       </div>

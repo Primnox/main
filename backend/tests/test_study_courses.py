@@ -93,3 +93,8 @@ def test_deleting_a_course_keeps_its_lessons(client):
     assert all(c["id"] != course["id"] for c in client.get("/courses").json()["courses"])
     assert client.post("/lessons", json={"topic": "binary search", "quick": True,
                                          "course_id": course["id"]}).status_code == 400
+
+
+def test_a_course_says_how_many_documents_it_holds(client):
+    made = client.post("/courses", json={"name": "Counted"}).json()
+    assert made["documents"] == 0

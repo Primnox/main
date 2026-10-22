@@ -11,23 +11,13 @@
  */
 import { makeStyles, mergeClasses } from '@fluentui/react-components';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
-import { STUDY_FONT, STUDY_MONO, v } from './palette';
+import { MATHS_SHAPES, MathsShape } from './maths';
+import { BOARD, STUDY_FONT, STUDY_MONO, v } from './palette';
 import { ellipsePath, linePath, rectPath, seedFrom } from './strokes';
 import type { StudyLink, StudyObject, StudyStyle } from './types';
 
-/* The whiteboard is a physical-board metaphor, so it keeps its own ink and
-   paper in either app theme. */
-export const BOARD = {
-  paper: '#F6F4EE',
-  grid: '#E9E5DB',
-  ink: '#2A2A30',
-  inkSoft: '#6B6A70',
-  accent: '#4457C8',
-  alert: '#C2453F',
-  // Dark enough for 4.5:1 on the paper: it colours label text as well as lines.
-  note: '#8A5A12',
-  card: '#FFFFFF',
-} as const;
+export { BOARD } from './palette';
+
 
 const useStyles = makeStyles({
   stroke: { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' },
@@ -159,6 +149,17 @@ export function objectLabel(obj: StudyObject): string {
     case 'lifeline':
     case 'anchor':
       return '';
+    case 'formula':
+      return obj.text;
+    case 'point':
+      return `Point ${obj.text}`;
+    case 'curve':
+      return `Curve ${obj.text}`;
+    case 'move':
+    case 'axis':
+    case 'grid':
+    case 'tick':
+      return '';
     default:
       return `Note: ${obj.text.length > 40 ? `${obj.text.slice(0, 39)}…` : obj.text}`;
   }
@@ -184,6 +185,10 @@ const BADGE_GAP = 6;
 
 export function StudyShape({ obj, style, highlighted, appearing, reduced, onToggle, selected = false, pin }: ShapeProps) {
   const s = useStyles();
+  if (MATHS_SHAPES.has(obj.shape)) {
+    return <MathsShape obj={obj} style={style} highlighted={highlighted} appearing={appearing} reduced={reduced}
+      onToggle={onToggle} selected={selected} />;
+  }
   const board = style === 'whiteboard';
   const seed = seedFrom(`${obj.id}:${obj.shape}`);
   const library = obj.kind === 'library';
