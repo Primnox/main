@@ -28,6 +28,11 @@ Retiring uses `superseded_by`, so search, the prompt and the Memory page work
 as before; every change is logged in `memory_actions` and can be undone. With
 Ollama down or the model missing, the rules' result stands and saves go to the
 verifier. Like the verifier, the queue lives in memory and a restart drops it.
+
+PRIMNOX2_MEMORY_AGENT_MODEL="omniroute:<model id>" runs the same job on a cloud
+model through the OmniRoute gateway (OpenAI tool calls), the safety second look
+included, so the GPU is left alone. The memories then leave the machine, so it
+is only ever chosen deliberately, as for the verifier.
 """
 from __future__ import annotations
 
@@ -38,6 +43,7 @@ import queue
 import threading
 import time
 import urllib.error
+import urllib.request
 from dataclasses import dataclass
 
 from . import folders, head, verifier
@@ -47,7 +53,12 @@ log = logging.getLogger(__name__)
 DEFAULT_MODEL = head.DEFAULT_MODEL
 # A tool call is 10-60 tokens; the room is for a turn that makes several.
 TURN_TOKENS = 512
+# Added for a cloud model that will not turn reasoning off; "low" used 50-190.
+REASONING_ROOM = 1536
 COOLDOWN_S = 60
+
+# Cloud models that answered 400 to reasoning off.
+_must_reason: set[str] = set()
 
 SYSTEM = """You keep the user's long-term memory organised, the way a careful assistant keeps its own notes.
 
@@ -129,18 +140,125 @@ def model_name() -> str:
     return os.getenv("PRIMNOX2_MEMORY_AGENT_MODEL") or DEFAULT_MODEL
 
 
-# ── Reaching Gemma ───────────────────────────────────────────────────────────
+def cloud_model() -> str | None:
+    """The OmniRoute model id when the agent runs in the cloud, else None."""
+    model = model_name()
+    return model[len(verifier._OMNIROUTE):] if model.startswith(verifier._OMNIROUTE) else None
+
+
+# ── Reaching the model ───────────────────────────────────────────────────────
 _state = {"warned": False, "down_until": 0.0, "device": None, "ready": False}
 _ready_lock = threading.Lock()
 
 
 def _chat(messages: list[dict]) -> dict:
+    cloud = cloud_model()
+    if cloud:
+        return _chat_cloud(cloud, messages)
     # The native route, at the size chat loads models at: Ollama reloads a
     # model whenever a request asks for another context size.
     return head._post("/api/chat", {
         "model": model_name(), "stream": False, "think": False, "tools": TOOLS, "messages": messages,
         "options": {"temperature": 0, "num_ctx": int(_tunable("models.ollama_context")),
                     "num_predict": TURN_TOKENS}})
+
+
+def _omniroute() -> str:
+    return os.getenv("OMNIROUTE_HOST", "http://127.0.0.1:20128").rstrip("/").removesuffix("/v1")
+
+
+def _post_cloud(body: dict) -> dict:
+    # OmniRoute caches replies by prompt; a job must see the model's own answer.
+    req = urllib.request.Request(f"{_omniroute()}/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "x-omniroute-no-cache": "true"})
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=head.TIMEOUT_S) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            # The provider behind the gateway fails a request now and then (a
+            # 502 after 20 s, then fine); one more try before the agent stands
+            # down for COOLDOWN_S. Out of credit (402) or refused (4xx) is final.
+            if e.code < 500 or attempt:
+                raise
+    raise AssertionError("unreachable")
+
+
+def _openai_messages(messages: list[dict]) -> list[dict]:
+    """The job's messages as an OpenAI endpoint takes them: arguments as JSON
+    text, and each tool answer tied to its call by id rather than by name."""
+    out = []
+    for m in messages:
+        if m["role"] == "assistant" and m.get("tool_calls"):
+            calls = []
+            for c in m["tool_calls"]:
+                fn = c.get("function") or {}
+                args = fn.get("arguments")
+                calls.append({"id": c.get("id"), "type": "function",
+                              "function": {"name": fn.get("name", ""),
+                                           "arguments": args if isinstance(args, str) else json.dumps(args or {})}})
+            out.append({"role": "assistant", "content": m.get("content") or "", "tool_calls": calls})
+        elif m["role"] == "tool":
+            out.append({"role": "tool", "tool_call_id": m.get("tool_call_id"), "content": m["content"]})
+        else:
+            out.append({"role": m["role"], "content": m["content"]})
+    return out
+
+
+def _chat_cloud(model: str, messages: list[dict]) -> dict:
+    """One turn through OmniRoute, answered in the shape Ollama gives, so the
+    job runs the same either way. Calls without an id get one, unique within
+    the job, for the tool answers to name.
+
+    Reasoning is off, as for Gemma. A model that refuses that (Gemini 3.7 Flash
+    does) reasons at "low" with room for it on top of the turn: its reasoning
+    counts against max_tokens, and at 512 it once spent them all and answered
+    nothing."""
+    body = {"model": model, "stream": False, "temperature": 0, "max_tokens": TURN_TOKENS,
+            "reasoning": {"enabled": False}, "tools": TOOLS, "messages": _openai_messages(messages)}
+    if model in _must_reason:
+        body |= {"max_tokens": TURN_TOKENS + REASONING_ROOM, "reasoning": {"effort": "low"}}
+    try:
+        reply = _post_cloud(body)
+    except urllib.error.HTTPError as e:
+        if e.code != 400 or model in _must_reason:
+            raise
+        _must_reason.add(model)
+        return _chat_cloud(model, messages)
+    message = ((reply.get("choices") or [{}])[0].get("message") or {})
+    calls = [dict(c, id=c.get("id") or f"call_{len(messages)}_{i}")
+             for i, c in enumerate(message.get("tool_calls") or [])]
+    return {"message": {"role": "assistant", "content": message.get("content") or "", "tool_calls": calls}}
+
+
+def _review(asked: str) -> verifier.Verdict | None:
+    """The safety second look, on the agent's own model. In the cloud the
+    confidence is read from token probabilities only: a model that sends none
+    gives 0, so a safety fact never goes on its word alone."""
+    cloud = cloud_model()
+    if not cloud:
+        return head.review(asked)
+    began = time.perf_counter()
+    body = {"model": cloud, "stream": False, "temperature": 0, "max_tokens": head.REVIEW_TOKENS,
+            "logprobs": True, "top_logprobs": 5,
+            "messages": [{"role": "system", "content": head.SYSTEM}, {"role": "user", "content": asked}]}
+    try:
+        try:
+            reply = _post_cloud(body)
+        except urllib.error.HTTPError as e:
+            if e.code != 400:
+                raise
+            reply = _post_cloud({k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")})
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError):
+        return None
+    choice = (reply.get("choices") or [{}])[0]
+    logprobs = (choice.get("logprobs") or {}).get("content") or []
+    got = head.read({"message": {"content": (choice.get("message") or {}).get("content") or ""},
+                     "logprobs": logprobs})
+    if got is None:
+        return None
+    sure = got[1] if logprobs else 0.0
+    return verifier.Verdict(got[0], sure, int((time.perf_counter() - began) * 1000))
 
 
 def available() -> bool:
@@ -167,13 +285,23 @@ def _ready() -> bool:
             return True
         if time.monotonic() < _state["down_until"]:
             return False
+        cloud = cloud_model()
+        server = "OmniRoute" if cloud else "Ollama"
         try:
-            head._post("/api/show", {"model": model_name()})
+            if cloud:
+                # Listing costs nothing; a request would bill a turn.
+                with urllib.request.urlopen(f"{_omniroute()}/v1/models", timeout=head.TIMEOUT_S) as r:
+                    listed = {m.get("id") for m in json.loads(r.read()).get("data", [])}
+                if cloud not in listed:
+                    _unavailable(f"OmniRoute has no model {cloud}")
+                    return False
+            else:
+                head._post("/api/show", {"model": model_name()})
         except urllib.error.HTTPError as e:
-            _unavailable(f"Ollama has no model {model_name()} (HTTP {e.code})")
+            _unavailable(f"{server} has no model {model_name()} (HTTP {e.code})")
             return False
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError) as e:
-            _unavailable(f"Ollama could not be reached ({getattr(e, 'reason', e)})")
+            _unavailable(f"{server} could not be reached ({getattr(e, 'reason', e)})")
             return False
         _state["ready"] = True
         return True
@@ -184,6 +312,9 @@ def prepare() -> bool:
     cold start paid first."""
     if not enabled() or not _ready():
         return False
+    if cloud_model():
+        _state["device"] = f"{cloud_model()} via OmniRoute (cloud)"
+        return True
     try:
         _chat([{"role": "user", "content": "Say ok."}])
         loaded = next((m for m in head._get("/api/ps").get("models", []) if m.get("name") == model_name()), None)
@@ -316,7 +447,7 @@ class _Session:
         from . import service
         if service._is_safety_fact(old["text"]):
             sure = _tunable("memory.llm_verify_confidence")
-            verdict = head.review(head.state(old, self.new))
+            verdict = _review(head.state(old, self.new))
             backs = verdict is not None and verdict.relation == "replaces" and verdict.confidence >= sure
             if verdict is not None:
                 verifier._record(verifier.Job(self.new["id"], self.new["text"]),
@@ -460,8 +591,11 @@ def _process(job: Job) -> None:
                         args = json.loads(args)
                     except ValueError:
                         args = {}
-                messages.append({"role": "tool", "tool_name": fn.get("name", ""),
-                                 "content": session.run(str(fn.get("name", "")), args or {})})
+                answer = {"role": "tool", "tool_name": fn.get("name", ""),
+                          "content": session.run(str(fn.get("name", "")), args or {})}
+                if call.get("id"):
+                    answer["tool_call_id"] = call["id"]
+                messages.append(answer)
             if session.finished:
                 break
     except Exception as e:

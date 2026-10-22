@@ -8,7 +8,12 @@ related memories it is shown are predictable.
 """
 from __future__ import annotations
 
+import io
+import json
+import math
 import re
+import urllib.error
+import urllib.request
 
 import pytest
 
@@ -163,6 +168,115 @@ def test_the_request_is_native_ollama_with_tools_and_the_chat_context_size(monke
     assert body["options"]["temperature"] == 0
     assert {t["function"]["name"] for t in body["tools"]} == {
         "new_folder", "update_folder", "file_memory", "replace", "open_folder", "search_memory", "done"}
+
+
+# ── in the cloud, through OmniRoute ──────────────────────────────────────────
+class Cloud:
+    """OmniRoute answering the agent with OpenAI tool calls from a Gemma script,
+    every call with an id; checks that each tool answer names a call it was
+    given. Requests without tools are the safety second look."""
+
+    def __init__(self, scripts, review=None):
+        self.gemma, self.review, self.bodies, self.n = Gemma(scripts), review, [], 0
+
+    def __call__(self, body):
+        self.bodies.append(body)
+        if "tools" not in body:
+            return self.review(body)
+        messages = body["messages"]
+        for i, m in enumerate(messages):
+            if m["role"] == "tool":
+                asked = next(p for p in reversed(messages[:i]) if p["role"] == "assistant")
+                assert m["tool_call_id"] in {c["id"] for c in asked["tool_calls"]}
+                assert all(isinstance(c["function"]["arguments"], str) for c in asked["tool_calls"])
+        calls = []
+        for c in self.gemma(messages)["message"]["tool_calls"]:
+            self.n += 1
+            calls.append({"id": f"c{self.n}", "type": "function",
+                          "function": {"name": c["function"]["name"], "arguments": json.dumps(c["function"]["arguments"])}})
+        return {"choices": [{"message": {"role": "assistant", "content": None, "tool_calls": calls}}]}
+
+
+def cloud(monkeypatch, scripts, review=None) -> Cloud:
+    fake = Cloud(scripts, review)
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/cloud-model")
+    monkeypatch.setattr(agent, "_post_cloud", fake)
+    monkeypatch.setattr(head, "_post", lambda path, body: pytest.fail(f"Ollama was asked: {path}"))
+    return fake
+
+
+def test_an_omniroute_model_runs_the_job_in_the_cloud_and_never_asks_ollama(monkeypatch):
+    fake = cloud(monkeypatch, {TRAM: [[FILE("F1.commute"), DONE]],
+                               BIKE: [[FILE("F1.commute")], replace(TRAM), [DONE]]})
+    tram, bike = said(TRAM, BIKE)
+    assert retired_by(tram) == bike
+    assert {b["model"] for b in fake.bodies} == {"test/cloud-model"}
+    assert all(b["temperature"] == 0 and "num_ctx" not in json.dumps(b) for b in fake.bodies)
+
+
+def test_a_cloud_call_without_an_id_gets_one_the_answer_can_name(monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/cloud-model")
+    monkeypatch.setattr(agent, "_post_cloud", lambda body: {"choices": [{"message": {"tool_calls": [
+        {"type": "function", "function": {"name": "done", "arguments": "{}"}}]}}]})
+    (call,) = agent._chat([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}])["message"]["tool_calls"]
+    assert call["id"] == "call_2_0" and call["function"]["name"] == "done"
+
+
+def test_a_cloud_model_that_must_reason_gets_low_reasoning_and_room_for_it(monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/thinker")
+    monkeypatch.setattr(agent, "_must_reason", set())
+    bodies = []
+
+    def gateway(body):
+        bodies.append(body)
+        if body["reasoning"] == {"enabled": False}:
+            raise urllib.error.HTTPError("u", 400, "Reasoning is mandatory", {}, None)
+        return {"choices": [{"message": {"content": "", "tool_calls": []}}]}
+
+    monkeypatch.setattr(agent, "_post_cloud", gateway)
+    turn = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]
+    agent._chat(turn)
+    agent._chat(turn)
+    assert [b["reasoning"] for b in bodies] == [{"enabled": False}, {"effort": "low"}, {"effort": "low"}]
+    assert bodies[1]["max_tokens"] == agent.TURN_TOKENS + agent.REASONING_ROOM
+
+
+@pytest.mark.parametrize("codes, answered, asked", [([502], True, 2), ([502, 502], False, 2), ([402], False, 1)])
+def test_a_cloud_server_error_is_tried_once_more_and_nothing_else_is(monkeypatch, codes, answered, asked):
+    tries = []
+
+    def gateway(req, timeout):
+        tries.append(req)
+        if len(tries) <= len(codes):
+            raise urllib.error.HTTPError(req.full_url, codes[len(tries) - 1], "no", {}, None)
+        return io.BytesIO(b'{"choices": []}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", gateway)
+    if answered:
+        assert agent._post_cloud({"model": "m"}) == {"choices": []}
+    else:
+        with pytest.raises(urllib.error.HTTPError):
+            agent._post_cloud({"model": "m"})
+    assert len(tries) == asked
+
+
+def _said_replaces(probability):
+    tokens = ['{"relation": "', "replaces", '"}']
+    logprobs = probability and {"content": [{"token": t, "logprob": -0.01,
+                                             "top_logprobs": [{"token": t, "logprob": math.log(probability)}]}
+                                            for t in tokens]}
+    return lambda body: {"choices": [{"message": {"content": "".join(tokens)}, "logprobs": logprobs}]}
+
+
+@pytest.mark.parametrize("probability, retired", [(None, False), (0.99, True)])
+def test_in_the_cloud_a_safety_fact_goes_only_on_token_probabilities(monkeypatch, probability, retired):
+    fake = cloud(monkeypatch, {ALLERGY: [[FILE("F1.health"), DONE]],
+                               CLEAR: [[FILE("F1.health")], replace(ALLERGY), [DONE]]},
+                 review=_said_replaces(probability))
+    allergy, clear = said(ALLERGY, CLEAR)
+    (looked,) = [b for b in fake.bodies if "tools" not in b]
+    assert looked["model"] == "test/cloud-model" and ALLERGY in looked["messages"][1]["content"]
+    assert (retired_by(allergy) == clear) is retired
 
 
 # ── filing and replacing ─────────────────────────────────────────────────────
