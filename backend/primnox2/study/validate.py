@@ -12,6 +12,7 @@ point. Drawn objects are: n10, n20, n30.").
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -60,8 +61,14 @@ class Report:
         return [f for f in self.findings if f.severity == "error" and f.beat == beat]
 
 
+# A model types straight quotes and hyphens where a printed page has curly
+# quotes and dashes; that is the same quote.
+_TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+                             "\u2013": "-", "\u2014": "-", "\u00ad": None})
+
+
 def _norm(text: str) -> str:
-    return " ".join(text.lower().split())
+    return " ".join(unicodedata.normalize("NFKC", text).translate(_TYPOGRAPHY).lower().split())
 
 
 def _listed(ids) -> str:

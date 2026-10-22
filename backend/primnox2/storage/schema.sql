@@ -879,3 +879,20 @@ CREATE TABLE IF NOT EXISTS study_course_lessons (
     created_at  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_study_course_lessons_course ON study_course_lessons(course_id);
+-- A course's material: Library documents its lessons quote (study/material.py).
+CREATE TABLE IF NOT EXISTS study_course_sources (
+    course_id   TEXT    NOT NULL,
+    asset_id    TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (course_id, asset_id)
+);
+CREATE INDEX IF NOT EXISTS idx_study_course_sources_asset ON study_course_sources(asset_id);
+-- Those documents read page by page, since a citation is checked against one
+-- page and the Library keeps none. Assets are content-addressed, so this
+-- never goes stale.
+CREATE TABLE IF NOT EXISTS study_source_pages (
+    asset_id    TEXT    NOT NULL,
+    page        INTEGER NOT NULL,
+    text        TEXT    NOT NULL,
+    PRIMARY KEY (asset_id, page)
+);

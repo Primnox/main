@@ -13,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from . import courses, lessons
+from . import courses, lessons, material
 
 router = APIRouter()
 
@@ -31,6 +31,10 @@ class CourseBody(BaseModel):
     code: str = Field(default="", max_length=courses.CODE_MAX * 2)
     subject: str = "other"
     exam_at: int | None = None
+
+
+class SourceBody(BaseModel):
+    asset_id: str = Field(max_length=200)
 
 
 class LessonCourseBody(BaseModel):
@@ -108,6 +112,31 @@ def delete_course(course_id: str) -> dict:
     if not courses.delete(course_id):
         raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
     return {"deleted": True}
+
+
+@router.get("/courses/{course_id}/sources")
+def list_course_sources(course_id: str) -> dict:
+    if courses.get(course_id) is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return {"sources": material.list_sources(course_id)}
+
+
+@router.post("/courses/{course_id}/sources")
+def add_course_source(course_id: str, body: SourceBody) -> dict:
+    """Plain def: reading the document starts on a thread, and this returns
+    with it still `reading`."""
+    try:
+        return {"sources": material.attach(course_id, body.asset_id)}
+    except material.MaterialError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/courses/{course_id}/sources/{asset_id}")
+def remove_course_source(course_id: str, asset_id: str) -> dict:
+    """The document leaves the course; it stays in the Library."""
+    if not material.detach(course_id, asset_id):
+        raise HTTPException(status_code=404, detail="That document isn't in this course.")
+    return {"sources": material.list_sources(course_id)}
 
 
 @router.post("/lessons/{lesson_id}/course")

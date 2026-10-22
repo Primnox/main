@@ -35,6 +35,11 @@ class Limits:
     max_beats: int = 14
     timeout_s: float = 180.0
     outline_tokens: int = 900
+    # Source pages give the model more to plan from, and it plans more: on
+    # Gemma 4 a hash-table outline with its textbook page ran 1,662 to over
+    # 2,877 characters (that one cut off mid-JSON at 900 tokens), against
+    # 849 to 1,016 without it.
+    outline_tokens_with_sources: int = 1600
     beat_tokens: int = 500
 
     @classmethod
@@ -202,7 +207,8 @@ def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = No
 
     msgs = prompts.outline_messages(topic, level=level, brief=brief, sources=sources,
                                     max_objects=limits.max_objects, max_beats=limits.max_beats)
-    out = call(msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=limits.outline_tokens, **call_kw)
+    outline_tokens = limits.outline_tokens_with_sources if sources else limits.outline_tokens
+    out = call(msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=outline_tokens, **call_kw)
     result.model = getattr(out, "model", None)
     if not out.ok:
         result.outcome, result.reason = "failed", out.error
@@ -212,8 +218,7 @@ def generate_plan(topic: str, *, level: str = "beginner", brief: str | None = No
     if problem:
         retry_msgs = msgs + [{"role": "assistant", "content": out.raw},
                              {"role": "user", "content": prompts.outline_repair_message(problem)}]
-        again = call(retry_msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=limits.outline_tokens,
-                     **call_kw)
+        again = call(retry_msgs, plan_schema.OUTLINE_SCHEMA, max_tokens=outline_tokens, **call_kw)
         if again.ok:
             outline = again.data
             engine, problem = _check_engine(outline.get("engine"), limits.max_objects, salvage=True)

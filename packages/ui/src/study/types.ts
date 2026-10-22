@@ -79,9 +79,21 @@ export interface StudyLessonBeat {
   step_offsets: number[];
 }
 
+/* A page of a course's material the lesson was given to quote
+   (study/material.py): what lets a citation say which document it is from. */
+export interface StudyMaterialPage {
+  asset_id: string;
+  page: number;
+  name: string;
+  unit: 'page' | 'slide' | 'part';
+  text: string;
+}
+
 export interface StudyLesson {
   title: string;
   level: string;
   engine: { name: string } | null;
   beats: StudyLessonBeat[];
+  /* Absent on a lesson outside a course, or saved before courses had material. */
+  material?: StudyMaterialPage[];
 }

@@ -22,6 +22,7 @@ const course = (over: Partial<StudyCourse>): StudyCourse => ({
   exam_at: null, created_at: 1, updated_at: 1, ...over,
 });
 const home = { recentAnswers: [], continueDetail: null, onOpen: vi.fn(), onNew: vi.fn() };
+const noMaterial = { material: [], onAddMaterial: vi.fn(), onRemoveMaterial: vi.fn() };
 
 describe('courses', () => {
   it('counts down to the exam in whole days', () => {
@@ -62,7 +63,7 @@ describe('courses', () => {
     const onNewLesson = vi.fn();
     const onDelete = vi.fn();
     wrap(<StudyCoursePage course={course({})} rows={[lesson({ course_id: 'crs_1' })]} onOpen={vi.fn()}
-      onNewLesson={onNewLesson} onEdit={vi.fn()} onDelete={onDelete} />);
+      onNewLesson={onNewLesson} onEdit={vi.fn()} onDelete={onDelete} {...noMaterial} />);
     expect(screen.getByRole('heading', { name: 'Discrete maths' })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Lessons in this course' })).getByText('AVL rotations')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Start a lesson in this course' }));
@@ -74,7 +75,7 @@ describe('courses', () => {
   });
 
   it('an empty course says what starting a lesson in it does', () => {
-    wrap(<StudyCoursePage course={course({})} rows={[]} onOpen={vi.fn()} onNewLesson={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} />);
+    wrap(<StudyCoursePage course={course({})} rows={[]} onOpen={vi.fn()} onNewLesson={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} {...noMaterial} />);
     expect(screen.getByText(/plans it for MA 204, with examples from maths/)).toBeInTheDocument();
   });
 
