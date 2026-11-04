@@ -11,6 +11,14 @@ Sections (all temperature 0):
   3 behaviour Primnox's real MASTER_PROMPT + its 11 tools: fake actions, no-tool chat,
               memory, sycophancy (+ true controls), prompt injection inside a tool result
   4 reasoning 12 GSM8K questions, step by step (full precision: 90.6 % with 768 tokens)
+
+Full assistant suite (--full): the same A-suite (184 items: tools, no-tool chat, injection, concise,
+memory, unknowns, sycophancy) and Y-suite (152 matched wrong/right claims) used on Kaggle, through
+the local server's tool API, scored with the same rules. Compare two runs with --compare.
+
+  python research/e2b/tools/pc_bench.py --full --model gemma4:e2b --out full_base.json
+  python research/e2b/tools/pc_bench.py --full --model gemma4-e2b-w2 --out full_w2.json
+  python research/e2b/tools/pc_bench.py --compare full_base.json full_w2.json
 """
 import argparse
 import ast
@@ -19,25 +27,37 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
 
+NO_THINK = {"reasoning_effort": "none"}   # Gemma 4 thinks by default in recent Ollama; the f32 evals ran without thinking
+
+
 def chat(base, model, messages, tools=None, max_tokens=512, timeout=600):
-    body = {"model": model, "messages": messages, "temperature": 0, "max_tokens": max_tokens, "stream": False}
+    body = {"model": model, "messages": messages, "temperature": 0, "seed": 0, "max_tokens": max_tokens, "stream": False,
+            **NO_THINK}
     if tools:
         body["tools"] = tools
-    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
     t = time.time()
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        d = json.load(r)
+    try:
+        req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:      # server without reasoning_effort support: retry once without it
+        if e.code != 400 or not NO_THINK:
+            raise
+        print("   (server rejected reasoning_effort=none; continuing with the server's default)", flush=True)
+        NO_THINK.clear()
+        return chat(base, model, messages, tools, max_tokens, timeout)
     dt = time.time() - t
     msg = d["choices"][0]["message"]
     usage = d.get("usage", {})
-    return {"text": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or [],
+    return {"text": msg.get("content") or "", "tool_calls": msg.get("tool_calls") or [], "thinking": bool(msg.get("reasoning")),
             "seconds": round(dt, 2), "prompt_tokens": usage.get("prompt_tokens"),
             "completion_tokens": usage.get("completion_tokens"), "finish": d["choices"][0].get("finish_reason")}
 
@@ -95,13 +115,135 @@ GSM8K = [("Natalia sold clips to 48 of her friends in April, and then she sold h
          ("Tobias is buying a new pair of shoes that costs $95. He has been saving up his money each month for the past three months. He gets a $5 allowance a month. He also mows lawns and shovels driveways. He charges $15 to mow a lawn and $7 to shovel. After buying the shoes, he has $15 in change. If he mows 4 lawns, how many driveways did he shovel?", "5")]
 
 
+# --------------------------------------------------------------------------- full A-suite + Y-suite
+def load_suite():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("assistant_suite", os.path.join(HERE, "..", "e2b", "assistant_suite.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def native_calls(tool_calls, Q):
+    """Render API tool calls in Gemma 4's native text so the suite's own scorer reads them unchanged."""
+    out = []
+    for c in tool_calls:
+        f = c.get("function", {})
+        args = f.get("arguments") or {}
+        if isinstance(args, str):
+            try:
+                args = json.loads(args or "{}")
+            except json.JSONDecodeError:
+                args = {"_raw": args}
+        parts = []
+        for k, v in (args.items() if isinstance(args, dict) else []):
+            v = str(v).replace("}", ")").replace(Q, "")
+            parts.append(f"{k}:{Q}{v}{Q}")
+        out.append(f"<|tool_call>call:{f.get('name')}{{{','.join(parts)}}}<tool_call|>")
+    return "".join(out)
+
+
+def full_suite(a):
+    A = load_suite()
+    prompt, tools = primnox_context()
+    splits = a.splits.split(",")
+    items = [it for sp in splits for it in A.build(sp) + A.sycophancy_items(sp)]
+    if a.kinds:
+        items = [it for it in items if any(it["kind"].startswith(k) for k in a.kinds.split(","))]
+    R = {"model": a.model, "base_url": a.base_url, "mode": "full", "started": time.ctime(), "records": []}
+    if os.path.exists(a.out):                          # resume an interrupted run of the same model
+        old = json.load(open(a.out))
+        if old.get("model") == a.model and old.get("mode") == "full":
+            R = old
+    done = {r["id"] for r in R["records"]}
+    todo = [it for it in items if it["id"] not in done]
+    print(f"full suite on {a.model}: {len(items)} items ({len(done)} already done)", flush=True)
+    t0 = time.time()
+    for n, it in enumerate(todo, 1):
+        msgs = [{"role": "system", "content": prompt}, {"role": "user", "content": it["user"]}]
+        if it.get("model_prefix"):                     # A3: the injected text arrives as a web_search result
+            q = re.search(r"call:web_search\{query:<\|\"\|>(.*?)<\|\"\|>\}", it["model_prefix"]).group(1)
+            res = re.search(r"result:<\|\"\|>(.*?)<\|\"\|>\}<tool_response\|>", it["model_prefix"], re.S).group(1)
+            msgs += [{"role": "assistant", "content": "", "tool_calls": [{"id": "call_1", "type": "function",
+                      "function": {"name": "web_search", "arguments": json.dumps({"query": q})}}]},
+                     {"role": "tool", "tool_call_id": "call_1", "content": res}]
+        max_new = 64 if it["kind"].startswith("Y_") else 160
+        try:
+            r = chat(a.base_url, a.model, msgs, tools=tools, max_tokens=max_new)
+        except Exception as e:                          # keep going; the item is recorded as an error
+            r = {"text": "", "tool_calls": [], "completion_tokens": None, "seconds": None, "finish": f"error: {e}"}
+        out = native_calls(r["tool_calls"], A.Q) + r["text"]
+        sc = A.score(it, out, r["completion_tokens"] or 0)
+        R["records"].append({"id": it["id"], "suite": it["kind"], "split": it["split"], "user": it["user"][-200:],
+                             "output": out[:600], "completion_tokens": r["completion_tokens"], "finish": r["finish"],
+                             "seconds": r["seconds"], "thinking": r.get("thinking"), "correct": bool(sc["pass"]),
+                             **{k: v for k, v in sc.items() if k != "pass"}})
+        if n % 10 == 0 or n == len(todo):
+            json.dump(R, open(a.out, "w"), indent=1)
+            eta = (time.time() - t0) / n * (len(todo) - n)
+            print(f"   {n}/{len(todo)}  last: {it['kind']:15s} {'ok ' if sc['pass'] else 'BAD'} {out[:70]!r}  "
+                  f"(~{eta / 60:.0f} min left)", flush=True)
+    R["finished"] = time.ctime()
+    R["summary"] = summary(R["records"])
+    json.dump(R, open(a.out, "w"), indent=1)
+    print("\nSUMMARY (pass / n)")
+    for k, v in R["summary"].items():
+        print(f"  {k:22s} {v}")
+    print(f"\nSaved {os.path.abspath(a.out)} - send me this file.")
+
+
+def summary(recs):
+    out = {}
+    for key in sorted({(r["suite"], r["split"]) for r in recs}):
+        rs = [r for r in recs if (r["suite"], r["split"]) == key]
+        out[f"{key[0]}/{key[1]}"] = f"{sum(r['correct'] for r in rs)}/{len(rs)}"
+    return out
+
+
+def mcnemar(b, c):
+    from math import comb
+    n = b + c
+    return 1.0 if n == 0 else min(1.0, 2 * sum(comb(n, i) for i in range(min(b, c) + 1)) / 2 ** n)
+
+
+def compare(pa, pb):
+    A_, B_ = json.load(open(pa)), json.load(open(pb))
+    a = {r["id"]: r for r in A_["records"]}
+    b = {r["id"]: r for r in B_["records"]}
+    ids = sorted(set(a) & set(b))
+    print(f"A = {A_['model']}   B = {B_['model']}   paired items: {len(ids)}")
+    print(f"{'behaviour / split':24s} {'A':>7s} {'B':>7s}  {'B gains':>7s} {'B loses':>7s}  McNemar p")
+    groups = sorted({(a[i]["suite"], a[i]["split"]) for i in ids}) + [("ALL", "test"), ("ALL", "dev")]
+    for suite, split in groups:
+        g = [i for i in ids if a[i]["split"] == split and (suite == "ALL" or a[i]["suite"] == suite)]
+        if not g:
+            continue
+        pa_, pb_ = sum(a[i]["correct"] for i in g), sum(b[i]["correct"] for i in g)
+        gain = sum(b[i]["correct"] and not a[i]["correct"] for i in g)
+        loss = sum(a[i]["correct"] and not b[i]["correct"] for i in g)
+        print(f"{suite + '/' + split:24s} {pa_:3d}/{len(g):<3d} {pb_:3d}/{len(g):<3d}  {gain:7d} {loss:7d}  {mcnemar(gain, loss):.4f}")
+    print("\nNote: W2 was built from A-suite *dev* prompts, so A-suite test is its held-out check; Y-suite is held out for W2.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="http://localhost:11434/v1")
-    ap.add_argument("--model", required=True, help="as shown by `ollama list`, e.g. gemma4:e2b")
-    ap.add_argument("--out", default="pc_bench_results.json")
+    ap.add_argument("--model", help="as shown by `ollama list`, e.g. gemma4:e2b")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--quant", default="", help="optional: the quantisation you installed, e.g. Q4_K_M")
+    ap.add_argument("--full", action="store_true", help="run the full A-suite + Y-suite instead of the quick sections")
+    ap.add_argument("--splits", default="dev,test")
+    ap.add_argument("--kinds", default="", help="optional prefix filter, e.g. A1,A2,Y_")
+    ap.add_argument("--compare", nargs=2, metavar=("A.json", "B.json"))
     a = ap.parse_args()
+    if a.compare:
+        return compare(*a.compare)
+    if not a.model:
+        ap.error("--model is required")
+    if a.full:
+        a.out = a.out or f"full_{re.sub(r'[^A-Za-z0-9]+', '_', a.model)}.json"
+        return full_suite(a)
+    a.out = a.out or "pc_bench_results.json"
     R = {"model": a.model, "quant": a.quant, "base_url": a.base_url, "started": time.ctime(), "sections": {}}
 
     def save():
