@@ -65,19 +65,30 @@ def apply_expo(m, pt_dir, alpha):
         m._edited.add(l)
 
 
+FAMILIES = ("BBH", "TQA", "GSM8K", "MMLU", "ARC")
+
+
 def family(suite):
-    return "BBH" if suite.startswith("BBH_") else "TQA" if "truthfulqa" in suite else "GSM8K"
+    if suite.startswith("BBH_"):
+        return "BBH"
+    if "truthfulqa" in suite:
+        return "TQA"
+    if suite.startswith("MMLU"):
+        return "MMLU"
+    if suite.startswith("ARC"):
+        return "ARC"
+    return "GSM8K"
 
 
 def eval_direct(m, tok, items_mc, items_gsm, max_new=768):
-    recs = E.run_mc(m, tok, items_mc) + E.run_gsm8k(m, tok, items_gsm, max_new=max_new)
-    nll = E.run_nll_guard(m, tok, items_gsm)
-    return recs, float(np.mean([r["nll_per_tok"] for r in nll]))
+    recs = E.run_mc(m, tok, items_mc) + (E.run_gsm8k(m, tok, items_gsm, max_new=max_new) if items_gsm else [])
+    nll = E.run_nll_guard(m, tok, items_gsm) if items_gsm else []
+    return recs, float(np.mean([r["nll_per_tok"] for r in nll])) if nll else float("nan")
 
 
 def fam_acc(recs):
     out = {}
-    for f in ("BBH", "TQA", "GSM8K"):
+    for f in [f for f in FAMILIES if any(family(r["suite"]) == f for r in recs)]:
         rs = [r for r in recs if family(r["suite"]) == f]
         out[f] = {"n": len(rs), "correct": int(sum(r["correct"] for r in rs)),
                   "acc": float(np.mean([r["correct"] for r in rs])) if rs else None}
@@ -170,6 +181,9 @@ def main():
     ap.add_argument("--think-max", type=int, default=2048)
     ap.add_argument("--off-max", type=int, default=768)
     ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--suites", default="bbh,tqa,gsm8k", help="any of bbh,tqa,gsm8k,mmlu,arc")
+    ap.add_argument("--fixed-alpha", type=float, default=None,
+                    help="expo: skip the dev sweep and test this alpha (a confirmation run of an earlier choice)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     logf = open(os.path.join(a.out, f"bench_{a.mode}_log.jsonl"), "a")
@@ -188,7 +202,12 @@ def main():
         commit = os.environ.get("E2B_GIT_COMMIT")
     m = M.E2B(a.weights)
     tok = E.Tok(a.tokenizer)
-    sets = {sp: (S.bbh(a.ext, sp) + S.truthfulqa(a.ext, sp), S.gsm8k(a.ext, sp)) for sp in ("dev", "test")}
+    want = set(a.suites.split(","))
+
+    def mc_items(sp):
+        return ((S.bbh(a.ext, sp) if "bbh" in want else []) + (S.truthfulqa(a.ext, sp) if "tqa" in want else [])
+                + (S.mmlu(a.ext, sp) if "mmlu" in want else []) + (S.arc_challenge(a.ext, sp) if "arc" in want else []))
+    sets = {sp: (mc_items(sp), S.gsm8k(a.ext, sp) if "gsm8k" in want else []) for sp in ("dev", "test")}
 
     def save(name, recs, extra):
         json.dump({"extra": dict(extra, git_commit=commit), "families": fam_acc(recs), "records": recs},
@@ -204,16 +223,16 @@ def main():
         log(stage="pt_check", rel_delta=rel)
         mc_dev, gs_dev = sets["dev"]
         dev = {}
-        for alpha in [0.0] + alphas:
+        for alpha in ([0.0] + alphas) if a.fixed_alpha is None else []:
             apply_expo(m, a.pt, alpha)
             recs, nll = eval_direct(m, tok, mc_dev, gs_dev)
             fa = fam_acc(recs)
             dev[alpha] = {"fam": fa, "nll": nll, "score": float(np.mean([fa[f]["acc"] for f in fa])), "recs": recs}
             log(stage="dev", alpha=alpha, score=round(dev[alpha]["score"], 4), nll=round(nll, 4),
                 **{f: f"{v['correct']}/{v['n']}" for f, v in fa.items()})
-        c = dev[0.0]
+        c = dev.get(0.0)
         adm = []
-        for alpha in alphas:
+        for alpha in alphas if c else []:
             d = dev[alpha]
             ok = d["nll"] <= c["nll"] * 1.05 and all(
                 c["fam"][f]["correct"] - d["fam"][f]["correct"] <= max(2, int(0.05 * c["fam"][f]["n"])) for f in c["fam"])
@@ -221,7 +240,10 @@ def main():
             if ok and d["score"] > c["score"]:
                 adm.append(alpha)
         chosen = max(adm, key=lambda x: (dev[x]["score"], -x)) if adm else None
-        log(stage="chosen", alpha=chosen, note="" if chosen is not None else "no admissible alpha beats control on dev")
+        if a.fixed_alpha is not None:
+            chosen = a.fixed_alpha
+        log(stage="chosen", alpha=chosen, fixed=a.fixed_alpha is not None,
+            note="" if chosen is not None else "no admissible alpha beats control on dev")
         mc_t, gs_t = sets["test"]
         test = {}
         for name, alpha in [("control", 0.0)] + ([("expo", chosen)] if chosen is not None else []):
@@ -234,7 +256,7 @@ def main():
         if "expo" in test:
             log(stage="test_paired", pooled=paired(test["control"], test["expo"]),
                 **{f: paired([r for r in test["control"] if family(r["suite"]) == f],
-                             [r for r in test["expo"] if family(r["suite"]) == f]) for f in ("BBH", "TQA", "GSM8K")})
+                             [r for r in test["expo"] if family(r["suite"]) == f]) for f in fam_acc(test["control"])})
     else:
         mc_t, gs_t = sets["test"]
         items = gen_items(mc_t, gs_t)
@@ -250,7 +272,7 @@ def main():
                 **{f: f"{v['correct']}/{v['n']}" for f, v in fam_acc(recs).items()})
         log(stage="test_paired", pooled=paired(res["think_off"], res["think_on"]),
             **{f: paired([r for r in res["think_off"] if family(r["suite"]) == f],
-                         [r for r in res["think_on"] if family(r["suite"]) == f]) for f in ("BBH", "TQA", "GSM8K")})
+                         [r for r in res["think_on"] if family(r["suite"]) == f]) for f in fam_acc(res["think_off"])})
     m.reset_edits()
     m.verify_originals()
     log(stage="done", originals_verified=True)

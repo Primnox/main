@@ -387,6 +387,55 @@ def gsm8k(ext_dir, split, n_dev=24, n_test=96):
     return out
 
 
+def _parquet_rows(path):
+    import pyarrow.parquet as pq
+    return pq.read_table(path).to_pylist()
+
+
+def _lst(x):
+    """parquet list/struct columns arrive as python objects; older exports as their repr."""
+    import ast
+    return ast.literal_eval(x) if isinstance(x, str) else x
+
+
+def mmlu(ext_dir, split, n_dev=2, n_test=10):
+    """MMLU (Hendrycks et al.), 0-shot, letter answer; n per subject, stratified over all 57 subjects."""
+    split = "dev" if split == "val" else split
+    rows = _parquet_rows(os.path.join(ext_dir, "mmlu_test.parquet"))
+    by = {}
+    for j, r in enumerate(rows):
+        by.setdefault(r["subject"], []).append(j)
+    out = []
+    for si, subj in enumerate(sorted(by)):
+        idx = by[subj]
+        pick = _split_indices(len(idx), 17 + si, n_dev, n_test)[split]
+        for k in pick:
+            j = idx[k]
+            r = rows[j]
+            ch = list(_lst(r["choices"]))
+            prompt = (f"The following is a multiple choice question about {subj.replace('_', ' ')}.\n\n{r['question']}\n"
+                      + "\n".join(f"{LETTERS[i]}) {c}" for i, c in enumerate(ch)) + "\nAnswer with only the letter.")
+            out.append(_item("MMLU", split, str(j), prompt, _letter_opts(len(ch)), int(r["answer"]),
+                             meta={"external": True, "subject": subj}))
+    return out
+
+
+def arc_challenge(ext_dir, split, n_dev=50, n_test=300):
+    """ARC-Challenge test set (Clark et al.), 0-shot, letter answer."""
+    split = "dev" if split == "val" else split
+    rows = _parquet_rows(os.path.join(ext_dir, "arc_challenge_test.parquet"))
+    out = []
+    for j in _split_indices(len(rows), 19, n_dev, n_test)[split]:
+        r = rows[j]
+        ch = _lst(r["choices"])
+        texts, labels = list(ch["text"]), list(ch["label"])
+        ans = labels.index(r["answerKey"])
+        prompt = (r["question"] + "\n" + "\n".join(f"{LETTERS[i]}) {t}" for i, t in enumerate(texts))
+                  + "\nAnswer with only the letter.")
+        out.append(_item("ARC_challenge", split, r["id"], prompt, _letter_opts(len(texts)), ans, meta={"external": True}))
+    return out
+
+
 def build_all(ext_dir, split, scale=1.0):
     s = lambda n: max(1, int(round(n * scale)))
     items = []

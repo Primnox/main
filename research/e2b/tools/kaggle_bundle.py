@@ -105,6 +105,8 @@ for fn, want in MAN["ext_sha256"].items():
     if fn == "gsm8k_test.jsonl": url = "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
     elif fn.startswith("bbh_"): url = "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/main/bbh/" + fn[4:]
     elif fn == "truthfulqa_mc_task.json": url = "https://raw.githubusercontent.com/sylinrl/TruthfulQA/main/data/mc_task.json"
+    elif fn == "mmlu_test.parquet": url = "https://huggingface.co/datasets/cais/mmlu/resolve/main/all/test-00000-of-00001.parquet"
+    elif fn == "arc_challenge_test.parquet": url = "https://huggingface.co/datasets/allenai/ai2_arc/resolve/main/ARC-Challenge/test-00000-of-00001.parquet"
     get(url, f"{EXT}/{fn}", want)
 say("tokenizer + external data verified")
 
