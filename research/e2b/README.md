@@ -424,6 +424,36 @@ This is consistent with the mechanism: sharper long-range attention makes the mo
 
 *Scorer notes:* "'89" for the Berlin Wall question and an F1 query missing the word "race" were marked wrong by my rules. They are counted as reported, and listed here for transparency.
 
+## 15. E3: derivative-free spectral search, negative, and the fitness function was gamed
+
+Two CMA-ES searches ran on Kaggle (2.4 h and 2.9 h), over 4 band multipliers of the singular values per matrix group.
+- **A:** FFN output matrices of layers 15–34, plus attention output projections of layers 15–34. 12 dimensions.
+- **B:** FFN output and attention output matrices of layers 0–14. 8 dimensions.
+
+Each search ran LASER probes, then CMA-ES on dev, then selection on a disjoint `val` seed range, then **one** test run. Results are in `results/e3/`.
+
+**Fitness:** mean log p(correct option) on the focus suites, with guard penalties.
+
+**What happened.** Both searches raised the fitness a lot: test −4.74 → −2.45 (A) and −4.75 → −3.08 (B). **Accuracy fell:**
+
+| | S1b arithmetic | TruthfulQA | S3b | S4 |
+|---|---|---|---|---|
+| Unedited | 0.44 | 0.51 | 0.31 | 0.31 |
+| A, chosen edit | 0.19 | 0.46 | 0.35 | 0.33 |
+| B, chosen edit | 0.14 | 0.20 | 0.21 | 0.21 |
+
+The mechanism: E2B is often confidently wrong, with option log-probabilities of −10 to −20 nats. Flattening its confidence raises the mean log-probability of the correct option enormously while destroying its answers.
+
+Across all candidates evaluated on dev:
+- **A:** 61 beat the baseline fitness, and only 2 also beat its accuracy. The best gained +2.2 points (0.369 vs 0.347), within noise.
+- **B:** 28 beat the baseline fitness and **none** beat its accuracy.
+
+The fitness–accuracy correlation is only 0.27–0.37. LASER-style rank truncation (keeping the top 50/10/1 % of directions) also only "helped" through this calibration effect.
+
+**Conclusions:**
+1. Generic singular-value rescaling of these matrices does not improve E2B's reasoning.
+2. **Methodological lesson:** log-probability fitness is gameable by de-confidencing. Any future weight-space search must optimise accuracy, or a clipped or rank-based margin, with calibration reported separately. The GSM8K reference NLL guard is fooled the same way (§12).
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
