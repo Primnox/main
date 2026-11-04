@@ -681,6 +681,33 @@ Stacking keeps each edit's effect and adds no new losses. The save-memory failur
 - **W2 + W3 costs no public-benchmark accuracy:** +8/756, n.s. No family is significantly lower.
 - **What could close the gap:** TruthfulQA is the largest and is W5's target. MMLU and ARC measure stored knowledge, which no weight edit adds. Retrieval (Primnox's search and memory tools) is the honest route there, and it would be reported as open-book.
 
+## 22. W5: a truthfulness edit (ITI-style, baked into weights). Dev gain did not replicate; negative
+
+**The edit.**
+- ITI's mass-mean "truthful" shift (Li et al. 2023), measured on the residual contribution of one FFN on 350 probe questions from TruthfulQA.
+- Gemma 4 has no bias terms, so it is written as a rank-1 edit of that FFN's output matrix. The key is the FFN activations' common component, whose projection varies by 18–26 % across positions. This adds roughly the same shift at every position (`e2b/w5_truth.py`).
+- TruthfulQA is scored the standard way (lm-eval MC1: answer likelihoods after the QA primer). Splits: probe 350, dev 180, test 260, disjoint.
+
+**Dev selection** (pre-registered): 6 layers × 4 strengths.
+- Control: 56/180.
+- Best: layer 14 at α 8 with 70/180, then layer 10 at α 1 with 63/180.
+- Both passed the dev guards. Layer 14 cost BBH −5, MMLU −3, ARC −1; NLL rose 1.6 %.
+
+**Test** (single run, paired, same session).
+
+| arm | TruthfulQA MC1 (likelihood, 260) | TruthfulQA (letter, 100) | MMLU (570) | ARC (300) | BBH direct (250) |
+|---|---|---|---|---|---|
+| control | 89 | 51 | 362 | 227 | 123 |
+| **W5** | **89** (18 gained / 18 lost, p = 1) | 54 (+5/−2) | 358 | 226 | 115 |
+| W2 + W3 | 87 | 52 | 363 | 226 | 123 |
+| W2 + W3 + W5 | 89 | 53 | 359 | 226 | 113 |
+
+**Verdict: negative.**
+- The +14 on dev was the best of 24 noisy configurations. With about 30 discordant items per configuration, the maximum of 24 draws is about +2 SD ≈ +11, so +14 is close to what selection alone produces (winner's curse).
+- On test, W5 changes which questions are right (36 flips) but not how many. It also costs 8 BBH items in the direct protocol.
+- W2 + W3 again leaves every public benchmark unchanged.
+- This is the fourth general-capability edit that fails (E1/E2, E3, ExPO, W5). The TruthfulQA, MMLU and ARC gaps to gpt-oss-20b (§21) are not reachable by weight edits on this evidence.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
