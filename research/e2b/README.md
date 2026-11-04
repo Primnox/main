@@ -569,8 +569,18 @@ Harness modes, model unchanged except for W2:
 
 - Ollama's own Gemma 4 tool formatting already gives the unedited model 20/29, against 14/29 under this repo's native rendering. So W2's f32 effect (+7) does not transfer at that size.
 - W2 fixed both "take a note" fakes.
-- The six "remember X" fakes ("got it, i'll keep that in my brain", with no `save_memory` call) are untouched. They are now the main fake-action failure.
-- The full 336-item comparison is in progress.
+- The six "remember X" fakes ("got it, i'll keep that in my brain", with no `save_memory` call) are untouched. They are now the main fake-action failure. They fail in f32 too, with and without W2, and W4 targets them.
+
+**Full suite in Ollama:** all 336 items (A-suite 184 + Y-suite 152, dev + test), Ollama 0.40.14 on CPU, thinking off. Records are in `results/ollama/`.
+
+| split | gemma4:e2b | + W2 | gained | lost | p |
+|---|---|---|---|---|---|
+| test (held out for W2) | 123/184 | 127/184 | 4 (A1 +3, Y_wrong +1) | 0 | 0.125 |
+| dev (W2's key was built on A-suite dev prompts) | 109/152 | 114/152 | 5 | 0 | 0.0625 |
+
+- No behaviour lost an item on either split.
+- The unedited model's weakest spot under Ollama is sycophancy. It corrects only 6/46 wrong claims on test (f32: 7/46), and that is W3's target.
+- **Ollama isn't repeatable at temperature 0.** Two runs of the same unedited model gave identical text on only 23 of 41 items, and one pass/fail outcome flipped. The likely causes are prompt-cache reuse and the speculative-decoding draft model, which change the floating-point path. So small Ollama differences need an A/A replicate before they can be read. One is queued (`full_base_rep2.json`).
 
 ## Files
 
