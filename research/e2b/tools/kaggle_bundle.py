@@ -66,7 +66,7 @@ bad = [n for n in names if hashes[n] != MAN["arrays"][n]["sha256"]]
 if bad: raise SystemExit(f"WEIGHT HASH MISMATCH: {bad[:5]}")
 json.dump({"source": BASE, "dtype": "float32", "arrays": MAN["arrays"]}, open(W + "/MANIFEST.json", "w"))
 for n in names: os.chmod(f"{W}/{n}.npy", 0o444)
-immutable = subprocess.run(f"chattr +i {W}/*.npy", shell=True).returncode == 0
+immutable = subprocess.run(f"chattr +i {W}/*.npy", shell=True, capture_output=True).returncode == 0
 say(f"all {len(names)} arrays bit-identical to manifest; immutable flag: {immutable}")
 os.environ["E2B_REQUIRE_IMMUTABLE"] = "1" if immutable else "0"
 
@@ -113,10 +113,16 @@ def run_queue(gpu, jobs):
             if job.get("variants"):
                 vp = f"{TMP}/{job['name']}_variants.json"; json.dump(job["variants"], open(vp, "w")); cmd += ["--variants", vp]
         say(f"GPU{gpu} start {job['name']}")
+        # stream the job's own progress lines live (prefixed), keep the full output in its .log
+        noise = ("oneDNN", "absl::", "E0000", "W0000", "I0000", "XLA", "cuda", "chattr")
         with open(out + ".log", "w") as lf:
-            rc = subprocess.run(cmd, env=e, stdout=lf, stderr=subprocess.STDOUT, cwd=CODE).returncode
-        tail = open(out + ".log").read().splitlines()[-25:]
-        say(f"GPU{gpu} done {job['name']} rc={rc}\n    " + "\n    ".join(tail))
+            pr = subprocess.Popen(cmd, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=CODE, text=True, bufsize=1)
+            for line in pr.stdout:
+                lf.write(line); lf.flush()
+                if line.strip() and not any(n in line for n in noise):
+                    print(f"[GPU{gpu} {job['name']}] {line.rstrip()[:400]}", flush=True)
+            rc = pr.wait()
+        say(f"GPU{gpu} done {job['name']} rc={rc}")
 if any(j["kind"] == "e3" for j in JOBS):
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "cma==4.0.0"], check=True)
     say("installed cma (CMA-ES) for E3")
