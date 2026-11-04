@@ -94,7 +94,16 @@ All gates run on your frozen blind sets, with settings fixed on dev, scored once
 3. **Think on hard cases only.** Score first. Only when the confidence is below threshold, generate a short rationale, then re-score. That keeps the average cost low.
 4. **Targeted weight edits (W-style) for systematic failure modes,** found on dev. This is the method that produced W2.
 
-**The honest risk:** an untrained general model usually *starts* below a fine-tuned head. Your Laya screen went from F1 0.40–0.60 untrained to 0.87 fine-tuned. If prompt structure, context, think-on-hard-cases and W-edits do not reach the gates, the remaining lever is a **LoRA fine-tune of E2B on your training people** (`system_one/data/train_*`, 44 people). That would be conventional training, done as a separate, labelled experiment, and only with your go-ahead.
+**No training.** E2B is never fine-tuned (no gradient descent, no LoRA, no optimiser). Every improvement comes from:
+- prompt and harness structure;
+- **weight-space programming:** closed-form edits computed from the model's own activations and embeddings, as W2 was. These are rank-1 key→value writes, direction projections and neuron scaling, in the same spirit as ROME/MEMIT.
+- gradient-free search over a few edit parameters, with **accuracy** as the objective.
+
+The one grey area: a closed-form edit uses a handful of labelled dev examples to compute its key or value direction. That is data, but no training loop. Your training people (`system_one/data/train_*`) can serve as that example pool, and test sets are never used.
+
+**The honest risk:** your 500M head was *trained* for these decisions; E2B is not. Your Laya screen went from F1 0.40–0.60 untrained to 0.87 fine-tuned. Closing that gap by weight programming alone is unproven; it is exactly what M1 measures.
+
+If a decision misses its gate after prompts, context, think-on-hard-cases and targeted edits, it stays **in deterministic code or rules** until a better edit is found. It is not trained.
 
 ## 4. Agency: capabilities, permissions, verification
 
@@ -116,7 +125,7 @@ So:
 
 These are the levers in order of measured effectiveness:
 1. **Prompt and harness structure** (persona split, untrusted labels, restating the objective, tool descriptions with the rule first).
-2. **Targeted weight programming** (W2-style rank-1 edits per behaviour, from the model's own activations; the selection rule is fixed on dev and tested once).
+2. **Targeted weight programming** (W2-style closed-form edits per behaviour, from the model's own activations: rank-1 writes, direction projections, neuron scaling; no training). The selection rule is fixed on dev and tested once.
 3. **Budget:** let it think step by step with enough tokens (GSM8K 0.50 → 0.91).
 
 **What did not work and is not in the plan:**
