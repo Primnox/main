@@ -25,6 +25,7 @@ def apply_variant(m: M.E2B, spec: dict):
       {"tau": {"<layer>": value, ...} | {"global": v, "local": v}}
       {"skip_mult": {"<layer>": value}}
       {"tau_len": {"global": c} | {"<layer>": c}}   (length-adaptive temperature)
+      {"neurons": [{"layer": l, "neuron": n, "factor": f}]}   (single-neuron edits)
       {"loop": {"start": a, "end": b, "iters": k, "beta": beta, "scale_comp": false}}"""
     import jax.numpy as jnp
     m.reset_edits()
@@ -52,7 +53,9 @@ def apply_variant(m: M.E2B, spec: dict):
     m.tau_len = jnp.asarray(tl, jnp.float32)
     if "loop" in spec:
         m.loop = M.Loop(**spec["loop"])
-    return {"tau": tau, "skip_mult": sm, "tau_len": tl, "loop": spec.get("loop")}
+    if "neurons" in spec:
+        m.edit_neurons(spec["neurons"])
+    return {"tau": tau, "skip_mult": sm, "tau_len": tl, "loop": spec.get("loop"), "neurons": spec.get("neurons")}
 
 
 def main():

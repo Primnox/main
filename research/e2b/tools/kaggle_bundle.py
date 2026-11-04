@@ -91,7 +91,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "e3":
+        if job["kind"] == "loops":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/loops.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
+                   "--out", out] + job.get("args", [])
+        elif job["kind"] == "e3":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/search_e3.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
                    "--out", out] + job.get("args", [])
         elif job["kind"] == "validate":

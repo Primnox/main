@@ -104,7 +104,8 @@ def embed(params, tokens, ple_rows):
     return x, ple
 
 
-def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l, tau_len_l=0.0, kv_override=None):
+def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l, tau_len_l=0.0, kv_override=None,
+          probe_w=None, probes=None):
     """One decoder layer. Weights are pre-laid-out as [in, out] matrices (see
     `layout_layer`) so every projection is a plain matmul and XLA inserts no weight
     transposes. cache: dict layer->(k,v) [B,S,H] for layers < 15.
@@ -149,7 +150,9 @@ def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l,
     f = rms(h, p["pre_ffw_norm"])
     g = f @ p["gate"]  # [B,T,2F]
     F = g.shape[-1] // 2
-    f = gelu(g[..., :F]) * g[..., F:]
+    f = gelu(g[..., :F]) * g[..., F:]  # FFN hidden activations ("neurons") [B,T,F]
+    if probe_w is not None:  # per-region sums of activation and squared activation
+        probes[l] = (jnp.einsum("btr,btf->rf", probe_w, f), jnp.einsum("btr,btf->rf", probe_w, f * f))
     f = rms(f @ p["lin"], p["post_ffw_norm"])
     h = f + h
     m = gelu(h @ p["plg"]) * ple_l
@@ -190,7 +193,7 @@ def make_masks(q_slots, positions, kv_valid, kv_positions):
 
 @functools.partial(jax.jit, static_argnames=("loop",), donate_argnames=("cache",))
 def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, write_idx,
-            tau, skip_mult, tau_len, loop: Loop | None = None):
+            tau, skip_mult, tau_len, loop: Loop | None = None, probe_w=None):
     """Runs all 35 layers on `tokens` [B,T] written at cache slots write_idx..write_idx+T-1.
     Returns final-normed hidden states [B,T,D] and the updated cache."""
     T = tokens.shape[1]
@@ -198,10 +201,11 @@ def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, 
     gmask, lmask = make_masks(q_slots, positions, kv_valid, kv_positions)
     x, ple = embed(params, tokens, ple_rows)
     layers = params["layers"]
+    probes = {}
     for l in range(NUM_LAYERS):
         mask = gmask if is_global(l) else lmask
         x, cache = block(layers[l], l, x, positions, ple[:, :, l], mask, cache, write_idx,
-                         tau[l], skip_mult[l], tau_len[l])
+                         tau[l], skip_mult[l], tau_len[l], probe_w=probe_w, probes=probes)
         if loop is not None and l == loop.end:
             comp = 1.0
             if loop.scale_comp:
@@ -217,6 +221,8 @@ def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, 
                 if loop.scale_comp:
                     y = y / comp
                 x = x_in + loop.beta * (y - x_in)
+    if probe_w is not None:
+        return rms(x, params["final_norm"]), cache, probes
     return rms(x, params["final_norm"]), cache
 
 
@@ -367,6 +373,38 @@ class E2B:
         lp = jnp.concatenate([_logprob(self.params, hs[i:i + LOGPROB_ROWS], tg[i:i + LOGPROB_ROWS])
                               for i in range(0, n + pad, LOGPROB_ROWS)])[:n].reshape(B, maxk)
         return np.asarray(jnp.sum(lp * jnp.asarray(msk), axis=1))[:B0]
+
+    def probe_ffn(self, seq, region_w):
+        """Teacher-forced pass over one sequence; region_w [T, R] weights. Returns per layer
+        (sum f, sum f^2) over each region, as numpy arrays [R, F_l]."""
+        T = self._bucket(len(seq))
+        toks = np.zeros((1, T), np.int32)
+        toks[0, :len(seq)] = seq
+        valid = np.zeros((1, T), bool)
+        valid[0, :len(seq)] = True
+        pos = np.maximum(np.cumsum(valid, 1) - 1, 0).astype(np.int32)
+        w = np.zeros((1, T, region_w.shape[1]), np.float32)
+        w[0, :len(seq)] = region_w
+        _, _, pr = forward(self.params, jnp.asarray(toks), jnp.asarray(pos), jnp.asarray(self._ple_rows(toks)),
+                           self._new_cache(1, T), jnp.asarray(valid), jnp.asarray(pos), jnp.int32(0), self.tau,
+                           self.skip_mult, self.tau_len, loop=self.loop, probe_w=jnp.asarray(w))
+        return {l: (np.asarray(a), np.asarray(b)) for l, (a, b) in pr.items()}
+
+    def edit_neurons(self, edits):
+        """edits: list of {"layer": l, "neuron": n, "factor": f}. Multiplies neuron n's output
+        weights (row n of the [F, D] FFN output matrix) by f: 0 = ablate, -1 = invert sign.
+        In memory only; reset_edits() reloads the originals."""
+        by = {}
+        for e in edits:
+            by.setdefault(int(e["layer"]), []).append(e)
+        for l, es in by.items():
+            p = dict(self.params["layers"][l])
+            lin = p["lin"]
+            for e in es:
+                lin = lin.at[int(e["neuron"])].multiply(float(e["factor"]))
+            p["lin"] = lin
+            self.params["layers"][l] = p
+            self._edited.add(l)
 
     def last_logprobs(self, seqs, option_ids, pad_batch=None, pad_len=None):
         """Full-vocab log-probs of the next token after each sequence, gathered at
