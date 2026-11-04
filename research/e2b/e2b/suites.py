@@ -417,6 +417,8 @@ def suite_set(name, ext_dir, split):
     if name == "e1h":  # harness control: objective restated after the documents (model unchanged)
         return (retention(split, 16, lengths=(20, 60, 120), inject_frac=0.75, restate=True,
                           name="S2r_retention_restated"))
+    if name == "e1c":  # confirmation of length-adaptive temperature: long contexts, clean + injected
+        return retention(split, 40, lengths=(180, 260, 400), inject_frac=0.5, name="S2L_retention_long") + guards
     if name == "e2":  # recurrent depth: the transition regime of the multi-step suites
         return (arith_chain(split, 40, depths=(3, 4, 5, 6)) + novel_ops(split, 40, depths=(1, 2))
                 + plan_path(split, 120) + induce_rule(split, 40) + guards)
