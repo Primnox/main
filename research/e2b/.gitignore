@@ -2,3 +2,5 @@ weights/
 venv/
 *.npy
 *.part
+__pycache__/
+*.pyc
