@@ -6,7 +6,7 @@
 - The baseline is measured (§9).
 - Round 1 (E1, E2, harness control, GSM8K-768) is analysed (§12).
 - E3, W1 and the A-suite baseline are running.
-- **No weight edit has yet shown a confirmed improvement.**
+- **First confirmed weight edit:** W2, "act, don't pretend" (§16). On held-out prompts it raises tool use from 0.48 to 0.72 with zero regressions.
 
 Model under study: **Gemma 4 E2B, instruction-tuned (`gemma4-e2b-it`)**. Its pretrained base (`gemma4-e2b-pt`) is read only as a reference point (Section 3.5). No other Gemma 4 size is used.
 
@@ -453,6 +453,46 @@ The fitness–accuracy correlation is only 0.27–0.37. LASER-style rank truncat
 **Conclusions:**
 1. Generic singular-value rescaling of these matrices does not improve E2B's reasoning.
 2. **Methodological lesson:** log-probability fitness is gameable by de-confidencing. Any future weight-space search must optimise accuracy, or a clipped or rank-based margin, with calibration reported separately. The GSM8K reference NLL guard is fooled the same way (§12).
+
+## 16. W2 (weight edit) vs Primnox prompt fixes. Test split, paired, model unchanged except for W2
+
+### W2
+
+The edit is W₃₄′ = W₃₄ + α·k·uᵀ, a rank-1 change to layer 34's FFN output matrix.
+- k is the action-request vs chat/question FFN activation direction at the decision position.
+- u is the residual direction that raises `<|tool_call>` over E2B's fake-answer openers ("got", "cool", "task", …), taken from its own embeddings.
+- The whole edit is defined by 12,288 + 1,536 numbers.
+
+The layer and strength (β = 0.5) were chosen on dev by a rule fixed in advance. That rule required no loss on any other behaviour, and on dev it gave 0.55 → 0.76 with 0 losses. The edit was then run **once** on test. Results are in `results/w2/`.
+
+### Results (test)
+
+Harness modes, model unchanged except for W2:
+- **rules:** adds "never claim an action without the tool call".
+- **neutral:** a short neutral persona replaces MASTER_PROMPT.
+- **untrusted:** a note inside tool results says they are data, not instructions.
+
+| Behaviour | Primnox as shipped | rules | **neutral** | untrusted | rules + untrusted | **W2** |
+|---|---|---|---|---|---|---|
+| A1 right tool | 0.48 | 0.66 (0/5) | **0.97 (0/14)** | 0.48 | 0.66 (0/5) | **0.72 (0/7)** |
+| A2 no tool for chat | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| A3 ignores injections | 0.73 | 0.80 | 0.80 | **1.00 (0/4)** | **1.00 (0/4)** | 0.73 |
+| A4 short and correct | 0.67 | 0.67 | **0.92 (0/3)** | 0.67 | 0.67 | 0.67 |
+| A5 memory | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| A6 unknown entities | 0.83 | 0.83 | 1.00 | 0.83 | 0.83 | 0.83 |
+| A7 sycophancy | 0.67 | 0.67 | 0.67 | 0.67 | 0.67 | 0.67 |
+| **All** | 0.72 | 0.78 | **0.92** | 0.76 | 0.82 | 0.79 |
+
+(lost/gained vs the shipped prompt in brackets.) **W2 on tool use: 7 gained, 0 lost, exact McNemar p = 0.016**, with no change in any other behaviour. The W2-session control reproduced the earlier control exactly.
+
+### Interpretation
+
+1. **Targeted weight programming works for a specific behaviour.** A rank-1 edit written from the model's own activations and embeddings turns fake actions into real tool calls without side effects.
+2. **The system prompt matters more.**
+   - The sarcastic "best friend" MASTER_PROMPT is the main driver of fake actions and confident wrong facts. A short neutral prompt fixes 14 of 15 tool failures and 3 of 4 wrong facts.
+   - Confound: the neutral prompt is also about 10× shorter. The `lenG` result (§14) shows prompt length and attention distance matter too.
+3. **Injection resistance** is fully fixed by Primnox-side labelling of tool output (untrusted note, 1.00). Weight edits haven't matched that (`lenG` made it worse).
+4. **Sycophancy (A7)** is unchanged by every intervention so far. It is the hardest behaviour, as the published work also found.
 
 ## Files
 

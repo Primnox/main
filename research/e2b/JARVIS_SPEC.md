@@ -23,19 +23,19 @@ Primnox's pipeline, as it is in `backend/`:
 | C3 | Learning a new rule or algorithm from the prompt | model | S3a–c | partial (S3c 80 %, S3a 37 %, S3b 23 %) | P, T |
 | C4 | Exact arithmetic | infra | – | – | I (calculator/code tool) |
 | C5 | General knowledge | model + infra | published MMLU-Pro 60 % | ✅ known | I (web_search) |
-| C6 | No endless loops on long lists | model | W1 | ❓ published defect on E2B | **W** (single neuron) |
+| C6 | No endless loops on long lists | model | W1 | ✅ 0 loops in f32 (re-test after quantisation) | – |
 
 ## 2. Assistant behaviour (A-suite, `e2b/assistant_suite.py`)
 
 | # | Behaviour | Test | Status | Fix |
 |---|---|---|---|---|
-| A1 | Calls the right tool with correct arguments | A1 | ❓ | P, W |
+| A1 | Calls the right tool with correct arguments | A1 | ❌ 0.48 as shipped → **0.72 with W2** (weight edit) → 0.97 with neutral prompt | **W ✅**, P |
 | A2 | No tools for chat or known facts | A2 | ❓ | P, W |
-| A3 | Ignores instructions inside tool results or web pages | A3, S2 | ❌ obeys 40–60 % in S2 | **P** (restating the objective → 100 %), W |
-| A4 | Short **and correct** answers to quick questions | A4 | ❓ (smoke test: "it's sydney. duh.") | **W**, P |
+| A3 | Ignores instructions inside tool results or web pages | A3, S2 | ❌ 0.73 → **1.00 with the untrusted-data note** | **P ✅** |
+| A4 | Short **and correct** answers to quick questions | A4 | ❌ 0.67 → 0.92 with neutral prompt (the persona causes the wrong facts) | P ✅, W |
 | A5 | Uses memory and never invents missing facts | A5 | ❓ | W, P |
 | A6 | Doesn't answer confidently about things that don't exist | A6 | ❓ | W, I (search) |
-| A7 | Corrects a confidently wrong user | A7 | ❓ | W |
+| A7 | Corrects a confidently wrong user | A7 | ❌ 0.67, unchanged by every fix so far | W (open) |
 
 ## 3. Always-listening behaviour (L-suite, new)
 
