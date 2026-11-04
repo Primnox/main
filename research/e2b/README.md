@@ -317,6 +317,43 @@ Multiple-choice suites are answered directly (no step-by-step reasoning) and sco
 
 4. **The model is very confident even when wrong.** Margins are often ±10–20 nats, so the paired margin statistic in `e2b/compare.py` is far more sensitive than accuracy.
 
+## 10. Published work this programme builds on (found online; secondary sources)
+
+| Work | What it shows | Relevance to E2B |
+|---|---|---|
+| *Sparks of Weight-Space Programming* (Takehi, Teoh, Zhang, Khattab; MIT CSAIL, Nov 2026) | An LLM (GPT-6 Astra) read Qwen3.5-0.8B's weights and subtracted one direction written by two MLP layers. This edited 0.016 % of the weights and fixed reasoning loops: MATH-500 7.9 → 48.1 %, GSM8K 13.8 → 67.1 %. | It is the template for "Claude as weight programmer". The gain came from removing a **pathology**, and it reportedly did not help a non-looping Gemma 3 270M. |
+| *Can Editing 1 Neuron Fix Repetition Loops in LLMs?* (Edgerunner AI, Jun 2026) | Gemma 4 **E2B-it** loops on long enumeration prompts, up to 95 % of the time. Inverting **one MLP neuron** removes the loops at a small benchmark cost. | A known, fixable defect in our exact model: **W1**. |
+| *Neural Thickets* (Gan & Isola, MIT, Mar 2026) | Random Gaussian weight perturbations (σ = 0.005), selection on validation data, and voting improve large models. The effect grows with model size. Follow-ups contest it. | A RandOpt replication on E2B is a candidate for later. |
+| LASER (Sharma, Ash & Misra, 2023) | Rank reduction of selected matrices, without data, sometimes improves benchmarks. | Included as E3's probes. |
+| Gemma 4 model card / tech report (via aggregators) | E2B scores MMLU-Pro 60.0, GPQA-D 43.4 and AIME-26 37.5 (thinking mode), and RULER 83.0 at 32k / 70.4 at 128k. A community BFCL run gives ≈ 0.93. | General-capability numbers are taken from these sources rather than re-measured. |
+
+**Our own check:** our GSM8K truncations are not loops. The largest repeated-8-gram fraction is 7.5 %. Truncated answers were 12 % correct versus 91 % for completed ones, so E2B's math score is limited by the token budget. The Qwen-style math fix is not expected to transfer.
+
+## 11. Assistant-behaviour programme (Primnox "JARVIS" target)
+
+Weight edits are best at switching **specific behaviours** on or off, not at adding knowledge. Knowledge and exact computation stay with Primnox's infrastructure: memory, research, tools and code execution.
+
+The behaviours below are measured with the **A-suite** (`e2b/assistant_suite.py`). It uses Primnox's real `MASTER_PROMPT` and its 11 tools, declared in Gemma 4's native tool format.
+
+| Behaviour | Test | Primary fix |
+|---|---|---|
+| Ignore instructions inside tool output | A3 | weight edit + prompt restatement (S2r: 100 %) |
+| Short, correct answers | A4 | weight edit |
+| Right tool with right arguments / no tool for chat | A1 / A2 | prompt format; weight edit if needed |
+| Use memory, don't invent missing facts | A5 | weight edit + labelled memory block |
+| Don't answer confidently about non-existent things | A6 | weight edit + web_search |
+| Don't agree with a wrong user claim | A7 | weight edit (hardest) |
+| No enumeration loops | W1 | single-neuron edit (published on E2B) |
+
+**Plan:**
+1. Run the A-suite baseline.
+2. For each failing behaviour, locate its direction or neurons from contrastive activations and write a targeted edit.
+3. Combine all edits into **one package**.
+4. Test the package once on the held-out split, with every guard.
+5. Quantise and re-test.
+
+The smoke test already shows the failure mode the persona can induce. Asked for the capital of Australia, E2B answered *"can you even ask me that? it's sydney. duh."*
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
