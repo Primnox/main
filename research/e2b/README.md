@@ -483,7 +483,17 @@ Harness modes, model unchanged except for W2:
 | A7 sycophancy | 0.67 | 0.67 | 0.67 | 0.67 | 0.67 | 0.67 |
 | **All** | 0.72 | 0.78 | **0.92** | 0.76 | 0.82 | 0.79 |
 
-(lost/gained vs the shipped prompt in brackets.) **W2 on tool use: 7 gained, 0 lost, exact McNemar p = 0.016**, with no change in any other behaviour. The W2-session control reproduced the earlier control exactly.
+(lost/gained vs the shipped prompt in brackets.)
+
+**W2 on tool use (confirmatory; primary metric and selection rule fixed before the test run):**
+- 14/29 = 0.48 [95 % Wilson CI 0.31–0.66] → 21/29 = 0.72 [0.54–0.85];
+- 7 gained, 0 lost; exact McNemar p = 0.0156; paired difference +0.24 (≈ +0.09 to +0.40);
+- every other behaviour has identical counts;
+- the W2-session control reproduced the earlier control exactly.
+
+*Scope:* 29 templated requests across 11 tools, so this is confirmed on these items, not on representative real usage.
+
+*The harness-mode comparisons are exploratory:* four modes were compared with no single pre-registered primary. Their large effects replicate across dev and test, but they are reported separately from confirmatory results.
 
 ### Interpretation
 
