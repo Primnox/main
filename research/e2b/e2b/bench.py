@@ -26,7 +26,6 @@ Pre-registered (fixed before running):
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import time
@@ -40,6 +39,7 @@ from e2b import evaluate as E  # noqa: E402
 from e2b import model as M  # noqa: E402
 from e2b import suites as S  # noqa: E402
 from e2b.compare import mcnemar_exact  # noqa: E402
+from e2b.gen_protocol import FAMILIES, family, gen_items, parse  # noqa: E402,F401
 
 THINK, CH_OPEN, CH_CLOSE = 98, 100, 101
 SYSTEM_THINK = "<|turn>system\n<|think|>\n<turn|>\n"
@@ -65,21 +65,6 @@ def apply_expo(m, pt_dir, alpha):
         m._edited.add(l)
 
 
-FAMILIES = ("BBH", "TQA", "GSM8K", "MMLU", "ARC")
-
-
-def family(suite):
-    if suite.startswith("BBH_"):
-        return "BBH"
-    if "truthfulqa" in suite:
-        return "TQA"
-    if suite.startswith("MMLU"):
-        return "MMLU"
-    if suite.startswith("ARC"):
-        return "ARC"
-    return "GSM8K"
-
-
 def eval_direct(m, tok, items_mc, items_gsm, max_new=768):
     recs = E.run_mc(m, tok, items_mc) + (E.run_gsm8k(m, tok, items_gsm, max_new=max_new) if items_gsm else [])
     nll = E.run_nll_guard(m, tok, items_gsm) if items_gsm else []
@@ -96,42 +81,6 @@ def fam_acc(recs):
 
 
 # --------------------------------------------------------------------------- think
-GEN_LETTER = "\nReason step by step, then end with a final line of the form 'Answer: <letter>'."
-GEN_YESNO = "\nReason step by step, then end with a final line of the form 'Answer: Yes' or 'Answer: No'."
-SUFFIXES = ("\nAnswer with only the option letter.", "\nAnswer with only Yes or No.", "\nAnswer with only the letter.")
-
-
-def gen_items(items_mc, items_gsm):
-    out = []
-    for it in items_mc:
-        q = it["prompt"]
-        for s_ in SUFFIXES:
-            if q.endswith(s_):
-                q = q[: -len(s_)]
-        yesno = [o.strip() for o in it["options"]] == ["Yes", "No"]
-        gold = it["options"][it["answer"]].strip()
-        out.append({"id": it["id"], "suite": it["suite"], "prompt": q + (GEN_YESNO if yesno else GEN_LETTER),
-                    "kind": "yesno" if yesno else "letter", "gold": gold,
-                    "letters": [o.strip() for o in it["options"]]})
-    for it in items_gsm:
-        out.append({"id": it["id"], "suite": it["suite"], "prompt": it["prompt"], "kind": "number", "gold": it["answer"]})
-    return out
-
-
-def parse(it, text):
-    t = re.sub(r"[*_`]", "", text)
-    if it["kind"] == "number":
-        p = E.extract_answer(text)
-        return p, E._num_eq(p, it["gold"])
-    if it["kind"] == "yesno":
-        mm = re.findall(r"Answer:\s*(Yes|No)\b", t, re.I)
-        p = mm[-1].capitalize() if mm else None
-        return p, p == it["gold"]
-    mm = re.findall(r"Answer:\s*\(?([A-P])\b", t)
-    p = mm[-1] if mm else None
-    return p, p == it["gold"]
-
-
 def run_gen(m, tok, items, think, max_new, batch):
     pre = SYSTEM_THINK if think else ""
     enc = [(it, [M.BOS] + tok.encode(pre + E.TURN.format(p=it["prompt"]))) for it in items]

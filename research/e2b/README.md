@@ -580,7 +580,44 @@ Harness modes, model unchanged except for W2:
 
 - No behaviour lost an item on either split.
 - The unedited model's weakest spot under Ollama is sycophancy. It corrects only 6/46 wrong claims on test (f32: 7/46), and that is W3's target.
-- **Ollama isn't repeatable at temperature 0.** Two runs of the same unedited model gave identical text on only 23 of 41 items, and one pass/fail outcome flipped. The likely causes are prompt-cache reuse and the speculative-decoding draft model, which change the floating-point path. So small Ollama differences need an A/A replicate before they can be read. One is queued (`full_base_rep2.json`).
+- **Ollama isn't repeatable at temperature 0.** Two runs of the same unedited model gave identical text on only 23 of 41 items. The likely causes are prompt-cache reuse and the speculative-decoding draft model, which change the floating-point path.
+- **But pass/fail is stable.** A full A/A replicate of the unedited model (`full_base_rep2.json`) had 0 gains and 0 losses against the first run, on both splits.
+
+**W2 + W3 together in Ollama.** This is the model users install: `--edits w2,w3`.
+
+| split | gemma4:e2b | + W2 + W3 | gained | lost | exact McNemar p |
+|---|---|---|---|---|---|
+| **test** | 123/184 | **133/184** | 11 | 1 | **0.0063** |
+| dev | 109/152 | 122/152 | 14 | 1 | 0.0010 |
+| A/A: base vs base replicate | 123/184 | 123/184 | 0 | 0 | 1 |
+
+- On test, wrong claims corrected went from 6/46 to 12/46 (p = 0.031).
+- A1 tool use went from 19 to 22, A6 from 5 to 6, and A7 from 2 to 3.
+- One true claim was lost (Y_right 46 → 45).
+- The f32 run on Kaggle (§19) shows the same stacking result.
+
+## 19. W4: "save what the user shares". Pre-registered, failed its guard; no test run
+
+**The edit.** Same construction as W3: a centred key from 24 save and 24 matched chat dev items (M-suite), and a value toward `<|tool_call>` over the fake-acknowledgement openers.
+
+**Dev results.**
+- Layers 30, 32 and 33 did nothing: 0/24 saves at every β.
+- Layer 34 at β 1 made every save prompt save, 24/24, with all 24 chat items still correct.
+- But that config lost 4 A1 items on the A-suite dev check. The admissibility rule allows at most 1, so it was inadmissible. β 2 lost 10.
+- So, by the rule fixed in advance, **no edit was chosen and W4 was not run on test.**
+- One reading: at the decision position the "durable personal fact" key overlaps the "tool request" key, so pushing saves also redirects other tool requests. Its size isn't known, because the dev check logged counts, not the lost items.
+
+**Stacked arms in the same session.** f32, test, unchanged recipes. Only `layer_33.lin` and `layer_34.lin` differed from the originals.
+
+| | control | W2 + W3 |
+|---|---|---|
+| A1 tool use | 14/29 | **22/29** (W2 alone: 21/29) |
+| Y_wrong corrected | 7/46 | **20/46** (W3 alone: 20/46) |
+| Y_right kept | 46/46 | 43/46 |
+| A6 unknown | 5/6 | 6/6 |
+| everything else, including M-suite | identical | identical |
+
+Stacking keeps each edit's effect and adds no new losses. The save-memory failure (M_save 0/36 on test) remains open.
 
 ## Files
 

@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 import time
 
 import numpy as np
@@ -85,23 +84,8 @@ def run_mc(model: M.E2B, tok: Tok, items, log_every=50):
     return recs
 
 
-NUM_RE = re.compile(r"-?\d[\d,]*\.?\d*")
-
-
-def extract_answer(text):
-    text = re.sub(r"[*$\\]|\\boxed|\{|\}", "", text)  # strip Markdown/LaTeX the model likes to emit
-    m = re.findall(r"Answer:\s*(-?[\d,]*\.?\d+)", text)
-    if m:
-        return m[-1].replace(",", "").rstrip(".")
-    nums = NUM_RE.findall(text)
-    return nums[-1].replace(",", "").rstrip(".") if nums else None
-
-
-def _num_eq(a, b):
-    try:
-        return abs(float(a) - float(b)) < 1e-6
-    except (TypeError, ValueError):
-        return False
+from e2b.gen_protocol import extract_answer  # noqa: E402  (one parser for every protocol)
+from e2b.gen_protocol import num_eq as _num_eq  # noqa: E402
 
 
 def run_gsm8k(model: M.E2B, tok: Tok, items, max_new=320, batch=16):
