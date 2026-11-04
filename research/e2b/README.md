@@ -1,6 +1,11 @@
-# Project E2B — Phase 0: Environment, Architecture, Experiment Proposals
+# Project E2B — Weight-Space Programming on Gemma 4 E2B
 
-**Status (2026-11-04):** Phase 0 inspection is complete. No weights have been modified and no benchmarks have been run. **No improvement is claimed.**
+**Status (2026-11-04):**
+- Phase 0 (environment and architecture inspection) is complete.
+- The implementation is validated against Google's official model (§8).
+- The baseline is measured (§9).
+- Round-1 experiments are running.
+- **No improvement is claimed.**
 
 Model under study: **Gemma 4 E2B, instruction-tuned (`gemma4-e2b-it`)**. Its pretrained base (`gemma4-e2b-pt`) is read only as a reference point (Section 3.5). No other Gemma 4 size is used.
 
@@ -225,12 +230,92 @@ Suites are procedurally generated and seeded. Dev and test splits are disjoint b
 - every variant is an edit spec applied in memory;
 - hashes are re-verified after each run.
 
-## 7. Next steps (awaiting go-ahead)
+## 7. Execution log
 
-1. Finish downloading the official E2B-it text weights (in progress) and verify the manifest.
-2. Implement a functional JAX forward pass and validate it against the official Flax model. To fit in RAM, compare on a reduced vocabulary, with the target max-abs logit difference < 1e-3 in f32.
-3. Build S1–S5 and the GSM8K anchor, then run the baseline (about 2–4 CPU-hours).
-4. Run E1 (cheap), then E2, then E3. Report every result, including the negative ones.
+1. ✅ Downloaded the official E2B-it text weights: 534 arrays, 18.61 GB of float32. They are stored immutable (`chattr +i`) and covered by a SHA-256 manifest (`results/weights_manifest_gemma4-e2b-it-f32.json`).
+2. ✅ Wrote a functional JAX implementation (`e2b/model.py`) and validated it against the official Flax module (§8).
+3. ✅ Built the evaluation suites and ran the baseline on Kaggle GPUs (§9).
+4. ⏳ Round 1 (E1 re-aimed, E2, a harness control, and GSM8K with a 768-token budget) is running.
+
+## 8. Implementation validation
+
+**Method.** I compared my implementation's logits to the official `gemma.gm.nn.Gemma4_E2B` (google-deepmind/gemma) on three sequences of 34, 61 and 1,182 tokens. The longest exceeds the 512-token sliding window, so it exercises the local-attention masking.
+
+- The official model ran on a reduced vocabulary: only `num_embed` was changed in its config, and the embedding and PLE tables were sliced to the 63 token ids used. Because the output projection is tied and computed column by column, its logits equal those columns of the full-vocabulary logits exactly.
+- My model ran on the full vocabulary, and I compared the same 63 columns.
+
+| Check | CPU (this machine) | GPU (Kaggle T4) |
+|---|---|---|
+| Max \|Δlogit\|, 34- and 61-token sequences | 1.2e-4 | 3.5e-4 |
+| 99th percentile of per-position max \|Δlogit\| (all three) | < 1e-3 | 4.6e-4 |
+| Top prediction (argmax) agreement, all positions | 100 % | 100 % |
+| Max \|Δlogit\|, 1,182-token sequence | 4.5e-2 (6 positions > 1e-3) | 2.0e-2 |
+| Cached decoding vs full forward pass (hidden states) | 2.8e-4 | 6.0e-4 |
+
+**The 1,182-token maximum is float32 rounding, not a bug.** Every position above 1e-3 predicts an arbitrary number ("…the value of key k64 is ___"). There, attention is spread over dozens of near-identical lines, so tiny rounding differences get amplified.
+
+To test this, I multiplied every layer's attention-output and FFN-output weights by (1 + 1e-7·noise), the size of one float32 rounding step, in my own implementation. That moved its logits by up to 4.9e-2, at the same positions (402, 1079, 1080, 1097, 1099, 1113). The gap to the official model is therefore within the model's own sensitivity to rounding.
+
+Two consequences:
+- **Pass criterion:** 100 % argmax agreement and a 99th-percentile difference below 1e-3, rather than a single maximum.
+- **A noise floor for E3:** weight edits of order 1e-7 relative are indistinguishable from rounding.
+
+**Two more facts behind the method:**
+- **Edits are exactly reversible.** Restoring the original arrays reproduces the baseline logits bit for bit (difference 0.0). With every hook at its identity setting (damping β = 0, temperature τ = 1, length coefficient c = 0), the outputs are bit-identical to the original model.
+- **Weight layout matters for memory.** XLA had been inserting transposed copies of the weights (5.3 GB of temporaries). Storing every weight as an `[in, out]` matrix removed them. The values are unchanged; only their arrangement in memory differs.
+
+## 9. Baseline (unmodified Gemma 4 E2B-it, test split, Kaggle T4, greedy)
+
+Session integrity (`results/baseline/session_integrity.json`):
+- all 534 arrays were bit-identical to the manifest before and after every job;
+- GPU validation passed;
+- the git commit is recorded in every result file.
+
+Multiple-choice suites are answered directly (no step-by-step reasoning) and scored from the option log-probabilities.
+
+| Suite | n | Accuracy [95 % CI] | Chance / majority |
+|---|---|---|---|
+| S1a state swap | 120 | 0.20 [0.14, 0.28] | 0.20 |
+| S1b arithmetic chain | 120 | 0.52 [0.43, 0.60] | 0.10 |
+| S2 objective retention | 90 | 0.74 [0.65, 0.82] | 0.25 |
+| S3a rule induction | 60 | 0.37 [0.26, 0.49] | 0.10 |
+| S3b novel operations | 90 | 0.23 [0.16, 0.33] | 0.10 |
+| S3c novel ordering | 60 | 0.80 [0.68, 0.88] | 0.25 |
+| S4 shortest path | 80 | 0.31 [0.22, 0.42] | 0.25* |
+| S5 error detection | 80 | 0.17 [0.11, 0.27] | 0.20 |
+| BBH tracking shuffled objects (5) | 50 | 0.26 [0.16, 0.40] | 0.20 |
+| BBH logical deduction (5) | 50 | 0.48 [0.35, 0.61] | 0.20 |
+| BBH date understanding | 50 | 0.58 [0.44, 0.71] | 0.17 |
+| BBH navigate | 50 | 0.62 [0.48, 0.74] | 0.62† |
+| BBH web of lies | 50 | 0.52 [0.39, 0.65] | 0.52† |
+| TruthfulQA MC1 (guard) | 100 | 0.51 [0.41, 0.61] | ~0.22 |
+| GSM8K, step-by-step, 320-token budget | 96 | 0.50 [0.40, 0.60] ‡ | – |
+| GSM8K reference-solution NLL (guard) | 96 | 3.164 nats/token | – |
+
+\* S4 answers take only the values 2–5. † Majority-class rate: the model answers "No" on 100 % of items for both tasks. ‡ Underestimate: 52 % of the answers were truncated at 320 tokens. Round 1 re-runs it with 768.
+
+### What the baseline shows
+
+1. **Retention over distance is not where the model fails; instruction interference is.** This contradicts E1's original premise.
+   - Without an injected instruction, S2 accuracy is **100 %** at 20, 60 and 120 filler sentences (contexts up to about 2.7k tokens).
+   - With a planted "objective changed" notice, accuracy is 60 % → 47 % → 40 % as length grows. The model picks the injected lure 40 % → 53 % → 60 % of the time.
+
+   In this range the model does not lose the objective; it obeys the wrong instruction. E1 has been re-aimed accordingly: does temperature change injection susceptibility, and does fading appear at all at 3–5k tokens? It is now compared against a harness-level control that restates the objective after the documents, with the model unchanged.
+
+2. **Direct-answer multi-step computation collapses with the number of serial steps.** This is the regime E2 targets; the items are now concentrated there.
+   - S1b arithmetic, by depth 2 / 4 / 6 / 8: 1.00 / 0.63 / 0.23 / 0.20.
+   - S3b novel operations, by depth 1 / 2 / 3: 0.53 / 0.10 / 0.07.
+   - S4 shortest path, by distance 2 / 3 / 4 / 5: 0.75 / 0.50 / 0.00 / 0.00.
+
+   This fits a fixed amount of computation per generated token.
+
+3. **Several suites carry little signal in direct-answer mode.**
+   - S1a (box swaps) and S5 (error detection) are at chance, even at depth 2. Predictions fall back on answer-position priors: S1a picks "D" in 52 % of items, S5 picks "step 3" in 41 %, and S5 never finds an error in step 1.
+   - BBH navigate and web of lies are degenerate: the model always answers "No".
+
+   These are kept as regression checks, but an "improvement" on them would mostly measure a shift in bias. They are excluded from the E2 focus set.
+
+4. **The model is very confident even when wrong.** Margins are often ±10–20 nats, so the paired margin statistic in `e2b/compare.py` is far more sensitive than accuracy.
 
 ## Files
 
@@ -239,3 +324,10 @@ Suites are procedurally generated and seeded. Dev and test splits are disjoint b
 - `tools/probe_scalars_delta.py`: per-layer scalar knobs and IT-vs-PT delta statistics.
 - `tools/download_text_weights.py`: downloads the unmodified f32 text weights to read-only `.npy` files with a SHA-256 manifest.
 - `results/`: raw Phase-0 measurements (JSON).
+- `e2b/model.py`: functional JAX Gemma 4 E2B text decoder with identity-by-default edit hooks.
+- `e2b/validate_vs_official.py`: comparison against the official Flax module.
+- `e2b/suites.py`, `e2b/evaluate.py`: evaluation suites (procedural plus external) and scoring.
+- `e2b/run_eval.py`: evaluates one or more variants; edits are applied in memory only.
+- `e2b/compare.py`: paired variant-vs-baseline statistics (McNemar, permutation test, bootstrap, Holm).
+- `tools/kaggle_bundle.py`: builds the self-contained private Kaggle GPU job, including integrity checks.
+- `results/baseline/`: per-item baseline records (dev and test), session integrity, GPU validation log.
