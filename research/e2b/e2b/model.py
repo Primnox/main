@@ -421,7 +421,10 @@ class E2B:
         pos = np.maximum(np.cumsum(valid, axis=1) - 1, 0).astype(np.int32)
         h, _ = self._run(toks, pos, self._new_cache(B, T), valid, pos, 0)
         last = np.array([len(s) - 1 for s in seqs] + [0] * (B - B0), np.int32)
-        lp = np.asarray(_last_logprobs(self.params, h, jnp.asarray(last)))
+        # Gather the last positions OUTSIDE jit: inside one jit XLA moved the gather after the
+        # vocab matmul and computed [B, T, 262144] logits (4.6 GB at T=4.6k) before selecting.
+        hl = h[jnp.arange(B), jnp.asarray(last)]
+        lp = np.asarray(_vocab_logprobs(self.params, hl))
         return [lp[i, option_ids[i]] for i in range(B0)]
 
     # ------------------------------------------------------------------ generation
@@ -463,8 +466,8 @@ class E2B:
 
 
 @jax.jit
-def _last_logprobs(params, h, last):
-    hl = h[jnp.arange(h.shape[0]), last]
+def _vocab_logprobs(params, hl):
+    """hl: [B, D] final hidden states -> [B, V] log-probabilities."""
     return jax.nn.log_softmax(logits_from_hidden(params, hl), axis=-1)
 
 
