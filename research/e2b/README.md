@@ -379,6 +379,15 @@ Untrained re-application of layers does not give E2B extra serial computation, c
 
 **Guard caveat.** Several destructive E2 variants *lower* the GSM8K reference-solution NLL while their accuracy collapses. The NLL guard is therefore not a sufficient quality signal on its own, and is read together with the accuracy guards.
 
+## 13. W1: the enumeration-loop defect did not reproduce
+
+I greedy-decoded long list prompts (Pokémon, TV episodes, periodic table, country lists, and others) up to 1,536 tokens with E2B-it in float32, using the official chat template.
+
+- **Exact cycles: 0 of 16 dev prompts and 0 of 12 test prompts** (`results/w1/loops_log.jsonl`).
+- Two test answers reached the token cap, and both were genuinely long lists: 251 Pokémon and 120 Fibonacci numbers.
+
+So the one-neuron loop fix reported for Gemma 4 E2B has nothing to fix in this setting. The published loop rates may depend on reduced-precision or quantised runtimes and on sampling settings. I will re-test loop rates when the final model is quantised to int8/int4, the path Primnox's Ollama mode would use.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
