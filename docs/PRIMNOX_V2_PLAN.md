@@ -72,17 +72,29 @@ Map existing modules into these boundaries first (`backend/brain.py`, `context_b
 | Procedural | **new:** traces of successful capability sequences, consolidated into reusable procedures with success counts |
 | Consolidation | a background job: extract → detect changes → retire → promote repeated successful traces to procedures |
 
-**Gates before E2B fully replaces the 500M head.** All are run on your frozen blind sets, with settings fixed on dev, scored once, totals only:
+**Gates.** E2B must **match** the 500M head to replace it, and **beat** it to count as an improvement. "Beat" means outside the 500M's own seed-to-seed spread, which your repo measured: identical recipes land on 98–105 of 112 changes, so a gap of a few points is noise.
 
-| Decision | Your current best | E2B must reach |
-|---|---|---|
-| Changes noticed (blind v2, 112) / mistaken retirements | 500M: 104 / 0–3; 9B verifier: 73 / 20; rules: 62 / 19 | ≥ 95 with ≤ 5 mistaken. Below that, tune (§6) before switching. |
-| Right fact first (171 questions, own filing) | 86.5–88.9 % | ≥ 85 % |
-| Which folder (who-is-who blind, 18 people) | 66.7 % | ≥ 60 % |
-| Kind of statement | 86.8–88.0 % (always "fact": 80.3 %) | ≥ 85 % |
-| `recall_memory` time arguments | 9B with the new description: 1/36 wrong `as_of` | ≤ 2/36 |
+All gates run on your frozen blind sets, with settings fixed on dev, scored once, totals only:
 
-The honest risk: an untrained general model usually starts well below a fine-tuned head. Your Laya screen went from F1 0.40–0.60 untrained to 0.87 fine-tuned. If E2B misses a gate after prompt and W-edit tuning, the options are to keep that one decision in code or rules for now, or to allow a LoRA fine-tune of E2B. That would be conventional training, done as a separate, labelled experiment.
+| Decision | 500M head today (spread across seeds) | Switch gate: match | Goal: beat |
+|---|---|---|---|
+| Changes noticed (blind v2, 112) / mistaken retirements | 98–105 / 0–3 (best 104 with 0) | ≥ 104 with ≤ 2 mistaken | ≥ 108 with 0 mistaken |
+| Right fact first / top 3 (171 questions, own filing) | 86.5–88.9 % / 97.7 % | ≥ 88.9 % / ≥ 97.7 % | ≥ 92 % / ≥ 99 % |
+| Which folder (who-is-who blind, 18 people) | 66.7 % (both seeds) | ≥ 67 % | ≥ 75 % |
+| Which folder, open set (no case list) | 65.0–66.5 % | ≥ 66.5 % | ≥ 75 % |
+| Who the statement is about | 82.3–83.2 % | ≥ 83 % | ≥ 90 % |
+| Kind of statement (always "fact": 80.3 %) | 86.8–88.0 % | ≥ 88 % | ≥ 92 % |
+| Asks the user when it should (31 cases should) | 11 or 18 right (from 31 or 47 asks) | ≥ 18 right, ≤ 31 asks | ≥ 25 right, ≤ 31 asks |
+| `recall_memory` time arguments | 9B with the new description: 1/36 wrong `as_of`, 15/15 past questions dated | 0/36 wrong, 15/15 | same |
+| LongMemEval knowledge-update F1 | 0.75–0.78 (cloud judge 0.80) | ≥ 0.78 | ≥ 0.82 (beyond the cloud judge) |
+
+**Why beating the 500M is plausible, and where it would come from:**
+1. **More context per decision.** The 500M judges one (old, new) pair at a time. Your roadmap item 3 names that as the gap to the frontier model. E2B can judge a new fact against the **whole slot history and folder card** in one pass.
+2. **More capacity and world knowledge.** E2B has ~2.3B compute parameters plus per-layer embeddings, against 0.42–0.5B, so it knows that "Bella" the cat and "Bella" the friend differ by context.
+3. **Think on hard cases only.** Score first. Only when the confidence is below threshold, generate a short rationale, then re-score. That keeps the average cost low.
+4. **Targeted weight edits (W-style) for systematic failure modes,** found on dev. This is the method that produced W2.
+
+**The honest risk:** an untrained general model usually *starts* below a fine-tuned head. Your Laya screen went from F1 0.40–0.60 untrained to 0.87 fine-tuned. If prompt structure, context, think-on-hard-cases and W-edits do not reach the gates, the remaining lever is a **LoRA fine-tune of E2B on your training people** (`system_one/data/train_*`, 44 people). That would be conventional training, done as a separate, labelled experiment, and only with your go-ahead.
 
 ## 4. Agency: capabilities, permissions, verification
 
