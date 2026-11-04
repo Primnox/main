@@ -11,7 +11,7 @@ recipe was built on, so a different checkpoint or tensor layout is refused inste
 
   pip install gguf==0.19.0 numpy
   python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --create gemma4-e2b-w2
-  python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --w3 --create gemma4-e2b-w2w3   # W2 + W3
+  python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --edits w2,w3 --create gemma4-e2b-w2w3
   python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --scale 0 --create gemma4-e2b-w2noop
   python research/e2b/tools/gguf_apply_recipe.py --gguf path/to/model.gguf --out model-w2.gguf     # llama.cpp, no Ollama
 
@@ -94,6 +94,7 @@ def main():
     ap.add_argument("--recipe", action="append", default=None,
                     help="recipe JSON; repeat to apply several edits to different tensors (default: W2)")
     ap.add_argument("--w3", action="store_true", help="shortcut: also apply results/w3/recipe_W3.json")
+    ap.add_argument("--edits", default=None, help="comma list of recipes from results/, e.g. w2,w3,w4 (overrides the default W2)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--ollama-model", help="installed Ollama model to read, e.g. gemma4:e2b")
     g.add_argument("--gguf", help="path to a GGUF file to read")
@@ -103,11 +104,12 @@ def main():
     ap.add_argument("--force", action="store_true", help="skip the checkpoint-fingerprint refusal")
     a = ap.parse_args()
 
-    paths = a.recipe or [DEFAULT_RECIPE]
-    if a.w3:
-        paths.append(os.path.join(HERE, "..", "results", "w3", "recipe_W3.json"))
-    edits = [load_recipe(p, a.scale) for p in paths]
-    assert len({e["target"] for e in edits}) == len(edits), "two recipes edit the same tensor; not supported"
+    paths = list(a.recipe or ([] if a.edits else [DEFAULT_RECIPE]))
+    for n in (a.edits.split(",") if a.edits else []) + (["w3"] if a.w3 else []):
+        n = n.strip().lower()
+        paths.append(os.path.join(HERE, "..", "results", n, f"recipe_{n.upper()}.json"))
+    paths = list(dict.fromkeys(os.path.abspath(p) for p in paths))
+    edits = [load_recipe(p, a.scale) for p in paths]      # edits on the same tensor are summed
 
     modelfile, src = (ollama_modelfile(a.ollama_model) if a.ollama_model else (None, a.gguf))
     tag = "".join(e["tag"] for e in edits) + ("" if a.scale == 1 else "noop" if a.scale == 0 else f"x{a.scale:g}")
@@ -129,7 +131,7 @@ def main():
     print(f"reading {src}")
     reader = gguf.GGUFReader(src)
     tensors = {t.name: t for t in reader.tensors}
-    new_data, report = {}, []
+    new_data, report, by_target = {}, [], {}
     for e in edits:
         target, k, u, alpha = e["target"], e["k"], e["u"], e["alpha"]
         print(f"recipe {e['rec']['recipe']}: {target}, alpha={alpha:.4f} (scale {a.scale:g})")
@@ -137,17 +139,21 @@ def main():
             cands = [n for n in tensors if "ffn_down" in n][:6]
             sys.exit(f"tensor {target!r} not found. ffn_down tensors look like: {cands}")
         t = tensors[target]
-        W = quants.dequantize(t.data, t.tensor_type).astype(np.float32)
-        if W.shape != (u.size, k.size):          # GGUF/HF layout [n_embd, n_ff]
-            sys.exit(f"unexpected shape {W.shape} for {target}; recipe expects {(u.size, k.size)}")
+        if target not in by_target:
+            W = quants.dequantize(t.data, t.tensor_type).astype(np.float32)
+            if W.shape != (u.size, k.size):          # GGUF/HF layout [n_embd, n_ff]
+                sys.exit(f"unexpected shape {W.shape} for {target}; recipe expects {(u.size, k.size)}")
+            by_target[target] = {"W": W, "delta": np.zeros(W.shape)}
+        W = by_target[target]["W"]
         check = fingerprint(W, e["rec"], e["vec"], a.force)
         delta = alpha * np.outer(u, k)
-        new_data[target] = (W.astype(np.float64) + delta).astype(np.float16)
-        e.update(W=W, delta=delta)
+        by_target[target]["delta"] += delta
         report.append({"recipe": e["rec"]["recipe"], "tensor": target, "source_type": t.tensor_type.name,
                        "alpha": alpha, "checkpoint_check": check})
         print(f"{target}: {t.tensor_type.name} {W.shape} -> F16 with rank-1 edit "
               f"(|delta|_F={np.linalg.norm(delta):.3f}, max entry {np.abs(delta).max():.3f}, weight std {W.std():.4f})")
+    for target, d in by_target.items():
+        new_data[target] = (d["W"].astype(np.float64) + d["delta"]).astype(np.float16)
 
     arch = reader.fields[gguf.Keys.General.ARCHITECTURE].contents()
     writer = gguf.GGUFWriter(out, arch=arch, endianess=reader.endianess)
@@ -178,17 +184,20 @@ def main():
     for n, x in tensors.items():
         if n not in new_data:
             assert x.tensor_type == t2[n].tensor_type and np.array_equal(x.data, t2[n].data), f"{n} changed"
+    errs = {}
+    for target, d in by_target.items():
+        new = quants.dequantize(t2[target].data, t2[target].tensor_type).astype(np.float64)
+        err = np.abs((new - d["W"]) - d["delta"])
+        tol = 2.0 ** -10 * np.abs(d["W"].astype(np.float64) + d["delta"]) + 1e-6      # F16 keeps ~11 significant bits
+        assert np.all(err <= tol), f"{target}: edit not reproduced (max error {err.max():.2e})"
+        errs[target] = float(err.max())
     for e, rp in zip(edits, report):
-        new = quants.dequantize(t2[e["target"]].data, t2[e["target"]].tensor_type).astype(np.float64)
-        err = np.abs((new - e["W"]) - e["delta"])
-        tol = 2.0 ** -10 * np.abs(e["W"].astype(np.float64) + e["delta"]) + 1e-6      # F16 keeps ~11 significant bits
-        assert np.all(err <= tol), f"{e['target']}: edit not reproduced (max error {err.max():.2e})"
-        rp.update(max_error=float(err.max()), out_sha256_of_edited_tensor=sha(np.asarray(t2[e["target"]].data)))
+        rp.update(max_error=errs[e["target"]], out_sha256_of_edited_tensor=sha(np.asarray(t2[e["target"]].data)))
     for f in reader.fields.values():
         if not f.name.startswith("GGUF."):
             assert f.name in r2.fields, f"metadata {f.name} missing"
-    print(f"verified: {len(tensors) - len(edits)} tensors byte-identical, "
-          + ", ".join(f"{e['target']} = original + delta (max error {r['max_error']:.1e})" for e, r in zip(edits, report))
+    print(f"verified: {len(tensors) - len(by_target)} tensors byte-identical, "
+          + ", ".join(f"{n} = original + delta (max error {v:.1e})" for n, v in errs.items())
           + f"; wrote {out}")
     json.dump({"source": src, "out": out, "scale": a.scale, "edits": report}, open(out + ".json", "w"), indent=1)
 
