@@ -25,7 +25,8 @@ def fetch(n):
         mm = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float32, shape=tuple(a.shape))
         step = max(1, (256 << 20) // (a.size // a.shape[0] * 4))
         for i in range(0, a.shape[0], step):
-            mm[i:i + step] = a[i:i + step].read().result()
+            j = min(i + step, a.shape[0])  # tensorstore does not clip out-of-range slices
+            mm[i:j] = a[i:j].read().result()
         mm.flush(); del mm
     else:
         np.save(tmp, a.read().result())
