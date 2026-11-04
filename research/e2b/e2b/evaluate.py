@@ -124,15 +124,28 @@ def run_gsm8k(model: M.E2B, tok: Tok, items, max_new=320, batch=16):
 
 
 def run_nll_guard(model: M.E2B, tok: Tok, items):
-    """Mean per-token NLL of GSM8K reference solutions given the question (LM-quality guard)."""
-    recs = []
+    """Mean per-token NLL of GSM8K reference solutions given the question (LM-quality guard).
+    Batched into the same (B, T) buckets as run_mc so no extra compilations are needed."""
+    seqs = []
     for it in items:
         ctx = tok.chat(it["prompt"])
         ref = tok.encode(it["reference"])
-        seq = ctx + ref
-        lp = model.score([seq], [list(range(len(ctx), len(seq)))])[0]
-        recs.append({"id": it["id"] + "/nll", "suite": "G_gsm8k_ref_nll", "nll_per_tok": float(-lp / len(ref)),
-                     "n": len(ref)})
+        seqs.append((it, ctx, ref))
+    seqs.sort(key=lambda x: len(x[1]) + len(x[2]))
+    recs, i = [], 0
+    while i < len(seqs):
+        T = bucket(len(seqs[i][1]) + len(seqs[i][2]))
+        B = 1
+        while B * 2 * T <= TOKEN_BUDGET and B * 2 <= 32:
+            B *= 2
+        chunk = [x for x in seqs[i:i + B] if bucket(len(x[1]) + len(x[2])) == T] or seqs[i:i + 1]
+        T = bucket(max(len(x[1]) + len(x[2]) for x in chunk))
+        lps = model.score([c + r for _, c, r in chunk],
+                          [list(range(len(c), len(c) + len(r))) for _, c, r in chunk], pad_batch=B, pad_len=T)
+        for (it, c, r), lp in zip(chunk, lps):
+            recs.append({"id": it["id"] + "/nll", "suite": "G_gsm8k_ref_nll", "nll_per_tok": float(-lp / len(r)),
+                         "n": len(r)})
+        i += len(chunk)
     return recs
 
 

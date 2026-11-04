@@ -321,12 +321,15 @@ class E2B:
                        self.tau_len, loop=self.loop)
 
     # ------------------------------------------------------------------ scoring
-    def score(self, seqs: list[list[int]], targets: list[list[int]]) -> np.ndarray:
+    def score(self, seqs: list[list[int]], targets: list[list[int]], pad_batch=None, pad_len=None) -> np.ndarray:
         """seqs[i]: full token list; targets[i]: indices t such that log p(seq[t] | seq[:t])
         is summed. Right-padded, causal => padding never affects real tokens.
         Returns array [len(seqs)] of summed log-probs."""
-        B = len(seqs)
-        T = self._bucket(max(len(s) for s in seqs))
+        B0 = len(seqs)
+        B = max(pad_batch or B0, B0)
+        T = max(pad_len or self._bucket(max(len(s) for s in seqs)), max(len(s) for s in seqs))
+        seqs = list(seqs) + [[BOS]] * (B - B0)
+        targets = list(targets) + [[]] * (B - B0)
         toks = np.zeros((B, T), np.int32)
         valid = np.zeros((B, T), bool)
         for i, s in enumerate(seqs):
@@ -336,7 +339,7 @@ class E2B:
         cache = self._new_cache(B, T)
         h, _ = self._run(toks, pos, cache, valid, pos, 0)
         # gather hidden states at positions t-1 predicting token t
-        maxk = max(len(t) for t in targets)
+        maxk = max(max(len(t) for t in targets), 1)
         idx = np.zeros((B, maxk), np.int32)
         tgt = np.zeros((B, maxk), np.int32)
         msk = np.zeros((B, maxk), np.float32)
@@ -347,7 +350,7 @@ class E2B:
                 msk[i, j] = 1.0
         hs = jnp.take_along_axis(h, jnp.asarray(idx)[..., None], axis=1)
         lp = _logprob(self.params, hs, jnp.asarray(tgt))
-        return np.asarray(jnp.sum(lp * jnp.asarray(msk), axis=1))
+        return np.asarray(jnp.sum(lp * jnp.asarray(msk), axis=1))[:B0]
 
     def last_logprobs(self, seqs, option_ids, pad_batch=None, pad_len=None):
         """Full-vocab log-probs of the next token after each sequence, gathered at

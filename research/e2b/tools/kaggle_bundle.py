@@ -86,7 +86,7 @@ say("tokenizer + external data verified")
 
 # ---- 3. jobs (each a subprocess pinned to one GPU; jobs with the same "gpu" run sequentially)
 env = dict(os.environ, GEMMA4_TOKENIZER=TOK, E2B_GIT_COMMIT=str(MAN.get("git_commit")), XLA_PYTHON_CLIENT_PREALLOCATE="false",
-           JAX_DEFAULT_MATMUL_PRECISION="highest", PYTHONUNBUFFERED="1")
+           JAX_DEFAULT_MATMUL_PRECISION="highest", PYTHONUNBUFFERED="1", E2B_JAX_CACHE=TMP + "/jax_cache")
 def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
@@ -95,9 +95,11 @@ def run_queue(gpu, jobs):
             cmd = [sys.executable, "-I", f"{CODE}/e2b/validate_vs_official.py", "mine", W, out + ".npz", f"{CODE}/val_official.npz"]
         else:
             cmd = [sys.executable, "-I", f"{CODE}/e2b/run_eval.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
-                   "--split", job["split"], "--out", out + ".json"] + job.get("args", [])
+                   "--split", job["split"], "--out", out if job.get("variants") else out + ".json"] + job.get("args", [])
             if job.get("variant"):
                 vp = f"{TMP}/{job['name']}_variant.json"; json.dump(job["variant"], open(vp, "w")); cmd += ["--variant", vp]
+            if job.get("variants"):
+                vp = f"{TMP}/{job['name']}_variants.json"; json.dump(job["variants"], open(vp, "w")); cmd += ["--variants", vp]
         say(f"GPU{gpu} start {job['name']}")
         with open(out + ".log", "w") as lf:
             rc = subprocess.run(cmd, env=e, stdout=lf, stderr=subprocess.STDOUT, cwd=CODE).returncode
