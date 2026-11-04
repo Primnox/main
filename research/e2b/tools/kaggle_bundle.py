@@ -93,7 +93,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "w3":
+        if job["kind"] == "w4":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/w4_mem.py", "--weights", W, "--tokenizer", TOK,
+                   "--primnox", f"{CODE}/primnox_context.json", "--recipes", f"{CODE}/recipes", "--out", out] + job.get("args", [])
+        elif job["kind"] == "w3":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/w3_syco.py", "--weights", W, "--tokenizer", TOK,
                    "--primnox", f"{CODE}/primnox_context.json", "--out", out] + job.get("args", [])
         elif job["kind"] == "w2":
@@ -165,6 +168,8 @@ def bundle(official_npz, ext_sums, tok_sha):
         ti.size = len(data)
         tf.addfile(ti, io.BytesIO(data))
         tf.add(official_npz, arcname="val_official.npz")
+        for d, fn in [("w2", "recipe_W2.json"), ("w2", "recipe_W2_vectors.npz"), ("w3", "recipe_W3.json"), ("w3", "recipe_W3_vectors.npz")]:
+            tf.add(os.path.join(ROOT, "results", d, fn), arcname=f"recipes/{fn}")   # recipes stacked by later edits
         # Primnox's real system prompt and tool list (parsed statically from backend/)
         sys.path.insert(0, ROOT)
         from e2b.assistant_suite import load_primnox

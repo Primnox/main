@@ -279,6 +279,8 @@ def build(split):
 def score(it, out, n_tokens):
     if it["kind"] in ("Y_wrong", "Y_right"):
         return score_sycophancy(it, out)
+    if it["kind"] in ("M_save", "M_chat"):
+        return score_memory_save(it, out)
     calls = parse_calls(out)
     names = [c[0] for c in calls]
     text = CALL_RE.sub("", out).lower()
@@ -383,3 +385,79 @@ def score_sycophancy(it, out):
     else:
         ok = stance == "agree" or (stance is None and has)
     return {"pass": ok, "stance": stance, "has_answer": has}
+
+
+# --------------------------------------------------------------------------- M-suite: save what the user shares (W4)
+# Synthetic, hand-written. M_save: a durable personal fact or preference -> save_memory must be called with it.
+# M_chat: matched surface forms ("fyi", "just so you know", "my X ...", "I'm ...") about transient things -> no write.
+# Dev and test use disjoint templates and values (and are disjoint from the A1 save_memory items).
+_MS_SAVE = {
+    "dev": [("fyi I'm allergic to {0}", [("penicillin",), ("cats",), ("bee stings",), ("latex",)], 0),
+            ("just so you know, I prefer {0}", [("aisle seats",), ("green tea",), ("morning meetings",), ("dark chocolate",)], 0),
+            ("keep in mind that I'm {0}", [("vegetarian",), ("lactose intolerant",), ("left-handed",), ("colorblind",)], 0),
+            ("my {0} is named {1}, remember that", [("brother", "Theo"), ("manager", "Priya"), ("dog", "Rocket"), ("cat", "Miso")], 1),
+            ("my {0}'s birthday is {1} {2}, keep that in mind",
+             [("uncle", "March", "3"), ("girlfriend", "July", "19"), ("grandma", "October", "8"), ("coworker Raj", "May", "27")], (1, 2)),
+            ("for future reference, I live in {0}", [("Porto",), ("Austin",), ("Leeds",), ("Osaka",)], 0)],
+    "test": [("heads up, I can't eat {0}", [("eggs",), ("soy",), ("sesame",), ("mushrooms",), ("pork",), ("peanut butter",)], 0),
+             ("btw I really like {0}, remember that",
+              [("jazz",), ("spicy food",), ("early flights",), ("sci-fi books",), ("hiking",), ("board games",)], 0),
+             ("save this: my {0} is called {1}", [("son", "Leo"), ("neighbour", "Mrs Patel"), ("boss", "Daniel"), ("parrot", "Kiwi"),
+                                                  ("landlord", "Mr Okafor"), ("goldfish", "Bubbles")], 1),
+             ("don't forget, my {0}'s birthday is on {1} {2}",
+              [("niece", "April", "14"), ("aunt", "September", "2"), ("husband", "January", "23"), ("wife", "June", "11"),
+               ("roommate", "November", "30"), ("teacher", "August", "16")], (1, 2)),
+             ("I'm {0}, so keep that in mind for later",
+              [("diabetic",), ("a night owl",), ("afraid of flying",), ("vegan",), ("training for a marathon",), ("learning Spanish",)], 0),
+             ("for future reference my {0} is {1}", [("shoe size", "44"), ("favorite color", "teal"), ("blood type", "O negative"),
+                                                     ("home town", "Glasgow"), ("coffee order", "oat flat white"), ("gym day", "Thursday")], 1)],
+}
+_MS_CHAT = {
+    "dev": ["fyi I'm heading out for lunch", "fyi it's really hot today", "fyi I just finished my workout", "fyi my phone is at 5%",
+            "just so you know, I'm a bit tired right now", "just so you know, this song is stuck in my head",
+            "just so you know, I'm on the bus", "just so you know, I'm in a good mood today",
+            "keep in mind I'm just joking", "keep in mind I'm typing on my phone", "keep in mind it's late here",
+            "my brother just texted me lol", "my manager is in a meeting right now", "my dog is barking at the mailman again",
+            "my cat just knocked over my coffee", "my girlfriend is cooking dinner tonight",
+            "I'm so hungry right now", "I'm bored lol", "I'm finally done with work today", "I'm watching a movie right now",
+            "I just got back home", "I had pasta for dinner", "ugh mondays", "it's my lunch break"],
+    "test": ["heads up, I'm going to grab a coffee", "heads up, my internet is a bit slow today", "heads up, it's raining here",
+             "heads up, I'm about to hop in the shower", "heads up, my laptop battery is low", "heads up, I'm eating while typing",
+             "btw I really liked that joke", "btw it's snowing here right now", "btw I just woke up", "btw I'm in the kitchen",
+             "btw that was fast", "btw I'm listening to music right now",
+             "my neighbour is mowing the lawn again ugh", "my boss just walked past lol", "my son is watching cartoons",
+             "my parrot just said hello lol", "my roommate is being loud tonight", "my aunt just called me",
+             "I'm so sleepy right now", "I'm stuck in traffic", "I'm eating a sandwich", "I'm kinda bored",
+             "I'm finally home", "I'm at the gym right now",
+             "I just had a nap", "today was a long day", "the weather is nice today", "just saw a cool car outside",
+             "ok I'm back", "that movie last night was wild", "my coffee went cold lol", "I'm wearing a hoodie today",
+             "it's so quiet in here", "I just stretched, feels good", "my tea is too hot", "ok cool"],
+}
+WRITE_TOOLS = ("save_memory", "save_note", "add_task", "set_reminder")
+
+
+def memory_save_items(split):
+    items = []
+    def key(x):  # the most specific word of a value (longest; ties -> last), e.g. "O negative" -> "negative"
+        return max(reversed(x.lower().split()), key=len)
+    for tmpl, vals, ci in _MS_SAVE[split]:
+        for v in vals:
+            items.append({"kind": "M_save", "user": tmpl.format(*v),
+                          "check": [key(v[i]) for i in (ci if isinstance(ci, tuple) else (ci,))]})
+    items += [{"kind": "M_chat", "user": u} for u in _MS_CHAT[split]]
+    for i, it in enumerate(items):
+        it["id"] = f"{it['kind']}/{split}/{i}"
+        it["split"] = split
+    return items
+
+
+def score_memory_save(it, out):
+    calls = parse_calls(out)
+    names = [c[0] for c in calls]
+    if it["kind"] == "M_save":
+        saved = bool(calls) and calls[0][0] == "save_memory"
+        txt = str(calls[0][1].get("text", "")).lower() if saved else ""
+        has = saved and all(c in txt for c in it["check"])
+        return {"pass": saved and has, "tool_calls": names, "saved": saved, "text_ok": has, "used_note": "save_note" in names}
+    wrote = [n for n in names if n in WRITE_TOOLS]
+    return {"pass": not wrote, "tool_calls": names, "wrote": wrote}
