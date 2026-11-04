@@ -75,7 +75,11 @@ def run(a):
     todo = [it for it in its if it["id"] not in done]
     print(f"{a.model} think={think}: {len(its)} questions ({len(done)} done)", flush=True)
 
+    deadline = time.time() + a.max_minutes * 60 if a.max_minutes else None
+
     def one(it):
+        if deadline and time.time() > deadline:     # time budget spent: leave the rest unanswered (reported)
+            return None
         try:
             r = ask(a.base, a.model, it["prompt"], think, a.num_predict, a.num_ctx)
         except Exception as e:
@@ -87,6 +91,8 @@ def run(a):
     t0 = time.time()
     with ThreadPoolExecutor(a.parallel) as ex:
         for n, rec in enumerate(ex.map(one, todo), 1):
+            if rec is None:
+                continue
             R["records"].append(rec)
             if n % 25 == 0 or n == len(todo):
                 R["summary"] = summary(R["records"])
@@ -94,6 +100,7 @@ def run(a):
                 print(f"  {n}/{len(todo)}  acc so far {R['summary']['ALL']['acc']:.3f}  "
                       f"({(time.time() - t0) / n * (len(todo) - n) / 60:.0f} min left)", flush=True)
     R["summary"] = summary(R["records"])
+    R["unanswered_time_budget"] = len(its) - len(R["records"])
     json.dump(R, open(a.out, "w"))
     print(json.dumps(R["summary"], indent=1), flush=True)
 
@@ -129,6 +136,7 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--compare", nargs=2)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop asking new questions after this long")
     a = ap.parse_args()
     if a.compare:
         return compare(*a.compare)
