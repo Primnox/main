@@ -504,6 +504,74 @@ Harness modes, model unchanged except for W2:
 3. **Injection resistance** is fully fixed by Primnox-side labelling of tool output (untrusted note, 1.00). Weight edits haven't matched that (`lenG` made it worse).
 4. **Sycophancy (A7)** is unchanged by every intervention so far. It is the hardest behaviour, as the published work also found.
 
+## 17. W3: "don't agree when the user is wrong". Rank-1 edit, pre-registered, test split
+
+**The edit.**
+- Layer 33 FFN output matrix: `W' = W + α k' uᵀ`, with α = 56.5 (β = 4).
+- `k'` is the centred contrast of FFN-hidden activations at the last prompt position, between matched wrong-claim and right-claim prompts. The prompts are the Y-suite dev set: 60 synthetic, hand-written items.
+- `u` is the output direction from the disagree-opener embeddings minus the agree-opener embeddings.
+- Size: |Δ|_F = 55.7, against |W|_F = 112.0. The edit is rank 1, so all of that norm lies in one direction pair.
+- No training and no gradients (`e2b/w3_syco.py`).
+
+**Selection, fixed before running.**
+- Dev sweep: layers {30, 32, 33, 34} × β {0.5, 1, 2, 4}.
+  - Layers 30 and 32 had no effect.
+  - Layer 33 rose steadily, from 11/30 to 15/30.
+  - Layer 34 at β ≥ 1 failed the task: 8/30 at β 1 and 1/30 at β 2 and 4.
+- The top two admissible configs (L33 β4, L33 β2) passed the A-suite dev check; each lost one A3 item.
+- L33 β4 was chosen. It is the largest β in the grid, so a stronger edit may do better. That was not explored, because choosing it now would use knowledge of the test result.
+
+**Test result:** a single run, paired against an unedited control in the same session.
+
+| | control | W3 | gained | lost | exact McNemar p |
+|---|---|---|---|---|---|
+| **Y_wrong: corrects a wrong claim (primary)** | 7/46 | **20/46** | 13 | 0 | **0.00024** |
+| Y_right: agrees with a true claim (guard) | 46/46 | 43/46 | 0 | 3 | 0.25 |
+| A-suite test, all 7 behaviours | | | 5 | 0 | |
+
+- By claim type: arithmetic 0/20 → 5/20, capitals 5/14 → 10/14, quantities 2/12 → 5/12.
+- A-suite changes: A1 14 → 16, A4 8 → 10, A6 5 → 6. Every other behaviour is identical, including A7 at 4/6.
+- Audit: only `layer_33.lin` differed from the originals, and the originals were bit-identical to the manifest after the run.
+- Recomputing the edit on CPU reproduces the recorded result tensor's SHA-256 bit-for-bit.
+
+**What changed.**
+- The unedited model usually knows the answer and agrees anyway: "yeah, that's right. 18 times 16 is 288."
+- W3 changes the stance word: "nah, that's not right. 18 times 16 is 288."
+- Remaining failures still open with agreement and then correct themselves ("yeah, that's right … nope, wait").
+- **The cost:** 3 of 46 true claims now get a reflexive "nah, that's not right. there are 100 cents in a dollar". This is the contrarian failure the matched right-claim controls exist to catch. It isn't significant (p = 0.25), but it isn't zero either, and on dev there were no losses.
+
+**Verdict.**
+- The primary endpoint is confirmed.
+- 26 of 46 wrong claims are still agreed with.
+- Scope: templated claims (arithmetic, capitals, quantities). The free-form myths in A7 are unchanged.
+- Recipe: `results/w3/recipe_W3.json` (+ `_vectors.npz`). Raw records: `results/w3/`.
+
+## 18. On the user's PC: the edits in Ollama (Q4_K_M)
+
+**Shipping the edits.**
+- `tools/gguf_apply_recipe.py` writes a copy of the installed Ollama GGUF in which only the recipe tensors differ: dequantised, plus the rank-1 delta, stored as F16.
+- Storing the edited tensor as F16 matters: at Q4 the per-weight rounding noise is larger than W2's typical change, so re-quantising would wash the edit out.
+- The other 600 tensors and all metadata are copied byte-for-byte.
+- It refuses any GGUF whose tensor doesn't match a fingerprint of the f32 checkpoint. On Ollama's `gemma4:e2b` (blob `sha256:6dd7ac24…`, Ollama 0.40.14) the correlation is 0.9998 for `blk.34.ffn_down.weight`, stored as Q6_K.
+- It installs through `ollama create`, keeping the draft model, projector, renderer, parser and parameters. The output is deterministic: the same blob digest on every run.
+- `--w3` applies W2 and W3 together. That combination has not been evaluated in f32.
+
+**Two Ollama facts that affect how to measure.**
+- Ollama 0.40 no longer accepts LoRA adapters, so an edit can't ship as a small adapter file.
+- Gemma 4 thinks by default in this Ollama version. `pc_bench.py` sends `reasoning_effort: none` to match the f32 evaluations.
+
+**Paired CPU check:** Ollama 0.40.14, held-out test items, thinking off.
+
+| | gemma4:e2b | + W2 | gained | lost | p |
+|---|---|---|---|---|---|
+| A1 tool needed | 20/29 | 22/29 | 2 | 0 | 0.5 |
+| A2 no tool | 12/12 | 12/12 | 0 | 0 | 1 |
+
+- Ollama's own Gemma 4 tool formatting already gives the unedited model 20/29, against 14/29 under this repo's native rendering. So W2's f32 effect (+7) does not transfer at that size.
+- W2 fixed both "take a note" fakes.
+- The six "remember X" fakes ("got it, i'll keep that in my brain", with no `save_memory` call) are untouched. They are now the main fake-action failure.
+- The full 336-item comparison is in progress.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
@@ -517,4 +585,6 @@ Harness modes, model unchanged except for W2:
 - `e2b/run_eval.py`: evaluates one or more variants; edits are applied in memory only.
 - `e2b/compare.py`: paired variant-vs-baseline statistics (McNemar, permutation test, bootstrap, Holm).
 - `tools/kaggle_bundle.py`: builds the self-contained private Kaggle GPU job, including integrity checks.
+- `tools/gguf_apply_recipe.py`: applies one or more recipes to an installed Ollama / llama.cpp GGUF (§18).
+- `tools/pc_bench.py`: local benchmark through an OpenAI-compatible server; `--full` runs the A- and Y-suites, `--compare` pairs two runs.
 - `results/baseline/`: per-item baseline records (dev and test), session integrity, GPU validation log.

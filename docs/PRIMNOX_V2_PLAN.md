@@ -44,7 +44,7 @@ This revision folds in the cross-check review. Companion documents:
 | Untrusted-data note | injection 11/15 → 15/15 (test), 12/15 → 15/15 (dev) | exploratory, replicated; needs broader adversarial testing |
 | Objective restated (S2) | injected items 0.64 → 1.00 (13/0, p = 0.00024, dev) | exploratory; one split |
 | E1 / E2 / E3 | null or harmful; E3 gamed its log-probability fitness | negative results, kept |
-| Sycophancy | 4/6 per split | unresolved; tiny n |
+| **W3** (rank-1 edit, layer 33, β 4) | wrong claims corrected 7/46 → 20/46; 13 gained / 0 lost; exact McNemar p = 0.00024; true claims 46/46 → 43/46 (3 reflexive "nah"); A-suite 5 gained / 0 lost | **confirmatory** (pre-registered, single test run). Templated claims only; A7 free-form myths unchanged (4/6) |
 
 **Statistics rules from now on:**
 1. Every experiment pre-registers its primary metric, primary comparison, evaluation sample, statistical test and stopping rule.

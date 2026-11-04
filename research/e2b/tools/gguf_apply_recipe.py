@@ -11,6 +11,7 @@ recipe was built on, so a different checkpoint or tensor layout is refused inste
 
   pip install gguf==0.19.0 numpy
   python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --create gemma4-e2b-w2
+  python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --w3 --create gemma4-e2b-w2w3   # W2 + W3
   python research/e2b/tools/gguf_apply_recipe.py --ollama-model gemma4:e2b --scale 0 --create gemma4-e2b-w2noop
   python research/e2b/tools/gguf_apply_recipe.py --gguf path/to/model.gguf --out model-w2.gguf     # llama.cpp, no Ollama
 
@@ -75,31 +76,41 @@ def fingerprint(W, rec, vec, force):
     return {"corr_rows": c_rows, "corr_cols": c_cols, "norm_ratio": ratio}
 
 
+def load_recipe(path, scale):
+    rec = json.load(open(path))
+    vec = np.load(path.replace(".json", "_vectors.npz"))
+    for name in ("k", "u"):
+        assert sha(vec[name]) == rec["vectors_sha256"][name], f"{path}: vector {name} does not match its recorded hash"
+    return {"rec": rec, "vec": vec, "k": vec["k"].astype(np.float64), "u": vec["u"].astype(np.float64),
+            "alpha": float(vec["alpha"]) * scale, "target": rec["tensors"][0]["gguf_name"],
+            "tag": rec["recipe"].split("_")[0].lower()}
+
+
 def main():
     import gguf
     from gguf import quants
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--recipe", default=DEFAULT_RECIPE)
+    ap.add_argument("--recipe", action="append", default=None,
+                    help="recipe JSON; repeat to apply several edits to different tensors (default: W2)")
+    ap.add_argument("--w3", action="store_true", help="shortcut: also apply results/w3/recipe_W3.json")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--ollama-model", help="installed Ollama model to read, e.g. gemma4:e2b")
     g.add_argument("--gguf", help="path to a GGUF file to read")
     ap.add_argument("--out", default=None, help="output GGUF path (default: next to this script)")
     ap.add_argument("--create", default=None, help="Ollama name for the edited model, e.g. gemma4-e2b-w2")
-    ap.add_argument("--scale", type=float, default=1.0, help="multiplies the recipe's alpha; 0 = packaging control")
+    ap.add_argument("--scale", type=float, default=1.0, help="multiplies every recipe's alpha; 0 = packaging control")
     ap.add_argument("--force", action="store_true", help="skip the checkpoint-fingerprint refusal")
     a = ap.parse_args()
 
-    rec = json.load(open(a.recipe))
-    vec = np.load(a.recipe.replace(".json", "_vectors.npz"))
-    k, u = vec["k"].astype(np.float64), vec["u"].astype(np.float64)
-    alpha = float(vec["alpha"]) * a.scale
-    for name in ("k", "u"):
-        assert sha(vec[name]) == rec["vectors_sha256"][name], f"recipe vector {name} does not match its recorded hash"
-    target = rec["tensors"][0]["gguf_name"]
+    paths = a.recipe or [DEFAULT_RECIPE]
+    if a.w3:
+        paths.append(os.path.join(HERE, "..", "results", "w3", "recipe_W3.json"))
+    edits = [load_recipe(p, a.scale) for p in paths]
+    assert len({e["target"] for e in edits}) == len(edits), "two recipes edit the same tensor; not supported"
 
     modelfile, src = (ollama_modelfile(a.ollama_model) if a.ollama_model else (None, a.gguf))
-    tag = rec["recipe"].split("_")[0].lower() + ("" if a.scale == 1 else "noop" if a.scale == 0 else f"x{a.scale:g}")
+    tag = "".join(e["tag"] for e in edits) + ("" if a.scale == 1 else "noop" if a.scale == 0 else f"x{a.scale:g}")
     # With --create, write straight into Ollama's blob folder (next to the original) under its content hash:
     # `ollama create` then finds the layer already present and does not store a second 3.5 GB copy.
     into_blobs = bool(a.create and not a.out and os.access(os.path.dirname(os.path.abspath(src)), os.W_OK))
@@ -115,21 +126,28 @@ def main():
     need = os.path.getsize(src) * (2.1 if a.create and not into_blobs else 1.05)   # `ollama create` may store its own copy
     if free < need:
         sys.exit(f"not enough disk: {free / 1e9:.1f} GB free next to {out}, need ~{need / 1e9:.1f} GB")
-    print(f"recipe {rec['recipe']}: {target}, alpha={alpha:.4f} (scale {a.scale:g})\nreading {src}")
+    print(f"reading {src}")
     reader = gguf.GGUFReader(src)
     tensors = {t.name: t for t in reader.tensors}
-    if target not in tensors:
-        cands = [n for n in tensors if "34" in n and "ffn" in n]
-        sys.exit(f"tensor {target!r} not found. Candidates with layer 34 + ffn: {cands}")
-    t = tensors[target]
-    W = quants.dequantize(t.data, t.tensor_type).astype(np.float32)
-    if W.shape != (u.size, k.size):          # GGUF/HF layout [n_embd, n_ff]
-        sys.exit(f"unexpected shape {W.shape} for {target}; recipe expects {(u.size, k.size)}")
-    check = fingerprint(W, rec, vec, a.force)
-    delta = alpha * np.outer(u, k)
-    W_new = (W.astype(np.float64) + delta).astype(np.float16)
-    print(f"{target}: {t.tensor_type.name} {W.shape} -> F16 with rank-1 edit "
-          f"(|delta|_F={np.linalg.norm(delta):.3f}, max entry {np.abs(delta).max():.3f}, weight std {W.std():.4f})")
+    new_data, report = {}, []
+    for e in edits:
+        target, k, u, alpha = e["target"], e["k"], e["u"], e["alpha"]
+        print(f"recipe {e['rec']['recipe']}: {target}, alpha={alpha:.4f} (scale {a.scale:g})")
+        if target not in tensors:
+            cands = [n for n in tensors if "ffn_down" in n][:6]
+            sys.exit(f"tensor {target!r} not found. ffn_down tensors look like: {cands}")
+        t = tensors[target]
+        W = quants.dequantize(t.data, t.tensor_type).astype(np.float32)
+        if W.shape != (u.size, k.size):          # GGUF/HF layout [n_embd, n_ff]
+            sys.exit(f"unexpected shape {W.shape} for {target}; recipe expects {(u.size, k.size)}")
+        check = fingerprint(W, e["rec"], e["vec"], a.force)
+        delta = alpha * np.outer(u, k)
+        new_data[target] = (W.astype(np.float64) + delta).astype(np.float16)
+        e.update(W=W, delta=delta)
+        report.append({"recipe": e["rec"]["recipe"], "tensor": target, "source_type": t.tensor_type.name,
+                       "alpha": alpha, "checkpoint_check": check})
+        print(f"{target}: {t.tensor_type.name} {W.shape} -> F16 with rank-1 edit "
+              f"(|delta|_F={np.linalg.norm(delta):.3f}, max entry {np.abs(delta).max():.3f}, weight std {W.std():.4f})")
 
     arch = reader.fields[gguf.Keys.General.ARCHITECTURE].contents()
     writer = gguf.GGUFWriter(out, arch=arch, endianess=reader.endianess)
@@ -141,37 +159,38 @@ def main():
         vt = f.types[0]
         writer.add_key_value(f.name, f.contents(), vt, sub_type=f.types[-1] if vt == gguf.GGUFValueType.ARRAY else None)
     for tt in reader.tensors:
-        if tt.name == target:
-            writer.add_tensor_info(tt.name, W_new.shape, np.dtype(np.float16), W_new.nbytes, gguf.GGMLQuantizationType.F16)
+        if tt.name in new_data:
+            x = new_data[tt.name]
+            writer.add_tensor_info(tt.name, x.shape, np.dtype(np.float16), x.nbytes, gguf.GGMLQuantizationType.F16)
         else:
             writer.add_tensor_info(tt.name, tt.data.shape, tt.data.dtype, tt.data.nbytes, tt.tensor_type)
     writer.write_header_to_file()
     writer.write_kv_data_to_file()
     writer.write_ti_data_to_file()
     for tt in reader.tensors:
-        writer.write_tensor_data(W_new if tt.name == target else tt.data, tensor_endianess=reader.endianess)
+        writer.write_tensor_data(new_data.get(tt.name, tt.data), tensor_endianess=reader.endianess)
     writer.close()
 
-    # ---- verify: one tensor changed, by the recipe's delta (up to F16 rounding); everything else byte-identical
+    # ---- verify: only the recipes' tensors changed, each by its delta (up to F16 rounding); the rest byte-identical
     r2 = gguf.GGUFReader(out)
     t2 = {x.name: x for x in r2.tensors}
     assert set(t2) == set(tensors), "tensor set changed"
     for n, x in tensors.items():
-        if n != target:
+        if n not in new_data:
             assert x.tensor_type == t2[n].tensor_type and np.array_equal(x.data, t2[n].data), f"{n} changed"
-    new = quants.dequantize(t2[target].data, t2[target].tensor_type).astype(np.float64)
-    err = np.abs((new - W) - delta)
-    tol = 2.0 ** -10 * np.abs(W.astype(np.float64) + delta) + 1e-6      # F16 keeps ~11 significant bits
-    assert np.all(err <= tol), f"edit not reproduced (max error {err.max():.2e})"
+    for e, rp in zip(edits, report):
+        new = quants.dequantize(t2[e["target"]].data, t2[e["target"]].tensor_type).astype(np.float64)
+        err = np.abs((new - e["W"]) - e["delta"])
+        tol = 2.0 ** -10 * np.abs(e["W"].astype(np.float64) + e["delta"]) + 1e-6      # F16 keeps ~11 significant bits
+        assert np.all(err <= tol), f"{e['target']}: edit not reproduced (max error {err.max():.2e})"
+        rp.update(max_error=float(err.max()), out_sha256_of_edited_tensor=sha(np.asarray(t2[e["target"]].data)))
     for f in reader.fields.values():
         if not f.name.startswith("GGUF."):
             assert f.name in r2.fields, f"metadata {f.name} missing"
-    print(f"verified: {len(tensors) - 1} tensors byte-identical, {target} = original + delta "
-          f"(max error {err.max():.1e}, within F16 rounding); wrote {out}")
-    json.dump({"recipe": rec["recipe"], "source": src, "out": out, "tensor": target, "source_type": t.tensor_type.name,
-               "alpha": alpha, "scale": a.scale, "checkpoint_check": check, "max_error": float(err.max()),
-               "out_sha256_of_edited_tensor": sha(np.asarray(t2[target].data))},
-              open(out + ".json", "w"), indent=1)
+    print(f"verified: {len(tensors) - len(edits)} tensors byte-identical, "
+          + ", ".join(f"{e['target']} = original + delta (max error {r['max_error']:.1e})" for e, r in zip(edits, report))
+          + f"; wrote {out}")
+    json.dump({"source": src, "out": out, "scale": a.scale, "edits": report}, open(out + ".json", "w"), indent=1)
 
     if a.create:
         if modelfile is None:
