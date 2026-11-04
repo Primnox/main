@@ -22,12 +22,19 @@ from e2b.run_eval import apply_variant  # noqa: E402
 TOOL_RESPONSE_OPEN = 50  # the model emits <|tool_response> after a call and waits for the result
 
 
-def run(m, tok, prompt, tools, items, max_new, batch=16):
+def run(m, tok, prompt, tools, items, max_new, batch=16, token_budget=8192):
+    """Batches are sized by tokens (prompt + max_new <= token_budget per batch): Primnox's system
+    prompt with 11 tool declarations is ~1.7k tokens, so 16 at once would not fit a 15 GB T4."""
     enc = [[M.BOS] + tok.encode(A.render(prompt, tools, it["user"], it.get("model_prefix", ""))) for it in items]
-    order = np.argsort([len(e) for e in enc])
+    order = list(np.argsort([len(e) for e in enc]))
     outs = [None] * len(items)
-    for i in range(0, len(order), batch):
-        idx = order[i:i + batch]
+    batches, i = [], 0
+    while i < len(order):
+        b = max(1, min(batch, token_budget // (len(enc[order[i]]) + max_new)))
+        b = 1 << (b.bit_length() - 1)  # power of two -> fewer distinct compiled shapes
+        batches.append(order[i:i + b])
+        i += b
+    for idx in batches:
         gen = m.generate([enc[j] for j in idx], max_new=max_new, stop_ids=(M.EOS, M.END_TURN, TOOL_RESPONSE_OPEN))
         for j, g in zip(idx, gen):
             outs[j] = g
