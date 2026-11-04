@@ -14,6 +14,7 @@ import base64
 import io
 import json
 import os
+import sys
 import tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -91,7 +92,12 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "loops":
+        if job["kind"] == "assistant":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/run_assistant.py", "--weights", W, "--tokenizer", TOK,
+                   "--primnox", f"{CODE}/primnox_context.json", "--out", out] + job.get("args", [])
+            if job.get("variants"):
+                vp = f"{TMP}/{job['name']}_variants.json"; json.dump(job["variants"], open(vp, "w")); cmd += ["--variants", vp]
+        elif job["kind"] == "loops":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/loops.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
                    "--out", out] + job.get("args", [])
         elif job["kind"] == "e3":
@@ -146,6 +152,14 @@ def bundle(official_npz, ext_sums, tok_sha):
         ti.size = len(data)
         tf.addfile(ti, io.BytesIO(data))
         tf.add(official_npz, arcname="val_official.npz")
+        # Primnox's real system prompt and tool list (parsed statically from backend/)
+        sys.path.insert(0, ROOT)
+        from e2b.assistant_suite import load_primnox
+        prompt, tools = load_primnox(os.path.join(os.path.dirname(os.path.dirname(ROOT)), "backend"))
+        pdata = json.dumps({"MASTER_PROMPT": prompt, "TOOL_DEFINITIONS": tools}).encode()
+        ti = tarfile.TarInfo("primnox_context.json")
+        ti.size = len(pdata)
+        tf.addfile(ti, io.BytesIO(pdata))
     return base64.b64encode(buf.getvalue()).decode()
 
 
