@@ -248,6 +248,7 @@ class E2B:
         self.skip_mult = jnp.ones((NUM_LAYERS,), jnp.float32)
         self.tau_len = jnp.zeros((NUM_LAYERS,), jnp.float32)
         self.loop: Loop | None = None
+        self._edited: set[int] = set()  # layers whose weight arrays were replaced in memory
 
     def _load(self, name):
         return np.load(os.path.join(self.dir, name + ".npy"), mmap_mode="r", allow_pickle=False)
@@ -295,9 +296,9 @@ class E2B:
         self.skip_mult = jnp.ones((NUM_LAYERS,), jnp.float32)
         self.tau_len = jnp.zeros((NUM_LAYERS,), jnp.float32)
         self.loop = None
-        for l in range(NUM_LAYERS):
-            if self.params["layers"][l].get("_edited"):
-                self.params["layers"][l] = self._load_layer(l)
+        for l in sorted(self._edited):  # reload originals from the immutable files
+            self.params["layers"][l] = self._load_layer(l)
+        self._edited = set()
 
     # ------------------------------------------------------------------ helpers
     @staticmethod

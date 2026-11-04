@@ -91,7 +91,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "validate":
+        if job["kind"] == "e3":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/search_e3.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
+                   "--out", out] + job.get("args", [])
+        elif job["kind"] == "validate":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/validate_vs_official.py", "mine", W, out + ".npz", f"{CODE}/val_official.npz"]
         else:
             cmd = [sys.executable, "-I", f"{CODE}/e2b/run_eval.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
@@ -105,6 +108,9 @@ def run_queue(gpu, jobs):
             rc = subprocess.run(cmd, env=e, stdout=lf, stderr=subprocess.STDOUT, cwd=CODE).returncode
         tail = open(out + ".log").read().splitlines()[-25:]
         say(f"GPU{gpu} done {job['name']} rc={rc}\n    " + "\n    ".join(tail))
+if any(j["kind"] == "e3" for j in JOBS):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "cma==4.0.0"], check=True)
+    say("installed cma (CMA-ES) for E3")
 queues = {}
 for j in JOBS: queues.setdefault(j.get("gpu", 0), []).append(j)
 with ThreadPoolExecutor(len(queues)) as ex: list(ex.map(lambda kv: run_queue(*kv), queues.items()))

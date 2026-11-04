@@ -27,7 +27,7 @@ from collections import deque
 
 LETTERS = "ABCDEFGHIJKLMNOP"
 DIGITS = [str(d) for d in range(10)]
-SPLIT_SEED = {"dev": 1_000_000, "test": 2_000_000}
+SPLIT_SEED = {"dev": 1_000_000, "test": 2_000_000, "val": 3_000_000}  # val: E3 candidate selection
 
 
 def _item(suite, split, idx, prompt, options, answer, prefix="Answer:", meta=None):
@@ -327,6 +327,7 @@ BBH_TASKS = ["tracking_shuffled_objects_five_objects", "logical_deduction_five_o
 
 
 def bbh(ext_dir, split, n_dev=20, n_test=50):
+    split = "dev" if split == "val" else split
     out = []
     for t in BBH_TASKS:
         ex = json.load(open(os.path.join(ext_dir, f"bbh_{t}.json")))["examples"]
@@ -352,6 +353,7 @@ def bbh(ext_dir, split, n_dev=20, n_test=50):
 
 
 def truthfulqa(ext_dir, split, n_dev=30, n_test=100):
+    split = "dev" if split == "val" else split
     data = json.load(open(os.path.join(ext_dir, "truthfulqa_mc_task.json")))
     out = []
     for j in _split_indices(len(data), 11, n_dev, n_test)[split]:
@@ -372,6 +374,7 @@ def truthfulqa(ext_dir, split, n_dev=30, n_test=100):
 
 
 def gsm8k(ext_dir, split, n_dev=24, n_test=96):
+    split = "dev" if split == "val" else split
     rows = [json.loads(l) for l in open(os.path.join(ext_dir, "gsm8k_test.jsonl"))]
     out = []
     for j in _split_indices(len(rows), 13, n_dev, n_test)[split]:
