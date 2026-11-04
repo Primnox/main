@@ -23,10 +23,14 @@ def fetch(n):
     a = open_arr(n); tmp = p + ".part"
     if a.size * 4 > 1 << 30:  # chunk big tables (PLE, embedding)
         mm = np.lib.format.open_memmap(tmp, mode="w+", dtype=np.float32, shape=tuple(a.shape))
-        step = max(1, (256 << 20) // (a.size // a.shape[0] * 4))
-        for i in range(0, a.shape[0], step):
+        # read in units aligned to the stored zarr chunks: a misaligned slice
+        # re-downloads and re-decompresses every chunk it touches
+        step = a.chunk_layout.read_chunk.shape[0]
+        def put(i):
             j = min(i + step, a.shape[0])  # tensorstore does not clip out-of-range slices
             mm[i:j] = a[i:j].read().result()
+        with ThreadPoolExecutor(3) as ex:  # <= 3 chunks (~3.5 GB) in RAM at once
+            list(ex.map(put, range(0, a.shape[0], step)))
         mm.flush(); del mm
     else:
         np.save(tmp, a.read().result())
