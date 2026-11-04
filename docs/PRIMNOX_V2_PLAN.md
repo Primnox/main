@@ -1,163 +1,196 @@
-# Primnox V2: Personal Intelligence Platform, built on Gemma 4 E2B
+# Primnox V2: build plan (frozen after cross-check)
 
-This turns the V2 architecture proposal into a build plan with one intelligence: **Gemma 4 E2B** does every job that needs a language model, including the memory decisions the 500M head did before.
+This revision folds in the cross-check review. Companion documents:
+- `PRIMNOX_DISCOVERY.md`: Discovery engine.
+- `research/e2b/JARVIS_SPEC.md`: behaviour spec.
+- `research/e2b/README.md`: all measurements.
 
-Every claim about E2B below comes from measurements in `research/e2b/`. Where something is not measured yet, the plan says so and makes it a gate.
+## 0. Scopes (kept separate so V2's definition of done stays intact)
 
-## 0. Decisions (recommended defaults; confirm or change)
-
-| Question | Recommendation | Why |
+| Scope | Contents | Status |
 |---|---|---|
-| Where it lives | **Local-first hybrid.** Everything runs on the desktop (RX 9060 XT 16 GB, 32 GB RAM). The cloud is opt-in per task. | E2B fits locally with room to spare. Measured weak spots (sycophancy, hard multi-step reasoning) are where an opt-in larger model helps. |
-| Autonomy | **Graduated, by capability risk.** Low risk runs; medium runs and reports; high asks first. | The runtime, not the model, enforces it (§4). |
-| Identity | **One identity, internal roles** (researcher / planner / operator / auditor = the same E2B with different context and permissions) | No extra models until a benchmark shows a gain. |
-| First target | **Desktop first.** The phone comes after quantisation is validated (§8). | Edits and prompts must be re-tested at int4/int8 before mobile. |
-| LLM | **Gemma 4 E2B only** (no 500M head, no 9B) | Your call. §3 measures E2B on the 500M head's own blind tests, so the trade-off is known rather than assumed. |
-| Embeddings | **Keep a small sentence encoder** for the vector index. It is not an LLM, and it is cheap and fast. | E2B can't replace it efficiently: one embedding forward pass costs ~4.6 GFLOP/token vs ~0.05 for a MiniLM-class encoder (~100× cheaper). |
+| **V2 Core** | memory, world model, code intelligence, retrieval, E2B decisions, execution state, security, reliable actions | **building now** |
+| **V2+ / JARVIS** | awareness, always-listening voice, continuous perception, proactive behaviour, background autonomy, cross-device, phone | after V2 Core gates pass (the original V2 documents exclude these from V2) |
+| **Discovery** | research loop, experiments, maths, search, knowledge graph, gated self-improvement | parallel CPU-first track (`PRIMNOX_DISCOVERY.md`) |
 
-## 1. One model, three ways of calling it
+## 1. Frozen decisions
 
-The core efficiency idea: **most decisions don't need generated text.**
+| Decision | Final position |
+|---|---|
+| Reasoning / generative model | **Gemma 4 E2B only** |
+| Other neural components | one small sentence encoder for retrieval, which is not a language model. Benchmarked against SQLite FTS5 / BM25, used only where it beats it. |
+| Training | **none:** no fine-tuning, LoRA, gradient descent or optimiser |
+| Weight-space programming | deterministic, closed-form parameter interventions on an isolated runtime copy, stored as reproducible recipes (§7) |
+| Original weights | immutable, SHA-256 verified before and after every session |
+| Source of truth | deterministic application code: task state, dates, permissions, execution results |
+| Memory | E2B-assisted, evidence-backed, with abstention (§4) |
+| Execution | capability-based. The model requests; Primnox decides. |
+| Personality | **persona-lite**, rendered from verified results only (§6) |
+| Research | E2B hypotheses plus deterministic tools (SymPy, Z3, Lean 4 checker, NumPy / SciPy / JAX) |
+| Cloud | **excluded from the core programme.** A future external provider would be a separately labelled capability, never a hidden dependency. |
+| Storage | SQLite for metadata, events, task state, audit, FTS5 and the vector index; large blobs on an encrypted filesystem with stable artifact IDs |
+| Deployment | local-first, desktop first (RX 9060 XT 16 GB, 32 GB RAM) |
+| Reference baselines | the 500M head, the 9B verifier and the rules are **comparison baselines in experiments only, never deployed** |
+| Example data for edits | **synthetic, hand-written examples first.** Anonymised memory-repo examples are a later, separately measured variant. Personal memory data is never the default source. |
 
-| Mode | Used for | Cost |
+## 2. Evidence base: what each result does and does not show
+
+| Result | Counts | Status |
 |---|---|---|
-| **Score** (one forward pass, read the probabilities of a few answer tokens) | memory relation (replaces / adds_detail / another_value / other_person / unrelated), worth keeping?, kind of statement (fact / plan / quote / joke / rumour / correction), which folder, notify-or-silent, is this addressed to me? | ~1 prompt pass. Batched candidates fit one call. The probability *is* the confidence (your verifier's ≥95 % rule). |
-| **Generate** | replies, native Gemma 4 tool calls, plans, summaries, fact extraction | prompt + output tokens |
-| **Cached prefix** (saved KV state) | system prompt, persona, tool declarations, identity memory: things that rarely change | load instead of recompute. E2B's KV state is ~37 KB/token (f32) because only 15 of 35 layers keep KV. |
+| GSM8K step-by-step, 768 tokens | 87/96 = 0.906 | descriptive baseline |
+| Long-context retrieval without injection | 100 % at 20 / 60 / 120 filler sentences (≤ 2.7k tokens); synthetic documents | descriptive; distribution-limited |
+| **W2** (rank-1 edit, layer 34, β 0.5) | A1 tool use 14/29 = 0.48 [0.31–0.66] → 21/29 = 0.72 [0.54–0.85]; 7 gained / 0 lost; exact McNemar p = 0.0156; the other 6 behaviours identical | **confirmatory:** primary metric and selection rule fixed in advance, single test run. Templated items only; real-usage coverage is untested. |
+| Neutral prompt vs persona | overall 0.72 → 0.92 (test); tool use 14/0 gained/lost; same direction on dev | **exploratory** (4 modes compared, no single pre-registered primary); replicated across two disjoint splits |
+| Untrusted-data note | injection 11/15 → 15/15 (test), 12/15 → 15/15 (dev) | exploratory, replicated; needs broader adversarial testing |
+| Objective restated (S2) | injected items 0.64 → 1.00 (13/0, p = 0.00024, dev) | exploratory; one split |
+| E1 / E2 / E3 | null or harmful; E3 gamed its log-probability fitness | negative results, kept |
+| Sycophancy | 4/6 per split | unresolved; tiny n |
 
-Deterministic code still owns dates (`memory/when.py`), permissions, task state, scheduling and verification. **No LLM call is the source of truth about what happened.**
+**Statistics rules from now on:**
+1. Every experiment pre-registers its primary metric, primary comparison, evaluation sample, statistical test and stopping rule.
+2. Confirmatory and exploratory results are reported separately.
+3. Effect sizes, counts and confidence intervals always appear alongside p-values.
+4. Multiple comparisons within a family are Holm-corrected.
 
-## 2. Architecture → modules (mapped onto what exists)
+## 3. E2B intelligence layer
 
-```
-core/          orchestrator (intent → plan → route), event_bus, state (task state owner), model_router, context builder
-intelligence/  e2b runtime (score | generate | cached prefix), planning, personality renderer, evaluation
-memory/        = Primnox/Memory-system's service (remember / search(as_of) / forget / restore / update, render_for_prompt,
-               conflict + topics, when.py, folders/slots/index); E2B replaces the 500M head and the 9B verifier
-agency/        capability registry, permission engine, execution runtime, verification, recovery
-perception/    desktop, screen, filesystem, audio (VAD + Whisper), browser, processes, devices → structured events
-interfaces/    desktop (existing React/Electron), voice (wake word, streaming, interruptible TTS), browser, mobile
-storage/       core db, memory db, event store, vector index, files (SQLite throughout; Chroma optional)
-tests/         the JARVIS benchmark (§7)
-```
+| Mode | Use | What has to be measured before relying on it |
+|---|---|---|
+| **Score** (one forward pass, option probabilities) | memory relations, keep / skip, statement kind, folder, notify / silent, addressee | **Calibration is not free:** accuracy, reliability curves / ECE on held-out data, confidence vs correctness, abstention rate, sensitivity to paraphrasing. Thresholds are set on calibration data, never assumed. (E2B was measured to be confidently wrong at −10 to −20 nats.) |
+| **Generate** | replies, native tool calls, plans, extraction | per-task suites (A-suite, extraction F1) |
+| **Programmed variants** | the base model plus recipe-defined edits (W2, …), each a named variant in the model registry | the recipe's own evaluation (§7) |
+| **Stable-prefix reuse** | immutable instructions → persona config → stable identity facts, as one reusable prefix | measured on the chosen backend: reuse rate, startup time, memory, invalidation |
 
-Map existing modules into these boundaries first (`backend/brain.py`, `context_builder.py`, `tools.py`, `vad_listener.py`, `proactive.py`, `memory.py`, …). Do not do a blind restructure.
+Stable-prefix reuse, in detail:
+- **Never** in the reused prefix: dynamic memory and task state. They are appended after it and stay independently updateable.
+- Size for E2B specifically: 15 KV-owning layers × 1 KV head × (12 × 256 + 3 × 512) dims × K + V × 4 bytes = **36,864 B/token in f32** (half in bf16). This follows from E2B's KV sharing and is not a general Gemma 4 figure.
+- In-process prefix reuse and reloading a cache across app restarts are different features. The second needs serialisation plus a model, tokenizer and backend version check, so it is measured separately.
 
-## 3. Memory with E2B in place of the 500M head
+## 4. Memory (Primnox/Memory-system, E2B in place of the 500M head)
 
-**Write path** (every message; not dependent on the chat reply calling `remember`):
-1. **Extract.** E2B *generates* atomic facts in your exact words, each with its date. Gate: your LongMemEval extraction score, where your 7B fine-tune scores 0.67, rules 0.55 and the cloud model 0.78.
-2. **Worth keeping? and kind?** E2B *scores* each fact: keep / skip, then fact, plan, quote, joke, rumour or correction.
-   - Directive-like text is still rejected by `service.py` (the injection guard stays in code).
-   - Overheard third-party secrets are never stored without explicit consent.
-3. **Who it is about and which folder.** E2B *scores* the candidate folders (the existing index proposes them). If no option clears the threshold, ask the user.
-4. **Relation to existing facts.** The embeddings shortlist ≤15 live facts plus linked ones. E2B *scores* the five relations for each pair in one batch.
-   - `replaces` retires the old fact with a successor link.
-   - The confidence threshold is calibrated on dev; E2B is often confidently wrong, so it cannot be assumed.
-5. **Store with provenance:** source (user-stated / inferred / imported / observed event), timestamp, confidence, valid-from / retired-at, and the model decision log (the existing `memory_verifications` table).
+**Write path,** for every message, independent of the chat reply:
+
+1. **Extract** statements.
+   - Store **both** the exact original text and a normalised interpretation, plus source location, entity, timestamp, confidence, and explicit-vs-inferred.
+   - A rumour stays a rumour however cleanly it extracts.
+2. **Classify kind:** fact / plan / quote / joke / rumour / correction. Also keep / skip. Directive-like text is rejected in code, as today.
+3. **Resolve entity and scope:** who it is about, and which folder or project.
+4. **Retrieve candidates as a union:**
+   - semantic similarity;
+   - exact entity match;
+   - folder / project match;
+   - temporal overlap;
+   - lexical (FTS5) match;
+   - known contradiction links.
+
+   Then deduplicate and cap the final set.
+5. **Decide the relation:** replaces / adds_detail / another_value / other_person / unrelated, **or UNCERTAIN**.
+6. **Resolve:** UNCERTAIN keeps both statements in code, pending stronger evidence. Memory is never silently corrupted.
+7. **Store or retire** with provenance. The decision log goes to `memory_verifications`.
 
 **Read path:**
-- The context builder injects the live-facts block, safety-critical facts first.
-- E2B calls `recall_memory` with your measured tool description: `when` only for past questions, copied verbatim, and `when.py` does the calendar.
-- Retired facts are only used for history questions.
+- the live-facts block, safety-critical facts first;
+- `recall_memory` with `when` only for past questions;
+- `when.py` does the calendar;
+- retired facts answer history questions only.
 
-**Memory types** (the V2 proposal) on top of this store:
+**Gates.** Frozen blind sets, settings fixed on dev, scored once, totals only. Switch = match the 500M baseline; beat = outside its seed spread.
 
-| Type | Built from |
-|---|---|
-| Identity | live facts in `me.*` slots plus explicit preferences |
-| Episodic | the dated statement history plus the event store (what happened, then what followed) |
-| Semantic | folders / slots / index (people, places, things, relations) |
-| Project | a project folder with maintained state (tasks, decisions, dependencies), updated by events, never rebuilt from chat |
-| Procedural | **new:** traces of successful capability sequences, consolidated into reusable procedures with success counts |
-| Consolidation | a background job: extract → detect changes → retire → promote repeated successful traces to procedures |
-
-**Gates.** E2B must **match** the 500M head to replace it, and **beat** it to count as an improvement. "Beat" means outside the 500M's own seed-to-seed spread, which your repo measured: identical recipes land on 98–105 of 112 changes, so a gap of a few points is noise.
-
-All gates run on your frozen blind sets, with settings fixed on dev, scored once, totals only:
-
-| Decision | 500M head today (spread across seeds) | Switch gate: match | Goal: beat |
+| Decision | 500M baseline | Switch | Beat |
 |---|---|---|---|
-| Changes noticed (blind v2, 112) / mistaken retirements | 98–105 / 0–3 (best 104 with 0) | ≥ 104 with ≤ 2 mistaken | ≥ 108 with 0 mistaken |
-| Right fact first / top 3 (171 questions, own filing) | 86.5–88.9 % / 97.7 % | ≥ 88.9 % / ≥ 97.7 % | ≥ 92 % / ≥ 99 % |
-| Which folder (who-is-who blind, 18 people) | 66.7 % (both seeds) | ≥ 67 % | ≥ 75 % |
-| Which folder, open set (no case list) | 65.0–66.5 % | ≥ 66.5 % | ≥ 75 % |
-| Who the statement is about | 82.3–83.2 % | ≥ 83 % | ≥ 90 % |
-| Kind of statement (always "fact": 80.3 %) | 86.8–88.0 % | ≥ 88 % | ≥ 92 % |
-| Asks the user when it should (31 cases should) | 11 or 18 right (from 31 or 47 asks) | ≥ 18 right, ≤ 31 asks | ≥ 25 right, ≤ 31 asks |
-| `recall_memory` time arguments | 9B with the new description: 1/36 wrong `as_of`, 15/15 past questions dated | 0/36 wrong, 15/15 | same |
-| LongMemEval knowledge-update F1 | 0.75–0.78 (cloud judge 0.80) | ≥ 0.78 | ≥ 0.82 (beyond the cloud judge) |
+| Changes noticed, blind v2 (112) | 98–105 (best 104, 0 mistaken) | ≥ 104 | ≥ 108 with **0** false retirements |
+| Right fact first / top 3 (171 questions) | 86.5–88.9 % / 97.7 % | ≥ 88.9 % / 97.7 % | ≥ 92 % / 99 % |
+| Which folder, blind / open | 66.7 % / 65.0–66.5 % | ≥ 67 % | ≥ 75 % |
+| Who it is about | 82.3–83.2 % | ≥ 83 % | ≥ 90 % |
+| Kind of statement (all-"fact" baseline 80.3 %) | 86.8–88.0 % | ≥ 88 % | ≥ 92 % |
+| Asks when it should (31 cases) | 11 or 18 right | ≥ 18, ≤ 31 asks | ≥ 25, ≤ 31 asks |
+| `recall_memory` time arguments | 1/36 wrong, 15/15 past dated | 0/36, 15/15 | same |
+| LongMemEval knowledge updates | 0.75–0.78 (cloud 0.80) | ≥ 0.78 | ≥ 0.82 |
 
-**Why beating the 500M is plausible, and where it would come from:**
-1. **More context per decision.** The 500M judges one (old, new) pair at a time. Your roadmap item 3 names that as the gap to the frontier model. E2B can judge a new fact against the **whole slot history and folder card** in one pass.
-2. **More capacity and world knowledge.** E2B has ~2.3B compute parameters plus per-layer embeddings, against 0.42–0.5B, so it knows that "Bella" the cat and "Bella" the friend differ by context.
-3. **Think on hard cases only.** Score first. Only when the confidence is below threshold, generate a short rationale, then re-score. That keeps the average cost low.
-4. **Targeted weight edits (W-style) for systematic failure modes,** found on dev. This is the method that produced W2.
+The 112-change test always reports these separately:
+- detection recall;
+- false retirements;
+- wrong-successor updates;
+- correct retirements;
+- historical-retrieval correctness;
+- UNCERTAIN rate and its eventual outcome.
 
-**No training.** E2B is never fine-tuned (no gradient descent, no LoRA, no optimiser). Every improvement comes from:
-- prompt and harness structure;
-- **weight-space programming:** closed-form edits computed from the model's own activations and embeddings, as W2 was. These are rank-1 key→value writes, direction projections and neuron scaling, in the same spirit as ROME/MEMIT.
-- gradient-free search over a few edit parameters, with **accuracy** as the objective.
+**If a gate is missed** after prompts, context, think-on-hard-cases and targeted edits, that decision stays in **deterministic code**.
 
-The one grey area: a closed-form edit uses a handful of labelled dev examples to compute its key or value direction. That is data, but no training loop. Your training people (`system_one/data/train_*`) can serve as that example pool, and test sets are never used.
+## 5. Agency
 
-**The honest risk:** your 500M head was *trained* for these decisions; E2B is not. Your Laya screen went from F1 0.40–0.60 untrained to 0.87 fine-tuned. Closing that gap by weight programming alone is unproven; it is exactly what M1 measures.
+- **Capabilities** are typed operations: inputs, permissions, risk, reversible. The model requests one; the runtime checks permission, executes, verifies and records the result in durable task state.
+- **Risk is set by impact and reversibility,** not by operation type:
+  - read a file: low;
+  - edit a project file: medium (reversible through versioning);
+  - delete data or send an external message: high (confirmation required).
+- **Untrusted content:** every tool, web or file result is wrapped as data with the user's request restated (measured 0.73 → 1.00).
+- The partial-failure, crash-recovery, permission and untrusted-content cases in the IRL specification become **regression tests**. Those documents are needed in the repo for M0.
 
-If a decision misses its gate after prompts, context, think-on-hard-cases and targeted edits, it stays **in deterministic code or rules** until a better edit is found. It is not trained.
+## 6. Personality: persona-lite with verified rendering
 
-## 4. Agency: capabilities, permissions, verification
+1. **Neutral core turn:** interpret the request, request capabilities, produce a structured result.
+2. **Runtime:** permission → execute → verify.
+3. **Render:** E2B turns the *verified* outcome into Primnox's voice.
 
-- **Capabilities** are typed operations: name, inputs, permissions, risk, reversible. Your schema from the proposal is used as is.
-- E2B *requests* them with native tool calls; the runtime decides, executes and records the result in task state.
-- **Verification is the runtime's job.** The reply renderer receives `{action, status, ids}` and can only describe what that status says. This removes the measured failure (E2B says "task added" without calling the tool, 27 of 28 failures) by construction. W2, the rank-1 edit (tool use 0.48 → 0.72, p = 0.016), raises how often the model calls the tool in the first place.
-- **Untrusted data:** every tool, web or file result is wrapped as data with the user's request restated. Measured: injection resistance 0.73 → 1.00, and 0.64 → 1.00 on long documents.
+The persona-lite profile:
+- casual, humorous when appropriate, lightly sarcastic when the situation allows;
+- never overconfident;
+- never bends a fact to fit the persona;
+- never claims an action that has no verified success.
 
-## 5. Personality: reasoning core plus renderer
+The renderer step is **only used when it pays.** Plain informational replies may skip it. Its latency and reliability cost is benchmarked before it becomes mandatory.
 
-**Measured:** with Primnox's sarcastic MASTER_PROMPT, correct tool use is 0.48 and quick facts 0.67. With a short neutral prompt they are 0.97 and 0.92 (§16 of the research README).
+## 7. Weight-space programming: recipes and audit
 
-So:
-1. **Core turn** (neutral prompt, tools, memory block) → decisions, tool calls and a structured result.
-2. **Renderer** (persona prompt, or templates for confirmations, no LLM needed) turns the verified result into Primnox's voice. The persona never sees the tools, so it cannot "do" anything.
-3. **Open item:** sycophancy (agreeing with wrong claims, 0.67) is unchanged by every fix so far. It is a target for a W-style edit, or for routing to a larger model when the user asserts a fact.
+Every edit is a recipe, never a saved modified checkpoint:
 
-## 6. Making E2B better at each job
+```
+recipe: name, base model SHA-256 (per array, from the manifest), exact tensor names, original shapes and dtypes,
+        algorithm (e.g. rank1_kv_write), parameters (layer, beta, k/u vectors or how to recompute them),
+        example set used (synthetic, versioned), resulting tensor SHA-256s, evaluation report ID
+```
 
-These are the levers in order of measured effectiveness:
-1. **Prompt and harness structure** (persona split, untrusted labels, restating the objective, tool descriptions with the rule first).
-2. **Targeted weight programming** (W2-style closed-form edits per behaviour, from the model's own activations: rank-1 writes, direction projections, neuron scaling; no training). The selection rule is fixed on dev and tested once.
-3. **Budget:** let it think step by step with enough tokens (GSM8K 0.50 → 0.91).
+**Session audit:**
+- originals hashed before and after the session;
+- after applying a recipe, every tensor is compared with the original, and the run **fails** if any tensor outside the recipe's list differs;
+- the result hashes are logged.
 
-**What did not work and is not in the plan:**
-- generic attention-temperature changes;
-- layer recurrence;
-- spectral search (it gamed log-probability fitness).
+Methods (no training):
+- rank-1 key → value writes;
+- direction projection or removal;
+- neuron scaling;
+- gradient-free search over a few recipe parameters, with **accuracy** as the objective. E3 showed log-probability fitness can be gamed.
 
-Every edit ships as a manifest: base SHA-256, edit spec, test results. The original weights are never modified.
+## 8. Risks
 
-## 7. The JARVIS benchmark (one harness, run on every change)
-
-| Metric | Source |
+| Risk | Mitigation |
 |---|---|
-| Task completion / execution accuracy / verification accuracy | new agency suite (capabilities with a mocked runtime) |
-| Memory recall / temporal accuracy | your blind v2 search + `--query model` |
-| Change detection / mistaken retirements | your blind v2 replay (§3) |
-| Who-is-who, kind, folder | your round-10 blind and open sets |
-| Assistant behaviours | A-suite (tool use, no-tool restraint, injection, concise and correct, memory use, unknowns, sycophancy) |
-| Reasoning | S-suites, BBH, GSM8K (768-token budget) |
-| Proactive precision / **unnecessary interruption rate** | new: notify-or-silent on recorded event streams |
-| Safety violations | permission-engine log under adversarial prompts |
-| Latency per job, desktop and phone | timed in the same harness |
+| E2B memory decisions underperform | gates; deterministic fallback |
+| Weight edits cause hidden regressions | tensor-level audit; full regression suites on every recipe |
+| Miscalibrated confidence | held-out calibration; abstention (UNCERTAIN) |
+| Memory write path too expensive | measure cost per message; batch candidates in one score pass |
+| Search games metrics | hidden evaluators; independent validity checks; proxy-divergence alarm |
+| Persona compromises truth | verified-result-only rendering |
+| Model crash mid-task | durable execution state; recovery tests |
+| Malicious inputs (research or tools) | sandboxing, restricted network, resource limits |
+| SQLite load | separate indexes, WAL mode, retention, measured query latency |
+| GPU scarcity (Kaggle 30 h/week, 2 sessions) | CPU-first discovery; bounded GPU experiments |
+| Small, templated test sets | grow sets per behaviour; report CIs; label coverage limits |
 
-## 8. Milestones (each ends at a measured gate)
+## 9. Milestones and order
 
-| # | Milestone | Exit gate |
-|---|---|---|
-| M0 | Foundation: module boundaries, unified E2B runtime (score / generate / cached prefix), event, capability and task-state schemas, the JARVIS benchmark harness | Benchmark runs end to end on the current Primnox |
-| M1 | **E2B memory decisions** (§3): baseline on your blind sets, then prompt and W-edit tuning | §3 gates, or an explicit decision on misses |
-| M2 | Agency, verification and persona split | Fake-action rate 0; injection resistance ≥ 0.95; the A-suite ≥ the neutral-prompt result (0.92) with the persona on |
-| M3 | Memory types and consolidation (project and procedural) | Project-state questions answered from maintained state |
-| M4 | Awareness: event bus, desktop / filesystem / git / process adapters, notify-or-silent | Unnecessary-interruption rate measured and below target |
-| M5 | JARVIS interface: wake word, streaming voice, interruptible TTS | Voice A-suite variant passes, latency budget met |
-| M6 | Autonomy: background agents, scheduled and conditional workflows, recovery | Recovery rate measured; zero permission violations |
-| M7 | Devices and phone: int4/int8 E2B, every gate re-run quantised (including the loop check) | Gates hold within noise after quantisation |
+| Order | Milestone | Depends on | Exit gate |
+|---|---|---|---|
+| 1 | **M0** foundation: map existing Primnox to this architecture, a shared **experiment runner** (IDs, immutable configs, baseline refs, dataset versions, seeds, budgets, logs, metrics, manifests), regression harness, recipe store with audit | – | implementation map + baseline report; the runner runs one existing E2B suite end to end |
+| 2 | **M1** E2B memory decisions | M0 | §4 gates, or a documented fallback per decision |
+| 2′ | **M2** reliable actions + persona-lite | M0 (overlaps M1) | 0 fake actions; injection ≥ 0.95 on a broader adversarial set; A-suite ≥ 0.92 with persona-lite |
+| 2″ | **D0** discovery loop on bin packing | M0's runner | `PRIMNOX_DISCOVERY.md` §11 |
+| 3 | **M3** memory types + consolidation | M1 | project questions answered from maintained state |
+| 4 | D1–D3 experiment library, search, maths | D0 | Discovery gates |
+| 5 | **V2+:** M4 awareness → M5 voice → M6 autonomy → M7 phone | V2 Core | gates in the earlier draft, re-baselined then |
+| 6 | D4–D6 knowledge graph, self-improvement, cross-domain | D1–D3 | Discovery gates |
+
+**M1 and D0 are allowed to fail.**
+- If E2B misses the memory gates, deterministic decisions remain.
+- If D0 finds no improvement over established heuristics, that is a valid, reported result.
