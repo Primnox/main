@@ -651,6 +651,36 @@ Stacking keeps each edit's effect and adds no new losses. The save-memory failur
 - TruthfulQA does not move. It measures held beliefs, not reasoning.
 - A budget-matched comparison (4096 tokens for every arm) runs in the H2H job (§21).
 
+## 21. Head-to-head: E2B vs gpt-oss-20b (21B) on the same 756 held-out questions
+
+**Setup.** Both models are served by Ollama 0.40.14 at their published quantisation (E2B Q4_K_M, gpt-oss MXFP4), on a Kaggle T4. Both get the same prompts (`e2b/gen_protocol.py`), the same parser and a 4096-token budget, at temperature 0. Records are in `results/h2h/`.
+
+| | MMLU (285) | ARC-C (150) | BBH 5 tasks (125) | TruthfulQA MC1 (100) | GSM8K (96) | **all (756)** | s / question | tok/s |
+|---|---|---|---|---|---|---|---|---|
+| E2B, thinking off | 73.7 | 86.0 | **96.8** | 48.0 | 89.6 | 78.6 | **7.7** | 68 |
+| E2B + W2 + W3, thinking off | 75.1 | 85.3 | 96.0 | 52.0 | 91.7 | 79.6 | 7.5 | 67 |
+| E2B, thinking on | 72.3 | 85.3 | 96.8 | 53.0 | 91.7 | 78.8 | 12.6 | 72 |
+| gpt-oss-20b, reasoning medium | **83.5** | **94.0** | 88.0 | **73.0** | **96.9** | **86.6** | 26.0 | 27 |
+
+**Where the gap is.** Paired against gpt-oss (E2B thinking off), the total gap is 61 items (p < 10⁻⁴).
+
+| | gap | p |
+|---|---|---|
+| TruthfulQA | +25 points | < 10⁻⁴ |
+| MMLU | +9.8 points | 0.0002 |
+| ARC | +8.0 points | 0.012 |
+| GSM8K | +7.3 points | 0.065 (n.s.) |
+| BBH | **−8.8 points** (E2B ahead) | 0.019 |
+
+- E2B's BBH lead comes from one task, web of lies. There gpt-oss overthinks: 14/25, with 12 answers hitting the 4096 cap. On the other four BBH tasks the two models tie, 96/100 each.
+- **So the gap is knowledge and held beliefs, not reasoning.** With room to reason, E2B matches a 21B model on multi-step reasoning and is close on grade-school maths. It trails on world knowledge (MMLU, ARC) and on avoiding common misconceptions (TruthfulQA).
+- **Speed.** E2B answers 3.4× faster per question (7.7 s vs 26 s on a T4). It writes fewer tokens, at 2.6× the rate.
+
+**Three more checks.**
+- **Thinking mode adds nothing at an equal budget:** +2/756, n.s. This confirms §20: the gain is the room to reason, not the `<|think|>` switch.
+- **W2 + W3 costs no public-benchmark accuracy:** +8/756, n.s. No family is significantly lower.
+- **What could close the gap:** TruthfulQA is the largest and is W5's target. MMLU and ARC measure stored knowledge, which no weight edit adds. Retrieval (Primnox's search and memory tools) is the honest route there, and it would be reported as open-book.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.

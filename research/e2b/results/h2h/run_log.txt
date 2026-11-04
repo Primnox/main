@@ -1,0 +1,23 @@
+[      2s] benchmark files verified
+[     43s] ollama installed: tance
+Warning: client version is 0.40.14
+[     87s] pulled gemma4:e2b
+[    201s] pulled gpt-oss:20b
+[    306s] w2w3: checkpoint check: corr rows 0.9998, cols 0.9998, norm ratio 0.9985 (same checkpoint at Q4: ~0.99 / ~0.99 / ~1.00) | checkpoint check: corr rows 0.9998, cols 0.9998, norm ratio 0.9988 (same checkpoint at Q4: ~0.99 / ~0.99 / ~1.00) | verified: 599 tensors byte-identical, blk.34.ffn_down.weight = original + delta (max error 2.1e-04), blk.33.ffn_down.weight = original + delta (max error 1.7e-03); wrote /tmp/h2h/models/blobs/e2b-w2w3-partial.gguf | created Ollama model 'gemma4-e2b-w2w3' (patch report: /tmp/h2h/code/tools/gemma4-e2b-w2w3.patch.json). Original 'gemma4:e2b' is unchanged. rc 0 7308f65058f87be2e546c0aed07c84731426980f5aff28160fe1df9fb [K
+using existing layer sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 [K
+using existing layer sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2 [K
+using existing layer sha256:2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded [K
+writing manifest [K
+success [K[?25h[?2026l
+
+[    311s] GPU0 server: y=CUDA compute=7.5 name=CUDA0 description="Tesla T4" libdirs=ollama,cuda_v13 driver=13.0 pci_id=0000:00:04.0 type=discrete total="14.6 GiB" available="14.5 GiB"
+[    311s] GPU1 server: y=CUDA compute=7.5 name=CUDA0 description="Tesla T4" libdirs=ollama,cuda_v13 driver=13.0 pci_id=0000:00:05.0 type=discrete total="14.6 GiB" available="14.5 GiB"
+[    311s] GPU0 start gemma4_e2b__think_false
+[    311s] GPU1 start gpt-oss_20b__think_medium
+[   1776s] GPU0 done gemma4_e2b__think_false rc=0
+[   1776s] GPU0 start gemma4-e2b-w2w3__think_false
+[   3196s] GPU0 done gemma4-e2b-w2w3__think_false rc=0
+[   3196s] GPU0 start gemma4_e2b__think_true
+[   5612s] GPU0 done gemma4_e2b__think_true rc=0
+[  10184s] GPU1 done gpt-oss_20b__think_medium rc=0
+[  10184s] ALL ARMS FINISHED
