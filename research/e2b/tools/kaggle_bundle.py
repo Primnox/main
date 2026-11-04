@@ -118,7 +118,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "bench":
+        if job["kind"] == "w5":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/w5_truth.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
+                   "--recipes", f"{CODE}/recipes", "--out", out] + job.get("args", [])
+        elif job["kind"] == "bench":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/bench.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
                    "--out", out] + job.get("args", []) + (["--pt", PT] if "expo" in job.get("args", []) else [])
         elif job["kind"] == "w4":
