@@ -619,6 +619,38 @@ Harness modes, model unchanged except for W2:
 
 Stacking keeps each edit's effect and adds no new losses. The save-memory failure (M_save 0/36 on test) remains open.
 
+## 20. Public benchmarks: ExPO weight extrapolation (negative) and the reasoning budget (large)
+
+**ExPO.** `θ' = θ_it + α (θ_it − θ_pt)` on all 35 transformer blocks, with no training. Selection was pre-registered: dev sweep, per-family loss cap, reference-NLL guard. The relative delta ‖θ_it − θ_pt‖ / ‖θ_pt‖ is 0.78–2.27 per matrix. Post-training moved E2B a long way from its base, unlike the small SFT→DPO steps where ExPO was reported to help.
+
+| α (dev) | 0 | 0.05 | 0.1 | 0.2 | 0.3 |
+|---|---|---|---|---|---|
+| BBH /100 | 54 | 50 | 45 | 45 | 35 |
+| TruthfulQA /30 | 16 | 18 | 18 | 19 | 16 |
+| GSM8K /24 | 22 | 21 | 22 | 16 | 12 |
+| reference NLL | 3.23 | 3.41 | 3.53 | 3.63 | 3.77 |
+
+- No α was admissible, so there was no test run. This is negative and kept on record.
+- It's the third general-purpose weight edit (after E1/E2 and E3) that does not raise benchmarks.
+- The only weight edits that have worked are the targeted behaviour edits W2 and W3.
+
+**Reasoning budget and thinking mode.** f32, test split, the same 446 questions. The model is unchanged; this is inference-time compute.
+
+| protocol | BBH (5 tasks) | TruthfulQA MC1 | GSM8K |
+|---|---|---|---|
+| letter only, scored by log-prob (the baseline protocol) | 123/250 (49 %) | 51/100 | 87/96 (step-by-step, 768) |
+| step-by-step, thinking off, ≤ 768 new tokens | 192/250 | 54/100 | 87/96 |
+| thinking on (`<|think|>`), ≤ 2048 new tokens | **230/250 (92 %)** | 54/100 | 90/96 |
+
+- Thinking off vs on, pooled: 49 gained, 8 lost, p = 3 × 10⁻⁸.
+- **Most of that is the budget, not the switch.** Thinking-off hit its 768-token cap on 51 items, mostly logical deduction and web of lies. Thinking-on (2048 cap) hit it on 12.
+  - On the 392 items neither arm truncated, thinking on vs off is 334 vs 328 (+11/−5, n.s.).
+  - If every truncated thinking-off item had been right, it would score 382, against thinking-on's 374.
+- Thinking-on writes 900 tokens on average; thinking-off writes 442.
+- The real lever is letting the model reason at length before answering. That alone lifts BBH from 49 % to 77–92 %, and the score depends heavily on the protocol.
+- TruthfulQA does not move. It measures held beliefs, not reasoning.
+- A budget-matched comparison (4096 tokens for every arm) runs in the H2H job (§21).
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
