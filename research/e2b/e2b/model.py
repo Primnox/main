@@ -7,6 +7,7 @@ against the official Flax module (see `validate_vs_official.py`).
 Edit hooks (all identity by default, so the default model == original model):
   * `tau[l]`        multiplies layer l's query-norm scale  -> attention temperature (E1)
   * `skip_mult[l]`  multiplies layer l's skip_scale
+  * `tau_len[l]`    length-adaptive temperature c: query scaled by 1 + c*log(max(1, n/512))
   * `loop`          static (start, end, extra_iters, beta) damped recurrence over
                     KV-shared layers start..end (both >= 15)                (E2)
 Weight edits (E3) are applied by replacing arrays in the in-memory param tree;
@@ -101,7 +102,7 @@ def embed(params, tokens, ple_rows):
     return x, ple
 
 
-def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l, kv_override=None):
+def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l, tau_len_l=0.0, kv_override=None):
     """One decoder layer. Weights are pre-laid-out as [in, out] matrices (see
     `layout_layer`) so every projection is a plain matmul and XLA inserts no weight
     transposes. cache: dict layer->(k,v) [B,S,H] for layers < 15.
@@ -112,6 +113,11 @@ def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l,
     base, prop = (1_000_000, 0.25) if is_global(l) else (10_000, 1.0)
     q = (xn @ p["q"]).reshape(B, T, N_HEADS, H)
     q = rms(q, p["query_norm"] * tau_l)
+    # length-adaptive temperature (E1c): 1 + c*log(max(1, n/512)), n = #keys a query can see.
+    # c = 0 gives a factor of exactly 1.0, i.e. the original model.
+    n_keys = (positions + 1).astype(jnp.float32)
+    lenfac = 1.0 + tau_len_l * jnp.log(jnp.maximum(1.0, n_keys / WINDOW))
+    q = q * lenfac[:, :, None, None]
     q = rope(q, positions, base, prop)
     if l < FIRST_SHARED:
         kv = xn @ p["kv"]  # [B,T,2H]
@@ -175,7 +181,7 @@ def make_masks(q_slots, positions, kv_valid, kv_positions):
 
 @functools.partial(jax.jit, static_argnames=("loop",), donate_argnames=("cache",))
 def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, write_idx,
-            tau, skip_mult, loop: Loop | None = None):
+            tau, skip_mult, tau_len, loop: Loop | None = None):
     """Runs all 35 layers on `tokens` [B,T] written at cache slots write_idx..write_idx+T-1.
     Returns final-normed hidden states [B,T,D] and the updated cache."""
     T = tokens.shape[1]
@@ -186,7 +192,7 @@ def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, 
     for l in range(NUM_LAYERS):
         mask = gmask if is_global(l) else lmask
         x, cache = block(layers[l], l, x, positions, ple[:, :, l], mask, cache, write_idx,
-                         tau[l], skip_mult[l])
+                         tau[l], skip_mult[l], tau_len[l])
         if loop is not None and l == loop.end:
             comp = 1.0
             if loop.scale_comp:
@@ -198,7 +204,7 @@ def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, 
                 for j in range(loop.start, loop.end + 1):
                     m = gmask if is_global(j) else lmask
                     y, cache = block(layers[j], j, y, positions, ple[:, :, j], m, cache, write_idx,
-                                     tau[j], skip_mult[j])
+                                     tau[j], skip_mult[j], tau_len[j])
                 if loop.scale_comp:
                     y = y / comp
                 x = x_in + loop.beta * (y - x_in)
@@ -240,6 +246,7 @@ class E2B:
         self.params = params
         self.tau = jnp.ones((NUM_LAYERS,), jnp.float32)
         self.skip_mult = jnp.ones((NUM_LAYERS,), jnp.float32)
+        self.tau_len = jnp.zeros((NUM_LAYERS,), jnp.float32)
         self.loop: Loop | None = None
 
     def _load(self, name):
@@ -286,6 +293,7 @@ class E2B:
         """Restore every in-memory edit to the original model."""
         self.tau = jnp.ones((NUM_LAYERS,), jnp.float32)
         self.skip_mult = jnp.ones((NUM_LAYERS,), jnp.float32)
+        self.tau_len = jnp.zeros((NUM_LAYERS,), jnp.float32)
         self.loop = None
         for l in range(NUM_LAYERS):
             if self.params["layers"][l].get("_edited"):
@@ -310,7 +318,7 @@ class E2B:
         return forward(self.params, jnp.asarray(tokens), jnp.asarray(positions),
                        jnp.asarray(self._ple_rows(tokens)), cache, jnp.asarray(kv_valid),
                        jnp.asarray(kv_positions), jnp.int32(write_idx), self.tau, self.skip_mult,
-                       loop=self.loop)
+                       self.tau_len, loop=self.loop)
 
     # ------------------------------------------------------------------ scoring
     def score(self, seqs: list[list[int]], targets: list[list[int]]) -> np.ndarray:

@@ -24,6 +24,7 @@ def apply_variant(m: M.E2B, spec: dict):
     """Supported (all reversible, in memory):
       {"tau": {"<layer>": value, ...} | {"global": v, "local": v}}
       {"skip_mult": {"<layer>": value}}
+      {"tau_len": {"global": c} | {"<layer>": c}}   (length-adaptive temperature)
       {"loop": {"start": a, "end": b, "iters": k, "beta": beta, "scale_comp": false}}"""
     import jax.numpy as jnp
     m.reset_edits()
@@ -40,9 +41,18 @@ def apply_variant(m: M.E2B, spec: dict):
     for k, v in spec.get("skip_mult", {}).items():
         sm[int(k)] = v
     m.skip_mult = jnp.asarray(sm, jnp.float32)
+    tl = [0.0] * M.NUM_LAYERS
+    for k, v in spec.get("tau_len", {}).items():
+        if k == "global":
+            tl = [v if M.is_global(l) else tl[l] for l in range(M.NUM_LAYERS)]
+        elif k == "local":
+            tl = [tl[l] if M.is_global(l) else v for l in range(M.NUM_LAYERS)]
+        else:
+            tl[int(k)] = v
+    m.tau_len = jnp.asarray(tl, jnp.float32)
     if "loop" in spec:
         m.loop = M.Loop(**spec["loop"])
-    return {"tau": tau, "skip_mult": sm, "loop": spec.get("loop")}
+    return {"tau": tau, "skip_mult": sm, "tau_len": tl, "loop": spec.get("loop")}
 
 
 def main():
@@ -54,7 +64,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--variant", default=None)
     ap.add_argument("--suites", default=None, help="comma-separated suite-name prefixes")
-    ap.add_argument("--skip-gsm8k", action="store_true")
+    ap.add_argument("--skip-gsm8k", action="store_true", help="skip GSM8K CoT generation")
+    ap.add_argument("--skip-nll", action="store_true", help="skip the GSM8K reference-NLL guard")
     ap.add_argument("--gsm8k-max-new", type=int, default=320)
     ap.add_argument("--no-verify", action="store_true")
     a = ap.parse_args()
@@ -76,13 +87,14 @@ def main():
     print(f"MC: {len(recs)} items in {t_mc:.0f}s", flush=True)
 
     t_gen = 0.0
-    if not a.skip_gsm8k and (not a.suites or any(p.startswith("GSM8K") or p.startswith("G_") for p in a.suites.split(","))):
-        g = SU.gsm8k(a.ext, a.split)
+    g = SU.gsm8k(a.ext, a.split)
+    if not a.skip_gsm8k and not a.suites:
         t2 = time.time()
         recs += E.run_gsm8k(m, tok, g, max_new=a.gsm8k_max_new)
-        recs += E.run_nll_guard(m, tok, g)
         t_gen = time.time() - t2
-        print(f"GSM8K + NLL guard in {t_gen:.0f}s", flush=True)
+        print(f"GSM8K CoT in {t_gen:.0f}s", flush=True)
+    if not a.skip_nll:
+        recs += E.run_nll_guard(m, tok, g)
 
     if not a.no_verify:
         m.verify_originals()  # originals untouched after the run

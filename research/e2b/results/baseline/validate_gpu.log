@@ -1,0 +1,6 @@
+seq 0 len 34: max|dlogit| = 2.65e-04, mean = 4.57e-05, subset-argmax agreement = 1.0000
+seq 1 len 61: max|dlogit| = 3.51e-04, mean = 3.69e-05, subset-argmax agreement = 1.0000
+seq 2 len 1182: max|dlogit| = 1.95e-02, mean = 5.37e-05, subset-argmax agreement = 1.0000
+99th percentile of per-position max|dlogit| = 4.64e-04
+cached-decode vs full-forward hidden max|d| = 5.98e-04
+VALIDATION PASSED (argmax agreement True, p99 4.64e-04, worst 1.95e-02, cache 5.98e-04)
