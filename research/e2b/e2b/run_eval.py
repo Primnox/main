@@ -90,7 +90,7 @@ def main():
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
                                          cwd=os.path.dirname(os.path.abspath(__file__))).strip()
     except Exception:
-        commit = None
+        commit = os.environ.get("E2B_GIT_COMMIT")
     extra = {"variant": spec, "applied": applied, "split": a.split, "git_commit": commit,
              "weights_source": m.manifest["source"], "seconds_mc": t_mc, "seconds_gen": t_gen,
              "originals_verified": not a.no_verify}

@@ -89,7 +89,8 @@ NUM_RE = re.compile(r"-?\d[\d,]*\.?\d*")
 
 
 def extract_answer(text):
-    m = re.findall(r"Answer:\s*\$?\s*(-?[\d,]*\.?\d+)", text)
+    text = re.sub(r"[*$\\]|\\boxed|\{|\}", "", text)  # strip Markdown/LaTeX the model likes to emit
+    m = re.findall(r"Answer:\s*(-?[\d,]*\.?\d+)", text)
     if m:
         return m[-1].replace(",", "").rstrip(".")
     nums = NUM_RE.findall(text)

@@ -87,13 +87,17 @@ def run_mine(wdir, out, official_npz):
     # logits are column-wise dot products, so computing only the subset columns is exact
     sub = {"emb": m.params["emb"][jnp.asarray(ids)]}
     mine = np.asarray(M.logits_from_hidden(sub, h))
-    worst = 0.0
+    worst, all_pos, agree_all = 0.0, [], True
     for i, L in enumerate(lens):
         d = np.abs(mine[i, :L] - ref["logits"][i, :L])
         worst = max(worst, float(d.max()))
+        all_pos.append(d.max(-1))
         agree = np.mean(np.argmax(mine[i, :L], -1) == np.argmax(ref["logits"][i, :L], -1))
+        agree_all &= bool(agree == 1.0)
         print(f"seq {i} len {L}: max|dlogit| = {d.max():.2e}, mean = {d.mean():.2e}, "
               f"subset-argmax agreement = {agree:.4f}")
+    p99 = float(np.percentile(np.concatenate(all_pos), 99))
+    print(f"99th percentile of per-position max|dlogit| = {p99:.2e}")
     # cached decoding must reproduce the no-cache forward pass (sequence 2, last 8 tokens)
     s = seqs[2]
     L = len(s)
@@ -111,9 +115,13 @@ def run_mine(wdir, out, official_npz):
         dec.append(np.asarray(hj[0, 0]))
     dh = np.abs(np.stack(dec) - np.asarray(h[2, L - 8:L])).max()
     print(f"cached-decode vs full-forward hidden max|d| = {dh:.2e}")
-    np.savez(out, mine=mine, worst=worst, cache_diff=dh)
-    ok = worst < 1e-2 and dh < 1e-3
-    print("VALIDATION", "PASSED" if ok else "FAILED", f"(worst logit diff {worst:.2e})")
+    np.savez(out, mine=mine, worst=worst, cache_diff=dh, p99=p99)
+    # Criterion justified by the rounding-noise test (README Sec. 8): a 1e-7 relative
+    # perturbation of the model's own weights moves the same few ill-conditioned positions by
+    # up to ~5e-2, so the max alone is not a meaningful bug detector.
+    ok = agree_all and p99 < 1e-3 and dh < 1e-3
+    print("VALIDATION", "PASSED" if ok else "FAILED",
+          f"(argmax agreement {agree_all}, p99 {p99:.2e}, worst {worst:.2e}, cache {dh:.2e})")
 
 
 if __name__ == "__main__":

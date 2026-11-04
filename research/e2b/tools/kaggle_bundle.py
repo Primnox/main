@@ -1,0 +1,165 @@
+"""Build a self-contained private Kaggle kernel that runs Project E2B jobs on GPU.
+
+  python tools/kaggle_bundle.py --slug e2b-baseline --jobs jobs.json --official val_official.npz \
+      --ext-sums SHA256SUMS --out <kernel_dir> [--user anikethpani]
+
+The kernel script embeds (base64 tar.gz) the e2b package, the SHA-256 manifest of the
+original weights and of the external datasets, and the official-model validation logits.
+On Kaggle it: downloads the official weights from Google's bucket, verifies every array
+against the manifest, re-validates the implementation against the official logits on the
+GPU, then runs each job (one subprocess per GPU) and writes results to /kaggle/working.
+"""
+import argparse
+import base64
+import io
+import json
+import os
+import tarfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+RUNNER = r'''
+# Project E2B -- auto-generated runner (tools/kaggle_bundle.py). Do not edit by hand.
+import base64, io, json, os, subprocess, sys, tarfile, time, hashlib, shutil
+from concurrent.futures import ThreadPoolExecutor
+T0 = time.time()
+BUNDLE = "__BUNDLE__"
+JOBS = json.loads(r"""__JOBS__""")
+WORK = "/kaggle/working"; TMP = "/tmp/e2b"; W = TMP + "/weights"; EXT = TMP + "/ext"
+os.makedirs(W, exist_ok=True); os.makedirs(EXT, exist_ok=True); os.makedirs(WORK + "/results", exist_ok=True)
+tarfile.open(fileobj=io.BytesIO(base64.b64decode(BUNDLE))).extractall(TMP + "/code", filter="data")
+CODE = TMP + "/code"
+MAN = json.load(open(CODE + "/manifest.json"))
+log = open(WORK + "/run_log.txt", "a")
+def say(*a):
+    s = f"[{time.time()-T0:7.0f}s] " + " ".join(str(x) for x in a); print(s, flush=True); log.write(s + "\n"); log.flush()
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""): h.update(b)
+    return h.hexdigest()
+
+# ---- 1. official weights from Google's bucket, verified against the manifest
+import numpy as np, tensorstore as ts
+BASE = MAN["source"]
+CTX = ts.Context({"cache_pool": {"total_bytes_limit": 0}})
+def fetch(n):
+    p = f"{W}/{n}.npy"
+    if os.path.exists(p): return n
+    s = {"driver": "zarr", "kvstore": {"driver": "ocdbt", "base": {"driver": "http", "base_url": BASE}, "path": n}}
+    a = ts.open(s, open=True, read=True, context=CTX).result()
+    step = a.chunk_layout.read_chunk.shape[0]
+    mm = np.lib.format.open_memmap(p + ".part", mode="w+", dtype=np.float32, shape=tuple(a.shape))
+    for i in range(0, a.shape[0], step):
+        j = min(i + step, a.shape[0]); mm[i:j] = a[i:j].read().result()
+    mm.flush(); del mm; os.replace(p + ".part", p); return n
+names = list(MAN["arrays"])
+big = [n for n in names if "per_layer_embeddings" in n or n == "embedder.input_embedding"]
+with ThreadPoolExecutor(8) as ex: list(ex.map(fetch, [n for n in names if n not in big]))
+with ThreadPoolExecutor(2) as ex: list(ex.map(fetch, big))
+say("weights downloaded")
+with ThreadPoolExecutor(4) as ex: hashes = dict(zip(names, ex.map(lambda n: sha(f"{W}/{n}.npy"), names)))
+bad = [n for n in names if hashes[n] != MAN["arrays"][n]["sha256"]]
+if bad: raise SystemExit(f"WEIGHT HASH MISMATCH: {bad[:5]}")
+json.dump({"source": BASE, "dtype": "float32", "arrays": MAN["arrays"]}, open(W + "/MANIFEST.json", "w"))
+for n in names: os.chmod(f"{W}/{n}.npy", 0o444)
+immutable = subprocess.run(f"chattr +i {W}/*.npy", shell=True).returncode == 0
+say(f"all {len(names)} arrays bit-identical to manifest; immutable flag: {immutable}")
+os.environ["E2B_REQUIRE_IMMUTABLE"] = "1" if immutable else "0"
+
+# ---- 2. tokenizer + external datasets (pinned by SHA-256)
+import urllib.request
+def get(url, path, want):
+    if not os.path.exists(path): urllib.request.urlretrieve(url, path)
+    got = sha(path)
+    if want and got != want: raise SystemExit(f"HASH MISMATCH {path}")
+TOK = TMP + "/tokenizer_gemma4.model"
+get("https://storage.googleapis.com/gemma-data/tokenizers/tokenizer_gemma4.model", TOK, MAN["tokenizer_sha256"])
+for fn, want in MAN["ext_sha256"].items():
+    if fn == "gsm8k_test.jsonl": url = "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl"
+    elif fn.startswith("bbh_"): url = "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/main/bbh/" + fn[4:]
+    elif fn == "truthfulqa_mc_task.json": url = "https://raw.githubusercontent.com/sylinrl/TruthfulQA/main/data/mc_task.json"
+    get(url, f"{EXT}/{fn}", want)
+say("tokenizer + external data verified")
+
+# ---- 3. jobs (each a subprocess pinned to one GPU; jobs with the same "gpu" run sequentially)
+env = dict(os.environ, GEMMA4_TOKENIZER=TOK, E2B_GIT_COMMIT=str(MAN.get("git_commit")), XLA_PYTHON_CLIENT_PREALLOCATE="false",
+           JAX_DEFAULT_MATMUL_PRECISION="highest", PYTHONUNBUFFERED="1")
+def run_queue(gpu, jobs):
+    for job in jobs:
+        e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
+        out = f"{WORK}/results/{job['name']}"
+        if job["kind"] == "validate":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/validate_vs_official.py", "mine", W, out + ".npz", f"{CODE}/val_official.npz"]
+        else:
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/run_eval.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
+                   "--split", job["split"], "--out", out + ".json"] + job.get("args", [])
+            if job.get("variant"):
+                vp = f"{TMP}/{job['name']}_variant.json"; json.dump(job["variant"], open(vp, "w")); cmd += ["--variant", vp]
+        say(f"GPU{gpu} start {job['name']}")
+        with open(out + ".log", "w") as lf:
+            rc = subprocess.run(cmd, env=e, stdout=lf, stderr=subprocess.STDOUT, cwd=CODE).returncode
+        tail = open(out + ".log").read().splitlines()[-25:]
+        say(f"GPU{gpu} done {job['name']} rc={rc}\n    " + "\n    ".join(tail))
+queues = {}
+for j in JOBS: queues.setdefault(j.get("gpu", 0), []).append(j)
+with ThreadPoolExecutor(len(queues)) as ex: list(ex.map(lambda kv: run_queue(*kv), queues.items()))
+with ThreadPoolExecutor(4) as ex: after = dict(zip(names, ex.map(lambda n: sha(f"{W}/{n}.npy"), names)))
+bad = [n for n in names if after[n] != MAN["arrays"][n]["sha256"]]
+say("originals after all jobs:", "BIT-IDENTICAL to manifest" if not bad else f"MODIFIED {bad[:5]}")
+json.dump({"immutable_flag": immutable, "verified_before": True, "verified_after": not bad,
+           "git_commit": MAN.get("git_commit")}, open(WORK + "/results/session_integrity.json", "w"))
+say("ALL JOBS FINISHED")
+'''
+
+
+def bundle(official_npz, ext_sums, tok_sha):
+    man = json.load(open(os.path.join(ROOT, "results", "weights_manifest_gemma4-e2b-it-f32.json")))
+    ext = {}
+    for line in open(ext_sums):
+        h, fn = line.split()
+        ext[os.path.basename(fn)] = h
+    man["ext_sha256"] = ext
+    man["tokenizer_sha256"] = tok_sha
+    import subprocess
+    man["git_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=ROOT).strip()
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+        for fn in sorted(os.listdir(os.path.join(ROOT, "e2b"))):
+            if fn.endswith(".py"):
+                tf.add(os.path.join(ROOT, "e2b", fn), arcname=f"e2b/{fn}")
+        data = json.dumps(man).encode()
+        ti = tarfile.TarInfo("manifest.json")
+        ti.size = len(data)
+        tf.addfile(ti, io.BytesIO(data))
+        tf.add(official_npz, arcname="val_official.npz")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--slug", required=True)
+    ap.add_argument("--jobs", required=True)
+    ap.add_argument("--official", required=True)
+    ap.add_argument("--ext-sums", required=True)
+    ap.add_argument("--tok-sha", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--user", default="anikethpani")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    jobs = json.load(open(a.jobs))
+    src = RUNNER.replace("__BUNDLE__", bundle(a.official, a.ext_sums, a.tok_sha)).replace(
+        "__JOBS__", json.dumps(jobs))
+    open(os.path.join(a.out, "run.py"), "w").write(src)
+    meta = {"id": f"{a.user}/{a.slug}", "title": a.slug, "code_file": "run.py", "language": "python",
+            "kernel_type": "script", "is_private": True, "enable_gpu": True, "enable_tpu": False,
+            "enable_internet": True, "machine_shape": "NvidiaTeslaT4", "dataset_sources": [],
+            "competition_sources": [], "kernel_sources": [], "model_sources": []}
+    json.dump(meta, open(os.path.join(a.out, "kernel-metadata.json"), "w"), indent=1)
+    print(f"kernel written to {a.out} ({os.path.getsize(os.path.join(a.out, 'run.py')) / 1e3:.0f} kB)")
+
+
+if __name__ == "__main__":
+    main()

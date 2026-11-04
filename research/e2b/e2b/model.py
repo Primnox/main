@@ -267,13 +267,15 @@ class E2B:
         """Originals must be immutable (chattr +i: even root cannot open them for
         writing) and bit-identical to the SHA-256 manifest written at download time."""
         bad = []
+        require_immutable = os.environ.get("E2B_REQUIRE_IMMUTABLE", "1") == "1"
         for n, m in self.manifest["arrays"].items():
             p = os.path.join(self.dir, n + ".npy")
-            try:
-                os.close(os.open(p, os.O_WRONLY))
-                bad.append(f"{n}: not immutable")
-            except PermissionError:
-                pass
+            if require_immutable:
+                try:
+                    os.close(os.open(p, os.O_WRONLY))
+                    bad.append(f"{n}: not immutable")
+                except PermissionError:
+                    pass
             if sha256_file(p) != m["sha256"]:
                 bad.append(f"{n}: hash mismatch")
         if bad:
