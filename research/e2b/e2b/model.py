@@ -38,6 +38,8 @@ WINDOW = 512
 SOFTCAP = 30.0
 K_MASK = -2.3819763e38
 FIRST_SHARED = 15  # layers >= 15 reuse KV from layer 13 (local) / 14 (global)
+Q_CHUNK = 1024  # attention query chunk for long sequences (memory only; same math)
+LOGPROB_ROWS = 256  # rows per full-vocab logit block when scoring many target tokens
 BOS, EOS, START_TURN, END_TURN = 2, 1, 105, 106
 
 
@@ -131,10 +133,17 @@ def block(p, l, x, positions, ple_l, mask, cache, write_idx, tau_l, skip_mult_l,
         kk, vv = ck, cv
     else:
         kk, vv = cache[KV_SRC[l]] if kv_override is None else kv_override
-    logits = jnp.einsum("btnh,bsh->btns", q, kk)
-    logits = jnp.where(mask[:, :, None, :], logits, K_MASK)
-    probs = jax.nn.softmax(logits, axis=-1)
-    enc = jnp.einsum("btns,bsh->btnh", probs, vv).reshape(B, T, N_HEADS * H)
+    def attend(qc, mc):
+        lg = jnp.einsum("btnh,bsh->btns", qc, kk)
+        lg = jnp.where(mc[:, :, None, :], lg, K_MASK)
+        return jnp.einsum("btns,bsh->btnh", jax.nn.softmax(lg, axis=-1), vv)
+
+    if T > 2 * Q_CHUNK:  # row-wise softmax => query chunking is mathematically identical
+        enc = jnp.concatenate([attend(q[:, c:c + Q_CHUNK], mask[:, c:c + Q_CHUNK])
+                               for c in range(0, T, Q_CHUNK)], axis=1)
+    else:
+        enc = attend(q, mask)
+    enc = enc.reshape(B, T, N_HEADS * H)
     attn = rms(enc @ p["o"], p["post_attention_norm"])
     h = attn + x
     f = rms(h, p["pre_ffw_norm"])
@@ -349,8 +358,14 @@ class E2B:
                 idx[i, j] = t - 1
                 tgt[i, j] = seqs[i][t]
                 msk[i, j] = 1.0
-        hs = jnp.take_along_axis(h, jnp.asarray(idx)[..., None], axis=1)
-        lp = _logprob(self.params, hs, jnp.asarray(tgt))
+        hs = jnp.take_along_axis(h, jnp.asarray(idx)[..., None], axis=1).reshape(B * maxk, D_MODEL)
+        tg = jnp.asarray(tgt).reshape(-1)
+        n = hs.shape[0]
+        pad = (-n) % LOGPROB_ROWS
+        hs = jnp.pad(hs, ((0, pad), (0, 0)))
+        tg = jnp.pad(tg, (0, pad))
+        lp = jnp.concatenate([_logprob(self.params, hs[i:i + LOGPROB_ROWS], tg[i:i + LOGPROB_ROWS])
+                              for i in range(0, n + pad, LOGPROB_ROWS)])[:n].reshape(B, maxk)
         return np.asarray(jnp.sum(lp * jnp.asarray(msk), axis=1))[:B0]
 
     def last_logprobs(self, seqs, option_ids, pad_batch=None, pad_len=None):
