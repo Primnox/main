@@ -70,6 +70,29 @@ immutable = subprocess.run(f"chattr +i {W}/*.npy", shell=True, capture_output=Tr
 say(f"all {len(names)} arrays bit-identical to manifest; immutable flag: {immutable}")
 os.environ["E2B_REQUIRE_IMMUTABLE"] = "1" if immutable else "0"
 
+# ---- 1b. pre-trained (-pt) transformer blocks, only for jobs that extrapolate away from them (ExPO).
+# Read-only reference input; its hashes are recorded (there is no prior manifest for -pt).
+PT = TMP + "/weights_pt"
+if any("expo" in j.get("args", []) for j in JOBS):
+    os.makedirs(PT, exist_ok=True)
+    BASE_PT = BASE.replace("gemma4-e2b-it", "gemma4-e2b-pt")
+    def fetch_pt(n):
+        p = f"{PT}/{n}.npy"
+        if os.path.exists(p): return n
+        s = {"driver": "zarr", "kvstore": {"driver": "ocdbt", "base": {"driver": "http", "base_url": BASE_PT}, "path": n}}
+        a = ts.open(s, open=True, read=True, context=CTX).result()
+        step = a.chunk_layout.read_chunk.shape[0]
+        mm = np.lib.format.open_memmap(p + ".part", mode="w+", dtype=np.float32, shape=tuple(a.shape))
+        for i in range(0, a.shape[0], step):
+            j = min(i + step, a.shape[0]); mm[i:j] = a[i:j].read().result()
+        mm.flush(); del mm; os.replace(p + ".part", p); return n
+    pt_names = [n for n in names if n.startswith("layer_")]
+    with ThreadPoolExecutor(8) as ex: list(ex.map(fetch_pt, pt_names))
+    with ThreadPoolExecutor(4) as ex: pt_hash = dict(zip(pt_names, ex.map(lambda n: sha(f"{PT}/{n}.npy"), pt_names)))
+    json.dump({"source": BASE_PT, "arrays": {n: {"sha256": h} for n, h in pt_hash.items()}}, open(PT + "/MANIFEST.json", "w"))
+    json.dump({"source": BASE_PT, "arrays": pt_hash}, open(WORK + "/results/pt_manifest.json", "w"))
+    say(f"pre-trained blocks downloaded: {len(pt_names)} arrays from {BASE_PT}")
+
 # ---- 2. tokenizer + external datasets (pinned by SHA-256)
 import urllib.request
 def get(url, path, want):
@@ -93,7 +116,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "w4":
+        if job["kind"] == "bench":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/bench.py", "--weights", W, "--ext", EXT, "--tokenizer", TOK,
+                   "--out", out] + job.get("args", []) + (["--pt", PT] if "expo" in job.get("args", []) else [])
+        elif job["kind"] == "w4":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/w4_mem.py", "--weights", W, "--tokenizer", TOK,
                    "--primnox", f"{CODE}/primnox_context.json", "--recipes", f"{CODE}/recipes", "--out", out] + job.get("args", [])
         elif job["kind"] == "w3":
