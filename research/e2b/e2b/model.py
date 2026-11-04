@@ -226,9 +226,14 @@ def forward(params, tokens, positions, ple_rows, cache, kv_valid, kv_positions, 
     return rms(x, params["final_norm"]), cache
 
 
+VOCAB_CHUNK = 32768  # project onto the 262k vocabulary in slices: keeps each GEMM (and XLA's autotuning copies) small
+
+
 @jax.jit
 def logits_from_hidden(params, h):
-    lg = jnp.einsum("...d,vd->...v", h, params["emb"])
+    emb = params["emb"]
+    lg = jnp.concatenate([jnp.einsum("...d,vd->...v", h, emb[i:i + VOCAB_CHUNK])
+                          for i in range(0, emb.shape[0], VOCAB_CHUNK)], axis=-1)
     return jnp.tanh(lg / SOFTCAP) * SOFTCAP
 
 

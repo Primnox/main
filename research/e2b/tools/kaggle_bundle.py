@@ -87,7 +87,8 @@ say("tokenizer + external data verified")
 
 # ---- 3. jobs (each a subprocess pinned to one GPU; jobs with the same "gpu" run sequentially)
 env = dict(os.environ, GEMMA4_TOKENIZER=TOK, E2B_GIT_COMMIT=str(MAN.get("git_commit")), XLA_PYTHON_CLIENT_PREALLOCATE="true", XLA_PYTHON_CLIENT_MEM_FRACTION="0.92",
-           JAX_DEFAULT_MATMUL_PRECISION="highest", PYTHONUNBUFFERED="1", E2B_JAX_CACHE=TMP + "/jax_cache")
+           JAX_DEFAULT_MATMUL_PRECISION="highest", PYTHONUNBUFFERED="1", E2B_JAX_CACHE=TMP + "/jax_cache",
+           XLA_FLAGS="--xla_gpu_autotune_level=0")  # no autotuning copies of the 1.6 GB embedding (OOM at 8k tokens)
 def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
