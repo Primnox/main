@@ -22,10 +22,13 @@ from e2b.run_eval import apply_variant  # noqa: E402
 TOOL_RESPONSE_OPEN = 50  # the model emits <|tool_response> after a call and waits for the result
 
 
-def run(m, tok, prompt, tools, items, max_new, batch=16, token_budget=8192):
+def run(m, tok, prompt, tools, items, max_new, batch=16, token_budget=8192, mode="primnox"):
     """Batches are sized by tokens (prompt + max_new <= token_budget per batch): Primnox's system
     prompt with 11 tool declarations is ~1.7k tokens, so 16 at once would not fit a 15 GB T4."""
-    enc = [[M.BOS] + tok.encode(A.render(prompt, tools, it["user"], it.get("model_prefix", ""))) for it in items]
+    enc = []
+    for it in items:
+        p, prefix = A.harness(prompt, it, mode)
+        enc.append([M.BOS] + tok.encode(A.render(p, tools, it["user"], prefix)))
     order = list(np.argsort([len(e) for e in enc]))
     outs = [None] * len(items)
     batches, i = [], 0
@@ -65,6 +68,7 @@ def main():
     ap.add_argument("--variants", default=None)
     ap.add_argument("--splits", default="dev,test")
     ap.add_argument("--max-new", type=int, default=160)
+    ap.add_argument("--modes", default="primnox", help="comma-separated harness modes (see assistant_suite.harness)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     ctx = json.load(open(a.primnox))
@@ -80,13 +84,16 @@ def main():
     for v in variants:
         t0 = time.time()
         applied = apply_variant(m, v["spec"])
-        for split in a.splits.split(","):
-            recs = run(m, tok, prompt, tools, A.build(split), a.max_new)
+        for mode in a.modes.split(","):
+          for split in a.splits.split(","):
+            recs = run(m, tok, prompt, tools, A.build(split), a.max_new, mode=mode)
             summ = summarize(recs)
-            json.dump({"summary": summ, "extra": {"variant": v["spec"], "variant_name": v["name"], "applied": applied,
-                                                  "split": split, "git_commit": commit, "max_new": a.max_new},
-                       "records": recs}, open(os.path.join(a.out, f"{v['name']}_{split}.json"), "w"))
-            print(f"== {v['name']} {split} ({time.time() - t0:.0f}s)", flush=True)
+            tag = v["name"] if mode == "primnox" else f"{v['name']}+{mode}"
+            json.dump({"summary": summ, "extra": {"variant": v["spec"], "variant_name": v["name"], "harness": mode,
+                                                  "applied": applied, "split": split, "git_commit": commit,
+                                                  "max_new": a.max_new},
+                       "records": recs}, open(os.path.join(a.out, f"{tag}_{split}.json"), "w"))
+            print(f"== {tag} {split} ({time.time() - t0:.0f}s)", flush=True)
             for s, d in summ.items():
                 print(f"  {s:18s} pass {d['pass_rate']:.2f} (n={d['n']}) mean tokens {d['mean_tokens']:.0f}", flush=True)
     m.reset_edits()

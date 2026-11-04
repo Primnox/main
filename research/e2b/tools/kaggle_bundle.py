@@ -92,7 +92,10 @@ def run_queue(gpu, jobs):
     for job in jobs:
         e = dict(env, CUDA_VISIBLE_DEVICES=str(gpu))
         out = f"{WORK}/results/{job['name']}"
-        if job["kind"] == "assistant":
+        if job["kind"] == "w2":
+            cmd = [sys.executable, "-I", f"{CODE}/e2b/w2_act.py", "--weights", W, "--tokenizer", TOK,
+                   "--primnox", f"{CODE}/primnox_context.json", "--out", out] + job.get("args", [])
+        elif job["kind"] == "assistant":
             cmd = [sys.executable, "-I", f"{CODE}/e2b/run_assistant.py", "--weights", W, "--tokenizer", TOK,
                    "--primnox", f"{CODE}/primnox_context.json", "--out", out] + job.get("args", [])
             if job.get("variants"):
