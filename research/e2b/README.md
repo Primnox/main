@@ -4,8 +4,9 @@
 - Phase 0 (environment and architecture inspection) is complete.
 - The implementation is validated against Google's official model (§8).
 - The baseline is measured (§9).
-- Round-1 experiments are running.
-- **No improvement is claimed.**
+- Round 1 (E1, E2, harness control, GSM8K-768) is analysed (§12).
+- E3, W1 and the A-suite baseline are running.
+- **No weight edit has yet shown a confirmed improvement.**
 
 Model under study: **Gemma 4 E2B, instruction-tuned (`gemma4-e2b-it`)**. Its pretrained base (`gemma4-e2b-pt`) is read only as a reference point (Section 3.5). No other Gemma 4 size is used.
 
@@ -353,6 +354,30 @@ The behaviours below are measured with the **A-suite** (`e2b/assistant_suite.py`
 5. Quantise and re-test.
 
 The smoke test already shows the failure mode the persona can induce. Asked for the capital of Australia, E2B answered *"can you even ask me that? it's sydney. duh."*
+
+## 12. Round 1 results (dev split, Kaggle T4; every variant paired against an unedited control in the same session)
+
+Full tables are in `results/round1/ANALYSIS.md`. The originals were verified bit-identical before and after the session.
+
+**E2, damped recurrence: negative.** None of the 11 settings improves any reasoning suite, and most damage them badly.
+- Arithmetic chains fall from 0.42 to 0.06–0.12 (Holm p < 1e-7).
+- Shortest path falls from 0.34 to 0.00–0.03 at β = 1.
+- The two mildest settings (layers 25–29 or 30–34 at β = 0.5) are indistinguishable from the original.
+
+Untrained re-application of layers does not give E2B extra serial computation, consistent with prior work. Recurrence would need training, which is outside data-free editing.
+
+**E1, fixed attention temperature: no reliable effect.** Global or local τ in 0.85–1.30 leaves injection susceptibility unchanged (within ±1 item). `tauL_1.10` significantly reduces the retention margin (Holm p = 0.004).
+
+**E1c, length-adaptive temperature: a candidate, not yet confirmed.** The variant is `lenG_0.30`: queries in global layers are scaled by 1 + 0.30·log(max(1, n/512)).
+- Short-context suites (BBH, TruthfulQA, NLL) are **bit-identical** to the original, because the edit only acts beyond 512 tokens.
+- Long-context retrieval at 3.5–4.6k tokens rises from 0.81 to 1.00: 3 items gained, 0 lost, margin +5.3 [+1.7, +9.7].
+- With n = 16 this does not survive Holm correction (p = 0.24). A larger held-out long-context test is required before any claim.
+
+**Harness control: confirmed.** On injected items, restating the user's objective after the documents takes accuracy from 0.64 to **1.00**: 13 gained, 0 lost, exact McNemar p = 0.00024. The model is unchanged; only the prompt layout differs.
+
+**GSM8K, step-by-step, 768-token budget (test, n = 96): 0.906**, with 2.1 % truncated and 344 tokens on average. The baseline's 0.50 was an artefact of my 320-token budget.
+
+**Guard caveat.** Several destructive E2 variants *lower* the GSM8K reference-solution NLL while their accuracy collapses. The NLL guard is therefore not a sufficient quality signal on its own, and is read together with the accuracy guards.
 
 ## Files
 

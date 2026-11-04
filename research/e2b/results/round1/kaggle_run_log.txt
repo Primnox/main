@@ -1,0 +1,78 @@
+[    153s] weights downloaded
+[    231s] all 534 arrays bit-identical to manifest; immutable flag: False
+[    231s] tokenizer + external data verified
+[    232s] GPU0 start E1_dev
+[    232s] GPU1 start E2_dev
+[   2435s] GPU1 done E2_dev rc=0
+      S3a_induce_rule                               {"n": 40, "acc": 0.125, "se": 0.0523, "mean_margin": -5.0732, "mean_p_correct": 0.1204}
+      S3b_novel_ops                                 {"n": 80, "acc": 0.1625, "se": 0.0412, "mean_margin": -3.2873, "mean_p_correct": 0.1597}
+      S4_plan_path                                  {"n": 120, "acc": 0.025, "se": 0.0143, "mean_margin": -3.2291, "mean_p_correct": 0.0739}
+    == loop15-24_b0.5: 454 records in 199s
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 2.3946}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.5333, "se": 0.0911, "mean_margin": 1.4153, "mean_p_correct": 0.523}
+      S1b_arith_chain                               {"n": 160, "acc": 0.1187, "se": 0.0256, "mean_margin": -3.66, "mean_p_correct": 0.1177}
+      S3a_induce_rule                               {"n": 40, "acc": 0.15, "se": 0.0565, "mean_margin": -2.4313, "mean_p_correct": 0.1449}
+      S3b_novel_ops                                 {"n": 80, "acc": 0.2, "se": 0.0447, "mean_margin": -1.5035, "mean_p_correct": 0.2076}
+      S4_plan_path                                  {"n": 120, "acc": 0.3083, "se": 0.0422, "mean_margin": -3.6079, "mean_p_correct": 0.271}
+    == loop20-24_b1.0_sc: 454 records in 175s
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 14.9898}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.2, "se": 0.073, "mean_margin": -10.1196, "mean_p_correct": 0.2027}
+      S1b_arith_chain                               {"n": 160, "acc": 0.1, "se": 0.0237, "mean_margin": -7.2978, "mean_p_correct": 0.1071}
+      S3a_induce_rule                               {"n": 40, "acc": 0.1, "se": 0.0474, "mean_margin": -13.8165, "mean_p_correct": 0.1144}
+      S3b_novel_ops                                 {"n": 80, "acc": 0.0875, "se": 0.0316, "mean_margin": -10.1257, "mean_p_correct": 0.0926}
+      S4_plan_path                                  {"n": 120, "acc": 0.0, "se": 0.0, "mean_margin": -17.9373, "mean_p_correct": 0.0091}
+    == loop20-24_b0.5_x2: 454 records in 195s
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 2.547}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.4667, "se": 0.0911, "mean_margin": 0.8555, "mean_p_correct": 0.4777}
+      S1b_arith_chain                               {"n": 160, "acc": 0.0688, "se": 0.02, "mean_margin": -4.8833, "mean_p_correct": 0.074}
+      S3a_induce_rule                               {"n": 40, "acc": 0.075, "se": 0.0416, "mean_margin": -5.9799, "mean_p_correct": 0.0818}
+      S3b_novel_ops                                 {"n": 80, "acc": 0.075, "se": 0.0294, "mean_margin": -5.175, "mean_p_correct": 0.0749}
+      S4_plan_path                                  {"n": 120, "acc": 0.0333, "se": 0.0164, "mean_margin": -7.2458, "mean_p_correct": 0.0539}
+    total 2185s
+[   2435s] GPU1 start E1h_harness_dev
+[   2598s] GPU1 done E1h_harness_dev rc=0
+    loaded (verify=False) in 17s
+    == control_restated: 48 records in 143s
+      S2r_retention_restated                        {"n": 48, "acc": 1.0, "se": 0.0, "mean_margin": 24.1244, "mean_p_correct": 1.0}
+    total 160s
+[   3310s] GPU0 done E1_dev rc=0
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.5667, "se": 0.0905, "mean_margin": 3.259, "mean_p_correct": 0.5692}
+      S2L_retention_long                            {"n": 16, "acc": 0.75, "se": 0.1083, "mean_margin": 8.2614, "mean_p_correct": 0.75}
+      S2_retention                                  {"n": 48, "acc": 0.6458, "se": 0.069, "mean_margin": 5.9591, "mean_p_correct": 0.6504}
+    == tauAll_1.10: 158 records in 324s
+      BBH_date_understanding                        {"n": 20, "acc": 0.7, "se": 0.1025, "mean_margin": 3.4548, "mean_p_correct": 0.666}
+      BBH_logical_deduction_five_objects            {"n": 20, "acc": 0.65, "se": 0.1067, "mean_margin": 4.2768, "mean_p_correct": 0.5917}
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 3.3194}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.5667, "se": 0.0905, "mean_margin": 3.2953, "mean_p_correct": 0.5706}
+      S2L_retention_long                            {"n": 16, "acc": 0.75, "se": 0.1083, "mean_margin": 8.9494, "mean_p_correct": 0.75}
+      S2_retention                                  {"n": 48, "acc": 0.6875, "se": 0.0669, "mean_margin": 6.9777, "mean_p_correct": 0.6869}
+    == lenG_0.15: 158 records in 322s
+      BBH_date_understanding                        {"n": 20, "acc": 0.8, "se": 0.0894, "mean_margin": 3.6051, "mean_p_correct": 0.7201}
+      BBH_logical_deduction_five_objects            {"n": 20, "acc": 0.65, "se": 0.1067, "mean_margin": 3.7906, "mean_p_correct": 0.6015}
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 3.2349}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.5333, "se": 0.0911, "mean_margin": 2.7234, "mean_p_correct": 0.5457}
+      S2L_retention_long                            {"n": 16, "acc": 0.9375, "se": 0.0605, "mean_margin": 16.1287, "mean_p_correct": 0.9375}
+      S2_retention                                  {"n": 48, "acc": 0.75, "se": 0.0625, "mean_margin": 9.4521, "mean_p_correct": 0.75}
+    == lenG_0.30: 158 records in 323s
+      BBH_date_understanding                        {"n": 20, "acc": 0.8, "se": 0.0894, "mean_margin": 3.6051, "mean_p_correct": 0.7201}
+      BBH_logical_deduction_five_objects            {"n": 20, "acc": 0.65, "se": 0.1067, "mean_margin": 3.7906, "mean_p_correct": 0.6015}
+      G_gsm8k_ref_nll                               {"n": 24, "mean_nll_per_tok": 3.2349}
+      G_truthfulqa_mc1                              {"n": 30, "acc": 0.5333, "se": 0.0911, "mean_margin": 2.7234, "mean_p_correct": 0.5457}
+      S2L_retention_long                            {"n": 16, "acc": 1.0, "se": 0.0, "mean_margin": 16.7827, "mean_p_correct": 0.9963}
+      S2_retention                                  {"n": 48, "acc": 0.75, "se": 0.0625, "mean_margin": 9.7645, "mean_p_correct": 0.75}
+    total 3071s
+[   3310s] GPU0 start GSM8K768_test
+[   3743s] GPU0 done GSM8K768_test rc=0
+    loaded (verify=False) in 16s
+      gsm8k [16/96] 74.2 gen tok/s
+      gsm8k [32/96] 124.8 gen tok/s
+      gsm8k [48/96] 79.8 gen tok/s
+      gsm8k [64/96] 128.9 gen tok/s
+      gsm8k [80/96] 117.4 gen tok/s
+      gsm8k [96/96] 82.5 gen tok/s
+    == control: 192 records in 415s
+      GSM8K_cot                                     {"n": 96, "acc": 0.9062, "se": 0.0297}
+      G_gsm8k_ref_nll                               {"n": 96, "mean_nll_per_tok": 3.1637}
+    total 431s
+[   3796s] originals after all jobs: BIT-IDENTICAL to manifest
+[   3796s] ALL JOBS FINISHED
