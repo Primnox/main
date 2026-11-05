@@ -1,0 +1,60 @@
+{"stage": "stage1", "group": 10, "drop": 0.7774636607853784, "mc_acc": 0.819672131147541, "mean_logp": -7.31642296194618, "metric": "logp", "t": 4490.2}
+{"stage": "build", "groups": [11], "rc": 0, "out": "verified: 813 tensors byte-identical, 61 blocks (pattern intact), 15.91 GB of weights; wrote /tmp/h2h/models/blobs/prune-p11-partial.gguf", "err": "ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 \u001b[K\nusing existing layer sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1 \u001b[K\nusing existing layer sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334 \u001b[K\nwriting manifest \u001b[K\nsuccess \u001b[K\u001b[?25h\u001b[?2026l\n", "t": 4917.9}
+{"stage": "stage1", "group": 11, "drop": -2.4188933345092245, "mc_acc": 0.7459016393442623, "mean_logp": -4.120065966651577, "metric": "logp", "t": 5069.5}
+{"stage": "build", "groups": [12], "rc": 0, "out": "verified: 813 tensors byte-identical, 61 blocks (pattern intact), 15.91 GB of weights; wrote /tmp/h2h/models/blobs/prune-p12-partial.gguf", "err": "ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 \u001b[K\nusing existing layer sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1 \u001b[K\nusing existing layer sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334 \u001b[K\nwriting manifest \u001b[K\nsuccess \u001b[K\u001b[?25h\u001b[?2026l\n", "t": 5492.4}
+{"stage": "stage1", "group": 12, "drop": -2.58363937045501, "mc_acc": 0.7622950819672131, "mean_logp": -3.9553199307057914, "metric": "logp", "t": 5641.0}
+{"stage": "build", "groups": [13], "rc": 0, "out": "verified: 813 tensors byte-identical, 61 blocks (pattern intact), 15.88 GB of weights; wrote /tmp/h2h/models/blobs/prune-p13-partial.gguf", "err": "ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 \u001b[K\nusing existing layer sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1 \u001b[K\nusing existing layer sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334 \u001b[K\nwriting manifest \u001b[K\nsuccess \u001b[K\u001b[?25h\u001b[?2026l\n", "t": 6064.1}
+{"stage": "stage1", "group": 13, "drop": -1.569503822295209, "mc_acc": 0.7704918032786885, "mean_logp": -4.9694554788655925, "metric": "logp", "t": 6213.4}
+{"stage": "ranking", "order": [12, 11, 13, 5, 6, 9, 8, 7, 10], "t": 6213.6}
+{"stage": "test", "arm": "full", "mc_acc": 0.8, "families": {"MMLU": [239, 285], "ARC": [145, 150], "BBH": [67, 125], "TQA": [77, 100], "GSM8K": [92, 96]}, "gsm": 92, "speed": {"decode_tok_s": 10.78, "prefill_tok_s": 277.4, "prefill_tokens": 2331, "load_s": 0.0}, "t": 9044.1}
+{"stage": "build", "groups": [11, 12], "rc": 0, "out": "verified: 760 tensors byte-identical, 57 blocks (pattern intact), 15.01 GB of weights; wrote /tmp/h2h/models/blobs/prune-p11-12-partial.gguf", "err": "ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 \u001b[K\nusing existing layer sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1 \u001b[K\nusing existing layer sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334 \u001b[K\nwriting manifest \u001b[K\nsuccess \u001b[K\u001b[?25h\u001b[?2026l\n", "t": 9342.0}
+{"stage": "stage2", "k": 2, "groups": [11, 12], "mc_acc": 0.4728, "mean_logp": -3.153746938275701, "gsm": 1, "families": {"MMLU": [52, 114], "ARC": [41, 50], "BBH": [24, 100], "TQA": [22, 30], "GSM8K": [1, 24]}, "speed": {"decode_tok_s": 11.38, "prefill_tok_s": 319.1, "prefill_tokens": 2331, "load_s": 0.0}, "admissible": false, "t": 10715.4}
+{"stage": "test", "arm": "k2", "groups": [11, 12], "mc_acc": 0.5075757575757576, "families": {"MMLU": [138, 285], "ARC": [107, 150], "BBH": [30, 125], "TQA": [60, 100], "GSM8K": [7, 96]}, "gsm": 7, "gained": 17, "lost": 210, "mcnemar_p": 1.730321437185934e-43, "speed": {"decode_tok_s": 11.38, "prefill_tok_s": 319.1, "prefill_tokens": 2331, "load_s": 0.0}, "t": 15038.5}
+{"stage": "build", "groups": [11, 12, 13], "rc": 0, "out": "verified: 707 tensors byte-identical, 53 blocks (pattern intact), 14.10 GB of weights; wrote /tmp/h2h/models/blobs/prune-p11-12-13-partial.gguf", "err": "ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315 \u001b[K\nusing existing layer sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1 \u001b[K\nusing existing layer sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334 \u001b[K\nwriting manifest \u001b[K\nsuccess \u001b[K\u001b[?25h\u001b[?2026l\n", "t": 15407.7}
+Traceback (most recent call last):
+  File "/tmp/h2h/code/e2b/prune_search.py", line 211, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/h2h/code/e2b/prune_search.py", line 188, in main
+    ev = evaluate(a.base, name, mc_dev, gs_dev, a.parallel)
+  File "/tmp/h2h/code/e2b/prune_search.py", line 88, in evaluate
+    recs += list(ex.map(lambda it: gsm(base, model, it), gs)) if gs else []
+            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/usr/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/tmp/h2h/code/e2b/prune_search.py", line 88, in <lambda>
+    recs += list(ex.map(lambda it: gsm(base, model, it), gs)) if gs else []
+                                   ~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/h2h/code/e2b/prune_search.py", line 64, in gsm
+    d = post(base, "/api/chat", {"model": model, "messages": [{"role": "user", "content": it["prompt"]}], "stream": False,
+                                 "think": False, "options": {"temperature": 0, "seed": 0, "num_predict": num_predict, "num_ctx": 4096}})
+  File "/tmp/h2h/code/e2b/prune_search.py", line 39, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error

@@ -708,6 +708,36 @@ Stacking keeps each edit's effect and adds no new losses. The save-memory failur
 - W2 + W3 again leaves every public benchmark unchanged.
 - This is the fourth general-capability edit that fails (E1/E2, E3, ExPO, W5). The TruthfulQA, MMLU and ARC gaps to gpt-oss-20b (§21) are not reachable by weight edits on this evidence.
 
+## 23. P1: speeding up Qwen3.8-27B by deleting layer groups. Negative
+
+**The edit.** `tools/gguf_prune_layers.py` deletes whole aligned groups (3 linear-attention + 1 full-attention block) from Ollama's `qwen3.8:27b` Q4_K_M. It renumbers the remaining blocks, keeps the MTP block last, and copies everything else byte-for-byte. Measured with `e2b/prune_search.py` on Ollama 0.40.14, Kaggle T4 × 2. Records are in `results/p1_qwen/`.
+
+**Stage 1: one group removed at a time.** Dev subset of 122 direct-answer items; the full model scores 80.3 %.
+
+| group removed | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|
+| dev accuracy % | 74.6 | 77.0 | 75.4 | 75.4 | 78.7 | 82.0 | 74.6 | 76.2 | 77.0 |
+
+- The ranking used a log-probability read at the wrong token, so it is invalid. The bug is fixed in 7e577da.
+- It picked the two groups to remove together, adjacent groups 11 and 12. Removing both **collapses the model**.
+
+**Held-out test, two groups removed (11 + 12).**
+
+| | full | 11 + 12 removed |
+|---|---|---|
+| direct MC (660) | 80.0 % | 50.8 % (17 gained, 210 lost, p ≈ 10⁻⁴³) |
+| GSM8K (96) | 92 | 7 |
+| decode tok/s | 10.8 | 11.4 (+6 %) |
+| prefill tok/s | 277 | 319 (+15 %) |
+
+- The run crashed (Ollama HTTP 500) before k = 3. Since k = 2 had already collapsed, nothing was lost.
+
+**Verdict.**
+- Single groups cost 0–6 points, which is within ±3.6 points of noise at n = 122.
+- Two removed together are not additive.
+- Removing one group saves only 0.83 GiB. That is not enough to fit a 16 GB GPU (15.65 → 14.8 GiB of weights).
+- For this model, quantisation is the better way to fit 16 GB. The UD-IQ4_XS file is 14.25 GB, about 13.3 GiB.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
