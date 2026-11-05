@@ -51,11 +51,13 @@ def direct(base, model, it):
     m = re.search(r"\b(Yes|No)\b", text, re.I) if opts == ["Yes", "No"] else re.search(r"\b([A-P])\b", text)
     pred = (m.group(1).capitalize() if opts == ["Yes", "No"] else m.group(1)) if m else None
     lp = None
-    for tok in d.get("logprobs") or []:            # the first content token that is an option
-        tops = {t["token"].strip(): t["logprob"] for t in tok.get("top_logprobs", [])}
-        if any(o in tops for o in opts) or tok.get("token", "").strip() in opts:
-            tops.setdefault(tok.get("token", "").strip(), tok.get("logprob"))
-            lp = tops.get(gold, -20.0)
+    for tok in d.get("logprobs") or []:            # the position where the model actually WRITES an option
+        emitted = re.sub(r"[^A-Za-z]", "", tok.get("token", ""))
+        if emitted.capitalize() in opts or emitted in opts:
+            tops = {re.sub(r"[^A-Za-z]", "", t["token"]): t["logprob"] for t in tok.get("top_logprobs", [])}
+            tops.setdefault(emitted, tok.get("logprob"))
+            floor = min(tops.values()) - 1.0 if tops else -20.0   # gold outside the top-k: bounded above by the k-th
+            lp = tops.get(gold, tops.get(gold.lower(), floor))
             break
     return {"id": it["id"], "suite": it["suite"], "pred": pred, "correct": pred == gold, "logp_correct": lp}
 
