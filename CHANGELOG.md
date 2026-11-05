@@ -24,6 +24,14 @@ Both found by giving Ornith-1.5 9B everyday requests through the real app.
   Advanced › "Use Primnox Core" (or `PRIMNOX_PROVIDER=core`, or `run_core.py`).
   A turn takes about half a millisecond. Try it in a terminal with
   `python -m primnox2.engine`.
+- **Primnox Core understands typos and new phrasings, and recalls by
+  association.** Two weight-space networks, written by formula and never
+  trained: an intent network compiled from hand-written prototypes ("orgnise
+  my dya", "arrange my agenda", "nudge me in 15 minutes" now land), and a
+  Hopfield-style associative memory ("what's my pet called?" finds your dog;
+  "can I eat a snickers bar?" brings up your peanut allergy). On a held-out
+  set scored once: 64% → 87% of messages understood; memory recall 4/15 →
+  11/15. Measured with `python -m primnox2.engine --eval`.
 
 ## 2.0.0-alpha refresh (2026-09-27)
 

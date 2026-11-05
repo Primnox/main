@@ -26,10 +26,18 @@ from . import creative, nlu, persona, planner, reasoning
 from .extract import EXPLICIT, Learned, extract, is_instruction
 from .lexicon import GENERIC_ACTIVITIES, INTERESTS
 from .memory import MemoryStore, parse_ts
-from .text import clean_phrase, content_words, flip_person, keyset, normalize, overlap
+from .text import clean_phrase, content_words, flip_person, keyset, normalize
 from .timeparse import describe, parse_when, strip_when
 
 ENGINE_NAME = "primnox-core"
+
+# Similarity floors for associative recall (assoc.py). Asking about yourself
+# can take a looser match than an aside in conversation, where a wrong
+# "that ties in with…" is worse than saying nothing.
+RECALL_MIN = 0.25
+RELATED_MIN = 0.42
+_CONTINUE_WORDS = frozenset("""continue resume carry pick back where left off last time were was
+working doing thing stuff project from before yesterday get got start started let us lets""".split())
 
 
 @dataclass
@@ -109,6 +117,10 @@ class PrimnoxCore:
         history = list(history)
         ctx = ctxmod.from_history(history, now)
         p = nlu.parse(message, now)
+        if p.fixes:
+            # Everything downstream — facts, reminders, task text — works from
+            # what was meant, so a typo never ends up saved as "remnd you to…".
+            message = p.raw
         done = {r.name: r for r in tool_results}
         t = _Turn(message=message, p=p, ctx=ctx, now=now,
                   seed=persona.seed_for(message, ctx.turn_index, self.memory.turns),
@@ -120,6 +132,11 @@ class PrimnoxCore:
             t.trace.append(f"emotion: {p.affect.primary} {p.affect.intensity:.1f} (valence {p.affect.valence:+.1f})")
         if ctx.awaiting:
             t.trace.append(f"context: answering my question about {ctx.awaiting}")
+        if p.fixes:
+            t.trace.append("spelling: " + ", ".join(f"{a} → {b}" for a, b in p.fixes))
+        if p.source != "rules":
+            top = p.network[0] if p.network else None
+            t.trace.append(f"read by: {p.source}" + (f" — nearest prototype “{top[2]}” ({top[1]:.2f})" if top else ""))
 
         if learn and not done:
             t.learned = self._learn(t)
@@ -163,7 +180,7 @@ class PrimnoxCore:
                                           now=now, explicit=l.explicit)
             elif l.kind == "project":
                 existed = mem.find_project(l.value) is not None
-                mem.touch_project(l.value, now=now)
+                mem.touch_project(l.value, now=now, description=t.message)
                 changed = not existed
             elif l.kind == "progress":
                 project = self._project_mentioned(t.message) or (mem.active_projects() or [None])[0]
@@ -198,8 +215,8 @@ class PrimnoxCore:
         elif slot == "reminder_time":
             if p.when and p.intent in ("chat", "reminder", "knowledge"):
                 return "slot_reminder_time"
-        elif slot and any(l.kind in ("progress", "project") for l in t.learned) and slot in ("next_step", "project"):
-            pass                                  # "I finished X" is news, not the answer
+        elif slot in ("next_step", "project") and t.learned:
+            pass                # "I finished X", "I'm allergic to Y": news, not the answer
         elif slot:
             # An open question is answered by a plain statement — not by
             # "thanks", not by a new request. Stress is allowed through for the
@@ -398,15 +415,17 @@ class PrimnoxCore:
                 value = mem.attribute(candidate) or mem.profile.get(candidate)
                 if value:
                     return f"Your {key} is **{value}**.", None
-            hits = mem.search(key, limit=3)
+            hits = mem.associate(text, k=2, min_similarity=RECALL_MIN)
             if hits:
-                return "Here's what I've got: " + "; ".join(_fact_text(h) for h in hits) + ".", None
+                t.trace.append("recall: associative, " + ", ".join(f"{h.key} {h.similarity:.2f}" for h in hits))
+                return "Here's what I've got: " + "; ".join(_recall_text(h) for h in hits) + ".", None
             return f"You haven't told me your {key} yet.", None
         if re.search(r"\bwhat do you (?:know|remember) about me\b|\btell me about (?:me|myself)\b", text):
             return self._everything_known(), None
-        hits = mem.search(text, limit=4)
+        hits = mem.associate(text, k=3, min_similarity=RECALL_MIN)
         if hits:
-            return "From memory: " + "; ".join(_fact_text(h) for h in hits) + ".", None
+            t.trace.append("recall: associative, " + ", ".join(f"{h.key} {h.similarity:.2f}" for h in hits))
+            return "From memory: " + "; ".join(_recall_text(h) for h in hits) + ".", None
         return "Nothing on that in my memory yet.", None
 
     def _about_line(self) -> str:
@@ -509,6 +528,13 @@ class PrimnoxCore:
         projects = self.memory.active_projects()
         if projects:
             proj = projects[0]
+            named = [w for w in t.p.words if w not in _CONTINUE_WORDS]
+            if named and len(projects) > 1:
+                hits = self.memory.associate(" ".join(named), kinds=("project",), k=1, min_similarity=RECALL_MIN)
+                if hits:
+                    proj = hits[0].payload[1]
+                    t.trace.append(f"continue: {proj['name']} by association ({hits[0].similarity:.2f})")
+                    projects = [proj] + [p for p in projects if p is not proj]
             touched = parse_ts(proj["last_touched"])
             ago = _ago(touched, t.now) if touched else ""
             last = proj["notes"][-1]["note"] if proj["notes"] else ""
@@ -937,10 +963,15 @@ class PrimnoxCore:
                 f"Switch web access on in Settings › Integrations and ask again."), None
 
     def _h_knowledge(self, t: _Turn) -> Out:
-        hits = self.memory.search(t.message, limit=2)
-        personal = [h for h in hits if overlap(keyset(t.message), keyset(h["value"])) >= 0.4]
+        personal = [h for h in self.memory.associate(t.message, kinds=("fact",), k=2,
+                                                     min_similarity=RELATED_MIN)]
         if personal:
-            return "From what you've told me: " + "; ".join(_fact_text(h) for h in personal) + ".", None
+            t.trace.append("recall: " + ", ".join(f"{h.key} {h.similarity:.2f}" for h in personal))
+            safety = [h for h in personal if h.payload[1]["relation"] == "allergic_to"]
+            if safety:
+                return (f"Careful — you told me you're allergic to {safety[0].payload[1]['value']}. "
+                        f"Check the ingredients before you do."), None
+            return "From what you've told me: " + "; ".join(_recall_text(h) for h in personal) + ".", None
         if t.can("web_search"):
             return "", Action("web_search", {"query": t.message.strip(" ?"), "limit": 5})
         return ("Straight answer: I don't know that one. I only know what you tell me and what I'm built with — "
@@ -965,9 +996,10 @@ class PrimnoxCore:
         if t.p.is_question:
             return self._h_knowledge(t)
         words = t.p.words
-        related = self.memory.search(t.message, limit=1) if words else []
-        if related and overlap(keyset(t.message), keyset(related[0]["value"])) >= 0.4:
-            return (f"That ties in with something you told me — {_fact_text(related[0])}. "
+        related = self.memory.associate(t.message, kinds=("fact",), k=1,
+                                        min_similarity=RELATED_MIN) if words else []
+        if related:
+            return (f"That ties in with something you told me — {_recall_text(related[0])}. "
                     f"Say more?"), None
         if 0 < len(words) <= 2:
             topic = " ".join(words)
@@ -1114,6 +1146,14 @@ def fact_sentence(l: Learned) -> str:
         note = f"{verb} {m.group(2)}"
     note = note[:1].upper() + note[1:]
     return note if note.endswith(".") else note + "."
+
+
+def _recall_text(hit) -> str:
+    kind, item = hit.payload
+    if kind == "project":
+        last = item["notes"][-1]["note"] if item.get("notes") else ""
+        return f"you're working on {item['name']}" + (f" (last: {flip_person(last)})" if last else "")
+    return _fact_text(item)
 
 
 def _fact_text(f: dict) -> str:

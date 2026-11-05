@@ -194,3 +194,36 @@ INSULTS = ("stupid", "dumb", "idiot", "useless", "trash", "garbage", "worst", "s
 COMPLIMENTS = ("you are great", "you are awesome", "you are the best", "love you", "good bot",
                "you are smart", "nice job", "well done", "you are amazing", "you rock",
                "good job", "you are cool", "you are funny")
+
+
+# Topics, for associative recall (assoc.py). Words in one group are about the
+# same part of a life, so a memory and a question meet on the topic even when
+# they share no word: "what's my pet called?" and "my dog's name is Rex".
+TOPICS: dict[str, list[str]] = {
+    "pet": ["pet", "pets", "dog", "dogs", "puppy", "cat", "cats", "kitten", "hamster", "parrot", "rabbit"],
+    "family": ["mom", "mum", "mother", "dad", "father", "parents", "sister", "brother", "sibling", "siblings",
+               "grandma", "grandpa", "grandmother", "grandfather", "aunt", "uncle", "cousin", "son",
+               "daughter", "kid", "kids", "family"],
+    "partner": ["girlfriend", "boyfriend", "wife", "husband", "partner", "fiance", "fiancee", "crush"],
+    "work": ["job", "work", "office", "boss", "company", "workplace", "career", "colleague", "coworker",
+             "employer", "manager", "shift"],
+    "study": ["school", "college", "university", "uni", "class", "course", "exam", "exams", "thesis",
+              "study", "studies", "degree", "professor", "lecture", "assignment", "homework", "dissertation"],
+    "home": ["home", "house", "flat", "apartment", "address", "live", "lives", "room", "landlord"],
+    "food": ["food", "eat", "eating", "meal", "diet", "vegetarian", "vegan", "allergic", "allergy",
+             "cooking", "cook", "dish", "snack", "peanuts", "olives"],
+    "music": ["music", "song", "songs", "band", "album", "guitar", "piano", "singing", "playlist", "jazz"],
+    "sport": ["sport", "sports", "football", "soccer", "cricket", "basketball", "tennis", "gym", "running",
+              "fitness", "workout", "marathon"],
+    "games": ["game", "games", "gaming", "chess", "console"],
+    "health": ["doctor", "dentist", "medicine", "meds", "health", "sick", "hospital", "therapy"],
+    "travel": ["trip", "travel", "holiday", "vacation", "flight", "flights", "abroad"],
+    "climate": ["climate", "weather", "environment", "carbon", "emissions"],
+    "tech": ["app", "apps", "software", "code", "coding", "website", "ai", "os", "computer", "laptop",
+             "startup", "program", "programming", "robot"],
+    "birthday": ["birthday", "born", "age", "old"],
+    "money": ["money", "budget", "savings", "salary", "rent", "loan"],
+    "vehicle": ["car", "bike", "scooter", "motorbike"],
+    "reading": ["book", "books", "novel", "novels", "reading", "author"],
+    "film": ["movie", "movies", "film", "films", "show", "series", "anime"],
+}

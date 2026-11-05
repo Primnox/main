@@ -14,6 +14,11 @@ Every capability is hand-written and inspectable:
     planner.py    day plans in time blocks, goals broken into steps
     creative.py   jokes, poems, stories, names, ideas, recommendations
     persona.py    Primnox's voice
+    weights.py    weight-space programming: an intent network compiled, not trained
+    intent_spec.py  the hand-written prototypes and synonyms it is compiled from
+    spelling.py   typo repair, offered as a second reading and kept only if it helps
+    assoc.py      associative memory — a modern Hopfield layer, written to, never trained
+    evaluate.py   rules vs weights, measured on eval_set.py
     engine.py     PrimnoxCore — the orchestrator
     provider.py   the model-gateway adapter (PRIMNOX_PROVIDER=core)
 

@@ -4,6 +4,7 @@
     python -m primnox2.engine --memory x.json chat with a specific memory file
     python -m primnox2.engine --fresh         chat with memory that is not saved
     python -m primnox2.engine --bench         measure latency over a scripted workload
+    python -m primnox2.engine --eval          rules vs the weight-space network, measured
 
 In chat: /memory shows what it knows, /trace toggles its reasoning, /quit leaves.
 """
@@ -87,7 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--memory", type=Path, default=Path.home() / ".primnox_core" / "memory.json")
     ap.add_argument("--fresh", action="store_true", help="don't load or save memory")
     ap.add_argument("--bench", action="store_true", help="print latency over a scripted workload")
+    ap.add_argument("--eval", action="store_true", help="score the rules against the weight-space network")
     args = ap.parse_args(argv)
+    if args.eval:
+        from .evaluate import render
+        print(render())
+        return 0
     if args.bench:
         print(json.dumps(bench(), indent=1))
         return 0

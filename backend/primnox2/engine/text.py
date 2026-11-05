@@ -51,6 +51,8 @@ _CONTRACTIONS = [
     (r"\borganize\b", "organise"),
     (r"\btmrw\b|\btmr\b|\btomorow\b", "tomorrow"),
     (r"\btonite\b", "tonight"),
+    (r"\bgoodnite\b|\bgnite\b|\bnite nite\b", "good night"),
+    (r"\bnite\b", "night"),
     (r"\bmins?\b", "minutes"),
     (r"\bhrs?\b", "hours"),
 ]

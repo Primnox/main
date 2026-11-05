@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
 
-from . import emotion
-from .extract import EXPLICIT
+from . import emotion, intent_spec, spelling, weights
+from .extract import EXPLICIT, extract
 from .lexicon import COMPLIMENTS, INSULTS
 from .text import content_words, keyset, normalize
 from .timeparse import When, parse_when
@@ -155,6 +155,9 @@ class Parse:
     options: list[str] = field(default_factory=list)
     keys: frozenset[str] = frozenset()
     words: list[str] = field(default_factory=list)
+    fixes: list[tuple[str, str]] = field(default_factory=list)   # spelling corrections kept
+    source: str = "rules"                                        # rules | network | spelling+…
+    network: list = field(default_factory=list)                  # the network's top readings
 
     @property
     def is_question(self) -> bool:
@@ -178,15 +181,23 @@ def _options(text: str) -> list[str]:
     return []
 
 
-def parse(raw: str, now: datetime) -> Parse:
-    text = normalize(raw)
+# The compiled network (weights.py) is consulted only when the rules are
+# unsure. Its cosine similarity becomes a score on the rules' scale, capped
+# below the most precise rule patterns so a pattern that matched exactly is
+# never overruled by a resemblance.
+NET_MIN = 0.42            # weakest similarity worth acting on
+NET_MARGIN = 0.04         # lead it needs over the runner-up intent
+NET_MIN_STATEMENT = 0.75  # when the message carries facts about the user
+RULES_SURE = 0.8
+
+
+def _score_rules(text: str, affect: emotion.Affect) -> dict[str, float]:
     scored: dict[str, float] = {}
     for intent, weight, patterns in RULES:
         if intent in scored:
             continue
         if any(p.search(text) for p in patterns):
             scored[intent] = weight
-    affect = emotion.detect(raw)
     # A plain "I feel X" with no request in it is the user telling you how
     # they are — that is the intent, not a side signal.
     if affect.primary and affect.intensity >= 0.9 and affect.primary != "boredom":
@@ -197,14 +208,95 @@ def parse(raw: str, now: datetime) -> Parse:
         del scored["decide"]
     if "decide" in scored:
         scored.pop("opinion", None)
-    ranked = sorted(scored.items(), key=lambda kv: (-kv[1], _ORDER[kv[0]]))
-    intent, score = ranked[0] if ranked else ("chat", 0.3)
-    when = parse_when(text, now)
-    return Parse(raw=raw, text=text, intent=intent, score=score, alternatives=ranked[1:4],
-                 affect=affect, when=when,
-                 numbers=[float(n) for n in _NUMBER.findall(text)],
-                 options=_options(text) if intent == "decide" else [],
-                 keys=keyset(text), words=content_words(text))
+    return scored
+
+
+NET_MIN_CONTENT = 0.25    # share of a match that must come from what the message is about
+
+
+def _allowed(intent: str, text: str, form: str) -> bool:
+    if form == "statement" and intent not in intent_spec.STATEMENT_INTENTS:
+        return False
+    needed = intent_spec.REQUIRES.get(intent)
+    return not needed or any(re.search(rf"\b{w}\b", text) for w in needed)
+
+
+def _with_network(text: str, raw: str, scored: dict[str, float]) -> tuple[dict[str, float], list, str, float]:
+    """Rules first; the compiled network only where they are unsure.
+
+    Returns (scores, network readings, source, quality). `quality` is the
+    uncapped strength of the winning reading, so two readings of the same
+    message (with and without a spelling fix) can be compared fairly."""
+    best = max(scored.values(), default=0.0)
+    if best >= RULES_SURE:
+        return scored, [], "rules", best
+    form = weights.sentence_form(text)
+    ranked = [r for r in weights.network().classify(text, min_content=NET_MIN_CONTENT)
+              if r[0] == "chat" or _allowed(r[0], text, form)]
+    if not ranked:
+        return scored, ranked, "rules", best
+    top, sim, _ = ranked[0]
+    runner = next((s for i, s, _ in ranked[1:] if i != top), 0.0)
+    floor = NET_MIN_STATEMENT if extract(raw) else NET_MIN
+    if top == "chat" or sim < floor or sim - runner < NET_MARGIN:
+        return scored, ranked, "rules", best
+    quality = 0.55 + 0.45 * sim
+    net_score = round(min(0.88, quality), 3)
+    if net_score <= best:
+        return scored, ranked, "rules", best
+    merged = dict(scored)
+    merged[top] = max(merged.get(top, 0.0), net_score)
+    return merged, ranked, "network", quality
+
+
+def _reading(raw: str) -> tuple[str, emotion.Affect, dict[str, float], list, str, float]:
+    text = normalize(raw)
+    affect = emotion.detect(raw)
+    scored, ranked, source, quality = _with_network(text, raw, _score_rules(text, affect))
+    return text, affect, scored, ranked, source, quality
+
+
+def parse(raw: str, now: datetime) -> Parse:
+    text, affect, scored, ranked, source, quality = _reading(raw)
+    fixes: list[tuple[str, str]] = []
+    proposed = spelling.propose(raw)
+    if proposed:
+        # The corrected text is a second reading, not a replacement. It wins
+        # when it is clearly better understood; when the precise rules
+        # understand it and the original needed the network's guess; or when
+        # it states a fact the original could not. So a rule that happened to
+        # match the typo ("plan my dya") loses to the reading that was meant.
+        fixed_raw = spelling.apply(raw, proposed)
+        f_text, f_affect, f_scored, f_ranked, f_source, f_quality = _reading(fixed_raw)
+        rules_now_sure = f_source == "rules" and f_quality >= 0.7 and source == "network"
+        facts_before, facts_after = len(extract(raw)), len(extract(fixed_raw))
+        clearer = f_quality > quality + 0.03 or (rules_now_sure and f_quality >= quality - 0.15)
+        # A message already telling a fact about the user is a statement; a
+        # spelling "fix" that turns it into a request is a misreading.
+        telling = facts_before and weights.sentence_form(text) == "statement"
+        if facts_after > facts_before or (clearer and not telling):
+            raw, text, affect, scored, ranked = fixed_raw, f_text, f_affect, f_scored, f_ranked
+            fixes, source = proposed, "spelling+" + f_source
+    ordered = sorted(scored.items(), key=lambda kv: (-kv[1], _ORDER[kv[0]]))
+    intent, score = ordered[0] if ordered else ("chat", 0.3)
+    parsed = Parse(raw=raw, text=text, intent=intent, score=score, alternatives=ordered[1:4],
+                   affect=affect, when=parse_when(text, now),
+                   numbers=[float(n) for n in _NUMBER.findall(text)],
+                   options=_options(text) if intent == "decide" else [],
+                   keys=keyset(text), words=content_words(text),
+                   fixes=fixes, source=source, network=ranked[:3])
+    if parsed.intent == "chat" and parsed.is_question and not extract(raw):
+        parsed.intent, parsed.score = "knowledge", 0.5     # a question nothing else claims
+    return parsed
+
+
+def parse_rules_only(raw: str, now: datetime) -> Parse:
+    """The rules alone — the baseline the network is measured against."""
+    text = normalize(raw)
+    affect = emotion.detect(raw)
+    ordered = sorted(_score_rules(text, affect).items(), key=lambda kv: (-kv[1], _ORDER[kv[0]]))
+    intent, score = ordered[0] if ordered else ("chat", 0.3)
+    return Parse(raw=raw, text=text, intent=intent, score=score, alternatives=ordered[1:4], affect=affect)
 
 
 @lru_cache(maxsize=4096)

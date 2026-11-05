@@ -99,7 +99,7 @@ _GOAL = re.compile(r"\b(?:my goal is to|i am trying to|i plan to|i hope to|i aim
                    r"|\bi (?:want|would like|need) to ((?:learn|become|get better at|build|start|"
                    r"launch|lose|gain|run|finish|write|travel|visit|save|move|master|"
                    r"improve|quit|stop|read more|get fit|get into)\b[^.!?]*)")
-_PROJECT = re.compile(r"\bi am (?:currently |still |now )?(?:working on|building|making|developing|"
+_PROJECT = re.compile(r"\bi am (?:currently |still |now |also |just |finally )?(?:working on|building|making|developing|"
                       r"writing|creating|designing|coding|making progress on) ([^.!?]+)"
                       r"|\bmy (?:side )?project (?:is|called) ([^.!?]+)")
 _PROGRESS = re.compile(r"\bi (?:just |finally |already )?(finished|completed|got done with|"

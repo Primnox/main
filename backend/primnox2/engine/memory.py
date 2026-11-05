@@ -182,7 +182,7 @@ class MemoryStore:
 
     # ── projects ─────────────────────────────────────────────────────────
     def touch_project(self, name: str, *, now: datetime, note: str = "",
-                      next_step: str = "", status: str = "") -> dict:
+                      next_step: str = "", status: str = "", description: str = "") -> dict:
         key = normalize(name)
         with self._lock:
             projects = self.data["projects"]
@@ -200,6 +200,8 @@ class MemoryStore:
                 p["next_step"] = next_step
             if status:
                 p["status"] = status
+            if description and not p.get("description"):
+                p["description"] = description[:200]
             return p
 
     def find_project(self, name: str) -> dict | None:
@@ -272,6 +274,38 @@ class MemoryStore:
         cutoff = now - timedelta(hours=hours)
         return [m for m in self.data["moods"] if (_parse(m["at"]) or now) >= cutoff]
 
+    # ── associative recall ───────────────────────────────────────────────
+    def associate(self, query: str, *, kinds: tuple[str, ...] = ("fact", "project"),
+                  k: int = 3, min_similarity: float = 0.2):
+        """Memories that the query brings to mind, by attention over every
+        stored fact and project (assoc.py). Only rows whose text changed are
+        rewritten, so recall stays fast however much is remembered."""
+        from .assoc import AssociativeMemory
+
+        layer = getattr(self, "_assoc", None)
+        if layer is None:
+            layer = self._assoc = AssociativeMemory()
+        wanted: dict[str, tuple[str, tuple[str, dict]]] = {}
+        for f in self.data["facts"]:
+            gloss = _RELATION_GLOSS.get(f["relation"], "")
+            wanted[f"fact:{f['id']}"] = (f"{gloss} {f.get('key', '')} {f['value']} {f.get('text', '')}", ("fact", f))
+        for p in self.data["projects"].values():
+            notes = " ".join(n["note"] for n in p["notes"][-5:])
+            wanted[f"project:{normalize(p['name'])}"] = (
+                f"{p['name']} {p.get('description', '')} {notes} {p.get('next_step', '')}", ("project", p))
+        if not len(layer):
+            layer.load(wanted)
+        for key in layer.keys():
+            if key not in wanted:
+                layer.remove(key)
+        for key, (text, payload) in wanted.items():
+            if layer.text_of(key) != text:
+                layer.write(key, text, payload)
+            else:
+                layer.set_payload(key, payload)
+        hits = layer.read(query, k=k * 3, min_similarity=min_similarity)
+        return [h for h in hits if h.payload[0] in kinds][:k]
+
     @property
     def turns(self) -> int:
         return self.data["counters"]["turns"]
@@ -280,6 +314,12 @@ class MemoryStore:
         return {"profile": dict(self.profile), "facts": len(self.data["facts"]),
                 "projects": len(self.data["projects"]), "open_tasks": len(self.open_tasks()),
                 "turns": self.turns}
+
+
+# How a relation reads in a sentence — so "like" in a question meets a
+# `likes` fact, and the bare label "attribute" never pollutes a memory.
+_RELATION_GLOSS = {"likes": "like", "dislikes": "dislike", "allergic_to": "allergic", "goal": "want",
+                   "has": "have", "works_on": "working on", "note": "", "attribute": ""}
 
 
 def parse_ts(ts: str | None) -> datetime | None:
