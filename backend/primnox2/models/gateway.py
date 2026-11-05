@@ -159,6 +159,10 @@ _REGISTRY: list[tuple[str, Capabilities]] = [
     # different windows on purpose.
     ("mixtral",   Capabilities("native", "none", True, True, 32_768, 8_192, False)),
     ("mistral",   Capabilities("native", "none", True, True, 128_000, 16_384, False)),
+    # Primnox Core (engine/) — a rule-based engine, not a network. It reads
+    # every message it is given in microseconds, so the window only bounds how
+    # much history the context builder hands it.
+    ("primnox-core", Capabilities("emulated", "none", False, True, 32_768, 4_096, False)),
     ("echo",      Capabilities("emulated", "none", False, True, 8_192, 4_096, False)),
 ]
 
@@ -837,8 +841,14 @@ def active_provider():
     # can never reach the echo provider, which makes the "runs on a clean
     # checkout with no key" property untestable on exactly the machines where
     # you most want to separate a runtime bug from a provider problem.
-    if os.getenv("PRIMNOX_PROVIDER", "").strip().lower() == "echo":
+    forced = os.getenv("PRIMNOX_PROVIDER", "").strip().lower()
+    if forced == "echo":
         return EchoProvider(), "echo"
+    # Primnox Core: the built-in engine (engine/), no key, no network, no
+    # weights. Imported here so a runtime that never selects it never loads it.
+    if forced in ("core", "primnox-core"):
+        from ..engine.provider import CoreProvider
+        return CoreProvider(), CoreProvider.name
 
     base = os.getenv("PRIMNOX_BASE_URL", "").strip()
     key = os.getenv("PRIMNOX_API_KEY", "").strip()

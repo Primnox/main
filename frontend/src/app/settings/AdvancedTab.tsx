@@ -211,6 +211,19 @@ export function AdvancedTab() {
             aria-label="Use the echo provider"
           />
         </div>
+        <div className={s.row}>
+          <div className={s.rowText}>
+            <Text weight="semibold">Use Primnox Core</Text>
+            <Caption1 className={s.sub}>
+              Primnox's built-in engine: hand-written rules, no model, no key, no network. Remembers you, plans your day, answers in about a millisecond.
+            </Caption1>
+          </div>
+          <Switch
+            checked={value('provider.force_echo') === 'core'}
+            onChange={(_, d) => set('provider.force_echo', d.checked ? 'core' : '')}
+            aria-label="Use Primnox Core"
+          />
+        </div>
       </Section>
 
       <Section

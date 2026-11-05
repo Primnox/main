@@ -14,6 +14,16 @@ Both found by giving Ornith-1.5 9B everyday requests through the real app.
   ended with nothing done. Brackets are now balanced before a call is given up
   on. The arguments are still checked, and a file plan is still shown whole
   before it runs.
+- **Primnox Core, a built-in engine with no model inside.** `backend/primnox2/engine/`
+  is a conversational engine written from scratch as rules: no weights, no
+  training, no other model, no network. It understands intents and emotions,
+  keeps long-term memory (profile, likes, projects and where you got to, tasks,
+  moods), plans your day around fixed times, breaks goals into steps, gives an
+  actual opinion with its reason, and uses the calendar, web search and Memory
+  tools through the same tool grammar as any model. Turn it on under Settings ›
+  Advanced › "Use Primnox Core" (or `PRIMNOX_PROVIDER=core`, or `run_core.py`).
+  A turn takes about half a millisecond. Try it in a terminal with
+  `python -m primnox2.engine`.
 
 ## 2.0.0-alpha refresh (2026-09-27)
 
