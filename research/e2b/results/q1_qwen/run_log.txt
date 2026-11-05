@@ -1,0 +1,11 @@
+[      2s] benchmark files verified
+[    128s] ollama installed: tance
+Warning: client version is 0.40.14
+[    301s] pulled qwen3.8:27b
+[   3594s] q4km quality rc=0
+[   3919s] q4km speed (one T4) rc=0
+[   7046s] iq4xs quality rc=0
+[   7419s] iq4xs speed (one T4) rc=0
+[  10402s] q3kxl quality rc=0
+[  10594s] q3kxl speed (one T4) rc=0
+[  10596s] Q1 done

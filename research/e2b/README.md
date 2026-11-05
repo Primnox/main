@@ -738,6 +738,37 @@ Stacking keeps each edit's effect and adds no new losses. The save-memory failur
 - Removing one group saves only 0.83 GiB. That is not enough to fit a 16 GB GPU (15.65 → 14.8 GiB of weights).
 - For this model, quantisation is the better way to fit 16 GB. The UD-IQ4_XS file is 14.25 GB, about 13.3 GiB.
 
+## 24. Q1: running Qwen3.8-27B within 16 GB. Smaller quantisations cost no measurable quality
+
+**Setup.**
+- Arms: Ollama's `qwen3.8:27b` (Q4_K_M, 16.8 GB file) vs unsloth UD-IQ4_XS (14.25 GB) and UD-Q3_K_XL (13.15 GB).
+- Each arm is registered with the library model's Modelfile, so renderer, parser, parameters and vision projector are identical and only the weights file differs.
+- Quality: held-out direct-answer MC (660) plus GSM8K (96), thinking off, on both T4s, paired against Q4_K_M.
+- Speed: one T4 (14.6 GiB usable), with VRAM placement read from `/api/ps`.
+- Records are in `results/q1_qwen/`.
+
+| | Q4_K_M | UD-IQ4_XS | UD-Q3_K_XL |
+|---|---|---|---|
+| MC accuracy (660) | 80.0 % | 80.6 % (+19/−15, p = 0.61) | 81.1 % (+23/−16, p = 0.34) |
+| GSM8K (96) | 92 | 90 | 91 |
+| Ollama's loaded size (weights + projector + KV/compute at 4k context) | 18.27 GB | 15.70 GB | 14.56 GB |
+| share in VRAM on one T4 | 73 % | 85 % | 91 % |
+| decode tok/s on one T4 | 2.25 | 1.96 | **3.86** |
+| decode tok/s on two T4s (all in VRAM, Q4_K_M) | 10.8 | | |
+
+**Quality.**
+- Neither smaller file costs measurable accuracy.
+- Per family, every paired difference is n.s. except Q3_K_XL on TruthfulQA (+8/−0, p = 0.008). That one does not survive Holm over the 10 family tests (0.08), so it is treated as noise.
+
+**Speed.**
+- On a 14.6 GiB card none of the three fits once Ollama adds the 0.93 GB vision projector and its buffers. Ollama kept about 13.4 GB on the GPU each time.
+- The spill costs about 5×: 10.8 tok/s all in VRAM vs 2.25 on one T4.
+- Q3_K_XL spills least and is 1.7× faster than Q4_K_M.
+- IQ4_XS is slower than Q4_K_M while spilling: its CPU kernels are slower.
+- On a 16 GB card (≈ 17.2 GB), Q3_K_XL's 14.56 GB, or less without the projector for text-only use, should fit entirely. That is not measured here.
+
+**Recommendation for 16 GB:** UD-Q3_K_XL, text-only (projector left out), at ≤ 8k context. It is the only arm that comes close to fitting a 14.6 GiB card, and it costs no measurable quality on this test.
+
 ## Files
 
 - `tools/ts_inspect.py`: reads array shapes and dtypes from the remote OCDBT checkpoint.
