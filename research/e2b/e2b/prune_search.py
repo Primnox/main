@@ -4,10 +4,11 @@ Target: Qwen3.8-27B (Ollama qwen3.8:27b, Q4_K_M, 64 blocks = 16 groups of 3 line
 block, plus 1 MTP block). tools/gguf_prune_layers.py builds each pruned model; this script measures it.
 
 Pre-registered (fixed before running):
-  Stage 1  For each single group g in 1..14 (the first and last groups are kept), build the model without g
-           and score it on the dev set: direct-answer MC (MMLU 114, ARC 50, BBH 100, TruthfulQA 30; thinking off).
-           Rank groups by the drop in mean log p(correct answer) vs the full model (accuracy if the server
-           returns no log-probs); smaller drop = more removable.
+  Stage 1  For each single group g in 5..13 (deeper middle groups; the first five and the last two are kept --
+           narrowed from 1..14 for the GPU budget before any pruned model had been scored), build the model
+           without g and score it on a fixed 120-item dev subset (every other MMLU dev item, the first 30 ARC
+           dev, every 4th BBH dev item, the first 10 TruthfulQA dev; direct answer, thinking off). Rank groups by
+           the drop in mean log p(correct answer) vs the full model on that subset; smaller drop = more removable.
   Stage 2  Remove the k least-harmful groups together, k in {2, 3, 4}; score on the same dev MC set plus GSM8K
            dev (24, step-by-step, thinking off) as a coherence check; measure decode and prefill speed.
            Chosen = the largest k whose dev MC accuracy is within 2 points of the full model and whose GSM8K
@@ -114,7 +115,7 @@ def main():
     ap.add_argument("--tools", required=True, help="dir with gguf_prune_layers.py")
     ap.add_argument("--blobs", required=True, help="Ollama blob dir (pruned files are deleted after use)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--groups", default=",".join(str(g) for g in range(1, 15)))
+    ap.add_argument("--groups", default=",".join(str(g) for g in range(5, 14)))
     ap.add_argument("--parallel", type=int, default=4)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -149,18 +150,23 @@ def main():
         if blob and os.path.exists(blob[0]) and blob[0] not in base_mf:
             os.remove(blob[0])                     # pruned weights only; the original model's blobs are never touched
 
+    mmlu_d, arc_d, bbh_d, tqa_d = S.mmlu(a.ext, "dev"), S.arc_challenge(a.ext, "dev"), S.bbh(a.ext, "dev"), S.truthfulqa(a.ext, "dev")
+    mc_s1 = mmlu_d[::2] + arc_d[:30] + bbh_d[::4] + tqa_d[:10]          # fixed stage-1 subset (~120 items)
     full = evaluate(a.base, a.model, mc_dev, gs_dev, a.parallel)
+    full_s1 = evaluate(a.base, a.model, mc_s1, [], a.parallel)
     full_speed = speed(a.base, a.model)
     log(stage="dev_full", mc_acc=round(full["mc_acc"], 4), mean_logp=full["mean_logp"], logp_coverage=full["logp_coverage"],
-        gsm=full["gsm_correct"], families=full["families"], speed=full_speed)
+        gsm=full["gsm_correct"], families=full["families"], speed=full_speed,
+        stage1_subset={"n": len(mc_s1), "mc_acc": round(full_s1["mc_acc"], 4), "mean_logp": full_s1["mean_logp"]})
     use_lp = full["mean_logp"] is not None
     stage1 = []
     for g in [int(x) for x in a.groups.split(",")]:
         name = build([g])
         if not name:
             continue
-        ev = evaluate(a.base, name, mc_dev, [], a.parallel)
-        drop = (full["mean_logp"] - ev["mean_logp"]) if use_lp and ev["mean_logp"] is not None else (full["mc_acc"] - ev["mc_acc"])
+        ev = evaluate(a.base, name, mc_s1, [], a.parallel)
+        drop = ((full_s1["mean_logp"] - ev["mean_logp"]) if use_lp and ev["mean_logp"] is not None
+                else (full_s1["mc_acc"] - ev["mc_acc"]))
         stage1.append({"group": g, "drop": drop, "mc_acc": ev["mc_acc"], "mean_logp": ev["mean_logp"]})
         log(stage="stage1", **stage1[-1], metric="logp" if use_lp else "acc")
         drop_model(name)

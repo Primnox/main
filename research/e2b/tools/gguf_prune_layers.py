@@ -59,6 +59,12 @@ def main():
     if not drop_groups or min(drop_groups) < 0 or (max(drop_groups) + 1) * interval > n_main:
         sys.exit(f"groups must be in 0..{n_main // interval - 1} (group size {interval}, {n_main} main blocks)")
     drop = {b for gi in drop_groups for b in range(gi * interval, (gi + 1) * interval)}
+    # tensors outside the blocks whose shape depends on the layer count (e.g. Gemma 4's per-layer embedding
+    # table, n_layer * 256 wide) would need slicing too; refuse rather than write a file that cannot load
+    for t in reader.tensors:
+        if not t.name.startswith("blk.") and any(d % n_main == 0 and d // n_main in (128, 256, 512) for d in t.shape):
+            sys.exit(f"{t.name} {list(t.shape)} looks per-layer (a multiple of {n_main}); pruning this architecture "
+                     "needs that tensor sliced as well, which this tool does not do")
     keep = [b for b in range(n_blocks) if b not in drop]          # MTP blocks (>= n_main) are always kept
     remap = {old: new for new, old in enumerate(keep)}
     print(f"{arch}: {n_main} main blocks + {n_mtp} MTP, group size {interval}; dropping groups {drop_groups} "
@@ -68,7 +74,8 @@ def main():
     into_blobs = bool(a.create and not a.out and os.access(os.path.dirname(os.path.abspath(src)), os.W_OK))
     if into_blobs:
         out = os.path.join(os.path.dirname(os.path.abspath(src)), f"prune-{tag}-partial.gguf")
-        atexit.register(lambda: os.path.exists(out) and os.remove(out))
+        partial = out        # only the half-written file is cleaned up on failure, never the finished blob
+        atexit.register(lambda: os.path.exists(partial) and os.remove(partial))
     else:
         out = os.path.abspath(a.out or f"pruned-{tag}.gguf")
     need = os.path.getsize(src) * (1.0 if into_blobs or not a.create else 2.0)
