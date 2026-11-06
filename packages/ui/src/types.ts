@@ -175,6 +175,11 @@ export type Turn = {
      limit, or stopped a repeated tool call. Said beside the reply rather than
      inside it, so it is not copied as the assistant's words. */
   notices?: TurnNotice[];
+  /* Set when the anti-drift check judged the finished reply may not answer what
+     was asked. Said beside the reply and offered a focused retry; the reply
+     itself is never rewritten, and nothing here is persisted, so a reload
+     drops it. */
+  driftNotice?: DriftNotice | null;
   /* Replies ahead of this one while it waits for a free slot on the local
      model (Ollama serves a fixed number at once); 0 or absent once sent. */
   waitingAhead?: number;
@@ -182,6 +187,10 @@ export type Turn = {
 };
 
 export type TurnNotice = { code: string; message: string };
+
+/* `checks` names the failed checks (format, grounded, focus, convention,
+   citation, answers, contradiction); `reasons` says what each one found. */
+export type DriftNotice = { message: string; checks: string[]; reasons: string[] };
 
 export type ConversationState = {
   id: string | null;

@@ -105,6 +105,7 @@ export function useChat() {
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
   const retryTurn = useCallback((turnId: string) => api.retry(turnId), []);
+  const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
 
   /* After the open conversation goes away (deleted, archived, or an incognito
      chat ended), land on the next one rather than on an empty id that the
@@ -240,6 +241,7 @@ export function useChat() {
     sendMessage,
     cancelTurn,
     retryTurn,
+    retryFocusedTurn,
     refreshList,
     renameConversation,
     setPinned,

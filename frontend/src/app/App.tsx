@@ -300,6 +300,7 @@ function Shell() {
                   onSend={chat.sendMessage}
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
+                  onRetryFocused={chat.retryFocusedTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
                   contextOpen={contextOpen}

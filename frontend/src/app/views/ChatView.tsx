@@ -244,6 +244,7 @@ export function ChatView({
   onSend,
   onCancel,
   onRetry,
+  onRetryFocused,
   onOpenSearch,
   onOpenMemory,
   contextOpen,
@@ -267,6 +268,9 @@ export function ChatView({
   onSend: (text: string, assetIds?: string[]) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
   onRetry: (turnId: string) => Promise<unknown>;
+  /* Same question again, held to what was asked. Optional: without it the
+     drift notice still shows but offers no focused retry. */
+  onRetryFocused?: (turnId: string) => Promise<unknown>;
   onOpenSearch: () => void;
   onOpenMemory: () => void;
   contextOpen: boolean;
@@ -453,6 +457,7 @@ export function ChatView({
   const [traceTurn, setTraceTurn] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
+  const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
   useEffect(() => {
     api
       .settings()
@@ -536,10 +541,14 @@ export function ChatView({
     window.setTimeout(() => setCopied((c) => (c === turnId ? null : c)), 1600);
   };
 
-  const retry = async (turnId: string) => {
+  /* A focused retry is a new turn like any other retry; the reply it replaces
+     stays in the transcript, so the two can be compared. */
+  const retry = async (turnId: string, { focused = false }: { focused?: boolean } = {}) => {
+    const send = focused ? onRetryFocused : onRetry;
+    if (!send) return;
     setRetrying(turnId);
     try {
-      await onRetry(turnId);
+      await send(turnId);
     } catch (e) {
       setComposerError(e instanceof Error ? `Retry failed: ${e.message}` : 'Retry failed.');
     } finally {
@@ -991,6 +1000,34 @@ export function ChatView({
                       <MessageBarBody>{n.message}</MessageBarBody>
                     </MessageBar>
                   ))}
+
+                  {/* Non-blocking: the reply above stays as it is. The notice only
+                      offers a second try held to the question; once a retry exists
+                      (focused or not) it is out of date and goes. */}
+                  {t.driftNotice && !dismissedDrift.has(t.id) && !retried.has(t.id) && (
+                    <MessageBar intent="info" layout="multiline" className={styles.notice}>
+                      <MessageBarBody>{t.driftNotice.message}</MessageBarBody>
+                      <MessageBarActions>
+                        {onRetryFocused && (
+                          <Button
+                            size="small"
+                            icon={<ArrowClockwiseRegular />}
+                            disabled={retrying === t.id}
+                            onClick={() => retry(t.id, { focused: true })}
+                          >
+                            Retry focused
+                          </Button>
+                        )}
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          onClick={() => setDismissedDrift((prev) => new Set(prev).add(t.id))}
+                        >
+                          Dismiss
+                        </Button>
+                      </MessageBarActions>
+                    </MessageBar>
+                  )}
 
                   {/* layout="multiline" is load-bearing: provider errors are
                       full sentences, and MessageBar's default single-line

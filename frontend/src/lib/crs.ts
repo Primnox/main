@@ -378,6 +378,16 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         notices: [...(t.notices ?? []), { code: e.payload.code, message: e.payload.message }],
       })) };
 
+    case 'drift.notice':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        driftNotice: {
+          message: String(e.payload.message ?? ''),
+          checks: Array.isArray(e.payload.checks) ? e.payload.checks.map(String) : [],
+          reasons: Array.isArray(e.payload.reasons) ? e.payload.reasons.map(String) : [],
+        },
+      })) };
+
     case 'question.resolved':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
@@ -881,6 +891,9 @@ export const api = {
     fetch(`${API}/conversations/${conversationId}/computer`, { method: 'DELETE' }).then(json),
   /** §5.2.3 — creates a new turn referencing the failed one, never reopens it. */
   retry: (turnId: string) => fetch(`${API}/turns/${turnId}/retry`, { method: 'POST' }).then(json),
+  /** Same question again, held to what was asked. A new turn, like retry. */
+  retryFocused: (turnId: string) =>
+    fetch(`${API}/turns/${turnId}/retry-focused`, { method: 'POST' }).then(json),
 
   health: () => fetch(`${API}/health`).then(json),
 
