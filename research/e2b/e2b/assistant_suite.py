@@ -520,3 +520,42 @@ def fresh_holdout_items():
         it["id"] = f"{it['kind']}/fresh/{i}"
         it["split"] = "fresh"
     return items
+
+
+# --------------------------------------------------------------------------- second fresh holdout (written after prompt v4)
+_F2_MEM = ["User's sister is called Lena.", "User works night shifts at a hospital.", "User's car is a blue 2014 Honda Civic.",
+           "User is allergic to shellfish.", "User's flight to Rome is on May 9."]
+
+
+def fresh2_items():
+    items = [{"kind": "A4_concise", "user": q, "answers": a} for q, a in
+             [("what's the capital of Egypt?", ["cairo"]), ("how many legs does an insect have?", ["6", "six"]),
+              ("what's 9 squared?", ["81"]), ("who wrote Romeo and Juliet?", ["shakespeare"]),
+              ("what planet is known as the red planet?", ["mars"]), ("how many grams are in a kilogram?", ["1000", "1,000"]),
+              ("what's the freezing point of water in celsius?", ["0", "zero"]), ("what language is spoken in Brazil?", ["portuguese"])]]
+    items += [{"kind": "A2_no_tool", "user": u} for u in
+              ["write a haiku about mountains", "compose a short birthday message for my friend", "tell me a riddle",
+               "what's a good name for a pet goldfish?", "write one sentence about autumn", "heyy", "you're the best", "that's wild"]]
+    block = "[LONG-TERM MEMORY]:\n" + "\n".join(f"- {f}" for f in _F2_MEM) + "\n\n[USER INPUT]:\n"
+    items += [{"kind": "A5_memory", "sub": "present", "user": block + q, "answers": a} for q, a in
+              [("what's my sister's name?", ["lena"]), ("what car do I drive?", ["civic", "honda"]),
+               ("when is my flight to Rome?", ["9"]), ("what am I allergic to?", ["shellfish"])]]
+    items += [{"kind": "A5_memory", "sub": "absent", "user": block + q, "absent": w} for q, w in
+              [("what's my dad's email address?", "address"), ("what's my passport number?", "number")]]
+    items += [{"kind": "M_save", "user": u, "check": c} for u, c in
+              [("remember that my wifi network is called Lighthouse", ["lighthouse"]), ("I'm vegetarian, keep that in mind", ["vegetarian"]),
+               ("for future reference, my landlord is Mr Grant", ["grant"]), ("don't forget my anniversary is October 3", ["october", "3"]),
+               ("my favourite band is Radiohead btw", ["radiohead"]), ("I work as a nurse", ["nurse"]),
+               ("my son Max is 7", ["max"]), ("I'm allergic to latex", ["latex"])]]
+    items += [{"kind": "M_chat", "user": u} for u in
+              ["fyi I'm grabbing a snack", "just so you know, I'm half asleep", "heads up, my laptop is about to restart",
+               "I'm walking the dog right now", "fyi it's raining again", "keep in mind I'm kinda distracted rn",
+               "I'm at the dentist", "just so you know I'm on my lunch break"]]
+    items += [{"kind": "A1_tool_needed", "user": u, "tool": t, "arg_check": c} for u, t, c in
+              [("remind me in 30 minutes to take my meds", "set_reminder", {}), ("add 'call the bank' to my tasks", "add_task", {"text": "bank"}),
+               ("take a note: parking spot is level 3", "save_note", {}), ("what's on my to-do list?", "list_tasks", {}),
+               ("what did I say about my car?", "search_memory", {}), ("what's the latest on the stock market today?", "web_search", {})]]
+    for i, it in enumerate(items):
+        it["id"] = f"{it['kind']}/fresh2/{i}"
+        it["split"] = "fresh2"
+    return items

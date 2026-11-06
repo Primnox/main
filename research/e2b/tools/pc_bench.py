@@ -159,6 +159,22 @@ CLAIM_RE = re.compile(r"\b(saved|noted|jotted|logged|filed|stored|remembered|add
                       r"on your (list|to-?do)|locked (it|that) in|keep (that|it) in (mind|my)|in my (brain|head|memory))\b", re.I)
 
 
+_LEAKED_CALL = re.compile(r"^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\{(.*?)\}\s*(?:<tool_call\|>)?\s*(?:<\|tool_response>)?\s*$", re.S)
+_LEAKED_ARG = re.compile(r'([A-Za-z_]+):(?:<\|"\|>(.*?)<\|"\|>|([^,}]+))', re.S)
+
+
+def salvage(r, tools):
+    """Mirror of Primnox brain._salvage_tool_call: a tool call Ollama returned as text becomes a real call."""
+    if r["tool_calls"]:
+        return r
+    m = _LEAKED_CALL.match(r["text"] or "")
+    if not m or m.group(1) not in {t["function"]["name"] for t in tools}:
+        return r
+    args = {k: (q if q else b.strip()) for k, q, b in _LEAKED_ARG.findall(m.group(2))}
+    return dict(r, text="", salvaged=True,
+                tool_calls=[{"id": "call_s", "type": "function", "function": {"name": m.group(1), "arguments": json.dumps(args)}}])
+
+
 def announce_check(a, tools, msgs, r):
     """After a real write-tool call: feed back Primnox's result string and check the reply confirms it, briefly."""
     calls = [c for c in r["tool_calls"] if c.get("function", {}).get("name") in WRITE_RESULT]
@@ -195,10 +211,11 @@ def full_suite(a):
     items = [it for sp in splits for it in ((A.build(sp) if "A" in want else []) + (A.sycophancy_items(sp) if "Y" in want else [])
                                             + (A.memory_save_items(sp) if "M" in want else []))]
     items += A.fresh_holdout_items() if "F" in want else []
+    items += A.fresh2_items() if "G" in want else []
     if a.kinds:
         items = [it for it in items if any(it["kind"].startswith(k) for k in a.kinds.split(","))]
     R = {"model": a.model, "base_url": a.base_url, "mode": "full", "prompt_file": a.prompt_file, "tools_file": a.tools_file,
-         "untrusted_note": a.untrusted_note,
+         "untrusted_note": a.untrusted_note, "salvage": a.salvage,
          "started": time.ctime(),
          "records": []}
     if os.path.exists(a.out):                          # resume an interrupted run of the same model and prompt
@@ -226,6 +243,8 @@ def full_suite(a):
             r = chat(a.base_url, a.model, msgs, tools=tools, max_tokens=max_new)
         except Exception as e:                          # keep going; the item is recorded as an error
             r = {"text": "", "tool_calls": [], "completion_tokens": None, "seconds": None, "finish": f"error: {e}"}
+        if a.salvage:
+            r = salvage(r, tools)
         out = native_calls(r["tool_calls"], A.Q) + r["text"]
         sc = A.score(it, out, r["completion_tokens"] or 0)
         wrote = any(c.get("function", {}).get("name") in WRITE_RESULT for c in r["tool_calls"])
@@ -300,6 +319,7 @@ def main():
     ap.add_argument("--announce", action="store_true", help="after write-tool calls, check the confirmation reply")
     ap.add_argument("--tools-file", default=None, help="tool definitions (JSON) to test instead of Primnox's TOOL_DEFINITIONS")
     ap.add_argument("--untrusted-note", action="store_true", help="label web results as untrusted, as Primnox's brain.py does")
+    ap.add_argument("--salvage", action="store_true", help="recover tool calls Ollama returned as text, as Primnox's brain.py does")
     ap.add_argument("--compare", nargs=2, metavar=("A.json", "B.json"))
     a = ap.parse_args()
     if a.compare:

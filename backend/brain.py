@@ -356,6 +356,24 @@ HONESTY_NUDGE = ("[PRIMNOX CHECK] Nothing was saved: no tool was called. If my l
                  "tool, rewrite your reply without saying you saved or will remember anything. Do not mention this check.")
 
 
+TOOL_NAMES = {t["function"]["name"] for t in TOOL_DEFINITIONS}
+_LEAKED_CALL = re.compile(r"^\s*(?:<\|tool_call>)?\s*(?:call:)?\s*([a-z_]+)\{(.*?)\}\s*(?:<tool_call\|>)?\s*(?:<\|tool_response>)?\s*$", re.S)
+_LEAKED_ARG = re.compile(r'([A-Za-z_]+):(?:<\|"\|>(.*?)<\|"\|>|([^,}]+))', re.S)
+
+
+def _salvage_tool_call(content):
+    """Ollama sometimes fails to parse a Gemma 4 tool call and returns it as text, e.g.
+    'search_memory{query:<|"|>dog<|"|>}<tool_call|>'. Turn that back into a real call instead of showing it."""
+    m = _LEAKED_CALL.match(content or "")
+    if not m or m.group(1) not in TOOL_NAMES:
+        return None
+    args = {}
+    for k, quoted, bare in _LEAKED_ARG.findall(m.group(2)):
+        v = quoted if quoted else bare.strip()
+        args[k] = int(v) if v.isdigit() else v
+    return {"function": {"name": m.group(1), "arguments": args}}
+
+
 def _ollama_post(base_url, body, timeout=300):
     resp = requests.post(f"{base_url}/api/chat", json=body, timeout=timeout)
     if resp.status_code != 200 and "think" in body and "think" in resp.text.lower():
@@ -383,6 +401,11 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
             msg = resp.json().get("message", {}) or {}
             calls = msg.get("tool_calls") or []
             content = (msg.get("content") or "").strip()
+            if not calls and step < max_steps:
+                leaked = _salvage_tool_call(content)
+                if leaked:
+                    log.warning(f"salvaged a tool call Ollama returned as text: {leaked['function']['name']}")
+                    calls, content = [leaked], ""
             if calls:
                 messages.append({"role": "assistant", "content": content, "tool_calls": calls})
                 for c in calls:
