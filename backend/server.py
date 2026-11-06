@@ -1177,6 +1177,17 @@ async def get_conversations():
 
 @app.get("/api/onboarding/scan")
 async def scan_onboarding():
+    # the folder walk and the AI call block for seconds; run them off the event loop so the app stays live
+    return await asyncio.to_thread(_scan_onboarding_sync)
+
+
+SCAN_SCHEMA = {"type": "object", "required": ["topics", "communication_style", "knowledge_areas"],
+               "properties": {"topics": {"type": "array", "items": {"type": "string"}},
+                              "communication_style": {"type": "array", "items": {"type": "string"}},
+                              "knowledge_areas": {"type": "array", "items": {"type": "string"}}}}
+
+
+def _scan_onboarding_sync():
     import os
     from pathlib import Path
     import getpass
@@ -1258,17 +1269,14 @@ async def scan_onboarding():
     # Use LLM to infer the rest of the profile dynamically
     prompt = f"Given these projects: {', '.join(projects)} and skills: {', '.join(skills)}, infer 3 topics, 2 communication_styles, and 3 knowledge_areas. Output ONLY valid JSON matching this schema: {{\"topics\": [], \"communication_style\": [], \"knowledge_areas\": []}}"
     try:
-        response = think(prompt)
+        from brain import parse_json_reply
+        response = think(prompt, system_override="You infer a person's interests from their projects. Reply with one JSON object only.",
+                         json_schema=SCAN_SCHEMA)
         # think() returns an OpenAI-compatible dict — extract the text content first
         content = response.get("choices", [{}])[0].get("message", {}).get("content", "")
         if not content:
             raise ValueError("Empty LLM response")
-        # Strip markdown code fences if the model wrapped the JSON
-        if "```json" in content:
-            content = content.split("```json")[1].split("```")[0].strip()
-        elif "```" in content:
-            content = content.split("```")[1].split("```")[0].strip()
-        llm_data = json.loads(content)
+        llm_data = parse_json_reply(content)
     except Exception:
         llm_data = {
             "topics": ["Software Development", "System Architecture", "Open Source"],

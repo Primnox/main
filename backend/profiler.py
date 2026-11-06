@@ -1,26 +1,16 @@
-import json
-import os
-from pathlib import Path
 from logger import get_logger
 from brain import think
 from memory import list_memories
 
 log = get_logger("profiler")
 
-SETTINGS_DIR = Path(os.getenv("APPDATA", "")) / "primnox_extension"
-SETTINGS_FILE = SETTINGS_DIR / "settings.json"
+from settings_manager import load_settings, save_settings   # the same settings file as the rest of Primnox
 
-def load_settings():
-    if SETTINGS_FILE.exists():
-        try:
-            return json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            return {}
-    return {}
-
-def save_settings(settings):
-    SETTINGS_DIR.mkdir(parents=True, exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(settings, indent=4), encoding="utf-8")
+PROFILE_SCHEMA = {"type": "object", "required": ["occupation", "learning_style", "current_projects", "recommended_notes_style"],
+                  "properties": {"occupation": {"type": "string"}, "learning_style": {"type": "string"},
+                                 "current_projects": {"type": "array", "items": {"type": "string"}},
+                                 "recommended_notes_style": {"type": "string"}}}
+PROFILER_ROLE = "You are a careful profiler. You read notes about a person and reply with one JSON object only."
 
 def run_background_profiler():
     """
@@ -54,7 +44,7 @@ User Memories:
 Respond with ONLY raw JSON. No markdown fences.
 '''
         
-        result = think(prompt)
+        result = think(prompt, system_override=PROFILER_ROLE, json_schema=PROFILE_SCHEMA)
         if "error" in result:
             log.error(f"Profiler brain error: {result['error']}")
             return None
@@ -64,16 +54,9 @@ Respond with ONLY raw JSON. No markdown fences.
             log.error("Profiler failed: No content returned from brain.")
             return None
         
-        # Strip markdown fences if AI included them anyway
-        if content.startswith("```json"):
-            content = content[7:]
-        if content.startswith("```"):
-            content = content[3:]
-        if content.endswith("```"):
-            content = content[:-3]
-            
-        profile_data = json.loads(content.strip())
-        
+        from brain import parse_json_reply
+        profile_data = parse_json_reply(content)
+
         settings = load_settings()
         
         # Merge with existing onboarding_profile

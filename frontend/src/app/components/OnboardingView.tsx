@@ -317,18 +317,32 @@ const Step6Learning = ({ next, activity, profile, scanEnvironment, setProfile }:
   const [progress, setProgress] = useState(0);
   const [stream, setStream] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // The live activity feed updates constantly. It is read through a ref so the effect below does not restart
+  // on every update (that reset the progress bar and fired the backend scan again and again).
+  const activityRef = useRef<any[]>(activity || []);
+  activityRef.current = activity || [];
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  const scanStarted = useRef(false);
+  const doneRef = useRef(false);
 
   useEffect(() => {
     let p = 0;
-    let isDone = false;
-    
+    const finish = (msg: string | null) => {
+      doneRef.current = true;
+      setProgress(100);
+      if (msg) setStream(prev => [...prev, msg].slice(-10));
+      setTimeout(() => nextRef.current(), 1500);
+    };
+
     // Fake progress that slows down as it gets closer to 99%
     const interval = setInterval(() => {
-      if (isDone) return;
+      if (doneRef.current) return;
       p += (99 - p) * 0.1;
       setProgress(Math.min(99, p));
-      
-      const randomAct = activity.length > 0 ? activity[Math.floor(Math.random() * activity.length)] : null;
+
+      const live = activityRef.current;
+      const randomAct = live.length > 0 ? live[Math.floor(Math.random() * live.length)] : null;
       let logMsg = "Scanning system environment...";
       if (randomAct) {
          const name = randomAct.window || randomAct.app || "System Process";
@@ -339,34 +353,30 @@ const Step6Learning = ({ next, activity, profile, scanEnvironment, setProfile }:
       if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }, 200);
 
-    // Run the actual backend scan
-    if (scanEnvironment) {
-      scanEnvironment()
-        .then((data: any) => {
-          isDone = true;
-          setProgress(100);
-          if (data && data.projects) {
-            setProfile(data);
-            setStream(prev => [...prev, '> Scan Complete: Real data acquired!'].slice(-10));
-          } else {
-            setStream(prev => [...prev, '> Environment mapped.'].slice(-10));
-          }
-          setTimeout(next, 1500);
-        })
-        .catch(() => {
+    // Run the actual backend scan, once
+    if (!scanStarted.current) {
+      scanStarted.current = true;
+      if (scanEnvironment) {
+        scanEnvironment()
+          .then((data: any) => {
+            if (data && data.projects) {
+              setProfile(data);
+              finish('> Scan Complete: Real data acquired!');
+            } else {
+              finish('> Environment mapped.');
+            }
+          })
           // Backend unreachable — just move on with defaults
-          isDone = true;
-          setProgress(100);
-          setStream(prev => [...prev, '> Using default profile — configure later in Settings.'].slice(-10));
-          setTimeout(next, 1500);
-        });
-    } else {
-      // No scanner available — advance after a short delay
-      setTimeout(() => { isDone = true; setProgress(100); next(); }, 2000);
+          .catch(() => finish('> Using default profile — configure later in Settings.'));
+      } else {
+        // No scanner available — advance after a short delay
+        setTimeout(() => finish(null), 2000);
+      }
     }
 
     return () => clearInterval(interval);
-  }, [activity, next, scanEnvironment, setProfile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.05 }} className="flex flex-col gap-8 h-[60vh]">

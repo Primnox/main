@@ -121,7 +121,21 @@ def transcribe(audio_bytes):
         log.error(f"Transcription crash: {e}", exc_info=True)
         return {"error": str(e)}
 
-def think(prompt, context=None, image_base64=None, messages=None, system_override=None):
+def parse_json_reply(content):
+    """JSON from a model reply: plain, fenced in ``` or with chatter around the first {...} object."""
+    content = (content or "").strip()
+    try:
+        return json.loads(content)
+    except Exception:
+        pass
+    m = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", content, re.S) or re.search(r"(\{.*\})", content, re.S)
+    if m:
+        return json.loads(m.group(1))
+    raise ValueError("no JSON object in the reply")
+
+
+def think(prompt, context=None, image_base64=None, messages=None, system_override=None, json_schema=None):
+    """json_schema: ask for JSON matching this schema (Ollama enforces it; Groq/OpenAI use JSON mode)."""
     """
     Primnox Thinking Engine (Dynamic Routing)
     Supports Groq, OpenAI, and Anthropic.
@@ -188,7 +202,8 @@ def think(prompt, context=None, image_base64=None, messages=None, system_overrid
                     "messages": [
                         {"role": "system", "content": system_content},
                         {"role": "user", "content": msg_content}
-                    ]
+                    ],
+                    **({"response_format": {"type": "json_object"}} if json_schema else {})
                 },
                 timeout=20
             )
@@ -250,6 +265,7 @@ def think(prompt, context=None, image_base64=None, messages=None, system_overrid
                 with GATE.slot("background"):
                     resp = _ollama_post(ollama_url, {
                     "model": ollama_model, "stream": False, "keep_alive": settings.get("ollama_keep_alive", "30m"),
+                    **({"format": json_schema} if json_schema else {}),
                     "think": bool(settings.get("ollama_think", False)),
                     "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384))},
                     "messages": [
@@ -300,7 +316,8 @@ def think(prompt, context=None, image_base64=None, messages=None, system_overrid
                         "messages": [
                             {"role": "system", "content": system_content},
                             {"role": "user", "content": msg_content}
-                        ]
+                        ],
+                        **({"response_format": {"type": "json_object"}} if json_schema else {})
                     },
                     timeout=20
                 )
