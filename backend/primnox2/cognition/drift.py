@@ -255,12 +255,17 @@ def _gated(call: Callable) -> Callable:
 
 def chat_judges(call: Callable, question: str, reply: str, facts: list[str], *,
                 timeout_s: float) -> list[Result]:
-    answers = _said(judge(call, "answers", ANSWERS_SYSTEM, f"Question: {question}\n\nReply: {reply}",
-                          timeout_s=timeout_s),
+    # The answers judge sees the facts too. Without them, a reply that used one ("each
+    # sprint is 2 weeks") read as an assumption the question never gave, and was failed:
+    # every clean reply flagged in the real-model run (scripts/drift_chat_l3) was this.
+    shown = "\n".join(f"- {f}" for f in facts)
+    asked = f"Question: {question}\n\nReply: {reply}"
+    if facts:
+        asked = f"Known from earlier in this conversation (the reply may use these):\n{shown}\n\n{asked}"
+    answers = _said(judge(call, "answers", ANSWERS_SYSTEM, asked, timeout_s=timeout_s),
                     "The reply does not address the question.")
     if not facts:
         return [answers, Result("contradiction", None, "not judged: no facts are established in this conversation")]
-    shown = "\n".join(f"- {f}" for f in facts)
     contradiction = _said(judge(call, "contradiction", CONTRADICTION_SYSTEM,
                                 f"Facts:\n{shown}\n\nReply: {reply}", timeout_s=timeout_s),
                           "The reply contradicts a fact established in this conversation.")

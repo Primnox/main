@@ -65,6 +65,20 @@ the rest are **held-out** (120). Only held-out numbers count.
   one message is most likely to be wrong); detection rate on each seeded set,
   with Wilson intervals; `not judged` rate; time per judged turn (median, p90).
 
+## Version 2 (added 2026-11-06, before its runs)
+
+Version 1 did not meet the bar: 5/119 held-out clean replies flagged, 95 %
+Wilson [1.8, 9.5] %, the same in runs A and B (`results/report.md`). The dev
+reasons showed one cause: the answers judge saw only the question and the
+reply, so a reply that used a conversation fact ("each sprint is 2 weeks")
+read as an assumption. Version 2 gives the answers judge the same facts the
+contradiction judge sees; nothing else changes.
+
+It was designed from the dev reasons only. The held-out per-category counts
+of version 1 had been seen (all five flags from the answers judge, three in
+`stated_value`); no held-out reason was read. Same sets, same labels, same
+decision rule, scored once as runs `v2A` and `v2B` (`results/report-v2.md`).
+
 ## Run it
 
 ```bash

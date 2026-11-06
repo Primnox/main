@@ -58,6 +58,30 @@ def test_the_contradiction_check_needs_facts_and_says_so_when_there_are_none():
     assert results[1].failed and "contradicts a fact" in results[1].detail
 
 
+def _seeing(seen: list):
+    def call(messages, schema, **kw):
+        seen.append(messages)
+        return JsonResult({"verdict": "pass", "why": "ok"}, None, "", 1, 1, "fake")
+    return call
+
+
+def test_the_answers_judge_sees_the_facts_a_reply_may_rely_on():
+    # Measured on the real model (scripts/drift_chat_l3): without them, a reply that used
+    # "each sprint is 2 weeks" was judged to assume details the question never gave.
+    seen: list = []
+    drift.chat_judges(_seeing(seen), "What's the area?", "The area is 28.", ["width = 7", "height = 4"],
+                      timeout_s=5)
+    answers = seen[0][1]["content"]
+    assert "- width = 7" in answers and "- height = 4" in answers
+    assert answers.endswith("Question: What's the area?\n\nReply: The area is 28.")
+
+
+def test_without_facts_the_answers_judge_sees_only_the_question_and_the_reply():
+    seen: list = []
+    drift.chat_judges(_seeing(seen), "q?", "a.", [], timeout_s=5)
+    assert seen[0][1]["content"] == "Question: q?\n\nReply: a."
+
+
 # ── after a turn ─────────────────────────────────────────────────────────────
 def test_a_failed_check_records_the_turn_and_says_so(convo, notices):
     turn = turns.create_turn(convo, "what is 2+2?")

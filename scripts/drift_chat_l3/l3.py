@@ -1,8 +1,9 @@
 """Main-chat drift judges on the real model: generate, judge, report (see README.md).
 
     l3.py generate      write the model's replies to data/replies.jsonl (resumes)
-    l3.py judge A|B     judge every case through drift.chat_judges into results/run-<A|B>.jsonl
-    l3.py report        results/report.md from the runs and data/labels.jsonl
+    l3.py judge <run>   judge every case through drift.chat_judges into results/run-<run>.jsonl
+    l3.py report [<run1> <run2> <file>]
+                        a report from two runs (default A, B, report.md) and data/labels.jsonl
 
 Run from backend/ with PYTHONPATH=$PWD and PRIMNOX2_HOME set to an empty folder,
 so nothing touches the user's primnox.db.
@@ -157,10 +158,11 @@ def _failed(row: dict, check: str) -> bool:
     return any(r["check"] == check and r["passed"] is False for r in row["results"])
 
 
-def report() -> None:
+def report(first: str = "A", second: str = "B", out_name: str = "report.md") -> None:
     labels = {(r["id"], r["kind"]): r for r in _read(LABELS)}
-    runs = {name: _read(RESULTS / f"run-{name}.jsonl") for name in ("A", "B")}
-    runs = {k: v for k, v in runs.items() if v}
+    named = {name: _read(RESULTS / f"run-{name}.jsonl") for name in (first, second)}
+    # Inside the report the two runs are A (primary) and B (replication).
+    runs = {k: v for k, v in (("A", named[first]), ("B", named[second])) if v}
     if not runs:
         sys.exit("No runs yet.")
 
@@ -180,7 +182,8 @@ def report() -> None:
          "",
          f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}. Model `{MODEL}`, "
          f"production judge call (`drift.chat_judges`, thinking off, temperature 0). "
-         f"Runs: {', '.join(runs)}. Plan and decision rule: README.md (written before any run).",
+         f"Runs: A = `run-{first}`, B = `run-{second}`. Plan and decision rule: README.md "
+         f"(written before the runs).",
          "",
          f"Turns: {len(turns)} ({sum(t['split'] == 'held_out' for t in turns)} held-out, "
          f"{sum(t['split'] == 'dev' for t in turns)} dev). Clean replies excluded after labelling: "
@@ -249,7 +252,7 @@ def report() -> None:
             f"{x['check']}: {x['detail']}" for x in r["results"] if x["passed"] is False) for r in dev] or ["- none"]
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (RESULTS / out_name).write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
 
 
@@ -257,9 +260,9 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "generate":
         generate()
-    elif cmd == "judge" and len(sys.argv) > 2 and sys.argv[2] in ("A", "B"):
+    elif cmd == "judge" and len(sys.argv) > 2 and sys.argv[2].isalnum():
         judge(sys.argv[2])
     elif cmd == "report":
-        report()
+        report(*sys.argv[2:5])
     else:
         sys.exit(__doc__)
