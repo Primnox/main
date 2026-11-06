@@ -89,6 +89,7 @@ const useStyles = makeStyles({
   paperMeta: { display: 'flex', justifyContent: 'space-between', fontFamily: 'Geist, sans-serif', fontWeight: 600, fontSize: '10px', letterSpacing: '.08em', textTransform: 'uppercase', color: v('paperMeta') },
   paperTitle: { marginTop: '8px', font: "600 15px/20px Charter, 'Iowan Old Style', Georgia, serif", overflowWrap: 'anywhere' },
   paperText: { margin: '8px 0 0', font: "13px/20px Charter, 'Iowan Old Style', Georgia, serif" },
+  paperOpen: { marginTop: '8px', padding: 0, border: 0, background: 'none', color: v('brandText'), fontSize: '12px', cursor: 'pointer', textDecoration: 'underline' },
   paperMark: { color: 'inherit', backgroundColor: v('paperMark'), boxShadow: `inset 0 -2px ${v('paperMarkLine')}` },
   // ── branch ──
   branchHead: { display: 'flex', alignItems: 'center', columnGap: '8px' },
@@ -298,6 +299,8 @@ export type Citation = {
   where: string;
   /* The page as the lesson was given it, to show the quote in. */
   context: string | null;
+  /* The document the quote came from, to open it in the app's preview. */
+  assetId: string;
 };
 
 /* Where a citation came from: the document and page among the course
@@ -310,6 +313,7 @@ export function citationOf(material: StudyMaterialPage[] | undefined, src: Study
     name: page?.name ?? null,
     where: unit === 'page' ? `p.${src.page}` : `${unit} ${src.page}`,
     context: page && page.page === src.page ? page.text : null,
+    assetId: src.asset_id,
   };
 }
 
@@ -333,7 +337,7 @@ export function excerptAround(context: string, quote: string, radius = 160): [st
   return [before, text.slice(at, end), after];
 }
 
-export function SourceExcerpt({ quote, name, where, context }: { quote: string } & Citation) {
+export function SourceExcerpt({ quote, name, where, context, assetId, onOpen }: { quote: string; onOpen?: (assetId: string, name: string) => void } & Citation) {
   const s = useStyles();
   const around = context ? excerptAround(context, quote) : null;
   return (
@@ -343,6 +347,12 @@ export function SourceExcerpt({ quote, name, where, context }: { quote: string }
       <p className={s.paperText}>
         {around ? <>{around[0]}<mark className={s.paperMark}>{around[1]}</mark>{around[2]}</> : <mark className={s.paperMark}>{quote}</mark>}
       </p>
+      {onOpen && name && (
+        <button type="button" className={s.paperOpen} onClick={() => onOpen(assetId, name)}
+          aria-label={`Open ${name} (${where})`}>
+          Open document
+        </button>
+      )}
     </article>
   );
 }

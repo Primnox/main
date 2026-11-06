@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { PrimnoxFluentProvider, sampleAvlLesson } from '@primnox/ui';
-import { BranchCard, LessonPathCard, StartLessonCard, StatusCard } from '../src/app/views/study/StudyCards';
+import { BranchCard, LessonPathCard, SourceExcerpt, StartLessonCard, StatusCard, citationOf } from '../src/app/views/study/StudyCards';
 import { AskBar, CanvasToolbar, CodeLesson } from '../src/app/views/study/StudyBars';
 import { BOARD_W, fitView } from '../src/app/views/study/StudyCanvas';
 import type { LessonBranch, LessonSummary } from '../src/lib/crs';
@@ -167,5 +167,28 @@ describe('starting and writing a lesson', () => {
     expect(screen.getByText(/Computed step by step, so every state is right: AVL trees/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Choose a local model' }));
     expect(onManageModels).toHaveBeenCalled();
+  });
+});
+
+describe('source excerpt', () => {
+  const material = [{ asset_id: 'as_41', page: 309, unit: 'page', name: 'Algorithms.pdf', text: 'The balance is the left height minus the right height.' }];
+
+  it('keeps the document a quote came from, so the learner can open it', () => {
+    const c = citationOf(material as never, { asset_id: 'as_41', page: 309, quote: 'left height minus the right height' } as never);
+    expect(c.assetId).toBe('as_41');
+    expect(c.name).toBe('Algorithms.pdf');
+    expect(c.where).toBe('p.309');
+  });
+
+  it('opens the document it quotes, and says which one', () => {
+    const onOpen = vi.fn();
+    wrap(<SourceExcerpt quote="left height" assetId="as_41" name="Algorithms.pdf" where="p.309" context={null} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Algorithms.pdf (p.309)' }));
+    expect(onOpen).toHaveBeenCalledWith('as_41', 'Algorithms.pdf');
+  });
+
+  it('offers no open action where there is no handler or no document name', () => {
+    wrap(<SourceExcerpt quote="x" assetId="as_41" name={null} where="p.1" context={null} onOpen={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /Open/ })).toBeNull();
   });
 });

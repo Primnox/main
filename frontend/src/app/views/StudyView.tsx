@@ -17,6 +17,7 @@ import {
 } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
+import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
 import {
   BranchCard,
@@ -193,6 +194,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const [keeping, setKeeping] = useState<LessonState | null>(null);
   // The step the last question was asked from, until the learner is back on it.
   const [returnStep, setReturnStep] = useState<number | null>(null);
+  // A source document open in the app's preview (read-only).
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const refresh = useCallback(async () => {
@@ -832,7 +835,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           )}
           {cited.map((src, i) => (
             <div key={`${src.asset_id}:${src.page}:${i}`} data-canvas-item="source" data-source-card={i === 0 ? '' : undefined}>
-              <SourceExcerpt quote={src.quote} {...citationOf(lesson?.material, src)} />
+              <SourceExcerpt quote={src.quote} {...citationOf(lesson?.material, src)}
+                onOpen={(assetId, name) => setPreview({ id: assetId, name })} />
             </div>
           ))}
         </div>
@@ -878,6 +882,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           />
         ))}
       </StudyCanvas>
+      <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
     </div>
   );
 }
