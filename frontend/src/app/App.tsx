@@ -10,6 +10,7 @@ import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { LibraryView } from './views/LibraryView';
+import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
 import { useWindowWidth } from './useWidth';
 
@@ -109,6 +110,8 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
+  // Study puts its breadcrumb and model chip in the title bar, as the board does.
+  const [studyTitle, setStudyTitle] = useState<React.ReactNode>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -194,7 +197,10 @@ function Shell() {
     else newChat();
   }, [conversationsLoaded, conversations, openConversation, newChat]);
 
+  // Clicking Study while already in it goes back to the Study home.
+  const [studyHome, setStudyHome] = useState(0);
   const navigate = (view: RailView) => {
+    if (view === 'study' && activeView === 'study') setStudyHome((n) => n + 1);
     setSettingsOpen(false);
     setActiveView(view);
     setRailOverlay(false);
@@ -256,6 +262,7 @@ function Shell() {
   return (
     <div className={styles.frame}>
       <FluentTitleBar
+        center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={
           <>
             <UsageButton onOpenConversation={goToConversation} />
@@ -336,6 +343,15 @@ function Shell() {
                 />
               )}
               {activeView === 'library' && <LibraryView />}
+              {activeView === 'study' && <StudyView
+                  onTitle={setStudyTitle}
+                  onSearch={openSearch}
+                  homeSignal={studyHome}
+                  onManageModels={() => {
+                    setSettingsTab('Models');
+                    setSettingsOpen(true);
+                  }}
+                />}
             </>
           )}
         </main>

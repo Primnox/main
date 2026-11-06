@@ -1,0 +1,852 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { makeStyles, mergeClasses } from '@fluentui/react-components';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '@fontsource/geist-mono/600.css';
+import '@fontsource/geist-mono/700.css';
+import {
+  STUDY_FONT,
+  STUDY_MONO,
+  StudyStage,
+  objectLabel,
+  onDeviceFor,
+  studyVar as v,
+  useStudyVars,
+  type StudyObject,
+} from '@primnox/ui';
+import {
+  api,
+  type LessonBranch,
+  type LessonCanvasObject,
+  type LessonDepth,
+  type LessonDetail,
+  type LessonSummary,
+  type ModelProfiles,
+  type CourseSource,
+  type StudyCourse,
+} from '../../lib/crs';
+import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
+import {
+  BranchCard,
+  ConceptsCard,
+  LessonPathCard,
+  OutsideCard,
+  SourceExcerpt,
+  StartLessonCard,
+  StatusCard,
+  StickyNote,
+  citationOf,
+  type ConceptLine,
+} from './study/StudyCards';
+import { AskBar, CanvasToolbar, CodeLesson, TextLesson, type LessonFormat } from './study/StudyBars';
+import { snippetFor } from './study/codeSnippets';
+import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
+import { StudyCourseForm } from './study/StudyCourseForm';
+import { StudyMaterialPicker } from './study/StudyMaterialPicker';
+
+/* The Study screen: the design board's Home, then its lesson canvas, with
+ * real lessons.
+ *
+ * Positions are the board's, in canvas units: the lesson path at the left
+ * edge, the lesson card and its prediction in the middle, branches and related
+ * concepts to the right, notes beyond them. The canvas pans and zooms, so a
+ * narrow window shows the same layout smaller rather than a different one.
+ *
+ * A lesson is written once and kept: reopening resumes at the saved step with
+ * earlier answers in place. While the model writes, the lesson is polled and
+ * new beats join the card as they are saved.
+ */
+
+const POLL_MS = 1500;
+const STEP_SAVE_MS = 500;
+const LAST_LESSON_KEY = 'primnox.study.lastLesson';
+
+const COL = {
+  left: { x: 20, y: 76, w: 236 },
+  lesson: { x: 316, y: 76, w: 520 },
+  right: { x: 876, y: 76, w: 300 },
+  note: { x: 1206, y: 92, w: 150, h: 110, gap: 140 },
+};
+const COLUMN_GAP = 24;
+
+const useStyles = makeStyles({
+  page: { display: 'flex', flex: 1, minHeight: 0, minWidth: 0, height: '100%', fontFamily: STUDY_FONT },
+  column: { position: 'absolute', display: 'flex', flexDirection: 'column', rowGap: `${COLUMN_GAP}px` },
+  hint: {
+    position: 'absolute',
+    left: '50%',
+    top: '64px',
+    transform: 'translateX(-50%)',
+    zIndex: 3,
+    padding: '6px 12px',
+    borderRadius: '12px',
+    fontSize: '12px',
+    backgroundColor: v('brandChip'),
+    color: v('brandText'),
+    border: `1px solid ${v('cardBorder')}`,
+  },
+  crumbs: { display: 'flex', alignItems: 'center', columnGap: '8px', fontSize: '13px', color: v('text3'), fontFamily: STUDY_FONT },
+  crumbNow: { color: v('text'), fontWeight: 600 },
+  crumbBack: {
+    pointerEvents: 'auto', border: 0, padding: '2px 4px', margin: '0 -4px', borderRadius: '4px', background: 'transparent',
+    color: v('text3'), font: 'inherit', cursor: 'pointer',
+    ':hover': { color: v('text') },
+    ':focus-visible': { outline: `2px solid ${v('brand')}` },
+  },
+  search: {
+    pointerEvents: 'auto', width: 'min(460px, 36vw)', height: '30px', display: 'flex', alignItems: 'center', columnGap: '8px',
+    padding: '0 12px', borderRadius: '8px', backgroundColor: v('homeCard'), border: `1px solid ${v('homeBorder')}`,
+    color: v('text3'), fontSize: '13px', fontFamily: STUDY_FONT, boxSizing: 'border-box', cursor: 'text', textAlign: 'left',
+    ':hover': { border: `1px solid ${v('line')}` },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
+  },
+  searchText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' },
+  searchKey: { fontFamily: STUDY_MONO, fontSize: '11px' },
+  homeBar: { position: 'relative', display: 'flex', alignItems: 'center' },
+  homeChip: { position: 'absolute', left: 'calc(100% + 16px)' },
+  modelChip: { display: 'inline-flex', alignItems: 'center', columnGap: '6px', height: '24px', padding: '0 10px', fontSize: '12px', color: v('text2') },
+  modelDot: { width: '7px', height: '7px', borderRadius: '50%', backgroundColor: v('brand') },
+  modelDotWarn: { backgroundColor: v('amber') },
+});
+
+/* What a topic builds on and leads to, per engine. A course graph would
+   supply this; until then it is the standard order the topics are taught in. */
+function relatedFor(lesson: LessonDetail['lesson']): { builds: string[]; next: string[] } | null {
+  const engine = lesson?.engine as { name?: string; params?: Record<string, unknown>; ops?: { op?: string; args?: Record<string, unknown> }[] } | null;
+  switch (engine?.name) {
+    case 'avl': return { builds: ['BST ordering', 'Tree height', 'Balance factor'], next: ['Red-black trees'] };
+    case 'search': return { builds: ['Arrays', 'Sorted order'], next: ['Binary search trees'] };
+    case 'graph': return engine.ops?.[0]?.op === 'dfs'
+      ? { builds: ['Graphs', 'Stacks'], next: ['Topological sort'] }
+      : { builds: ['Graphs', 'Queues'], next: ['Shortest paths'] };
+    case 'linear': return engine.params?.kind === 'queue'
+      ? { builds: ['Arrays'], next: ['Breadth-first search'] }
+      : { builds: ['Arrays'], next: ['Recursion'] };
+    case 'sorting': {
+      const algo = engine.ops?.[0]?.args?.algorithm;
+      return algo === 'merge' ? { builds: ['Arrays', 'Recursion'], next: ['Quick sort'] }
+        : algo === 'quick' ? { builds: ['Arrays', 'Recursion'], next: ['Heaps and heapsort'] }
+          : { builds: ['Arrays', 'Comparisons'], next: ['Merge sort'] };
+    }
+    default: return null;
+  }
+}
+
+function modelLabel(model: string): string {
+  const base = model.split(':')[0].split('/').pop() ?? model;
+  const m = base.match(/^([a-z]+)(\d[\d.]*)/i);
+  return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}` : base;
+}
+
+function remembered(): string | null {
+  try { return window.localStorage.getItem(LAST_LESSON_KEY); } catch { return null; }
+}
+
+function remember(id: string | null) {
+  try {
+    if (id) window.localStorage.setItem(LAST_LESSON_KEY, id);
+    else window.localStorage.removeItem(LAST_LESSON_KEY);
+  } catch {
+    // Storage blocked: the lesson just won't reopen by itself next time.
+  }
+}
+
+const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
+
+export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
+  onTitle?: (node: ReactNode | null) => void;
+  /* Opens the app's search, from the search box the home puts in the title bar. */
+  onSearch?: () => void;
+  /* Changes when the rail's Study item is clicked while Study is open. */
+  homeSignal?: number;
+  /* Opens Settings › Models, for when the active model isn't a local one. */
+  onManageModels?: () => void;
+} = {}) {
+  const s = useStyles();
+  const vars = useStudyVars();
+  const canvas = useRef<CanvasApi | null>(null);
+  const askInput = useRef<HTMLInputElement>(null);
+  const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
+  const [courses, setCourses] = useState<StudyCourse[]>([]);
+  const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
+  // The course page open, and the course a new lesson is started in.
+  const [courseId, setCourseId] = useState<string | null>(null);
+  const [startCourse, setStartCourse] = useState<string | null>(null);
+  // The course stays while the dialog fades out, so its title doesn't flip.
+  const [courseForm, setCourseForm] = useState<{ course: StudyCourse | null; open: boolean }>({ course: null, open: false });
+  // The open course's documents (null while they load), and the picker that adds them.
+  const [material, setMaterial] = useState<CourseSource[] | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [rows, setRows] = useState<LessonSummary[] | null>(null);
+  const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
+  const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
+  // A step to open at, for a lesson that is still loading (the home's "Fix").
+  const pendingStep = useRef<number | null>(null);
+  const [builtIn, setBuiltIn] = useState<{ key: string; title: string }[]>([]);
+  const [selected, setSelected] = useState<string | null>(remembered);
+  const [detail, setDetail] = useState<LessonDetail | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [tool, setTool] = useState<CanvasTool>('select');
+  const [format, setFormat] = useState<LessonFormat>('visual');
+  const [selection, setSelection] = useState<string[]>([]);
+  const [connectFrom, setConnectFrom] = useState<string | null>(null);
+  const [models, setModels] = useState<ModelProfiles | null>(null);
+  // Bumped to remount the card at a beat picked from elsewhere on the canvas.
+  const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
+  const stepTimer = useRef<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  const refresh = useCallback(async () => {
+    try {
+      const out = await api.lessons();
+      setRows(out.lessons);
+      setBuiltIn(out.built_in);
+      setRecentAnswers(out.recent_answers ?? []);
+      api.courses().then((c) => { setCourses(c.courses); setSubjects(c.subjects); }).catch(() => undefined);
+      if (!out.lessons.length) setStarting(true);
+    } catch {
+      setRows([]);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { api.models().then(setModels).catch(() => undefined); }, []);
+
+  useEffect(() => {
+    setJump(null);
+    setSelection([]);
+    setConnectFrom(null);
+    remember(selected);
+    if (!selected) { setDetail(null); return; }
+    let live = true;
+    api.lesson(selected)
+      .then((d) => {
+        if (!live) return;
+        const at = pendingStep.current;
+        pendingStep.current = null;
+        if (at !== null && at !== d.current_step) {
+          api.setLessonStep(d.id, at).catch(() => undefined);
+          setDetail({ ...d, current_step: at });
+          setJump({ beat: at, n: 1 });
+        } else {
+          setDetail(d);
+        }
+        setStarting(false);
+      })
+      .catch(() => { if (live) { setDetail(null); setSelected(null); } });
+    return () => { live = false; };
+  }, [selected]);
+
+  const contId = rows ? lessonToContinue(rows)?.id ?? null : null;
+  useEffect(() => {
+    if (screen !== 'home' || !contId || contId === detail?.id) return;
+    let live = true;
+    api.lesson(contId).then((d) => { if (live) setContDetail(d); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [screen, contId, detail?.id]);
+
+  /* While the model writes, poll; each saved beat joins the card. */
+  useEffect(() => {
+    if (!detail || detail.status !== 'generating') return;
+    const id = detail.id;
+    const timer = window.setInterval(async () => {
+      try {
+        const next = await api.lesson(id);
+        setDetail((prev) => (prev && prev.id === id && prev.updated_at === next.updated_at ? prev : next));
+        if (next.status !== 'generating') void refresh();
+      } catch {
+        // A missed poll is retried on the next tick.
+      }
+    }, POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [detail?.id, detail?.status, refresh]);
+
+  /* While a lesson is written, say how long it has taken: a minute of
+     silence reads as broken. */
+  useEffect(() => {
+    if (detail?.status !== 'generating') return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [detail?.status]);
+  const elapsed = detail?.status === 'generating' && detail.created_at
+    ? (() => { const s = Math.max(0, Math.round((now - detail.created_at) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; })()
+    : null;
+
+  // A course's documents are read after they're added; the card says how far
+  // along that is until each one has its pages (or turns out to have none).
+  const materialFor = screen === 'course' ? courseId : null;
+  const stillReading = (material ?? []).some((m) => m.state === 'waiting' || m.state === 'reading');
+  useEffect(() => {
+    if (!materialFor) return;
+    setMaterial(null);
+    api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => setMaterial([]));
+  }, [materialFor]);
+  useEffect(() => {
+    if (!materialFor || !stillReading) return;
+    const timer = window.setInterval(() => {
+      api.courseSources(materialFor).then((r) => setMaterial(r.sources)).catch(() => undefined);
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [materialFor, stillReading]);
+
+  const lesson = detail?.lesson ?? null;
+  const beats = useMemo(() => [...(lesson?.beats ?? [])].sort((a, b) => a.index - b.index), [lesson]);
+  const playable = useMemo(() => (lesson ? { ...lesson, beats } : null), [lesson, beats]);
+  const step = Math.min(detail?.current_step ?? 0, Math.max(beats.length - 1, 0));
+  const generating = detail?.status === 'generating';
+  const branches = detail?.branches ?? [];
+  const notes = detail?.objects ?? [];
+
+  const courseOf = (id: string | null | undefined) => (id ? courses.find((c) => c.id === id) ?? null : null);
+  const crumbCourse = screen === 'course' ? courseOf(courseId)
+    : screen === 'lesson' ? courseOf(starting ? startCourse : detail?.course_id) : null;
+
+  /* The title bar carries the board's breadcrumb and the model chip. */
+  const activeProfile = models?.profiles.find((p) => p.name === models.active) ?? null;
+  const local = activeProfile ? onDeviceFor(activeProfile.kind, activeProfile.base_url) : false;
+  useEffect(() => {
+    if (!onTitle) return;
+    const chip = activeProfile && (
+      <span className={mergeClasses(s.modelChip, screen === 'home' && s.homeChip)}>
+        <span className={mergeClasses(s.modelDot, !local && s.modelDotWarn)} aria-hidden="true" />
+        {local ? `${modelLabel(activeProfile.model)} · on this PC` : 'Study needs a local model'}
+      </span>
+    );
+    onTitle(screen === 'home' ? (
+      <div className={s.homeBar} style={vars}>
+        <button type="button" className={s.search} onClick={onSearch} aria-keyshortcuts="Control+K">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" /><path d="M11 11l3.5 3.5" />
+          </svg>
+          <span className={s.searchText}>Search chats, documents and memory</span>
+          <span className={s.searchKey} aria-hidden="true">Ctrl K</span>
+        </button>
+        {chip}
+      </div>
+    ) : (
+      <div style={{ ...vars, display: 'flex', alignItems: 'center', columnGap: 16 }}>
+        <nav aria-label="Breadcrumb" className={s.crumbs}>
+          <button type="button" className={s.crumbBack} onClick={() => goHome()}>Study</button>
+          {crumbCourse && (
+            <>
+              <span aria-hidden="true">›</span>
+              {screen === 'course'
+                ? <span className={s.crumbNow}>{crumbCourse.code || crumbCourse.name}</span>
+                : <button type="button" className={s.crumbBack} onClick={() => openCourse(crumbCourse.id)}>{crumbCourse.code || crumbCourse.name}</button>}
+            </>
+          )}
+          {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
+        </nav>
+        {chip}
+      </div>
+    ));
+    // goHome only reads setters and refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse]);
+  useEffect(() => () => onTitle?.(null), [onTitle]);
+
+  const objectsHere = useMemo(() => {
+    const map = new Map<string, StudyObject>();
+    for (const frame of beats[step]?.frames ?? []) for (const o of frame.objects) map.set(o.id, o);
+    return map;
+  }, [beats, step]);
+  const label = (id: string) => {
+    const obj = objectsHere.get(id);
+    return obj ? objectLabel(obj) : id;
+  };
+
+  const hereBranches = branches.filter((b) => b.step === step && b.on_topic);
+  const outside = branches.filter((b) => !b.on_topic);
+  /* What a branch hangs from: what the learner asked about, else the first
+     object the answer is about. */
+  const anchorOf = (b: LessonBranch): string | null => b.selected[0] ?? b.refers_to[0] ?? null;
+  /* One answer on a step is joined to its object by a line, as on the board;
+     with several, numbered pins say which answer belongs to which object. */
+  const numbered = hereBranches.length > 1;
+  const pins = useMemo(
+    () => (numbered
+      ? hereBranches.flatMap((b, i) => { const a = anchorOf(b); return a ? [{ id: a, label: String(i + 1) }] : []; })
+      : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [branches, step, numbered],
+  );
+
+  const predictionBeats = beats.filter((b) => b.beat.predict);
+  const answeredSteps = new Set((detail?.attempts ?? []).map((a) => a.step));
+  const initialAnswers = useMemo(() => {
+    const out: Record<number, number> = {};
+    for (const a of detail?.attempts ?? []) if (out[a.step] === undefined) out[a.step] = a.choice;
+    return out;
+    // Per lesson and per remount; the card already holds answers given since.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail?.id, jump?.n]);
+
+  // What the caption at this step quotes, each with the document and page it is from.
+  const cited = (beats.find((b) => b.index === step)?.beat.sources ?? []).slice(0, 3);
+
+  const related = relatedFor(lesson);
+  const studiedTitles = (rows ?? []).filter((r) => r.beats > 0 && r.current_step >= r.beats - 1).map((r) => r.title.toLowerCase());
+  const conceptLines = (names: string[], kind: 'builds' | 'next'): ConceptLine[] =>
+    names.map((name) => {
+      if (kind === 'next') return { name, state: 'next', note: 'Next' };
+      const studied = studiedTitles.some((t) => t.includes(name.toLowerCase().split(' ')[0]));
+      return { name, state: studied ? 'done' : 'now', note: studied ? 'Studied' : 'Not yet' };
+    });
+
+  const firstSignal = useRef(homeSignal);
+  useEffect(() => {
+    if (homeSignal !== firstSignal.current) goHome();
+    // goHome only reads setters and refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [homeSignal]);
+
+  // ── actions ───────────────────────────────────────────────────────────────
+  const goHome = () => {
+    setScreen('home');
+    setTool('select');
+    void refresh();
+  };
+
+  const openLesson = (id: string, at?: number) => {
+    setStarting(false);
+    setFormat('visual');
+    setScreen('lesson');
+    if (id === selected && detail?.id === id) {
+      if (at !== undefined && at !== detail.current_step) goToStep(at);
+      return;
+    }
+    pendingStep.current = at ?? null;
+    setSelected(id);
+  };
+
+  const newLesson = (inCourse: string | null = null) => {
+    setStartCourse(inCourse);
+    setStarting(true);
+    setScreen('lesson');
+  };
+
+  const openCourse = (id: string) => {
+    setCourseId(id);
+    setScreen('course');
+    void refresh();
+  };
+
+  const saveCourse = async (input: { name: string; code?: string; subject?: string; exam_at?: number | null }) => {
+    const editing = courseForm.course;
+    const saved = editing ? await api.updateCourse(editing.id, input) : await api.createCourse(input);
+    setCourses((list) => [saved, ...list.filter((c) => c.id !== saved.id)]);
+    if (!editing) openCourse(saved.id);
+  };
+
+  const addMaterial = async (assetId: string) => {
+    if (!courseId) return;
+    setMaterial((await api.addCourseSource(courseId, assetId)).sources);
+  };
+
+  const uploadMaterial = async (file: File) => {
+    if (!courseId) return;
+    const asset = await api.upload(file);
+    await addMaterial(asset.id);
+  };
+
+  const removeMaterial = (assetId: string) => {
+    if (!courseId) return;
+    setMaterial((list) => list && list.filter((m) => m.asset_id !== assetId));
+    api.removeCourseSource(courseId, assetId)
+      .catch(() => api.courseSources(courseId))  // put back what is really there
+      .then((r) => setMaterial(r.sources))
+      .catch(() => undefined);
+  };
+
+  const removeCourse = async (id: string) => {
+    await api.deleteCourse(id).catch(() => undefined);
+    setCourses((list) => list.filter((c) => c.id !== id));
+    goHome();
+  };
+
+  const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }) => {
+    setBusy(true);
+    setStartError(null);
+    try {
+      const made = await api.createLesson({ ...body, style: 'clean', course_id: startCourse });
+      setDetail(made);
+      setSelected(made.id);
+      setStarting(false);
+      void refresh();
+    } catch (e) {
+      setStartError(e instanceof Error ? e.message : 'Couldn’t start that lesson.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const goToStep = (index: number) => {
+    if (!detail) return;
+    saveStep(index);
+    setJump({ beat: index, n: (jump?.n ?? 0) + 1 });
+  };
+
+  const saveStep = (index: number) => {
+    if (!detail) return;
+    const id = detail.id;
+    if (stepTimer.current !== null) window.clearTimeout(stepTimer.current);
+    stepTimer.current = window.setTimeout(() => {
+      stepTimer.current = null;
+      api.setLessonStep(id, index)
+        .then((d) => setRows((r) => r?.map((x) => (x.id === id ? { ...x, current_step: d.current_step } : x)) ?? r))
+        .catch(() => undefined);
+    }, STEP_SAVE_MS);
+    if (detail.current_step !== index) setSelection([]);
+    setDetail((d) => (d && d.id === id ? { ...d, current_step: index } : d));
+  };
+
+  const answer = (beat: number, choice: number) => {
+    if (!detail) return;
+    const id = detail.id;
+    api.answerPrediction(id, beat, choice)
+      .then((r) => setDetail((d) => (d && d.id === id
+        ? { ...d, attempts: [...d.attempts, { step: beat, choice, correct: r.correct, created_at: Date.now() }] }
+        : d)))
+      .catch(() => undefined);
+  };
+
+  const ask = async (question: string) => {
+    if (!detail) return;
+    const branch = await api.askLesson(detail.id, { question, selected: selection, step });
+    setDetail((d) => (d ? { ...d, branches: [...d.branches, branch] } : d));
+  };
+
+  const removeBranch = (branchId: string) => {
+    if (!detail) return;
+    setDetail((d) => (d ? { ...d, branches: d.branches.filter((b) => b.id !== branchId) } : d));
+    api.deleteLessonBranch(detail.id, branchId).catch(() => undefined);
+  };
+
+  const tryValue = async (value: string) => {
+    if (!detail) return;
+    const next = await api.tryLessonValue(detail.id, value);
+    setDetail(next);
+    setJump({ beat: next.current_step, n: (jump?.n ?? 0) + 1 });
+    void refresh();
+  };
+
+  const saveNote = (note: LessonCanvasObject) => {
+    if (!detail) return;
+    setDetail((d) => (d ? { ...d, objects: d.objects.map((o) => (o.id === note.id ? note : o)) } : d));
+    api.saveLessonObjects(detail.id, [note]).catch(() => undefined);
+  };
+
+  const addNote = () => {
+    if (!detail) return;
+    const c = canvas.current?.viewCenter() ?? { x: COL.note.x, y: COL.note.y };
+    const free = notes.length === 0 && (canvas.current?.shows(COL.note.x, COL.note.y, COL.note.w, COL.note.h) ?? true);
+    const note: LessonCanvasObject = {
+      id: `co_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'note',
+      // The first note goes where the board keeps it, if that's on screen;
+      // otherwise, and for later ones, where you are looking.
+      x: free ? COL.note.x : c.x - COL.note.w / 2,
+      y: free ? COL.note.y : c.y - COL.note.h / 2,
+      w: COL.note.w,
+      h: COL.note.h,
+      data: { text: '' },
+      created_by: 'user',
+    };
+    setDetail((d) => (d ? { ...d, objects: [...d.objects, note] } : d));
+    api.saveLessonObjects(detail.id, [note]).catch(() => undefined);
+  };
+
+  const deleteNote = (noteId: string) => {
+    if (!detail) return;
+    setDetail((d) => (d ? { ...d, objects: d.objects.filter((o) => o.id !== noteId) } : d));
+    api.deleteLessonObject(detail.id, noteId).catch(() => undefined);
+  };
+
+  /* Selecting on the drawing; in connect mode, the pick ends a connector. */
+  const onDrawingSelect = (ids: string[]) => {
+    if (tool === 'connect') {
+      const picked = ids.find((id) => !selection.includes(id)) ?? null;
+      const note = notes.find((n) => n.id === connectFrom);
+      if (picked && note) {
+        const links = Array.from(new Set([...(note.data.links ?? []), picked]));
+        saveNote({ ...note, data: { ...note.data, links } });
+        setConnectFrom(null);
+        setTool('select');
+      }
+      return;
+    }
+    setSelection(ids);
+  };
+
+  const removeLesson = async () => {
+    if (!detail) return;
+    await api.deleteLesson(detail.id).catch(() => undefined);
+    setSelected(null);
+    setStarting(true);
+    void refresh();
+  };
+
+  // ── connectors ────────────────────────────────────────────────────────────
+  const lessonCard = '[data-canvas-part="lesson"]';
+  const connectors: ConnectorSpec[] = [];
+  if (cited.length && format === 'visual') {
+    connectors.push({ id: 'source', from: { selector: '[data-source-card]', side: 'right', at: 0.4 }, to: { selector: lessonCard, side: 'left', at: 0.55 }, tone: 'source', endDot: true });
+  }
+  const newest = hereBranches[hereBranches.length - 1];
+  const newestAnchor = newest ? anchorOf(newest) : null;
+  if (newest && newestAnchor && format === 'visual') {
+    connectors.push({
+      id: 'branch',
+      from: { selector: `${lessonCard} [data-object-id="${CSS.escape(newestAnchor)}"]`, side: 'right' },
+      to: { selector: `[data-branch="${newest.id}"]`, side: 'left', at: 0.15 },
+      tone: 'branch',
+      endDot: true,
+    });
+  }
+  if (related && playable) {
+    connectors.push({ id: 'concepts', from: { selector: lessonCard, side: 'right', at: 0.75 }, to: { selector: '[data-concepts]', side: 'left', at: 0.15 }, tone: 'muted' });
+  }
+  if (format === 'visual') {
+    for (const n of notes) {
+      for (const target of n.data.links ?? []) {
+        if (!objectsHere.has(target)) continue;
+        connectors.push({
+          id: `note:${n.id}:${target}`,
+          from: { selector: `[data-note="${n.id}"]`, side: 'left', at: 0.5 },
+          to: { selector: `${lessonCard} [data-object-id="${CSS.escape(target)}"]`, side: 'right' },
+          tone: 'branch',
+        });
+      }
+    }
+  }
+
+  // ── the middle of the canvas ──────────────────────────────────────────────
+  let middle: ReactNode;
+  if (starting || !detail) {
+    middle = (
+      <StartLessonCard
+        courses={courses}
+        courseId={startCourse}
+        onCourse={setStartCourse}
+        needsLocalModel={activeProfile ? !local : false}
+        onManageModels={onManageModels}
+        builtIn={builtIn}
+        busy={busy}
+        error={startError}
+        onStart={(b) => void start(b)}
+        onCancel={detail ? () => setStarting(false) : undefined}
+      />
+    );
+  } else if (playable && beats.length > 0) {
+    if (format === 'text') middle = <TextLesson lesson={playable} step={step} onStep={goToStep} />;
+    else if (format === 'code' && snippetFor(playable)) middle = <CodeLesson lesson={playable} step={step} onStep={goToStep} />;
+    else {
+      middle = (
+        <StudyStage
+          key={`${detail.id}:${jump?.n ?? 0}`}
+          lesson={playable}
+          style="clean"
+          initialBeat={jump?.beat ?? detail.current_step}
+          onBeatChange={saveStep}
+          initialAnswers={initialAnswers}
+          onAnswer={answer}
+          pending={generating}
+          selected={selection}
+          onSelect={onDrawingSelect}
+          pins={pins}
+          tryLabel={detail.try_value}
+          onTryValue={tryValue}
+        />
+      );
+    }
+  } else if (generating) {
+    middle = (
+      <StatusCard
+        busy
+        title="Your local model is planning this lesson"
+        body={`Usually a minute or two on this PC; steps appear here as they're written.${elapsed !== null ? ` ${elapsed} so far.` : ''}`}
+        secondary={{ label: 'Stop', run: () => void removeLesson() }}
+      />
+    );
+  } else {
+    middle = (
+      <StatusCard
+        title="This lesson couldn’t be written"
+        body={detail.reason ?? 'Your local model didn’t produce a lesson.'}
+        action={{ label: 'Try again', run: () => void start({ topic: detail.topic, depth: detail.depth }) }}
+      />
+    );
+  }
+
+  const selectionChips = selection.map((id) => ({ id, label: label(id) }));
+
+  const form = (
+    <StudyCourseForm
+      open={courseForm.open}
+      course={courseForm.course}
+      subjects={subjects}
+      onSave={saveCourse}
+      onClose={() => setCourseForm((f) => ({ ...f, open: false }))}
+    />
+  );
+
+  const openedCourse = courseOf(courseId);
+  if (screen === 'course' && openedCourse) {
+    return (
+      <div className={s.page} style={vars}>
+        <StudyCoursePage
+          course={openedCourse}
+          rows={(rows ?? []).filter((r) => r.course_id === openedCourse.id)}
+          onOpen={openLesson}
+          onNewLesson={() => newLesson(openedCourse.id)}
+          onEdit={() => setCourseForm({ course: openedCourse, open: true })}
+          onDelete={() => void removeCourse(openedCourse.id)}
+          material={material}
+          onAddMaterial={() => setPicking(true)}
+          onRemoveMaterial={removeMaterial}
+        />
+        <StudyMaterialPicker
+          open={picking}
+          attached={(material ?? []).map((m) => m.asset_id)}
+          load={() => api.assets().then((r) => r.assets)}
+          onAdd={addMaterial}
+          onUpload={uploadMaterial}
+          onClose={() => setPicking(false)}
+        />
+        {form}
+      </div>
+    );
+  }
+
+  if (screen !== 'lesson') {
+    return (
+      <div className={s.page} style={vars}>
+        {rows && (
+          <StudyHome
+            rows={rows}
+            recentAnswers={recentAnswers}
+            continueDetail={contId && contId === detail?.id ? detail : contDetail}
+            needsLocalModel={activeProfile ? !local : false}
+            onManageModels={onManageModels}
+            onOpen={openLesson}
+            onNew={() => newLesson()}
+            courses={courses}
+            onOpenCourse={openCourse}
+            onNewCourse={() => setCourseForm({ course: null, open: true })}
+          />
+        )}
+        {form}
+      </div>
+    );
+  }
+
+  return (
+    <div className={s.page} style={vars}>
+      <StudyCanvas
+        tool={tool}
+        apiRef={canvas}
+        connectors={connectors}
+        layoutKey={[detail?.id, detail?.updated_at, step, format, branches.length, notes.map((n) => `${n.id}${n.x},${n.y}`).join('|'), jump?.n].join(':')}
+        onBackgroundClick={() => { setSelection([]); setConnectFrom(null); }}
+        overlays={
+          <>
+            <CanvasToolbar
+              tool={tool}
+              onTool={(t) => { setTool(t); setConnectFrom(null); }}
+              format={format}
+              onFormat={setFormat}
+              onAddNote={addNote}
+              onBranch={() => askInput.current?.focus()}
+              codeAvailable={!!playable && !!snippetFor(playable)}
+            />
+            {tool === 'connect' && (
+              <div className={s.hint} role="status">
+                {connectFrom ? 'Now click something on the drawing to connect the note to it.' : 'Click a note, then something on the drawing.'}
+              </div>
+            )}
+            <AskBar
+              ref={askInput}
+              selection={selectionChips}
+              onRemove={(id) => setSelection(selection.filter((x) => x !== id))}
+              onAsk={ask}
+              disabled={!playable || starting}
+            />
+          </>
+        }
+      >
+        <div className={s.column} style={at(COL.left.x, COL.left.y, COL.left.w)}>
+          <div data-canvas-item="path">
+            <LessonPathCard
+              lessons={(rows ?? []).filter((r) => !detail?.course_id || r.course_id === detail.course_id)}
+              title={courseOf(detail?.course_id)?.name ?? 'Your lessons'}
+              currentId={detail?.id ?? null}
+              step={step}
+              beats={beats.length}
+              predictions={{ total: predictionBeats.length, answered: predictionBeats.filter((b) => answeredSteps.has(b.index)).length }}
+              onOpen={(id) => { setStarting(false); setSelected(id); }}
+              onNew={() => newLesson(detail?.course_id ?? null)}
+              onDelete={() => void removeLesson()}
+              onCheckpoint={() => {
+                const open = predictionBeats.find((b) => !answeredSteps.has(b.index)) ?? predictionBeats[0];
+                if (open) { setFormat('visual'); goToStep(open.index); }
+              }}
+            />
+          </div>
+          {detail?.reason && !generating && detail.status !== 'failed' && (
+            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} /></div>
+          )}
+          {cited.map((src, i) => (
+            <div key={`${src.asset_id}:${src.page}:${i}`} data-canvas-item="source" data-source-card={i === 0 ? '' : undefined}>
+              <SourceExcerpt quote={src.quote} {...citationOf(lesson?.material, src)} />
+            </div>
+          ))}
+        </div>
+
+        <div className={s.column} style={at(COL.lesson.x, COL.lesson.y, COL.lesson.w)} data-canvas-item="lesson">
+          {middle}
+        </div>
+
+        {detail && !starting && (
+          <div className={s.column} style={at(COL.right.x, COL.right.y, COL.right.w)}>
+            {[...hereBranches].reverse().map((b: LessonBranch) => (
+              <div key={b.id} data-canvas-item="branch">
+                <BranchCard
+                  branch={b}
+                  number={numbered ? hereBranches.indexOf(b) + 1 : null}
+                  fromLabel={anchorOf(b) ? label(anchorOf(b) as string) : null}
+                  refLabels={b.refers_to.map((id) => ({ id, label: label(id) }))}
+                  onRemove={() => removeBranch(b.id)}
+                  onSelectRef={(id) => setSelection([id])}
+                />
+              </div>
+            ))}
+            {related && playable && (
+              <div data-canvas-item="concepts" data-concepts="">
+                <ConceptsCard buildsOn={conceptLines(related.builds, 'builds')} leadsTo={conceptLines(related.next, 'next')} />
+              </div>
+            )}
+            {outside.length > 0 && (
+              <div data-canvas-item="outside"><OutsideCard branches={outside} onRemove={removeBranch} /></div>
+            )}
+          </div>
+        )}
+
+        {detail && !starting && notes.map((n) => (
+          <StickyNote
+            key={n.id}
+            note={n}
+            getZoom={() => canvas.current?.zoom() ?? 1}
+            connectMode={tool === 'connect'}
+            onSave={saveNote}
+            onDelete={() => deleteNote(n.id)}
+            onPick={() => setConnectFrom(n.id)}
+          />
+        ))}
+      </StudyCanvas>
+    </div>
+  );
+}
+

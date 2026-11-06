@@ -16,6 +16,7 @@
     "@base-ui-components/react": "^1.0.0-rc.0",
     "@fluentui/react-components": "^9.74.7",
     "@fluentui/react-icons": "^2.0.341",
+    "@fontsource/geist-mono": "5.3.0",
     "@tauri-apps/api": "^2.11.1",
     "katex": "^0.16.47",
     "lucide-react": "^0.263.1",

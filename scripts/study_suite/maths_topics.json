@@ -1,0 +1,43 @@
+{
+  "about": "The maths engine's topics: the ones real Gemma was run on when the engine was built. Each is planned by the model from its words alone; `dry_run.engine` is only what the scripted stand-in model answers with in a dry run, never shown to the real one.",
+  "topics": [
+    {
+      "id": "maths-linear",
+      "topic": "Solving a linear equation like 3x - 5 = 10, one step at a time",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {"name": "maths", "params": {"expression": "3x - 5 = 10"},
+                   "ops": [{"op": "add", "args": {"value": "5"}}, {"op": "divide", "args": {"value": "3"}}]}
+      }
+    },
+    {
+      "id": "maths-factor",
+      "topic": "Factorising a quadratic and finding where its graph crosses the x-axis",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {"name": "maths", "params": {"expression": "x^2 - x - 6"},
+                   "ops": [{"op": "factor", "args": {}}, {"op": "solve", "args": {"for": "x"}},
+                           {"op": "plot", "args": {"from": -4, "to": 4}}]}
+      }
+    },
+    {
+      "id": "maths-sketch",
+      "topic": "Sketching the graph of a quadratic function",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {"name": "maths", "params": {"expression": "x^2 - 2x - 3"},
+                   "ops": [{"op": "plot", "args": {"from": -3, "to": 5}}]}
+      }
+    },
+    {
+      "id": "maths-derivative",
+      "topic": "Differentiating a polynomial and using it to find turning points",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {"name": "maths", "params": {"expression": "x^3 - 3x + 2"},
+                   "ops": [{"op": "differentiate", "args": {"by": "x"}}, {"op": "solve", "args": {"for": "x"}},
+                           {"op": "plot", "args": {"from": -3, "to": 3}}]}
+      }
+    }
+  ]
+}

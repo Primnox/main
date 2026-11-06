@@ -1,0 +1,752 @@
+{
+  "about": "The drawing pipeline's topic suite. Each topic is planned by the model from its words alone; `dry_run.engine` is only what the scripted stand-in model answers with in a dry run, never shown to the real one. Topics with `sources` check that citations quote the page exactly. Source texts are written for this suite.",
+  "topics": [
+    {
+      "id": "avl-single-rotation",
+      "topic": "How an AVL tree fixes itself with a single rotation after an insert",
+      "level": "beginner",
+      "sources": [
+        {
+          "asset_id": "suite_trees",
+          "page": 4,
+          "text": "A node whose two subtrees differ in height by two is out of balance. When the new key landed on the outside of that node, a single rotation restores the balance and keeps the keys in order."
+        }
+      ],
+      "dry_run": {
+        "engine": {
+          "name": "avl",
+          "params": {},
+          "ops": [
+            {
+              "op": "insert",
+              "args": {
+                "key": 30
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 20
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 10
+              }
+            }
+          ]
+        },
+        "cite": "a single rotation restores the balance and keeps the keys in order"
+      }
+    },
+    {
+      "id": "avl-double-rotation",
+      "topic": "Why an AVL tree sometimes needs two rotations (the left-right case)",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "avl",
+          "params": {},
+          "ops": [
+            {
+              "op": "insert",
+              "args": {
+                "key": 30
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 10
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 20
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "avl-delete",
+      "topic": "Deleting a key from an AVL tree and rebalancing afterwards",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "avl",
+          "params": {
+            "keys": [
+              20,
+              10,
+              30,
+              40
+            ]
+          },
+          "ops": [
+            {
+              "op": "delete",
+              "args": {
+                "key": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "avl-build",
+      "topic": "Building an AVL tree from the keys 1 to 7 inserted in order",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "avl",
+          "params": {},
+          "ops": [
+            {
+              "op": "insert",
+              "args": {
+                "key": 1
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 2
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 3
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 4
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 5
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 6
+              }
+            },
+            {
+              "op": "insert",
+              "args": {
+                "key": 7
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "insertion-sort",
+      "topic": "Insertion sort on a small array",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "sorting",
+          "params": {
+            "array": [
+              5,
+              2,
+              4,
+              1,
+              3
+            ]
+          },
+          "ops": [
+            {
+              "op": "sort",
+              "args": {
+                "algorithm": "insertion"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "merge-sort",
+      "topic": "How merge sort splits an array and merges the halves back in order",
+      "level": "beginner",
+      "sources": [
+        {
+          "asset_id": "suite_sorting",
+          "page": 11,
+          "text": "Merge sort splits the array in half until each piece holds one item. It then merges neighbouring pieces, always taking the smaller front item, so every merged piece comes out sorted."
+        }
+      ],
+      "dry_run": {
+        "engine": {
+          "name": "sorting",
+          "params": {
+            "array": [
+              6,
+              3,
+              8,
+              1
+            ]
+          },
+          "ops": [
+            {
+              "op": "sort",
+              "args": {
+                "algorithm": "merge"
+              }
+            }
+          ]
+        },
+        "cite": "always taking the smaller front item"
+      }
+    },
+    {
+      "id": "quick-sort",
+      "topic": "Quick sort partitioning around a pivot",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "sorting",
+          "params": {
+            "array": [
+              4,
+              7,
+              2,
+              6,
+              1,
+              5
+            ]
+          },
+          "ops": [
+            {
+              "op": "sort",
+              "args": {
+                "algorithm": "quick"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sorted-input",
+      "topic": "What insertion sort does when the array is already sorted",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "sorting",
+          "params": {
+            "array": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "ops": [
+            {
+              "op": "sort",
+              "args": {
+                "algorithm": "insertion"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binary-search-found",
+      "topic": "Binary search finding a number in a sorted list",
+      "level": "beginner",
+      "sources": [
+        {
+          "asset_id": "suite_search",
+          "page": 2,
+          "text": "Binary search looks at the middle item of the part still in play. If the target is larger, everything to the left of the middle can be ruled out at once, which halves the search each time."
+        }
+      ],
+      "dry_run": {
+        "engine": {
+          "name": "search",
+          "params": {
+            "array": [
+              2,
+              5,
+              8,
+              12,
+              16,
+              23,
+              38,
+              56,
+              72,
+              91
+            ]
+          },
+          "ops": [
+            {
+              "op": "binary_search",
+              "args": {
+                "target": 23
+              }
+            }
+          ]
+        },
+        "cite": "which halves the search each time"
+      }
+    },
+    {
+      "id": "binary-search-missing",
+      "topic": "What binary search does when the number is not in the list",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "search",
+          "params": {
+            "array": [
+              1,
+              4,
+              9,
+              16,
+              25,
+              36
+            ]
+          },
+          "ops": [
+            {
+              "op": "binary_search",
+              "args": {
+                "target": 10
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "binary-search-large",
+      "topic": "Why binary search on 1,000 numbers takes about ten looks",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "search",
+          "params": {
+            "array": [
+              1,
+              3,
+              5,
+              7,
+              9,
+              11,
+              13,
+              15,
+              17,
+              19,
+              21,
+              23,
+              25,
+              27,
+              29,
+              31,
+              33,
+              35,
+              37,
+              39
+            ]
+          },
+          "ops": [
+            {
+              "op": "binary_search",
+              "args": {
+                "target": 37
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stack-push-pop",
+      "topic": "A stack: push and pop, last in first out",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "linear",
+          "params": {
+            "kind": "stack",
+            "items": []
+          },
+          "ops": [
+            {
+              "op": "push",
+              "args": {
+                "value": "a"
+              }
+            },
+            {
+              "op": "push",
+              "args": {
+                "value": "b"
+              }
+            },
+            {
+              "op": "push",
+              "args": {
+                "value": "c"
+              }
+            },
+            {
+              "op": "pop",
+              "args": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "queue-enqueue-dequeue",
+      "topic": "A queue: enqueue and dequeue, first in first out",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "linear",
+          "params": {
+            "kind": "queue",
+            "items": []
+          },
+          "ops": [
+            {
+              "op": "enqueue",
+              "args": {
+                "value": 1
+              }
+            },
+            {
+              "op": "enqueue",
+              "args": {
+                "value": 2
+              }
+            },
+            {
+              "op": "dequeue",
+              "args": {}
+            },
+            {
+              "op": "enqueue",
+              "args": {
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "undo-stack",
+      "topic": "How an undo button can be built from a stack",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "linear",
+          "params": {
+            "kind": "stack",
+            "items": []
+          },
+          "ops": [
+            {
+              "op": "push",
+              "args": {
+                "value": "type H"
+              }
+            },
+            {
+              "op": "push",
+              "args": {
+                "value": "type i"
+              }
+            },
+            {
+              "op": "pop",
+              "args": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bfs",
+      "topic": "Breadth-first search on a small graph",
+      "level": "beginner",
+      "sources": [
+        {
+          "asset_id": "suite_graphs",
+          "page": 7,
+          "text": "Breadth-first search visits every neighbour of the start before any node two steps away. It keeps the nodes waiting to be visited in a queue, so the earliest found is the earliest explored."
+        }
+      ],
+      "dry_run": {
+        "engine": {
+          "name": "graph",
+          "params": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "edges": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "a",
+                "c"
+              ],
+              [
+                "b",
+                "d"
+              ],
+              [
+                "c",
+                "e"
+              ]
+            ],
+            "directed": false
+          },
+          "ops": [
+            {
+              "op": "bfs",
+              "args": {
+                "start": "a"
+              }
+            }
+          ]
+        },
+        "cite": "keeps the nodes waiting to be visited in a queue"
+      }
+    },
+    {
+      "id": "dfs",
+      "topic": "Depth-first search on a small graph",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "graph",
+          "params": {
+            "nodes": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "edges": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "a",
+                "c"
+              ],
+              [
+                "b",
+                "d"
+              ],
+              [
+                "c",
+                "e"
+              ]
+            ],
+            "directed": false
+          },
+          "ops": [
+            {
+              "op": "dfs",
+              "args": {
+                "start": "a"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bfs-shortest-hops",
+      "topic": "Using breadth-first search to find the fewest hops between two places",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "graph",
+          "params": {
+            "nodes": [
+              "home",
+              "park",
+              "shop",
+              "school",
+              "library"
+            ],
+            "edges": [
+              [
+                "home",
+                "park"
+              ],
+              [
+                "home",
+                "shop"
+              ],
+              [
+                "park",
+                "school"
+              ],
+              [
+                "shop",
+                "library"
+              ],
+              [
+                "library",
+                "school"
+              ]
+            ],
+            "directed": false
+          },
+          "ops": [
+            {
+              "op": "bfs",
+              "args": {
+                "start": "home"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "directed-dfs",
+      "topic": "Depth-first search on a directed graph of course prerequisites",
+      "level": "detailed",
+      "dry_run": {
+        "engine": {
+          "name": "graph",
+          "params": {
+            "nodes": [
+              "intro",
+              "data",
+              "algo",
+              "ml"
+            ],
+            "edges": [
+              [
+                "intro",
+                "data"
+              ],
+              [
+                "data",
+                "algo"
+              ],
+              [
+                "algo",
+                "ml"
+              ],
+              [
+                "intro",
+                "algo"
+              ]
+            ],
+            "directed": true
+          },
+          "ops": [
+            {
+              "op": "dfs",
+              "args": {
+                "start": "intro"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-o",
+      "topic": "What Big-O notation means, comparing O(n) and O(log n)",
+      "level": "beginner",
+      "sources": [
+        {
+          "asset_id": "suite_complexity",
+          "page": 1,
+          "text": "Big-O describes how the work grows as the input grows, ignoring constant factors. Doubling the input doubles the work for O(n) but adds only one step for O(log n)."
+        }
+      ],
+      "dry_run": {
+        "engine": null,
+        "cite": "adds only one step for O(log n)",
+        "beat_goals": [
+          "Big-O counts how the work grows with the input",
+          "O(n) work doubles when the input doubles",
+          "O(log n) work grows by one step when the input doubles"
+        ]
+      }
+    },
+    {
+      "id": "recursion",
+      "topic": "How recursion works, using the call stack of factorial(3)",
+      "level": "beginner",
+      "dry_run": {
+        "engine": {
+          "name": "linear",
+          "params": {
+            "kind": "stack",
+            "items": []
+          },
+          "ops": [
+            {
+              "op": "push",
+              "args": {
+                "value": "fact(3)"
+              }
+            },
+            {
+              "op": "push",
+              "args": {
+                "value": "fact(2)"
+              }
+            },
+            {
+              "op": "push",
+              "args": {
+                "value": "fact(1)"
+              }
+            },
+            {
+              "op": "pop",
+              "args": {}
+            },
+            {
+              "op": "pop",
+              "args": {}
+            },
+            {
+              "op": "pop",
+              "args": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

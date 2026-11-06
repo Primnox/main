@@ -1,0 +1,604 @@
+"""Study lessons: what the Study screen lists, opens and resumes.
+
+A lesson is generated once and then kept. Generation runs on a background
+thread and writes each beat into the row as Gemma finishes it, so the screen
+can poll the lesson and show beats as they arrive; a lesson reopened tomorrow
+reads the same row and resumes at its saved step.
+
+Two ways a lesson is made:
+- From Gemma: the pipeline in service.build_plan (outline, engine, narration
+  with repair and fallback). Always playable once it has a plan.
+- Built in: a fixed engine example for the common topics, captioned by the
+  skeleton with no model at all. "Quick lessons" use these directly, and a
+  Gemma lesson falls back to one when the model can't produce an outline
+  (Ollama not running, a cloud model active), so a lesson on a known topic
+  opens either way.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import threading
+
+from ..ids import new_id
+from ..storage import db
+from . import ask as asking, courses, engines, material, service, skeleton, validate
+from .plan_schema import LEVELS
+
+log = logging.getLogger(__name__)
+
+STYLES = ("whiteboard", "clean")
+TOPIC_MAX_CHARS = 300
+QUESTION_MAX_CHARS = 500
+
+# Status of a lesson row. `generating` only while a thread here owns it.
+# A model lesson where some beats kept their computed captions is still the
+# model's lesson, so it is ready (with a note); `fallback` is reserved for a
+# lesson that is wholly the built-in one.
+_OUTCOME_STATUS = {"ok": "ready", "fallback": "ready", "partial": "partial", "failed": "failed"}
+
+_running: set[str] = set()
+_running_lock = threading.Lock()
+
+
+# ── built-in lessons ─────────────────────────────────────────────────────────
+def _ops(op: str, key: str, values) -> list[dict]:
+    return [{"op": op, "args": {key: v}} for v in values]
+
+
+# Each example is chosen to show the case the topic is about: the AVL keys
+# trigger all four rotation cases, the search misses once before it hits.
+BUILT_IN: dict[str, dict] = {
+    "avl": {"title": "AVL rotations", "concepts": ["AVL tree", "balance", "rotation"],
+            "engine": {"name": "avl", "params": {},
+                       "ops": _ops("insert", "key", (30, 20, 10, 40, 50, 35))}},
+    "binary_search": {"title": "Binary search", "concepts": ["binary search", "sorted array"],
+                      "engine": {"name": "search",
+                                 "params": {"array": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]},
+                                 "ops": _ops("binary_search", "target", (23,))}},
+    "merge_sort": {"title": "Merge sort", "concepts": ["merge sort", "divide and conquer"],
+                   "engine": {"name": "sorting", "params": {"array": [6, 3, 8, 1, 5, 2]},
+                              "ops": _ops("sort", "algorithm", ("merge",))}},
+    "quick_sort": {"title": "Quick sort", "concepts": ["quick sort", "pivot", "partition"],
+                   "engine": {"name": "sorting", "params": {"array": [4, 7, 2, 6, 1, 5]},
+                              "ops": _ops("sort", "algorithm", ("quick",))}},
+    "insertion_sort": {"title": "Insertion sort", "concepts": ["insertion sort"],
+                       "engine": {"name": "sorting", "params": {"array": [5, 2, 4, 1, 3]},
+                                  "ops": _ops("sort", "algorithm", ("insertion",))}},
+    "bfs": {"title": "Breadth-first search", "concepts": ["graph", "breadth-first search", "queue"],
+            "engine": {"name": "graph",
+                       "params": {"nodes": ["a", "b", "c", "d", "e", "f"],
+                                  "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"],
+                                            ["d", "f"]], "directed": False},
+                       "ops": _ops("bfs", "start", ("a",))}},
+    "dfs": {"title": "Depth-first search", "concepts": ["graph", "depth-first search", "stack"],
+            "engine": {"name": "graph",
+                       "params": {"nodes": ["a", "b", "c", "d", "e", "f"],
+                                  "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"],
+                                            ["d", "f"]], "directed": False},
+                       "ops": _ops("dfs", "start", ("a",))}},
+    "stack": {"title": "Stacks: last in, first out", "concepts": ["stack", "push", "pop"],
+              "engine": {"name": "linear", "params": {"kind": "stack", "items": []},
+                         "ops": _ops("push", "value", ("a", "b", "c")) + [{"op": "pop", "args": {}}]}},
+    "queue": {"title": "Queues: first in, first out", "concepts": ["queue", "enqueue", "dequeue"],
+              "engine": {"name": "linear", "params": {"kind": "queue", "items": []},
+                         "ops": _ops("enqueue", "value", (1, 2, 3)) + [{"op": "dequeue", "args": {}}]}},
+}
+
+# Order matters: "quick sort" must not match the generic "sort", and
+# "depth-first search on a graph" must not match the generic "graph".
+_MATCH = [
+    ("avl", r"\bavl\b|rotation|self[- ]balanc|balanced (binary )?tree"),
+    ("binary_search", r"binary search|bisect"),
+    ("merge_sort", r"merge ?sort"),
+    ("quick_sort", r"quick ?sort|partition|pivot"),
+    ("insertion_sort", r"insertion ?sort|\bsort"),
+    ("dfs", r"\bdfs\b|depth[- ]first|backtrack"),
+    ("bfs", r"\bbfs\b|breadth[- ]first|shortest (path|hop)|\bgraph"),
+    ("queue", r"\bqueue|fifo|first in,? first out"),
+    ("stack", r"\bstack|lifo|last in,? first out|undo|call stack|recursion"),
+]
+
+
+def match_built_in(topic: str) -> str | None:
+    text = topic.lower()
+    for key, pattern in _MATCH:
+        if re.search(pattern, text):
+            return key
+    return None
+
+
+def built_in_plan(key: str, level: str) -> dict:
+    spec = BUILT_IN[key]
+    from ..settings import tunables
+    return skeleton.build(spec["engine"]["name"], spec["engine"], beat_goals=[], level=level,
+                          title=spec["title"], concepts=spec["concepts"],
+                          max_beats=int(tunables.get("drawing.max_beats")),
+                          max_words=int(tunables.get("drawing.max_words_per_beat")))
+
+
+# ── rows ─────────────────────────────────────────────────────────────────────
+def _summary(row, answers: list[tuple[int, bool, bool]] | None = None,
+             course_id: str | None = None) -> dict:
+    """A lesson as a list row, with what the Study home shows about it.
+
+    `answers` holds, per prediction answered, (step, first answer correct,
+    answered correctly since). What they first thought is what `right`
+    counts; a miss stays a weak spot only until they get it right."""
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    beats = sorted(lesson["beats"], key=lambda b: b["index"]) if lesson else []
+    step = row["current_step"]
+    left_s = sum(b.get("duration_s", 0) for b in beats if b["index"] >= step)
+    predict_steps = [b["index"] for b in beats if b["beat"].get("predict")]
+    answers = answers or []
+    return {"id": row["id"], "title": row["title"], "topic": row["topic"], "depth": row["depth"],
+            "style": row["style"], "status": row["status"], "current_step": step,
+            "beats": len(beats), "reason": row["reason"],
+            "engine": ((lesson or {}).get("engine") or {}).get("name"),
+            "minutes_left": int(-(-left_s // 60)) if beats else 0,
+            "predictions": len(predict_steps),
+            "answered": len(answers),
+            "right": sum(1 for _, ok, _ in answers if ok),
+            "missed_steps": [s for s, _, fixed in answers if not fixed],
+            "waiting_at_prediction": step in predict_steps and step not in {s for s, _, _ in answers},
+            "course_id": course_id,
+            "created_at": row["created_at"], "updated_at": row["updated_at"]}
+
+
+def _first_answers() -> dict[str, list[tuple[int, bool, bool]]]:
+    out: dict[str, dict[int, tuple[bool, bool]]] = {}
+    for a in db.connect().execute(
+            "SELECT lesson_id, step, correct FROM study_attempts WHERE deleted_at IS NULL ORDER BY created_at"):
+        steps = out.setdefault(a["lesson_id"], {})
+        first, fixed = steps.get(a["step"], (bool(a["correct"]), False))
+        steps[a["step"]] = (first, fixed or bool(a["correct"]))
+    return {k: [(s, first, fixed) for s, (first, fixed) in sorted(v.items())] for k, v in out.items()}
+
+
+# How far back the Study home's week of activity looks, with a day's slack so
+# the oldest local day is whole in any timezone.
+ACTIVITY_MS = 8 * 24 * 3600 * 1000
+
+
+def recent_answers() -> list[int]:
+    """When the learner answered predictions lately (UTC ms); the screen
+    groups them into its own local days."""
+    since = service.now_ms() - ACTIVITY_MS
+    return [r["created_at"] for r in db.connect().execute(
+        "SELECT a.created_at FROM study_attempts a JOIN study_lessons l ON l.id = a.lesson_id"
+        " WHERE a.deleted_at IS NULL AND l.deleted_at IS NULL AND a.created_at >= ?"
+        " ORDER BY a.created_at", (since,))]
+
+
+def _row(lesson_id: str):
+    return db.connect().execute(
+        "SELECT * FROM study_lessons WHERE id = ? AND deleted_at IS NULL", (lesson_id,)).fetchone()
+
+
+def _update(lesson_id: str, **fields) -> None:
+    fields["updated_at"] = service.now_ms()
+    cols = ", ".join(f"{k} = ?" for k in fields)
+    with db.tx() as c:
+        c.execute(f"UPDATE study_lessons SET {cols} WHERE id = ? AND deleted_at IS NULL",
+                  (*fields.values(), lesson_id))
+
+
+def list_lessons() -> list[dict]:
+    _settle_orphans()
+    rows = db.connect().execute(
+        "SELECT * FROM study_lessons WHERE deleted_at IS NULL ORDER BY updated_at DESC").fetchall()
+    answers = _first_answers()
+    in_course = courses.course_ids()
+    return [_summary(r, answers.get(r["id"]), in_course.get(r["id"])) for r in rows]
+
+
+def get(lesson_id: str) -> dict | None:
+    _settle_orphans()
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    attempts = db.connect().execute(
+        "SELECT step, choice, correct, created_at FROM study_attempts"
+        " WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at", (lesson_id,)).fetchall()
+    branches = db.connect().execute(
+        "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
+        (lesson_id,)).fetchall()
+    return {**_summary(row, _first_answers().get(lesson_id), courses.course_ids().get(lesson_id)),
+            "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
+            "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
+                          "created_at": a["created_at"]} for a in attempts],
+            "branches": [_branch(b) for b in branches],
+            "objects": [_object(o) for o in db.connect().execute(
+                "SELECT * FROM study_canvas_objects WHERE lesson_id = ? AND deleted_at IS NULL"
+                " ORDER BY created_at", (lesson_id,)).fetchall()],
+            "try_value": _try_value_kind(json.loads(row["lesson_json"]) if row["lesson_json"] else None)}
+
+
+def _object(row) -> dict:
+    return {"id": row["id"], "kind": row["kind"], "x": row["x"], "y": row["y"], "w": row["w"],
+            "h": row["h"], "data": json.loads(row["data_json"]), "created_by": row["created_by"]}
+
+
+def _branch(row) -> dict:
+    return {"id": row["id"], "step": row["step"], "question": row["question"],
+            "selected": json.loads(row["selected_json"]), "answer": row["answer"],
+            "refers_to": json.loads(row["refers_json"]), "on_topic": bool(row["on_topic"]),
+            "checked": bool(row["checked"]), "created_at": row["created_at"]}
+
+
+def _settle_orphans() -> None:
+    """A lesson left `generating` by a run this process doesn't own (the app
+    closed mid-generation) keeps the beats it saved: it becomes partial, or
+    failed if nothing arrived. Without this it would spin forever."""
+    with _running_lock:
+        live = set(_running)
+    rows = db.connect().execute(
+        "SELECT id, lesson_json FROM study_lessons WHERE status = 'generating' AND deleted_at IS NULL"
+    ).fetchall()
+    for r in rows:
+        if r["id"] in live:
+            continue
+        has_beats = bool(r["lesson_json"]) and bool(json.loads(r["lesson_json"]).get("beats"))
+        _update(r["id"], status="partial" if has_beats else "failed",
+                reason="Primnox closed while this lesson was being written.")
+
+
+# ── creating ─────────────────────────────────────────────────────────────────
+class LessonError(ValueError):
+    """A request the Study screen can show as-is."""
+
+
+def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
+           quick: bool = False, background: bool = True, call=None,
+           course_id: str | None = None) -> dict:
+    topic = " ".join((topic or "").split())
+    if not topic:
+        raise LessonError("Type a topic to learn, like “AVL rotations”.")
+    if len(topic) > TOPIC_MAX_CHARS:
+        raise LessonError(f"Keep the topic under {TOPIC_MAX_CHARS} characters.")
+    if depth not in LEVELS:
+        raise LessonError(f"Depth must be one of: {', '.join(LEVELS)}.")
+    if style not in STYLES:
+        raise LessonError(f"Style must be one of: {', '.join(STYLES)}.")
+
+    if course_id is not None and courses.get(course_id) is None:
+        raise LessonError("That course doesn't exist any more.")
+    brief = courses.brief(course_id)
+
+    key = match_built_in(topic)
+    if quick and key is None:
+        raise LessonError("There's no built-in lesson for that topic. Turn off Quick to have "
+                          "your local model write one.")
+
+    lesson_id = new_id("ls")
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO study_lessons (id, title, topic, depth, style, status, current_step,"
+            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (lesson_id, BUILT_IN[key]["title"] if quick else topic[:120], topic, depth, style,
+             "generating", 0, ts, ts))
+    if course_id is not None:
+        courses.assign(lesson_id, course_id)
+
+    if quick:
+        _finish_built_in(lesson_id, key, depth, reason=None, status="ready")
+    elif background:
+        with _running_lock:
+            _running.add(lesson_id)
+        threading.Thread(target=_generate, args=(lesson_id, topic, depth, call, brief, course_id),
+                         name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
+    else:
+        with _running_lock:
+            _running.add(lesson_id)
+        _generate(lesson_id, topic, depth, call, brief, course_id)
+    return get(lesson_id)
+
+
+def set_course(lesson_id: str, course_id: str | None) -> dict | None:
+    if _row(lesson_id) is None:
+        return None
+    try:
+        courses.assign(lesson_id, course_id)
+    except courses.CourseError as exc:
+        raise LessonError(str(exc)) from exc
+    return get(lesson_id)
+
+
+def _finish_built_in(lesson_id: str, key: str, depth: str, *, reason: str | None,
+                     status: str) -> None:
+    plan = built_in_plan(key, depth)
+    report = validate.validate(plan)
+    if not report.ok:  # a built-in example is a bug if it doesn't validate
+        raise RuntimeError(f"built-in lesson {key} is invalid: {report.findings[:3]}")
+    _update(lesson_id, title=plan["title"], status=status, reason=reason,
+            lesson_json=json.dumps(service.assemble(plan)))
+
+
+def _material(course_id: str | None, topic: str) -> list[dict]:
+    """The course's pages most about the topic, for the lesson to quote. A
+    lesson without them is still a lesson, so a failure here only logs."""
+    if course_id is None:
+        return []
+    try:
+        return material.pick(course_id, topic)
+    except Exception:
+        log.exception("couldn't pick course material for %r", topic)
+        return []
+
+
+def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = None,
+              course_id: str | None = None) -> None:
+    sources = _material(course_id, topic)
+    # The pages it was given go with the lesson, so the canvas can say which
+    # document and page each citation came from.
+    saved: dict = {"title": topic[:120], "level": depth, "engine": None, "beats": [],
+                   "material": sources}
+
+    def cancelled() -> bool:
+        return _row(lesson_id) is None  # deleted while it was being written
+
+    def emit(kind: str, payload: dict) -> None:
+        if kind == "lesson.plan_ready":
+            saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"])
+            _update(lesson_id, title=payload["title"][:120], lesson_json=json.dumps(saved))
+        elif kind == "lesson.beat":
+            beat = {k: payload[k] for k in ("index", "beat", "frames", "duration_s", "step_offsets")}
+            saved["beats"] = [b for b in saved["beats"] if b["index"] != beat["index"]] + [beat]
+            _update(lesson_id, lesson_json=json.dumps(saved))
+
+    try:
+        out = service.build_plan(topic, level=depth, sources=sources or None, brief=brief,
+                                 lesson_id=lesson_id, emit=emit, cancelled=cancelled, call=call)
+        if cancelled():
+            return
+        if out["plan"] is not None:
+            # Rebuilt from the final plan: a beat repaired after it was first
+            # saved, or a step offset that changed, is now what is stored.
+            reason = out["reason"]
+            if out["fallback_beats"]:
+                reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
+                          f"Primnox's own captions, because the model's didn't pass the checks.")
+            _update(lesson_id, title=out["plan"]["title"][:120],
+                    status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
+                    lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
+                                            "material": sources}))
+            return
+        key = match_built_in(topic)
+        if key is not None:
+            _finish_built_in(lesson_id, key, depth, status="fallback",
+                             reason=f"Your local model couldn't write this lesson "
+                                    f"({out['reason']}), so this is the built-in one.")
+        else:
+            _update(lesson_id, status="failed",
+                    reason=f"Your local model couldn't write this lesson ({out['reason']}). "
+                           f"Check that Ollama is running, then try again.")
+    except Exception as exc:
+        log.exception("lesson %s failed", lesson_id)
+        _update(lesson_id, status="failed", reason=f"Something went wrong writing this lesson ({exc}).")
+    finally:
+        with _running_lock:
+            _running.discard(lesson_id)
+
+
+# ── using a lesson ───────────────────────────────────────────────────────────
+def set_step(lesson_id: str, step: int) -> dict | None:
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    beats = len(json.loads(row["lesson_json"])["beats"]) if row["lesson_json"] else 0
+    _update(lesson_id, current_step=max(0, min(int(step), max(beats - 1, 0))))
+    return get(lesson_id)
+
+
+def set_style(lesson_id: str, style: str) -> dict | None:
+    if style not in STYLES:
+        raise LessonError(f"Style must be one of: {', '.join(STYLES)}.")
+    if _row(lesson_id) is None:
+        return None
+    _update(lesson_id, style=style)
+    return get(lesson_id)
+
+
+def record_attempt(lesson_id: str, step: int, choice: int) -> dict | None:
+    """Check a prediction against the stored plan and keep the attempt."""
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else {"beats": []}
+    beat = next((b for b in lesson["beats"] if b["index"] == step), None)
+    predict = (beat or {}).get("beat", {}).get("predict")
+    if not predict:
+        raise LessonError("That step has no prediction to answer.")
+    if not isinstance(choice, int) or isinstance(choice, bool) or not 0 <= choice < len(predict["choices"]):
+        raise LessonError("Pick one of the choices shown.")
+    correct = choice == predict["answer"]
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO study_attempts (id, lesson_id, step, question, choice, correct,"
+            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
+            (new_id("sa"), lesson_id, step, predict["question"], choice, int(correct), ts, ts))
+    return {"correct": correct, "answer": predict["answer"],
+            "answer_text": predict["choices"][predict["answer"]]["text"]}
+
+
+def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=None) -> dict | None:
+    """Answer a question about the board at `step`, from the engine's facts,
+    and keep it as a branch attached to the objects it is about."""
+    question = " ".join((question or "").split())
+    if not question:
+        raise LessonError("Type a question about the drawing.")
+    if len(question) > QUESTION_MAX_CHARS:
+        raise LessonError(f"Keep the question under {QUESTION_MAX_CHARS} characters.")
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    if not lesson or not any(b["index"] == step for b in lesson["beats"]):
+        raise LessonError("That step isn't in this lesson yet.")
+    board = asking.board_at(lesson, step)
+    unknown = [s for s in selected if s not in board.facts]
+    if unknown:
+        raise LessonError("Select objects that are on the drawing at this step.")
+    predict = next(b for b in lesson["beats"] if b["index"] == step)["beat"].get("predict")
+    answered = db.connect().execute(
+        "SELECT 1 FROM study_attempts WHERE lesson_id = ? AND step = ? AND deleted_at IS NULL",
+        (lesson_id, step)).fetchone()
+    from ..settings import tunables
+    result = asking.answer(board, question, selected,
+                           open_prediction=predict["question"] if predict and not answered else None,
+                           max_words=int(tunables.get("drawing.ask_max_words")),
+                           repair_rounds=int(tunables.get("drawing.repair_rounds")),
+                           timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call)
+    branch_id = new_id("sb")
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO study_branches (id, lesson_id, step, question, selected_json, answer,"
+            " refers_json, on_topic, checked, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (branch_id, lesson_id, step, question, json.dumps(selected), result.answer,
+             json.dumps(result.refers_to), int(result.on_topic), int(result.checked), ts, ts))
+    _update(lesson_id)  # the lesson was used: it moves to the top of the list
+    row = db.connect().execute("SELECT * FROM study_branches WHERE id = ?", (branch_id,)).fetchone()
+    return _branch(row)
+
+
+def delete_branch(lesson_id: str, branch_id: str) -> bool:
+    ts = service.now_ms()
+    with db.tx() as c:
+        cur = c.execute("UPDATE study_branches SET deleted_at = ?, updated_at = ?"
+                        " WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
+                        (ts, ts, branch_id, lesson_id))
+    return cur.rowcount > 0
+
+
+# ── trying your own value ────────────────────────────────────────────────────
+# The op a learner's value runs as, per engine; engines not listed don't take
+# a value (a sort has nothing to add, a traversal no key to insert).
+TRY_OPS = {"avl": ("insert", "key"), "search": ("binary_search", "target")}
+TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue"}
+
+
+def _try_value_kind(lesson: dict | None) -> str | None:
+    """What the Insert box is called for this lesson, or None when it has none."""
+    engine = (lesson or {}).get("engine") or {}
+    name = engine.get("name")
+    if name == "linear":
+        return TRY_LABELS[(engine.get("params") or {}).get("kind", "stack")]
+    return TRY_LABELS.get(name) if name in TRY_OPS else None
+
+
+def try_value(lesson_id: str, value) -> dict | None:
+    """Run the learner's own value through the lesson's engine and append the
+    steps it produces as new beats, captioned by the skeleton. The beats
+    before stay exactly as they were, narration included."""
+    row = _row(lesson_id)
+    if row is None:
+        return None
+    if row["status"] == "generating":
+        raise LessonError("Wait until the lesson has finished being written.")
+    lesson = json.loads(row["lesson_json"]) if row["lesson_json"] else None
+    kind = _try_value_kind(lesson)
+    if kind is None:
+        raise LessonError("This lesson doesn't take a value of your own.")
+    engine = dict(lesson["engine"])
+    name = engine["name"]
+    if name == "linear":
+        op, arg = ("push", "value") if kind == "Push" else ("enqueue", "value")
+        value = str(value).strip()[:12]
+        if not value:
+            raise LessonError("Type a value to add.")
+    else:
+        op, arg = TRY_OPS[name]
+        if isinstance(value, str):
+            try:
+                value = int(value.strip())
+            except ValueError as exc:
+                raise LessonError("Type a whole number.") from exc
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise LessonError("Type a whole number.")
+    from ..settings import tunables
+    old_ops = list(engine.get("ops") or [])
+    if len(old_ops) >= int(tunables.get("drawing.max_objects")):
+        raise LessonError("This lesson is as big as it gets; start a new one to keep going.")
+    params = engine.get("params") or {}
+    old_steps = engines.run(name, [(o["op"], o.get("args") or {}) for o in old_ops], **params)
+    if isinstance(old_steps, engines.EngineError):
+        raise LessonError("This lesson's drawing can't be extended.")
+    engine["ops"] = old_ops + [{"op": op, "args": {arg: value}}]
+    steps = engines.run(name, [(o["op"], o.get("args") or {}) for o in engine["ops"]], **params)
+    if isinstance(steps, engines.EngineError):
+        raise LessonError(steps.message)
+    # A whole skeleton for the longer run, then only the beats that start at
+    # the first new step: partitioning is local, so the earlier ones match.
+    full = skeleton.build(name, engine, beat_goals=[], level=lesson.get("level", row["depth"]),
+                          title=lesson.get("title", row["title"]), concepts=lesson.get("concepts") or [],
+                          max_beats=len(steps) + 1,
+                          max_words=int(tunables.get("drawing.max_words_per_beat")))
+    new_beats = [b for b in full["beats"] if b["steps"] and b["steps"][0] >= len(old_steps)]
+    old_beats = [b["beat"] for b in sorted(lesson["beats"], key=lambda b: b["index"])]
+    plan = {"schema_version": full["schema_version"], "title": lesson.get("title", row["title"]),
+            "level": lesson.get("level", row["depth"]), "concepts": lesson.get("concepts") or [],
+            "engine": engine, "beats": old_beats + new_beats}
+    report = validate.validate(plan)
+    if not report.ok:
+        log.warning("try_value %s produced an invalid plan: %s", lesson_id, report.findings[:3])
+        raise LessonError("That value couldn't be added to this lesson.")
+    _update(lesson_id, lesson_json=json.dumps(service.assemble(plan)), current_step=len(old_beats))
+    return get(lesson_id)
+
+
+# ── canvas objects ───────────────────────────────────────────────────────────
+NOTE_MAX_CHARS = 500
+
+
+def save_objects(lesson_id: str, objects: list[dict]) -> dict | None:
+    """Create or update the learner's notes. Unknown ids are created; known
+    ones are moved or re-worded. Engine objects are never stored here."""
+    if _row(lesson_id) is None:
+        return None
+    if any(o.get("kind") != "note" for o in objects):
+        raise LessonError("Only notes can be saved on the canvas.")
+    ts = service.now_ms()
+    with db.tx() as c:
+        for o in objects:
+            text = str((o.get("data") or {}).get("text", ""))[:NOTE_MAX_CHARS]
+            oid = str(o.get("id") or new_id("co"))
+            exists = c.execute("SELECT 1 FROM study_canvas_objects WHERE id = ? AND lesson_id = ?",
+                               (oid, lesson_id)).fetchone()
+            vals = (float(o.get("x", 0)), float(o.get("y", 0)), float(o.get("w", 150)),
+                    float(o.get("h", 110)), json.dumps({"text": text}))
+            if exists:
+                c.execute("UPDATE study_canvas_objects SET x = ?, y = ?, w = ?, h = ?, data_json = ?,"
+                          " updated_at = ?, deleted_at = NULL WHERE id = ? AND lesson_id = ?",
+                          (*vals, ts, oid, lesson_id))
+            else:
+                c.execute("INSERT INTO study_canvas_objects (id, lesson_id, kind, x, y, w, h, data_json,"
+                          " created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                          (oid, lesson_id, "note", *vals, "user", ts, ts))
+    return get(lesson_id)
+
+
+def delete_object(lesson_id: str, object_id: str) -> bool:
+    ts = service.now_ms()
+    with db.tx() as c:
+        cur = c.execute("UPDATE study_canvas_objects SET deleted_at = ?, updated_at = ?"
+                        " WHERE id = ? AND lesson_id = ? AND deleted_at IS NULL",
+                        (ts, ts, object_id, lesson_id))
+    return cur.rowcount > 0
+
+
+def delete(lesson_id: str) -> bool:
+    if _row(lesson_id) is None:
+        return False
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute("UPDATE study_lessons SET deleted_at = ?, updated_at = ? WHERE id = ?",
+                  (ts, ts, lesson_id))
+    return True
+
+
+def built_in_topics() -> list[dict]:
+    return [{"key": k, "title": v["title"]} for k, v in BUILT_IN.items()]

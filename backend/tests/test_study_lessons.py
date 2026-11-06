@@ -1,0 +1,220 @@
+"""Study lessons and their HTTP routes (study-lesson-canvas, first slice).
+
+The routes are mounted on a bare FastAPI app rather than primnox2.app, so a
+test doesn't start the whole desktop backend; the session's scratch database
+is the one these rows land in.
+"""
+from __future__ import annotations
+
+import json
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from primnox2.models.oneshot import JsonResult
+from primnox2.storage import db
+from primnox2.study import lessons, plan_schema, routes, validate
+
+OUTLINE = {"title": "AVL rotations", "concepts": ["AVL tree"],
+           "engine": {"name": "avl", "params": {},
+                      "ops": [{"op": "insert", "args": {"key": k}} for k in (30, 20, 10)]},
+           "beat_goals": []}
+
+
+def narration(say):
+    return {"say": say, "draw": [], "connect": [], "highlight": [], "sources": [], "defines": []}
+
+
+class Model:
+    """A fake local model: one outline, then a caption per beat. `seen` keeps
+    how many beats the lesson row held at each narration call."""
+
+    def __init__(self, outline=OUTLINE, fail=None, bad_narration=False):
+        self.outline, self.fail, self.seen = outline, fail, []
+        self.bad_narration = bad_narration
+
+    def __call__(self, messages, schema, **kw):
+        if self.fail:
+            return JsonResult(None, self.fail, "", 1, 1, "fake")
+        if schema is plan_schema.OUTLINE_SCHEMA:
+            return JsonResult(self.outline, None, json.dumps(self.outline), 1, 1, "fake")
+        row = db.connect().execute(
+            "SELECT lesson_json FROM study_lessons WHERE status = 'generating'"
+            " ORDER BY created_at DESC LIMIT 1").fetchone()
+        saved = json.loads(row["lesson_json"]) if row and row["lesson_json"] else {"beats": []}
+        self.seen.append(len(saved["beats"]))
+        data = narration("Watch the tree as each key goes in.")
+        if self.bad_narration:
+            data["highlight"] = ["n99"]  # not drawn: every beat fails its checks
+        return JsonResult(data, None, json.dumps(data), 1, 1, "fake")
+
+
+@pytest.fixture
+def client():
+    app = FastAPI()
+    app.include_router(routes.router)
+    return TestClient(app)
+
+
+# ── built-in lessons ─────────────────────────────────────────────────────────
+@pytest.mark.parametrize("key", list(lessons.BUILT_IN))
+def test_every_built_in_lesson_validates_and_its_title_finds_it(key):
+    plan = lessons.built_in_plan(key, "beginner")
+    assert validate.validate(plan).ok
+    assert lessons.match_built_in(lessons.BUILT_IN[key]["title"]) == key
+
+
+@pytest.mark.parametrize("topic,key", [
+    ("How do AVL trees rebalance?", "avl"), ("quick sort partitioning", "quick_sort"),
+    ("sorting an array", "insertion_sort"), ("depth-first search on a graph", "dfs"),
+    ("shortest path in an unweighted graph", "bfs"), ("how recursion uses the call stack", "stack"),
+    ("photosynthesis", None),
+])
+def test_topics_find_the_right_built_in_lesson(topic, key):
+    assert lessons.match_built_in(topic) == key
+
+
+def test_a_quick_lesson_opens_ready_in_the_shape_the_renderer_plays(client):
+    r = client.post("/lessons", json={"topic": "AVL rotations", "quick": True})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["status"] == "ready" and body["beats"] > 0
+    first = body["lesson"]["beats"][0]
+    assert set(first) == {"index", "beat", "frames", "duration_s", "step_offsets"}
+    assert first["frames"][0]["objects"][0]["id"] == "n30"
+
+
+@pytest.mark.parametrize("payload,needle", [
+    ({"topic": "photosynthesis", "quick": True}, "no built-in lesson"),
+    ({"topic": "   "}, "Type a topic"),
+    ({"topic": "AVL", "depth": "expert"}, "Depth"),
+    ({"topic": "AVL", "style": "neon"}, "Style"),
+])
+def test_a_bad_request_says_what_to_change(client, payload, needle):
+    r = client.post("/lessons", json=payload)
+    assert r.status_code == 400
+    assert needle in r.json()["detail"]
+
+
+# ── lessons from the model ───────────────────────────────────────────────────
+def test_a_model_lesson_is_saved_beat_by_beat_and_ends_ready():
+    model = Model()
+    out = lessons.create("AVL rotations", background=False, call=model)
+    assert out["status"] == "ready"
+    assert out["lesson"]["beats"][0]["beat"]["say"] == "Watch the tree as each key goes in."
+    # Each narration call after the first found the earlier beats already saved.
+    assert model.seen == sorted(model.seen) and model.seen[-1] >= 1
+
+
+def test_a_model_lesson_with_computed_captions_is_ready_and_says_how_many():
+    out = lessons.create("AVL rotations", background=False, call=Model(bad_narration=True))
+    assert out["status"] == "ready"
+    assert f"{out['beats']} of {out['beats']} steps use Primnox's own captions" in out["reason"]
+
+
+def test_when_the_model_is_down_a_known_topic_falls_back_to_the_built_in_lesson():
+    out = lessons.create("binary search", background=False, call=Model(fail="connection refused"))
+    assert out["status"] == "fallback"
+    assert "connection refused" in out["reason"]
+    assert out["lesson"]["engine"]["name"] == "search"
+
+
+def test_when_the_model_is_down_an_unknown_topic_fails_with_a_reason():
+    out = lessons.create("photosynthesis", background=False, call=Model(fail="connection refused"))
+    assert out["status"] == "failed"
+    assert "Ollama" in out["reason"]
+    assert out["lesson"] is None
+
+
+def test_a_lesson_left_generating_by_a_closed_app_becomes_partial_or_failed():
+    out = lessons.create("AVL rotations", quick=True)
+    lessons._update(out["id"], status="generating")
+    empty = lessons.create("binary search", quick=True)
+    lessons._update(empty["id"], status="generating", lesson_json=None)
+    assert lessons.get(out["id"])["status"] == "partial"
+    assert lessons.get(empty["id"])["status"] == "failed"
+
+
+# ── using a lesson ───────────────────────────────────────────────────────────
+def test_the_step_is_saved_and_kept_inside_the_lesson(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    assert client.post(f"/lessons/{lesson['id']}/step", json={"step": 3}).json()["current_step"] == 3
+    assert client.get(f"/lessons/{lesson['id']}").json()["current_step"] == 3
+    last = lesson["beats"] - 1
+    assert client.post(f"/lessons/{lesson['id']}/step", json={"step": 999}).json()["current_step"] == last
+
+
+def test_a_prediction_is_graded_from_the_plan_and_kept(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    predict = lesson["lesson"]["beats"][step]["beat"]["predict"]
+    wrong = next(i for i in range(len(predict["choices"])) if i != predict["answer"])
+
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": wrong})
+    assert r.json() == {"correct": False, "answer": predict["answer"],
+                        "answer_text": predict["choices"][predict["answer"]]["text"]}
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]})
+    assert r.json()["correct"] is True
+    attempts = client.get(f"/lessons/{lesson['id']}").json()["attempts"]
+    assert [a["correct"] for a in attempts] == [False, True]
+
+    assert client.post(f"/lessons/{lesson['id']}/predict", json={"step": 0, "choice": 0}).status_code == 400
+    assert client.post(f"/lessons/{lesson['id']}/predict",
+                       json={"step": step, "choice": 9}).status_code == 400
+
+
+def test_style_is_saved(client):
+    lesson = client.post("/lessons", json={"topic": "Merge sort", "quick": True}).json()
+    assert client.post(f"/lessons/{lesson['id']}/settings", json={"style": "clean"}).json()["style"] == "clean"
+    assert client.post(f"/lessons/{lesson['id']}/settings", json={"style": "neon"}).status_code == 400
+
+
+def test_a_deleted_lesson_is_gone_from_the_list_and_from_reads(client):
+    lesson = client.post("/lessons", json={"topic": "Stacks", "quick": True}).json()
+    assert client.delete(f"/lessons/{lesson['id']}").json() == {"deleted": True}
+    assert client.get(f"/lessons/{lesson['id']}").status_code == 404
+    assert lesson["id"] not in {x["id"] for x in client.get("/lessons").json()["lessons"]}
+    assert client.delete(f"/lessons/{lesson['id']}").status_code == 404
+
+
+def test_the_list_offers_the_built_in_topics(client):
+    built_in = client.get("/lessons").json()["built_in"]
+    assert {b["key"] for b in built_in} == set(lessons.BUILT_IN)
+
+
+# ── what the Study home shows ────────────────────────────────────────────────
+def test_the_list_says_how_far_along_each_lesson_is_and_how_the_predictions_went(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    steps = [b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"]]
+    first = lesson["lesson"]["beats"][steps[0]]["beat"]["predict"]
+    second = lesson["lesson"]["beats"][steps[1]]["beat"]["predict"]
+    wrong = next(i for i in range(len(first["choices"])) if i != first["answer"])
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[0], "choice": wrong})
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[0], "choice": first["answer"]})
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": steps[1], "choice": second["answer"]})
+    client.post(f"/lessons/{lesson['id']}/step", json={"step": steps[2]})
+
+    out = client.get("/lessons").json()
+    row = next(r for r in out["lessons"] if r["id"] == lesson["id"])
+    assert row["engine"] == "avl"
+    assert (row["predictions"], row["answered"], row["right"]) == (len(steps), 2, 1)
+    assert row["missed_steps"] == []  # put right since, so no longer a weak spot
+    assert row["waiting_at_prediction"] is True
+    assert 0 < row["minutes_left"] <= 2
+    assert len(out["recent_answers"]) >= 3
+
+
+def test_a_miss_stays_a_weak_spot_until_it_is_answered_right(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    predict = lesson["lesson"]["beats"][step]["beat"]["predict"]
+    wrong = [i for i in range(len(predict["choices"])) if i != predict["answer"]]
+    for choice in wrong:
+        client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": choice})
+    row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == lesson["id"])
+    assert (row["right"], row["missed_steps"]) == (0, [step])
+
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]})
+    row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == lesson["id"])
+    assert (row["right"], row["missed_steps"]) == (0, [])  # fixed, but the first answer still counts

@@ -1,0 +1,20 @@
+Blind v2, scored once (2026-10-19), memory judge = Gemma 4 (gemma4:26b-a4b-it-q4_K_M, Ollama 0.40.6,
+RX 9060 XT 16 GB, 32K context, 12.97 of 13.6 GiB on the GPU), code exp/memory-gemma-judge 8343a2a.
+Protocol: Memory-system system_one/blind_pairs.py (k=15, linked=12, threshold 0.5 fixed in advance)
+through the app's own head.decide (second look with reasoning where unsure, safety rule):
+scripts/bench_memory_judge_pairs.py. Answers: system_one/answers_with_decisions.py with these decisions.
+95% Wilson intervals; paired exact McNemar against the trained head's sweeps (r10f, r9).
+
+                         Gemma 4                  r10f (Laya 421M)         r9 (Laya 421M)
+changes caught           103/112 92.0% [85-96]    105/112 93.8% [88-97]    101/112 90.2% [83-94]
+retired / precision      120, 85.8% [78-91]       108, 97.2% [92-99]       104, 97.1% [92-99]
+never-replaced retired   9/197 4.6% [2.4-8.5]     1/197 0.5% [0.1-2.8]     0/197 0.0% [0-1.9]
+answers top-1            129/171 75.4% [68-81]    131/171 76.6% [70-82]    129/171 75.4% [68-81]
+
+paired, Gemma vs r10f: changes only-G 7 / only-r10f 9, p=0.80; wrong retirements 9 / 1, p=0.022;
+                       answers only-G 2 / only-r10f 4, p=0.69
+paired, Gemma vs r9:   changes 11 / 9, p=0.82; wrong retirements 9 / 0, p=0.0039; answers 4 / 4, p=1.0
+
+Second looks 11, unanswered 0. 2,981 first looks: median 1,926 ms, mean 1,939, p95 2,036
+(trained head: 47 ms on DirectML, 11 ms on the RX 9060 XT in the r10f sweep). Whole sweep 104 min.
+Dev smoke before (dev split, 1 scenario): 9/9, 1 mistaken. Prompt not changed after any result.

@@ -71,6 +71,13 @@ os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
 # No background memory probes against whatever provider a test configures
 # (models/memory_probe.py) — tests that want one call probe() directly.
 os.environ["PRIMNOX2_MEMORY_PROBE"] = "0"
+# Memory's meaning-based arms are on by default and load a real sentence encoder
+# on first use. The suite pins them off, so no test pays for a model or depends on
+# one; the tests that exercise an arm turn it on with a fake encoder.
+os.environ["PRIMNOX2_MEMORY_EMBEDDINGS"] = "0"
+os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "0"
+# The search encoder is a second download; tests that want it switch it on with a fake.
+os.environ["PRIMNOX2_MEMORY_SEARCH_ENCODER"] = "0"
 
 # Same reasoning, for the model servers on this machine. A fresh home seeds
 # two profiles — "Ollama (local)", filled with whatever Ollama reports as
@@ -85,6 +92,9 @@ os.environ["PRIMNOX2_MEMORY_PROBE"] = "0"
 # spawner. settings/models reads both at import, hence here.
 os.environ["OLLAMA_HOST"] = "http://0.0.0.0:9"
 os.environ["OMNIROUTE_HOST"] = "http://0.0.0.0:9"
+# The memory agent is on in the app; a test that wants it turns it on itself,
+# so every other save is judged by the rules alone, as the tests expect.
+os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"
 
 from primnox2 import paths                                    # noqa: E402
 from primnox2.chat import turns                               # noqa: E402

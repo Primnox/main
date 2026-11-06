@@ -37,6 +37,20 @@ const useStyles = makeStyles({
     paddingLeft: tokens.spacingHorizontalM,
     borderBottom: `1px solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground2,
+    position: 'relative',
+  },
+  /* Centred on the window, not on the space left between the title and the
+     controls, and click-through so the bar still drags the window. */
+  center: {
+    position: 'absolute',
+    left: '50%',
+    top: 0,
+    bottom: 0,
+    transform: 'translateX(-50%)',
+    display: 'flex',
+    alignItems: 'center',
+    pointerEvents: 'none',
+    whiteSpace: 'nowrap',
   },
   title: {
     fontSize: tokens.fontSizeBase200,
@@ -72,7 +86,10 @@ const useStyles = makeStyles({
 export function FluentTitleBar({
   taskIndicator,
   trailing,
+  center,
 }: {
+  /** Middle of the bar: what the current screen is, e.g. Study's breadcrumb. */
+  center?: React.ReactNode;
   taskIndicator?: React.ReactNode;
   /** Beside the window controls — e.g. the app's "update ready" button. */
   trailing?: React.ReactNode;
@@ -109,6 +126,8 @@ export function FluentTitleBar({
       <span data-tauri-drag-region className={styles.title}>
         Primnox
       </span>
+
+      {center && <div data-tauri-drag-region className={styles.center}>{center}</div>}
 
       {(taskIndicator || trailing) && (
         <div className={styles.taskSlot}>

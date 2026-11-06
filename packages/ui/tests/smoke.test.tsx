@@ -67,6 +67,10 @@ import {
   Skeleton,
   SlideDeck,
   Slider,
+  StudyLinkLine,
+  StudyShape,
+  StudyStage,
+  sampleAvlLesson,
   ThemeCycle,
   ThemePicker,
   ThinkingBlock,
@@ -263,6 +267,19 @@ const CASES: [string, ReactElement][] = [
   ['ui/RowSkeleton', <RowSkeleton />],
   ['ui/ListSkeleton', <ListSkeleton />],
   ['ui/Slider', <Slider label="Temperature" value={5} min={0} max={10} onChange={vi.fn()} />],
+  ['StudyStage', <StudyStage lesson={sampleAvlLesson} />],
+  ['StudyShape', <svg><StudyShape obj={sampleAvlLesson.beats[0].frames[0].objects[0]} style="clean" highlighted={false} appearing={false} reduced /></svg>],
+  [
+    'StudyLinkLine',
+    <svg>
+      <StudyLinkLine
+        link={{ src: 'a', dst: 'b', label: '', kind: 'edge' }}
+        from={{ id: 'a', shape: 'tree_node', x: 0, y: 0, w: 52, h: 52, text: '1', kind: 'engine' }}
+        to={{ id: 'b', shape: 'tree_node', x: 60, y: 80, w: 52, h: 52, text: '2', kind: 'engine' }}
+        style="whiteboard"
+      />
+    </svg>,
+  ],
 ];
 
 describe('smoke — every exported component mounts', () => {
@@ -285,6 +302,7 @@ describe('smoke — every exported component mounts', () => {
       'ViewerContext', 'ChatsContext', 'CanvasContext', 'ThemeModeContext',
       'groupByDay', 'classifyError', 'recoveryMessage', 'useElapsed', 'formatElapsed',
       'applyTheme', 'storedTheme', 'cycleTheme', 'setTheme',
+      'STUDY_FONT', 'STUDY_MONO',
     ]);
     const exported = Object.keys(barrel).filter(
       k => !NON_COMPONENTS.has(k) && /^[A-Z]/.test(k),

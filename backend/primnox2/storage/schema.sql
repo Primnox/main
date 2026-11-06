@@ -542,6 +542,12 @@ CREATE TABLE IF NOT EXISTS memories (
     superseded_by   TEXT    REFERENCES memories(id) ON DELETE SET NULL,
     supersedes      TEXT,                      -- JSON array of memory ids this one replaced
     disputed        INTEGER NOT NULL DEFAULT 0,
+    -- What the statement is ABOUT and whether it is a standing fact or a dated
+    -- event (cognition/topics.py). topic NULL = never classified (the memory
+    -- service backfills it), '' = classified, no nameable slot — conflict.py
+    -- then falls back to its original overlap rules for that memory.
+    topic           TEXT,
+    kind            TEXT    NOT NULL DEFAULT 'fact',
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
     deleted_at      INTEGER
@@ -550,6 +556,89 @@ CREATE TABLE IF NOT EXISTS memories (
 CREATE INDEX IF NOT EXISTS idx_memories_live
     ON memories(created_at DESC) WHERE deleted_at IS NULL;
 
+-- backfill_topics() asks "is anything unclassified?" before every search and
+-- write. Empty in a steady state, so the answer costs nothing; without it the
+-- answer was a scan of the whole table each time.
+CREATE INDEX IF NOT EXISTS idx_memories_unclassified
+    ON memories(id) WHERE topic IS NULL;
+
+-- The memory service reads every forgotten row's successor link to decide what
+-- stands in for a retired fact (memory/service.py::_successor), on each scan.
+-- Few rows, so as a covering partial index that read never touches the table.
+CREATE INDEX IF NOT EXISTS idx_memories_forgotten
+    ON memories(id, superseded_by) WHERE deleted_at IS NOT NULL;
+
+-- Every question the local model was asked about whether one memory replaces
+-- another (memory/verifier.py), with its answer. Kept to train a small local
+-- decision model; never sent anywhere. In primnox.db rather than a file beside it
+-- so the vault encrypts it with everything else it holds about the user. The texts
+-- are copied, as a forgotten memory's row is: no FK, nothing here follows a delete.
+CREATE TABLE IF NOT EXISTS memory_verifications (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          INTEGER NOT NULL,
+    model       TEXT    NOT NULL,
+    new_id      TEXT    NOT NULL,
+    old_id      TEXT    NOT NULL,
+    new_text    TEXT    NOT NULL,
+    old_text    TEXT    NOT NULL,
+    similarity  REAL,
+    relation    TEXT    NOT NULL,
+    confidence  REAL    NOT NULL,
+    applied     INTEGER NOT NULL DEFAULT 0,
+    ms          INTEGER
+);
+
+
+-- ── Memory folders (memory/folders.py, memory/agent.py) ────────────────────
+-- How the memory agent organises `memories`: one folder per person, pet,
+-- place, organisation, thing or activity, plus the speaker; every memory filed
+-- in each folder it is about, under one slot ("<folder id>.<key>"). Derived
+-- from the memories and always rebuildable: a memory with no filing is still
+-- a memory, found by search as before.
+CREATE TABLE IF NOT EXISTS memory_folders (
+    id          TEXT    PRIMARY KEY,               -- F1, F2, ...: short, because the agent reads them
+    name        TEXT    NOT NULL,
+    type        TEXT    NOT NULL,                  -- speaker | person | pet | place | organisation | thing | activity
+    aliases     TEXT    NOT NULL DEFAULT '[]',     -- JSON array: "my sister", "sis"
+    link        TEXT    NOT NULL DEFAULT '',       -- how it relates to the user: "my sister"
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS memory_slots (
+    folder_id   TEXT    NOT NULL REFERENCES memory_folders(id) ON DELETE CASCADE,
+    key         TEXT    NOT NULL,                  -- lives_in, employer, hobby, events, ...
+    holds       TEXT    NOT NULL DEFAULT 'one',    -- one value at a time, or many
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (folder_id, key)
+);
+
+CREATE TABLE IF NOT EXISTS memory_filing (
+    memory_id   TEXT    NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+    folder_id   TEXT    NOT NULL REFERENCES memory_folders(id) ON DELETE CASCADE,
+    slot        TEXT    NOT NULL,                  -- "<folder id>.<key>": a memory may set several
+    kind        TEXT    NOT NULL DEFAULT 'fact',   -- fact | event | plan | preference | other
+    is_primary  INTEGER NOT NULL DEFAULT 0,        -- the slot's own folder
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (memory_id, folder_id, slot)
+);
+CREATE INDEX IF NOT EXISTS idx_memory_filing_folder ON memory_filing(folder_id);
+CREATE INDEX IF NOT EXISTS idx_memory_filing_slot ON memory_filing(slot);
+
+-- Every change the agent (or a person) makes to folders, filing or retirement,
+-- with what it was before, so any of it can be undone.
+CREATE TABLE IF NOT EXISTS memory_actions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts          INTEGER NOT NULL,
+    actor       TEXT    NOT NULL,                  -- agent | user | code
+    op          TEXT    NOT NULL,                  -- new_folder | update_folder | file | replace | keep
+    memory_id   TEXT,
+    folder_id   TEXT,
+    detail      TEXT,                              -- JSON
+    undone_at   INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_memory_actions_memory ON memory_actions(memory_id);
 
 -- ── Session Context ─────────────────────────────────────────────────────────
 -- cognition/session.py. One conversation's temporary cognitive workspace —
@@ -665,3 +754,145 @@ CREATE TABLE IF NOT EXISTS calendar_events (
     CHECK (ends_at >= starts_at)
 );
 CREATE INDEX IF NOT EXISTS idx_calendar_events_start ON calendar_events(starts_at);
+
+-- v12 — one row per lesson plan the study pipeline builds (study/service.py).
+-- It records how planning went (beats, repairs, fallbacks, time), never the
+-- lesson's content: the plan itself lives with the lesson. Feeds the topic
+-- suite's numbers and Settings › Diagnostics. `lesson_id` has no FK because a
+-- plan can be built before (or without) a lesson row, as the suite does.
+CREATE TABLE IF NOT EXISTS study_plan_runs (
+    id             TEXT    PRIMARY KEY,
+    lesson_id      TEXT,
+    topic          TEXT    NOT NULL,
+    schema_version INTEGER NOT NULL,
+    model          TEXT,
+    engine         TEXT,
+    beats          INTEGER NOT NULL DEFAULT 0,
+    repair_rounds  INTEGER NOT NULL DEFAULT 0,
+    fallback_beats INTEGER NOT NULL DEFAULT 0,
+    outcome        TEXT    NOT NULL,              -- ok | fallback | failed | partial
+    failures       TEXT    NOT NULL DEFAULT '[]', -- JSON: validator messages that survived repair
+    duration_ms    INTEGER NOT NULL DEFAULT 0,
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    deleted_at     INTEGER,
+    CHECK (outcome IN ('ok','fallback','failed','partial'))
+);
+CREATE INDEX IF NOT EXISTS idx_study_plan_runs_created ON study_plan_runs(created_at)
+    WHERE deleted_at IS NULL;
+
+-- Study lessons (study-lesson-canvas spec). A lesson is stored as the renderer
+-- plays it: `lesson_json` holds the plan's beats with their frames and timing,
+-- written beat by beat while Gemma narrates so a reopened or polled lesson
+-- shows what has arrived. Pure additions within v12, which this branch owns.
+CREATE TABLE IF NOT EXISTS study_lessons (
+    id            TEXT    PRIMARY KEY,
+    title         TEXT    NOT NULL,
+    topic         TEXT    NOT NULL,
+    depth         TEXT    NOT NULL DEFAULT 'beginner' CHECK (depth IN ('beginner', 'detailed')),
+    style         TEXT    NOT NULL DEFAULT 'whiteboard' CHECK (style IN ('whiteboard', 'clean')),
+    status        TEXT    NOT NULL DEFAULT 'generating'
+                  CHECK (status IN ('generating', 'ready', 'partial', 'fallback', 'failed')),
+    current_step  INTEGER NOT NULL DEFAULT 0,
+    lesson_json   TEXT,
+    reason        TEXT,
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_lessons_updated ON study_lessons(updated_at)
+    WHERE deleted_at IS NULL;
+
+-- A prediction the learner answered. `correct` is checked against the stored
+-- plan, which the engine computed; the model never grades.
+CREATE TABLE IF NOT EXISTS study_attempts (
+    id          TEXT    PRIMARY KEY,
+    lesson_id   TEXT    NOT NULL,
+    step        INTEGER NOT NULL,
+    question    TEXT    NOT NULL,
+    choice      INTEGER NOT NULL,
+    correct     INTEGER NOT NULL CHECK (correct IN (0, 1)),
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_attempts_lesson ON study_attempts(lesson_id)
+    WHERE deleted_at IS NULL;
+
+-- A question asked about the drawing and its answer, attached to the objects
+-- it is about. `checked` is 0 when the model's answers failed the checks and
+-- the learner was shown the board's own facts instead.
+CREATE TABLE IF NOT EXISTS study_branches (
+    id            TEXT    PRIMARY KEY,
+    lesson_id     TEXT    NOT NULL,
+    step          INTEGER NOT NULL,
+    question      TEXT    NOT NULL,
+    selected_json TEXT    NOT NULL DEFAULT '[]',
+    answer        TEXT    NOT NULL,
+    refers_json   TEXT    NOT NULL DEFAULT '[]',
+    on_topic      INTEGER NOT NULL DEFAULT 1 CHECK (on_topic IN (0, 1)),
+    checked       INTEGER NOT NULL DEFAULT 1 CHECK (checked IN (0, 1)),
+    created_at    INTEGER NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    deleted_at    INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_branches_lesson ON study_branches(lesson_id)
+    WHERE deleted_at IS NULL;
+
+-- Things the learner puts on a lesson's canvas: sticky notes for now
+-- (study-lesson-canvas spec). Positions are canvas units; `data_json` holds
+-- the note's text. Pure addition within v14, which nothing has shipped.
+CREATE TABLE IF NOT EXISTS study_canvas_objects (
+    id          TEXT    PRIMARY KEY,
+    lesson_id   TEXT    NOT NULL,
+    kind        TEXT    NOT NULL CHECK (kind IN ('note')),
+    x           REAL    NOT NULL,
+    y           REAL    NOT NULL,
+    w           REAL    NOT NULL,
+    h           REAL    NOT NULL,
+    data_json   TEXT    NOT NULL DEFAULT '{}',
+    created_by  TEXT    NOT NULL DEFAULT 'user' CHECK (created_by IN ('user', 'plan')),
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_canvas_objects_lesson ON study_canvas_objects(lesson_id)
+    WHERE deleted_at IS NULL;
+
+-- Study courses: a name, a code, a subject and an exam date, with the lessons
+-- in them (study/courses.py). A lesson's course is a row in the link table,
+-- not a column on study_lessons, so these are pure additions: created here on
+-- start, with no version bump and nothing to migrate.
+CREATE TABLE IF NOT EXISTS study_courses (
+    id          TEXT    PRIMARY KEY,
+    name        TEXT    NOT NULL,
+    code        TEXT    NOT NULL DEFAULT '',
+    subject     TEXT    NOT NULL DEFAULT 'other',
+    exam_at     INTEGER,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE TABLE IF NOT EXISTS study_course_lessons (
+    lesson_id   TEXT    PRIMARY KEY,
+    course_id   TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_course_lessons_course ON study_course_lessons(course_id);
+-- A course's material: Library documents its lessons quote (study/material.py).
+CREATE TABLE IF NOT EXISTS study_course_sources (
+    course_id   TEXT    NOT NULL,
+    asset_id    TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (course_id, asset_id)
+);
+CREATE INDEX IF NOT EXISTS idx_study_course_sources_asset ON study_course_sources(asset_id);
+-- Those documents read page by page, since a citation is checked against one
+-- page and the Library keeps none. Assets are content-addressed, so this
+-- never goes stale.
+CREATE TABLE IF NOT EXISTS study_source_pages (
+    asset_id    TEXT    NOT NULL,
+    page        INTEGER NOT NULL,
+    text        TEXT    NOT NULL,
+    PRIMARY KEY (asset_id, page)
+);

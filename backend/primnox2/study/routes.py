@@ -1,0 +1,228 @@
+"""HTTP for the Study screen (study-lesson-canvas spec, first slice).
+
+A router of its own, the way account/routes.py is: lessons share no state with
+the conversation runtime. Handlers are plain `def`, so FastAPI runs them on
+its thread pool; creating a Gemma lesson returns at once with status
+`generating` and the screen polls `GET /lessons/{id}` as beats are saved.
+
+Errors are `{"detail": message}` with the message written for a person, which
+is what the front end's request helper already shows.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from . import courses, lessons, material
+
+router = APIRouter()
+
+
+class NewLesson(BaseModel):
+    topic: str = Field(max_length=lessons.TOPIC_MAX_CHARS * 2)
+    depth: str = "beginner"
+    style: str = "whiteboard"
+    quick: bool = False
+    course_id: str | None = None
+
+
+class CourseBody(BaseModel):
+    name: str = Field(max_length=courses.NAME_MAX * 2)
+    code: str = Field(default="", max_length=courses.CODE_MAX * 2)
+    subject: str = "other"
+    exam_at: int | None = None
+
+
+class SourceBody(BaseModel):
+    asset_id: str = Field(max_length=200)
+
+
+class LessonCourseBody(BaseModel):
+    course_id: str | None = None
+
+
+class StepBody(BaseModel):
+    step: int = Field(ge=0)
+
+
+class PredictBody(BaseModel):
+    step: int = Field(ge=0)
+    choice: int = Field(ge=0)
+
+
+class SettingsBody(BaseModel):
+    style: str
+
+
+class AskBody(BaseModel):
+    question: str = Field(max_length=lessons.QUESTION_MAX_CHARS * 2)
+    selected: list[str] = Field(default_factory=list, max_length=20)
+    step: int = Field(ge=0)
+
+
+def _found(lesson: dict | None) -> dict:
+    if lesson is None:
+        raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
+    return lesson
+
+
+@router.get("/lessons")
+def list_lessons() -> dict:
+    return {"lessons": lessons.list_lessons(), "built_in": lessons.built_in_topics(),
+            "recent_answers": lessons.recent_answers()}
+
+
+@router.post("/lessons")
+def create_lesson(body: NewLesson) -> dict:
+    try:
+        return lessons.create(body.topic, depth=body.depth, style=body.style, quick=body.quick,
+                              course_id=body.course_id)
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/courses")
+def list_courses() -> dict:
+    return {"courses": courses.list_courses(),
+            "subjects": [{"key": k, "label": v} for k, v in courses.SUBJECTS.items()]}
+
+
+@router.post("/courses")
+def create_course(body: CourseBody) -> dict:
+    try:
+        return courses.create(body.name, code=body.code, subject=body.subject, exam_at=body.exam_at)
+    except courses.CourseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/courses/{course_id}")
+def update_course(course_id: str, body: CourseBody) -> dict:
+    try:
+        found = courses.update(course_id, name=body.name, code=body.code, subject=body.subject,
+                               exam_at=body.exam_at)
+    except courses.CourseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if found is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return found
+
+
+@router.delete("/courses/{course_id}")
+def delete_course(course_id: str) -> dict:
+    if not courses.delete(course_id):
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return {"deleted": True}
+
+
+@router.get("/courses/{course_id}/sources")
+def list_course_sources(course_id: str) -> dict:
+    if courses.get(course_id) is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return {"sources": material.list_sources(course_id)}
+
+
+@router.post("/courses/{course_id}/sources")
+def add_course_source(course_id: str, body: SourceBody) -> dict:
+    """Plain def: reading the document starts on a thread, and this returns
+    with it still `reading`."""
+    try:
+        return {"sources": material.attach(course_id, body.asset_id)}
+    except material.MaterialError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/courses/{course_id}/sources/{asset_id}")
+def remove_course_source(course_id: str, asset_id: str) -> dict:
+    """The document leaves the course; it stays in the Library."""
+    if not material.detach(course_id, asset_id):
+        raise HTTPException(status_code=404, detail="That document isn't in this course.")
+    return {"sources": material.list_sources(course_id)}
+
+
+@router.post("/lessons/{lesson_id}/course")
+def set_lesson_course(lesson_id: str, body: LessonCourseBody) -> dict:
+    try:
+        return _found(lessons.set_course(lesson_id, body.course_id))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/lessons/{lesson_id}")
+def get_lesson(lesson_id: str) -> dict:
+    return _found(lessons.get(lesson_id))
+
+
+@router.post("/lessons/{lesson_id}/step")
+def set_step(lesson_id: str, body: StepBody) -> dict:
+    return _found(lessons.set_step(lesson_id, body.step))
+
+
+@router.post("/lessons/{lesson_id}/settings")
+def set_settings(lesson_id: str, body: SettingsBody) -> dict:
+    try:
+        return _found(lessons.set_style(lesson_id, body.style))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/predict")
+def predict(lesson_id: str, body: PredictBody) -> dict:
+    try:
+        return _found(lessons.record_attempt(lesson_id, body.step, body.choice))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/ask")
+def ask(lesson_id: str, body: AskBody) -> dict:
+    """Plain def on purpose: the model call takes seconds and runs on the
+    thread pool, so the socket streaming a chat reply never waits on it."""
+    try:
+        return _found(lessons.ask(lesson_id, body.question, body.selected, body.step))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class TryBody(BaseModel):
+    value: int | str
+
+
+class ObjectsBody(BaseModel):
+    objects: list[dict] = Field(max_length=50)
+
+
+@router.post("/lessons/{lesson_id}/insert")
+def try_value(lesson_id: str, body: TryBody) -> dict:
+    try:
+        return _found(lessons.try_value(lesson_id, body.value))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/objects")
+def save_objects(lesson_id: str, body: ObjectsBody) -> dict:
+    try:
+        return _found(lessons.save_objects(lesson_id, body.objects))
+    except lessons.LessonError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/lessons/{lesson_id}/objects/{object_id}")
+def delete_object(lesson_id: str, object_id: str) -> dict:
+    if not lessons.delete_object(lesson_id, object_id):
+        raise HTTPException(status_code=404, detail="That note doesn't exist any more.")
+    return {"deleted": True}
+
+
+@router.delete("/lessons/{lesson_id}/branches/{branch_id}")
+def delete_branch(lesson_id: str, branch_id: str) -> dict:
+    if not lessons.delete_branch(lesson_id, branch_id):
+        raise HTTPException(status_code=404, detail="That answer doesn't exist any more.")
+    return {"deleted": True}
+
+
+@router.delete("/lessons/{lesson_id}")
+def delete_lesson(lesson_id: str) -> dict:
+    if not lessons.delete(lesson_id):
+        raise HTTPException(status_code=404, detail="That lesson doesn't exist any more.")
+    return {"deleted": True}

@@ -22,6 +22,9 @@ import FamiliarityDesignProto from './components/proto/familiarity-design'
 import { LongRunningAgentsDemo } from './components/proto/long-running-agents/Demo'
 import { BenchmarkRoadmapDemo } from './components/proto/benchmark-roadmap'
 import { FluentFoundationDemo } from './components/proto/fluent-foundation/Demo'
+import { StudyPipelineDemo } from './components/proto/study-pipeline/Demo'
+import { StudyView } from './app/views/StudyView'
+import { PrimnoxFluentProvider } from '@primnox/ui'
 
 // The thirteen research units each built a prototype in isolation, on its own
 // port, against its own mock data. That was right for producing them and wrong
@@ -147,6 +150,28 @@ const PROTOS: Proto[] = [
     title: 'Fluent foundation',
     blurb: 'Theme tokens, radius, and shadow proved against real Fluent v9 components.',
     render: () => <FluentFoundationDemo />,
+  },
+  // Also infrastructure (unit 0): the study module's lesson renderer, playing
+  // a lesson the backend drawing pipeline built from its AVL engine.
+  {
+    id: 'study-pipeline',
+    unit: 0,
+    title: 'Study drawing pipeline',
+    blurb: 'An engine-computed AVL lesson: drawn beats, captions, and predictions to answer.',
+    render: () => <StudyPipelineDemo />,
+  },
+  // The real Study screen against a running backend, outside the account
+  // gate, so it can be checked with a scratch profile that isn't signed in.
+  {
+    id: 'study-screen',
+    unit: 0,
+    title: 'Study screen (live backend)',
+    blurb: 'The in-app Study view: new lessons, built-in lessons, saved progress. Needs the backend running.',
+    render: () => (
+      <PrimnoxFluentProvider>
+        <div style={{ height: '100vh' }}><StudyView /></div>
+      </PrimnoxFluentProvider>
+    ),
   },
 ]
 

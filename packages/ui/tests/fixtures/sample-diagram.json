@@ -1,0 +1,628 @@
+{
+ "title": "The memory hierarchy",
+ "level": "beginner",
+ "engine": {
+  "name": "diagram",
+  "params": {},
+  "ops": [
+   {
+    "op": "add",
+    "args": {
+     "id": "cpu",
+     "label": "CPU"
+    }
+   },
+   {
+    "op": "add",
+    "args": {
+     "id": "cache",
+     "label": "Cache"
+    }
+   },
+   {
+    "op": "connect",
+    "args": {
+     "from": "cpu",
+     "to": "cache",
+     "label": "asks first"
+    }
+   },
+   {
+    "op": "add",
+    "args": {
+     "id": "ram",
+     "label": "Main memory"
+    }
+   },
+   {
+    "op": "connect",
+    "args": {
+     "from": "cache",
+     "to": "ram",
+     "label": "on a miss"
+    }
+   },
+   {
+    "op": "add",
+    "args": {
+     "id": "disk",
+     "label": "Disk"
+    }
+   },
+   {
+    "op": "connect",
+    "args": {
+     "from": "ram",
+     "to": "disk",
+     "label": "page fault"
+    }
+   }
+  ]
+ },
+ "beats": [
+  {
+   "index": 0,
+   "beat": {
+    "steps": [
+     0,
+     1
+    ],
+    "say": "Add CPU. Add Cache.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [],
+     "highlight": [
+      "d:cpu"
+     ],
+     "width": 136.0,
+     "height": 108.0,
+     "kind": "add"
+    },
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 32.0,
+       "y": 104.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [],
+     "highlight": [
+      "d:cpu",
+      "d:cache"
+     ],
+     "width": 136.0,
+     "height": 180.0,
+     "kind": "add"
+    }
+   ],
+   "duration_s": 2.1,
+   "step_offsets": [
+    0.0,
+    1.05
+   ]
+  },
+  {
+   "index": 1,
+   "beat": {
+    "steps": [
+     2,
+     2
+    ],
+    "say": "CPU \u2192 Cache: asks first.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 193.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "d:cpu",
+       "dst": "d:cache",
+       "label": "asks first",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "d:cpu",
+      "d:cache"
+     ],
+     "width": 297.0,
+     "height": 108.0,
+     "kind": "connect"
+    }
+   ],
+   "duration_s": 2.475,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 2,
+   "beat": {
+    "steps": [
+     3,
+     3
+    ],
+    "say": "Add Main memory.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "What does Cache connect to next? (the arrow says \u201con a miss\u201d)",
+     "choices": [
+      {
+       "text": "CPU",
+       "expect": {
+        "kind": "connect",
+        "to": "cpu"
+       }
+      },
+      {
+       "text": "Main memory",
+       "expect": {
+        "kind": "connect",
+        "to": "ram"
+       }
+      }
+     ],
+     "answer": 1
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 56.75,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:ram",
+       "shape": "part",
+       "x": 32.0,
+       "y": 104.0,
+       "w": 121.5,
+       "h": 44,
+       "text": "Main memory",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 242.5,
+       "y": 68.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "d:cpu",
+       "dst": "d:cache",
+       "label": "asks first",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      }
+     ],
+     "highlight": [
+      "d:ram"
+     ],
+     "width": 346.5,
+     "height": 180.0,
+     "kind": "add"
+    }
+   ],
+   "duration_s": 2.0,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 3,
+   "beat": {
+    "steps": [
+     4,
+     4
+    ],
+    "say": "Cache \u2192 Main memory: on a miss.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 193.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:ram",
+       "shape": "part",
+       "x": 347.5,
+       "y": 32.0,
+       "w": 121.5,
+       "h": 44,
+       "text": "Main memory",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "d:cpu",
+       "dst": "d:cache",
+       "label": "asks first",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "d:cache",
+       "dst": "d:ram",
+       "label": "on a miss",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "d:cache",
+      "d:ram"
+     ],
+     "width": 501.0,
+     "height": 108.0,
+     "kind": "connect"
+    }
+   ],
+   "duration_s": 3.225,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 4,
+   "beat": {
+    "steps": [
+     5,
+     5
+    ],
+    "say": "Add Disk.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "What does Main memory connect to next? (the arrow says \u201cpage fault\u201d)",
+     "choices": [
+      {
+       "text": "CPU",
+       "expect": {
+        "kind": "connect",
+        "to": "cpu"
+       }
+      },
+      {
+       "text": "Cache",
+       "expect": {
+        "kind": "connect",
+        "to": "cache"
+       }
+      },
+      {
+       "text": "Disk",
+       "expect": {
+        "kind": "connect",
+        "to": "disk"
+       }
+      }
+     ],
+     "answer": 2
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:disk",
+       "shape": "part",
+       "x": 32.0,
+       "y": 104.0,
+       "w": 72,
+       "h": 44,
+       "text": "Disk",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 193.0,
+       "y": 68.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:ram",
+       "shape": "part",
+       "x": 347.5,
+       "y": 68.0,
+       "w": 121.5,
+       "h": 44,
+       "text": "Main memory",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "d:cpu",
+       "dst": "d:cache",
+       "label": "asks first",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "d:cache",
+       "dst": "d:ram",
+       "label": "on a miss",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      }
+     ],
+     "highlight": [
+      "d:disk"
+     ],
+     "width": 501.0,
+     "height": 180.0,
+     "kind": "add"
+    }
+   ],
+   "duration_s": 2.0,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 5,
+   "beat": {
+    "steps": [
+     6,
+     6
+    ],
+    "say": "Main memory \u2192 Disk: page fault.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "d:cpu",
+       "shape": "part",
+       "x": 32.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "CPU",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:cache",
+       "shape": "part",
+       "x": 193.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "Cache",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:ram",
+       "shape": "part",
+       "x": 347.5,
+       "y": 32.0,
+       "w": 121.5,
+       "h": 44,
+       "text": "Main memory",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "d:disk",
+       "shape": "part",
+       "x": 558.0,
+       "y": 32.0,
+       "w": 72,
+       "h": 44,
+       "text": "Disk",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "d:cpu",
+       "dst": "d:cache",
+       "label": "asks first",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "d:cache",
+       "dst": "d:ram",
+       "label": "on a miss",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "d:ram",
+       "dst": "d:disk",
+       "label": "page fault",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "d:ram",
+      "d:disk"
+     ],
+     "width": 662.0,
+     "height": 108.0,
+     "kind": "connect"
+    }
+   ],
+   "duration_s": 2.85,
+   "step_offsets": [
+    0.0
+   ]
+  }
+ ]
+}

@@ -48,6 +48,7 @@ from .account import backup as account_backup
 from .account import checkin as account_checkin
 from .account import escrow as account_escrow
 from .account import routes as account_routes
+from .study import routes as study_routes
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
 from .tools.permissions import broker
@@ -100,6 +101,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(account_routes.router)
+app.include_router(study_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
@@ -1648,9 +1650,23 @@ async def vault_disable() -> dict:
 # ── Memory ───────────────────────────────────────────────────────────────────
 @app.get("/memories")
 async def list_memories(category: str | None = None, q: str | None = None) -> dict:
-    rows = memory.search(q) if q else memory.live(category)
+    # The tab is a view of history, so its search keeps retired memories that
+    # `recall_memory` (a question about now) leaves out.
+    rows = memory.search(q, include_superseded=True) if q else memory.live(category)
     return {"memories": rows, "stats": memory.stats(),
             "categories": list(memory.CATEGORIES)}
+
+
+@app.get("/memories/recheck")
+async def recheck_memories() -> dict:
+    """Which standing memories today's conflict rules would retire. Changes
+    nothing: the list is for the user to see before anything leaves the prompt."""
+    return {"proposals": memory.recheck_conflicts()}
+
+
+@app.post("/memories/recheck")
+async def apply_memory_recheck() -> dict:
+    return {"applied": memory.recheck_conflicts(apply=True)}
 
 
 @app.post("/memories")
@@ -1679,7 +1695,11 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
         if not memory.restore(memory_id):
             raise HTTPException(status_code=404, detail=memory_id)
         return {"id": memory_id, "restored": True}
-    if not memory.update(memory_id, body.get("text") or ""):
+    try:
+        updated = memory.update(memory_id, body.get("text") or "")
+    except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not updated:
         raise HTTPException(status_code=404, detail=memory_id)
     return {"id": memory_id, "updated": True}
 

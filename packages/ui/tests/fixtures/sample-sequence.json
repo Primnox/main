@@ -1,0 +1,526 @@
+{
+ "title": "The TCP handshake",
+ "level": "beginner",
+ "engine": {
+  "name": "sequence",
+  "params": {
+   "actors": [
+    "Client",
+    "Server"
+   ]
+  },
+  "ops": [
+   {
+    "op": "send",
+    "args": {
+     "from": "Client",
+     "to": "Server",
+     "message": "SYN"
+    }
+   },
+   {
+    "op": "send",
+    "args": {
+     "from": "Server",
+     "to": "Client",
+     "message": "SYN-ACK"
+    }
+   },
+   {
+    "op": "send",
+    "args": {
+     "from": "Client",
+     "to": "Server",
+     "message": "ACK"
+    }
+   }
+  ]
+ },
+ "beats": [
+  {
+   "index": 0,
+   "beat": {
+    "steps": [
+     0,
+     0
+    ],
+    "say": "Client sends SYN to Server.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "Who sends the next message?",
+     "choices": [
+      {
+       "text": "Client",
+       "expect": {
+        "kind": "send",
+        "from": "Client"
+       }
+      },
+      {
+       "text": "Server",
+       "expect": {
+        "kind": "send",
+        "from": "Server"
+       }
+      }
+     ],
+     "answer": 1
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "s:Client",
+       "shape": "actor",
+       "x": 32.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Client",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "s:Server",
+       "shape": "actor",
+       "x": 182.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Server",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Client",
+       "shape": "lifeline",
+       "x": 74.0,
+       "y": 66,
+       "w": 0,
+       "h": 52,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Server",
+       "shape": "lifeline",
+       "x": 224.0,
+       "y": 66,
+       "w": 0,
+       "h": 52,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:a",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:b",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "m0:a",
+       "dst": "m0:b",
+       "label": "SYN",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "s:Client",
+      "s:Server",
+      "m0:a",
+      "m0:b"
+     ],
+     "width": 298.0,
+     "height": 150,
+     "kind": "send"
+    }
+   ],
+   "duration_s": 2.475,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 1,
+   "beat": {
+    "steps": [
+     1,
+     1
+    ],
+    "say": "Server sends SYN-ACK to Client.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": {
+     "question": "Who sends the next message?",
+     "choices": [
+      {
+       "text": "Client",
+       "expect": {
+        "kind": "send",
+        "from": "Client"
+       }
+      },
+      {
+       "text": "Server",
+       "expect": {
+        "kind": "send",
+        "from": "Server"
+       }
+      }
+     ],
+     "answer": 0
+    },
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "s:Client",
+       "shape": "actor",
+       "x": 32.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Client",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "s:Server",
+       "shape": "actor",
+       "x": 182.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Server",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Client",
+       "shape": "lifeline",
+       "x": 74.0,
+       "y": 66,
+       "w": 0,
+       "h": 84,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Server",
+       "shape": "lifeline",
+       "x": 224.0,
+       "y": 66,
+       "w": 0,
+       "h": 84,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:a",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:b",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m1:a",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 134.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m1:b",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 134.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "m0:a",
+       "dst": "m0:b",
+       "label": "SYN",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "m1:a",
+       "dst": "m1:b",
+       "label": "SYN-ACK",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "s:Server",
+      "s:Client",
+      "m1:a",
+      "m1:b"
+     ],
+     "width": 298.0,
+     "height": 182,
+     "kind": "send"
+    }
+   ],
+   "duration_s": 2.475,
+   "step_offsets": [
+    0.0
+   ]
+  },
+  {
+   "index": 2,
+   "beat": {
+    "steps": [
+     2,
+     2
+    ],
+    "say": "Client sends ACK to Server.",
+    "draw": [],
+    "connect": [],
+    "highlight": [],
+    "sources": [],
+    "predict": null,
+    "defines": []
+   },
+   "frames": [
+    {
+     "objects": [
+      {
+       "id": "s:Client",
+       "shape": "actor",
+       "x": 32.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Client",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "s:Server",
+       "shape": "actor",
+       "x": 182.0,
+       "y": 32,
+       "w": 84,
+       "h": 34,
+       "text": "Server",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Client",
+       "shape": "lifeline",
+       "x": 74.0,
+       "y": 66,
+       "w": 0,
+       "h": 116,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "l:Server",
+       "shape": "lifeline",
+       "x": 224.0,
+       "y": 66,
+       "w": 0,
+       "h": 116,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:a",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m0:b",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 102.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m1:a",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 134.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m1:b",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 134.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m2:a",
+       "shape": "anchor",
+       "x": 74.0,
+       "y": 166.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      },
+      {
+       "id": "m2:b",
+       "shape": "anchor",
+       "x": 224.0,
+       "y": 166.0,
+       "w": 0,
+       "h": 0,
+       "text": "",
+       "kind": "engine",
+       "badge": "",
+       "tone": ""
+      }
+     ],
+     "links": [
+      {
+       "src": "m0:a",
+       "dst": "m0:b",
+       "label": "SYN",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "m1:a",
+       "dst": "m1:b",
+       "label": "SYN-ACK",
+       "kind": "edge",
+       "directed": true,
+       "tone": ""
+      },
+      {
+       "src": "m2:a",
+       "dst": "m2:b",
+       "label": "ACK",
+       "kind": "edge",
+       "directed": true,
+       "tone": "now"
+      }
+     ],
+     "highlight": [
+      "s:Client",
+      "s:Server",
+      "m2:a",
+      "m2:b"
+     ],
+     "width": 298.0,
+     "height": 214,
+     "kind": "send"
+    }
+   ],
+   "duration_s": 2.475,
+   "step_offsets": [
+    0.0
+   ]
+  }
+ ]
+}

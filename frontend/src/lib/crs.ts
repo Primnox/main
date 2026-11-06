@@ -45,7 +45,7 @@ export { COMPUTER_TOOLS, TERMINAL } from '@primnox/ui';
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
-import type { AssetVersionsData, ConversationState, Turn, TurnStatus } from '@primnox/ui';
+import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -1278,6 +1278,172 @@ export const api = {
     fetch(`${API}/assets/reprocess`, { method: 'POST' }).then(json),
   workspaceDiff: (id: string, a: number, b: number): Promise<{ created: string[]; modified: string[]; deleted: string[] }> =>
     fetch(`${API}/workspaces/${id}/diff?a=${a}&b=${b}`).then(json),
+
+  /* ── Study (backend/primnox2/study/routes.py) ──────────────────────────── */
+  lessons: (): Promise<{ lessons: LessonSummary[]; built_in: { key: string; title: string }[]; recent_answers: number[] }> =>
+    fetch(`${API}/lessons`).then(json),
+  createLesson: (body: { topic: string; depth?: LessonDepth; style?: StudyStyle; quick?: boolean; course_id?: string | null }): Promise<LessonDetail> =>
+    fetch(`${API}/lessons`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  lesson: (id: string): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}`).then(json),
+  setLessonStep: (id: string, step: number): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/step`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }),
+    }).then(json),
+  setLessonStyle: (id: string, style: StudyStyle): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/settings`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style }),
+    }).then(json),
+  answerPrediction: (id: string, step: number, choice: number): Promise<{ correct: boolean; answer: number; answer_text: string }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/predict`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, choice }),
+    }).then(json),
+  deleteLesson: (id: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  courses: (): Promise<{ courses: StudyCourse[]; subjects: { key: string; label: string }[] }> =>
+    fetch(`${API}/courses`).then(json),
+  createCourse: (body: CourseInput): Promise<StudyCourse> =>
+    fetch(`${API}/courses`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  updateCourse: (id: string, body: CourseInput): Promise<StudyCourse> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  deleteCourse: (id: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  courseSources: (id: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources`).then(json),
+  addCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ asset_id: assetId }),
+    }).then(json),
+  /** The document leaves the course; it stays in the Library. */
+  removeCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/sources/${encodeURIComponent(assetId)}`, { method: 'DELETE' }).then(json),
+  setLessonCourse: (id: string, courseId: string | null): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/course`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course_id: courseId }),
+    }).then(json),
+  askLesson: (id: string, body: { question: string; selected: string[]; step: number }): Promise<LessonBranch> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/ask`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  tryLessonValue: (id: string, value: string): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/insert`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }),
+    }).then(json),
+  saveLessonObjects: (id: string, objects: Partial<LessonCanvasObject>[]): Promise<LessonDetail> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/objects`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ objects }),
+    }).then(json),
+  deleteLessonObject: (id: string, objectId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/objects/${encodeURIComponent(objectId)}`, {
+      method: 'DELETE',
+    }).then(json),
+  deleteLessonBranch: (id: string, branchId: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/branches/${encodeURIComponent(branchId)}`, {
+      method: 'DELETE',
+    }).then(json),
+};
+
+// ── Study lessons ────────────────────────────────────────────────────────────
+export type LessonStatus = 'generating' | 'ready' | 'partial' | 'fallback' | 'failed';
+export type LessonDepth = 'beginner' | 'detailed';
+
+/** A row of GET /lessons. Snake case, as the backend sends it. */
+export type LessonSummary = {
+  id: string;
+  title: string;
+  topic: string;
+  depth: LessonDepth;
+  style: StudyStyle;
+  status: LessonStatus;
+  current_step: number;
+  beats: number;
+  reason: string | null;
+  /** The engine that draws it ("avl", "search", ...), or null for a plain lesson. */
+  engine: string | null;
+  /** Reading time left from the current step, by each step's timing. */
+  minutes_left: number;
+  predictions: number;
+  /** First answers only: a retry doesn't change what the learner first thought. */
+  answered: number;
+  right: number;
+  missed_steps: number[];
+  /** The current step asks a prediction that hasn't been answered. */
+  waiting_at_prediction: boolean;
+  /** The course the lesson belongs to, if any (study/courses.py). */
+  course_id: string | null;
+  created_at: number;
+  updated_at: number;
+};
+
+/** A course: lessons grouped under a name and code, with a subject and an exam date. */
+export type StudyCourse = {
+  id: string;
+  name: string;
+  code: string;
+  subject: string;
+  subject_label: string;
+  exam_at: number | null;
+  /** How many Library documents the course's lessons can quote. */
+  documents?: number;
+  created_at: number;
+  updated_at: number;
+};
+
+export type CourseInput = { name: string; code?: string; subject?: string; exam_at?: number | null };
+
+/** A Library document a course holds, so its lessons quote it (study/material.py). */
+export type CourseSource = {
+  asset_id: string;
+  name: string;
+  kind: string;
+  /** What a citation of it counts: a PDF's pages, a deck's slides, or parts of about a page. */
+  unit: 'page' | 'slide' | 'part';
+  /** waiting: the Library is still reading the file; reading: it is being split into pages;
+      no_text: it has nothing to quote (a scan, say); failed: the Library couldn't read it. */
+  state: 'waiting' | 'reading' | 'ready' | 'no_text' | 'failed';
+  pages: number;
+  added_at: number;
+};
+
+/** A question asked about the drawing and its answer (study/ask.py). */
+export type LessonBranch = {
+  id: string;
+  step: number;
+  question: string;
+  selected: string[];
+  answer: string;
+  refers_to: string[];
+  on_topic: boolean;
+  /** False when the model's answers failed the checks and these are the board's facts. */
+  checked: boolean;
+  created_at: number;
+};
+
+/** Something the learner put on the canvas: a sticky note, for now. */
+export type LessonCanvasObject = {
+  id: string;
+  kind: 'note';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  data: { text?: string; links?: string[] };
+  created_by: 'user' | 'plan';
+};
+
+export type LessonDetail = LessonSummary & {
+  lesson: StudyLesson | null;
+  attempts: { step: number; choice: number; correct: boolean; created_at: number }[];
+  branches: LessonBranch[];
+  objects: LessonCanvasObject[];
+  /** The label of the lesson's "try your own value" box, or null when its engine takes none. */
+  try_value: string | null;
 };
 
 export type ModelProfileRow = {
