@@ -374,6 +374,17 @@ def _salvage_tool_call(content):
     return {"function": {"name": m.group(1), "arguments": args}}
 
 
+def _save_guide(goal, steps):
+    """Procedural memory: every turn that used memory/computer tools (or several tools) leaves a guide."""
+    try:
+        import procedures
+        res = procedures.record(goal, steps)
+        if res:
+            log.info(f"guide {res}: {'+'.join(s['tool'] for s in steps)}")
+    except Exception as e:
+        log.warning(f"could not save the guide: {e}")
+
+
 def _ollama_post(base_url, body, timeout=300):
     resp = requests.post(f"{base_url}/api/chat", json=body, timeout=timeout)
     if resp.status_code != 200 and "think" in body and "think" in resp.text.lower():
@@ -387,6 +398,7 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
     base = {"model": model_name, "stream": False, "think": bool(settings.get("ollama_think", False)),
             "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384))}}
     wrote, nudged = False, False
+    steps = []                                     # every executed tool step -> procedural guide (procedures.py)
     from llm_gate import GATE                      # Primnox's own queue: visible waiting, chat before background
     if not GATE.try_acquire("chat"):
         yield f"\n[SYSTEM: QUEUE {GATE.position('chat')}]\n"   # core.py turns this into a 'waiting' notice
@@ -419,7 +431,9 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
                     log.info(f"Ollama tool call: {name}")
                     yield f"\n[SYSTEM: Executing {name}]\n"
                     result = str(execute_tool(name, args, session_id=session_id))
-                    if name in WRITE_TOOLS and not result.lower().startswith(("error", "could not")):
+                    ok = not result.lower().startswith(("error", "could not"))
+                    steps.append({"tool": name, "args": args, "ok": ok})
+                    if name in WRITE_TOOLS and ok:
                         wrote = True
                     if name in UNTRUSTED_TOOLS:
                         result += UNTRUSTED_NOTE.format(user=user_prompt[:300].replace('"', "'"))
@@ -431,6 +445,7 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
                 messages.append({"role": "assistant", "content": content})
                 messages.append({"role": "user", "content": HONESTY_NUDGE})
                 continue
+            _save_guide(user_prompt, steps)
             for word in content.split(" "):
                 yield word + " "
             return
@@ -451,6 +466,11 @@ def think_stream(prompt, context="", session_id=""):
         settings = {}
         
     system_content = get_adaptive_system_prompt(settings)
+    try:                                            # procedural memory: how similar tasks were done before
+        import procedures
+        system_content += procedures.format_for_prompt(procedures.find(prompt))
+    except Exception as e:
+        log.warning(f"guide lookup failed: {e}")
 
     import re
     # Check for context references
@@ -531,6 +551,7 @@ def think_stream(prompt, context="", session_id=""):
     try:
         if active_model != "Anthropic_Claude_3":
             max_steps = 5
+            cloud_steps = []
             for step in range(max_steps):
                 for _retry in range(3):
                     resp = requests.post(
@@ -635,6 +656,8 @@ def think_stream(prompt, context="", session_id=""):
                         log.info(f"Executing tool {func_name}...")
                         yield f"\n[SYSTEM: Executing {func_name}]\n"
                         result = execute_tool(func_name, args, session_id=session_id)
+                        cloud_steps.append({"tool": func_name, "args": args,
+                                            "ok": not str(result).lower().startswith(("error", "could not"))})
                         
                         messages.append({
                             "role": "tool",
@@ -649,6 +672,7 @@ def think_stream(prompt, context="", session_id=""):
                         break
                 else:
                     # No tools called. Stream the text response directly
+                    _save_guide(prompt, cloud_steps)
                     content = response_msg.get("content", "")
                     for word in content.split(" "):
                         yield word + " "

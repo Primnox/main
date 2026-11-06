@@ -135,6 +135,13 @@ context and thinking off. Use `--no-edits` for the plain model. On the local pat
 (memory, notes, tasks, reminders, search), labels web and screen content as untrusted, and checks that the
 model never claims to have saved something it did not save.
 
+**Guides for next time (procedural memory).** Every turn that used a memory tool or a screen/computer tool, and
+every multi-step task, leaves a guide: the goal and the tool steps that worked (short arguments only; never tool
+output, and passwords, PINs, tokens and keys are redacted). The code writes it, not the model, so it happens every
+time, and only when every step succeeded. Doing the same task a new way replaces the steps and keeps the old version
+in the guide's history. Before a new request, the best-matching guides are given to the model. Guides live in their
+own table next to the memories (`backend/procedures.py`), so they never show up as facts about the user.
+
 **Parallel sessions ("split KV").** One copy of the model's weights can serve several conversations at once, each
 with its own KV cache (chat, memory, research and proactive checks stop queueing behind each other). Setting
 `ollama_parallel`: `"auto"` (default) or 1-8. On `auto`, Primnox measures it: it loads the model with one session,
