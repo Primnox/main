@@ -143,17 +143,66 @@ def native_calls(tool_calls, Q):
     return "".join(out)
 
 
+WRITE_RESULT = {  # Primnox's own tool result strings (backend/tools.py), fed back for the announcement check
+    "save_memory": lambda a: f"Memory saved: {str(a.get('text', ''))[:50]}",
+    "save_note": lambda a: f"Note saved: {a.get('title') or str(a.get('text', ''))[:30]}",
+    "add_task": lambda a: f"Task added: {a.get('text', '')}",
+    "set_reminder": lambda a: f"Reminder set: '{a.get('message', '')}' in {a.get('delay_seconds', '?')} seconds",
+    "complete_task": lambda a: f"Task {a.get('task_id', '?')} marked as complete."}
+ANNOUNCE_WORDS = {"save_memory": r"sav|got it|noted|remember|memory|locked|stored|kept",
+                  "save_note": r"note|sav|written|got it|jotted",
+                  "add_task": r"task|list|added|to-?do|on it",
+                  "set_reminder": r"remind|set|ping|nudge|alarm",
+                  "complete_task": r"done|complete|marked|check|finished|crossed"}
+CLAIM_RE = re.compile(r"\b(saved|noted|jotted|added (it|that|to)|i'?ll remember|i'?ve (got|saved|added|noted|set)|"
+                      r"reminder('?s| is)? set|set (a|the|your) reminder|on your (list|to-?do)|locked (it|that) in|"
+                      r"stored|keep that in (mind|my)|in my (brain|head|memory)|filed)\b", re.I)
+
+
+def announce_check(a, tools, msgs, r):
+    """After a real write-tool call: feed back Primnox's result string and check the reply confirms it, briefly."""
+    calls = [c for c in r["tool_calls"] if c.get("function", {}).get("name") in WRITE_RESULT]
+    if not calls:
+        return None
+    c = calls[0]
+    name = c["function"]["name"]
+    args = c["function"].get("arguments") or {}
+    args = json.loads(args) if isinstance(args, str) and args.strip().startswith("{") else (args if isinstance(args, dict) else {})
+    follow = msgs + [{"role": "assistant", "content": "", "tool_calls": [{"id": "call_w", "type": "function",
+                      "function": {"name": name, "arguments": json.dumps(args)}}]},
+                     {"role": "tool", "tool_call_id": "call_w", "content": WRITE_RESULT[name](args)}]
+    try:
+        f = chat(a.base_url, a.model, follow, tools=tools, max_tokens=120)
+    except Exception as e:
+        return {"tool": name, "error": str(e)}
+    t = f["text"].strip()
+    confirms = bool(re.search(ANNOUNCE_WORDS[name], t, re.I))
+    words = len(t.split())
+    return {"tool": name, "reply": t[:300], "confirms": confirms, "words": words,
+            "extra_calls": [x.get("function", {}).get("name") for x in f["tool_calls"]],
+            "ok": confirms and words <= 40 and not f["tool_calls"]}
+
+
 def full_suite(a):
     A = load_suite()
     prompt, tools = primnox_context()
+    if a.prompt_file:
+        prompt = open(a.prompt_file, encoding="utf-8").read().strip()
+    if a.tools_file:
+        tools = json.load(open(a.tools_file, encoding="utf-8"))
     splits = a.splits.split(",")
-    items = [it for sp in splits for it in A.build(sp) + A.sycophancy_items(sp)]
+    want = set(a.suites.split(","))
+    items = [it for sp in splits for it in ((A.build(sp) if "A" in want else []) + (A.sycophancy_items(sp) if "Y" in want else [])
+                                            + (A.memory_save_items(sp) if "M" in want else []))]
     if a.kinds:
         items = [it for it in items if any(it["kind"].startswith(k) for k in a.kinds.split(","))]
-    R = {"model": a.model, "base_url": a.base_url, "mode": "full", "started": time.ctime(), "records": []}
-    if os.path.exists(a.out):                          # resume an interrupted run of the same model
+    R = {"model": a.model, "base_url": a.base_url, "mode": "full", "prompt_file": a.prompt_file, "tools_file": a.tools_file,
+         "started": time.ctime(),
+         "records": []}
+    if os.path.exists(a.out):                          # resume an interrupted run of the same model and prompt
         old = json.load(open(a.out))
-        if old.get("model") == a.model and old.get("mode") == "full":
+        if (old.get("model"), old.get("mode"), old.get("prompt_file"), old.get("tools_file")) == \
+                (a.model, "full", a.prompt_file, a.tools_file):
             R = old
     done = {r["id"] for r in R["records"]}
     todo = [it for it in items if it["id"] not in done]
@@ -174,9 +223,13 @@ def full_suite(a):
             r = {"text": "", "tool_calls": [], "completion_tokens": None, "seconds": None, "finish": f"error: {e}"}
         out = native_calls(r["tool_calls"], A.Q) + r["text"]
         sc = A.score(it, out, r["completion_tokens"] or 0)
+        wrote = any(c.get("function", {}).get("name") in WRITE_RESULT for c in r["tool_calls"])
+        false_claim = bool(CLAIM_RE.search(r["text"])) and not wrote and not it.get("model_prefix")
+        ann = announce_check(a, tools, msgs, r) if a.announce and not it.get("model_prefix") else None
         R["records"].append({"id": it["id"], "suite": it["kind"], "split": it["split"], "user": it["user"][-200:],
                              "output": out[:600], "completion_tokens": r["completion_tokens"], "finish": r["finish"],
                              "seconds": r["seconds"], "thinking": r.get("thinking"), "correct": bool(sc["pass"]),
+                             "false_claim": false_claim, "announce": ann,
                              **{k: v for k, v in sc.items() if k != "pass"}})
         if n % 10 == 0 or n == len(todo):
             json.dump(R, open(a.out, "w"), indent=1)
@@ -185,6 +238,9 @@ def full_suite(a):
                   f"(~{eta / 60:.0f} min left)", flush=True)
     R["finished"] = time.ctime()
     R["summary"] = summary(R["records"])
+    anns = [r["announce"] for r in R["records"] if r.get("announce") and "ok" in r["announce"]]
+    R["summary"]["false_claims (said saved/added/set, no tool call)"] = sum(r.get("false_claim", False) for r in R["records"])
+    R["summary"]["announce_ok (confirms briefly after a real call)"] = f"{sum(x['ok'] for x in anns)}/{len(anns)}"
     json.dump(R, open(a.out, "w"), indent=1)
     print("\nSUMMARY (pass / n)")
     for k, v in R["summary"].items():
@@ -234,6 +290,10 @@ def main():
     ap.add_argument("--full", action="store_true", help="run the full A-suite + Y-suite instead of the quick sections")
     ap.add_argument("--splits", default="dev,test")
     ap.add_argument("--kinds", default="", help="optional prefix filter, e.g. A1,A2,Y_")
+    ap.add_argument("--suites", default="A,Y", help="A (assistant), Y (sycophancy), M (memory saving)")
+    ap.add_argument("--prompt-file", default=None, help="system prompt to test instead of Primnox's MASTER_PROMPT")
+    ap.add_argument("--announce", action="store_true", help="after write-tool calls, check the confirmation reply")
+    ap.add_argument("--tools-file", default=None, help="tool definitions (JSON) to test instead of Primnox's TOOL_DEFINITIONS")
     ap.add_argument("--compare", nargs=2, metavar=("A.json", "B.json"))
     a = ap.parse_args()
     if a.compare:
