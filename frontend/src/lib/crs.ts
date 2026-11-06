@@ -1344,6 +1344,54 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/branches/${encodeURIComponent(branchId)}`, {
       method: 'DELETE',
     }).then(json),
+  /* ── Practice, Review and Exam (backend/primnox2/study/practice_routes.py) ── */
+  questionBank: (scope: { course_id?: string | null; lesson_ids?: string[] }): Promise<{ lessons: BankLesson[] }> => {
+    const q = new URLSearchParams();
+    if (scope.course_id) q.set('course_id', scope.course_id);
+    for (const id of scope.lesson_ids ?? []) q.append('lesson_id', id);
+    return fetch(`${API}/practice/bank?${q}`).then(json);
+  },
+  rewriteQuestions: (lessonId: string): Promise<{ lessons: BankLesson[] }> =>
+    fetch(`${API}/practice/bank/${encodeURIComponent(lessonId)}/rewrite`, { method: 'POST' }).then(json),
+  /** A practice set, or `session: null` while no questions are ready; `bank` says how writing them is going. */
+  startPractice: (body: { course_id?: string | null; lesson_ids?: string[]; size?: number }): Promise<{ session: PracticeSession | null; bank: BankLesson[] }> =>
+    fetch(`${API}/practice/sessions`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  practiceSession: (id: string): Promise<PracticeSession> =>
+    fetch(`${API}/practice/sessions/${encodeURIComponent(id)}`).then(json),
+  /** Marks the answer: a choice by the engine's answer, a written one by the local model. */
+  answerPractice: (id: string, body: { question_id: string; answer?: string; choice?: number }): Promise<PracticeSession> =>
+    fetch(`${API}/practice/sessions/${encodeURIComponent(id)}/answer`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  /** The learner's own mark: points disputed, or an answer the model couldn't mark. */
+  correctMark: (answerId: string, body: { awarded?: boolean[]; verdict?: 'right' | 'partly' | 'wrong' }): Promise<StudyAnswer> =>
+    fetch(`${API}/practice/answers/${encodeURIComponent(answerId)}/mark`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  reviews: (day: { day_start: number; day_end: number }): Promise<ReviewState> =>
+    fetch(`${API}/reviews?day_start=${day.day_start}&day_end=${day.day_end}`).then(json),
+  reviewSummary: (day: { day_start: number; day_end: number }): Promise<ReviewSummary> =>
+    fetch(`${API}/reviews/summary?day_start=${day.day_start}&day_end=${day.day_end}`).then(json),
+  rateCard: (questionId: string, body: { rating: 1 | 2 | 3 | 4; typed?: string; duration_ms?: number }): Promise<{ state: string; due_at: number; label: string }> =>
+    fetch(`${API}/reviews/${encodeURIComponent(questionId)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  exams: (courseId: string): Promise<{ exams: ExamSummary[]; lengths: number[] }> =>
+    fetch(`${API}/exams?course_id=${encodeURIComponent(courseId)}`).then(json),
+  startExam: (body: { course_id: string; minutes: number }): Promise<ExamSession> =>
+    fetch(`${API}/exams`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  exam: (id: string): Promise<ExamSession> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}`).then(json),
+  saveExamAnswer: (id: string, body: { question_id: string; answer?: string; choice?: number; flagged?: boolean }): Promise<ExamSession> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}/answer`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }).then(json),
+  submitExam: (id: string): Promise<ExamSession> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}/submit`, { method: 'POST' }).then(json),
 };
 
 // ── Study lessons ────────────────────────────────────────────────────────────
@@ -1441,6 +1489,162 @@ export type LessonDetail = LessonSummary & {
   objects: LessonCanvasObject[];
   /** The label of the lesson's "try your own value" box, or null when its engine takes none. */
   try_value: string | null;
+};
+
+// ── Practice, Review and Exam ────────────────────────────────────────────────
+/** Where a question's evidence is: a course page, or a step of the lesson. `marked` is the
+    quoted words as the text has them, with a little of the text either side. */
+export type QuestionSource = {
+  type: 'page' | 'lesson';
+  quote: string;
+  before: string;
+  marked: string;
+  after: string;
+  asset_id?: string;
+  page?: number;
+  name?: string;
+  unit?: 'page' | 'slide' | 'part';
+  step?: number;
+  title?: string;
+};
+
+/** A bank question (study/questions.py). Answer fields come only once it may be revealed. */
+export type StudyQuestion = {
+  id: string;
+  lesson_id: string;
+  lesson_title: string;
+  /** choice: a lesson's prediction, checked by its engine; short: written, marked against a rubric; card: a flashcard. */
+  kind: 'choice' | 'short' | 'card';
+  prompt: string;
+  /** For a prediction, the step's caption: what had just happened. */
+  context: string;
+  choices: string[];
+  marks: number;
+  step: number | null;
+  engine: string | null;
+  /** The drawing as it stood at a prediction. */
+  figure: StudyLesson['beats'][number]['frames'][number] | null;
+  answer?: string;
+  /** For a prediction, the lesson's caption that reveals the answer. */
+  explain?: string;
+  correct?: number | null;
+  points?: string[];
+  source?: QuestionSource | null;
+};
+
+export type StudyMarkPoint = { point: number; text: string; awarded: boolean; quote: string; note: string };
+
+/** A marked answer. `checked` is false when the model's marking failed its checks. */
+export type StudyAnswer = {
+  id: string;
+  question_id: string;
+  answer: string;
+  choice: number | null;
+  score: number;
+  out_of: number;
+  verdict: 'pending' | 'right' | 'partly' | 'wrong' | 'unmarked';
+  marks: StudyMarkPoint[];
+  wrong: { quote: string; note: string }[];
+  mistake: string | null;
+  checked: boolean;
+  marked_by: 'none' | 'code' | 'model' | 'you';
+  reason: string | null;
+  created_at: number;
+};
+
+/** A mistake made more than once lately. */
+export type StudyPattern = {
+  label: string;
+  count: number;
+  lesson_ids: string[];
+  occurrences: { at: number; where: string; answer_id: string }[];
+};
+
+export type PracticeSession = {
+  id: string;
+  kind: 'practice';
+  title: string;
+  course_id: string | null;
+  questions: StudyQuestion[];
+  answers: Record<string, StudyAnswer>;
+  current: number;
+  pattern: StudyPattern | null;
+  started_at: number;
+};
+
+export type BankLesson = {
+  lesson_id: string;
+  title: string;
+  status: 'none' | 'unfinished' | 'writing' | 'ready' | 'failed';
+  reason: string | null;
+  choice: number;
+  short: number;
+  card: number;
+};
+
+export type ReviewCard = StudyQuestion & {
+  question_id: string;
+  reason: 'prediction' | 'practice' | 'exam' | 'lesson';
+  note: string | null;
+  state: 'new' | 'learning' | 'review' | 'relearning';
+  reps: number;
+  lapses: number;
+  due_at: number;
+  /** Predicted chance of recall now; null before the first review. */
+  recall: number | null;
+  stability: number | null;
+  difficulty: number | null;
+  elapsed_days: number | null;
+  /** What each rating would do: how long until it's back, and the stability it would leave. */
+  options: Record<'1' | '2' | '3' | '4', { label: string; due_at: number; stability: number }>;
+  why: string;
+};
+
+export type ReviewState = {
+  cards: ReviewCard[];
+  left: number;
+  done: number;
+  minutes: number;
+  later_today: number;
+  next_at: number | null;
+  now: number;
+};
+
+export type ReviewSummary = { due: number; minutes: number; done: number; next_at: number | null; topic: string | null };
+
+export type ExamLessonResult = { lesson_id: string; title: string; score: number; out_of: number; questions: number; missed: number };
+
+export type ExamSession = {
+  id: string;
+  kind: 'exam';
+  title: string;
+  course_id: string | null;
+  state: 'open' | 'marking' | 'done';
+  minutes: number;
+  started_at: number;
+  ends_at: number;
+  submitted_at: number | null;
+  /** The server's clock, so the timer isn't off by this PC's drift. */
+  now: number;
+  flags: string[];
+  questions: StudyQuestion[];
+  total_marks: number;
+  /** While open: what's saved. After: the marked answers. */
+  answers: Record<string, { answer: string; choice: number | null } | StudyAnswer>;
+  results?: { score: number; out_of: number; lessons: ExamLessonResult[]; weak: ExamLessonResult[]; unmarked: number } | null;
+  pending?: number;
+};
+
+export type ExamSummary = {
+  id: string;
+  title: string;
+  state: 'open' | 'marking' | 'done';
+  minutes: number;
+  started_at: number;
+  ends_at: number;
+  questions: number;
+  score: number | null;
+  out_of: number | null;
 };
 
 export type ModelProfileRow = {

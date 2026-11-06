@@ -220,13 +220,16 @@ def messages(row, lesson: dict, corpus: Corpus, *, shorts: int = SHORT_PER_LESSO
     system = (
         "You write practice questions for one lesson a student has just studied. Use only what the "
         "lesson's steps and the course pages below say; never add a fact they don't contain. " + level + "\n\n"
+        "Ask about the idea and why it works, in words that make sense to someone who didn't see this "
+        "lesson's example: its own values may illustrate a question, but never be what it asks for "
+        "(not 'what does position 4 hold?').\n\n"
         f"Write {shorts} short-answer questions that ask the student to explain why or how, not to "
         "recall a single word, and that make sense without the drawing in front of them. For each: "
         "'question'; 'answer', a model answer in 2 to 4 sentences; and 'points', the marking points: "
         f"{MIN_POINTS} to {MAX_POINTS} ideas a full answer must state, each worth one mark, each in "
         f"under {POINT_WORDS} words. Every point has 'evidence': at least {MIN_EVIDENCE_WORDS} words "
         "copied letter for letter from one step or one page that support it.\n\n"
-        f"Then write {cards} flashcards for the key terms and facts: 'front' asks for one fact, "
+        f"Then write {cards} flashcards for the key terms, rules and reasons: 'front' asks for one, "
         "'back' answers it in one sentence, 'evidence' copies the words it comes from.\n\n"
         "Reply with JSON only: questions, cards.")
     lines = [f"Lesson: {corpus.title}", "The lesson's steps:\n" + "\n".join(

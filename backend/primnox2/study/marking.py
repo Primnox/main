@@ -88,12 +88,14 @@ def messages(prompt: str, reference: str, points: list[str], answer: str,
         f"{NOTE_WORDS} words: what earned it, or what was missing).\n"
         f"'wrong': up to {MAX_WRONG} statements in the answer that are wrong, each as 'quote' copied "
         "exactly from the answer and a 'note' saying what is true instead.\n"
-        f"'mistake': if the answer shows a misunderstanding, name it as a habit in under "
-        f"{MISTAKE_WORDS} words, like 'treats balancing as sorting'; otherwise an empty string.\n"
+        f"'mistake': only when the student's own words show a misunderstanding, say what they "
+        f"believe in under {MISTAKE_WORDS} words, as a habit ('thinks X means Y'); otherwise an "
+        "empty string. Missing ideas alone are not a misunderstanding.\n"
         "Reply with JSON only: points, wrong, mistake.")
     if earlier:
-        system += ("\n\nMistakes this student has made before. If this is one of them, use exactly "
-                   "the same words for 'mistake':\n- " + "\n- ".join(earlier))
+        system += ("\n\nMisunderstandings this student has shown before. If this answer shows the "
+                   "same one, use exactly those words; if it's a different one, name it afresh:\n- "
+                   + "\n- ".join(earlier))
     rubric = "\n".join(f"{i}. {t}" for i, t in enumerate(points, 1))
     user = (f"Question: {prompt}\n\nModel answer: {reference}\n\nRubric (one mark each):\n{rubric}\n\n"
             f"Student's answer: {answer}")
