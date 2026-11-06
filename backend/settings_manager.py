@@ -29,6 +29,9 @@ DEFAULT_SETTINGS = {
     "ollama_base_url": "http://localhost:11434",
     "ollama_num_ctx": 16384,   # context window for local models (Ollama's own default, 4096, cuts the system prompt off)
     "ollama_think": False,     # thinking off for chat: Gemma 4 / Qwen think by default in recent Ollama (slow)
+    "ollama_parallel": "auto",       # parallel sessions sharing one copy of the weights ("split KV"): "auto" or 1-8
+    "ollama_manage_server": True,    # if Ollama isn't running, Primnox starts it with these settings (never restarts a running one)
+    "ollama_kv_cache_type": "",      # "" (f16) or "q8_0" / "q4_0": smaller KV cache per session
     "nickname": "primnox",
     "operator_alias": "ANIKETH_P_01",
     "ai_codename": "PRIMNOX",

@@ -1393,7 +1393,42 @@ async def startup_event():
     # Start auto-cleanup scheduler (runs once at startup + every 24h)
     from cleanup_manager import start_cleanup_scheduler
     await asyncio.to_thread(start_cleanup_scheduler)
+    # Local model: make sure Ollama is up, with the parallel sessions ("split KV") from settings.
+    # Runs in the background: "auto" may load the model a few times to find what fits in VRAM.
+    asyncio.create_task(asyncio.to_thread(_start_local_model_server))
     log.info("Primnox Startup Complete - Event loop, clipboard monitor and cleanup scheduler initialized.")
+
+
+OLLAMA_STATUS: dict = {}
+
+
+def _start_local_model_server():
+    try:
+        from settings_manager import load_settings
+        settings = load_settings()
+        if settings.get("active_model") != "Ollama_Local":
+            return
+        import ollama_manager
+        OLLAMA_STATUS.update(ollama_manager.ensure_server(settings))
+        log.info(f"local model server: {OLLAMA_STATUS}")
+    except Exception as e:
+        OLLAMA_STATUS.update(error=str(e))
+        log.error(f"could not prepare the local model server: {e}")
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    try:
+        import ollama_manager
+        ollama_manager.shutdown()       # only stops an Ollama that Primnox started itself
+    except Exception:
+        pass
+
+
+@app.get("/api/ollama/status")
+async def ollama_status():
+    """Parallel sessions ("split KV") of the local model server, for the settings page."""
+    return OLLAMA_STATUS or {"managed": False, "slots": None}
 
 
 @app.post("/api/cleanup")

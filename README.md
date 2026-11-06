@@ -133,7 +133,16 @@ This pulls `gemma4:e2b` and builds `gemma4-e2b-w2w3`: the same model with two sm
 (call the tool instead of pretending; don't agree with wrong claims). It then points Primnox at it with a 16k
 context and thinking off. Use `--no-edits` for the plain model. On the local path Primnox runs its own tool loop
 (memory, notes, tasks, reminders, search), labels web and screen content as untrusted, and checks that the
-model never claims to have saved something it did not save. The measurements behind these choices are in
+model never claims to have saved something it did not save.
+
+**Parallel sessions ("split KV").** One copy of the model's weights can serve several conversations at once, each
+with its own KV cache (chat, memory, research and proactive checks stop queueing behind each other). Setting
+`ollama_parallel`: `"auto"` (default) or 1-8. On `auto`, Primnox measures it: it loads the model with one session,
+reads Ollama's own report of how much sits in GPU memory, and adds sessions until the model no longer fits
+entirely, then keeps the last count that did (cached per model and context size). With Gemma 4 E2B each extra
+session costs only ~20 MB at 8k context. Ollama fixes the session count when its server starts, so Primnox applies
+it when it starts Ollama itself (`ollama_manage_server`); an Ollama that is already running is never restarted.
+`ollama_kv_cache_type` = `q8_0` halves the memory per session. The measurements behind these choices are in
 [`research/e2b/README.md`](research/e2b/README.md).
 
 ---
