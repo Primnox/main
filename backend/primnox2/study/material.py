@@ -50,6 +50,10 @@ _asset_locks: dict[str, threading.Lock] = {}
 # Read this run and found nothing (or not readable): not read again until
 # Primnox restarts, so listing a course doesn't start the same read forever.
 _unreadable: set[str] = set()
+# (pages read, pages in the file) for a PDF being read now. The pages are
+# saved together at the end, so a lesson never quotes half a book; this is
+# only how far along that is, for the Add material screen.
+_progress: dict[str, tuple[int, int]] = {}
 
 
 class MaterialError(ValueError):
@@ -144,6 +148,12 @@ def _read_in_background(asset_id: str) -> None:
             _reading.discard(asset_id)
 
 
+def reading_progress(asset_id: str) -> tuple[int, int] | None:
+    """(pages read, pages in the file) while a PDF is being read, else None."""
+    with _lock:
+        return _progress.get(asset_id)
+
+
 def _cached(asset_id: str) -> list[tuple[int, str]]:
     return [(r["page"], r["text"]) for r in db.connect().execute(
         "SELECT page, text FROM study_source_pages WHERE asset_id = ? ORDER BY page", (asset_id,))]
@@ -164,17 +174,21 @@ def pages(asset_id: str) -> list[tuple[int, str]]:
         if asset is None or asset["status"] != "ready" or asset_id in _unreadable:
             return []
         try:
-            read = _read(asset)
-        except Exception as exc:
-            log.warning("couldn't split %s into pages: %s", asset_id, exc)
-            read = []
-        if not read:
-            _unreadable.add(asset_id)
-            return []
-        with db.tx() as c:
-            c.executemany("INSERT OR IGNORE INTO study_source_pages (asset_id, page, text) VALUES (?,?,?)",
-                          [(asset_id, n, text) for n, text in read])
-        return read
+            try:
+                read = _read(asset)
+            except Exception as exc:
+                log.warning("couldn't split %s into pages: %s", asset_id, exc)
+                read = []
+            if not read:
+                _unreadable.add(asset_id)
+                return []
+            with db.tx() as c:
+                c.executemany("INSERT OR IGNORE INTO study_source_pages (asset_id, page, text) VALUES (?,?,?)",
+                              [(asset_id, n, text) for n, text in read])
+            return read
+        finally:
+            with _lock:
+                _progress.pop(asset_id, None)
 
 
 def _clean(text: str) -> str:
@@ -190,7 +204,13 @@ def _read(asset: dict) -> list[tuple[int, str]]:
             from pypdf import PdfReader
         except ImportError:  # pragma: no cover - the same fallback assets/service.py has
             from PyPDF2 import PdfReader  # type: ignore
-        return [(n, _clean(p.extract_text() or "")) for n, p in enumerate(PdfReader(asset["path"]).pages, 1)]
+        pdf_pages = PdfReader(asset["path"]).pages
+        out = []
+        for n, p in enumerate(pdf_pages, 1):
+            out.append((n, _clean(p.extract_text() or "")))
+            with _lock:
+                _progress[asset["id"]] = (n, len(pdf_pages))
+        return out
     text = asset.get("extracted_text") or ""
     if asset["kind"] == "pptx":
         # The Library's own "--- Slide N ---" headers; a slide without text

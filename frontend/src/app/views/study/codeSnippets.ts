@@ -4,10 +4,18 @@
  * Read-only and hand-written to mirror backend/primnox2/study/engines/, so the
  * marked line is the one that did what the drawing shows. A step kind with no
  * entry marks nothing rather than guessing.
+ *
+ * The Code lab steps through these same lines: backend/primnox2/study/lab.py
+ * names each program by its `key` and returns line numbers into `lines`, and
+ * its tests run these lines as Python to check every one. Change a line here
+ * and those tests say which trace no longer matches.
  */
 import type { StudyLesson } from '@primnox/ui';
 
 export interface Snippet {
+  /* The Code lab's name for the program (study/lab.py). */
+  key: string;
+  file: string;
   title: string;
   lines: string[];
   /* Step kind -> 1-based line numbers. */
@@ -15,6 +23,8 @@ export interface Snippet {
 }
 
 const AVL: Snippet = {
+  key: 'avl_insert',
+  file: 'avl_insert.py',
   title: 'insert into an AVL tree',
   lines: [
     'def insert(node, key):',
@@ -48,6 +58,8 @@ const AVL: Snippet = {
 };
 
 const SEARCH: Snippet = {
+  key: 'binary_search',
+  file: 'binary_search.py',
   title: 'binary search',
   lines: [
     'def binary_search(a, target):',
@@ -66,6 +78,8 @@ const SEARCH: Snippet = {
 };
 
 const INSERTION: Snippet = {
+  key: 'insertion_sort',
+  file: 'insertion_sort.py',
   title: 'insertion sort',
   lines: [
     'def insertion_sort(a):',
@@ -80,22 +94,32 @@ const INSERTION: Snippet = {
 };
 
 const MERGE: Snippet = {
+  key: 'merge_sort',
+  file: 'merge_sort.py',
   title: 'merge sort',
   lines: [
-    'def merge_sort(a):',
-    '    if len(a) <= 1:',
-    '        return a',
-    '    mid = len(a) // 2',
-    '    left, right = merge_sort(a[:mid]), merge_sort(a[mid:])',
-    '    out = []',
-    '    while left and right:',
-    '        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))',
-    '    return out + left + right',
+    'def merge_sort(a, lo, hi):',
+    '    if hi - lo <= 1:',
+    '        return',
+    '    mid = (lo + hi) // 2',
+    '    merge_sort(a, lo, mid)',
+    '    merge_sort(a, mid, hi)',
+    '    left, right = a[lo:mid], a[mid:hi]',
+    '    i = j = 0',
+    '    for k in range(lo, hi):',
+    '        if j == len(right) or (i < len(left) and left[i] <= right[j]):',
+    '            a[k] = left[i]',
+    '            i += 1',
+    '        else:',
+    '            a[k] = right[j]',
+    '            j += 1',
   ],
-  marks: { split: [4, 5], compare: [7, 8], write: [8], merged: [9], done: [9] },
+  marks: { split: [4, 5, 6], compare: [10], write: [11, 14], merged: [9] },
 };
 
 const QUICK: Snippet = {
+  key: 'quick_sort',
+  file: 'quick_sort.py',
   title: 'quick sort',
   lines: [
     'def quick_sort(a, lo, hi):',
@@ -115,6 +139,8 @@ const QUICK: Snippet = {
 };
 
 const BFS: Snippet = {
+  key: 'bfs',
+  file: 'bfs.py',
   title: 'breadth-first search',
   lines: [
     'def bfs(graph, start):',
@@ -133,6 +159,8 @@ const BFS: Snippet = {
 };
 
 const DFS: Snippet = {
+  key: 'dfs',
+  file: 'dfs.py',
   title: 'depth-first search',
   lines: [
     'def dfs(graph, start):',
@@ -144,13 +172,17 @@ const DFS: Snippet = {
     '            continue',
     '        seen.add(node)',
     '        order.append(node)',
-    '        stack.extend(reversed(graph[node]))',
+    '        for nxt in reversed(graph[node]):',
+    '            if nxt not in seen:',
+    '                stack.append(nxt)',
     '    return order',
   ],
-  marks: { start: [2, 3], visit: [4, 5, 8, 9, 10], done: [11] },
+  marks: { start: [2, 3], visit: [4, 5, 8, 9, 10, 11, 12], done: [13] },
 };
 
 const STACK: Snippet = {
+  key: 'stack',
+  file: 'stack.py',
   title: 'a stack',
   lines: [
     'stack = []',
@@ -163,6 +195,8 @@ const STACK: Snippet = {
 };
 
 const QUEUE: Snippet = {
+  key: 'queue',
+  file: 'queue.py',
   title: 'a queue',
   lines: [
     'queue = deque()',
@@ -173,6 +207,11 @@ const QUEUE: Snippet = {
   ],
   marks: { enqueue: [2, 3], dequeue: [4, 5] },
 };
+
+/* Every program, by its Code lab key, in the order the lab lists them. */
+export const PROGRAMS: Snippet[] = [SEARCH, INSERTION, MERGE, QUICK, BFS, DFS, STACK, QUEUE, AVL];
+
+export const programByKey = (key: string): Snippet | null => PROGRAMS.find((p) => p.key === key) ?? null;
 
 export function snippetFor(lesson: StudyLesson): Snippet | null {
   const engine = lesson.engine as { name?: string; params?: Record<string, unknown>; ops?: { op?: string; args?: Record<string, unknown> }[] } | null;

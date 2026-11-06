@@ -49,6 +49,8 @@ from .account import checkin as account_checkin
 from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .study import routes as study_routes
+from .study import import_routes as study_import_routes
+from .study import lab_routes as study_lab_routes
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
 from .tools.permissions import broker
@@ -102,6 +104,8 @@ app.add_middleware(
 )
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
+app.include_router(study_lab_routes.router)
+app.include_router(study_import_routes.router)
 
 # CSRF defense for every state-changing HTTP route. CORS above governs
 # whether a browser lets a page READ a cross-origin response; it does
