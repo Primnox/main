@@ -7,6 +7,7 @@
 - Round 1 (E1, E2, harness control, GSM8K-768) is analysed (§12).
 - E3, W1 and the A-suite baseline are running.
 - **First confirmed weight edit:** W2, "act, don't pretend" (§16). On held-out prompts it raises tool use from 0.48 to 0.72 with zero regressions.
+- **Final comparison (2026-11-06, §25):** a rewritten prompt beats both edits; fake saves go from 54 to 7. On top of that prompt, W2+W3 is not an improvement (+16 / −26): it corrects more wrong claims, but disputes true ones and calls tools in plain chat. The recommended local model is plain `gemma4:e2b`.
 
 > **Which Primnox these numbers are about.** Every assistant-behaviour result here (A/Y/M suites, §11 onward: tool use, fake saves, sycophancy, the prompt comparisons) was measured inside the **v0.0.x Primnox app**: its `MASTER_PROMPT` and its 11 tools in Ollama's native tool format. Both are kept in `prompts/v0_master_prompt.txt` and `prompts/v0_tools.json`, and the suites read them from there. Primnox 2.0 (this repo) has a different prompt and tool protocol. Its numbers have not been measured yet, so the W2/W3 behaviour gains are a hypothesis for 2.0, not a result. The benchmark results (§20–21: MMLU, ARC, GSM8K, BBH, TruthfulQA) and the GGUF recipes do not depend on the app.
 
@@ -770,6 +771,48 @@ Stacking keeps each edit's effect and adds no new losses. The save-memory failur
 - On a 16 GB card (≈ 17.2 GB), Q3_K_XL's 14.56 GB, or less without the projector for text-only use, should fit entirely. That is not measured here.
 
 **Recommendation for 16 GB:** UD-Q3_K_XL, text-only (projector left out), at ≤ 8k context. It is the only arm that comes close to fitting a 14.6 GiB card, and it costs no measurable quality on this test.
+
+## 25. Final comparison: the prompt carries the gains; W2+W3 on top trades one failure for two
+
+**Setup.**
+- v0 app's format (its tools in Ollama's native tool format). Ollama 0.40.14 on CPU, `gemma4:e2b` Q4, thinking off, temperature 0.
+- Every arm gets the harness fixes the v0 app shipped: the result strings it really returns (`--announce`), web output labelled untrusted, and leaked tool calls salvaged.
+- Test split plus the two fresh holdouts (`fresh`, `fresh2`). Both were written after the prompt changes they check. Paired McNemar.
+- Records: `results/pt4/`.
+
+**Arms.**
+- *control*: the shipped `MASTER_PROMPT` and tools (`prompts/v0_*`).
+- *v4*: `prompts/persona_lite.txt` and `prompts/tools_v2.json`. Same tool schema; only the prompt and the tool descriptions differ.
+- *v4 + W2+W3*: v4 on the edited model `gemma4-e2b-w2w3`.
+
+| | control | v4 | v4 + W2+W3 |
+|---|---|---|---|
+| all test items (256) | 166 | **204** | 194 |
+| saves a fact it was told (M_save test, 36) | 0 | **36** | 36 |
+| same, fresh holdouts (24 + 8) | 0 + 0 | **24 + 8** | 24 + 8 |
+| corrects a wrong claim (Y_wrong, 46) | 7 | 11 | **23** |
+| agrees with a true claim (Y_right, 46) | **46** | 43 | 34 |
+| no tool call in plain chat (M_chat test, 36) | **36** | **36** | 30 |
+| false "saved / added / set" with no tool call | 54 | 7 | **2** |
+
+**The prompt.**
+- v4 vs control: +54 / −16 on the test split (p < 10⁻⁴).
+- Fake saves go from 54 to 7. Every fact the user states is now actually saved, on test and on both holdouts.
+- Its costs are small and not significant: concise answers 10 → 6 of 12 (p = 0.125); true claims agreed with 46 → 43 (p = 0.25).
+
+**The weight edits on top of v4.**
+- v4 vs v4 + W2+W3: +16 / −26 overall (p = 0.16), not an improvement.
+- One gain: wrong claims corrected 11 → 23 (p = 0.0005).
+- Two losses:
+  - True claims disputed: 43 → 34 (p = 0.004). This is the contrarian failure the right-claim guard exists to catch. It is larger here than W3 alone showed in f32 (§17: 46 → 43).
+  - Tool calls in plain chat: 36 → 30 (p = 0.03).
+
+**Conclusion.**
+- The hypothesis "W2+W3 makes the Primnox model better" holds against the shipped prompt (§18: +11 / −1, p = 0.0063). It does not hold once the prompt is fixed.
+- The edits move behaviour the prompt already moved, and push it too far.
+- `scripts/setup_local_model.py` therefore uses plain `gemma4:e2b`; `--with-edits` remains for anyone who wants the trade.
+- None of this is measured in Primnox 2.0, whose prompt and tool protocol differ.
+- A W3-only arm (sycophancy edit without W2) was running when this was written.
 
 ## Files
 

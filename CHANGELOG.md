@@ -35,8 +35,10 @@ From running Gemma 4 E2B locally (research/e2b):
 - **Chat works off Windows again.** `open_item` imported the Windows-only
   window code at load time, so on Linux and macOS every turn failed on import
   and stayed queued. It is now skipped there, like the drawing tools.
-- `scripts/setup_local_model.py` builds `gemma4-e2b-w2w3` (the W2 + W3 weight
-  edits) and points the running app at it through its own API.
+- `scripts/setup_local_model.py` pulls Gemma 4 E2B and points the running app
+  at it through its own API, thinking off. `--with-edits` builds
+  `gemma4-e2b-w2w3` (the W2 + W3 weight edits) instead. That is not the default:
+  with a good prompt the edits fix one thing and break two (research/e2b §25).
 - **A reply says what it is waiting on, and for how long.** Before its first
   word, a reply always said "Thinking…", whatever the turn was doing, with no
   clock. A slow local model looked hung. It now names the stage ("Queued",
