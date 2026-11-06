@@ -204,8 +204,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
   // "Keeping in mind" for the open lesson, read again when the step or the
   // lesson's questions and answers change.
   const [keeping, setKeeping] = useState<LessonState | null>(null);
-  // The step the last question was asked from, until the learner is back on it.
-  const [returnStep, setReturnStep] = useState<number | null>(null);
   // A source document open in the app's preview (read-only).
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   // Notes and their positions are saved as the learner works, not per change:
@@ -248,7 +246,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     setJump(null);
     setSelection([]);
     setConnectFrom(null);
-    setReturnStep(null);
     remember(selected);
     if (!selected) { setDetail(null); return; }
     let live = true;
@@ -342,14 +339,17 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
   const playable = useMemo(() => (lesson ? { ...lesson, beats } : null), [lesson, beats]);
   const step = Math.min(detail?.current_step ?? 0, Math.max(beats.length - 1, 0));
   const generating = detail?.status === 'generating';
-  // Where "Back to step N" points: the step the last question came from, while
-  // the learner is somewhere else on the lesson.
-  const returnBeat = returnStep !== null && returnStep !== step ? beats.find((b) => b.index === returnStep) : undefined;
+  const branches = detail?.branches ?? [];
+  const notes = detail?.objects ?? [];
+  // Where "Back to step N" points: the step the learner's last question came
+  // from, while they are somewhere else on the lesson. It is read from the saved
+  // branches, so it is still offered after the lesson is reopened.
+  const lastBranch = branches[branches.length - 1];
+  const returnStep = lastBranch && lastBranch.step !== step ? lastBranch.step : null;
+  const returnBeat = returnStep !== null ? beats.find((b) => b.index === returnStep) : undefined;
   const returnTarget = returnBeat
     ? { step: returnBeat.index, caption: String(returnBeat.beat.say ?? '').split(/(?<=[.!?])\s/)[0].slice(0, 70) }
     : null;
-  const branches = detail?.branches ?? [];
-  const notes = detail?.objects ?? [];
 
   const courseOf = (id: string | null | undefined) => (id ? courses.find((c) => c.id === id) ?? null : null);
   const crumbCourse = screen === 'course' ? courseOf(courseId)
@@ -541,7 +541,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     if (!detail) return;
     saveStep(index);
     setJump({ beat: index, n: (jump?.n ?? 0) + 1 });
-    if (index === returnStep) setReturnStep(null);
   };
 
   const saveStep = (index: number) => {
@@ -572,7 +571,6 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     if (!detail) return;
     const branch = await api.askLesson(detail.id, { question, selected: selection, step });
     setDetail((d) => (d ? { ...d, branches: [...d.branches, branch] } : d));
-    setReturnStep(step);
   };
 
   const removeBranch = (branchId: string) => {

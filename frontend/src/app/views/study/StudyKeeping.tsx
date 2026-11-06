@@ -16,6 +16,8 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: '10px',
+    maxHeight: '340px',
+    overflowY: 'auto',
   },
   head: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' },
   title: { fontSize: '13px', fontWeight: 600 },
