@@ -233,9 +233,9 @@ log = logging.getLogger("primnox2.drift")
 # Chat has no rules of its own (no selected objects, no drawing): its checks are
 # the judges, run once the turn has finished, on a background thread so the
 # reply is never held up. A failure adds a notice under the turn, and the learner
-# can retry it focused. The whole thing is off unless `drift.chat_checks` is on:
-# it adds a model call after every turn, and it has not been measured on the
-# real model yet (the false-positive target in the spec).
+# can retry it focused. `drift.chat_checks` switches it; it is on, since the
+# real-model run met the spec's false-positive target (scripts/drift_chat_l3).
+# It costs a model call or two after every turn.
 FOCUS_NOTE = ("Answer only what the user just asked, in the terms they used. Do not add a tangent, "
               "a correction of something they did not ask about, or a change of topic.")
 NOTICE_MESSAGE = "This may have drifted from your question."
