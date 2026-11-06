@@ -44,6 +44,49 @@ def _ollama_context() -> int:
     return int(tunables.get("models.ollama_context"))
 
 
+def warm_local_model(timeout: float = 600.0) -> str:
+    """Load the active local model now, at the context size turns will use.
+
+    Without it the first message after starting the app waited for Ollama to
+    load the model (seconds on a GPU, far longer on a CPU). Loading it at the
+    wrong size would not help: a later request with a different num_ctx makes
+    Ollama load it again. Returns what happened, for the boot log. Never raises.
+    """
+    import urllib.request
+    try:
+        provider, model = active_provider()
+    except Exception as exc:                                  # pragma: no cover
+        return f"skipped ({exc})"
+    if not getattr(provider, "is_ollama", False):
+        return "skipped (not a local Ollama model)"
+    root = provider.base_url[:-3] if provider.base_url.endswith("/v1") else provider.base_url
+    load = {k: v for k, v in ollama_load_options().items() if k != "think"}
+    body = json.dumps({"model": model or provider.model, "prompt": "", "stream": False,
+                       "options": {"num_ctx": _ollama_context()}, **load}).encode()
+    try:
+        req = urllib.request.Request(f"{root}/api/generate", data=body,
+                                     headers={"Content-Type": "application/json",
+                                              "User-Agent": USER_AGENT})
+        started = time.time()
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp.read()
+        return f"{model or provider.model} loaded in {time.time() - started:.1f}s"
+    except Exception as exc:
+        return f"not loaded ({exc})"
+
+
+def ollama_load_options() -> dict:
+    """What every native Ollama request carries besides the messages: how long
+    the model stays loaded, and thinking when the user chose it (see
+    models.ollama_think; unset leaves the model's own default)."""
+    from ..settings import tunables
+    out = {"keep_alive": f"{int(tunables.get('models.ollama_keep_alive_minutes'))}m"}
+    think = int(tunables.get("models.ollama_think"))
+    if think:
+        out["think"] = think == 2
+    return out
+
+
 # Where an Ollama with no `kind` on its profile is recognised from. Read from
 # the same variable Ollama itself reads, so a moved server is still found.
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
@@ -483,22 +526,38 @@ class OpenAICompatProvider:
                        on_thinking: Callable[[str], None] | None) -> Iterator[str]:
         import urllib.request
 
+        import urllib.error
+
         root = self.base_url[:-3] if self.base_url.endswith("/v1") else self.base_url
-        body = json.dumps({
+        payload = {
             "model": model or self.model,
             "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
             "stream": True,
-            # `think` is left unset: the model's default is what the /v1 route
-            # got too, so moving routes changes the context and nothing else.
+            # `think` is sent only when models.ollama_think asks for it;
+            # otherwise the model's default applies, as on the /v1 route.
             "options": {"temperature": _temperature(), "num_ctx": _ollama_context()},
-        }).encode()
-        req = urllib.request.Request(
-            f"{root}/api/chat", data=body,
-            headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
-                     **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})},
-        )
+            **ollama_load_options(),
+        }
+
+        def request(body: dict):
+            return urllib.request.Request(
+                f"{root}/api/chat", data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "User-Agent": USER_AGENT,
+                         **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})},
+            )
+
         read_timeout, deadline = self._timeouts()
-        with urllib.request.urlopen(req, timeout=read_timeout) as resp:
+        try:
+            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
+        except urllib.error.HTTPError as exc:
+            # A model with no thinking mode refuses any `think` (400 "does not
+            # support thinking"). The setting is global, the model is not, so
+            # that model is asked again without it rather than failing the turn.
+            if exc.code != 400 or "think" not in payload:
+                raise
+            payload.pop("think")
+            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
+        with resp:
             for raw in _bounded_stream(resp, deadline):
                 line = raw.decode("utf-8", "replace").strip()
                 if not line:

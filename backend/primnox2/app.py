@@ -221,6 +221,7 @@ async def _startup() -> None:
     # Same treatment, for the same reason: spawning the gateway and waiting for
     # it to answer takes seconds, and none of that belongs on the event loop.
     _spawn_omniroute_once()
+    _spawn_local_model_warm_once()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -355,6 +356,25 @@ def _warm_sandbox() -> None:
         # state. Otherwise the UI would sit on "preparing sandbox" forever
         # instead of reporting that execution is refused.
         _sandbox_warm_done = True
+
+
+_local_warm_started = False
+_local_warm_lock = threading.Lock()
+
+
+def _spawn_local_model_warm_once() -> None:
+    """Load the local model in the background, once per process (guarded like
+    the sandbox warm above), so the first message does not wait for it."""
+    global _local_warm_started
+    with _local_warm_lock:
+        if _local_warm_started:
+            return
+        _local_warm_started = True
+    def warm() -> None:
+        from .models import gateway
+        print(f"[boot] local model: {gateway.warm_local_model()}")
+
+    threading.Thread(target=warm, name="primnox2-local-model-warm", daemon=True).start()
 
 
 _omniroute_started = False

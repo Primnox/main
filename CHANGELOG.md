@@ -15,6 +15,29 @@ Both found by giving Ornith-1.5 9B everyday requests through the real app.
   on. The arguments are still checked, and a file plan is still shown whole
   before it runs.
 
+From running Gemma 4 E2B locally (research/e2b):
+
+- **A memory save with nothing behind it is challenged.** Told "remember that
+  ...", a small model can answer "got it, saved!" without calling `remember`,
+  and the fact is gone with the chat. "I'll remember", "saved to memory" and
+  "won't forget" now count as claims unless `remember` ran this turn. A bare
+  "got it, saved" counts only when no tool ran at all. The claim is taken out
+  and the model is told once to save it or say it did not. A denial, or a
+  mention of an earlier save, is left alone.
+- **The local model stays loaded.** Ollama unloaded it after 5 idle minutes, so
+  the next reply waited for it to load again. It now stays for 30
+  (`models.ollama_keep_alive_minutes`). The app also loads it at startup, at
+  the context size turns use, so the first message does not wait either.
+- **Thinking for local models is a setting.** `models.ollama_think`: 0 the
+  model's own default (unchanged), 1 off, 2 on. On Gemma 4 E2B, off is the
+  same accuracy and 1.6x faster (78.6% at 7.7 s vs 78.8% at 12.6 s a
+  question). A model that cannot think is asked again without it.
+- **Chat works off Windows again.** `open_item` imported the Windows-only
+  window code at load time, so on Linux and macOS every turn failed on import
+  and stayed queued. It is now skipped there, like the drawing tools.
+- `scripts/setup_local_model.py` builds `gemma4-e2b-w2w3` (the W2 + W3 weight
+  edits) and points the running app at it through its own API.
+
 ## 2.0.0-alpha refresh (2026-09-27)
 
 Found by driving the installed 2.0.0-alpha and, once it existed, by the new

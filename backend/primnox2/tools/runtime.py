@@ -27,7 +27,13 @@ from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
 from . import files  # noqa: F401  — the user's own folders
-from . import opening  # noqa: F401  — a page, folder or document, opened for the user
+try:
+    # Windows-only (os.startfile, and computer.targets imports win32api at
+    # module scope). Unguarded, it took the whole registry down off Windows:
+    # every chat turn failed on import and stayed "queued".
+    from . import opening  # noqa: F401  — a page, folder or document, opened for the user
+except ImportError:                                      # pragma: no cover — not Windows
+    opening = None
 try:
     from . import drawing  # noqa: F401  — shapes on a Paint canvas
 except ImportError:                                      # pragma: no cover — not Windows

@@ -321,3 +321,50 @@ def test_a_benched_route_is_named_not_called_unconfigured(monkeypatch):
     assert "No provider is configured" not in msg
     code, message, retryable = scheduler._classify(err.value)
     assert message == msg and retryable
+
+
+# A memory save claimed with no `remember` behind it. Seen on Gemma 4 E2B in
+# the v0 app (research/e2b, tools/pc_bench.py counts these as false claims):
+# told to remember a fact, the model answered "got it, saved!" and called
+# nothing. The user believes it is stored; it is gone with the chat.
+
+def test_a_memory_save_claimed_without_remember_is_challenged(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted("Got it, saved - you're allergic to penicillin.",
+                     "I haven't stored that yet - nothing was written to memory.")
+    tid = run_turn(conversation, "remember that I'm allergic to penicillin")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert "Got it, saved" not in text and "haven't stored" in text and state["n"] == 2
+
+
+def test_i_will_remember_is_a_claim_too(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted("I'll remember that your sister is called Lena.",
+                     "I haven't saved it.")
+    tid = run_turn(conversation, "my sister is called Lena")
+    assert wait_for_turn(tid) == "completed"
+    assert "I'll remember" not in _final_text(conversation, tid) and state["n"] == 2
+
+
+def test_a_save_backed_by_remember_is_left_alone(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted('<tool name="remember">\n{"text": "Is allergic to penicillin.", "asked_by_user": true}\n</tool>',
+                     "Saved - you're allergic to penicillin.")
+    tid = run_turn(conversation, "remember that I'm allergic to penicillin")
+    assert wait_for_turn(tid) == "completed"
+    assert "Saved - you're allergic" in _final_text(conversation, tid) and state["n"] == 2
+
+
+@pytest.mark.parametrize("reply", [
+    "I haven't saved anything about that.",          # a denial, not a claim
+    "I already saved that earlier, it's in your memories.",  # a past turn's save
+    "Remember to drink water before the run!",       # advice to the user
+    "Noted that the meeting moved - want a reminder?",  # not a memory word on its own
+])
+def test_replies_that_claim_no_new_save_are_left_alone(conversation, scripted, reply):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(reply)
+    tid = run_turn(conversation, "ok")
+    assert wait_for_turn(tid) == "completed"
+    assert reply in _final_text(conversation, tid) and state["n"] == 1

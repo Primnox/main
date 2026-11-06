@@ -177,6 +177,19 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "4,318 — so a local model lost its tool instructions on every "
        "Computer Use turn and answered in prose. Larger costs memory while "
        "the model is loaded; a model's own maximum still caps it."),
+    _t("models.ollama_keep_alive_minutes", 30, int, 0, 1_440,
+       "Minutes Ollama keeps the model loaded after the last request.",
+       "Ollama's own default is 5, so a reply after a short break first waited "
+       "for the model to load again (seconds on a GPU, far longer on a CPU). "
+       "Longer keeps the model's memory (VRAM or RAM) in use while idle; 0 "
+       "unloads it after every reply."),
+    _t("models.ollama_think", 0, int, 0, 2,
+       "Thinking for a local model: 0 the model's own default, 1 off, 2 on.",
+       "Gemma 4 thinks by default under Ollama, and every reply waits for it. "
+       "Measured on Gemma 4 E2B, 756 held-out questions at equal 4,096-token "
+       "budgets (research/e2b §21): thinking off 78.6% at 7.7 s a question, on "
+       "78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that "
+       "cannot think ignores 1 and 2."),
     _t("tools.max_steps", 16, int, 1, 100,
        "Tool calls the model may chain inside one turn.",
        "Each step is a full model round-trip. Too low and a multi-step task "

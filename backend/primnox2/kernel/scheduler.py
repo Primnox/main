@@ -415,6 +415,8 @@ class Scheduler:
         acted_on_screen = False
         used_desktop = False
         changed_document = False
+        saved_memory = False
+        any_tool_succeeded = False
         claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -504,7 +506,9 @@ class Scheduler:
                          else _unbacked_claim(reply, conversation_id,
                                               acted_on_screen=acted_on_screen,
                                               used_desktop=used_desktop,
-                                              changed_document=changed_document))
+                                              changed_document=changed_document,
+                                              saved_memory=saved_memory,
+                                              any_tool_succeeded=any_tool_succeeded))
                 if claim:
                     # Measured on qwen2.5:7b: "The Harness Player app has been
                     # paused." — nothing called, the player still playing. The
@@ -519,7 +523,7 @@ class Scheduler:
                                      "in this turn, so it did not happen. Do it now with a tool "
                                      "call, or tell the user plainly that it was not done."
                                      + "\n\nThe request is still: " + payload["text"]})
-                    _routing_log.info("turn %s claimed %r with no screen action; challenged",
+                    _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
                     continue
                 break
@@ -587,6 +591,10 @@ class Scheduler:
                 acted_on_screen = True
             if call["name"] in _DOCUMENT_ACTIONS and result.get("status", "success") == "success":
                 changed_document = True
+            if result.get("status", "success") == "success":
+                any_tool_succeeded = True
+                if call["name"] in _MEMORY_ACTIONS:
+                    saved_memory = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
             if call["name"] in _CODE_TOOLS:
@@ -1049,11 +1057,52 @@ _DOCUMENT_CLAIM = re.compile(
     re.IGNORECASE)
 
 
+# A memory save claimed with no `remember` behind it. Gemma 4 E2B in the v0
+# app (research/e2b) answered "got it, saved!" to "remember that ..." and
+# called nothing; the fact was gone with the chat. Two strengths:
+#   - memory words ("I'll remember", "saved to memory", "won't forget") are a
+#     claim whenever `remember` did not run;
+#   - a bare "got it, saved" / "I've saved" is a claim only when no tool ran
+#     at all, since after a real file or calendar change it is true.
+_MEMORY_ACTIONS = frozenset({"remember"})
+_MEMORY_CLAIM = re.compile(
+    r"\bi(?:'ll| will) (?:remember|keep (?:that|it|this) in mind|not forget)\b|"
+    r"\bi won'?t forget\b|"
+    r"\b(?:saved|stored|noted|filed|added|committed)\b[^.!?\n]{0,30}\b(?:to|in|into) (?:my|your|long-term) memor(?:y|ies)\b|"
+    r"\bi(?:'ve| have) (?:remembered|memori[sz]ed|made a note of)\b",
+    re.IGNORECASE)
+_SAVE_CLAIM = re.compile(
+    r"\b(?:got it|okay|ok|done|sure)\W{0,3}(?:it'?s |that'?s )?(?:saved|stored|noted)\b|"
+    r"\bi(?:'ve| have) (?:saved|stored|noted)\b",
+    re.IGNORECASE)
+# In the same sentence, these make it a denial or an earlier turn's save.
+_NOT_A_NEW_SAVE = re.compile(
+    r"\b(?:already|earlier|before|last time|previously|yesterday|not|never|no longer)\b|n't\b",
+    re.IGNORECASE)
+
+
+def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -> "str | None":
+    if saved_memory:
+        return None
+    for pattern in (_MEMORY_CLAIM, None if any_tool_succeeded else _SAVE_CLAIM):
+        if pattern is None:
+            continue
+        for m in pattern.finditer(reply):
+            start = max(reply.rfind(c, 0, m.start()) for c in ".!?\n") + 1
+            ends = [i for i in (reply.find(c, m.end()) for c in ".!?\n") if i != -1]
+            sentence = reply[start:m.start()] + reply[m.end():min(ends, default=len(reply))]
+            if not _NOT_A_NEW_SAVE.search(sentence):
+                return m.group(0)
+    return None
+
+
 def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
-                    used_desktop: bool, changed_document: bool) -> "str | None":
+                    used_desktop: bool, changed_document: bool,
+                    saved_memory: bool = True, any_tool_succeeded: bool = True) -> "str | None":
     """The phrase in `reply` claiming something was done that no tool did this
-    turn — a screen action while the desktop is in play, or a note change
-    while this conversation has a note. Anything else is left alone."""
+    turn — a screen action while the desktop is in play, a note change
+    while this conversation has a note, or a memory save. Anything else is
+    left alone."""
     reply = reply or ""
     m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
     if m and (used_desktop or _desktop_live(conversation_id)):
@@ -1061,7 +1110,7 @@ def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
     m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
     if m and _has_workspace(conversation_id):
         return m.group(0)
-    return None
+    return _memory_claim(reply, saved_memory=saved_memory, any_tool_succeeded=any_tool_succeeded)
 
 
 def _desktop_live(conversation_id: str) -> bool:
