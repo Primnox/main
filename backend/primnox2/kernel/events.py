@@ -36,6 +36,9 @@ CONVERSATION_KINDS = {
     # How a turn ended when that is not the reply itself — a step limit, a
     # tool call that could not be read. Stored with the turn (chat/turns.py).
     "turn.notice",
+    # A local-model turn waiting for a free Ollama slot: {"ahead": n}, then
+    # {"ahead": 0} when its request is sent (models/local_slots.py).
+    "turn.waiting",
     # Emitted by knowledge/service.py's build job on completion. It was never
     # registered here, so every index build ran to completion and then died on
     # the announcement — the graph was built, the job was marked completed, and

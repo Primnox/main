@@ -175,6 +175,9 @@ export type Turn = {
      limit, or stopped a repeated tool call. Said beside the reply rather than
      inside it, so it is not copied as the assistant's words. */
   notices?: TurnNotice[];
+  /* Replies ahead of this one while it waits for a free slot on the local
+     model (Ollama serves a fixed number at once); 0 or absent once sent. */
+  waitingAhead?: number;
   createdAt: number;
 };
 

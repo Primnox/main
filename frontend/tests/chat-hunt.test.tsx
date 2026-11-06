@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
-import { CrsSocket, api, emptyState, emptyTurn, type ConversationState, type Turn } from '../src/lib/crs';
+import { CrsSocket, api, emptyState, emptyTurn, reduce, type ConversationState, type Turn } from '../src/lib/crs';
 import { useChat } from '../src/app/data/useChat';
 import { ChatView } from '../src/app/views/ChatView';
 import { MarkdownMessage } from '../src/app/MarkdownMessage';
@@ -341,5 +341,28 @@ describe('a reply before its first word', () => {
     expect(screen.getByText('Thinking…')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(42_000); });
     expect(screen.getByText('42s')).toBeInTheDocument();
+  });
+});
+
+describe('waiting for the local model', () => {
+  const waiting = (ahead: number) => ({
+    event_id: `w${ahead}`, sequence: null, ts: 0, scope: 'conversation' as const,
+    conversation_id: 'c1', turn_id: 't2', kind: 'turn.waiting', payload: { ahead },
+  });
+
+  it('c32 — a reply waiting for a free slot says so, with the length of the line', () => {
+    renderChat(chatState([turn('t1', { status: 'thinking', createdAt: Date.now(), waitingAhead: 2 })]));
+    expect(screen.getByText('Waiting for the local model · 2 replies ahead')).toBeInTheDocument();
+    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+  });
+
+  it('c33 — turn.waiting sets the line, and 0 (sent) clears it', () => {
+    let s = chatState([turn('t1', { status: 'streaming' }), turn('t2', { status: 'thinking' })]);
+    s = reduce(s, waiting(1));
+    expect(s.turns.find(t => t.id === 't2')?.waitingAhead).toBe(1);
+    s = reduce(s, waiting(0));
+    expect(s.turns.find(t => t.id === 't2')?.waitingAhead).toBe(0);
+    renderChat(s);
+    expect(screen.queryByText(/Waiting for the local model/)).not.toBeInTheDocument();
   });
 });

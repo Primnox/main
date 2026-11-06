@@ -251,6 +251,10 @@ async def _shutdown() -> None:
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     clean = scheduler.scheduler.join(timeout=10.0)
+    # The Ollama Primnox started for a local profile goes with it; one it
+    # found already running is never touched.
+    from .models import ollama_server
+    ollama_server.shutdown()
     # The backup reads primnox.db through its own connection, which the
     # scheduler's join() knows nothing about; the vault lock below deletes
     # that file. Wait out a snapshot in progress and let no new one start.
@@ -371,7 +375,12 @@ def _spawn_local_model_warm_once() -> None:
             return
         _local_warm_started = True
     def warm() -> None:
-        from .models import gateway
+        from .models import gateway, ollama_server
+        # A local profile with no Ollama listening: start one, with the slot
+        # count chosen in Tuning (or measured), before loading the model in it.
+        provider, model = gateway.active_provider()
+        if getattr(provider, "is_ollama", False):
+            print(f"[boot] ollama: {ollama_server.ensure_running(model or provider.model)}")
         print(f"[boot] local model: {gateway.warm_local_model()}")
 
     threading.Thread(target=warm, name="primnox2-local-model-warm", daemon=True).start()

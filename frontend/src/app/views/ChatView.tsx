@@ -58,13 +58,19 @@ import {
    looked exactly like a hung one. Same rule as TurnBlock's LiveStatus in
    packages/ui: the number carries the information, and only the word is
    announced. */
-function PendingStatus({ status, since }: { status: string; since: number }) {
+function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; since: number; waitingAhead?: number }) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
+  /* Waiting for a free slot on the local model is said as such, with the
+     length of the line: "Thinking…" there was the one state where nothing at
+     all was happening yet. */
+  const label = waitingAhead > 0
+    ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
+    : `${STATUS_COPY[status] ?? 'Working'}…`;
   return (
     <div className={styles.pending}>
       <Spinner size="tiny" />
-      <Caption1 aria-live="polite">{STATUS_COPY[status] ?? 'Working'}…</Caption1>
+      <Caption1 aria-live="polite">{label}</Caption1>
       {seconds > 0 && (
         <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
       )}
@@ -975,7 +981,7 @@ export function ChatView({
                       <Caption1>Stopped before replying.</Caption1>
                     ) : (
                       !TERMINAL.includes(t.status) && (
-                        <PendingStatus status={t.status} since={t.createdAt} />
+                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} />
                       )
                     ))
                   )}

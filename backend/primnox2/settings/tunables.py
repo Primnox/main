@@ -177,6 +177,19 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "4,318 — so a local model lost its tool instructions on every "
        "Computer Use turn and answered in prose. Larger costs memory while "
        "the model is loaded; a model's own maximum still caps it."),
+    _t("models.ollama_parallel", 0, int, 0, 8,
+       "Replies the local model works on at once (\"split KV\"): 0 auto, or 1-8.",
+       "Each slot is its own KV cache on one shared copy of the weights, so it "
+       "costs memory per slot, not another model. Ollama answers one at a time "
+       "unless told otherwise (measured on 0.40.14), so a second chat waited "
+       "behind the first without saying so. Applied when Primnox starts Ollama "
+       "itself; auto measures how many still fit in VRAM. An Ollama started "
+       "elsewhere keeps its own OLLAMA_NUM_PARALLEL."),
+    _t("models.ollama_kv_cache", 0, int, 0, 2,
+       "KV cache precision for an Ollama Primnox starts: 0 default (f16), 1 q8_0, 2 q4_0.",
+       "1 halves the memory each slot's cache needs and 2 quarters it, so more "
+       "slots fit. Costs a little accuracy on long contexts; needs flash "
+       "attention, which Primnox turns on with it."),
     _t("models.ollama_keep_alive_minutes", 30, int, 0, 1_440,
        "Minutes Ollama keeps the model loaded after the last request.",
        "Ollama's own default is 5, so a reply after a short break first waited "

@@ -19,7 +19,7 @@ import traceback
 
 from ..chat import ephemeral, turns
 from ..ids import JOB, new_id
-from ..models import gateway
+from ..models import gateway, local_slots
 from ..skills import loader as skills
 from ..tools import observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
@@ -875,10 +875,23 @@ class Scheduler:
         # one where the answer came from somewhere other than the model the
         # user thinks they are talking to.
         route: list = []
+        shown_ahead = [0]
+
+        def on_wait(ahead: int) -> bool:
+            # A local-model turn waiting for a free Ollama slot says how many
+            # replies are ahead of it, instead of "Thinking" with nothing
+            # happening; and Stop still works while it waits.
+            if ahead != shown_ahead[0]:
+                shown_ahead[0] = ahead
+                bus.emit("turn.waiting", {"ahead": ahead},
+                         conversation_id=conversation_id, turn_id=turn_id)
+            return not self._cancelled(job["id"])
+
         try:
             for token in gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
                                                     on_thinking=on_thinking, route=route,
-                                                    override_profile=model_profile):
+                                                    override_profile=model_profile,
+                                                    on_wait=on_wait):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.
@@ -944,6 +957,14 @@ class Scheduler:
                 # stood for. Never sent anywhere but this socket.
                 bus.emit("privacy.scrub", {"mapping": scrub_map},
                          conversation_id=conversation_id, turn_id=turn_id)
+        except local_slots.Abandoned:
+            # Stopped while waiting for a slot: nothing was sent, so this is a
+            # cancel, not a failure of the model.
+            flush()
+            flush_thinking()
+            turns.finish_cancelled(turn_id, "".join(visible_total))
+            self._finish(job["id"], "cancelled")
+            return "", True
         except Exception as exc:
             flush()
             flush_thinking()

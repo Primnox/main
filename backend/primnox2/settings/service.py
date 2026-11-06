@@ -70,6 +70,10 @@ ALLOWED = {
     # report. Turning it off is for people who run OmniRoute themselves, under
     # a supervisor or on another machine.
     "provider.omniroute_autostart": {"on", "off"},
+    # On by default, for the same reason: a local profile with no Ollama
+    # running fails every turn. Primnox only ever starts one when nothing is
+    # listening, and never stops an Ollama it did not start (ollama_server).
+    "provider.ollama_autostart": {"on", "off"},
     # "keep" retains superseded files so a regeneration can be undone;
     # "history" keeps the record of what changed but treats the old bytes as
     # disposable. Defaults to "keep" in versions.retention() — losing the

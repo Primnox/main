@@ -29,6 +29,19 @@ From running Gemma 4 E2B locally (research/e2b):
   calendar tool to have run this turn. The v0 app caught a fake reminder; 2.0
   did not check the calendar at all. Reading the calendar, a denial, or a
   mention of an earlier change is left alone.
+- **Two chats share the local model.** Ollama answers one reply at a time
+  unless told otherwise, and the second chat used to sit on "Thinking" with
+  nothing happening. Primnox now sends Ollama no more requests than it has
+  slots and holds the rest itself. A waiting reply says so, with the number
+  ahead of it ("Waiting for the local model · 2 replies ahead"), and Stop still
+  works while it waits. When Primnox starts Ollama itself it sets the slot count:
+  Tuning's `models.ollama_parallel` (auto measures how many fit in VRAM, using
+  Ollama's own placement report; each slot is its own KV cache on one shared
+  copy of the weights). `models.ollama_kv_cache` can halve or quarter each
+  slot's cache. An Ollama already running is never restarted; for that one set
+  `OLLAMA_NUM_PARALLEL` yourself. Tested against a stand-in Ollama (two replies
+  run together with two slots, the second waits with one); not yet timed on a
+  real Gemma 4 E2B run.
 - **The local model stays loaded.** Ollama unloaded it after 5 idle minutes, so
   the next reply waited for it to load again. It now stays for 30
   (`models.ollama_keep_alive_minutes`). The app also loads it at startup, at

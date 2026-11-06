@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, memory_probe, routing
+from . import failures, health, local_slots, memory_probe, routing
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -981,8 +981,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                        scrub_map: list | None = None,
                        on_thinking: Callable[[str], None] | None = None,
                        route: list | None = None,
-                       override_profile: str | None = None) -> Iterator[str]:
+                       override_profile: str | None = None,
+                       on_wait: Callable[[int], bool] | None = None) -> Iterator[str]:
     """Every outbound model call passes through here.
+
+    `on_wait` is told how many replies are ahead while a local Ollama request
+    waits for a free slot (local_slots), and 0 once it is sent; returning
+    False gives up the wait (local_slots.Abandoned, not a provider failure).
 
     `override_profile` names a saved model profile to try FIRST for this one
     call — a per-turn choice, never a settings change (see
@@ -1127,8 +1132,16 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             elif memory_probe.verdict(base, cand.model) is None:
                 memory_probe.probe_in_background(cand.provider, cand.model)
         try:
-            stream = _open_stream(cand.provider, payload, cand.model,
-                                  usage, thinking, on_thinking)
+            if getattr(cand.provider, "is_ollama", False):
+                # Ollama queues what it has no slot for without saying so;
+                # Primnox holds the request instead and says how long the line is.
+                stream = local_slots.gated(
+                    lambda p=cand.provider, m=cand.model, body=payload:
+                        _open_stream(p, body, m, usage, thinking, on_thinking),
+                    on_wait)
+            else:
+                stream = _open_stream(cand.provider, payload, cand.model,
+                                      usage, thinking, on_thinking)
             # The generator body has not run yet. THIS is where the request is
             # actually made, and therefore where a dead provider announces
             # itself — while failover is still free.
@@ -1144,7 +1157,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                  ms=round(elapsed), local=cand.is_local)
             _commit_scrub_map(sess, scrub_map)
             return
-        except (KeyboardInterrupt, SystemExit, GeneratorExit):
+        except (KeyboardInterrupt, SystemExit, GeneratorExit, local_slots.Abandoned):
             # Cancellation, not failure. Recording it against the provider
             # would bench a healthy endpoint because the user pressed stop.
             log.info("%s cancelled by the caller after %dms",

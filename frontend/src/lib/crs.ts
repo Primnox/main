@@ -369,6 +369,9 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           : c),
       })) };
 
+    case 'turn.waiting':
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
+
     case 'turn.notice':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
