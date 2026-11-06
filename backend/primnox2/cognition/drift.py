@@ -24,6 +24,7 @@ carries the learner's material.
 """
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
@@ -223,3 +224,94 @@ def prune(days: int, *, now_ms: int) -> int:
     with db.tx() as c:
         return c.execute("UPDATE drift_checks SET deleted_at = ? WHERE created_at < ? AND deleted_at IS NULL",
                          (now_ms, cutoff)).rowcount
+
+
+log = logging.getLogger("primnox2.drift")
+
+
+# ── main chat ────────────────────────────────────────────────────────────────
+# Chat has no rules of its own (no selected objects, no drawing): its checks are
+# the judges, run once the turn has finished, on a background thread so the
+# reply is never held up. A failure adds a notice under the turn, and the learner
+# can retry it focused. The whole thing is off unless `drift.chat_checks` is on:
+# it adds a model call after every turn, and it has not been measured on the
+# real model yet (the false-positive target in the spec).
+FOCUS_NOTE = ("Answer only what the user just asked, in the terms they used. Do not add a tangent, "
+              "a correction of something they did not ask about, or a change of topic.")
+NOTICE_MESSAGE = "This may have drifted from your question."
+
+
+def _gated(call: Callable) -> Callable:
+    """A judge call that waits its turn for the local model, like a chat reply does."""
+    def inner(messages, schema, **kw):
+        from ..models import local_slots as slots  # imported late: models import settings
+        slots.GATE.acquire()
+        try:
+            return call(messages, schema, **kw)
+        finally:
+            slots.GATE.release()
+    return inner
+
+
+def chat_judges(call: Callable, question: str, reply: str, facts: list[str], *,
+                timeout_s: float) -> list[Result]:
+    answers = _said(judge(call, "answers", ANSWERS_SYSTEM, f"Question: {question}\n\nReply: {reply}",
+                          timeout_s=timeout_s),
+                    "The reply does not address the question.")
+    if not facts:
+        return [answers, Result("contradiction", None, "not judged: no facts are established in this conversation")]
+    shown = "\n".join(f"- {f}" for f in facts)
+    contradiction = _said(judge(call, "contradiction", CONTRADICTION_SYSTEM,
+                                f"Facts:\n{shown}\n\nReply: {reply}", timeout_s=timeout_s),
+                          "The reply contradicts a fact established in this conversation.")
+    return [answers, contradiction]
+
+
+def check_chat_turn(conversation_id: str, turn_id: str, question: str, reply: str, *,
+                    call: Callable | None = None, now_ms: int, timeout_s: float = 60.0) -> list[Result]:
+    """Judge a finished chat reply, record it, and say so if it drifted. Never raises."""
+    from ..models import oneshot
+    from ..kernel.events import bus
+    from ..settings import tunables
+    try:
+        facts = _session_facts(conversation_id)
+        judge_call = _gated(call or oneshot.complete_json)
+        results = chat_judges(judge_call, question, reply, facts, timeout_s=timeout_s)
+        record("conversation", conversation_id, turn_id, 0, results, now_ms=now_ms)
+        failed = [r for r in results if r.failed]
+        if failed:
+            bus.emit("drift.notice", {"message": NOTICE_MESSAGE,
+                                      "checks": [r.check for r in failed],
+                                      "reasons": [r.detail for r in failed]},
+                     conversation_id=conversation_id, turn_id=turn_id)
+        prune(int(tunables.get("drift.log_days")), now_ms=now_ms)
+        return results
+    except Exception:  # the reply is already finished; a failed check must not touch it
+        log.warning("drift check for turn %s did not finish", turn_id, exc_info=True)
+        return []
+
+
+def _session_facts(conversation_id: str) -> list[str]:
+    from . import session as session_context
+    ctx = session_context.for_conversation(conversation_id)
+    return [f["text"] for f in ctx.working_facts][-12:]
+
+
+def chat_checks_on() -> bool:
+    from ..settings import tunables
+    return int(tunables.get("drift.chat_checks")) == 1
+
+
+def schedule_chat_turn(conversation_id: str, turn_id: str, question: str, reply: str, *,
+                       incognito: bool, call: Callable | None = None) -> bool:
+    """Start the chat judges for a finished turn on a background thread.
+    Returns whether anything was started. Incognito chats are never checked:
+    their checks would be a record of what they were."""
+    if incognito or not chat_checks_on() or not (reply or "").strip():
+        return False
+    import threading
+    import time as _time
+    threading.Thread(target=check_chat_turn, name="primnox2-drift", daemon=True,
+                     kwargs=dict(conversation_id=conversation_id, turn_id=turn_id, question=question,
+                                 reply=reply, call=call, now_ms=int(_time.time() * 1000))).start()
+    return True

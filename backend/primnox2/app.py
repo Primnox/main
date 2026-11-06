@@ -825,6 +825,21 @@ async def take_back_control(conversation_id: str) -> dict:
     return {"ok": True, "released": computer_sessions.take_back(conversation_id)}
 
 
+@app.post("/turns/{turn_id}/retry-focused")
+async def retry_turn_focused(turn_id: str) -> dict:
+    """The same question again, held to what was asked (cognition/drift.py).
+
+    A new turn, like a retry, with a note in the prompt for this one turn: answer
+    only what the user just asked. The reply it replaces stays in the history."""
+    try:
+        turn = turns.retry_turn(turn_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    scheduler.enqueue(turn["turn_id"], "chat.reply",
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True})
+    return turn
+
+
 @app.post("/turns/{turn_id}/retry")
 async def retry_turn(turn_id: str) -> dict:
     """CRS §5.2.3 — retry makes a new turn, it never reopens the failed one."""

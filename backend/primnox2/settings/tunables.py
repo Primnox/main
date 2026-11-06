@@ -441,6 +441,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "How long one judge call (does the reply answer the question, does it contradict the board) may take.",
        "A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it "
        "gives a slow local model time to judge; a judge that never answers means those checks never run."),
+    _t("drift.chat_checks", 0, int, 0, 1,
+       "Check main-chat replies after each turn, and say when one may have drifted (0 off, 1 on).",
+       "Adds one local-model call per judged check after every reply, on a background thread, and a notice "
+       "with Retry focused when a reply fails. Off until its false-positive rate has been measured on the "
+       "real model: a notice that fires on good replies teaches people to ignore it."),
     _t("drift.log_days", 30, int, 1, 365,
        "How many days of check results are kept for the diagnostics view.",
        "Older results are soft-deleted when a new one is written. Nothing leaves the PC."),

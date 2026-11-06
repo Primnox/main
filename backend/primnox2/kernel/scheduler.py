@@ -308,11 +308,14 @@ class Scheduler:
         from ..context import service as context
         from ..tools import runtime as tools
         from ..tools.registry import ToolContext
+        from ..cognition import drift
 
         payload = json.loads(job["payload"])
         turn_id = job["turn_id"]
         conversation_id = payload["conversation_id"]
         cancelled = lambda: self._cancelled(job["id"])
+        # A retry "focused" asks the same question again, held to what was asked.
+        focus_note = [drift.FOCUS_NOTE] if payload.get("focus") else []
 
         status = turns.status_of(turn_id)
         if status is None or status in turns.TERMINAL:
@@ -377,7 +380,8 @@ class Scheduler:
             [tools.system_prompt(incognito=incognito,
                                  conversation_id=conversation_id,
                                  user_text=payload["text"])]
-            + [s.body for s in chosen_skills])
+            + [s.body for s in chosen_skills]
+            + focus_note)
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble)
         messages = list(bundle.messages)
@@ -635,7 +639,8 @@ class Scheduler:
                 new_preamble = "\n\n".join(
                     [tools.system_prompt(incognito=incognito, conversation_id=conversation_id,
                                          user_text=payload["text"])]
-                    + [s.body for s in chosen_skills])
+                    + [s.body for s in chosen_skills]
+                    + focus_note)
                 if new_preamble != preamble:
                     messages[0]["content"] = _splice_preamble(messages[0]["content"], preamble, new_preamble)
                     preamble = new_preamble
@@ -777,6 +782,10 @@ class Scheduler:
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
         turns.complete(turn_id, final, usage=totals)
+        # The reply is finished; checking it happens in the background and never
+        # holds the turn up (cognition/drift.py).
+        drift.schedule_chat_turn(conversation_id, turn_id, payload["text"], final,
+                                 incognito=incognito)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
                  conversation_id=conversation_id, turn_id=turn_id)
         self._finish(job["id"], "completed")

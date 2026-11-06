@@ -39,6 +39,9 @@ CONVERSATION_KINDS = {
     # A local-model turn waiting for a free Ollama slot: {"ahead": n}, then
     # {"ahead": 0} when its request is sent (models/local_slots.py).
     "turn.waiting",
+    # The anti-drift check found a finished reply may not answer the question
+    # (cognition/drift.py). Non-blocking: the turn is already complete.
+    "drift.notice",
     # Emitted by knowledge/service.py's build job on completion. It was never
     # registered here, so every index build ran to completion and then died on
     # the announcement — the graph was built, the job was marked completed, and
