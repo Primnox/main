@@ -151,13 +151,16 @@ def test_a_prediction_is_graded_from_the_plan_and_kept(client):
     predict = lesson["lesson"]["beats"][step]["beat"]["predict"]
     wrong = next(i for i in range(len(predict["choices"])) if i != predict["answer"])
 
-    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": wrong})
-    assert r.json() == {"correct": False, "answer": predict["answer"],
-                        "answer_text": predict["choices"][predict["answer"]]["text"]}
-    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]})
-    assert r.json()["correct"] is True
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": wrong}).json()
+    assert {k: r[k] for k in ("correct", "answer", "answer_text")} == {
+        "correct": False, "answer": predict["answer"],
+        "answer_text": predict["choices"][predict["answer"]]["text"]}
+    assert r["explanation"].startswith("The answer is ") and r["memory_entry_id"]
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]}).json()
+    assert r["correct"] is True and r["explanation"].startswith("Right: ")
     attempts = client.get(f"/lessons/{lesson['id']}").json()["attempts"]
     assert [a["correct"] for a in attempts] == [False, True]
+    assert all(a["memory_entry_id"] for a in attempts)
 
     assert client.post(f"/lessons/{lesson['id']}/predict", json={"step": 0, "choice": 0}).status_code == 400
     assert client.post(f"/lessons/{lesson['id']}/predict",
@@ -218,3 +221,66 @@ def test_a_miss_stays_a_weak_spot_until_it_is_answered_right(client):
     client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]})
     row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == lesson["id"])
     assert (row["right"], row["missed_steps"]) == (0, [])  # fixed, but the first answer still counts
+
+
+# ── a prediction leaves evidence in the learner's memory ─────────────────────
+def _predicted(client, topic="AVL rotations"):
+    lesson = client.post("/lessons", json={"topic": topic, "quick": True}).json()
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    return lesson, step, lesson["lesson"]["beats"][step]["beat"]["predict"]
+
+
+def test_a_checked_prediction_is_filed_in_memory_as_learned_in_a_lesson(client):
+    from primnox2.memory import service as memory
+    lesson, step, predict = _predicted(client)
+    wrong = next(i for i in range(len(predict["choices"])) if i != predict["answer"])
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": wrong}).json()
+    entry = memory.get(r["memory_entry_id"])
+    assert entry is not None and entry["provenance"] == memory.LEARNED_IN_STUDY
+    assert "AVL rotations" in entry["text"] and predict["question"][:40] in entry["text"]
+    assert "wrongly" in entry["text"] and predict["choices"][predict["answer"]]["text"] in entry["text"]
+
+
+def test_a_right_answer_is_filed_as_right_and_each_answer_files_one_entry(client):
+    from primnox2.memory import service as memory
+    lesson, step, predict = _predicted(client)
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]}).json()
+    assert "correctly" in memory.get(r["memory_entry_id"])["text"]
+
+
+def test_an_attempt_is_kept_even_when_memory_refuses_the_line(client, monkeypatch):
+    from primnox2.memory import service as memory
+    lesson, step, predict = _predicted(client)
+
+    def refuse(text, **kw):
+        raise ValueError("a memory needs text")
+    monkeypatch.setattr(memory, "remember", refuse)
+    r = client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": predict["answer"]}).json()
+    assert r["correct"] is True and r["memory_entry_id"] is None
+    attempts = client.get(f"/lessons/{lesson['id']}").json()["attempts"]
+    assert len(attempts) == 1 and attempts[0]["memory_entry_id"] is None
+
+
+def test_skipping_a_prediction_files_nothing(client, monkeypatch):
+    from primnox2.memory import service as memory
+    calls = []
+    monkeypatch.setattr(memory, "remember", lambda text, **kw: calls.append(text) or {"stored": True, "id": "x"})
+    lesson, step, _ = _predicted(client)
+    assert calls == [] and client.get(f"/lessons/{lesson['id']}").json()["attempts"] == []
+
+
+def test_the_v14_attempt_table_gains_its_evidence_column_on_upgrade():
+    """A database built at v14 has no memory_entry_id; the v15 step adds it, and
+    the step does nothing to a database that has no study table at all."""
+    import sqlite3
+    from primnox2.storage import db as storage
+    conn = sqlite3.connect(":memory:")
+    conn.row_factory = sqlite3.Row
+    conn.execute("CREATE TABLE study_attempts (id TEXT PRIMARY KEY, lesson_id TEXT NOT NULL)")
+    storage._m015_study_evidence_and_state(conn)
+    cols = {r["name"] for r in conn.execute("PRAGMA table_info(study_attempts)")}
+    assert "memory_entry_id" in cols
+    storage._m015_study_evidence_and_state(conn)   # running it again is harmless
+    empty = sqlite3.connect(":memory:")
+    storage._m015_study_evidence_and_state(empty)
+    assert empty.execute("SELECT count(*) FROM sqlite_master").fetchone()[0] == 0

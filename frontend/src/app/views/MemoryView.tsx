@@ -73,6 +73,7 @@ const PROVENANCE_LABEL: Record<string, string> = {
   explicit: 'You told it',
   inferred_chat: 'Learned in conversation',
   imported: 'Imported',
+  learned_in_study: 'Learned in a lesson',
 };
 
 /* What Primnox permanently remembers about you, from /memories.

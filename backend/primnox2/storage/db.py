@@ -49,7 +49,11 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # It must land after v12: a database marked v12+ by a build without v12's
 # ADD COLUMNs would never get them. The anti-drift harness branch's
 # `drift_checks` comes next, as v15.
-SCHEMA_VERSION = 14
+# v15 adds `study_attempts.memory_entry_id` (the evidence a prediction left in the
+# learner's memory) and `study_state_items` (edits and removals to the "Keeping in
+# mind" items of a lesson). The column is a plain ADD COLUMN on a table v14 created,
+# so existing databases get it here; fresh ones get it from schema.sql.
+SCHEMA_VERSION = 15
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -518,6 +522,20 @@ def _m012_memory_topic_and_kind(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE memories ADD COLUMN kind TEXT NOT NULL DEFAULT 'fact'")
 
 
+def _m015_study_evidence_and_state(conn: sqlite3.Connection) -> None:
+    """v14 -> v15: a prediction's memory evidence, and the lesson state table.
+
+    The new table comes from schema.sql (CREATE IF NOT EXISTS). Only the column
+    on an existing v14 table needs an ALTER, and only when the table exists: a
+    fresh database gets both from schema.sql.
+    """
+    if not _has_table(conn, "study_attempts"):
+        return
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(study_attempts)")}
+    if "memory_entry_id" not in existing:
+        conn.execute("ALTER TABLE study_attempts ADD COLUMN memory_entry_id TEXT")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -526,6 +544,7 @@ _MIGRATIONS = [
     (8, "memory_conflict_lifecycle", _m008_memory_conflict_lifecycle),
     (10, "widen_asset_kind_check", _m010_widen_asset_kind_check),
     (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
+    (15, "study_evidence_and_state", _m015_study_evidence_and_state),
 ]
 
 

@@ -199,7 +199,7 @@ def get(lesson_id: str) -> dict | None:
     if row is None:
         return None
     attempts = db.connect().execute(
-        "SELECT step, choice, correct, created_at FROM study_attempts"
+        "SELECT step, choice, correct, created_at, memory_entry_id FROM study_attempts"
         " WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at", (lesson_id,)).fetchall()
     branches = db.connect().execute(
         "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
@@ -207,7 +207,8 @@ def get(lesson_id: str) -> dict | None:
     return {**_summary(row, _first_answers().get(lesson_id), courses.course_ids().get(lesson_id)),
             "lesson": json.loads(row["lesson_json"]) if row["lesson_json"] else None,
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
-                          "created_at": a["created_at"]} for a in attempts],
+                          "created_at": a["created_at"], "memory_entry_id": a["memory_entry_id"]}
+                         for a in attempts],
             "branches": [_branch(b) for b in branches],
             "objects": [_object(o) for o in db.connect().execute(
                 "SELECT * FROM study_canvas_objects WHERE lesson_id = ? AND deleted_at IS NULL"
@@ -401,8 +402,42 @@ def set_style(lesson_id: str, style: str) -> dict | None:
     return get(lesson_id)
 
 
+EVIDENCE_QUESTION_CHARS = 160
+
+
+def evidence_text(topic: str, question: str, correct: bool, answer_text: str) -> str:
+    """What a checked prediction says about the learner, as one memory line.
+
+    It records understanding, not a statement the user made, so it reads as an
+    observation about them. Kept short: the memory list shows it whole.
+    """
+    question = " ".join(question.split())
+    if len(question) > EVIDENCE_QUESTION_CHARS:
+        question = question[:EVIDENCE_QUESTION_CHARS - 1].rstrip() + "…"
+    topic = " ".join(topic.split())[:80] or "a lesson"
+    if correct:
+        return f"Predicted correctly in a {topic} lesson: {question} ({answer_text})"
+    return f"Predicted wrongly in a {topic} lesson: {question} The answer was: {answer_text}"
+
+
+def _file_evidence(text: str) -> str | None:
+    """Store the evidence in the learner's memory. Returns the memory's id, or
+    None when it could not be stored: the attempt is kept either way, because
+    a prediction the learner made is a fact even when memory refuses the line."""
+    from ..memory import service as memory
+    try:
+        result = memory.remember(text, provenance=memory.LEARNED_IN_STUDY)
+    except Exception as exc:  # the attempt must not depend on memory accepting the line
+        log.warning("study evidence not filed: %s", exc)
+        return None
+    if result.get("stored"):
+        return result.get("id")
+    return result.get("duplicate_of")
+
+
 def record_attempt(lesson_id: str, step: int, choice: int) -> dict | None:
-    """Check a prediction against the stored plan and keep the attempt."""
+    """Check a prediction against the stored plan, keep the attempt, and file
+    what it shows about the learner in their memory."""
     row = _row(lesson_id)
     if row is None:
         return None
@@ -414,14 +449,18 @@ def record_attempt(lesson_id: str, step: int, choice: int) -> dict | None:
     if not isinstance(choice, int) or isinstance(choice, bool) or not 0 <= choice < len(predict["choices"]):
         raise LessonError("Pick one of the choices shown.")
     correct = choice == predict["answer"]
+    answer_text = predict["choices"][predict["answer"]]["text"]
+    memory_id = _file_evidence(evidence_text(row["topic"], predict["question"], correct, answer_text))
     ts = service.now_ms()
     with db.tx() as c:
         c.execute(
             "INSERT INTO study_attempts (id, lesson_id, step, question, choice, correct,"
-            " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)",
-            (new_id("sa"), lesson_id, step, predict["question"], choice, int(correct), ts, ts))
-    return {"correct": correct, "answer": predict["answer"],
-            "answer_text": predict["choices"][predict["answer"]]["text"]}
+            " memory_entry_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+            (new_id("sa"), lesson_id, step, predict["question"], choice, int(correct),
+             memory_id, ts, ts))
+    return {"correct": correct, "answer": predict["answer"], "answer_text": answer_text,
+            "explanation": (f"Right: {answer_text}." if correct else f"The answer is {answer_text}."),
+            "memory_entry_id": memory_id}
 
 
 def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=None) -> dict | None:

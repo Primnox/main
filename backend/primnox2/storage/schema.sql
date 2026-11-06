@@ -812,6 +812,7 @@ CREATE TABLE IF NOT EXISTS study_attempts (
     question    TEXT    NOT NULL,
     choice      INTEGER NOT NULL,
     correct     INTEGER NOT NULL CHECK (correct IN (0, 1)),
+    memory_entry_id TEXT,
     created_at  INTEGER NOT NULL,
     updated_at  INTEGER NOT NULL,
     deleted_at  INTEGER
@@ -896,3 +897,21 @@ CREATE TABLE IF NOT EXISTS study_source_pages (
     text        TEXT    NOT NULL,
     PRIMARY KEY (asset_id, page)
 );
+
+-- "Keeping in mind" for a lesson. The items are derived from the lesson when
+-- they are read (goal, focus, questions, engine facts, level); this table keeps
+-- only what the learner changed: a removal, or the wording they replaced it
+-- with. `item_key` is the derived item's stable key within its lesson.
+CREATE TABLE IF NOT EXISTS study_state_items (
+    id          TEXT    PRIMARY KEY,
+    lesson_id   TEXT    NOT NULL,
+    item_key    TEXT    NOT NULL,
+    status      TEXT    NOT NULL CHECK (status IN ('removed', 'edited')),
+    text        TEXT,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_study_state_items_lesson ON study_state_items(lesson_id)
+    WHERE deleted_at IS NULL;
+

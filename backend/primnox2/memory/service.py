@@ -50,6 +50,9 @@ DEFAULT_CATEGORY = "personal"
 
 # How a memory came to exist.
 EXPLICIT, INFERRED, IMPORTED = "explicit", "inferred_chat", "imported"
+# What a lesson writes when a prediction is checked: evidence of understanding, not a
+# statement the user made. study/lessons.py files these.
+LEARNED_IN_STUDY = "learned_in_study"
 
 # Two memories this similar are the same memory. Measured on V1's store: 0.85
 # merged genuine restatements while keeping "I use Postgres" apart from "I use
