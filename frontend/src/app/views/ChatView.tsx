@@ -20,7 +20,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
-import { PrimnoxMark } from '@primnox/ui';
+import { PrimnoxMark, STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -49,6 +49,28 @@ import {
   TERMINAL,
   ToolCallRow,
 } from '@primnox/ui';
+
+/* The line a reply shows before its first word: the turn's own stage in
+   plain words ("Queued", "Gathering context", "Thinking", "Running a tool")
+   and the seconds since it started. It was a fixed "Thinking…", which said
+   the same thing while the turn waited behind another reply as while a
+   local model read the prompt, and with no count a slow reply on a CPU
+   looked exactly like a hung one. Same rule as TurnBlock's LiveStatus in
+   packages/ui: the number carries the information, and only the word is
+   announced. */
+function PendingStatus({ status, since }: { status: string; since: number }) {
+  const styles = useStyles();
+  const seconds = useElapsed(since, true);
+  return (
+    <div className={styles.pending}>
+      <Spinner size="tiny" />
+      <Caption1 aria-live="polite">{STATUS_COPY[status] ?? 'Working'}…</Caption1>
+      {seconds > 0 && (
+        <Caption1 aria-hidden="true" className={styles.elapsed}>{formatElapsed(seconds)}</Caption1>
+      )}
+    </div>
+  );
+}
 
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
@@ -114,6 +136,7 @@ const useStyles = makeStyles({
   assistantBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
   pending: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
+  elapsed: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
   composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXL}` },
   composer: {
     position: 'relative',
@@ -863,177 +886,176 @@ export function ChatView({
                 </div>
               </div>
 
-              {(t.assistantText || t.status !== 'queued') && (
-                <div className={styles.assistantRow}>
-                  <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
-                  <div className={styles.assistantBody}>
-                    <div className={styles.messageHead}>
-                      <Body1Strong>Primnox</Body1Strong>
-                      {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
+              {/* Queued turns get the row too: a follow-up sent while a reply
+                  is still running used to show nothing under it, so waiting
+                  behind the other reply looked like being ignored. It now
+                  says "Queued…" and counts, until it starts. */}
+              <div className={styles.assistantRow}>
+                <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
+                <div className={styles.assistantBody}>
+                  <div className={styles.messageHead}>
+                    <Body1Strong>Primnox</Body1Strong>
+                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
+                  </div>
+
+                  {/* Everything the runtime reported about the turn, in the
+                      order the CRT TurnBlock established: evidence and
+                      process first, the answer last. Reading the reply
+                      before the tool calls that produced it inverts cause
+                      and effect. Each of these was populated on every turn
+                      and rendered on none of them after the rewrite. */}
+                  <PrivacyMirror items={t.privacyScrub} />
+                  <Reasoning thinking={t.thinking} live={!TERMINAL.includes(t.status)} />
+                  {t.plan && <PlanNote plan={t.plan} />}
+                  {t.permissions.map((p) => (
+                    <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+                  ))}
+                  {t.questions.map((q) => (
+                    <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />
+                  ))}
+                  {/* Desktop tools are left out of the generic rows because
+                      each already appears in its window's timeline — as an
+                      action against the thing it touched, which a bare
+                      `type_into` row cannot say. */}
+                  {t.computer.map((s) => (
+                    <ComputerTimeline
+                      key={s.id}
+                      session={s}
+                      onTakeBack={state.id ? takeBackFor(state.id) : undefined}
+                    />
+                  ))}
+                  {t.toolCalls
+                    .filter((c) => !COMPUTER_TOOLS.has(c.name))
+                    .map((c, i) => (
+                      <ToolCallRow key={`${c.name}-${i}`} call={c} />
+                    ))}
+                  {t.executions.map((x) => (
+                    <ExecutionRun
+                      key={x.id}
+                      execution={x}
+                      onOpenArtifact={(id, name) => setPreview({ id, name })}
+                    />
+                  ))}
+                  {(historyRuns[t.id] ?? []).map((run) => (
+                    <div key={run.id} className={mergeClasses(styles.runRow, run.status === 'failed' && styles.runFailed)}>
+                      <Caption1>
+                        {run.runtime} run · {RUN_STATUS[run.status] ?? run.status}
+                        {run.exit_code != null ? ` · exit ${run.exit_code}` : ''}
+                        {run.backend ? ` · ${run.backend}` : ''}
+                      </Caption1>
                     </div>
+                  ))}
+                  <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
+                  {t.workspaces.map((w) => (
+                    <CanvasBlock
+                      key={w.id}
+                      id={w.id}
+                      title={w.title}
+                      version={w.version}
+                      pinned
+                      onOpen={onOpenDocument ? () => onOpenDocument(w.id) : undefined}
+                    />
+                  ))}
 
-                    {/* Everything the runtime reported about the turn, in the
-                        order the CRT TurnBlock established: evidence and
-                        process first, the answer last. Reading the reply
-                        before the tool calls that produced it inverts cause
-                        and effect. Each of these was populated on every turn
-                        and rendered on none of them after the rewrite. */}
-                    <PrivacyMirror items={t.privacyScrub} />
-                    <Reasoning thinking={t.thinking} live={!TERMINAL.includes(t.status)} />
-                    {t.plan && <PlanNote plan={t.plan} />}
-                    {t.permissions.map((p) => (
-                      <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
-                    ))}
-                    {t.questions.map((q) => (
-                      <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />
-                    ))}
-                    {/* Desktop tools are left out of the generic rows because
-                        each already appears in its window's timeline — as an
-                        action against the thing it touched, which a bare
-                        `type_into` row cannot say. */}
-                    {t.computer.map((s) => (
-                      <ComputerTimeline
-                        key={s.id}
-                        session={s}
-                        onTakeBack={state.id ? takeBackFor(state.id) : undefined}
-                      />
-                    ))}
-                    {t.toolCalls
-                      .filter((c) => !COMPUTER_TOOLS.has(c.name))
-                      .map((c, i) => (
-                        <ToolCallRow key={`${c.name}-${i}`} call={c} />
-                      ))}
-                    {t.executions.map((x) => (
-                      <ExecutionRun
-                        key={x.id}
-                        execution={x}
-                        onOpenArtifact={(id, name) => setPreview({ id, name })}
-                      />
-                    ))}
-                    {(historyRuns[t.id] ?? []).map((run) => (
-                      <div key={run.id} className={mergeClasses(styles.runRow, run.status === 'failed' && styles.runFailed)}>
-                        <Caption1>
-                          {run.runtime} run · {RUN_STATUS[run.status] ?? run.status}
-                          {run.exit_code != null ? ` · exit ${run.exit_code}` : ''}
-                          {run.backend ? ` · ${run.backend}` : ''}
-                        </Caption1>
-                      </div>
-                    ))}
-                    <AssetChips assets={t.assets} onOpen={(id, name) => setPreview({ id, name })} />
-                    {t.workspaces.map((w) => (
-                      <CanvasBlock
-                        key={w.id}
-                        id={w.id}
-                        title={w.title}
-                        version={w.version}
-                        pinned
-                        onOpen={onOpenDocument ? () => onOpenDocument(w.id) : undefined}
-                      />
-                    ))}
-
-                    {t.assistantText ? (
-                      <>
-                        <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
-                        {/* A reply cut short with Stop ended mid-word with
-                            nothing to say so, before and after a reload. */}
-                        {t.status === 'cancelled' && (
-                          <Caption1 className={styles.stopped}>Stopped — this reply is incomplete.</Caption1>
-                        )}
-                      </>
+                  {t.assistantText ? (
+                    <>
+                      <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
+                      {/* A reply cut short with Stop ended mid-word with
+                          nothing to say so, before and after a reload. */}
+                      {t.status === 'cancelled' && (
+                        <Caption1 className={styles.stopped}>Stopped — this reply is incomplete.</Caption1>
+                      )}
+                    </>
+                  ) : (
+                    /* A failed turn has no text and never will — showing the
+                       spinner next to its own error message left it
+                       "Thinking…" forever. */
+                    !t.error &&
+                    (t.status === 'cancelled' ? (
+                      <Caption1>Stopped before replying.</Caption1>
                     ) : (
-                      /* A failed turn has no text and never will — showing the
-                         spinner next to its own error message left it
-                         "Thinking…" forever. */
-                      !t.error &&
-                      (t.status === 'cancelled' ? (
-                        <Caption1>Stopped before replying.</Caption1>
-                      ) : (
-                        !TERMINAL.includes(t.status) && (
-                          <div className={styles.pending}>
-                            <Spinner size="tiny" />
-                            <Caption1>Thinking…</Caption1>
-                          </div>
-                        )
-                      ))
-                    )}
+                      !TERMINAL.includes(t.status) && (
+                        <PendingStatus status={t.status} since={t.createdAt} />
+                      )
+                    ))
+                  )}
 
-                    {(t.notices ?? []).map((n, i) => (
-                      <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
-                        <MessageBarBody>{n.message}</MessageBarBody>
-                      </MessageBar>
-                    ))}
+                  {(t.notices ?? []).map((n, i) => (
+                    <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
+                      <MessageBarBody>{n.message}</MessageBarBody>
+                    </MessageBar>
+                  ))}
 
-                    {/* layout="multiline" is load-bearing: provider errors are
-                        full sentences, and MessageBar's default single-line
-                        layout does not wrap them — it overflows the whole
-                        transcript horizontally instead. */}
-                    {t.error && (
-                      <MessageBar intent="error" layout="multiline">
-                        <MessageBarBody>
-                          <MessageBarTitle>Couldn't complete that</MessageBarTitle>
-                          {t.error.message ?? 'Something went wrong.'}
-                        </MessageBarBody>
-                        {/* Retry makes a new turn that references this one
-                            (§5.2.3); an error the runtime marked
-                            non-retryable gets no button, since pressing it
-                            would only fail the same way. */}
-                        {t.error.retryable !== false && !retried.has(t.id) && (
-                          <MessageBarActions>
-                            <Button
-                              size="small"
-                              icon={<ArrowClockwiseRegular />}
-                              disabled={retrying === t.id}
-                              onClick={() => retry(t.id)}
-                            >
-                              Retry
-                            </Button>
-                          </MessageBarActions>
-                        )}
-                      </MessageBar>
-                    )}
-
-                    <div className={styles.turnFooter}>
-                      {copyFailed === t.id && (
-                        <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
-                      )}
-                      {t.assistantText && TERMINAL.includes(t.status) && (
-                        <Tooltip content={copied === t.id ? 'Copied' : 'Copy reply'} relationship="label">
+                  {/* layout="multiline" is load-bearing: provider errors are
+                      full sentences, and MessageBar's default single-line
+                      layout does not wrap them — it overflows the whole
+                      transcript horizontally instead. */}
+                  {t.error && (
+                    <MessageBar intent="error" layout="multiline">
+                      <MessageBarBody>
+                        <MessageBarTitle>Couldn't complete that</MessageBarTitle>
+                        {t.error.message ?? 'Something went wrong.'}
+                      </MessageBarBody>
+                      {/* Retry makes a new turn that references this one
+                          (§5.2.3); an error the runtime marked
+                          non-retryable gets no button, since pressing it
+                          would only fail the same way. */}
+                      {t.error.retryable !== false && !retried.has(t.id) && (
+                        <MessageBarActions>
                           <Button
                             size="small"
-                            appearance="subtle"
-                            icon={copied === t.id ? <CheckmarkRegular /> : <CopyRegular />}
-                            onClick={() => copyReply(t.id, t.assistantText)}
-                          />
-                        </Tooltip>
-                      )}
-                      {(tracingOn || watched.has(t.id)) && (
-                        <Tooltip content="What happened in this turn, step by step" relationship="description">
-                          <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
-                            Trace
-                          </Button>
-                        </Tooltip>
-                      )}
-                      {!tracingOn && !watched.has(t.id) && !TERMINAL.includes(t.status) && (
-                        <Tooltip content="Record a trace of this turn while it runs" relationship="description">
-                          <Button
-                            size="small"
-                            appearance="subtle"
-                            icon={<RecordRegular />}
-                            onClick={() =>
-                              api
-                                .watchTrace(t.id)
-                                .then(() => setWatched((w) => new Set(w).add(t.id)))
-                                .catch(() => undefined)
-                            }
+                            icon={<ArrowClockwiseRegular />}
+                            disabled={retrying === t.id}
+                            onClick={() => retry(t.id)}
                           >
-                            Record trace
+                            Retry
                           </Button>
-                        </Tooltip>
+                        </MessageBarActions>
                       )}
-                    </div>
+                    </MessageBar>
+                  )}
+
+                  <div className={styles.turnFooter}>
+                    {copyFailed === t.id && (
+                      <Caption1 role="status">Couldn't copy — select the text and copy it instead.</Caption1>
+                    )}
+                    {t.assistantText && TERMINAL.includes(t.status) && (
+                      <Tooltip content={copied === t.id ? 'Copied' : 'Copy reply'} relationship="label">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          icon={copied === t.id ? <CheckmarkRegular /> : <CopyRegular />}
+                          onClick={() => copyReply(t.id, t.assistantText)}
+                        />
+                      </Tooltip>
+                    )}
+                    {(tracingOn || watched.has(t.id)) && (
+                      <Tooltip content="What happened in this turn, step by step" relationship="description">
+                        <Button size="small" appearance="subtle" icon={<DocumentSearchRegular />} onClick={() => setTraceTurn(t.id)}>
+                          Trace
+                        </Button>
+                      </Tooltip>
+                    )}
+                    {!tracingOn && !watched.has(t.id) && !TERMINAL.includes(t.status) && (
+                      <Tooltip content="Record a trace of this turn while it runs" relationship="description">
+                        <Button
+                          size="small"
+                          appearance="subtle"
+                          icon={<RecordRegular />}
+                          onClick={() =>
+                            api
+                              .watchTrace(t.id)
+                              .then(() => setWatched((w) => new Set(w).add(t.id)))
+                              .catch(() => undefined)
+                          }
+                        >
+                          Record trace
+                        </Button>
+                      </Tooltip>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           ))}
         </div>

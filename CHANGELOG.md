@@ -37,6 +37,12 @@ From running Gemma 4 E2B locally (research/e2b):
   and stayed queued. It is now skipped there, like the drawing tools.
 - `scripts/setup_local_model.py` builds `gemma4-e2b-w2w3` (the W2 + W3 weight
   edits) and points the running app at it through its own API.
+- **A reply says what it is waiting on, and for how long.** Before its first
+  word, a reply always said "Thinking…", whatever the turn was doing, with no
+  clock. A slow local model looked hung. It now names the stage ("Queued",
+  "Gathering context", "Thinking", "Running a tool") and counts seconds,
+  as the shared TurnBlock already did. A follow-up waiting behind a running
+  reply used to show nothing under it; it now says "Queued…".
 
 ## 2.0.0-alpha refresh (2026-09-27)
 

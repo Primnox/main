@@ -321,3 +321,25 @@ describe('opening the app', () => {
     expect(history.mock.calls[0][0]).toBe('yesterday');
   });
 });
+
+describe('a reply before its first word', () => {
+  it('c30 — says which stage the turn is in, not a fixed "Thinking…"', () => {
+    const now = Date.now();
+    renderChat(chatState([
+      turn('t1', { status: 'tool_running', createdAt: now }),
+      turn('t2', { status: 'queued', createdAt: now }),
+    ]));
+    expect(screen.getByText('Running a tool…')).toBeInTheDocument();
+    expect(screen.getByText('Queued…')).toBeInTheDocument();
+    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+  });
+
+  it('c31 — counts the seconds, so a slow local model does not look hung', () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false });
+    vi.setSystemTime(1_758_600_000_000);
+    renderChat(chatState([turn('t1', { status: 'thinking', createdAt: 1_758_600_000_000 })]));
+    expect(screen.getByText('Thinking…')).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(42_000); });
+    expect(screen.getByText('42s')).toBeInTheDocument();
+  });
+});
