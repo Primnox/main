@@ -27,6 +27,8 @@ DEFAULT_SETTINGS = {
     "active_model": "Groq_Llama_3",
     "ollama_model": "llama3.2",
     "ollama_base_url": "http://localhost:11434",
+    "ollama_num_ctx": 16384,   # context window for local models (Ollama's own default, 4096, cuts the system prompt off)
+    "ollama_think": False,     # thinking off for chat: Gemma 4 / Qwen think by default in recent Ollama (slow)
     "nickname": "primnox",
     "operator_alias": "ANIKETH_P_01",
     "ai_codename": "PRIMNOX",
