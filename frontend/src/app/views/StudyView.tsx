@@ -191,6 +191,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   // "Keeping in mind" for the open lesson, read again when the step or the
   // lesson's questions and answers change.
   const [keeping, setKeeping] = useState<LessonState | null>(null);
+  // The step the last question was asked from, until the learner is back on it.
+  const [returnStep, setReturnStep] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const refresh = useCallback(async () => {
@@ -213,6 +215,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     setJump(null);
     setSelection([]);
     setConnectFrom(null);
+    setReturnStep(null);
     remember(selected);
     if (!selected) { setDetail(null); return; }
     let live = true;
@@ -306,6 +309,12 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const playable = useMemo(() => (lesson ? { ...lesson, beats } : null), [lesson, beats]);
   const step = Math.min(detail?.current_step ?? 0, Math.max(beats.length - 1, 0));
   const generating = detail?.status === 'generating';
+  // Where "Back to step N" points: the step the last question came from, while
+  // the learner is somewhere else on the lesson.
+  const returnBeat = returnStep !== null && returnStep !== step ? beats.find((b) => b.index === returnStep) : undefined;
+  const returnTarget = returnBeat
+    ? { step: returnBeat.index, caption: String(returnBeat.beat.say ?? '').split(/(?<=[.!?])\s/)[0].slice(0, 70) }
+    : null;
   const branches = detail?.branches ?? [];
   const notes = detail?.objects ?? [];
 
@@ -496,6 +505,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     if (!detail) return;
     saveStep(index);
     setJump({ beat: index, n: (jump?.n ?? 0) + 1 });
+    if (index === returnStep) setReturnStep(null);
   };
 
   const saveStep = (index: number) => {
@@ -526,6 +536,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     if (!detail) return;
     const branch = await api.askLesson(detail.id, { question, selected: selection, step });
     setDetail((d) => (d ? { ...d, branches: [...d.branches, branch] } : d));
+    setReturnStep(step);
   };
 
   const removeBranch = (branchId: string) => {
@@ -782,6 +793,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
               onRemove={(id) => setSelection(selection.filter((x) => x !== id))}
               onAsk={ask}
               disabled={!playable || starting}
+              returnTo={returnTarget}
+              onReturn={() => { if (returnTarget) goToStep(returnTarget.step); }}
             />
           </>
         }

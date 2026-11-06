@@ -94,6 +94,7 @@ const useStyles = makeStyles({
   },
   chipObject: { backgroundColor: v('alertSoft'), color: v('alertText') },
   chipNote: { backgroundColor: v('brandChip'), color: v('brandText') },
+  chipBtnReturn: { cursor: 'pointer', border: `1px solid ${v('cardBorder')}`, backgroundColor: v('card'), color: v('text'), maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   askRow: { display: 'flex', alignItems: 'center', columnGap: '8px' },
   askInput: {
     flex: 1, minWidth: 0, height: '36px', border: 0, backgroundColor: 'transparent', color: v('text'),
@@ -231,7 +232,11 @@ export const AskBar = forwardRef<HTMLInputElement, {
   onRemove: (id: string) => void;
   onAsk: (question: string) => Promise<void>;
   disabled: boolean;
-}>(function AskBar({ selection, onRemove, onAsk, disabled }, ref) {
+  /* After a question, the step it was asked from, so the learner can go back to
+     it from the bar. Null when there is nothing to return to. */
+  returnTo?: { step: number; caption: string } | null;
+  onReturn?: () => void;
+}>(function AskBar({ selection, onRemove, onAsk, disabled, returnTo, onReturn }, ref) {
   const s = useStyles();
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
@@ -260,6 +265,12 @@ export const AskBar = forwardRef<HTMLInputElement, {
             {sel.label} ✕
           </button>
         ))}
+        {returnTo && onReturn && (
+          <button type="button" className={mergeClasses(s.chip, s.chipBtnReturn)} onClick={onReturn}
+            aria-label={`Back to step ${returnTo.step + 1}: ${returnTo.caption}`}>
+            Back to step {returnTo.step + 1}{returnTo.caption ? ` · ${returnTo.caption}` : ''}
+          </button>
+        )}
         {asking && <span className={s.askStatus} role="status">Your local model is answering from what the drawing shows…</span>}
         {error && <span className={s.askError} role="alert">{error}</span>}
       </div>

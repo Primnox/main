@@ -72,6 +72,20 @@ describe('ask bar', () => {
     await waitFor(() => expect(box).toHaveValue(''));
   });
 
+  it('after a question, offers to go back to the step it was asked from', () => {
+    const onReturn = vi.fn();
+    wrap(<AskBar selection={[]} onRemove={vi.fn()} onAsk={vi.fn()} disabled={false}
+      returnTo={{ step: 3, caption: 'Node 30 is out of balance.' }} onReturn={onReturn} />);
+    const back = screen.getByRole('button', { name: 'Back to step 4: Node 30 is out of balance.' });
+    fireEvent.click(back);
+    expect(onReturn).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers nothing to return to when there is no step to go back to', () => {
+    wrap(<AskBar selection={[]} onRemove={vi.fn()} onAsk={vi.fn()} disabled={false} returnTo={null} onReturn={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /Back to step/ })).toBeNull();
+  });
+
   it('a refused question shows the reason', async () => {
     wrap(<AskBar selection={[]} onRemove={vi.fn()} onAsk={vi.fn().mockRejectedValue(new Error('Select objects that are on the drawing at this step.'))} disabled={false} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'Ask about what’s selected' }), { target: { value: 'why?' } });
