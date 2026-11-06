@@ -1411,6 +1411,9 @@ def _start_local_model_server():
         import ollama_manager
         OLLAMA_STATUS.update(ollama_manager.ensure_server(settings))
         log.info(f"local model server: {OLLAMA_STATUS}")
+        from brain import get_adaptive_system_prompt
+        from tools import TOOL_DEFINITIONS
+        OLLAMA_STATUS["warm"] = ollama_manager.warm_up(settings, get_adaptive_system_prompt(settings), TOOL_DEFINITIONS)
     except Exception as e:
         OLLAMA_STATUS.update(error=str(e))
         log.error(f"could not prepare the local model server: {e}")

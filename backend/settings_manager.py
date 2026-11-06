@@ -32,6 +32,7 @@ DEFAULT_SETTINGS = {
     "ollama_parallel": "auto",       # parallel sessions sharing one copy of the weights ("split KV"): "auto" or 1-8
     "ollama_manage_server": True,    # if Ollama isn't running, Primnox starts it with these settings (never restarts a running one)
     "ollama_kv_cache_type": "",      # "" (f16) or "q8_0" / "q4_0": smaller KV cache per session
+    "ollama_keep_alive": "30m",      # keep the local model loaded between messages (Ollama's default unloads after 5 min)
     "nickname": "primnox",
     "operator_alias": "ANIKETH_P_01",
     "ai_codename": "PRIMNOX",

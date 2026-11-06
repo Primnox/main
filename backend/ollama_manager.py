@@ -157,3 +157,20 @@ def ensure_server(settings):
 def shutdown():
     """Stop the Ollama server Primnox started (never one it did not start)."""
     _stop()
+
+
+def warm_up(settings, system_prompt, tools):
+    """Load the model and pre-read the unchanging start of every request (system prompt + tool list), so the
+    user's first message neither waits for the model to load nor for ~1,700 prompt tokens to be read."""
+    base = _base(settings)
+    body = {"model": settings.get("ollama_model", "gemma4:e2b"), "stream": False,
+            "think": bool(settings.get("ollama_think", False)), "keep_alive": settings.get("ollama_keep_alive", "30m"),
+            "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384)), "num_predict": 1},
+            "messages": [{"role": "system", "content": system_prompt}, {"role": "user", "content": "hi"}], "tools": tools}
+    try:
+        r = requests.post(f"{base}/api/chat", json=body, timeout=600)
+        log.info(f"local model warmed up ({r.status_code})")
+        return r.status_code == 200
+    except requests.exceptions.RequestException as e:
+        log.warning(f"warm-up failed: {e}")
+        return False
