@@ -18,6 +18,7 @@ import {
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { createAutosaver, type Autosaver, type SaveStatus } from '../data/autosave';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
 import {
   BranchCard,
@@ -54,6 +55,14 @@ const POLL_MS = 1500;
 const STEP_SAVE_MS = 500;
 const LAST_LESSON_KEY = 'primnox.study.lastLesson';
 
+/* What the quiet save status says. A saved change says nothing. */
+const SAVE_TEXT: Record<SaveStatus, string> = {
+  saved: '',
+  saving: 'Saving…',
+  retrying: 'Not saved yet. Trying again.',
+  failed: 'Couldn’t save this change. Your copy is kept.',
+};
+
 const COL = {
   left: { x: 20, y: 76, w: 236 },
   lesson: { x: 316, y: 76, w: 520 },
@@ -80,6 +89,7 @@ const useStyles = makeStyles({
   },
   crumbs: { display: 'flex', alignItems: 'center', columnGap: '8px', fontSize: '13px', color: v('text3'), fontFamily: STUDY_FONT },
   crumbNow: { color: v('text'), fontWeight: 600 },
+  saveNote: { fontSize: '12px', color: v('text3'), whiteSpace: 'nowrap' },
   crumbBack: {
     pointerEvents: 'auto', border: 0, padding: '2px 4px', margin: '0 -4px', borderRadius: '4px', background: 'transparent',
     color: v('text3'), font: 'inherit', cursor: 'pointer',
@@ -196,6 +206,24 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const [returnStep, setReturnStep] = useState<number | null>(null);
   // A source document open in the app's preview (read-only).
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
+  // Notes and their positions are saved as the learner works, not per change:
+  // see data/autosave.ts. The status is shown quietly in the breadcrumb.
+  const [saveState, setSaveState] = useState<SaveStatus | null>(null);
+  const notesSaver = useRef<Autosaver<LessonCanvasObject & { lessonId: string }> | null>(null);
+  if (notesSaver.current === null) {
+    notesSaver.current = createAutosaver<LessonCanvasObject & { lessonId: string }>({
+      save: async (items) => {
+        const byLesson = new Map<string, LessonCanvasObject[]>();
+        for (const { lessonId, ...obj } of items) {
+          byLesson.set(lessonId, [...(byLesson.get(lessonId) ?? []), obj as LessonCanvasObject]);
+        }
+        for (const [lessonId, objects] of byLesson) await api.saveLessonObjects(lessonId, objects);
+      },
+      onStatus: setSaveState,
+    });
+  }
+  // Leaving the screen sends what is still waiting, so nothing the learner moved is lost.
+  useEffect(() => () => { void notesSaver.current?.flush(); }, []);
   const [now, setNow] = useState(() => Date.now());
 
   const refresh = useCallback(async () => {
@@ -361,12 +389,15 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           )}
           {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
         </nav>
+        {saveState && saveState !== 'saved' && (
+          <span role="status" aria-live="polite" className={s.saveNote}>{SAVE_TEXT[saveState]}</span>
+        )}
         {chip}
       </div>
     ));
     // goHome only reads setters and refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse]);
+  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse, saveState]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
 
   const objectsHere = useMemo(() => {
@@ -559,7 +590,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const saveNote = (note: LessonCanvasObject) => {
     if (!detail) return;
     setDetail((d) => (d ? { ...d, objects: d.objects.map((o) => (o.id === note.id ? note : o)) } : d));
-    api.saveLessonObjects(detail.id, [note]).catch(() => undefined);
+    notesSaver.current?.queue({ ...note, lessonId: detail.id });
   };
 
   const addNote = () => {
@@ -579,7 +610,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
       created_by: 'user',
     };
     setDetail((d) => (d ? { ...d, objects: [...d.objects, note] } : d));
-    api.saveLessonObjects(detail.id, [note]).catch(() => undefined);
+    notesSaver.current?.queue({ ...note, lessonId: detail.id });
   };
 
   const deleteNote = (noteId: string) => {
