@@ -429,7 +429,12 @@ class PrimnoxCore:
                     import re as _re
                     sys_match = _re.search(r'\[SYSTEM:\s*(.*?)\]', token)
                     if sys_match and self.broadcast_callback:
-                        self.broadcast_callback("tool_executing", {"tool": sys_match.group(1).strip()})
+                        note = sys_match.group(1).strip()
+                        if note.startswith("QUEUE"):    # waiting for a free local-model session
+                            pos = note.split()[-1]
+                            self.broadcast_callback("llm_queue", {"position": int(pos) if pos.isdigit() else 1})
+                        else:
+                            self.broadcast_callback("tool_executing", {"tool": note})
                     continue
 
                 response_chunks.append(token)

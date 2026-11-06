@@ -321,6 +321,10 @@ export function usePrimnox() {
           // LLM is calling a tool — show briefly in the island status area
           if (payload?.tool) addToast('info', `using: ${payload.tool.replace('_', ' ')}`);
         }
+        else if (type === 'llm_queue') {
+          // every local-model session is busy: tell the user why the reply hasn't started yet
+          addToast('info', `waiting for a free session (${payload?.position ?? 1} ahead)`);
+        }
         else if (type === 'file_ready') {
           // A skill produced a file — let the user know
           const name = payload?.skill || 'skill';

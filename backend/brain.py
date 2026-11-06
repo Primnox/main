@@ -246,7 +246,9 @@ def think(prompt, context=None, image_base64=None, messages=None, system_overrid
             try:
                 # native API: context size and thinking switch from settings (the OpenAI endpoint has neither;
                 # with thinking on by default, Gemma 4 / Qwen spend the budget thinking and can return no content)
-                resp = _ollama_post(ollama_url, {
+                from llm_gate import GATE          # background work leaves one session free for chat
+                with GATE.slot("background"):
+                    resp = _ollama_post(ollama_url, {
                     "model": ollama_model, "stream": False,
                     "think": bool(settings.get("ollama_think", False)),
                     "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384))},
@@ -367,6 +369,10 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
     base = {"model": model_name, "stream": False, "think": bool(settings.get("ollama_think", False)),
             "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384))}}
     wrote, nudged = False, False
+    from llm_gate import GATE                      # Primnox's own queue: visible waiting, chat before background
+    if not GATE.try_acquire("chat"):
+        yield f"\n[SYSTEM: QUEUE {GATE.position('chat')}]\n"   # core.py turns this into a 'waiting' notice
+        GATE.acquire("chat")
     try:
         for step in range(max_steps + 1):
             body = dict(base, messages=messages, **({"tools": TOOL_DEFINITIONS} if step < max_steps else {}))
@@ -409,6 +415,8 @@ def ollama_tool_loop(base_url, model_name, messages, settings, session_id="", us
         yield "ollama timed out — the model might still be loading. try again in a few seconds."
     except requests.exceptions.ConnectionError:
         yield "ollama isn't running bro. start it with `ollama serve`."
+    finally:
+        GATE.release("chat")
 
 def think_stream(prompt, context="", session_id=""):
     try:
