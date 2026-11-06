@@ -344,6 +344,7 @@ function Shell() {
               )}
               {activeView === 'library' && <LibraryView />}
               {activeView === 'study' && <StudyView
+                  incognito={state.incognito}
                   onTitle={setStudyTitle}
                   onSearch={openSearch}
                   homeSignal={studyHome}

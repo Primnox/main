@@ -156,7 +156,9 @@ function remember(id: string | null) {
 
 const at = (x: number, y: number, w: number): CSSProperties => ({ left: x, top: y, width: w });
 
-export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
+export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incognito = false }: {
+  /* An incognito chat is open: lessons are saved, so Study is not offered there. */
+  incognito?: boolean;
   onTitle?: (node: ReactNode | null) => void;
   /* Opens the app's search, from the search box the home puts in the title bar. */
   onSearch?: () => void;
@@ -748,6 +750,18 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   );
 
   const openedCourse = courseOf(courseId);
+  // Lessons are saved, so Study is not offered in an incognito chat: the page
+  // says so rather than showing lessons or a way to start one.
+  if (incognito) {
+    return (
+      <div className={s.page} style={vars}>
+        <StatusCard
+          title="Study is off in incognito"
+          body="Lessons are kept on this PC, and an incognito chat keeps nothing. Leave incognito to study."
+        />
+      </div>
+    );
+  }
   if (screen === 'course' && openedCourse) {
     return (
       <div className={s.page} style={vars}>
