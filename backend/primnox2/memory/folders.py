@@ -1,5 +1,6 @@
-"""Memory folders: how the memory agent (memory/agent.py) organises what it
-remembers, the way a person keeps an organiser rather than one pile of notes.
+"""Memory folders: how what is remembered is organised, the way a person keeps an
+organiser rather than one pile of notes. Filing is done by callers (the memory
+tools); nothing here decides on its own.
 
 One folder per person, pet, place, organisation, thing or activity in the
 user's life, plus the speaker (F1). Every memory is filed in each folder it is
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timezone
 
 from ..storage import db
 
@@ -306,7 +308,7 @@ def describe(f: dict) -> str:
 
 
 def index_text() -> str:
-    """One line per folder with its slots: what the agent always sees."""
+    """One line per folder with its slots, for the prompt."""
     have = slots()
     lines = []
     for f in folders():
@@ -326,11 +328,14 @@ def labels(memory_ids) -> dict[str, str]:
     return out
 
 
+def _day(ms: int) -> str:
+    return datetime.fromtimestamp(ms / 1000, tz=timezone.utc).date().isoformat()
+
+
 def grouped(rows: list[dict], *, safety) -> str:
     """The prompt's memory lines, under one heading per folder, each with the day
     it was said. Safety facts come first, under their own heading, so a clipped
     block keeps them."""
-    from .head import _day
     filed = filings(r["id"] for r in rows)
     known = {f["id"]: f for f in folders()}
     # The prompt's scan reads four columns only (memory/service.py::_active_tuples).
@@ -360,7 +365,6 @@ def grouped(rows: list[dict], *, safety) -> str:
 def undo(action_id: int, *, actor: str = "user") -> bool:
     """Undo one logged change. Retirements are undone through the memory service,
     which checks them again first."""
-    from . import service
     row = db.connect().execute("SELECT * FROM memory_actions WHERE id=? AND undone_at IS NULL",
                                (action_id,)).fetchone()
     if row is None:
@@ -383,13 +387,9 @@ def undo(action_id: int, *, actor: str = "user") -> bool:
         elif op == "file":
             _restore_rows(mid, detail.get("before") or [])
         elif op in ("replace", "keep"):
-            new = service.get(detail.get("new_id") or "")
-            if new is None:
-                return False
-            cand = {"id": mid, "text": detail.get("old_text", "")}
-            moved = service.apply_head(new["id"], new["text"], [] if op == "replace" else [cand],
-                                       [cand] if op == "replace" else [])
-            done = bool(moved["retired"] or moved["restored"])
+            # Replace/keep decisions came from a model judge, which the memory system
+            # no longer has. Their log rows stay, but nothing here can reverse them.
+            return False
         else:
             return False
         if done:

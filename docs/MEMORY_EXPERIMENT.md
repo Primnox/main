@@ -3,6 +3,13 @@
 Started 2026-10-01 on branch `exp/memory-v3`; finished 2026-10-02 on
 `fix/memory-change-detection`, which merges every fix that passed (see below).
 
+> **Update (later):** the meaning-based arms described below (the sentence
+> encoder for search and supersession, the local-model verifier, the Gemma head
+> judge and the memory agent) were removed. The memory system is now a
+> deterministic harness with no model in it. The word-rule numbers in this doc
+> are historical; the current deterministic figures are in
+> `.claude/skills/memory-blind-bench/SKILL.md`.
+
 ## Why
 
 Primnox's permanent memory (`backend/primnox2/memory/service.py`) was fast, at

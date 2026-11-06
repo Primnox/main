@@ -530,17 +530,6 @@ CONFLICT_FLOOR = 0.5
 _PRESCREEN = True
 
 
-# What a retirement that rests on a shared word still needs from meaning. The
-# word may be a coincidence ("flat" in a flat and in a phone battery that is
-# flat); the meaning is not. Without a shared word, similarity alone has to
-# clear the caller's own, higher floor (`semantic_threshold`).
-ANCHORED_FLOOR = 0.25
-
-# Two memories this close to equally likely to be the one replaced is a coin
-# flip, and the wrong flip deletes a true fact from the prompt. A stale memory
-# left standing costs far less, so a near tie retires neither.
-MARGIN = 0.08
-
 
 def _inside(a: str, b: str) -> bool:
     """One word ends the other: "statin" in "rosuvastatin", "phone" in "smartphone"."""
@@ -598,41 +587,6 @@ def _accessory(new_text: str, old: str, old_topic: str | None = None) -> bool:
     return False
 
 
-def _by_meaning(new_text, new_topic, candidates, semantic, floor) -> str | None:
-    """The one candidate `new_text` most plausibly replaces by meaning, or None."""
-    asserted = _asserted(new_text)
-    if (_ADDITIVE.search(new_text) or _ADDITION.search(new_text)
-            or _topics.is_episode(new_text) or _topics.is_multi_valued(new_topic)):
-        return None
-    worded = bool(_REVERSAL.search(asserted) or _CHANGE.search(asserted))
-    if not (worded or _NUMBERED.search(new_text)):
-        return None
-    # A purchase made FOR something already stored is about the purchase: nothing
-    # else it resembles is what it replaces either.
-    if any(_accessory(new_text, c["text"], c.get("topic")) for c in candidates):
-        return None
-    new_actor = actor(new_text)
-    scored: list[tuple[float, bool, str]] = []
-    for c in candidates:
-        old, old_topic = c["text"], c.get("topic")
-        if (is_refinement(new_text, old) or different_scopes(new_text, old)
-                or different_subjects(new_text, old) or _topics.is_episode(old)
-                or _topics.is_multi_valued(old_topic) or _parallel(new_text, old)
-                or (actor(old) != new_actor and not same_person(new_text, old))
-                or not (worded or _renumbered(new_text, old))):
-            continue
-        # The slot lexicon, where it knows both sides, has already decided.
-        if new_topic and old_topic:
-            continue
-        scored.append((semantic(c["id"]), bool(_shared_anchors(new_text, old)), c["id"]))
-    scored.sort(reverse=True)
-    if not scored or scored[0][0] < (ANCHORED_FLOOR if scored[0][1] else floor):
-        return None
-    if len(scored) > 1 and scored[0][0] - scored[1][0] < MARGIN:
-        return None
-    return scored[0][2]
-
-
 def may_replace(new_text: str, c: dict, *, new_topic: str | None = None, guard_actors: bool = False) -> bool:
     """Whether any judge, a person or a model, may still say `new_text` replaces
     candidate `c`. These are the guards that hold however the judge reads the two
@@ -673,8 +627,6 @@ def resolve(
     conflict_floor: float = CONFLICT_FLOOR,
     new_topic: str | None = None,
     new_kind: str = "fact",
-    semantic: Callable[[str], float] | None = None,
-    semantic_threshold: float = 0.30,
     guard_actors: bool = False,
 ) -> ConflictResult:
     """Compare a new memory's text against existing ones and decide.
@@ -687,23 +639,7 @@ def resolve(
     either side has no nameable slot, the original overlap rules below still
     apply, so a caller that passes neither behaves exactly as before.
 
-    `semantic` maps a candidate's id to its embedding similarity with
-    `new_text` (memory/embeddings.py). It is one more way to find "same slot,
-    different value" — for updates that share no words with what they replace.
-    It is consulted only when no rule retired anything, and it needs the new
-    text to be WORDED as a change ("got", "now", "these days", "switched"):
-    similarity alone cannot tell a replacement from an addition — "a cat named
-    Miso" after "my dog is called Biscuit" scores like "Got a Pixel 9" after
-    "My phone is an iPhone 13", 0.31 each — so similarity says which memory,
-    the wording says that something changed. At most one memory is retired this
-    way: the most similar, if it clears `semantic_threshold` (or the lower
-    ANCHORED_FLOOR when it shares a specific word with the new text) and leads
-    the runner-up by MARGIN, behind the guards in `_by_meaning`. Meaning also
-    vetoes the weakest word rule, a reversal that shares one word: that word
-    has to have meaning behind it. None (the default) leaves every decision as
-    it was.
-
-    `guard_actors` applies `actor()` to every rule, not only the semantic one:
+    `guard_actors` applies `actor()` to every rule:
     without it "My brother works at Google" retires "I work at Acme" through the
     topic rule, because both fill the `employer` slot.
 
@@ -769,8 +705,7 @@ def resolve(
         # word is what keeps "I quit my job" from sweeping away "I drink
         # coffee" — and it has to be a word that identifies the thing: "this
         # project" is on half the store.
-        return (new_reversal and score > 0 and bool(shared_item)
-                and (semantic is None or semantic(c["id"]) >= ANCHORED_FLOOR))
+        return new_reversal and score > 0 and bool(shared_item)
 
     superseded: list[str] = []
     for c in candidates:
@@ -844,11 +779,6 @@ def resolve(
             continue
 
         superseded.append(c["id"])
-
-    if semantic is not None and not superseded:
-        found = _by_meaning(new_text, new_topic, candidates, semantic, semantic_threshold)
-        if found is not None:
-            superseded.append(found)
 
     if superseded:
         return ConflictResult(

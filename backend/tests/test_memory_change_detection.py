@@ -8,15 +8,19 @@ the meaning arm may retire once it has the words and the guards.
 """
 from __future__ import annotations
 
-import re
-
 import pytest
 
 from primnox2.cognition import conflict, topics
-from primnox2.memory import embeddings
+
+
+# Cases the meaning veto on the reversal rule (cognition/conflict.py) used to
+# block, and that the word rules alone now get wrong. Strict, so the day a
+# deterministic rule covers one, its marker has to come off.
+_VETO_GAP = pytest.mark.xfail(strict=True, reason=(
+    "needed the meaning arm (cognition/conflict.py), removed with the models; "
+    "the word rules get this wrong and no deterministic rule covers it yet"))
 from primnox2.memory import service as memory
 from primnox2.storage import db
-from primnox2.tools import retrieval
 
 # ── events and state changes ─────────────────────────────────────────────────
 
@@ -128,12 +132,11 @@ def _sim(a, b):
     return memory._similarity(a, b)
 
 
-def _resolve(new, old, *, sim=None, old_topic=None, **kw):
+def _resolve(new, old, *, old_topic=None, **kw):
     t, k = topics.classify(new)
     cand = {"id": "old", "text": old, "topic": old_topic or topics.topic_of(old), "kind": topics.kind_of(old)}
-    extra = {"semantic": lambda _id: sim} if sim is not None else {}
     return conflict.resolve(new, [cand], similarity=_sim, duplicate_threshold=0.85,
-                            new_topic=t, new_kind=k, **extra, **kw).superseded_ids
+                            new_topic=t, new_kind=k, **kw).superseded_ids
 
 
 def test_a_contraction_is_not_a_shared_word():
@@ -163,42 +166,24 @@ def test_a_condition_or_a_without_clause_is_not_a_claim_of_change():
     assert _resolve("I cycle to school when it isn't raining.",
                     "I teach year 4 at a primary school in Lisbon.") == []
     assert _resolve("Ordered dinner in Italian without anyone switching to English.",
-                    "Learning Italian on Duolingo.", sim=0.62) == []
+                    "Learning Italian on Duolingo.") == []
 
 
+@_VETO_GAP
 def test_a_numbered_thing_given_a_new_number_is_replaced_without_a_word_of_change():
     new, old = "Arne gave me an iPhone 15 for my birthday.", "Phone situation: iPhone 12, and the battery is flat."
-    assert _resolve(new, old, sim=0.5) == ["old"]
-    assert _resolve("Arne gave me a bunch of books for my birthday.", old, sim=0.5) == []
+    assert _resolve(new, old) == ["old"]
+    assert _resolve("Arne gave me a bunch of books for my birthday.", old) == []
 
 
 # ── the meaning arm's guards ─────────────────────────────────────────────────
 
 
-def test_a_pure_meaning_match_needs_the_caller_floor_and_a_shared_word_needs_less():
-    assert _resolve("Got a Pixel 9 last week.", "My phone is an iPhone 13.", sim=0.29) == []
-    assert _resolve("Got a Pixel 9 last week.", "My phone is an iPhone 13.", sim=0.31) == ["old"]
-    assert _resolve("Swapped the Golf for a Leaf last week.", "I drive a Volkswagen Golf.", sim=0.26) == ["old"]
-    assert _resolve("Swapped the Golf for a Leaf last week.", "I drive a Volkswagen Golf.", sim=0.24) == []
-
-
+@_VETO_GAP
 def test_a_shared_word_with_no_meaning_behind_it_retires_nothing():
     # "flat" in a flat and in a battery that is flat; "isn't" is a cue.
     assert _resolve("We've moved to a ground-floor flat in Fana, no more stairs.",
-                    "Phone situation: iPhone 12, and the battery is flat by mid-afternoon.", sim=0.15) == []
-
-
-def test_two_nearly_tied_candidates_retire_neither():
-    cands = [{"id": "a", "text": "I drive a Honda Civic.", "topic": None, "kind": "fact"},
-             {"id": "b", "text": "I commute by car most days.", "topic": None, "kind": "fact"}]
-    sims = {"a": 0.46, "b": 0.43}
-    result = conflict.resolve("Got a Tesla last month.", cands, similarity=_sim, duplicate_threshold=0.85,
-                              semantic=sims.__getitem__)
-    assert result.superseded_ids == []
-    sims["b"] = 0.30
-    result = conflict.resolve("Got a Tesla last month.", cands, similarity=_sim, duplicate_threshold=0.85,
-                              semantic=sims.__getitem__)
-    assert result.superseded_ids == ["a"]
+                    "Phone situation: iPhone 12, and the battery is flat by mid-afternoon.") == []
 
 
 @pytest.mark.parametrize("new,old", [
@@ -207,7 +192,7 @@ def test_two_nearly_tied_candidates_retire_neither():
     ("Joined a climbing gym on Thursdays.", "Started pottery on Thursday evenings."),
 ])
 def test_two_acquisitions_are_not_one_slot_with_two_values(new, old):
-    assert _resolve(new, old, sim=0.55) == []
+    assert _resolve(new, old) == []
 
 
 @pytest.mark.parametrize("new,old", [
@@ -218,33 +203,23 @@ def test_two_acquisitions_are_not_one_slot_with_two_values(new, old):
     ("I bought a new bike lock for my commute.", "I drive a Ford Focus to work every day."),
 ])
 def test_a_part_or_accessory_is_not_a_new_value_of_the_thing(new, old):
-    assert _resolve(new, old, sim=0.6) == []
+    assert _resolve(new, old) == []
 
 
 def test_an_accessory_blocks_every_other_candidate_too():
     cands = [{"id": "laptop", "text": "My laptop is a ThinkPad X1.", "topic": None, "kind": "fact"},
              {"id": "phone", "text": "My phone is a Pixel 8.", "topic": None, "kind": "fact"}]
-    sims = {"laptop": 0.5, "phone": 0.34}
     assert conflict.resolve("Got a new keyboard for my laptop.", cands, similarity=_sim,
-                            duplicate_threshold=0.85, semantic=sims.__getitem__).superseded_ids == []
+                            duplicate_threshold=0.85).superseded_ids == []
 
 
 def test_a_replacement_that_says_what_it_is_for_still_replaces():
-    assert _resolve("Switched to Obsidian for my notes.", "I use Notion for all my notes.", sim=0.5) != []
-
-
-@pytest.mark.parametrize("new,old", [
-    ("Isla started violin lessons last month.", "I play violin in a community orchestra."),
-    ("My husband got a new laptop for work.", "I use a MacBook Air for marking."),
-    ("My brother just got a job at Google.", "I work at Acme."),
-])
-def test_someone_elses_statement_does_not_retire_yours_by_meaning(new, old):
-    assert _resolve(new, old, sim=0.6) == []
+    assert _resolve("Switched to Obsidian for my notes.", "I use Notion for all my notes.") != []
 
 
 def test_a_named_persons_statement_is_retired_only_by_one_that_names_them():
     assert _resolve("Mercado Pago terminals replaced Clip at the counter this week.",
-                    "Santiago lost his first tooth tonight and the tooth fairy paid in pesos.", sim=0.5) == []
+                    "Santiago lost his first tooth tonight and the tooth fairy paid in pesos.") == []
 
 
 def test_a_statement_about_a_named_scope_is_not_the_users_own_slot():
@@ -282,35 +257,6 @@ def test_a_relatives_move_retires_the_relatives_old_home_not_the_users():
     assert _resolve("My brother moved to Seattle in the spring.", "I live in Denver.") == []
 
 
-# ── the write path: the encoder is optional and never waited for ─────────────
-
-CONCEPTS = {
-    "phone": {"phone", "pixel", "iphone", "handset", "android"},
-    "car": {"car", "drive", "civic", "tesla", "vehicle", "driving"},
-    "city": {"live", "flat", "leeds", "bristol", "city"},
-}
-
-
-class _Encoder:
-    def __init__(self):
-        self.seen: list[str] = []
-
-    def __call__(self, texts):
-        self.seen.extend(texts)
-        return [[1.0 if set(re.findall(r"[a-z]+", t.lower())) & g else 0.0 for g in CONCEPTS.values()] + [0.05]
-                for t in texts]
-
-
-@pytest.fixture
-def encoder(monkeypatch):
-    fake = _Encoder()
-    monkeypatch.setattr(retrieval, "_encoder", fake)
-    monkeypatch.setattr(retrieval, "_failed", False)
-    monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS", "1")
-    monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE", "1")
-    return fake
-
-
 @pytest.fixture
 def clean_memory():
     with db.tx() as c:
@@ -320,35 +266,12 @@ def clean_memory():
         c.execute("DELETE FROM memories")
 
 
-def test_an_update_dated_with_a_time_phrase_retires_the_old_value(encoder, clean_memory):
-    first = memory.remember("My phone is an iPhone 13.")
-    second = memory.remember("Got a Pixel 9 last week.")
-    assert second["superseded"] == [first["id"]]
-    assert memory.get(second["id"])["kind"] == "fact"
-
-
-def test_a_real_event_beside_it_retires_nothing(encoder, clean_memory):
+def test_a_real_event_beside_it_retires_nothing(clean_memory):
     first = memory.remember("I drive a 2016 Honda Civic.")
     second = memory.remember("Went to a Tesla showroom last week.")
     assert second["superseded"] == []
     assert memory.get(second["id"])["kind"] == "event"
     assert memory.get(first["id"])["superseded_by"] is None
-
-
-def test_a_store_never_embedded_is_filled_behind_the_callers_back(encoder, clean_memory, monkeypatch):
-    monkeypatch.setattr(embeddings, "SYNC_LIMIT", 3)
-    monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS", "0")
-    monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE", "0")
-    for i in range(8):
-        memory.remember(f"Note {i}: I drive a car on road {i}.")
-    monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS", "1")
-    rows = [{"id": r["id"], "text": r["text"]} for r in memory.live()]
-    encoder.seen.clear()
-    assert embeddings.vectors(rows) is None          # too many to encode inline
-    assert encoder.seen == []                        # and none were, on this thread
-    embeddings.fill()
-    assert embeddings.vectors(rows) is not None      # now every one is cached
-    assert len(embeddings.vectors(rows)) == len(rows)
 
 
 # ── medicines and stopping ───────────────────────────────────────────────────

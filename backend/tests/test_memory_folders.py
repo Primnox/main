@@ -20,7 +20,6 @@ def clean():
                 c.execute(f"DELETE FROM {table}")
     wipe()
     yield
-    memory.drain_verifications()
     wipe()
 
 

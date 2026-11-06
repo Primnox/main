@@ -38,10 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-# This measures the word rules. The sentence-encoder arms are on by default in the
-# app; bench_memory_latency.py is where they are timed.
-os.environ.setdefault("PRIMNOX2_MEMORY_EMBEDDINGS", "0")
-os.environ.setdefault("PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE", "0")
+# The memory system uses no model: this measures the word rules, the whole of it.
 
 DAY_MS = 86_400_000
 SEED = 20261001
