@@ -416,8 +416,8 @@ def evidence_text(topic: str, question: str, correct: bool, answer_text: str) ->
         question = question[:EVIDENCE_QUESTION_CHARS - 1].rstrip() + "…"
     topic = " ".join(topic.split())[:80] or "a lesson"
     if correct:
-        return f"Predicted correctly in a {topic} lesson: {question} ({answer_text})"
-    return f"Predicted wrongly in a {topic} lesson: {question} The answer was: {answer_text}"
+        return f"Predicted correctly in a lesson on {topic}: {question} ({answer_text})"
+    return f"Predicted wrongly in a lesson on {topic}: {question} The answer was: {answer_text}"
 
 
 def _file_evidence(text: str) -> str | None:
