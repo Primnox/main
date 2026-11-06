@@ -37,6 +37,16 @@ def avl_lesson():
     return lessons.create("AVL rotations", quick=True)
 
 
+def answers_only(model):
+    """The reply model, with the judges switched off: a judge call gets "not judged"
+    and does not use up a scripted reply."""
+    def call(messages, schema, **kw):
+        if schema is not ask.ASK_SCHEMA:
+            return JsonResult(None, "judge off in this test", "", 1, 1, "fake")
+        return model(messages, schema, **kw)
+    return call
+
+
 def unbalanced_step(lesson):
     """The AVL beat that ends on "30 is out of balance"."""
     return next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
@@ -156,7 +166,7 @@ def test_asking_keeps_a_branch_on_the_lesson(client, monkeypatch):
     lesson = avl_lesson()
     step = unbalanced_step(lesson)
     monkeypatch.setattr(ask.oneshot, "complete_json",
-                        Script(reply("Its left side is two levels taller.", refers_to=["n30"])))
+                        answers_only(Script(reply("Its left side is two levels taller.", refers_to=["n30"]))))
     r = client.post(f"/lessons/{lesson['id']}/ask", json={"question": "why +2?", "selected": ["n30"], "step": step})
     assert r.status_code == 200, r.text
     branch = r.json()
@@ -183,7 +193,7 @@ def test_before_the_prediction_is_answered_the_tutor_gives_a_hint_not_the_answer
     step = unbalanced_step(lesson)
     model = Script(reply("Look at which side is taller.", refers_to=["n30"]),
                    reply("Rotate right: the left side is taller.", refers_to=["n30"]))
-    monkeypatch.setattr(ask.oneshot, "complete_json", model)
+    monkeypatch.setattr(ask.oneshot, "complete_json", answers_only(model))
     client.post(f"/lessons/{lesson['id']}/ask", json={"question": "which rotation?", "selected": [], "step": step})
     assert "Don't give its answer away" in model.calls[0][0]["content"]
 

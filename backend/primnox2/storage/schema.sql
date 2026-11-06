@@ -915,3 +915,25 @@ CREATE TABLE IF NOT EXISTS study_state_items (
 CREATE INDEX IF NOT EXISTS idx_study_state_items_lesson ON study_state_items(lesson_id)
     WHERE deleted_at IS NULL;
 
+-- What each anti-drift check found on each attempt at a reply (cognition/drift.py).
+-- `passed` is NULL when the check could not run (the local model did not answer):
+-- the record says what was not checked, rather than counting it as a pass.
+-- `check_name` rather than `check`, which is a keyword in SQL.
+CREATE TABLE IF NOT EXISTS drift_checks (
+    id          TEXT    PRIMARY KEY,
+    scope_kind  TEXT    NOT NULL CHECK (scope_kind IN ('lesson', 'conversation')),
+    scope_id    TEXT    NOT NULL,
+    turn_id     TEXT,
+    attempt     INTEGER NOT NULL DEFAULT 0,
+    check_name  TEXT    NOT NULL,
+    passed      INTEGER CHECK (passed IN (0, 1)),
+    detail      TEXT,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    deleted_at  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_drift_checks_scope ON drift_checks(scope_kind, scope_id)
+    WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_drift_checks_created ON drift_checks(created_at)
+    WHERE deleted_at IS NULL;
+

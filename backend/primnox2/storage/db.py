@@ -53,7 +53,9 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # learner's memory) and `study_state_items` (edits and removals to the "Keeping in
 # mind" items of a lesson). The column is a plain ADD COLUMN on a table v14 created,
 # so existing databases get it here; fresh ones get it from schema.sql.
-SCHEMA_VERSION = 15
+# v16 adds `drift_checks` (cognition/drift.py): one row per check per attempt at a
+# reply. A pure table addition, so no migration function.
+SCHEMA_VERSION = 16
 
 _local = threading.local()
 _db_path: Path | None = None

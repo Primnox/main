@@ -160,6 +160,15 @@ def get_lesson(lesson_id: str) -> dict:
     return _found(lessons.get(lesson_id))
 
 
+@router.get("/drift/summary")
+def drift_summary(days: int = 30) -> dict:
+    """How the anti-drift checks have come out over the last `days`: for each
+    check, how many passed, failed, and were not judged (the local model did not answer)."""
+    from ..cognition import drift
+    from . import service
+    return drift.summary(max(1, min(365, days)), now_ms=service.now_ms())
+
+
 @router.get("/lessons/{lesson_id}/state")
 def get_state(lesson_id: str) -> dict:
     return _found(state.items(lesson_id))

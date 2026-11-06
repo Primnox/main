@@ -1,0 +1,225 @@
+"""Anti-drift checks: does a reply stay on the question, the focus and the facts.
+
+Local models lose the thread. They answer a nearby question, contradict what
+was established, or cite a source that does not say that. This module holds
+the checks that catch those, and the record of what each one found.
+
+Two kinds of check, in the order they run:
+
+  Rules first. Whatever code can decide, it decides: the answer must be about
+  the object the learner selected, must not reverse a convention the board
+  states ("left height minus right height" reversed), and every cited quote
+  must be on the page it names. A rule failure is cheap to fix and cheap to
+  verify, so it is repaired before anything else is asked.
+
+  A judge second, and only once the rules pass. A short local-model call per
+  question: does the reply answer what was asked, and is it consistent with the
+  facts. A judge that cannot answer (the local model is busy, or it returned
+  nothing usable) does not fail the reply: its result is recorded as "not
+  judged", so the record says what was and was not checked.
+
+Nothing here reaches a cloud model. The judge is passed in by the caller and
+defaults to the local one (models/oneshot), the same as every other call that
+carries the learner's material.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Callable, Iterable
+
+from ..ids import new_id
+from ..models.oneshot import JsonResult
+from ..storage import db
+
+# The checks that can be recorded. `format`, `grounded` are the hygiene checks
+# the tutor's answers always had; the others are the harness's.
+RULE_CHECKS = ("format", "grounded", "focus", "convention", "citation")
+JUDGE_CHECKS = ("answers", "contradiction")
+CHECKS = RULE_CHECKS + JUDGE_CHECKS
+
+JUDGE_TOKENS = 160
+JUDGE_SCHEMA = {"type": "object", "properties": {
+    "verdict": {"type": "string", "enum": ["pass", "fail"]},
+    "why": {"type": "string"},
+}, "required": ["verdict", "why"]}
+
+# Spelling that the source and the reply may differ in without meaning otherwise.
+_FOLD = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", " ": " "}
+
+
+@dataclass
+class Result:
+    """One check's outcome. `passed` is None when the check could not run."""
+    check: str
+    passed: bool | None
+    detail: str = ""
+
+    @property
+    def failed(self) -> bool:
+        return self.passed is False
+
+
+def fold(text: str) -> str:
+    """Case, spacing and curly quotes ignored: how a quote is matched to a page."""
+    out = "".join(_FOLD.get(ch, ch) for ch in (text or ""))
+    return re.sub(r"\s+", " ", out).strip().lower()
+
+
+# ── rules ────────────────────────────────────────────────────────────────────
+_PAIR = re.compile(r"^\s*([a-z][a-z ]*?)\s+minus\s+([a-z][a-z ]*?)\s*$", re.I)
+
+
+def convention_pairs(facts: Iterable[str]) -> list[tuple[str, str]]:
+    """The "A minus B" conventions the board states, as (A, B) pairs.
+
+    "balance 0 (left height minus right height)" states that A is left height and
+    B is right height. Only the phrase in parentheses counts: a fact that says
+    "minus" in passing is not a convention."""
+    pairs: list[tuple[str, str]] = []
+    for fact in facts:
+        for m in re.finditer(r"\(([^()]*)\)", fact or ""):
+            inner = _PAIR.search(m.group(1))
+            if inner:
+                pair = (inner.group(1).strip(), inner.group(2).strip())
+                if pair not in pairs:
+                    pairs.append(pair)
+    return pairs
+
+
+def convention_check(answer: str, facts: Iterable[str]) -> Result:
+    text = fold(answer)
+    for a, b in convention_pairs(facts):
+        reversed_phrase = f"{b} minus {a}"
+        if re.search(r"\b" + re.escape(fold(reversed_phrase)) + r"\b", text):
+            return Result("convention", False,
+                          f"The board defines it as “{a} minus {b}”; the answer reverses it "
+                          f"(“{reversed_phrase}”). Use the board's convention.")
+    return Result("convention", True)
+
+
+def focus_check(answer_ids: Iterable[str], selected: Iterable[str]) -> Result:
+    selected = list(selected)
+    if not selected:
+        return Result("focus", True, "nothing selected")
+    if set(selected) & set(answer_ids):
+        return Result("focus", True)
+    return Result("focus", False,
+                  f"The learner selected {', '.join(selected)}; the answer must be about "
+                  f"{'it' if len(selected) == 1 else 'them'}, and list "
+                  f"{'its id' if len(selected) == 1 else 'their ids'} in refers_to.")
+
+
+def citation_check(claims: Iterable[dict], pages: Iterable[dict]) -> Result:
+    """Each claim is `general` (common knowledge, labelled as such) or cites a
+    page of the lesson's material, with a quote that must be on that page."""
+    claims = [c for c in (claims or []) if isinstance(c, dict)]
+    if not claims:
+        return Result("citation", True, "no claims")
+    index = {(p.get("asset_id"), p.get("page")): p for p in pages}
+    bad: list[str] = []
+    for c in claims:
+        if c.get("source", "general") == "general":
+            continue
+        page = index.get((c.get("asset_id"), c.get("page")))
+        if page is None:
+            bad.append(f"“{str(c.get('text', ''))[:60]}” cites a page that is not in this lesson's material")
+        elif fold(c.get("quote", "")) not in fold(page.get("text", "")):
+            bad.append(f"the quote for “{str(c.get('text', ''))[:60]}” is not on that page")
+    if bad:
+        return Result("citation", False, "; ".join(bad) + ". Quote the page exactly, or mark the claim general.")
+    return Result("citation", True)
+
+
+def format_check(answer: str, max_words: int) -> Result:
+    if not (answer or "").strip():
+        return Result("format", False, "The answer is empty. Answer the question in a sentence or two.")
+    words = len(answer.split())
+    if words > max_words:
+        return Result("format", False, f"The answer has {words} words; keep it under {max_words}.")
+    return Result("format", True)
+
+
+# ── the judge ────────────────────────────────────────────────────────────────
+def judge(call: Callable, name: str, system: str, user: str, *, timeout_s: float) -> Result:
+    """Ask the local model one yes-or-no question about a reply. Never raises."""
+    try:
+        res: JsonResult = call([{"role": "system", "content": system}, {"role": "user", "content": user}],
+                               JUDGE_SCHEMA, max_tokens=JUDGE_TOKENS, timeout_s=timeout_s)
+    except Exception as exc:  # a judge that cannot run is a check not run, never a failed reply
+        return Result(name, None, f"not judged: {exc}")
+    if not res.ok:
+        return Result(name, None, f"not judged: {res.error}")
+    verdict = (res.data or {}).get("verdict")
+    if verdict not in ("pass", "fail"):
+        return Result(name, None, "not judged: the judge gave no verdict")
+    why = str((res.data or {}).get("why") or "").strip()[:200]
+    return Result(name, verdict == "pass", why)
+
+
+ANSWERS_SYSTEM = (
+    "You check whether a tutor's reply answers the learner's question. pass: the reply addresses "
+    "the question that was asked. fail: it answers a different question, dodges it, or only repeats "
+    "the question. Reply with JSON only: verdict (pass or fail) and why (one short sentence).")
+
+CONTRADICTION_SYSTEM = (
+    "You check a tutor's reply against the established facts, which are the only truth here. "
+    "pass: the reply does not contradict any fact. fail: it says something a fact contradicts. "
+    "Reply with JSON only: verdict (pass or fail) and why (one short sentence).")
+
+
+def _said(result: Result, prefix: str) -> Result:
+    if result.failed:
+        result.detail = prefix + (f" {result.detail}" if result.detail else "")
+    return result
+
+
+def judged_checks(call: Callable, question: str, answer: str, facts: list[str], *,
+                  timeout_s: float) -> list[Result]:
+    answers = _said(judge(call, "answers", ANSWERS_SYSTEM, f"Question: {question}\n\nReply: {answer}",
+                          timeout_s=timeout_s),
+                    "The answer does not address the question.")
+    shown = "\n".join(f"- {f}" for f in facts) or "- (none)"
+    contradiction = _said(judge(call, "contradiction", CONTRADICTION_SYSTEM,
+                                f"Facts:\n{shown}\n\nReply: {answer}", timeout_s=timeout_s),
+                          "The answer contradicts a fact on the board.")
+    return [answers, contradiction]
+
+
+# ── the record ───────────────────────────────────────────────────────────────
+def record(scope_kind: str, scope_id: str, turn_id: str | None, attempt: int,
+           results: Iterable[Result], *, now_ms: int) -> int:
+    """Keep each check's outcome, for the diagnostics view. Returns rows written."""
+    rows = [r for r in results if r.check in CHECKS]
+    if not rows:
+        return 0
+    with db.tx() as c:
+        for r in rows:
+            c.execute(
+                "INSERT INTO drift_checks (id, scope_kind, scope_id, turn_id, attempt, check_name,"
+                " passed, detail, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (new_id("dc"), scope_kind, scope_id, turn_id, attempt, r.check,
+                 None if r.passed is None else int(r.passed), (r.detail or "")[:400], now_ms, now_ms))
+    return len(rows)
+
+
+def summary(days: int, *, now_ms: int) -> dict:
+    """How each check has come out over the last `days`: passed, failed, not judged."""
+    since = now_ms - days * 86_400_000
+    counts: dict[str, dict[str, int]] = {c: {"passed": 0, "failed": 0, "not_judged": 0} for c in CHECKS}
+    rows = db.connect().execute(
+        "SELECT check_name, passed, COUNT(*) AS n FROM drift_checks"
+        " WHERE created_at >= ? AND deleted_at IS NULL GROUP BY check_name, passed", (since,)).fetchall()
+    for r in rows:
+        bucket = counts.setdefault(r["check_name"], {"passed": 0, "failed": 0, "not_judged": 0})
+        key = "not_judged" if r["passed"] is None else ("passed" if r["passed"] else "failed")
+        bucket[key] += r["n"]
+    return {"days": days, "checks": counts}
+
+
+def prune(days: int, *, now_ms: int) -> int:
+    """Forget records older than `days`. Soft delete, like everything else here."""
+    cutoff = now_ms - days * 86_400_000
+    with db.tx() as c:
+        return c.execute("UPDATE drift_checks SET deleted_at = ? WHERE created_at < ? AND deleted_at IS NULL",
+                         (now_ms, cutoff)).rowcount

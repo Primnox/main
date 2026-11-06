@@ -23,14 +23,31 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
+from ..cognition import drift
 from ..models import oneshot
+from ..models.oneshot import JsonResult
+from ..settings import tunables
 from . import engines
 
 ASK_SCHEMA = {"type": "object", "properties": {
     "answer": {"type": "string"},
     "on_topic": {"type": "boolean"},
     "refers_to": {"type": "array", "items": {"type": "string"}},
+    # What the answer says about the lesson's material. Each claim is either
+    # general (common knowledge, shown as such) or quotes a page of the material.
+    "claims": {"type": "array", "items": {"type": "object", "properties": {
+        "text": {"type": "string"},
+        "source": {"type": "string", "enum": ["general", "page"]},
+        "asset_id": {"type": "string"},
+        "page": {"type": "integer"},
+        "quote": {"type": "string"},
+    }, "required": ["text", "source"]}},
 }, "required": ["answer", "on_topic", "refers_to"]}
+
+# Characters per token, for the brief's budget. Conservative on purpose: a
+# prompt that runs over the window loses its start, which is the worst place.
+CHARS_PER_TOKEN = 3.5
+PAGE_CHARS = 600
 
 ANSWER_TOKENS = 400
 # A number not glued to a word, and allowed to end a sentence ("node 45.").
@@ -191,6 +208,9 @@ class Board:
     engine: str | None
     state: dict | None
     facts: dict[str, str] = field(default_factory=dict)
+    # The pages of the lesson's material the drawing cites: the only pages a
+    # claim may quote.
+    material: list[dict] = field(default_factory=list)
 
     def __post_init__(self):
         self.facts = {o["id"]: describe(self.engine, self.state, o) for o in self.objects}
@@ -218,9 +238,39 @@ def board_at(lesson: dict, step: int) -> Board:
                 events = [s.event for s in steps[: last + 1]]
     if not events:
         events = [b["beat"]["say"] for b in beats if b["index"] <= step]
+    cited = {(src.get("asset_id"), src.get("page"))
+             for b in beats for src in (b["beat"].get("sources") or [])}
+    pages = [m for m in (lesson.get("material") or []) if (m.get("asset_id"), m.get("page")) in cited]
     return Board(title=lesson.get("title", ""), level=lesson.get("level", "beginner"),
                  caption=beat["beat"]["say"], steps_so_far=events, objects=list(seen.values()),
-                 engine=(spec or {}).get("name"), state=state)
+                 engine=(spec or {}).get("name"), state=state, material=pages)
+
+
+def _budget_chars() -> int:
+    return int(float(tunables.get("drift.brief_tokens")) * CHARS_PER_TOKEN)
+
+
+def _fit(board: Board, selected: list[str], fixed_chars: int) -> tuple[list[str], list[str]]:
+    """The history and the other facts that fit the brief's budget.
+
+    Dropped in this order: the facts for objects the learner did not select
+    (from the end of the board list), then the oldest steps of what happened.
+    The steps are the sequence the answer must follow, so they go last. Never
+    dropped: the lesson, the step on screen, the question, the selected
+    objects' facts."""
+    budget = _budget_chars()
+    steps = list(board.steps_so_far[-12:])
+    others = [v for k, v in board.facts.items() if k not in selected]
+    chosen = [board.facts[i] for i in selected if i in board.facts]
+
+    def size() -> int:
+        return fixed_chars + sum(len(x) + 3 for x in steps + others + chosen)
+
+    while size() > budget and others:
+        others.pop()
+    while size() > budget and steps:
+        steps.pop(0)
+    return steps, others
 
 
 def messages(board: Board, question: str, selected: list[str], max_words: int,
@@ -237,21 +287,33 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
         "on_topic is true for anything about this lesson's subject. Set it to false only for a "
         "question about something else entirely, and say in one sentence that it's outside this "
         "lesson.\n"
-        "refers_to: the ids of the objects your answer is about, only ids listed on the board.\n"
-        "Reply with JSON only: answer, on_topic, refers_to.")
+        "refers_to: the ids of the objects your answer is about, only ids listed on the board. "
+        "If the learner selected objects, your answer is about them.\n")
+    if board.material:
+        system += ("claims: each statement you make about the lesson's material is a claim. Give it "
+                   "source 'page' with its asset_id, page and a quote copied exactly from that page, "
+                   "or source 'general' if it is common knowledge the material does not state.\n")
+    system += "Reply with JSON only: answer, on_topic, refers_to, claims."
     if open_prediction:
         # Predicting before the reveal is where the learning is; a tutor that
         # answers the prediction for the learner removes it.
         system += ("\n\nThe learner hasn't answered this step's prediction yet: "
                    f"“{open_prediction}” Don't give its answer away; give a hint that helps them "
                    "work it out from the facts.")
-    chosen =[board.facts[i] for i in selected if i in board.facts]
+    chosen = [board.facts[i] for i in selected if i in board.facts]
+    pages = [f"[{m.get('asset_id')} p.{m.get('page')}] {str(m.get('text', ''))[:PAGE_CHARS]}"
+             for m in board.material]
+    fixed = (len(board.title) + len(board.caption) + len(question) + sum(len(p) for p in pages)
+             + len(system) // 4)
+    steps, others = _fit(board, selected, fixed)
     lines = [f"Lesson: {board.title}",
              f"The step on screen: {board.caption}",
-             "What happened so far (computed by the engine):\n- " + "\n- ".join(board.steps_so_far[-12:]),
-             "On the board:\n- " + "\n- ".join(board.facts.values())]
+             "What happened so far (computed by the engine):\n- " + "\n- ".join(steps),
+             "On the board:\n- " + "\n- ".join([*chosen, *others])]
     if chosen:
         lines.append("The learner selected:\n- " + "\n- ".join(chosen))
+    if pages:
+        lines.append("From the lesson's material:\n" + "\n".join(pages))
     lines.append(f"Question: {question}")
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(lines)}]
 
@@ -268,26 +330,34 @@ def _norm(n: str) -> str:
     return str(int(float(n))) if float(n).is_integer() else n
 
 
-def check(board: Board, question: str, data: dict, max_words: int) -> list[str]:
-    problems: list[str] = []
+def checks_for(board: Board, question: str, selected: list[str], data: dict, max_words: int) -> list[drift.Result]:
+    """The rule checks on one reply, each with its outcome. Judges run separately."""
     answer = (data.get("answer") or "").strip()
-    if not answer:
-        problems.append("The answer is empty. Answer the question in a sentence or two.")
-    words = len(answer.split())
-    if words > max_words:
-        problems.append(f"The answer has {words} words; keep it under {max_words}.")
+    results = [drift.format_check(answer, max_words)]
     refs = data.get("refers_to") or []
     unknown = [r for r in refs if r not in board.facts]
+    problems: list[str] = []
     if unknown:
         problems.append(f"refers_to names {', '.join(map(str, unknown))}, which is not on the board. "
                         f"Use ids from the board list: {', '.join(list(board.facts)[:20])}.")
-    if data.get("on_topic", True):
+    on_topic = data.get("on_topic", True)
+    if on_topic:
         allowed = _allowed_numbers(board, question)
         invented = sorted({_norm(n) for n in _NUMBER.findall(answer)} - allowed)
         if invented:
             problems.append(f"The answer mentions {', '.join(invented)}, which is not on the board or in "
                             f"the lesson. Use only the numbers in the facts.")
-    return problems
+    results.append(drift.Result("grounded", not problems, " ".join(problems)))
+    refers_known = [r for r in refs if r in board.facts]
+    results.append(drift.focus_check(refers_known, selected))
+    results.append(drift.convention_check(answer, board.facts.values()))
+    results.append(drift.citation_check(data.get("claims") or [], board.material))
+    return results
+
+
+def check(board: Board, question: str, data: dict, max_words: int) -> list[str]:
+    """The problems with one reply, as sentences the model can act on."""
+    return [r.detail for r in checks_for(board, question, [], data, max_words) if r.failed]
 
 
 @dataclass
@@ -298,26 +368,50 @@ class Answer:
     checked: bool          # False: the model's answers failed, these are the facts
     repairs: int = 0
     error: str | None = None
+    # Every attempt and what each check found, for the record.
+    trail: list[tuple[int, list[drift.Result]]] = field(default_factory=list)
+    # True when at least one judge ran on the reply that was given.
+    judged: bool = False
+
+
+def _not_judged(messages, schema, **kw) -> JsonResult:
+    """The judge when the caller brought its own model: those checks are not run."""
+    return JsonResult(None, "no judge in this context", "", 0, 0)
 
 
 def answer(board: Board, question: str, selected: list[str], *, max_words: int,
            repair_rounds: int, call: Callable | None = None, timeout_s: float = 180.0,
-           open_prediction: str | None = None) -> Answer:
+           open_prediction: str | None = None, judge: Callable | None = None,
+           judge_timeout_s: float = 60.0) -> Answer:
+    """Answer a question about the board, checked, with at most `repair_rounds`
+    repairs. Rules run first; the judges run only on a reply the rules passed.
+    If nothing passes, the board's own facts are given instead, labelled as such."""
+    given = call is not None
     call = call or oneshot.complete_json
+    if judge is None:
+        judge = _not_judged if given else oneshot.complete_json
     msgs = messages(board, question, selected, max_words, open_prediction)
     repairs = 0
     error = None
+    trail: list[tuple[int, list[drift.Result]]] = []
     for attempt in range(repair_rounds + 1):
         res = call(msgs, ASK_SCHEMA, max_tokens=ANSWER_TOKENS, timeout_s=timeout_s)
         if not res.ok:
             error = res.error
             break
         data = res.data or {}
-        problems = check(board, question, data, max_words)
+        results = checks_for(board, question, selected, data, max_words)
+        text = (data.get("answer") or "").strip()
+        if not any(r.failed for r in results) and data.get("on_topic", True) and text:
+            results += drift.judged_checks(judge, question, text, list(board.facts.values()),
+                                           timeout_s=judge_timeout_s)
+        trail.append((attempt, results))
+        problems = [r.detail for r in results if r.failed]
         if not problems:
             refs = [r for r in data.get("refers_to") or [] if r in board.facts]
-            return Answer(data["answer"].strip(), bool(data.get("on_topic", True)),
-                          refs or [s for s in selected if s in board.facts], True, repairs)
+            judged = any(r.passed is not None for r in results if r.check in drift.JUDGE_CHECKS)
+            return Answer(text, bool(data.get("on_topic", True)),
+                          refs or [s for s in selected if s in board.facts], True, repairs, None, trail, judged)
         if attempt < repair_rounds:
             repairs += 1
             msgs = msgs + [{"role": "assistant", "content": res.raw or json.dumps(data)},
@@ -329,5 +423,6 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     facts = [board.facts[s] for s in focus] or [f"The step on screen: {board.caption}"]
     lead = ("Your local model couldn't answer just now" + (f" ({error})" if error else "")
             if error else "I couldn't give a checked answer to that")
-    return Answer(f"{lead}. Here is what the board shows: " + " ".join(facts),
-                  True, focus, False, repairs, error)
+    ask_back = "" if focus else " Can you point at the part of the drawing you mean?"
+    return Answer(f"{lead}. Here is what the board shows: " + " ".join(facts) + "." + ask_back,
+                  True, focus, False, repairs, error, trail, False)

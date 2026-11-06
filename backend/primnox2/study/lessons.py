@@ -23,6 +23,7 @@ import threading
 
 from ..ids import new_id
 from ..storage import db
+from ..cognition import drift
 from . import ask as asking, courses, engines, material, service, skeleton, validate
 from .plan_schema import LEVELS
 
@@ -489,8 +490,9 @@ def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=N
     result = asking.answer(board, question, selected,
                            open_prediction=predict["question"] if predict and not answered else None,
                            max_words=int(tunables.get("drawing.ask_max_words")),
-                           repair_rounds=int(tunables.get("drawing.repair_rounds")),
-                           timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call)
+                           repair_rounds=int(tunables.get("drift.retries")),
+                           timeout_s=float(tunables.get("drawing.call_timeout_s")), call=call,
+                           judge_timeout_s=float(tunables.get("drift.judge_timeout_s")))
     branch_id = new_id("sb")
     ts = service.now_ms()
     with db.tx() as c:
@@ -499,6 +501,10 @@ def ask(lesson_id: str, question: str, selected: list[str], step: int, *, call=N
             " refers_json, on_topic, checked, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (branch_id, lesson_id, step, question, json.dumps(selected), result.answer,
              json.dumps(result.refers_to), int(result.on_topic), int(result.checked), ts, ts))
+    # What each check found on each attempt: the diagnostics view reads it.
+    for attempt, results in result.trail:
+        drift.record("lesson", lesson_id, branch_id, attempt, results, now_ms=ts)
+    drift.prune(int(tunables.get("drift.log_days")), now_ms=ts)
     _update(lesson_id)  # the lesson was used: it moves to the top of the list
     row = db.connect().execute("SELECT * FROM study_branches WHERE id = ?", (branch_id,)).fetchone()
     return _branch(row)

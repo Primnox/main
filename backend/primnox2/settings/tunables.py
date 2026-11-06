@@ -426,6 +426,24 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Pages of a course's material a lesson started in it is given to quote.",
        "Every planning call carries them, so more pages make each step slower "
        "to write on a local model; fewer leave a lesson little to cite."),
+    # ── Anti-drift (cognition/drift.py) ─────────────────────────────────────
+    _t("drift.retries", 1, int, 0, 3,
+       "Repairs a reply gets after a check fails, before the tutor falls back to the board's facts.",
+       "Each repair is one more local-model call and a second look at the answer. Zero means a reply "
+       "that fails goes straight to the facts. Higher catches more drift and makes a bad question slower."),
+    _t("drift.brief_tokens", 600, int, 200, 4000,
+       "Size of the brief a lesson question is answered from, in tokens (about 3.5 characters each).",
+       "The history of what happened and the facts on the board are cut to fit, oldest history first, "
+       "and the facts for things the learner did not select. The goal, the step on screen, the question "
+       "and the selected objects are never cut. Raising it lengthens every answer's prompt, which slows "
+       "a small local model; lowering it can leave the model without the step it is asked about."),
+    _t("drift.judge_timeout_s", 60.0, float, 5.0, 600.0,
+       "How long one judge call (does the reply answer the question, does it contradict the board) may take.",
+       "A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it "
+       "gives a slow local model time to judge; a judge that never answers means those checks never run."),
+    _t("drift.log_days", 30, int, 1, 365,
+       "How many days of check results are kept for the diagnostics view.",
+       "Older results are soft-deleted when a new one is written. Nothing leaves the PC."),
     _t("drawing.ask_max_words", 90, int, 20, 300,
        "Longest answer to a question asked about the drawing.",
        "Answers attach to a node on the board; long ones bury it and drift off "
