@@ -317,7 +317,7 @@ async def get_status():
         "mic_muted": core.mic_muted,
         "incognito": core.incognito,
         "active_model": core.settings.get("active_model", "Groq_Llama_3"),
-        "has_api_key": bool(core.settings.get("groq_api_key") or core.settings.get("openai_api_key") or core.settings.get("anthropic_api_key")),
+        "has_api_key": _ai_readiness()[0],
         "memories_count": mem_count,
         "notes_count": notes_count,
         "reminders_count": reminders_count,
@@ -418,10 +418,8 @@ async def get_dashboard():
     except Exception:
         skills_count = 0
 
-    # Flag whether the primary AI key is configured (don't expose the key itself)
-    has_api_key = bool(core.settings.get("groq_api_key") or
-                       core.settings.get("openai_api_key") or
-                       core.settings.get("anthropic_api_key"))
+    # Can Primnox think right now? A local model needs Ollama running, not an API key (don't expose keys).
+    has_api_key, ai_issue = _ai_readiness()
 
     return {
         "active_window": active_window,
@@ -433,11 +431,28 @@ async def get_dashboard():
         "notes_count": notes_count,
         "memories_count": memories_count,
         "has_api_key": has_api_key,
+        "ai_issue": ai_issue,              # None | "no_key" | "ollama_offline" | "model_missing"
         "reminders_count": reminders_count,
         "reminders": reminders,
         "last_backup": last_backup,
         "skills_count": skills_count,
     }
+
+def _ai_readiness():
+    """(ready, issue) for the active model: cloud models need a key; the local model needs Ollama and the model."""
+    st = core.settings
+    if st.get("active_model") == "Ollama_Local":
+        from brain import get_ollama_status
+        o = get_ollama_status(st.get("ollama_base_url", "http://localhost:11434"))
+        if not o.get("running"):
+            return False, "ollama_offline"
+        want = st.get("ollama_model", "gemma4:e2b")
+        if o.get("models") and not any(m in (want, f"{want}:latest") for m in o["models"]):
+            return False, "model_missing"
+        return True, None
+    ready = bool(st.get("groq_api_key") or st.get("openai_api_key") or st.get("anthropic_api_key"))
+    return ready, None if ready else "no_key"
+
 
 @app.get("/api/ollama/status")
 async def ollama_status():
@@ -1436,8 +1451,8 @@ async def shutdown_event():
         pass
 
 
-@app.get("/api/ollama/status")
-async def ollama_status():
+@app.get("/api/ollama/sessions")
+async def ollama_sessions():
     """Parallel sessions ("split KV") of the local model server, for the settings page."""
     return OLLAMA_STATUS or {"managed": False, "slots": None}
 

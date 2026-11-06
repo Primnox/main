@@ -186,11 +186,15 @@ export const SummariesExpanded = memo(({
           <div className="flex items-center justify-between gap-4 px-5 py-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
             <div className="flex items-center gap-3">
               <AlertTriangle size={13} className="text-amber-400 shrink-0" />
-              <p className="text-xs text-amber-300/80 font-light">No API key — Primnox can't think or transcribe.</p>
+              <p className="text-xs text-amber-300/80 font-light">
+                {dash.ai_issue === 'ollama_offline' ? "Local model offline — start Ollama (ollama serve) so Primnox can think."
+                  : dash.ai_issue === 'model_missing' ? "Local model not installed — run scripts/setup_local_model.py or pick another model."
+                  : "No API key — Primnox can't think or transcribe."}
+              </p>
             </div>
             <button onClick={() => onNavigate('island_settings')}
               className="shrink-0 px-3 py-1.5 bg-amber-500/20 border border-amber-500/30 text-amber-300 rounded-lg font-mono text-[10px] uppercase tracking-widest hover:bg-amber-500/30 transition-all">
-              Add Key →
+              {dash.ai_issue === 'ollama_offline' || dash.ai_issue === 'model_missing' ? 'Settings →' : 'Add Key →'}
             </button>
           </div>
         )}
