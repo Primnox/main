@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { api } from '../src/lib/crs';
@@ -7,6 +7,14 @@ import { SETTINGS_TABS } from '../src/app/views/SettingsView';
 import { connected, makeAccount, pendingDevice, renderWithAccount, signedOut } from './account-helpers';
 
 describe('AccountTab', () => {
+  /* The tab reads the account again when it opens (hunt2 h25 tests that). Left
+     unmocked, that read goes to the real 127.0.0.1:4109, and a backend running
+     there replaces the fixture with whatever account it holds, mid-test. A read
+     that never lands keeps every test on the account it set up. */
+  beforeEach(() => {
+    vi.spyOn(api, 'account').mockReturnValue(new Promise(() => {}));
+  });
+
   it('is the first settings tab', () => {
     expect(SETTINGS_TABS[0]).toBe('Account');
   });
@@ -139,7 +147,8 @@ describe('AccountTab', () => {
   });
 
   it('changing your mind in that dialog uploads nothing', async () => {
-    const setBeta = vi.spyOn(api, 'setBeta');
+    // Mocked, not a bare spy: if this ever regresses, it must not reach a real backend with escrow on.
+    const setBeta = vi.spyOn(api, 'setBeta').mockResolvedValue(makeAccount());
     renderWithAccount(<AccountTab />, makeAccount());
     await userEvent.click(screen.getByRole('switch', { name: /recover my data/ }));
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
