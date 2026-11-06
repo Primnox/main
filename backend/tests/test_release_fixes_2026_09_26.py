@@ -368,3 +368,45 @@ def test_replies_that_claim_no_new_save_are_left_alone(conversation, scripted, r
     tid = run_turn(conversation, "ok")
     assert wait_for_turn(tid) == "completed"
     assert reply in _final_text(conversation, tid) and state["n"] == 1
+
+
+# A calendar change claimed with no calendar tool behind it. The v0 app's
+# claim check covered "reminder set" with nothing set; 2.0's did not cover the
+# calendar at all, so "I've added it to your calendar" with no calendar_add
+# went through, and the event was never there.
+
+@pytest.mark.parametrize("claim", [
+    "I've added the dentist to your calendar for 3pm tomorrow.",
+    "Done, it's on your calendar now.",
+    "Your meeting has been scheduled for Friday at 10.",
+    "Reminder set for 9am!",
+])
+def test_a_calendar_change_claimed_without_a_tool_is_challenged(conversation, scripted, claim):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(claim, "I haven't added it yet - nothing is on the calendar.")
+    tid = run_turn(conversation, "add the dentist tomorrow at 3pm")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert claim not in text and "haven't added" in text and state["n"] == 2
+
+
+def test_a_calendar_change_backed_by_calendar_add_is_left_alone(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted('<tool name="calendar_add">\n{"title": "Dentist", "start": "2026-11-07T15:00"}\n</tool>',
+                     "I've added the dentist to your calendar for 3pm tomorrow.")
+    tid = run_turn(conversation, "add the dentist tomorrow at 3pm")
+    assert wait_for_turn(tid) == "completed"
+    assert "added the dentist to your calendar" in _final_text(conversation, tid) and state["n"] == 2
+
+
+@pytest.mark.parametrize("reply", [
+    "Your calendar is clear tomorrow.",                       # a read, not a change
+    "I haven't added anything to your calendar.",             # a denial
+    "That's already on your calendar from last week.",        # an earlier change
+])
+def test_calendar_replies_that_claim_no_new_change_are_left_alone(conversation, scripted, reply):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(reply)
+    tid = run_turn(conversation, "what's on tomorrow?")
+    assert wait_for_turn(tid) == "completed"
+    assert reply in _final_text(conversation, tid) and state["n"] == 1

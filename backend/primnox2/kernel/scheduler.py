@@ -416,6 +416,7 @@ class Scheduler:
         used_desktop = False
         changed_document = False
         saved_memory = False
+        changed_agenda = False
         any_tool_succeeded = False
         claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
@@ -508,7 +509,8 @@ class Scheduler:
                                               used_desktop=used_desktop,
                                               changed_document=changed_document,
                                               saved_memory=saved_memory,
-                                              any_tool_succeeded=any_tool_succeeded))
+                                              any_tool_succeeded=any_tool_succeeded,
+                                              changed_agenda=changed_agenda))
                 if claim:
                     # Measured on qwen2.5:7b: "The Harness Player app has been
                     # paused." — nothing called, the player still playing. The
@@ -595,6 +597,8 @@ class Scheduler:
                 any_tool_succeeded = True
                 if call["name"] in _MEMORY_ACTIONS:
                     saved_memory = True
+                if call["name"] in _AGENDA_ACTIONS:
+                    changed_agenda = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
             if call["name"] in _CODE_TOOLS:
@@ -1081,10 +1085,25 @@ _NOT_A_NEW_SAVE = re.compile(
     re.IGNORECASE)
 
 
-def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -> "str | None":
-    if saved_memory:
-        return None
-    for pattern in (_MEMORY_CLAIM, None if any_tool_succeeded else _SAVE_CLAIM):
+# A calendar change claimed with no calendar tool behind it: "I've added it
+# to your calendar", "it's on your calendar", "reminder set". The v0 app's
+# check covered reminders; 2.0's covered screens, notes and (above) memory,
+# but not the calendar, so a fake add went through and the event was never
+# there. Believed only when a calendar tool succeeded this turn.
+_AGENDA_ACTIONS = frozenset({"calendar_add", "calendar_update", "calendar_delete"})
+_AGENDA_CLAIM = re.compile(
+    r"\b(?:added|put|scheduled|booked|moved|deleted|removed|cancell?ed)\b[^.!?\n]{0,40}"
+    r"\b(?:to|on|in|into|from) (?:your|the) calendar\b|"
+    r"\b(?:it|that|this)(?:'s| is) (?:now )?(?:on|in) (?:your|the) calendar\b|"
+    r"\b(?:event|meeting|appointment|reminder)\b[^.!?\n]{0,20}\b(?:has been|is now|'s been) "
+    r"(?:added|scheduled|booked|created|set|moved|updated|deleted|cancell?ed)\b|"
+    r"\breminder(?:'s| is| has been)? set\b|\bset (?:a|the|your) reminder\b|\bi(?:'ll| will) remind you\b",
+    re.IGNORECASE)
+
+
+def _first_claim(reply: str, *patterns) -> "str | None":
+    """The first match of any pattern whose sentence is not a denial or about an earlier turn."""
+    for pattern in patterns:
         if pattern is None:
             continue
         for m in pattern.finditer(reply):
@@ -1096,13 +1115,20 @@ def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -
     return None
 
 
+def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -> "str | None":
+    if saved_memory:
+        return None
+    return _first_claim(reply, _MEMORY_CLAIM, None if any_tool_succeeded else _SAVE_CLAIM)
+
+
 def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
                     used_desktop: bool, changed_document: bool,
-                    saved_memory: bool = True, any_tool_succeeded: bool = True) -> "str | None":
+                    saved_memory: bool = True, any_tool_succeeded: bool = True,
+                    changed_agenda: bool = True) -> "str | None":
     """The phrase in `reply` claiming something was done that no tool did this
     turn — a screen action while the desktop is in play, a note change
-    while this conversation has a note, or a memory save. Anything else is
-    left alone."""
+    while this conversation has a note, a calendar change, or a memory save.
+    Anything else is left alone."""
     reply = reply or ""
     m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
     if m and (used_desktop or _desktop_live(conversation_id)):
@@ -1110,6 +1136,9 @@ def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
     m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
     if m and _has_workspace(conversation_id):
         return m.group(0)
+    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM)
+    if claim:
+        return claim
     return _memory_claim(reply, saved_memory=saved_memory, any_tool_succeeded=any_tool_succeeded)
 
 

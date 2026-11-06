@@ -24,6 +24,11 @@ From running Gemma 4 E2B locally (research/e2b):
   "got it, saved" counts only when no tool ran at all. The claim is taken out
   and the model is told once to save it or say it did not. A denial, or a
   mention of an earlier save, is left alone.
+- **A calendar change with nothing behind it is challenged too.** "I've added
+  it to your calendar", "it's on your calendar" or "reminder set" now needs a
+  calendar tool to have run this turn. The v0 app caught a fake reminder; 2.0
+  did not check the calendar at all. Reading the calendar, a denial, or a
+  mention of an earlier change is left alone.
 - **The local model stays loaded.** Ollama unloaded it after 5 idle minutes, so
   the next reply waited for it to load again. It now stays for 30
   (`models.ollama_keep_alive_minutes`). The app also loads it at startup, at
