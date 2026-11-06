@@ -1,0 +1,10 @@
+weights/
+venv/
+*.npy
+*.part
+__pycache__/
+*.pyc
+# Patched models built by tools/gguf_apply_recipe.py (rebuilt on demand, never committed)
+tools/gemma4-e2b-*
+*.gguf
+tools/*.Modelfile
