@@ -284,3 +284,75 @@ def test_the_v14_attempt_table_gains_its_evidence_column_on_upgrade():
     empty = sqlite3.connect(":memory:")
     storage._m015_study_evidence_and_state(empty)
     assert empty.execute("SELECT count(*) FROM sqlite_master").fetchone()[0] == 0
+
+
+# ── Keeping in mind ──────────────────────────────────────────────────────────
+def _keys(client, lesson_id):
+    return {i["key"]: i for i in client.get(f"/lessons/{lesson_id}/state").json()["items"]}
+
+
+def test_keeping_in_mind_says_what_the_lesson_is_working_from_with_each_origin(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    items = _keys(client, lesson["id"])
+    assert items["goal"]["text"] == "AVL rotations" and items["goal"]["origin"] == "user"
+    assert items["level"]["text"] == "Beginner level" and items["level"]["origin"] == "user"
+    assert items["focus"]["text"].startswith("Step 1 of ") and items["focus"]["origin"] == "lesson"
+    facts = [i for i in items.values() if i["kind"] == "fact"]
+    assert facts and all(f["origin"] == "engine:avl" for f in facts)
+    assert len(facts) <= 12
+
+
+def test_an_unanswered_prediction_is_an_open_question_and_an_answered_one_is_not(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    client.post(f"/lessons/{lesson['id']}/step", json={"step": step})
+    open_ = [i for i in _keys(client, lesson["id"]).values() if i["key"].startswith("predict:")]
+    assert [i["key"] for i in open_] == [f"predict:{step}"] and open_[0]["origin"].startswith("lesson:step")
+    client.post(f"/lessons/{lesson['id']}/predict", json={"step": step, "choice": 0})
+    assert not [k for k in _keys(client, lesson["id"]) if k.startswith("predict:")]
+
+
+def test_a_question_asked_in_the_lesson_is_kept_as_the_learners_question(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    question = "Why is this node out of balance?"
+    with db.tx() as c:  # written the way the ask route writes a branch
+        c.execute("INSERT INTO study_branches (id, lesson_id, step, question, selected_json, answer,"
+                  " refers_json, on_topic, checked, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                  ("sb_test1", lesson["id"], 0, question, "[]", "It has two more levels on one side.",
+                   "[]", 1, 1, 0, 0))
+    items = _keys(client, lesson["id"])
+    assert items["question:sb_test1"]["text"] == question
+    assert items["question:sb_test1"]["origin"] == "user" and items["question:sb_test1"]["status"] == "answered"
+
+
+def test_removing_an_item_hides_it_and_restoring_brings_it_back(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    r = client.post(f"/lessons/{lesson['id']}/state/remove", json={"key": "level"}).json()
+    assert "level" not in {i["key"] for i in r["items"]}
+    assert {i["key"] for i in r["removed"]} == {"level"}
+    r = client.post(f"/lessons/{lesson['id']}/state/restore", json={"key": "level"}).json()
+    assert "level" in {i["key"] for i in r["items"]} and r["removed"] == []
+
+
+def test_an_edit_replaces_the_wording_and_keeps_where_it_came_from(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    r = client.post(f"/lessons/{lesson['id']}/state/edit",
+                    json={"key": "goal", "text": "Understand AVL rotations for the exam"}).json()
+    goal = _keys(client, lesson["id"])["goal"]
+    assert goal["text"] == "Understand AVL rotations for the exam"
+    assert goal["status"] == "edited" and goal["replaces"] == "AVL rotations" and goal["origin"] == "user"
+    assert r["items"]
+
+
+def test_keys_the_learner_could_not_have_been_shown_are_refused(client):
+    lesson = client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()
+    for bad in ("", "goal; drop table", "fact:", "anything", "predict:../../x"):
+        assert client.post(f"/lessons/{lesson['id']}/state/remove", json={"key": bad}).status_code == 400
+    assert client.post(f"/lessons/{lesson['id']}/state/edit", json={"key": "goal", "text": "  "}).status_code == 400
+    assert client.post(f"/lessons/{lesson['id']}/state/edit",
+                       json={"key": "goal", "text": "x" * 301}).status_code == 400
+
+
+def test_state_of_an_unknown_lesson_is_not_found(client):
+    assert client.get("/lessons/ls_missing/state").status_code == 404
+    assert client.post("/lessons/ls_missing/state/remove", json={"key": "goal"}).status_code == 404

@@ -13,7 +13,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from . import courses, lessons, material
+from . import courses, lessons, material, state
 
 router = APIRouter()
 
@@ -52,6 +52,14 @@ class PredictBody(BaseModel):
 
 class SettingsBody(BaseModel):
     style: str
+
+
+class StateKeyBody(BaseModel):
+    key: str = Field(max_length=160)
+
+
+class StateEditBody(StateKeyBody):
+    text: str = Field(max_length=state.MAX_TEXT_CHARS * 2)
 
 
 class AskBody(BaseModel):
@@ -150,6 +158,35 @@ def set_lesson_course(lesson_id: str, body: LessonCourseBody) -> dict:
 @router.get("/lessons/{lesson_id}")
 def get_lesson(lesson_id: str) -> dict:
     return _found(lessons.get(lesson_id))
+
+
+@router.get("/lessons/{lesson_id}/state")
+def get_state(lesson_id: str) -> dict:
+    return _found(state.items(lesson_id))
+
+
+@router.post("/lessons/{lesson_id}/state/remove")
+def remove_state(lesson_id: str, body: StateKeyBody) -> dict:
+    try:
+        return _found(state.remove(lesson_id, body.key))
+    except state.StateError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/state/edit")
+def edit_state(lesson_id: str, body: StateEditBody) -> dict:
+    try:
+        return _found(state.edit(lesson_id, body.key, body.text))
+    except state.StateError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/lessons/{lesson_id}/state/restore")
+def restore_state(lesson_id: str, body: StateKeyBody) -> dict:
+    try:
+        return _found(state.restore(lesson_id, body.key))
+    except state.StateError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/lessons/{lesson_id}/step")

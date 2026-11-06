@@ -15,17 +15,8 @@ import {
   useStudyVars,
   type StudyObject,
 } from '@primnox/ui';
-import {
-  api,
-  type LessonBranch,
-  type LessonCanvasObject,
-  type LessonDepth,
-  type LessonDetail,
-  type LessonSummary,
-  type ModelProfiles,
-  type CourseSource,
-  type StudyCourse,
-} from '../../lib/crs';
+import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState } from '../../lib/crs';
+import { StudyKeeping } from './study/StudyKeeping';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
 import {
   BranchCard,
@@ -197,6 +188,9 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   // Bumped to remount the card at a beat picked from elsewhere on the canvas.
   const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
   const stepTimer = useRef<number | null>(null);
+  // "Keeping in mind" for the open lesson, read again when the step or the
+  // lesson's questions and answers change.
+  const [keeping, setKeeping] = useState<LessonState | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const refresh = useCallback(async () => {
@@ -291,6 +285,21 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     }, 2000);
     return () => window.clearInterval(timer);
   }, [materialFor, stillReading]);
+
+  const keepingFor = starting ? null : detail?.id ?? null;
+  const keepingStep = detail?.current_step ?? 0;
+  const keepingCount = `${detail?.attempts.length ?? 0}:${detail?.branches.length ?? 0}`;
+  useEffect(() => {
+    if (!keepingFor) { setKeeping(null); return; }
+    let live = true;
+    api.lessonState(keepingFor).then((d) => { if (live) setKeeping(d); }).catch(() => { if (live) setKeeping(null); });
+    return () => { live = false; };
+  }, [keepingFor, keepingStep, keepingCount]);
+  const changeKeeping = (change: (id: string) => Promise<LessonState>) => {
+    if (!detail) return;
+    const id = detail.id;
+    change(id).then((d) => { if (detail?.id === id) setKeeping(d); }).catch(() => undefined);
+  };
 
   const lesson = detail?.lesson ?? null;
   const beats = useMemo(() => [...(lesson?.beats ?? [])].sort((a, b) => a.index - b.index), [lesson]);
@@ -797,6 +806,16 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           </div>
           {detail?.reason && !generating && detail.status !== 'failed' && (
             <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} /></div>
+          )}
+          {keeping && (
+            <div data-canvas-item="keeping">
+              <StudyKeeping
+                state={keeping}
+                onEdit={(key, text) => changeKeeping((id) => api.editLessonState(id, key, text))}
+                onRemove={(key) => changeKeeping((id) => api.removeLessonState(id, key))}
+                onRestore={(key) => changeKeeping((id) => api.restoreLessonState(id, key))}
+              />
+            </div>
           )}
           {cited.map((src, i) => (
             <div key={`${src.asset_id}:${src.page}:${i}`} data-canvas-item="source" data-source-card={i === 0 ? '' : undefined}>

@@ -1296,7 +1296,21 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/settings`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ style }),
     }).then(json),
-  answerPrediction: (id: string, step: number, choice: number): Promise<{ correct: boolean; answer: number; answer_text: string }> =>
+  lessonState: (id: string): Promise<LessonState> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/state`).then(json),
+  editLessonState: (id: string, key: string, text: string): Promise<LessonState> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/state/edit`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, text }),
+    }).then(json),
+  removeLessonState: (id: string, key: string): Promise<LessonState> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/state/remove`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }),
+    }).then(json),
+  restoreLessonState: (id: string, key: string): Promise<LessonState> =>
+    fetch(`${API}/lessons/${encodeURIComponent(id)}/state/restore`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }),
+    }).then(json),
+  answerPrediction: (id: string, step: number, choice: number): Promise<{ correct: boolean; answer: number; answer_text: string; explanation: string; memory_entry_id: string | null }> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/predict`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step, choice }),
     }).then(json),
@@ -1437,9 +1451,28 @@ export type LessonCanvasObject = {
   created_by: 'user' | 'plan';
 };
 
+/** One thing a lesson is working from, as "Keeping in mind" shows it. */
+export type LessonStateItem = {
+  key: string;
+  kind: 'goal' | 'focus' | 'question' | 'fact' | 'level';
+  text: string;
+  /** 'user', 'lesson', 'lesson:step N' or 'engine:<name>'. */
+  origin: string;
+  /** 'open' | 'answered' for questions; 'edited' once the learner changed the wording. */
+  status: string;
+  /** The wording Primnox first read, when the learner has edited the item. */
+  replaces?: string;
+};
+
+export type LessonState = {
+  items: LessonStateItem[];
+  removed: LessonStateItem[];
+  step: number;
+};
+
 export type LessonDetail = LessonSummary & {
   lesson: StudyLesson | null;
-  attempts: { step: number; choice: number; correct: boolean; created_at: number }[];
+  attempts: { step: number; choice: number; correct: boolean; created_at: number; memory_entry_id?: string | null }[];
   branches: LessonBranch[];
   objects: LessonCanvasObject[];
   /** The label of the lesson's "try your own value" box, or null when its engine takes none. */
