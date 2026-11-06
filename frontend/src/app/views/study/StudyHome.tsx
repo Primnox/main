@@ -452,8 +452,10 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 
 export function StudyHome({
   rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, onManageModels,
-  courses = [], onOpenCourse, onNewCourse,
+  courses = [], onOpenCourse, onNewCourse, onYou,
 }: {
+  /* Opens You: mastery by course and chapter, and how you study. */
+  onYou?: () => void;
   courses?: StudyCourse[];
   onOpenCourse?: (id: string) => void;
   onNewCourse?: () => void;
@@ -625,6 +627,9 @@ export function StudyHome({
             <span className={s.key}><i className={s.keyDot} style={{ backgroundColor: v('amber') }} />Missed</span>
             <span className={s.key}><i className={s.keyDot} style={{ backgroundColor: v('nodeLine') }} />Not yet</span>
           </div>
+          {onYou && (
+            <button type="button" className={mergeClasses(s.btn, s.small, s.addMaterial)} onClick={onYou}>What you know and how you learn</button>
+          )}
         </section>
 
         <section className={mergeClasses(s.card, s.pad)} aria-label="Weak spots">
@@ -682,8 +687,10 @@ function materialState(m: CourseSource): string {
 }
 
 export function StudyCoursePage({
-  course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial,
+  course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial, onAtlas,
 }: {
+  /* Opens the course's Atlas, its concept map. */
+  onAtlas?: () => void;
   course: StudyCourse;
   /* This course's lessons. */
   rows: LessonSummary[];
@@ -711,6 +718,7 @@ export function StudyCoursePage({
           {exam && <div className={mergeClasses(s.examLine, soon && s.examSoon)}>{exam}</div>}
           <div className={s.actions}>
             <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={onNewLesson}>Start a lesson in this course</button>
+            {onAtlas && <button type="button" className={s.btn} onClick={onAtlas}>Atlas</button>}
             <button type="button" className={s.btn} onClick={onEdit}>Edit course</button>
             {confirm ? (
               <>

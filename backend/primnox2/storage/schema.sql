@@ -896,3 +896,43 @@ CREATE TABLE IF NOT EXISTS study_source_pages (
     text        TEXT    NOT NULL,
     PRIMARY KEY (asset_id, page)
 );
+
+-- Concepts the local model found in a course document, kept only after code
+-- checked each name is on the page and each quote is copied from it
+-- (study/concepts.py). Per document, not per course: assets are
+-- content-addressed, so a book in two courses is read once. Pure additions,
+-- no version bump.
+CREATE TABLE IF NOT EXISTS study_material_concepts (
+    asset_id    TEXT    NOT NULL,
+    key         TEXT    NOT NULL,
+    name        TEXT    NOT NULL,
+    page        INTEGER NOT NULL,
+    quote       TEXT,
+    quote_page  INTEGER,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (asset_id, key)
+);
+-- "To understand `to_key` you need `from_key` first", as the document puts it.
+-- Loops are dropped when a course's map is assembled, not here.
+CREATE TABLE IF NOT EXISTS study_material_edges (
+    asset_id    TEXT    NOT NULL,
+    from_key    TEXT    NOT NULL,
+    to_key      TEXT    NOT NULL,
+    page        INTEGER NOT NULL,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (asset_id, from_key, to_key)
+);
+-- How far the model has read a document for concepts, so a read stopped by
+-- its limit, a failure or a restart resumes at the next run of pages.
+CREATE TABLE IF NOT EXISTS study_concept_runs (
+    asset_id         TEXT    PRIMARY KEY,
+    state            TEXT    NOT NULL CHECK (state IN ('running', 'paused', 'done', 'failed')),
+    batches_total    INTEGER NOT NULL DEFAULT 0,
+    batches_done     INTEGER NOT NULL DEFAULT 0,
+    batches_skipped  INTEGER NOT NULL DEFAULT 0,
+    pages_done       INTEGER NOT NULL DEFAULT 0,
+    model            TEXT,
+    error            TEXT,
+    created_at       INTEGER NOT NULL,
+    updated_at       INTEGER NOT NULL
+);

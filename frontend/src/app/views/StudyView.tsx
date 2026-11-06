@@ -44,6 +44,8 @@ import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
 import { StudyMaterialPicker } from './study/StudyMaterialPicker';
+import { StudyAtlas } from './study/StudyAtlas';
+import { StudyYou } from './study/StudyYou';
 
 /* The Study screen: the design board's Home, then its lesson canvas, with
  * real lessons.
@@ -167,7 +169,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const vars = useStudyVars();
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
-  const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
+  const [screen, setScreen] = useState<'home' | 'course' | 'lesson' | 'atlas' | 'you'>('home');
   const [courses, setCourses] = useState<StudyCourse[]>([]);
   const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
   // The course page open, and the course a new lesson is started in.
@@ -301,7 +303,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   const notes = detail?.objects ?? [];
 
   const courseOf = (id: string | null | undefined) => (id ? courses.find((c) => c.id === id) ?? null : null);
-  const crumbCourse = screen === 'course' ? courseOf(courseId)
+  const crumbCourse = screen === 'course' || screen === 'atlas' ? courseOf(courseId)
     : screen === 'lesson' ? courseOf(starting ? startCourse : detail?.course_id) : null;
 
   /* The title bar carries the board's breadcrumb and the model chip. */
@@ -339,6 +341,8 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
             </>
           )}
           {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
+          {screen === 'atlas' && <><span aria-hidden="true">›</span><span className={s.crumbNow}>Atlas</span></>}
+          {screen === 'you' && <><span aria-hidden="true">›</span><span className={s.crumbNow}>You</span></>}
         </nav>
         {chip}
       </div>
@@ -434,6 +438,21 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     void refresh();
   };
 
+  // The Atlas reads the open course; stable, so it loads once per course.
+  const loadAtlas = useCallback(() => api.courseAtlas(courseId ?? ''), [courseId]);
+  const findAtlas = useCallback(() => api.findCourseConcepts(courseId ?? ''), [courseId]);
+  const openAtlas = (id: string) => {
+    setCourseId(id);
+    setScreen('atlas');
+  };
+  /* "Start a lesson on this" from the Atlas: straight to a lesson in that course. */
+  const startOn = (inCourse: string, topic: string) => {
+    setStartCourse(inCourse);
+    setStarting(true);
+    setScreen('lesson');
+    void start({ topic, depth: 'beginner' }, inCourse);
+  };
+
   const saveCourse = async (input: { name: string; code?: string; subject?: string; exam_at?: number | null }) => {
     const editing = courseForm.course;
     const saved = editing ? await api.updateCourse(editing.id, input) : await api.createCourse(input);
@@ -467,11 +486,11 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
     goHome();
   };
 
-  const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }) => {
+  const start = async (body: { topic: string; quick?: boolean; depth: LessonDepth }, inCourse = startCourse) => {
     setBusy(true);
     setStartError(null);
     try {
-      const made = await api.createLesson({ ...body, style: 'clean', course_id: startCourse });
+      const made = await api.createLesson({ ...body, style: 'clean', course_id: inCourse });
       setDetail(made);
       setSelected(made.id);
       setStarting(false);
@@ -694,6 +713,26 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
   );
 
   const openedCourse = courseOf(courseId);
+  if (screen === 'atlas' && openedCourse) {
+    return (
+      <div className={s.page} style={vars}>
+        <StudyAtlas
+          key={openedCourse.id}
+          course={openedCourse}
+          load={loadAtlas}
+          findMore={findAtlas}
+          onToday={goHome}
+          onLearn={() => openCourse(openedCourse.id)}
+          onOpenLesson={openLesson}
+          onStartLesson={(topic) => startOn(openedCourse.id, topic)}
+        />
+      </div>
+    );
+  }
+  if (screen === 'you') {
+    return <div className={s.page} style={vars}><StudyYou load={api.studyYou} /></div>;
+  }
+
   if (screen === 'course' && openedCourse) {
     return (
       <div className={s.page} style={vars}>
@@ -702,6 +741,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
           rows={(rows ?? []).filter((r) => r.course_id === openedCourse.id)}
           onOpen={openLesson}
           onNewLesson={() => newLesson(openedCourse.id)}
+          onAtlas={() => openAtlas(openedCourse.id)}
           onEdit={() => setCourseForm({ course: openedCourse, open: true })}
           onDelete={() => void removeCourse(openedCourse.id)}
           material={material}
@@ -736,6 +776,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels }: {
             courses={courses}
             onOpenCourse={openCourse}
             onNewCourse={() => setCourseForm({ course: null, open: true })}
+            onYou={() => setScreen('you')}
           />
         )}
         {form}

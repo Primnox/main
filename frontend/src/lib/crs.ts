@@ -1324,6 +1324,13 @@ export const api = {
     fetch(`${API}/lessons/${encodeURIComponent(id)}/course`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course_id: courseId }),
     }).then(json),
+  /* The Atlas and You (backend/primnox2/study/atlas_routes.py). Opening the
+     Atlas starts reading unread course documents for concepts. */
+  courseAtlas: (id: string): Promise<CourseAtlas> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/atlas`).then(json),
+  findCourseConcepts: (id: string): Promise<CourseAtlas> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/atlas/find`, { method: 'POST' }).then(json),
+  studyYou: (): Promise<StudyYou> => fetch(`${API}/study/you`).then(json),
   askLesson: (id: string, body: { question: string; selected: string[]; step: number }): Promise<LessonBranch> =>
     fetch(`${API}/lessons/${encodeURIComponent(id)}/ask`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
@@ -1406,6 +1413,76 @@ export type CourseSource = {
   state: 'waiting' | 'reading' | 'ready' | 'no_text' | 'failed';
   pages: number;
   added_at: number;
+};
+
+/** How well a concept is known, from graded answers (study/concepts.py). A gap is
+    only ever from evidence: the material covers it and you keep missing it, or
+    something you're learning builds on it and no lesson has taught it. */
+export type ConceptState = 'mastered' | 'learning' | 'shaky' | 'gap' | 'not_started';
+
+/** One concept of a course's Atlas. */
+export type AtlasConcept = {
+  key: string;
+  name: string;
+  state: ConceptState;
+  /** Why it has that state, in a sentence. */
+  why: string;
+  /** Index into the map's groups (chapters). */
+  group: number | null;
+  /** Lessons that say it; `teaches` when the lesson names or defines it. */
+  lessons: { id: string; title: string; step: number; teaches: boolean }[];
+  /** Pages of the course's documents that say it, as [first, last] runs. */
+  sources: { asset_id: string; name: string; unit: 'page' | 'slide' | 'part'; ranges: [number, number][] }[];
+  /** What it is: a sentence copied from the material, or the lesson's caption. */
+  quote: { text: string; asset_id: string | null; name: string; unit: string | null; page: number | null;
+           lesson_id: string | null; step: number | null } | null;
+  answered: number;
+  right: number;
+  /** The latest graded answers about it, oldest first. */
+  evidence: { correct: boolean; fixed: boolean; at: number; question: string | null;
+              lesson_id: string | null; step: number | null; source: string }[];
+  /** Keys of the concepts it needs first, and of those that build on it. */
+  needs: string[];
+  leads_to: string[];
+  /** Where the map draws it (CSS px), or null when the map leaves it out. */
+  pos: { x: number; y: number; rank: number } | null;
+};
+
+/** A course document and how far the local model has read it for concepts. */
+export type AtlasDocument = {
+  asset_id: string;
+  name: string;
+  unit: 'page' | 'slide' | 'part';
+  state: 'waiting' | 'reading' | 'no_text' | 'failed' | 'not_started' | 'running' | 'paused' | 'done';
+  pages: number;
+  pages_read: number;
+  concepts: number;
+  error: string | null;
+};
+
+export type CourseAtlas = {
+  course_id: string;
+  concepts: AtlasConcept[];
+  edges: { from: string; to: string; source: 'material' | 'curriculum' }[];
+  groups: { id: string; number: number | null; label: string; keys: string[];
+            zone: { cx: number; cy: number; rx: number; ry: number; label_x: number; label_y: number } | null }[];
+  size: { w: number; h: number };
+  /** Concepts left off the map because there are too many to draw. */
+  hidden: number;
+  lessons: number;
+  documents: AtlasDocument[];
+};
+
+/** GET /study/you: mastery per course and chapter, raw timestamps for habits, study memories. */
+export type StudyYou = {
+  courses: { id: string | null; name: string; code: string; mastered: number; total: number; lessons: number;
+             chapters: { label: string; number: number | null; concepts: { key: string; name: string; state: ConceptState }[] }[] }[];
+  /** Every graded answer (UTC ms); `first` is the learner's first answer to that question. */
+  answers: { at: number; correct: boolean; first: boolean }[];
+  /** When anything happened in Study (UTC ms), sorted. */
+  activity: number[];
+  memories: { id: string; text: string; provenance: string; category: string; created_at: number;
+              because: string; replaced_by: { text: string; at: number } | null }[];
 };
 
 /** A question asked about the drawing and its answer (study/ask.py). */

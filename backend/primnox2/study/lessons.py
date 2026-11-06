@@ -341,7 +341,8 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
 
     def emit(kind: str, payload: dict) -> None:
         if kind == "lesson.plan_ready":
-            saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"])
+            saved.update(title=payload["title"], level=payload["level"], engine=payload["engine"],
+                         concepts=payload.get("concepts") or [])
             _update(lesson_id, title=payload["title"][:120], lesson_json=json.dumps(saved))
         elif kind == "lesson.beat":
             beat = {k: payload[k] for k in ("index", "beat", "frames", "duration_s", "step_offsets")}

@@ -74,6 +74,22 @@ const DARK = {
   miniDot: '#25252C',
   barRest: '#4F527B',
   track: '#26262D',
+  // The Atlas and You boards: the page behind a screen's header, the side
+  // panel, the concept map's grid and lines, and a concept's state fills.
+  page: '#0B0B0D',
+  headRule: '#1A1A1F',
+  panel: '#121216',
+  well: '#131317',
+  mapDot: '#1E1E25',
+  mapGlow: 'rgba(142,149,225,.06)',
+  zone: '#24242C',
+  zoneText: '#55555F',
+  edge: '#2F3040',
+  labelBg: 'rgba(15,15,18,.8)',
+  amberSoft: '#2A2213',
+  learnFill: '#1D1E2B',
+  missCell: '#3A1C1B',
+  onAlert: '#1A0D0C',
 } as const;
 
 type Palette = { [K in keyof typeof DARK]: string };
@@ -135,6 +151,20 @@ const LIGHT: Palette = {
   miniDot: '#D8D8DF',
   barRest: '#C5C8EF',
   track: '#E6E6EC',
+  page: '#EBEBF0',
+  headRule: '#E2E2E8',
+  panel: '#FAFAFC',
+  well: '#F0F0F4',
+  mapDot: '#D8D8DF',
+  mapGlow: 'rgba(91,98,196,.06)',
+  zone: '#D9D9E0',
+  zoneText: '#8A8A96',
+  edge: '#C5C8D8',
+  labelBg: 'rgba(244,244,247,.85)',
+  amberSoft: '#FBF1DC',
+  learnFill: '#EEF0FC',
+  missCell: '#FBE3E1',
+  onAlert: '#FFFFFF',
 };
 
 /* The whiteboard is a physical-board metaphor, so it keeps its own ink and
