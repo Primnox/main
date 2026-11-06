@@ -120,6 +120,22 @@ A floating always-on-top overlay that surfaces what matters without interrupting
 
 Get a free Groq key at [console.groq.com](https://console.groq.com).
 
+### Local model (Ollama)
+
+Primnox runs fully offline on **Gemma 4 E2B** through [Ollama](https://ollama.com/download). With Ollama running (`ollama serve`):
+
+```bash
+pip install gguf==0.19.0 numpy
+python scripts/setup_local_model.py
+```
+
+This pulls `gemma4:e2b` and builds `gemma4-e2b-w2w3`: the same model with two small, verified weight edits
+(call the tool instead of pretending; don't agree with wrong claims). It then points Primnox at it with a 16k
+context and thinking off. Use `--no-edits` for the plain model. On the local path Primnox runs its own tool loop
+(memory, notes, tasks, reminders, search), labels web and screen content as untrusted, and checks that the
+model never claims to have saved something it did not save. The measurements behind these choices are in
+[`research/e2b/README.md`](research/e2b/README.md).
+
 ---
 
 ## Roadmap

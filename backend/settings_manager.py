@@ -25,7 +25,7 @@ DEFAULT_SETTINGS = {
     "openai_api_key": "",
     "anthropic_api_key": "",
     "active_model": "Groq_Llama_3",
-    "ollama_model": "llama3.2",
+    "ollama_model": "gemma4:e2b",   # the local model tested in research/e2b (scripts/setup_local_model.py adds the W2+W3 edits)
     "ollama_base_url": "http://localhost:11434",
     "ollama_num_ctx": 16384,   # context window for local models (Ollama's own default, 4096, cuts the system prompt off)
     "ollama_think": False,     # thinking off for chat: Gemma 4 / Qwen think by default in recent Ollama (slow)

@@ -241,24 +241,23 @@ def think(prompt, context=None, image_base64=None, messages=None, system_overrid
 
         elif active_model == "Ollama_Local":
             ollama_url = settings.get("ollama_base_url", "http://localhost:11434").rstrip("/")
-            ollama_model = settings.get("ollama_model", "llama3.2")
+            ollama_model = settings.get("ollama_model", "gemma4:e2b")
             log.info(f"Routing think() → Ollama ({ollama_model} @ {ollama_url})")
             try:
-                resp = requests.post(
-                    f"{ollama_url}/v1/chat/completions",
-                    headers={"Content-Type": "application/json"},
-                    json={
-                        "model": ollama_model,
-                        "messages": [
-                            {"role": "system", "content": system_content},
-                            {"role": "user", "content": user_content}
-                        ],
-                        "stream": False
-                    },
-                    timeout=120   # local models can be slow
-                )
-                res = resp.json()
-                return res
+                # native API: context size and thinking switch from settings (the OpenAI endpoint has neither;
+                # with thinking on by default, Gemma 4 / Qwen spend the budget thinking and can return no content)
+                resp = _ollama_post(ollama_url, {
+                    "model": ollama_model, "stream": False,
+                    "think": bool(settings.get("ollama_think", False)),
+                    "options": {"num_ctx": int(settings.get("ollama_num_ctx", 16384))},
+                    "messages": [
+                        {"role": "system", "content": system_content},
+                        {"role": "user", "content": user_content}
+                    ]}, timeout=120)   # local models can be slow
+                if resp.status_code != 200:
+                    return {"choices": [{"message": {"content": f"[Ollama error {resp.status_code}]: {resp.text[:200]}"}}]}
+                content = (resp.json().get("message", {}) or {}).get("content", "")
+                return {"choices": [{"message": {"content": content}}]}   # same shape callers already read
             except requests.exceptions.Timeout:
                 log.error("Ollama timed out — model may be loading. Try again shortly.")
                 return {"choices": [{"message": {"content": "ollama timed out — the model might still be loading. try again in a few seconds."}}]}
@@ -476,7 +475,7 @@ def think_stream(prompt, context="", session_id=""):
         headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
     elif active_model == "Ollama_Local":
         ollama_url = settings.get("ollama_base_url", "http://localhost:11434").rstrip("/")
-        model_name = settings.get("ollama_model", "llama3.2")
+        model_name = settings.get("ollama_model", "gemma4:e2b")
         url = f"{ollama_url}/v1/chat/completions"
         headers = {"Content-Type": "application/json"}
         api_key = "ollama"   # sentinel — Ollama needs no real key
