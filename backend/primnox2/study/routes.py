@@ -161,12 +161,18 @@ def get_lesson(lesson_id: str) -> dict:
 
 
 @router.get("/drift/summary")
-def drift_summary(days: int = 30) -> dict:
-    """How the anti-drift checks have come out over the last `days`: for each
-    check, how many passed, failed, and were not judged (the local model did not answer)."""
+def drift_summary(days: int | None = None) -> dict:
+    """How the anti-drift checks have come out over the last `days` (Settings ›
+    Diagnostics): for each check, how many passed, failed, and were not judged (the
+    local model did not answer). `days` is the span results are kept for
+    (`drift.log_days`) unless asked for. `chat_checks` says whether main-chat replies
+    are being checked at all, so an empty chat column can be explained."""
     from ..cognition import drift
+    from ..settings import tunables
     from . import service
-    return drift.summary(max(1, min(365, days)), now_ms=service.now_ms())
+    window = days if days is not None else int(tunables.get("drift.log_days"))
+    return {**drift.summary(max(1, min(365, window)), now_ms=service.now_ms()),
+            "chat_checks": drift.chat_checks_on()}
 
 
 @router.get("/lessons/{lesson_id}/state")

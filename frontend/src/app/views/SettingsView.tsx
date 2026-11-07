@@ -30,6 +30,7 @@ import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
 import { BenchmarkTab } from '../settings/BenchmarkTab';
 import { CompareSection } from '../settings/CompareSection';
+import { DiagnosticsTab } from '../settings/DiagnosticsTab';
 import { HelpTab } from '../settings/HelpTab';
 import { useUpdates } from '../updates/UpdateContext';
 import { UpdatesSection } from '../updates/UpdatesSection';
@@ -48,7 +49,7 @@ import { useSettingsStyles } from '../settings/shared';
  * backend. Integrations came back once there was something real behind them —
  * a "Connected" row nothing connects is privacy theatre.
  */
-export const SETTINGS_TABS = ['Account', 'General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Benchmark', 'Help', 'About'] as const;
+export const SETTINGS_TABS = ['Account', 'General', 'Appearance', 'Models', 'Tuning', 'Integrations', 'Tools', 'Privacy & Security', 'Advanced', 'Diagnostics', 'Benchmark', 'Help', 'About'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 type Health = {
@@ -318,6 +319,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
 
           {tab === 'Privacy & Security' && <PrivacyTab />}
           {tab === 'Advanced' && <AdvancedTab />}
+          {tab === 'Diagnostics' && <DiagnosticsTab />}
           {tab === 'Benchmark' && <BenchmarkTab />}
           {tab === 'Help' && <HelpTab />}
 

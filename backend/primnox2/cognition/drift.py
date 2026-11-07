@@ -241,6 +241,43 @@ FOCUS_NOTE = ("Answer only what the user just asked, in the terms they used. Do 
 NOTICE_MESSAGE = "This may have drifted from your question."
 
 
+def notice_payload(checks: list[str], reasons: list[str]) -> dict:
+    """The notice a turn shows, whether it is announced live or read back on reopen."""
+    return {"message": NOTICE_MESSAGE, "checks": checks, "reasons": reasons}
+
+
+def notices_for(conversation_id: str) -> dict[str, dict]:
+    """The drift notice under each turn of a conversation that still has one.
+
+    Not a second copy of anything: a turn's notice is its failed first-draft checks
+    (the rows `check_chat_turn` recorded), less the ones the learner dismissed and the
+    ones that have aged out of the record. An incognito chat has no rows to read.
+    """
+    rows = db.connect().execute(
+        "SELECT turn_id, check_name, detail FROM drift_checks"
+        " WHERE scope_kind = 'conversation' AND scope_id = ? AND attempt = 0 AND passed = 0"
+        "   AND turn_id IS NOT NULL AND deleted_at IS NULL AND dismissed_at IS NULL"
+        " ORDER BY created_at, rowid", (conversation_id,)).fetchall()
+    found: dict[str, dict] = {}
+    for r in rows:
+        notice = found.setdefault(r["turn_id"], notice_payload([], []))
+        notice["checks"].append(r["check_name"])
+        notice["reasons"].append(r["detail"] or "")
+    return found
+
+
+def dismiss_notice(turn_id: str, *, now_ms: int) -> int:
+    """Remember that the learner dismissed a turn's notice. Returns the checks it covered.
+
+    The failed rows stay: Dismiss is about the notice, not about whether the reply
+    drifted, so the diagnostics count it either way."""
+    with db.tx() as c:
+        return c.execute(
+            "UPDATE drift_checks SET dismissed_at = ?, updated_at = ?"
+            " WHERE turn_id = ? AND scope_kind = 'conversation' AND attempt = 0 AND passed = 0"
+            "   AND deleted_at IS NULL AND dismissed_at IS NULL", (now_ms, now_ms, turn_id)).rowcount
+
+
 def _gated(call: Callable) -> Callable:
     """A judge call that waits its turn for the local model, like a chat reply does."""
     def inner(messages, schema, **kw):
@@ -280,9 +317,7 @@ def check_chat_turn(conversation_id: str, turn_id: str, question: str, reply: st
         record("conversation", conversation_id, turn_id, 0, results, now_ms=now_ms)
         failed = [r for r in results if r.failed]
         if failed:
-            bus.emit("drift.notice", {"message": NOTICE_MESSAGE,
-                                      "checks": [r.check for r in failed],
-                                      "reasons": [r.detail for r in failed]},
+            bus.emit("drift.notice", notice_payload([r.check for r in failed], [r.detail for r in failed]),
                      conversation_id=conversation_id, turn_id=turn_id)
         prune(int(tunables.get("drift.log_days")), now_ms=now_ms)
         return results

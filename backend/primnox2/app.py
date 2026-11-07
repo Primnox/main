@@ -29,6 +29,7 @@ from .assets import service as assets
 from .chat import turns
 # At startup, not on first use: "since Primnox started" counts from its import.
 from .chat import usage as usage_stats
+from .cognition import drift
 from .cognition import session as session_context
 from .kernel import scheduler
 from .kernel.events import bus
@@ -666,6 +667,10 @@ async def history(conversation_id: str) -> dict:
 
     # CRS §3.3.3 — a state read, not a replay.
     rows = turns.get_history(conversation_id)
+    # A drift notice is derived from the checks recorded for the turn, so a
+    # reopened conversation shows it again. An incognito chat is never checked
+    # and has nothing recorded to read.
+    drift_notices = {} if turns.is_incognito(conversation_id) else drift.notices_for(conversation_id)
     # A turn parked in `awaiting_input` is blocked on a question the database
     # does not hold. The state read has to carry it, or reloading mid-prompt
     # leaves the turn waiting on something the user can no longer answer.
@@ -674,6 +679,9 @@ async def history(conversation_id: str) -> dict:
             question = broker.pending_for_turn(row["turn_id"])
             if question:
                 row["permission"] = question
+
+        if row["turn_id"] in drift_notices:
+            row["drift_notice"] = drift_notices[row["turn_id"]]
 
         # The files a turn produced are durable state, not replay — they are
         # rows in `turn_assets`. Leaving them out meant reopening a
@@ -838,6 +846,17 @@ async def retry_turn_focused(turn_id: str) -> dict:
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True})
     return turn
+
+
+@app.post("/turns/{turn_id}/dismiss-drift-notice")
+async def dismiss_drift_notice(turn_id: str) -> dict:
+    """Dismiss on the notice under a reply (cognition/drift.py): it stays gone when
+    the conversation is reopened. The reply and the recorded check are untouched.
+    Idempotent: a notice already dismissed, or an incognito turn that never had one,
+    reports 0."""
+    if turns.conversation_of(turn_id) is None:
+        raise HTTPException(status_code=404, detail="That reply doesn't exist any more.")
+    return {"turn_id": turn_id, "dismissed": drift.dismiss_notice(turn_id, now_ms=turns.now_ms())}
 
 
 @app.post("/turns/{turn_id}/retry")

@@ -2,9 +2,9 @@
  * reply shows beside it, and what Retry focused and Dismiss do. The reply itself
  * is never touched by any of it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
-import { api, emptyState, emptyTurn, reduce, type ConversationState, type Turn } from '../src/lib/crs';
+import { api, emptyState, emptyTurn, reduce, turnsFromHistory, type ConversationState, type Turn } from '../src/lib/crs';
 import { ChatView } from '../src/app/views/ChatView';
 
 beforeEach(() => {
@@ -137,6 +137,105 @@ describe('the notice beside the reply', () => {
     renderChat(chatState([turn('t1')]), { onRetryFocused: vi.fn(async () => {}) });
     expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Retry focused/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('a reopened conversation', () => {
+  const row = (id: string, over: Record<string, unknown> = {}) => ({
+    turn_id: id, status: 'completed', seq: 1, retry_of: null,
+    user_message: { text: `question ${id}`, created_at: 1 },
+    assistant_message: { text: `reply to ${id}`, partial: false, blocks: [], created_at: 2 },
+    error: null, ...over,
+  });
+
+  it('turns the notice stored for a turn into the one the reducer would have made', () => {
+    const [kept, plain] = turnsFromHistory([
+      row('t1', { drift_notice: { message: MESSAGE, checks: ['answers'], reasons: ['The answer does not address the question.'] } }),
+      row('t2'),
+    ]);
+    expect(kept.driftNotice).toEqual({
+      message: MESSAGE, checks: ['answers'], reasons: ['The answer does not address the question.'],
+    });
+    expect(kept.driftNotice).toEqual(reduce(chatState([turn('t1')]), driftEvent('t1')).turns[0].driftNotice);
+    expect(plain.driftNotice).toBeFalsy();
+  });
+
+  it('shows the notice under the reply with Retry focused and Dismiss, the way it was first shown', () => {
+    const turns = turnsFromHistory([
+      row('t1', { drift_notice: { message: MESSAGE, checks: ['answers'], reasons: [] } }),
+      row('t2', { seq: 2 }),
+    ]);
+    renderChat(chatState(turns), { onRetryFocused: vi.fn(async () => {}) });
+    expect(screen.getAllByText(MESSAGE)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /Retry focused/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Dismiss/ })).toBeInTheDocument();
+  });
+
+  it('Retry focused on a reopened notice still asks for a focused retry of that turn', () => {
+    const turns = turnsFromHistory([row('t1', { drift_notice: { message: MESSAGE, checks: ['answers'], reasons: [] } })]);
+    const { onRetry, onRetryFocused } = renderChat(chatState(turns), { onRetryFocused: vi.fn(async () => {}) });
+    fireEvent.click(screen.getByRole('button', { name: /Retry focused/ }));
+    expect(onRetryFocused).toHaveBeenCalledWith('t1');
+    expect(onRetry).not.toHaveBeenCalled();
+  });
+
+  it('a notice that was dismissed before is not in the history, so none comes back', () => {
+    const turns = turnsFromHistory([row('t1')]);
+    renderChat(chatState(turns), { onRetryFocused: vi.fn(async () => {}) });
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it('once a retry exists the reopened notice goes, as a live one does', () => {
+    const turns = turnsFromHistory([
+      row('t1', { drift_notice: { message: MESSAGE, checks: ['answers'], reasons: [] } }),
+      row('t2', { seq: 2, retry_of: 't1' }),
+    ]);
+    renderChat(chatState(turns), { onRetryFocused: vi.fn(async () => {}) });
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+  });
+});
+
+describe('Dismiss is remembered', () => {
+  const dismissCalls = () =>
+    (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.filter(([url]) => /dismiss-drift-notice/.test(String(url)));
+
+  it('tells the backend which turn, so the notice stays gone after a reload', async () => {
+    const s = reduce(chatState([turn('t1')]), driftEvent('t1'));
+    renderChat(s, { onRetryFocused: vi.fn(async () => {}) });
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss/ }));
+    await waitFor(() => expect(dismissCalls()).toHaveLength(1));
+    const [url, init] = dismissCalls()[0] as [string, RequestInit];
+    expect(url).toMatch(/\/turns\/t1\/dismiss-drift-notice$/);
+    expect(init.method).toBe('POST');
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+  });
+
+  it('hides it at once, without waiting for the backend, and keeps it hidden if the request fails', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('offline'); }));
+    const s = reduce(chatState([turn('t1')]), driftEvent('t1'));
+    renderChat(s, { onRetryFocused: vi.fn(async () => {}) });
+    fireEvent.click(screen.getByRole('button', { name: /Dismiss/ }));
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(screen.queryByText(MESSAGE)).not.toBeInTheDocument();
+    expect(screen.getByText('reply to t1')).toBeInTheDocument();
+  });
+
+  it('dismissing one reply leaves the notice under another', () => {
+    let s = reduce(chatState([turn('t1'), turn('t2')]), driftEvent('t1'));
+    s = reduce(s, driftEvent('t2'));
+    renderChat(s, { onRetryFocused: vi.fn(async () => {}) });
+    fireEvent.click(screen.getAllByRole('button', { name: /Dismiss/ })[0]);
+    expect(screen.getAllByText(MESSAGE)).toHaveLength(1);
+  });
+});
+
+describe('api.dismissDriftNotice', () => {
+  it('posts to the dismiss route of that turn', async () => {
+    await api.dismissDriftNotice('t9');
+    const [url, init] = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/\/turns\/t9\/dismiss-drift-notice$/);
+    expect(init.method).toBe('POST');
   });
 });
 

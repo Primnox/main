@@ -458,6 +458,13 @@ export function ChatView({
   const [copied, setCopied] = useState<string | null>(null);
   const [retryingAll, setRetryingAll] = useState<{ done: number; total: number } | null>(null);
   const [dismissedDrift, setDismissedDrift] = useState<Set<string>>(new Set());
+  /* Hidden at once, and remembered by the backend so it stays hidden when the
+     conversation is reopened. A request that fails changes nothing on screen: the
+     notice is a courtesy, and it would come back at the next reload. */
+  const dismissDrift = (turnId: string) => {
+    setDismissedDrift((prev) => new Set(prev).add(turnId));
+    api.dismissDriftNotice(turnId).catch(() => {});
+  };
   useEffect(() => {
     api
       .settings()
@@ -1021,7 +1028,7 @@ export function ChatView({
                         <Button
                           size="small"
                           appearance="subtle"
-                          onClick={() => setDismissedDrift((prev) => new Set(prev).add(t.id))}
+                          onClick={() => dismissDrift(t.id)}
                         >
                           Dismiss
                         </Button>

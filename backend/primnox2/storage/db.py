@@ -55,7 +55,11 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # so existing databases get it here; fresh ones get it from schema.sql.
 # v16 adds `drift_checks` (cognition/drift.py): one row per check per attempt at a
 # reply. A pure table addition, so no migration function.
-SCHEMA_VERSION = 16
+# v17 adds `drift_checks.dismissed_at`: whether a main-chat drift notice was dismissed, so
+# the notice and its Dismiss survive a reload. A plain ADD COLUMN on a table v16 created.
+# It is one-way for a real `primnox.db`: once this build has opened it the file is marked
+# v17, and an older build refuses it (CRS §4.4.3) rather than run on a shape it does not know.
+SCHEMA_VERSION = 17
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -538,6 +542,19 @@ def _m015_study_evidence_and_state(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE study_attempts ADD COLUMN memory_entry_id TEXT")
 
 
+def _m017_drift_notice_dismissed(conn: sqlite3.Connection) -> None:
+    """v16 -> v17: remember that a drift notice was dismissed.
+
+    A plain ADD COLUMN, and only when the table exists: a fresh database gets the
+    column from schema.sql. Rows already there keep NULL, which reads as not dismissed.
+    """
+    if not _has_table(conn, "drift_checks"):
+        return
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(drift_checks)")}
+    if "dismissed_at" not in existing:
+        conn.execute("ALTER TABLE drift_checks ADD COLUMN dismissed_at INTEGER")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -547,6 +564,7 @@ _MIGRATIONS = [
     (10, "widen_asset_kind_check", _m010_widen_asset_kind_check),
     (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
     (15, "study_evidence_and_state", _m015_study_evidence_and_state),
+    (17, "drift_notice_dismissed", _m017_drift_notice_dismissed),
 ]
 
 

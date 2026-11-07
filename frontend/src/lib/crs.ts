@@ -31,6 +31,7 @@ export type {
   ComputerAction,
   ComputerSession,
   ConversationState,
+  DriftNotice,
   Execution,
   PermissionRequest,
   ScrubItem,
@@ -45,7 +46,18 @@ export { COMPUTER_TOOLS, TERMINAL } from '@primnox/ui';
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
-import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
+import type { AssetVersionsData, ConversationState, DriftNotice, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
+
+/* A drift notice, from either place the backend says one: the `drift.notice` event
+   as it happens, or `drift_notice` on a turn of a history read when the conversation
+   is reopened. One reader, so the two cannot come to differ. */
+function driftNoticeOf(p: any): DriftNotice {
+  return {
+    message: String(p?.message ?? ''),
+    checks: Array.isArray(p?.checks) ? p.checks.map(String) : [],
+    reasons: Array.isArray(p?.reasons) ? p.reasons.map(String) : [],
+  };
+}
 
 /** Mirrors v2/task_state.py. `partial` and `unknown` are load-bearing: an
  *  action whose tool died mid-flight is not a failure and not a success, and
@@ -379,14 +391,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       })) };
 
     case 'drift.notice':
-      return { ...s, turns: upsert(s.turns, id, t => ({
-        ...t,
-        driftNotice: {
-          message: String(e.payload.message ?? ''),
-          checks: Array.isArray(e.payload.checks) ? e.payload.checks.map(String) : [],
-          reasons: Array.isArray(e.payload.reasons) ? e.payload.reasons.map(String) : [],
-        },
-      })) };
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, driftNotice: driftNoticeOf(e.payload) })) };
 
     case 'question.resolved':
       return { ...s, turns: upsert(s.turns, id, t => ({
@@ -736,6 +741,15 @@ export type BenchmarkRunSummary = {
   current: boolean;
 };
 
+/** GET /drift/summary: for each check, how many replies passed, failed, or could
+ *  not be judged (the local model did not answer), over the last `days`. */
+export type DriftSummary = {
+  days: number;
+  /** Whether main-chat replies are being checked at all (`drift.chat_checks`). */
+  chat_checks: boolean;
+  checks: Record<string, { passed: number; failed: number; not_judged: number }>;
+};
+
 export type BenchmarkStatus = {
   available: boolean;
   unavailable_reason: string | null;
@@ -894,6 +908,14 @@ export const api = {
   /** Same question again, held to what was asked. A new turn, like retry. */
   retryFocused: (turnId: string) =>
     fetch(`${API}/turns/${turnId}/retry-focused`, { method: 'POST' }).then(json),
+  /** Dismiss on a drift notice, remembered: the notice does not come back when the
+   *  conversation is reopened. */
+  dismissDriftNotice: (turnId: string) =>
+    fetch(`${API}/turns/${turnId}/dismiss-drift-notice`, { method: 'POST' }).then(json),
+  /** How each anti-drift check has come out (Settings › Diagnostics). Without `days`
+   *  it is the span results are kept for. */
+  driftSummary: (days?: number): Promise<DriftSummary> =>
+    fetch(`${API}/drift/summary${days === undefined ? '' : `?days=${days}`}`).then(json),
 
   health: () => fetch(`${API}/health`).then(json),
 
@@ -1741,6 +1763,9 @@ function turnFromHistory(r: any): Turn {
     ...emptyTurn(r.turn_id, r.user_message?.text ?? '', r.user_message?.created_at ?? 0),
     status: r.status as TurnStatus,
     retryOf: r.retry_of ?? null,
+    // Derived by the backend from the checks recorded for the turn, minus the ones
+    // dismissed; the `drift.notice` event that announced it is behind our cursor.
+    driftNotice: r.drift_notice ? driftNoticeOf(r.drift_notice) : undefined,
     assistantText: r.assistant_message?.text ?? '',
     partial: !!r.assistant_message?.partial,
     error: r.error,

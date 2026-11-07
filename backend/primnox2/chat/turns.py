@@ -383,6 +383,10 @@ def delete_conversation(conversation_id: str) -> dict:
         cur = c.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+        # `drift_checks` has no foreign key (schema rule), so it does not cascade;
+        # its details quote what the judge made of the replies.
+        c.execute("DELETE FROM drift_checks WHERE scope_kind = 'conversation' AND scope_id = ?",
+                  (conversation_id,))
     return {"id": conversation_id, "deleted": True}
 
 
