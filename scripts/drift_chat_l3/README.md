@@ -83,10 +83,22 @@ decision rule, scored once as runs `v2A` and `v2B` (`results/report-v2.md`).
 
 `scripts/setup_local_model.py` points Primnox at plain `gemma4:e2b` by default
 (research/e2b README §25), and the chat judges run on whatever local model is
-active. So version 2 of the judges is also scored with `gemma4:e2b` as the judge:
-same code, sets, labels and decision rule, runs `e2bA` and `e2bB`
-(`L3_MODEL=gemma4:e2b`, `results/report-e2b.md`). The replies were written by
-the 26B model, so here the judge is not judging its own writing.
+active. So version 2 of the judges is also scored with E2B as the judge: same
+code, sets, labels and decision rule. The replies were written by the 26B model,
+so here the judge is not judging its own writing.
+
+Two E2B judges are kept apart, one run file and one report each:
+
+- **Plain `gemma4:e2b`**: run `e2bplainA` (`results/report-e2bplain.md`). It was
+  first written as `run-e2bA.jsonl`; on 2026-11-07 it was renamed and each row
+  labelled `"model": "gemma4:e2b"`, the model it ran with. Its replication run
+  was never made, so its result is run A alone.
+- **Edited `gemma4-e2b-w2w3`** (W2 + W3 weight edits, `--with-edits` in the
+  setup script; the user's model): runs `w2w3A` and `w2w3B`
+  (`results/report-w2w3.md`), added here before they run.
+
+Every row now records its judge model; `judge` refuses to add rows to a run made
+with another model, and `report` refuses to put two models in one report.
 
 ## Run it
 

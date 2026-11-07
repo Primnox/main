@@ -119,7 +119,12 @@ def judge(run: str) -> None:
         return oneshot.complete_json(messages, schema, model=MODEL, base_url=URL, **kw)
 
     out = RESULTS / f"run-{run}.jsonl"
-    done = {(r["set"], r["id"]) for r in _read(out)}
+    earlier = _read(out)
+    others = {r.get("model") for r in earlier} - {MODEL}
+    if others:
+        sys.exit(f"run-{run}.jsonl already holds rows judged by {sorted(map(str, others))}, not {MODEL}. "
+                 "Use a new run name: one run, one model.")
+    done = {(r["set"], r["id"]) for r in earlier}
     todo = [c for c in cases() if (c["set"], c["turn"]["id"]) not in done]
     for n, c in enumerate(todo, 1):
         t = c["turn"]
@@ -127,7 +132,7 @@ def judge(run: str) -> None:
         results = drift.chat_judges(call, t["question"], c["reply"], t["facts"], timeout_s=timeout_s)
         ms = int((time.monotonic() - started) * 1000)
         _append(out, {"set": c["set"], "id": t["id"], "category": t["category"], "split": t["split"],
-                      "donor": c.get("donor"), "ms": ms,
+                      "donor": c.get("donor"), "ms": ms, "model": MODEL,
                       "results": [{"check": r.check, "passed": r.passed, "detail": r.detail} for r in results]})
         print(f"[{run} {n}/{len(todo)}] {c['set']} {t['id']} {ms} ms "
               + " ".join(f"{r.check}={'-' if r.passed is None else ('pass' if r.passed else 'FAIL')}"
@@ -165,6 +170,19 @@ def report(first: str = "A", second: str = "B", out_name: str = "report.md") -> 
     runs = {k: v for k, v in (("A", named[first]), ("B", named[second])) if v}
     if not runs:
         sys.exit("No runs yet.")
+    # One report, one judge model. Rows written before the model was recorded say nothing,
+    # and are taken to be L3_MODEL's; a run that mixes models, or two runs that differ, stop here.
+    seen = {}
+    for name, rows_ in zip((first, second), (named[first], named[second])):
+        models = {r.get("model") for r in rows_}
+        if len(models) > 1:
+            sys.exit(f"run-{name}.jsonl mixes judge models {sorted(map(str, models))}.")
+        if models:
+            seen[name] = models.pop() or MODEL
+    if len(set(seen.values())) > 1:
+        sys.exit(f"These runs were judged by different models {seen}; report them separately.")
+    model = next(iter(seen.values()), MODEL)
+    recorded = all(r.get("model") for rows_ in named.values() for r in rows_)
 
     def ok(row: dict) -> bool:
         if row["set"] == "clean":
@@ -180,7 +198,8 @@ def report(first: str = "A", second: str = "B", out_name: str = "report.md") -> 
     excluded = [l for l in labels.values() if l["kind"] == "clean" and not l.get("ok")]
     L = [f"# Main-chat drift judges on the real model — L3 report",
          "",
-         f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}. Model `{MODEL}`, "
+         f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')}. Judge model `{model}`"
+         f"{'' if recorded else ' (not recorded in the rows; taken from L3_MODEL)'}, "
          f"production judge call (`drift.chat_judges`, thinking off, temperature 0). "
          f"Runs: A = `run-{first}`, B = `run-{second}`. Plan and decision rule: README.md "
          f"(written before the runs).",
