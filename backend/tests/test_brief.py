@@ -6,8 +6,10 @@ focus, the question being answered or the conventions, and equal state gives an
 equal brief.
 
 L2: a scripted model turn through the real scheduler sees the brief, in place of
-the old session block and not beside it, within the budget, unchanged on a turn
-that adds no state, and without leaving a trace on disk for an incognito chat.
+the old session block and not beside it, after the history and just ahead of the
+new message so that a change of state never disturbs the history's cache, within
+the budget, unchanged on a turn that adds no state, and without leaving a trace
+on disk for an incognito chat.
 """
 from __future__ import annotations
 
@@ -232,9 +234,9 @@ def test_a_turn_carries_the_brief_built_from_the_session_state(seen, conversatio
     assert "Goal: Build a Flask API for gym sessions" in text
     assert "- Q1: Should it be SQLite or Postgres?" in text
     assert "- Authentication is a single API token" in text
-    # In front of the conversation, not after it: the user's message is last.
+    # Ahead of the new message and nothing between them.
     assert messages[-1] == {"role": "user", "content": "What tables would you start with?"}
-    assert messages.index(found[0]) < len(messages) - 1
+    assert messages[-2] == found[0]
 
 
 def test_the_brief_replaces_the_old_session_block_and_does_not_sit_beside_it(seen, conversation):
@@ -272,9 +274,23 @@ def test_the_brief_in_a_turn_is_within_the_budget_and_drops_the_oldest_facts(see
     assert "fact-40" in text and "fact-01" not in text
 
 
-def test_the_brief_is_the_same_on_a_turn_that_adds_nothing_to_the_state(seen, conversation):
+def test_the_brief_comes_after_the_history_not_before_it(seen, conversation):
+    ctx = session.for_conversation(conversation)
+    ctx.set_goal("Build a Flask API for gym sessions", turn=1)
+    ctx.save()
+    _ask(conversation, "What tables would you start with?")
+    _ask(conversation, "And the sessions table?")
+
+    second = seen[1]
+    roles = [m["role"] for m in second]
+    assert roles[-4:] == ["user", "assistant", "system", "user"]
+    assert second[-4]["content"] == "What tables would you start with?"
+    assert second[-2]["content"].startswith(brief.HEADER)
+
+
+def test_the_prompt_is_the_same_up_to_the_brief_on_a_turn_that_adds_nothing_to_the_state(seen, conversation):
     """The local model reuses its cache up to the first token that differs, so
-    the prompt must be identical up to the history when nothing was added."""
+    everything it was sent last turn, before the brief, must be sent again as it was."""
     ctx = session.for_conversation(conversation)
     ctx.set_goal("Build a Flask API for gym sessions", turn=1)
     ctx.note_fact("Authentication is a single API token", turn=1)
@@ -286,27 +302,30 @@ def test_the_brief_is_the_same_on_a_turn_that_adds_nothing_to_the_state(seen, co
 
     first, second, third = (_brief_messages(call)[0] for call in seen[:3])
     assert first == second == third
-    # And everything in front of the history is unchanged between turns.
     for earlier, later in ((seen[0], seen[1]), (seen[1], seen[2])):
-        head = earlier.index(_brief_messages(earlier)[0]) + 1
+        head = earlier.index(_brief_messages(earlier)[0])
         assert later[:head] == earlier[:head]
 
 
-def test_a_fact_added_between_turns_changes_only_the_brief_in_front_of_the_history(seen, conversation):
+def test_a_fact_added_between_turns_changes_only_the_brief_and_leaves_the_history_a_prefix(seen, conversation):
+    """The point of putting it after the history: new state costs the model the
+    brief and the new message, not the whole conversation again."""
     ctx = session.for_conversation(conversation)
     ctx.set_goal("Build a Flask API for gym sessions", turn=1)
     ctx.save()
     _ask(conversation, "What tables would you start with?")
-
-    ctx.note_fact("Authentication is a single API token", turn=2)
-    ctx.save()
     _ask(conversation, "And the sessions table?")
 
-    before, after = seen[0], seen[1]
+    ctx.note_fact("Authentication is a single API token", turn=3)
+    ctx.save()
+    _ask(conversation, "Which columns?")
+
+    before, after = seen[1], seen[2]
     assert _brief_messages(before)[0] != _brief_messages(after)[0]
     assert "Authentication is a single API token" in _brief_messages(after)[0]["content"]
-    i = before.index(_brief_messages(before)[0])
-    assert before[:i] == after[:i], "the system prompt in front of the brief must not move"
+    head = before.index(_brief_messages(before)[0])
+    assert [m["role"] for m in before[:head]] == ["system", "user", "assistant"],         "the first exchange is in front of the brief"
+    assert after[:head] == before[:head], "everything ahead of the brief, history included, is unchanged"
 
 
 def test_a_stated_fact_reaches_the_next_turns_brief(seen, conversation):

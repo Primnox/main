@@ -211,11 +211,17 @@ def build(
                        min(_tune("context.graph_tokens_max"),
                            int((bundle.budget - spent) * _tune("context.graph_share"))))
     retrieval_blocks: list[str] = []
+    brief_block = ""
     for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id):
         cost = estimate_tokens(text)
         if spent + cost > bundle.budget:
             continue
-        retrieval_blocks.append(text)
+        # The brief is costed here with the rest but placed after the history
+        # (below), not with the other retrieved blocks.
+        if label == "brief":
+            brief_block = text
+        else:
+            retrieval_blocks.append(text)
         bundle.retrieved.append(label)
         spent += cost
 
@@ -303,6 +309,17 @@ def build(
     if asset_block:
         messages.append({"role": "system", "content": asset_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
+    # After the history, ahead of the new message. The local model reuses its
+    # cache only up to the first token that differs, and the brief is the one
+    # block here that changes when the conversation's state does. In front of the
+    # history, every goal, question or fact added would make it read the whole
+    # history again; here the history stays a prefix of the last prompt and only
+    # the brief and the new message are new. Measured on the local model
+    # (scripts/bench_brief_cache.py, fastest of four repeats): no slower than
+    # before on a short history, and 7-12% less prompt evaluation over ten turns
+    # on a longer one.
+    if brief_block:
+        messages.append({"role": "system", "content": brief_block})
     messages.append({"role": "user", "content": user_text})
 
     bundle.messages = messages
@@ -400,15 +417,11 @@ def _retrieve(conversation_id: str, user_text: str,
     # The brief: what the assistant currently believes it is doing — goal,
     # open questions, unconfirmed assumptions, working facts — rebuilt from the
     # session context within `drift.brief_tokens` (cognition/brief.py). It
-    # replaces the session block this slot used to hold; the two are never both
-    # sent. Distinct from the conversation graph just below: that is what the
-    # TEXT mentioned, this is the task state derived from it.
-    #
-    # It stays in this slot — after memory, ahead of the blocks that change with
-    # the question — because the local model reuses its cache only up to the
-    # first token that differs. The brief is a function of the session state
-    # alone, so it is unchanged on every turn that adds no goal, question or
-    # fact, and the history behind it keeps its cache. See cognition/brief.py.
+    # replaces the session block this candidate used to carry; the two are never
+    # both sent. `build` places it after the history rather than with the other
+    # retrieved blocks, for the cache. Distinct from the conversation graph just
+    # below: that is what the TEXT mentioned, this is the task state derived
+    # from it.
     if "session" in decision.domains and session_ctx is not None:
         try:
             from ..cognition import brief

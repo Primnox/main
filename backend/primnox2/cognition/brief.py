@@ -3,9 +3,10 @@
 Local models lose the thread of a conversation, and putting the whole history
 back in front of them does not fix it. The brief is the small thing that does:
 the goal, the focus, the questions still open, what has been established and
-the conventions in force, in a fixed shape and a fixed budget. Main chat puts it
-in front of its recent turns (context/service.py), in place of the session
-block it used before. The state it reads is `cognition/session.py`.
+the conventions in force, in a fixed shape and a fixed budget. Main chat sends
+it with its recent turns (context/service.py), after them and ahead of the new
+message, in place of the session block it used before. The state it reads is
+`cognition/session.py`.
 
 Built by code from state, never by a model. Two properties matter more than the
 wording:
@@ -19,7 +20,9 @@ wording:
   numbers, no times, no ids that change, labels that do not move. The local
   model reuses its cache only while the start of the prompt is unchanged, so a
   brief that changed on every turn would make it re-read everything after it on
-  every turn. Equal state gives an equal brief, character for character.
+  every turn. Equal state gives an equal brief, character for character. It is
+  placed after the history for the same reason: the history then stays a prefix
+  of the last prompt however the state changes.
 """
 from __future__ import annotations
 
