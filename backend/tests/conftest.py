@@ -95,8 +95,9 @@ os.environ["OMNIROUTE_HOST"] = "http://0.0.0.0:9"
 # The memory agent is on in the app; a test that wants it turns it on itself,
 # so every other save is judged by the rules alone, as the tests expect.
 os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"
-# The chat drift judges are on in the app and would start a background model call
-# after every scripted turn; the tests that exercise them turn them on themselves.
+# The chat drift judges would start a background model call after every scripted
+# turn. Pinned off so no test depends on the shipped default; the tests that
+# exercise them turn them on themselves.
 os.environ["PRIMNOX2_DRIFT_CHAT_CHECKS"] = "0"
 
 from primnox2 import paths                                    # noqa: E402

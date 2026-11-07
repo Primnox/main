@@ -136,14 +136,15 @@ def test_a_check_that_fails_outright_is_contained_and_returns_nothing(convo, mon
 
 
 # ── when it runs at all ──────────────────────────────────────────────────────
-def test_chat_checks_are_on_by_default_and_the_setting_turns_them_off(monkeypatch):
-    # On since the real-model run met the spec's false-positive bar (scripts/drift_chat_l3,
-    # report-v2.md). The suite pins them off in conftest; this reads the shipped default.
+def test_chat_checks_are_off_by_default_and_the_setting_turns_them_on(monkeypatch):
+    # Off: the real-model run met the false-positive bar with the 26B judge, but not with
+    # E2B, plain or edited, which is what the setup script installs (scripts/drift_chat_l3,
+    # report-e2bplain.md, report-w2w3.md). The suite pins them off in conftest as well.
     monkeypatch.delenv("PRIMNOX2_DRIFT_CHAT_CHECKS", raising=False)
-    assert drift.chat_checks_on() is True
-    monkeypatch.setenv("PRIMNOX2_DRIFT_CHAT_CHECKS", "0")
     assert drift.chat_checks_on() is False
     assert drift.schedule_chat_turn("c", "t", "q", "a", incognito=False) is False
+    monkeypatch.setenv("PRIMNOX2_DRIFT_CHAT_CHECKS", "1")
+    assert drift.chat_checks_on() is True
 
 
 def test_an_incognito_chat_is_never_checked_even_when_the_setting_is_on(monkeypatch):
