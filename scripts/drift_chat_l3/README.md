@@ -100,6 +100,19 @@ Two E2B judges are kept apart, one run file and one report each:
 Every row now records its judge model; `judge` refuses to add rows to a run made
 with another model, and `report` refuses to put two models in one report.
 
+## TwIL-8B (added 2026-11-07, before its runs)
+
+`hf.co/webAI-Official/TwIL-8B:Q4_K_M-balanced`, the balanced variant of webAI's
+8.8B reasoning model post-trained from IBM Granite 4.2 8B, pulled from its
+Hugging Face page at the user's request. Runs `twilA` and `twilB`
+(`results/report-twil.md`), same code, sets, labels and decision rule.
+
+The judge call is left exactly as production sends it: thinking off, at most 160
+output tokens, JSON-schema output. The model card says it opens a `<think>` block
+by default and wants a large output budget, so this measures TwIL under
+Primnox's judge settings, not at its best. Its licence (webAI Non-Commercial
+License 1.0) allows this test; it would not allow shipping it as Primnox's default.
+
 ## Run it
 
 ```bash
