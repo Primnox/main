@@ -362,15 +362,20 @@ def _retrieve(conversation_id: str, user_text: str,
     # long_term_memory — see render_for_prompt()'s own docstring for what
     # that means in practice). `session_ctx` stays None on any failure, and
     # memory's own render call already treats "nothing to check against" as
-    # "render everything", so a broken session fetch costs the session
-    # block, never the memory one.
+    # "render everything", so a broken session fetch costs the brief,
+    # never the memory block.
+    #
+    # `persistent` is stated, not left to the default: an incognito chat's
+    # context is created here when no turn has touched it yet, and one created
+    # persistent would be written to disk by the next save().
     session_ctx = None
     if "session" in decision.domains:
         try:
             from ..chat import turns as chat_turns
             from ..cognition import session as session_context
 
-            session_ctx = session_context.for_conversation(conversation_id)
+            session_ctx = session_context.for_conversation(
+                conversation_id, persistent=not ephemeral.is_incognito(conversation_id))
             session_ctx.prune_expired(
                 current_turn=chat_turns.current_turn_number(conversation_id))
         except Exception:
@@ -392,18 +397,26 @@ def _retrieve(conversation_id: str, user_text: str,
         except Exception:
             pass
 
-    # Session context: what the assistant currently believes it is doing —
-    # goal, open questions, unconfirmed assumptions, working facts. Distinct
-    # from the conversation graph just below: that is what the TEXT
-    # mentioned, this is the task state derived from it. See
-    # cognition/session.py's module docstring for the full distinction.
+    # The brief: what the assistant currently believes it is doing — goal,
+    # open questions, unconfirmed assumptions, working facts — rebuilt from the
+    # session context within `drift.brief_tokens` (cognition/brief.py). It
+    # replaces the session block this slot used to hold; the two are never both
+    # sent. Distinct from the conversation graph just below: that is what the
+    # TEXT mentioned, this is the task state derived from it.
+    #
+    # It stays in this slot — after memory, ahead of the blocks that change with
+    # the question — because the local model reuses its cache only up to the
+    # first token that differs. The brief is a function of the session state
+    # alone, so it is unchanged on every turn that adds no goal, question or
+    # fact, and the history behind it keeps its cache. See cognition/brief.py.
     if "session" in decision.domains and session_ctx is not None:
         try:
-            block = session_ctx.render()
-            if block:
+            from ..cognition import brief
+
+            built = brief.for_session(session_ctx)
+            if built.text:
                 candidates.append(Candidate(
-                    domain="session", source="session_context", label="session",
-                    text=_clip(block, _tune("context.session_tokens"))))
+                    domain="session", source="brief", label="brief", text=built.text))
         except Exception:
             pass
 

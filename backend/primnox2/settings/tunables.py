@@ -95,9 +95,6 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("context.live_tokens", 400, int, 0, 20_000,
        "Budget for the conversation's own graph.",
        "Too low and 'the option we picked earlier' stops resolving."),
-    _t("context.session_tokens", 250, int, 0, 20_000,
-       "Budget for session context (goal, open questions, working facts).",
-       "Small by construction — a handful of short lines, not a document."),
     _t("context.documents_tokens", 600, int, 0, 20_000,
        "Budget for documents attached earlier in this conversation.",
        "Too low and 'what did the PDF say' stops resolving for anything but the current turn."),
@@ -432,11 +429,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Each repair is one more local-model call and a second look at the answer. Zero means a reply "
        "that fails goes straight to the facts. Higher catches more drift and makes a bad question slower."),
     _t("drift.brief_tokens", 600, int, 200, 4000,
-       "Size of the brief a lesson question is answered from, in tokens (about 3.5 characters each).",
-       "The history of what happened and the facts on the board are cut to fit, oldest history first, "
-       "and the facts for things the learner did not select. The goal, the step on screen, the question "
-       "and the selected objects are never cut. Raising it lengthens every answer's prompt, which slows "
-       "a small local model; lowering it can leave the model without the step it is asked about."),
+       "Size of the brief a model call is given to keep it on the conversation, in tokens (about 3.5 characters each).",
+       "A lesson question's brief is cut to fit, oldest history first, then the facts for things the learner "
+       "did not select; its goal, step on screen, question and selected objects are never cut. Main chat's brief "
+       "(goal, questions, facts) drops its oldest facts first, then settled questions, then memory entries; its "
+       "goal, focus, question being answered and conventions are never dropped. Raising it lengthens every "
+       "prompt, which slows a small local model; lowering it can leave the model without what it is asked about."),
     _t("drift.judge_timeout_s", 60.0, float, 5.0, 600.0,
        "How long one judge call (does the reply answer the question, does it contradict the board) may take.",
        "A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it "
