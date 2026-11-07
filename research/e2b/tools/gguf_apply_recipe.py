@@ -24,6 +24,7 @@ through `ollama create`) with no edit. Comparing w2 against w2noop isolates the 
 """
 import argparse
 import atexit
+import gc
 import hashlib
 import json
 import os
@@ -199,7 +200,13 @@ def main():
     print(f"verified: {len(tensors) - len(by_target)} tensors byte-identical, "
           + ", ".join(f"{n} = original + delta (max error {v:.1e})" for n, v in errs.items())
           + f"; wrote {out}")
-    json.dump({"source": src, "out": out, "scale": a.scale, "edits": report}, open(out + ".json", "w"), indent=1)
+    # GGUFReader memory-maps the file, and Windows refuses to rename or delete a mapped file
+    # (WinError 32): the --create rename below failed there after a good build, and so did the
+    # cleanup, leaving the partial file in Ollama's blob folder. Drop every view of it first.
+    del t2, r2
+    gc.collect()
+    with open(out + ".json", "w") as fh:
+        json.dump({"source": src, "out": out, "scale": a.scale, "edits": report}, fh, indent=1)
 
     if a.create:
         if modelfile is None:
