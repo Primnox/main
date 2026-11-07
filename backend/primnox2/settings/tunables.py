@@ -437,6 +437,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "and the facts for things the learner did not select. The goal, the step on screen, the question "
        "and the selected objects are never cut. Raising it lengthens every answer's prompt, which slows "
        "a small local model; lowering it can leave the model without the step it is asked about."),
+    _t("drift.narration_lookahead", 1, int, 0, 5,
+       "How many steps ahead of the one on screen a tutor answer may name drawn objects.",
+       "Objects the next steps draw count as 'about to be drawn', so an answer can say 'next we insert 40'. "
+       "Zero means an answer may only name what is on the board or was drawn before; a larger number lets "
+       "it preview further and so spoil predictions the learner has yet to make. Anything the lesson draws "
+       "beyond this is sent back to the model as not drawn yet."),
     _t("drift.judge_timeout_s", 60.0, float, 5.0, 600.0,
        "How long one judge call (does the reply answer the question, does it contradict the board) may take.",
        "A judge that times out is recorded as not judged, and the reply is not failed for it. Raising it "

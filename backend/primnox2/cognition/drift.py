@@ -34,8 +34,9 @@ from ..models.oneshot import JsonResult
 from ..storage import db
 
 # The checks that can be recorded. `format`, `grounded` are the hygiene checks
-# the tutor's answers always had; the others are the harness's.
-RULE_CHECKS = ("format", "grounded", "focus", "convention", "citation")
+# the tutor's answers always had; the others are the harness's. `narration` and
+# `level` are the tutor's own: they need a lesson plan and a level to decide.
+RULE_CHECKS = ("format", "grounded", "focus", "convention", "citation", "narration", "level")
 JUDGE_CHECKS = ("answers", "contradiction")
 CHECKS = RULE_CHECKS + JUDGE_CHECKS
 
@@ -51,7 +52,8 @@ _FOLD = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-",
 
 @dataclass
 class Result:
-    """One check's outcome. `passed` is None when the check could not run."""
+    """One check's outcome. `passed` is None when the check could not run or does
+    not apply, so the record never counts a check that looked at nothing as a pass."""
     check: str
     passed: bool | None
     detail: str = ""
@@ -130,6 +132,91 @@ def citation_check(claims: Iterable[dict], pages: Iterable[dict]) -> Result:
     if bad:
         return Result("citation", False, "; ".join(bad) + ". Quote the page exactly, or mark the claim general.")
     return Result("citation", True)
+
+
+def _natural(ident: str) -> list:
+    """n9 before n10: ids sorted the way a person counts."""
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", ident)]
+
+
+def _listed(ids: list[str]) -> str:
+    return ", ".join(ids[:-1]) + f" and {ids[-1]}" if len(ids) > 1 else ids[0]
+
+
+def narration_check(named: Iterable[str], seen: Iterable[str], upcoming: Iterable[str],
+                    later: Iterable[str] = ()) -> Result:
+    """The answer may name only objects that are drawn: on the board now, drawn
+    at an earlier step, or about to be drawn by the step after this one.
+
+    `named` is what the answer names, as object ids. A name that is none of
+    those is the model narrating ahead of the drawing (or inventing a part), and
+    the learner is looking at a board that does not have it. The repair says
+    which kind of miss each one is, and what the next step draws, so the model
+    can say that instead."""
+    seen, upcoming, later = set(seen), set(upcoming), set(later)
+    missing = sorted(set(named) - seen - upcoming, key=_natural)
+    if not missing:
+        return Result("narration", True)
+    soon = [o for o in missing if o in later]
+    never = [o for o in missing if o not in later]
+    why: list[str] = []
+    if soon:
+        why.append(f"{_listed(soon)} {'is' if len(soon) == 1 else 'are'} drawn later in the lesson")
+    if never:
+        why.append(f"{_listed(never)} {'is' if len(never) == 1 else 'are'} not part of this lesson's drawing")
+    next_up = f", or what the next step draws ({', '.join(sorted(upcoming, key=_natural))})" if upcoming else ""
+    return Result("narration", False,
+                  f"The answer names {_listed(missing)}, which {'is' if len(missing) == 1 else 'are'} not drawn at "
+                  f"this step: {'; '.join(why)}. Name only what is on the board{next_up}.")
+
+
+# How a term gets explained where it is used: a gloss in brackets, a dash or a
+# colon, "which means", "i.e.", "is when", or the answer naming it ("called …").
+_GLOSSED_AFTER = (
+    r"\s*\([^)]{8,}\)",
+    r"(?:\s+\w+)?\s+(?:means|refers to|describes|stands for|is when|is how|is an?|is the)\b",
+    r",?\s+(?:which|that)\s+(?:just\s+|simply\s+)?(?:means|is|are)\b",
+    r",?\s+(?:i\.e\.|that is,|in other words|meaning\b)",
+    r"\s+(?:i|we)\s+mean\b",
+    r"\s*:\s*\w",
+    r"\s+-\s+\w",
+)
+_NAMED_BEFORE = r"(?:called|known as|named|so-called|termed|the term|a term called)\s+(?:an?\s+|the\s+)?[\"']?"
+
+
+def _uses(text: str, term: str) -> bool:
+    return re.search(r"\b" + re.escape(term) + r"\b", text) is not None
+
+
+def _explained(text: str, term: str) -> bool:
+    t = re.escape(term)
+    return (re.search(r"\b" + t + r"\b(?:" + "|".join(_GLOSSED_AFTER) + ")", text) is not None
+            or re.search(_NAMED_BEFORE + t + r"\b", text) is not None)
+
+
+def level_check(answer: str, terms: Iterable[str], known: Iterable[str] = ()) -> Result:
+    """A reply at a chosen level uses no term from that level's glossary that the
+    learner has not been given.
+
+    `terms` is the glossary for the level (empty for a level that has none).
+    `known` is text the learner already has: the terms the lesson explained so
+    far, and what they asked. A term is explained when the answer glosses it
+    where it uses it. What this cannot judge is whether the gloss is a good one,
+    or whether an answer is too basic for a detailed lesson: neither is a rule."""
+    terms = [fold(t) for t in terms]
+    if not terms:
+        return Result("level", None, "not checked: no glossary for this level")
+    text = fold(answer)
+    had = [fold(k) for k in known]
+    bare = [t for t in terms if _uses(text, t) and not any(_uses(k, t) for k in had)
+            and not _explained(text, t)]
+    if not bare:
+        return Result("level", True)
+    shown = _listed([f"“{t}”" for t in bare])
+    return Result("level", False,
+                  f"The answer uses {shown}, which the learner may not know, without explaining "
+                  f"{'it' if len(bare) == 1 else 'them'}. Explain {'it' if len(bare) == 1 else 'each'} in the "
+                  f"same sentence, or use plainer words.")
 
 
 def format_check(answer: str, max_words: int) -> Result:

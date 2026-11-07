@@ -8,6 +8,8 @@ child"), the model is told to use only those, and its answer is checked:
 - it may only point at objects that are on the board;
 - every number it mentions must be one the board, the question or the
   lesson's own captions contain (a cheap, exact catch for invented values);
+- it may only name objects that are drawn, or that the next step draws
+  (narration), and a beginner's answer explains the terms it leans on (level);
 - it has a word limit.
 A failing answer goes back once with the exact problems. If it fails again,
 the learner gets the facts themselves instead of an unchecked answer.
@@ -27,7 +29,7 @@ from ..cognition import drift
 from ..models import oneshot
 from ..models.oneshot import JsonResult
 from ..settings import tunables
-from . import engines
+from . import engines, narration, validate
 
 ASK_SCHEMA = {"type": "object", "properties": {
     "answer": {"type": "string"},
@@ -211,6 +213,18 @@ class Board:
     # The pages of the lesson's material the drawing cites: the only pages a
     # claim may quote.
     material: list[dict] = field(default_factory=list)
+    # What the lesson plan draws, by id, for the narration check: everything drawn
+    # at this step or an earlier one; what the next steps draw, as far ahead as
+    # `drift.narration_lookahead`; and what only later steps draw. Ids only: the
+    # label of a maths line is the next result, which a prediction may still be
+    # waiting for. `universe` is every engine object the plan ever draws, with
+    # its label, for finding a diagram part by name.
+    seen: set[str] = field(default_factory=set)
+    upcoming: set[str] = field(default_factory=set)
+    later: set[str] = field(default_factory=set)
+    universe: dict[str, str] = field(default_factory=dict)
+    # The terms the lesson has explained up to this step, for the level check.
+    defined: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         self.facts = {o["id"]: describe(self.engine, self.state, o) for o in self.objects}
@@ -241,9 +255,34 @@ def board_at(lesson: dict, step: int) -> Board:
     cited = {(src.get("asset_id"), src.get("page"))
              for b in beats for src in (b["beat"].get("sources") or [])}
     pages = [m for m in (lesson.get("material") or []) if (m.get("asset_id"), m.get("page")) in cited]
+    drawn, coming, later, universe = _plan_objects(beats, step, int(tunables.get("drift.narration_lookahead")))
+    defined = [d for b in beats if b["index"] <= step for d in b["beat"].get("defines") or []]
     return Board(title=lesson.get("title", ""), level=lesson.get("level", "beginner"),
                  caption=beat["beat"]["say"], steps_so_far=events, objects=list(seen.values()),
-                 engine=(spec or {}).get("name"), state=state, material=pages)
+                 engine=(spec or {}).get("name"), state=state, material=pages, seen=drawn,
+                 upcoming=coming, later=later, universe=universe, defined=defined)
+
+
+def _plan_objects(beats: list[dict], step: int, lookahead: int):
+    """The lesson plan's engine objects, split by when it draws them: by `step`
+    (and so seen), by the next `lookahead` steps (about to be drawn), and after."""
+    per_beat = {b["index"]: {o["id"]: o.get("text") or "" for f in b["frames"] for o in f["objects"]
+                             if o.get("kind") == "engine"} for b in beats}
+    drawn = {i for k, objs in per_beat.items() if k <= step for i in objs}
+    coming: set[str] = set()
+    later: set[str] = set()
+    for k in sorted(per_beat):
+        if k <= step:
+            continue
+        for oid in per_beat[k]:
+            if oid in drawn or oid in coming:
+                continue
+            if k <= step + lookahead:
+                coming.add(oid)
+            else:
+                later.add(oid)
+    universe = {i: label for objs in per_beat.values() for i, label in objs.items()}
+    return drawn, coming, later - coming, universe
 
 
 def _budget_chars() -> int:
@@ -289,6 +328,12 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
         "lesson.\n"
         "refers_to: the ids of the objects your answer is about, only ids listed on the board. "
         "If the learner selected objects, your answer is about them.\n")
+    system += ("Name only objects listed under 'On the board' or 'Coming next'. An object that is not drawn "
+               "yet is not yours to mention.\n")
+    terms = [t for t in validate.glossary(board.level) if t not in board.defined]
+    if terms:
+        system += ("This learner has not met these terms: " + ", ".join(terms) + ". If you use one, explain "
+                   "it in the same sentence.\n")
     if board.material:
         system += ("claims: each statement you make about the lesson's material is a claim. Give it "
                    "source 'page' with its asset_id, page and a quote copied exactly from that page, "
@@ -303,13 +348,17 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
     chosen = [board.facts[i] for i in selected if i in board.facts]
     pages = [f"[{m.get('asset_id')} p.{m.get('page')}] {str(m.get('text', ''))[:PAGE_CHARS]}"
              for m in board.material]
+    coming = sorted(board.upcoming)
     fixed = (len(board.title) + len(board.caption) + len(question) + sum(len(p) for p in pages)
-             + len(system) // 4)
+             + sum(len(c) + 3 for c in coming) + len(system) // 4)
     steps, others = _fit(board, selected, fixed)
     lines = [f"Lesson: {board.title}",
              f"The step on screen: {board.caption}",
              "What happened so far (computed by the engine):\n- " + "\n- ".join(steps),
              "On the board:\n- " + "\n- ".join([*chosen, *others])]
+    if coming:
+        lines.append("Coming next (the next step draws these; you may mention them as coming):\n- "
+                     + "\n- ".join(coming))
     if chosen:
         lines.append("The learner selected:\n- " + "\n- ".join(chosen))
     if pages:
@@ -322,6 +371,9 @@ def _allowed_numbers(board: Board, question: str) -> set[str]:
     text = " ".join([question, board.caption, *board.steps_so_far, *board.facts.values(),
                      *(o.get("text") or "" for o in board.objects)])
     nums = {_norm(n) for n in _NUMBER.findall(text)}
+    # An answer that says "next we insert 40" is narrating the step after this
+    # one: the number in the id of an object about to be drawn is the plan's.
+    nums |= {_norm(n) for oid in board.upcoming for n in re.findall(r"-?\d+", oid)}
     # Counting words in prose ("two rotations", "step 3") are ordinary speech.
     return nums | {str(n) for n in range(0, 11)}
 
@@ -352,7 +404,30 @@ def checks_for(board: Board, question: str, selected: list[str], data: dict, max
     results.append(drift.focus_check(refers_known, selected))
     results.append(drift.convention_check(answer, board.facts.values()))
     results.append(drift.citation_check(data.get("claims") or [], board.material))
+    results.append(narration_check(board, question, answer, on_topic))
+    results.append(drift.level_check(answer, validate.glossary(board.level), [*board.defined, question]))
     return results
+
+
+def _drawn(board: Board) -> set[str]:
+    """Ids the learner can see or has seen. Positions between the first and last
+    cell of a windowed array are drawn too, as the ellipsis between them."""
+    drawn = set(board.seen) | set(board.facts)
+    cells = [int(i[1:]) for i in drawn if re.fullmatch(r"i\d+", i)]
+    if "ellipsis" in drawn and cells:
+        drawn |= {f"i{k}" for k in range(min(cells), max(cells) + 1)}
+    return drawn
+
+
+def narration_check(board: Board, question: str, answer: str, on_topic: bool = True) -> drift.Result:
+    """Does the answer name only objects that are drawn, or that the next step
+    draws? What the learner named in their question may be said back to them. An
+    answer marked off topic is about nothing on the board, so it names nothing."""
+    if not on_topic:
+        return drift.Result("narration", None, "not checked: the answer is off topic")
+    named = narration.named_objects(board.engine, answer, board.universe)
+    named -= narration.named_objects(board.engine, question, board.universe)
+    return drift.narration_check(named, _drawn(board), board.upcoming, board.later)
 
 
 def check(board: Board, question: str, data: dict, max_words: int) -> list[str]:

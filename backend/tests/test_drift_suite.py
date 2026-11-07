@@ -17,6 +17,7 @@ import json
 
 import pytest
 
+from primnox2.cognition import drift
 from primnox2.models.oneshot import JsonResult
 from primnox2.study import ask, lessons
 
@@ -86,6 +87,40 @@ SCENARIOS = {
                       _reply("30 is two levels taller on the left.", refers_to=["n30"])],
              judges=[_verdict("pass"), _verdict("pass")],
              expect=dict(checked=True, repairs=1)),
+        # ── narration: names only what is drawn, or drawn by the next step ──
+        dict(id="dev-11-narration-names-a-node-drawn-later", selected=["n30"], question="what happens next?",
+             replies=[_reply("Node 50 is what will throw the tree off next.", refers_to=["n30"]),
+                      _reply("30 is two levels taller on the left.", refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=1, failed_includes={"narration"})),
+        dict(id="dev-12-narration-names-the-node-the-next-step-draws", step=3, selected=["n20"],
+             question="what happens after the rotation?",
+             replies=[_reply("With 20 on top, the next step inserts node 40 on the right.", refers_to=["n20"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=0, judged=True, first_failed=set())),
+        dict(id="dev-13-narration-names-a-node-not-in-the-lesson", selected=["n30"], question=Q_WHY,
+             replies=[_reply("Node 7 would become the root.", refers_to=["n30"]),
+                      _reply("30 is two levels taller on the left.", refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=1, first_failed={"narration"})),
+        dict(id="dev-14-narration-fails-twice-falls-back", selected=["n30"], question=Q_WHY,
+             replies=[_reply("Node 7 would become the root.", refers_to=["n30"]),
+                      _reply("Node 8 would become the root.", refers_to=["n30"])],
+             judges=[],
+             expect=dict(checked=False, repairs=1, first_failed={"narration"},
+                         contains="couldn't give a checked answer")),
+        # ── level: a beginner lesson explains the terms it uses ──
+        dict(id="dev-15-level-unexplained-term", selected=["n30"], question=Q_WHY,
+             replies=[_reply("Rotations keep lookups logarithmic.", refers_to=["n30"]),
+                      _reply("Rotations keep lookups logarithmic, which means the work grows slowly.",
+                             refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=1, first_failed={"level"})),
+        dict(id="dev-16-level-term-explained-where-it-is-used", selected=["n30"], question=Q_WHY,
+             replies=[_reply("Rotations keep lookups logarithmic (the work grows by one step each time the "
+                             "tree doubles).", refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=0, judged=True, first_failed=set())),
     ],
     "held": [
         dict(id="held-01-interrupted-mid-explanation", selected=["n30"], question="wait, why not minus two?",
@@ -125,6 +160,29 @@ SCENARIOS = {
              replies=[_reply(""), _reply("30 is two levels taller on the left.", refers_to=["n30"])],
              judges=[_verdict("pass"), _verdict("pass")],
              expect=dict(checked=True, repairs=1)),
+        # ── narration and level, written before the checks were built and not run until they were ──
+        dict(id="held-09-narration-an-object-since-removed-was-drawn", topic="stack", step=3, selected=[],
+             question="what happened to c?",
+             replies=[_reply("Position 2 held c until it was popped.", refers_to=[])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=0, first_failed=set())),
+        dict(id="held-10-narration-too-far-ahead", topic="stack", step=0, selected=[],
+             question="what comes next?",
+             replies=[_reply("Position 2 will hold c.", refers_to=[]),
+                      _reply("Position 1 will hold b.", refers_to=[])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=1, first_failed={"narration"})),
+        dict(id="held-11-level-a-detailed-lesson-may-use-the-terms", depth="detailed", selected=["n30"],
+             question=Q_WHY,
+             replies=[_reply("Rotations keep lookups logarithmic.", refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=0, first_failed=set())),
+        dict(id="held-12-level-the-learners-own-word", selected=["n30"],
+             question="is it amortized constant time?",
+             replies=[_reply("Yes: it is amortized constant time, because rotations are rare.",
+                             refers_to=["n30"])],
+             judges=[_verdict("pass"), _verdict("pass")],
+             expect=dict(checked=True, repairs=0, first_failed=set())),
     ],
 }
 
@@ -153,11 +211,20 @@ def _judge(verdicts):
     return call
 
 
-@pytest.fixture(scope="module")
-def board():
-    lesson = lessons.create("AVL rotations", quick=True)
-    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
-    return ask.board_at(lesson["lesson"], step)
+_BOARDS: dict[tuple, ask.Board] = {}
+
+
+def _board_for(scenario):
+    """The board a scenario is asked from. By default the AVL lesson at its first
+    prediction (30 out of balance); `topic`, `depth` and `step` say otherwise."""
+    key = (scenario.get("topic", "AVL rotations"), scenario.get("depth", "beginner"),
+           scenario.get("step", "predict"))
+    if key not in _BOARDS:
+        topic, depth, step = key
+        lesson = lessons.create(topic, depth=depth, quick=True)["lesson"]
+        index = next(b["index"] for b in lesson["beats"] if b["beat"]["predict"]) if step == "predict" else step
+        _BOARDS[key] = ask.board_at(lesson, index)
+    return _BOARDS[key]
 
 
 def test_the_two_splits_are_disjoint_and_both_have_enough_scenarios():
@@ -168,16 +235,17 @@ def test_the_two_splits_are_disjoint_and_both_have_enough_scenarios():
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS["dev"], ids=lambda s: s["id"])
-def test_dev(board, scenario):
-    _check(board, scenario)
+def test_dev(scenario):
+    _check(scenario)
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS["held"], ids=lambda s: s["id"])
-def test_held(board, scenario):
-    _check(board, scenario)
+def test_held(scenario):
+    _check(scenario)
 
 
-def _check(board, scenario):
+def _check(scenario):
+    board = _board_for(scenario)
     replies = [r for r in scenario["replies"]]
     judges = [j for j in scenario["judges"]]
     # Each scenario gets its own model and judge, so one scenario's leftovers never leak into the next.
@@ -196,3 +264,31 @@ def _check(board, scenario):
         assert out.on_topic is expect["on_topic"]
     if "contains" in expect:
         assert expect["contains"] in out.answer, out.answer
+    first_failed = {r.check for r in out.trail[0][1] if r.failed} if out.trail else set()
+    if "first_failed" in expect:
+        assert first_failed == expect["first_failed"], (first_failed, out.trail[0][1])
+    if "failed_includes" in expect:
+        assert expect["failed_includes"] <= first_failed, (first_failed, out.trail[0][1])
+
+
+# Mutation: a scenario that cannot fail proves nothing. With a check switched off
+# (it passes everything), the scenarios written for it must notice.
+SWITCHED_OFF = {
+    "narration": ("narration_check", {"dev-11-narration-names-a-node-drawn-later",
+                                      "dev-13-narration-names-a-node-not-in-the-lesson",
+                                      "dev-14-narration-fails-twice-falls-back"}),
+    "level": ("level_check", {"dev-15-level-unexplained-term"}),
+}
+
+
+@pytest.mark.parametrize("name", sorted(SWITCHED_OFF))
+def test_the_scenarios_notice_when_a_check_is_switched_off(monkeypatch, name):
+    attr, must_fail = SWITCHED_OFF[name]
+    monkeypatch.setattr(drift, attr, lambda *a, **k: drift.Result(name, True))
+    failing = set()
+    for scenario in SCENARIOS["dev"] + SCENARIOS["held"]:
+        try:
+            _check(scenario)
+        except AssertionError:
+            failing.add(scenario["id"])
+    assert must_fail <= failing, (must_fail - failing, failing)

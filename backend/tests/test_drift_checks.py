@@ -58,6 +58,92 @@ def test_an_empty_or_long_answer_fails_format():
     assert drift.format_check("A short answer.", 90).passed
 
 
+# ── narration and level ──────────────────────────────────────────────────────
+DRAWN = {"n10", "n20", "n30"}
+
+
+def test_a_reply_that_names_only_drawn_objects_passes_narration():
+    assert drift.narration_check({"n20", "n30"}, DRAWN, upcoming=set()).passed is True
+    assert drift.narration_check(set(), DRAWN, upcoming=set()).passed is True
+
+
+def test_naming_the_object_that_is_about_to_be_drawn_passes_narration():
+    assert drift.narration_check({"n30", "n40"}, DRAWN, upcoming={"n40"}).passed is True
+
+
+def test_naming_an_object_drawn_later_fails_and_says_it_comes_later():
+    r = drift.narration_check({"n35"}, DRAWN, upcoming={"n40"}, later={"n35", "n50"})
+    assert r.failed and r.check == "narration"
+    assert "n35" in r.detail and "later in the lesson" in r.detail
+    assert "n40" in r.detail                       # what it may name instead is in the repair
+
+
+def test_naming_an_object_the_lesson_never_draws_fails_and_says_so():
+    r = drift.narration_check({"n99"}, DRAWN, upcoming=set(), later={"n50"})
+    assert r.failed and "n99" in r.detail and "not part of this lesson" in r.detail
+
+
+def test_both_kinds_of_miss_are_named_together_and_in_a_stable_order():
+    r = drift.narration_check({"n99", "n50", "n35"}, DRAWN, upcoming=set(), later={"n35", "n50"})
+    assert r.detail.index("n35") < r.detail.index("n50") < r.detail.index("n99")
+
+
+GLOSSARY = ("amortized", "logarithmic", "invariant", "big o", "np-hard")
+
+
+def test_a_term_from_the_level_glossary_that_is_not_explained_fails_level():
+    r = drift.level_check("Rotations keep the height logarithmic.", GLOSSARY)
+    assert r.failed and r.check == "level"
+    assert "logarithmic" in r.detail and "explain" in r.detail
+
+
+@pytest.mark.parametrize("reply", [
+    "Rotations keep the height logarithmic (it grows by one level each time the keys double).",
+    "Rotations keep the height logarithmic, which means it grows slowly as keys are added.",
+    "Rotations keep the height logarithmic, i.e. slow-growing.",
+    "Logarithmic: the height grows slowly while the keys grow fast.",
+    "Logarithmic growth is when each doubling adds only one step.",
+    "This is called logarithmic growth, and it is why the tree stays quick.",
+    "Rotations keep the height logarithmic - slow-growing as keys are added.",
+])
+def test_a_term_explained_where_it_is_used_passes_level(reply):
+    assert drift.level_check(reply, GLOSSARY).passed is True
+
+
+def test_a_term_the_lesson_or_the_learner_already_has_is_not_new():
+    assert drift.level_check("It stays logarithmic.", GLOSSARY, known=["logarithmic"]).passed is True
+    assert drift.level_check("It stays logarithmic.", GLOSSARY, known=["why is it logarithmic?"]).passed is True
+    assert drift.level_check("It stays logarithmic.", GLOSSARY, known=["a logarithmic cost"]).passed is True
+    assert drift.level_check("It stays logarithmic.", GLOSSARY, known=["linear"]).failed
+
+
+def test_only_the_unexplained_terms_are_named():
+    r = drift.level_check("It is amortized (averaged over many inserts), and logarithmic.", GLOSSARY)
+    assert r.failed and "logarithmic" in r.detail and "amortized" not in r.detail
+
+
+def test_a_term_is_a_whole_word_whatever_the_case_or_hyphen():
+    assert drift.level_check("The big opening is wide.", GLOSSARY).passed is True
+    assert drift.level_check("Big O is how we count steps.", GLOSSARY).failed is False   # explained: "is how"
+    assert drift.level_check("Sorting that is NP-hard is slow.", GLOSSARY).failed
+    assert drift.level_check("Logarithmicity is not a word.", GLOSSARY).passed is True
+
+
+def test_a_level_with_no_glossary_is_recorded_as_not_checked_rather_than_passed():
+    r = drift.level_check("Logarithmic, amortized, invariant.", ())
+    assert r.passed is None and not r.failed and "no glossary" in r.detail
+
+
+def test_narration_and_level_are_recorded_like_the_other_rule_checks():
+    assert {"narration", "level"} <= set(drift.RULE_CHECKS) and {"narration", "level"} <= set(drift.CHECKS)
+    lesson_id = lessons.create("AVL rotations", quick=True)["id"]
+    now = service.now_ms()
+    assert drift.record("lesson", lesson_id, "sb_n", 0, [drift.Result("narration", False, "x"),
+                                                         drift.Result("level", True)], now_ms=now) == 2
+    counts = drift.summary(30, now_ms=now)["checks"]
+    assert counts["narration"]["failed"] >= 1 and counts["level"]["passed"] >= 1
+
+
 # ── judges ───────────────────────────────────────────────────────────────────
 def _judge(data=None, error=None, raises=None):
     def call(messages, schema, **kw):

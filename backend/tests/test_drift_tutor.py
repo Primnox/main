@@ -107,6 +107,77 @@ def test_a_quote_that_is_not_on_its_page_is_repaired(board):
     assert "is not on that page" in model.calls[1][1][-1]["content"]
 
 
+# ── narration and level ──────────────────────────────────────────────────────
+@pytest.fixture()
+def rotation_board():
+    """After the first rotation: 10, 20 and 30 are drawn, and the next step draws 40."""
+    return ask.board_at(lessons.create("AVL rotations", quick=True)["lesson"], 3)
+
+
+def failed_on(out, attempt):
+    return {r.check for n, results in out.trail if n == attempt for r in results if r.failed}
+
+
+def test_a_reply_that_names_an_object_not_drawn_yet_is_repaired_and_the_repair_names_it(board):
+    judge = Judge(("pass", "ok"), ("pass", "ok"))
+    out, model = run(board, reply("Node 7 would be the new root.", refers_to=["n30"]),
+                     reply("Node 30 is two levels taller on the left.", refers_to=["n30"]), judge=judge)
+    assert out.checked and out.repairs == 1
+    assert failed_on(out, 0) == {"narration"}                  # nothing else was wrong with it
+    fix = model.calls[1][1][-1]["content"]
+    assert "n7" in fix and "not part of this lesson" in fix
+    assert len(judge.asked) == 2                               # only the second reply reached the judges
+
+
+def test_a_reply_about_an_object_the_lesson_draws_later_is_told_when_it_comes(board):
+    out, model = run(board, reply("Node 50 will be the problem next.", refers_to=["n30"]),
+                     reply("Node 30 is two levels taller on the left.", refers_to=["n30"]))
+    assert out.checked and out.repairs == 1 and "narration" in failed_on(out, 0)
+    assert "later in the lesson" in model.calls[1][1][-1]["content"]
+
+
+def test_a_reply_that_names_the_next_object_to_be_drawn_is_shown_on_the_first_attempt(rotation_board):
+    out, model = run(rotation_board, reply("20 is on top now; next we insert node 40.", refers_to=["n20"]),
+                     selected=("n20",))
+    assert out.checked and out.judged and out.repairs == 0 and len(model.calls) == 1
+    assert failed_on(out, 0) == set()
+
+
+def test_the_next_step_of_the_lesson_is_named_in_the_prompt_the_model_is_given(rotation_board):
+    _, model = run(rotation_board, reply("20 is on top now.", refers_to=["n20"]), selected=("n20",))
+    user = model.calls[0][1][1]["content"]
+    assert "Coming next" in user and "n40" in user.split("Coming next")[1]
+
+
+def test_a_term_the_reply_leans_on_without_explaining_is_repaired_and_the_repair_names_the_term(board):
+    out, model = run(board, reply("Rotations keep lookups logarithmic.", refers_to=["n30"]),
+                     reply("Rotations keep lookups logarithmic, which means the work grows slowly.",
+                           refers_to=["n30"]))
+    assert out.checked and out.repairs == 1 and failed_on(out, 0) == {"level"}
+    fix = model.calls[1][1][-1]["content"]
+    assert "logarithmic" in fix and "explain" in fix
+
+
+def test_a_reply_that_fails_narration_twice_ends_in_the_boards_facts(board):
+    out, model = run(board, reply("Node 7 is the root.", refers_to=["n30"]),
+                     reply("Node 8 is the root.", refers_to=["n30"]), retries=1)
+    assert not out.checked and out.repairs == 1 and len(model.calls) == 2
+    assert board.facts["n30"] in out.answer and "couldn't give a checked answer" in out.answer
+
+
+def test_with_no_repairs_a_reply_that_fails_level_goes_straight_to_the_facts(board):
+    out, model = run(board, reply("Rotations keep lookups logarithmic.", refers_to=["n30"]), retries=0)
+    assert not out.checked and out.repairs == 0 and len(model.calls) == 1
+    assert board.facts["n30"] in out.answer
+
+
+def test_both_new_checks_are_in_the_trail_of_every_attempt(board):
+    out, _ = run(board, reply("Node 7 is the root.", refers_to=["n30"]),
+                 reply("Node 30 is two levels taller on the left.", refers_to=["n30"]))
+    for _, results in out.trail:
+        assert {"narration", "level"} <= {r.check for r in results}
+
+
 # ── judges ───────────────────────────────────────────────────────────────────
 def test_a_judge_that_says_the_answer_is_off_the_question_is_repaired_with_its_reason(board):
     judge = Judge(("fail", "It explains balance, not the rotation."), ("pass", "ok"),
@@ -172,3 +243,25 @@ def test_asking_a_lesson_writes_each_attempt_and_the_summary_counts_them(monkeyp
     summary = TestClient(app).get("/drift/summary?days=30").json()
     assert summary["checks"]["grounded"]["failed"] >= 1
     assert summary["checks"]["answers"]["not_judged"] >= 1
+
+
+def test_narration_and_level_are_written_for_each_attempt_of_a_question_asked_of_a_lesson(monkeypatch):
+    lesson = lessons.create("AVL rotations", quick=True)
+    step = next(b["index"] for b in lesson["lesson"]["beats"] if b["beat"]["predict"])
+    model = Script(reply("Node 7 is the root, and it is logarithmic.", refers_to=["n30"]),
+                   reply("Node 30 is two levels taller on the left.", refers_to=["n30"]))
+    monkeypatch.setattr(ask.oneshot, "complete_json",
+                        lambda messages, schema, **kw: model(messages, schema, **kw)
+                        if schema is ask.ASK_SCHEMA else JsonResult(None, "judge off", "", 1, 1, "fake"))
+    branch = lessons.ask(lesson["id"], "why +2?", ["n30"], step)
+    rows = db.connect().execute(
+        "SELECT attempt, check_name, passed, detail FROM drift_checks WHERE scope_id = ? AND turn_id = ?"
+        " AND check_name IN ('narration', 'level')", (lesson["id"], branch["id"])).fetchall()
+    got = {(r["attempt"], r["check_name"]): r["passed"] for r in rows}
+    assert got == {(0, "narration"): 0, (0, "level"): 0, (1, "narration"): 1, (1, "level"): 1}
+    assert any("n7" in r["detail"] for r in rows if r["check_name"] == "narration")
+    assert branch["checked"] is True
+    app = FastAPI()
+    app.include_router(routes.router)
+    checks = TestClient(app).get("/drift/summary?days=30").json()["checks"]
+    assert checks["narration"]["failed"] >= 1 and checks["level"]["failed"] >= 1

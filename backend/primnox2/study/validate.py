@@ -38,6 +38,14 @@ ADVANCED_TERMS = (
 )
 
 
+def glossary(level: str) -> tuple[str, ...]:
+    """The terms a lesson at this level must explain before leaning on them.
+    One list for both readers: the plan validator below and the tutor's reply
+    check (cognition/drift.level_check), so a term that is plain in the captions
+    is not suddenly jargon in the answer. A detailed lesson has none."""
+    return ADVANCED_TERMS if level == "beginner" else ()
+
+
 @dataclass(frozen=True)
 class Finding:
     rule: str          # schema | engine | steps | shape | reference | citation | narration | level | predict
@@ -264,7 +272,7 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         defined.update(beat.defines)
         if plan.level == "beginner":
             said = beat.say.lower()
-            for term in ADVANCED_TERMS:
+            for term in glossary(plan.level):
                 if re.search(rf"\b{re.escape(term)}\b", said) and term not in defined:
                     add(Finding("level", f"Beat {n} uses {term!r} in a beginner lesson without "
                                          f"explaining it. Explain it and add it to 'defines', "
