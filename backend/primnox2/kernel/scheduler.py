@@ -726,7 +726,14 @@ class Scheduler:
             # The tool-block wording is kept for the case it was written for —
             # markup came through and the filter correctly withheld all of it
             # (measured on qwen2.5:7b, 2 of 8 turns).
-            if "".join(raw_total).strip():
+            #
+            # Only the LAST call decides it. Every earlier call in a turn that
+            # got here was a tool call, so the turn's raw text always holds
+            # markup: measured on the edited Gemma 4 E2B, launch_app and
+            # list_windows ran, the third call sent nothing back, and the turn
+            # blamed an unfinished tool call that was never written.
+            last = raw_total[-1] if raw_total else ""
+            if last.strip():
                 message = ("The model replied with an unfinished tool call and no "
                            "text. Nothing was lost — try again.")
                 reason = "markup only, no prose"
@@ -761,9 +768,9 @@ class Scheduler:
             # with the server log showing nothing but a 200 on POST /turns,
             # which makes the one failure worth investigating invisible.
             _routing_log.warning("turn %s produced no visible text (%s) after "
-                                 "%d model call(s) via %s",
+                                 "%d model call(s) via %s; last call sent %s",
                                  turn_id, reason, totals.get("model_calls", 0),
-                                 totals.get("model") or "unknown model")
+                                 totals.get("model") or "unknown model", _reply_shape(last))
             turns.fail(turn_id, "empty_reply", message, retryable=True)
             self._finish(job["id"], "failed", error=reason)
             return
@@ -1205,6 +1212,17 @@ def _gateway_dashboard() -> str:
         base = ""
     root = base.rstrip("/").removesuffix("/v1") or "http://127.0.0.1:20128"
     return f"{root}/dashboard"
+
+
+def _reply_shape(reply: str) -> str:
+    """What a model call sent back, for the server log, without its words — a
+    reply can quote the user. Enough to tell "sent nothing" from "half a tool
+    block", which is the difference between a model that gave up and one that
+    lost track of the tool protocol."""
+    if not reply:
+        return "0 characters"
+    block = "an opened tool block" if "<tool" in reply else "no tool block"
+    return f"{len(reply)} characters, {block}"
 
 
 def _served_locally() -> bool:
