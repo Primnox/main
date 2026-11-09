@@ -547,38 +547,128 @@ class OpenAICompatProvider:
             )
 
         read_timeout, deadline = self._timeouts()
+
+        def open_stream(body: dict):
+            try:
+                return urllib.request.urlopen(request(body), timeout=read_timeout)
+            except urllib.error.HTTPError as exc:
+                # A model with no thinking mode refuses any `think` (400 "does
+                # not support thinking"). The setting is global, the model is
+                # not, so that model is asked again without it rather than
+                # failing the turn.
+                if exc.code != 400 or "think" not in body:
+                    raise
+                body.pop("think")
+                return urllib.request.urlopen(request(body), timeout=read_timeout)
+
+        resp = open_stream(payload)
+        first: dict | None = None
+        while True:
+            delivered = False
+            final: dict = {}
+            with resp:
+                for raw in _bounded_stream(resp, deadline):
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line:
+                        continue
+                    try:
+                        chunk = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if chunk.get("error"):
+                        raise RuntimeError(f"ollama: {chunk['error']}")
+                    message = chunk.get("message") or {}
+                    if message.get("thinking") and on_thinking is not None:
+                        on_thinking(message["thinking"])
+                    if message.get("content"):
+                        delivered = True
+                        yield message["content"]
+                    for call in message.get("tool_calls") or ():
+                        block = _native_call_as_block(call)
+                        if block:
+                            delivered = True
+                            yield block
+                    if chunk.get("done"):
+                        final = chunk
+                        break
+            if usage is not None and final:
+                if first is None:
+                    usage["input_tokens"] = final.get("prompt_eval_count")
+                    usage["output_tokens"] = final.get("eval_count")
+                else:
+                    # Both asks were really run, so both are what the turn cost.
+                    usage["input_tokens"] = ((first.get("prompt_eval_count") or 0)
+                                             + (final.get("prompt_eval_count") or 0))
+                    usage["output_tokens"] = ((first.get("eval_count") or 0)
+                                              + (final.get("eval_count") or 0))
+                usage["model"] = final.get("model")
+            if first is not None or delivered or not final.get("eval_count"):
+                return
+
+            # Tokens were generated and none arrived: the model wrote its call
+            # in its own native tokens, and Ollama's parser took them out of
+            # the text and dropped them because the request named no tools.
+            # Measured on the edited Gemma 4 E2B, after launch_app and
+            # list_windows: 49-51 tokens, nothing delivered, 5 of 5 at
+            # temperature 0. Asked again with the names attached, the same
+            # prompt returned control_window on the right window.
+            #
+            # Only asked again, never asked this way first: attaching tools
+            # changes every reply (calls 1 and 2 of the same turn went native
+            # and call 1 stopped thinking), and only the empty one needs it.
+            # Names only — the system prompt already teaches the arguments, and
+            # full schemas cost +6,900 prompt tokens to the names' +985.
+            names = _offered_tool_names(messages)
+            if not names:
+                return
+            first = final
+            log.warning("ollama: %s generated %s tokens and delivered none; asking "
+                        "again with %d tool names", payload["model"],
+                        final.get("eval_count"), len(names))
+            payload["tools"] = [{"type": "function", "function": {
+                "name": name, "description": "",
+                "parameters": {"type": "object", "properties": {}}}} for name in names]
+            try:
+                resp = open_stream(payload)
+            except urllib.error.HTTPError as exc:
+                # A recovery attempt must leave the turn where the first ask
+                # left it: a model with no tool support refuses `tools` (400).
+                log.warning("ollama: %s refused the tool names (HTTP %s)", payload["model"], exc.code)
+                return
+
+
+_OFFERED_TOOL = re.compile(r'<tool\s+name="([A-Za-z0-9_]+)"')
+
+
+def _offered_tool_names(messages: list[dict]) -> list[str]:
+    """The tools a request's system prompt teaches, in order, once each.
+
+    A prompt that offers tools shows the grammar with `<tool name="…">`
+    examples (56 of them in the chat prompt measured); a judge or summariser
+    shows none, so it is never asked again with tools it was not offered."""
+    system = "\n".join(m["content"] for m in messages
+                       if m.get("role") == "system" and isinstance(m.get("content"), str))
+    return list(dict.fromkeys(_OFFERED_TOOL.findall(system)))
+
+
+def _native_call_as_block(call: dict) -> str:
+    """A native tool call from Ollama, in the grammar the runtime reads.
+
+    The runtime parses one form of call, from the text. Rewriting a native
+    call into that form here means everything downstream — parsing, the
+    stream filter, the turn's raw text, the history the next call sees — is
+    the same as for a call the model wrote out itself."""
+    function = call.get("function") or {}
+    name = function.get("name")
+    if not name:
+        return ""
+    arguments = function.get("arguments")
+    if isinstance(arguments, str):
         try:
-            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
-        except urllib.error.HTTPError as exc:
-            # A model with no thinking mode refuses any `think` (400 "does not
-            # support thinking"). The setting is global, the model is not, so
-            # that model is asked again without it rather than failing the turn.
-            if exc.code != 400 or "think" not in payload:
-                raise
-            payload.pop("think")
-            resp = urllib.request.urlopen(request(payload), timeout=read_timeout)
-        with resp:
-            for raw in _bounded_stream(resp, deadline):
-                line = raw.decode("utf-8", "replace").strip()
-                if not line:
-                    continue
-                try:
-                    chunk = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if chunk.get("error"):
-                    raise RuntimeError(f"ollama: {chunk['error']}")
-                message = chunk.get("message") or {}
-                if message.get("thinking") and on_thinking is not None:
-                    on_thinking(message["thinking"])
-                if message.get("content"):
-                    yield message["content"]
-                if chunk.get("done"):
-                    if usage is not None:
-                        usage["input_tokens"] = chunk.get("prompt_eval_count")
-                        usage["output_tokens"] = chunk.get("eval_count")
-                        usage["model"] = chunk.get("model")
-                    return
+            arguments = json.loads(arguments)
+        except json.JSONDecodeError:
+            return f'<tool name="{name}">\n{arguments}\n</tool>'
+    return f'<tool name="{name}">\n{json.dumps(arguments or {}, ensure_ascii=False)}\n</tool>'
 
 
 def _absorb_usage(sink: dict, reported: dict) -> None:

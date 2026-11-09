@@ -82,6 +82,12 @@ def _variant_patterns() -> list[re.Pattern]:
             re.compile(rf"<({alternation})\s*>\s*(\{{.*?\}})\s*</\1\s*>", re.S),
             # run_python({…}) — function-call syntax.
             re.compile(rf"\b({alternation})\s*\(\s*(\{{.*?\}})\s*\)", re.S),
+            # Qwen's wrapper fused onto this grammar's block, the `<` lost in
+            # the join. Measured 2026-11-08 on TwIL-8B, 3 of 3:
+            #   <tool_call>tool name="list_apps">{"query": "music"}</tool></tool_call>
+            # Nothing ran and the reply on screen was `</tool_call>`.
+            re.compile(rf'<tool_call>\s*<?tool\s+name="({alternation})"\s*>(.*?)</tool>(?:\s*</tool_call>)?',
+                       re.S),
         ]
         _VARIANT_NAMES[:] = names
     return _VARIANTS
@@ -126,6 +132,10 @@ class StreamFilter:
         # the next `})` that may never arrive — which would eat the rest of
         # the answer.
         self._CLOSE: dict[str, "str | tuple[str, ...]"] = {"<tool": "</tool>", "<plan": "</plan>"}
+        # Qwen's wrapper (see _parse_qwen_call). It closes with its own tag, or
+        # with `</tool>` when it wraps this grammar's block — the stray
+        # `</tool_call>` after that is then stripped as a bare closer.
+        self._CLOSE["<tool_call>"] = ("</tool_call>", "</tool>")
         for name in tool_names():
             self._CLOSE[f"<{name}>"] = f"</{name}>"
             self._CLOSE[f"{name}({{"] = "})"
@@ -183,7 +193,15 @@ class StreamFilter:
                 self._buf = self._buf[i + len(closer):]
                 continue
             if hits:
-                i, opener = min(hits)
+                # At the same position the longer opener wins: `<tool_call>`
+                # also starts with `<tool`, and taken as `<tool` it waits for a
+                # `</tool>` that Qwen's own shape never writes.
+                i, opener = min(hits, key=lambda h: (h[0], -len(h[1])))
+                if any(len(o) > len(self._buf) - i and o.startswith(self._buf[i:]) for o in self._OPEN):
+                    # Too early to tell: `<tool` may still become `<tool_call>`.
+                    out.append(self._buf[:i])
+                    self._buf = self._buf[i:]
+                    return "".join(out)
                 out.append(self._buf[:i])
                 self._buf = self._buf[i + len(opener):]
                 self._closing = self._CLOSE[opener]
@@ -215,7 +233,9 @@ class StreamFilter:
         An unterminated block is protocol junk rather than prose, and showing
         it would leak markup at the exact moment the model misbehaved.
         """
-        out = "" if self._closing else self._buf
+        # A held opener (`<tool`, kept back in case it became `<tool_call>`)
+        # opened a block as surely as one already acted on.
+        out = "" if self._closing or self._buf.startswith(self._OPEN) else self._buf
         self._buf = ""
         return out
 
@@ -860,6 +880,9 @@ def parse_call(text: str) -> dict | None:
         dsml = _parse_dsml(text)
         if dsml is not None:
             return dsml
+        qwen = _parse_qwen_call(text)
+        if qwen is not None:
+            return qwen
     if not matches:
         matches = [m for m in (p.search(text) for p in _variant_patterns()) if m]
     if not matches:
@@ -930,6 +953,34 @@ def _parse_dsml(text: str) -> dict | None:
         except json.JSONDecodeError:
             arguments[name] = raw
     return {"name": m.group(1), "arguments": arguments}
+
+
+# Qwen's own tool-call markup, which Qwen fine-tunes (TwIL-8B) reach for when
+# they leave this grammar: {"name": …, "arguments": {…}} inside <tool_call>,
+# the arguments sometimes a JSON string rather than an object.
+_QWEN_CALL = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.S)
+_QWEN_TAG = re.compile(r"</?tool_call>")
+
+
+def _parse_qwen_call(text: str) -> dict | None:
+    m = _QWEN_CALL.search(text or "")
+    if not m:
+        return None
+    try:
+        call = json.loads(m.group(1), strict=False)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(call, dict) or call.get("name") not in tool_names():
+        return None
+    arguments = call.get("arguments", call.get("parameters", {}))
+    if isinstance(arguments, str):
+        try:
+            arguments = json.loads(arguments, strict=False)
+        except json.JSONDecodeError:
+            return None
+    if not isinstance(arguments, dict):
+        return None
+    return {"name": call["name"], "arguments": arguments}
 
 
 def _looks_complete(body: str) -> bool:
@@ -1059,6 +1110,8 @@ def visible_text(text: str) -> str:
     without = _PLAN_BLOCK.sub("", without)
     without = _DSML_INVOKE.sub("", without)
     without = _DSML_ANY.sub("", without)
+    without = _QWEN_CALL.sub("", without)
+    without = _QWEN_TAG.sub("", without)
     return without.strip()
 
 
