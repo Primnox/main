@@ -792,9 +792,16 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # unset or unrecognised profile name degrades to the normal active
     # provider (`routing.head_candidate_for()`), never a 400.
     model_profile = (body.get("model_profile") or "").strip() or None
-    scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text,
-                       "model_profile": model_profile})
+    payload = {"conversation_id": conversation_id, "text": text, "model_profile": model_profile}
+    # Spoken, not typed (voice/): which language it was, so the reply can be
+    # told the words came through speech recognition. Only known fields pass.
+    voice = body.get("voice")
+    if isinstance(voice, dict):
+        from .voice import languages as voice_languages
+        if voice_languages.get(voice.get("language")):
+            payload["voice"] = {"language": voice_languages.get(voice["language"]).code,
+                                "uncertain": bool(voice.get("uncertain"))}
+    scheduler.enqueue(turn["turn_id"], "chat.reply", payload)
     return turn
 
 

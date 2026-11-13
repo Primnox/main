@@ -564,6 +564,11 @@ def system_prompt(*, incognito: bool = False,
     # prompt every minute, and a provider's prompt cache with it.
     today = datetime.now().astimezone()
     prompt += f"\n\nToday is {today.strftime('%A %d %B %Y')} (UTC{today.strftime('%z')[:3]}:{today.strftime('%z')[3:]})."
+    # The person may speak or type any Indian language; Primnox answers in
+    # English (voice/). The scheduler holds a reply in another script to this
+    # once, unless a translation was asked for.
+    prompt += ("\n\nAlways reply in English, whatever language the user writes or speaks, unless they "
+               "ask for a translation or for text in another language.")
 
     # The same boundary the desktop tools carry, for text that comes from
     # other people: a web page, an email, a Slack message, a Notion page. Said

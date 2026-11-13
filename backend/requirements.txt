@@ -65,3 +65,10 @@ uiautomation; sys_platform == "win32"
 comtypes; sys_platform == "win32"
 Pillow
 mss
+
+# Voice (primnox2/voice/): Whisper names the spoken language and transcribes
+# English and the major Indian languages; Moonshine Streaming (in transformers
+# from 5.x) is the English engine. Qwen3-TTS is NOT here: it pins transformers
+# 4.57.3, so scripts/setup_voice.py gives it its own environment.
+faster-whisper
+soundfile

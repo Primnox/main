@@ -242,3 +242,86 @@ def test_the_worker_protocol(tmp_path, monkeypatch):
         assert tts.speak("again")[:4] == b"RIFF"          # the worker survives a failed request
     finally:
         tts.shutdown()
+
+
+# ── replies in English ───────────────────────────────────────────────────────
+def _final_text(conversation_id: str, turn_id: str) -> str:
+    from primnox2.chat import turns
+    row = next(t for t in turns.get_history(conversation_id) if t["turn_id"] == turn_id)
+    return (row.get("assistant_message") or {}).get("text") or ""
+
+
+def test_a_reply_in_hindi_is_asked_once_for_english(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted("पानी उबलने का तापमान 100 डिग्री सेल्सियस होता है।", "Water boils at 100 degrees Celsius.")
+    tid = run_turn(conversation, "पानी किस तापमान पर उबलता है?")
+    assert wait_for_turn(tid) == "completed"
+    assert _final_text(conversation, tid) == "Water boils at 100 degrees Celsius." and state["n"] == 2
+
+
+@pytest.mark.parametrize("request_text, reply", [
+    ("translate 'good morning' into Tamil", "காலை வணக்கம்"),
+    ("how do I write thank you in Hindi?", "धन्यवाद (dhanyavaad)"),
+    ("what does this mean?", 'It means "मैं ठीक हूँ" — I am fine.'),      # quoting is fine
+    ("hello", "Hi! What can I do for you?"),
+])
+def test_replies_that_are_english_or_were_asked_for_are_left_alone(conversation, scripted, request_text, reply):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(reply)
+    tid = run_turn(conversation, request_text)
+    assert wait_for_turn(tid) == "completed"
+    assert _final_text(conversation, tid) == reply and state["n"] == 1
+
+
+def test_a_spoken_turn_tells_the_model_the_language(conversation, monkeypatch):
+    from conftest import wait_for_turn
+    from primnox2.chat import turns
+    from primnox2.kernel import scheduler as scheduler_module
+    from primnox2.models import gateway
+    seen = []
+
+    def fake_stream(messages, usage=None, scrub_map=None, on_thinking=None, route=None,
+                    override_profile=None, on_wait=None):
+        seen.append(messages)
+        yield "Sure, your reminder is set."
+
+    monkeypatch.setattr(gateway, "stream_completion", fake_stream)
+    turn = turns.create_turn(conversation, "நாளை காலை ஒன்பது மணிக்கு நினைவூட்டு")
+    scheduler_module.enqueue(turn["turn_id"], "chat.reply", {
+        "conversation_id": conversation, "text": "நாளை காலை ஒன்பது மணிக்கு நினைவூட்டு",
+        "voice": {"language": "ta", "uncertain": False}})
+    assert wait_for_turn(turn["turn_id"]) == "completed"
+    system = seen[0][0]["content"]
+    assert "spoken in Tamil and written down by speech recognition" in system
+    assert "Always reply in English" in system
+
+
+def test_http_turns_keep_only_known_voice_fields(client, monkeypatch):
+    from primnox2.kernel import scheduler as scheduler_module
+    captured = {}
+    monkeypatch.setattr(scheduler_module, "enqueue", lambda tid, kind, payload: captured.update(payload))
+    conv = client.post("/conversations", json={"title": "v"}).json()["id"]
+    client.post(f"/conversations/{conv}/turns", json={"text": "hi", "voice": {"language": "TE", "uncertain": 1, "x": 9}})
+    assert captured["voice"] == {"language": "te", "uncertain": True}
+    captured.clear()
+    client.post(f"/conversations/{conv}/turns", json={"text": "hi", "voice": {"language": "klingon"}})
+    assert captured["text"] == "hi" and "voice" not in captured
+
+
+def test_a_question_to_the_user_is_asked_in_english():
+    """free/gemini-3.8-flash asked its follow-up question in Tamil."""
+    from primnox2.tools import runtime
+    from primnox2.tools.registry import ToolContext
+    ctx = ToolContext(job_id="job_test", turn_id=None, conversation_id=None)
+    out = runtime.execute("ask_user", {"question": "நாளைக்கு ஒரு பணியைச் சேர்க்கவா?",
+                                       "options": ["ஆம்", "இல்லை"]}, ctx)
+    assert out["status"] == "error" and "Ask again in English" in out["output"]
+
+
+def test_a_reply_still_not_in_english_after_the_check_is_translated(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    state = scripted("पानी 100 डिग्री पर उबलता है।", "जी, पानी 100 डिग्री सेल्सियस पर उबलता है।",
+                     "Water boils at 100 degrees Celsius.")
+    tid = run_turn(conversation, "पानी किस तापमान पर उबलता है?")
+    assert wait_for_turn(tid) == "completed"
+    assert _final_text(conversation, tid) == "Water boils at 100 degrees Celsius." and state["n"] == 3

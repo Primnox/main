@@ -95,10 +95,10 @@ export function useChat() {
      back instead of clearing them into nothing. The list is re-read after a
      send because the backend retitles a "New Chat" from its first message. */
   const sendMessage = useCallback(
-    async (text: string, assetIds: string[] = []) => {
+    async (text: string, assetIds: string[] = [], voice?: { language: string; uncertain: boolean }) => {
       const id = stateRef.current.id;
       if (!id || !text.trim()) return;
-      await api.send(id, text.trim(), assetIds);
+      await api.send(id, text.trim(), assetIds, voice);
       refreshList().catch(() => undefined);
     },
     [refreshList],

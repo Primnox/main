@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Avatar,
   Body1,
@@ -26,6 +26,7 @@ import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
+import { HeardBar, MicButton, ReadAloudButton, useReadAloud, useVoiceInput, type VoiceMeta } from '../VoiceInput';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { MarkdownMessage } from '../MarkdownMessage';
@@ -265,7 +266,7 @@ export function ChatView({
 }: {
   state: ConversationState;
   conversationTitle: string;
-  onSend: (text: string, assetIds?: string[]) => Promise<void>;
+  onSend: (text: string, assetIds?: string[], voice?: VoiceMeta) => Promise<void>;
   onCancel: (turnId: string) => Promise<unknown>;
   onRetry: (turnId: string) => Promise<unknown>;
   /* Same question again, held to what was asked. Optional: without it the
@@ -293,6 +294,11 @@ export function ChatView({
 }) {
   const styles = useStyles();
   const [draft, setDraft] = useState('');
+  /* Speech goes into the message box to be read before sending; a re-run in
+     another language replaces what the last run put there. */
+  const voice = useVoiceInput(useCallback((text: string, previous: string | null) => {
+    setDraft((d) => (previous && d.includes(previous) ? d.replace(previous, text) : d.trim() ? `${d} ${text}` : text));
+  }, []));
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const paletteId = useId();
 
@@ -405,6 +411,7 @@ export function ChatView({
      only one Stop knew about — with a follow-up queued behind a streaming
      reply, Stop cancelled the queued message and the reply carried on. */
   const inFlight = state.turns.filter((t) => !TERMINAL.includes(t.status));
+  const readAloud = useReadAloud(state.turns, voice.status);
   const runningTurn = inFlight[inFlight.length - 1];
 
   /* Every file the conversation has touched, for the Context panel — the
@@ -650,11 +657,13 @@ export function ChatView({
     refocusAfterSend.current = document.activeElement === inputRef.current;
     const sent = attachments;
     const ids = sent.filter((a) => a.status === 'ready' && a.id).map((a) => a.id as string);
+    const spoken = voice.meta;
     setDraft('');
     setAttachments([]);
     setComposerError(null);
     try {
-      await onSend(text, ids);
+      await onSend(text, ids, spoken);
+      voice.clear();
       setSentFiles((list) => [
         ...list,
         ...sent.filter((a) => a.status === 'ready' && a.id).map((a) => ({ id: a.id as string, name: a.name, kind: '' })),
@@ -813,6 +822,12 @@ export function ChatView({
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
+          voice={
+            <>
+              <MicButton phase={voice.phase} onClick={voice.toggle} large={isHome} disabled={!state.id} />
+              <ReadAloudButton on={readAloud.on} onToggle={readAloud.toggle} large={isHome} />
+            </>
+          }
           extras={
             isHome ? (
               <>
@@ -823,6 +838,7 @@ export function ChatView({
           }
         />
       </div>
+      <HeardBar voice={voice} />
       {composerError && (
         <MessageBar intent="error" layout="multiline" className={styles.composerHint}>
           <MessageBarBody>{composerError}</MessageBarBody>

@@ -952,10 +952,12 @@ export const api = {
     fetch(`${API}/folders/${id}`, { method: 'DELETE' }).then(json),
   /** §3.3.3 — opening a conversation is a state read, never a replay. */
   history: (id: string) => fetch(`${API}/conversations/${id}/history`).then(json),
-  send: (conversationId: string, text: string, assetIds: string[] = []) =>
+  /* `voice`: the message was spoken (lib/voice.ts), in this language. */
+  send: (conversationId: string, text: string, assetIds: string[] = [],
+         voice?: { language: string; uncertain: boolean }) =>
     fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, asset_ids: assetIds }),
+      body: JSON.stringify({ text, asset_ids: assetIds, ...(voice ? { voice } : {}) }),
     }).then(json),
   /** §9.1 — the whole point of the turn having a name. */
   cancel: (turnId: string) => fetch(`${API}/turns/${turnId}`, { method: 'DELETE' }).then(json),

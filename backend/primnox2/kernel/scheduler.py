@@ -24,6 +24,7 @@ from ..skills import loader as skills
 from ..tools import observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
+from ..voice import languages as voice_languages
 from .events import bus
 
 # Shares the routing tree so one logger name turns on the whole story of
@@ -316,6 +317,7 @@ class Scheduler:
         cancelled = lambda: self._cancelled(job["id"])
         # A retry "focused" asks the same question again, held to what was asked.
         focus_note = [drift.FOCUS_NOTE] if payload.get("focus") else []
+        focus_note += [_voice_note(payload["voice"])] if payload.get("voice") else []
 
         status = turns.status_of(turn_id)
         if status is None or status in turns.TERMINAL:
@@ -425,6 +427,8 @@ class Scheduler:
         set_reminder = False
         any_tool_succeeded = False
         claim_challenged = False
+        english_challenged = False
+        english_translated = False
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
         # about it — apart from the reply, not appended to it.
@@ -536,6 +540,34 @@ class Scheduler:
                     _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
                     continue
+                if _not_english(reply, payload["text"]):
+                    # Replies are in English, whatever language the person
+                    # spoke or typed (voice/: "identify every Indian language,
+                    # reply only in English"). Asked once, like the claim check.
+                    if not english_challenged and step < max_steps:
+                        english_challenged = True
+                        del visible_total[shown_before:]
+                        messages.append({"role": "assistant", "content": reply})
+                        messages.append({"role": "user", "content": _ENGLISH_NOTE
+                                         + "\n\nThe request is still: " + payload["text"]})
+                        _routing_log.info("turn %s replied in another language; asked for English", turn_id)
+                        continue
+                    # Measured on free/gemini-3.8-flash: asked for English, it
+                    # answered in Hindi again, saying it knew English was wanted.
+                    # Translating is an easier task than switching language
+                    # mid-conversation, so the reply is translated, once.
+                    if not english_translated:
+                        english_translated = True
+                        del visible_total[shown_before:]
+                        translated, stopped = self._stream_once(
+                            job, turn_id, conversation_id,
+                            [{"role": "system", "content": _TRANSLATE_SYSTEM}, {"role": "user", "content": reply}],
+                            visible_total, totals, model_profile=payload.get("model_profile"))
+                        if stopped:
+                            return
+                        if not translated.strip():
+                            visible_total.append(reply)       # nothing better came back: keep what was said
+                        _routing_log.info("turn %s still not in English; translated", turn_id)
                 break
 
             if step == max_steps:
@@ -1168,6 +1200,36 @@ _TASK_CLAIM = re.compile(
     r"\b(?:done|complete|completed|finished)\b|"
     r"\b(?:checked|ticked|crossed) (?:it|that|this|them) off\b",
     re.IGNORECASE)
+
+
+# ── English replies ──────────────────────────────────────────────────────────
+_ENGLISH_NOTE = ("[check] Reply in English only. You may quote the user's own words in their script, "
+                 "but write the reply itself in English.")
+_TRANSLATE_SYSTEM = ("Translate the user's message into English. Keep its meaning, names, numbers, lists "
+                     "and markdown. Words already in English stay as they are. Output only the translation.")
+_LANGUAGE_NAMES = "|".join(sorted({lang.name.lower() for lang in voice_languages.LANGUAGES} - {"english"}
+                                  | {"hinglish", "devanagari", "native script"}, key=len, reverse=True))
+# The person asked for another language: a translation, a Hindi version.
+_ASKS_OTHER_LANGUAGE = re.compile(
+    rf"\btransl(?:ate|ation|iterat)\w*|\b(?:in|into|to)\s+(?:{_LANGUAGE_NAMES})\b|"
+    rf"\b(?:{_LANGUAGE_NAMES})\s+(?:script|version|text|letters|translation)\b", re.IGNORECASE)
+_CODE_OR_QUOTE = re.compile(r"```.*?```|`[^`]*`|\"[^\"]*\"|“[^”]*”|'[^'\n]{0,80}'", re.S)
+
+
+def _not_english(reply: str, request: str) -> bool:
+    """A reply written mostly in an Indic or Arabic script, when nobody asked for one.
+    Quoted words and code are left out: quoting what someone said is fine."""
+    if _ASKS_OTHER_LANGUAGE.search(request or ""):
+        return False
+    return voice_languages.indic_share(_CODE_OR_QUOTE.sub(" ", reply or "")) > 0.3
+
+
+def _voice_note(voice: dict) -> str:
+    lang = voice_languages.get(voice.get("language"))
+    name = lang.name if lang else "another language"
+    unsure = " (it was not sure which language)" if voice.get("uncertain") else ""
+    return (f"This message was spoken in {name} and written down by speech recognition{unsure}. "
+            "It may contain recognition mistakes: answer what the person meant. Reply in English.")
 
 
 def _first_claim(reply: str, *patterns) -> "str | None":

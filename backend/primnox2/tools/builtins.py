@@ -782,6 +782,15 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     if not question:
         return {"status": "error", "summary": "no question",
                 "output": "A question needs text."}
+    # Primnox speaks English to the user whatever language they used
+    # (voice/). Measured on free/gemini-3.8-flash: asked in Tamil what was on
+    # tomorrow, it checked the tasks and calendar, then put its follow-up
+    # question to the user in Tamil, which the reply check never sees.
+    from ..voice import languages as voice_languages
+    if voice_languages.indic_share(question + " " + " ".join(map(str, args.get("options") or []))) > 0.3:
+        return {"status": "error", "summary": "question not in English",
+                "output": "Ask the user in English: Primnox always talks to the user in English, "
+                          "whatever language they write or speak. Ask again in English."}
 
     raw = args.get("options") or []
     if isinstance(raw, str):                       # a model may send "a, b, c"

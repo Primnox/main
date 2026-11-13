@@ -90,6 +90,7 @@ export function ComposerActions({
   onInsert,
   onOpenToolSettings,
   extras,
+  voice,
   size = 'medium',
 }: {
   canSend: boolean;
@@ -104,6 +105,8 @@ export function ComposerActions({
   onOpenToolSettings?: () => void;
   /** Status controls shown beside Send (privacy, model). */
   extras?: React.ReactNode;
+  /** The microphone and read-aloud buttons (VoiceInput.tsx). */
+  voice?: React.ReactNode;
   size?: 'medium' | 'large';
 }) {
   const styles = useStyles();
@@ -185,6 +188,7 @@ export function ComposerActions({
           </MenuList>
         </MenuPopover>
       </Menu>
+      {voice}
 
       <div className={styles.spacer} />
       {extras && <div className={styles.extras}>{extras}</div>}
