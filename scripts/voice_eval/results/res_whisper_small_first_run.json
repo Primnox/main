@@ -1,0 +1,53 @@
+{
+ "engine": "whisper:small",
+ "langs": {
+  "as_in": {
+   "clips": 25,
+   "audio_s": 318.3,
+   "rtf": 4.514,
+   "wer": 120.6,
+   "cer": 98.5,
+   "example": {
+    "ref": "প্ৰতিবেদনটোত ইৰাকৰ কাৰ্যপালিকাৰ বৰ্তমানৰ প্ৰতিটো নীতিৰ অতি বেছি সমালোচনা কৰা হৈছে আৰু ইয়াত ততালিকে নিৰ্দেশ সলনি কৰাৰ বা",
+    "hyp": "নࣼীী���ਹীไಈীীীবীবববಲব ഉ�ks ไী���বಿేবಿేड़ํ੨ಎ੓ేੜไಈীর ృা౅ ം� ہ༜༜ ഉ�༜༜༜༜༜༜༜༜� ഉ༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜༜�"
+   },
+   "lid_acc": 0.0,
+   "lid_tops": {
+    "bn": 21,
+    "ne": 3,
+    "fa": 1
+   }
+  },
+  "bn_in": {
+   "clips": 25,
+   "audio_s": 353.1,
+   "rtf": 4.158,
+   "wer": 116.5,
+   "cer": 99.2,
+   "example": {
+    "ref": "জার্মানির অনেক বেক করা খাবারগুলিতে বাদাম হ্যাজনেলট এবং অন্যান্য বাদামের উপাদান পাওয়া যায় পছন্দের কেকগুলি প্রায়শই একটি",
+    "hyp": "గిదా నినిటాని నినాని యానిసంపి వ౦తి కూచి ఆంటిటకె కూటిటిటతిని పెర్దా testament com kingdom of the west నిరిమాని ఖలనితిని వ"
+   },
+   "lid_acc": 96.0,
+   "lid_tops": {
+    "bn": 24,
+    "hi": 1
+   }
+  },
+  "en_us": {
+   "clips": 25,
+   "audio_s": 234.0,
+   "rtf": 0.297,
+   "wer": 7.4,
+   "cer": 3.1,
+   "example": {
+    "ref": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 year",
+    "hyp": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years"
+   },
+   "lid_acc": 100.0,
+   "lid_tops": {
+    "en": 25
+   }
+  }
+ }
+}

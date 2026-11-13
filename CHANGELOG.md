@@ -2,6 +2,29 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Voice (docs/VOICE.md has the measurements):
+
+- **Speak to Primnox.** A mic button in the composer records you, works out which
+  of India's 22 scheduled languages (or English) you spoke, and puts the transcript
+  in the message box with "Heard in Tamil · 92% sure" and a picker to re-run it in
+  the right language. Nothing is sent until you send it.
+- **English replies, whatever you spoke or typed.** The model is told to answer in
+  English; a reply in another script is sent back once and, if it is still not
+  English, translated. Questions Primnox asks you are in English too. Asking for a
+  translation is honoured.
+- **Replies read aloud** (speaker button): Qwen3-TTS on a GPU, the system voice
+  otherwise. On a 4-core CPU Qwen3-TTS took 33 s for 6 s of speech, so it is not
+  the default there.
+- **Engines, all on this computer:** Whisper small names the language, Moonshine
+  transcribes English, SraVaani transcribes Indian languages once its (gated)
+  weights are present. Without SraVaani, Indian languages are transcribed by Whisper,
+  measured on FLEURS at 24% character error for Hindi and 29% for Tamil but 73-99%
+  for Marathi, Telugu, Kannada, Malayalam, Bengali and Assamese, and the app says so
+  on each transcript. Language naming: 88-100% for English and nine Indian languages,
+  0% for Assamese, Odia, Sindhi and Urdu (see VOICE.md for what SraVaani corrects).
+- `python scripts/setup_voice.py` installs it; Qwen3-TTS gets its own Python
+  environment because qwen-tts pins an older transformers than the backend's.
+
 Tasks and reminders:
 
 - **Tasks.** A new Tasks page (rail, under Notes) holds things to get done:

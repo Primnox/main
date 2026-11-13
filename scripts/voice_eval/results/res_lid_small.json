@@ -1,0 +1,163 @@
+{
+ "as_in": {
+  "n": 25,
+  "acc": 0.0,
+  "tops": {
+   "bn": 22,
+   "ne": 3
+  },
+  "mean_conf": 0.73,
+  "sec_per_clip": 2.15
+ },
+ "bn_in": {
+  "n": 25,
+  "acc": 96.0,
+  "tops": {
+   "bn": 24,
+   "hi": 1
+  },
+  "mean_conf": 0.825,
+  "sec_per_clip": 1.61
+ },
+ "en_us": {
+  "n": 25,
+  "acc": 100.0,
+  "tops": {
+   "en": 25
+  },
+  "mean_conf": 1.0,
+  "sec_per_clip": 1.61
+ },
+ "gu_in": {
+  "n": 25,
+  "acc": 60.0,
+  "tops": {
+   "gu": 15,
+   "mr": 2,
+   "kn": 1,
+   "pa": 4,
+   "ne": 2,
+   "hi": 1
+  },
+  "mean_conf": 0.567,
+  "sec_per_clip": 1.59
+ },
+ "hi_in": {
+  "n": 25,
+  "acc": 88.0,
+  "tops": {
+   "hi": 22,
+   "ur": 3
+  },
+  "mean_conf": 0.865,
+  "sec_per_clip": 1.58
+ },
+ "kn_in": {
+  "n": 25,
+  "acc": 96.0,
+  "tops": {
+   "kn": 24,
+   "ml": 1
+  },
+  "mean_conf": 0.833,
+  "sec_per_clip": 1.58
+ },
+ "ml_in": {
+  "n": 25,
+  "acc": 96.0,
+  "tops": {
+   "ml": 24,
+   "mr": 1
+  },
+  "mean_conf": 0.873,
+  "sec_per_clip": 1.12
+ },
+ "mr_in": {
+  "n": 25,
+  "acc": 88.0,
+  "tops": {
+   "mr": 22,
+   "hi": 2,
+   "bn": 1
+  },
+  "mean_conf": 0.76,
+  "sec_per_clip": 1.1
+ },
+ "ne_np": {
+  "n": 25,
+  "acc": 92.0,
+  "tops": {
+   "hi": 2,
+   "ne": 23
+  },
+  "mean_conf": 0.87,
+  "sec_per_clip": 1.11
+ },
+ "or_in": {
+  "n": 25,
+  "acc": 0.0,
+  "tops": {
+   "ne": 11,
+   "hi": 2,
+   "bn": 10,
+   "mr": 2
+  },
+  "mean_conf": 0.477,
+  "sec_per_clip": 1.12
+ },
+ "pa_in": {
+  "n": 25,
+  "acc": 72.0,
+  "tops": {
+   "pa": 18,
+   "hi": 5,
+   "ne": 1,
+   "en": 1
+  },
+  "mean_conf": 0.641,
+  "sec_per_clip": 1.14
+ },
+ "sd_in": {
+  "n": 25,
+  "acc": 0.0,
+  "tops": {
+   "pa": 7,
+   "hi": 10,
+   "ne": 2,
+   "ur": 6
+  },
+  "mean_conf": 0.547,
+  "sec_per_clip": 1.2
+ },
+ "ta_in": {
+  "n": 25,
+  "acc": 96.0,
+  "tops": {
+   "ta": 24,
+   "ml": 1
+  },
+  "mean_conf": 0.853,
+  "sec_per_clip": 1.06
+ },
+ "te_in": {
+  "n": 25,
+  "acc": 88.0,
+  "tops": {
+   "te": 22,
+   "pa": 1,
+   "kn": 1,
+   "ml": 1
+  },
+  "mean_conf": 0.816,
+  "sec_per_clip": 1.25
+ },
+ "ur_pk": {
+  "n": 25,
+  "acc": 0.0,
+  "tops": {
+   "hi": 25
+  },
+  "mean_conf": 0.794,
+  "sec_per_clip": 1.52
+ }
+}

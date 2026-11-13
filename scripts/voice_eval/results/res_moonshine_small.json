@@ -1,0 +1,16 @@
+{
+ "engine": "moonshine:small",
+ "langs": {
+  "en_us": {
+   "clips": 25,
+   "audio_s": 234.0,
+   "rtf": 0.086,
+   "wer": 10.0,
+   "cer": 4.9,
+   "example": {
+    "ref": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 year",
+    "hyp": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years"
+   }
+  }
+ }
+}
