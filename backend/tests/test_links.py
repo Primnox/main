@@ -99,6 +99,12 @@ def test_search_finds_items_of_every_kind():
     assert {"task", "event", "reminder"} <= kinds and links.search("  ") == []
 
 
+def test_search_lists_an_event_once_not_again_as_its_own_reminder():
+    event = agenda.create("Physics viva", future().isoformat(timespec="minutes"))
+    reminders.set_for_event(event, 15)
+    assert [i["id"] for i in links.search("physics viva")] == [event["id"]]
+
+
 # ── event reminders ──────────────────────────────────────────────────────────
 def test_an_event_reminder_moves_with_the_event_and_goes_with_it():
     start = future(days=2, hour=15)

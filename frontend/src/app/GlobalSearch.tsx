@@ -14,7 +14,9 @@ import {
 } from '@fluentui/react-components';
 import { BrainCircuitRegular, ChatRegular, DocumentTextRegular, FolderRegular } from '@fluentui/react-icons';
 import { fileKindLabel } from '@primnox/ui';
-import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
+import { api, type AssetRow, type LinkedItem, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
+import { useOpenItem } from './data/openItem';
+import { KIND_ICON } from './LinkedItems';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { fileIcon } from './fileIcons';
 
@@ -52,6 +54,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
     ':focus-visible': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
+  kindIcon: { display: 'flex', fontSize: '16px' },
   rowActive: { backgroundColor: tokens.colorNeutralBackground1Selected },
   rowBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' },
   rowText: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -83,6 +86,9 @@ type Group = { label: string; items: Item[] };
  * first message. Memory uses the backend's own ranked search. A file opens
  * into its preview, a document into Notes, a memory into the Memory screen.
  *
+ * Tasks, calendar events and reminders come from the links search, and open
+ * where they live (a task in Tasks, an event on its day).
+ *
  * Arrow keys move through the results and Enter opens one, as in any command
  * palette; the results were buttons only a Tab could reach.
  */
@@ -110,6 +116,8 @@ export function GlobalSearch({
   const [memories, setMemories] = useState<MemoryRow[]>([]);
   const [searchingMemory, setSearchingMemory] = useState(false);
   const [content, setContent] = useState<SearchResults>({ conversations: [], documents: [] });
+  const [agenda, setAgenda] = useState<LinkedItem[]>([]);
+  const openItem = useOpenItem();
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -124,6 +132,7 @@ export function GlobalSearch({
     const q = query.trim();
     if (!open || !q) {
       setMemories([]);
+      setAgenda([]);
       return;
     }
     let live = true;
@@ -138,6 +147,10 @@ export function GlobalSearch({
         .search(q)
         .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [] }))
         .catch(() => live && setContent({ conversations: [], documents: [] }));
+      api
+        .linkSearch(q)
+        .then((d) => live && setAgenda((d.items ?? []).filter((i) => i.kind === 'task' || i.kind === 'event' || i.kind === 'reminder')))
+        .catch(() => live && setAgenda([]));
     }, 200);
     return () => {
       live = false;
@@ -150,6 +163,7 @@ export function GlobalSearch({
   const close = () => {
     setQuery('');
     setContent({ conversations: [], documents: [] });
+    setAgenda([]);
     onClose();
   };
 
@@ -176,6 +190,19 @@ export function GlobalSearch({
               close();
             },
           })),
+      },
+      {
+        label: 'Tasks & calendar',
+        items: agenda.slice(0, PER_GROUP).map((i) => ({
+          key: i.id,
+          icon: <span className={styles.kindIcon}>{KIND_ICON[i.kind]}</span>,
+          text: i.title,
+          meta: i.detail || undefined,
+          run: () => {
+            openItem({ kind: i.kind, id: i.id, start: i.start });
+            close();
+          },
+        })),
       },
       {
         label: 'Projects',
@@ -240,7 +267,7 @@ export function GlobalSearch({
       },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, folders, assets, documents, memories, content]);
+  }, [query, conversations, folders, assets, documents, memories, content, agenda]);
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];
@@ -271,8 +298,8 @@ export function GlobalSearch({
               <SearchBox
                 autoFocus
                 className={styles.searchBox}
-                aria-label="Search chats, projects, files, documents and memory"
-                placeholder="Search chats, projects, files, documents, memory…"
+                aria-label="Search chats, tasks, calendar, projects, files, documents and memory"
+                placeholder="Search chats, tasks, calendar, files, documents, memory…"
                 value={query}
                 onChange={(_, data) => setQuery(data.value)}
                 onKeyDown={onKeyDown}

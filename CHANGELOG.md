@@ -76,6 +76,32 @@ Tasks and reminders:
   `/reminders`; a fired reminder is a logged `reminder.fired` system event, so
   a window that reconnects still gets it.
 
+Everything linked (tasks, calendar events, reminders, notes and chats):
+
+- **Link anything to anything.** A task, event or note shows what it is linked
+  to as chips that open the item where it lives (a task in Tasks, an event on
+  its day in the calendar, a note in Notes, a chat in Chats). "Link to…" finds
+  something by name and links it; a link someone made can be removed. Facts are
+  shown too and cannot be removed: the chat an item was made in, a task's
+  steps and the task they belong to, and what a reminder is about. The model
+  can do the same with `link_items` and `linked_items`.
+- **An event can remind you.** "Remind me" in the event dialog (when it starts,
+  5 minutes to a day before), and `remind_minutes_before` on `calendar_add` and
+  `calendar_update`, set in the same step as the event. The reminder moves when
+  the event moves, takes its new name, and is cancelled when the event is
+  deleted. "Added it to your calendar and I'll remind you" is no longer
+  challenged when the event really has its reminder.
+- **Today on the home screen.** Today's events, tasks due (overdue first) and
+  reminders still to go off, in time order, each opening where it lives.
+- **Made in this chat.** The Context panel lists the tasks, events, reminders
+  and notes a conversation made, and updates as it makes more.
+- **Ctrl+K finds tasks and events.** A "Tasks & calendar" group in search. An
+  event's own reminder is not listed again beside it.
+- A mic beside the new-task box on the Tasks page fills in the title by voice.
+- Under the hood: schema v19 adds `reminders.event_id` and `before_min`, and a
+  `links` table (each pair stored once). Routes: `GET/POST/DELETE /links`,
+  `GET /links/search`, `GET /today`.
+
 Both found by giving Ornith-1.5 9B everyday requests through the real app.
 
 - **Your files are reachable from any request.** "how many screenshots did i take

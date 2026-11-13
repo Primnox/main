@@ -11,6 +11,7 @@ import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
 import { TasksView } from './views/TasksView';
 import { ReminderAlerts } from './ReminderAlerts';
+import { OpenItemContext, type OpenTarget } from './data/openItem';
 import { LibraryView } from './views/LibraryView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
@@ -214,6 +215,25 @@ function Shell() {
     openConversation(id);
   };
 
+  /* Where a linked item lives. A task or reminder opens on the Tasks page, an
+     event on its day in the calendar, a note in Notes, a chat in Chats. The
+     focus carries a counter so opening the same item twice still lands. */
+  const [taskFocus, setTaskFocus] = useState<{ id: string; n: number } | null>(null);
+  const [calendarFocus, setCalendarFocus] = useState<{ date: string; n: number } | null>(null);
+  const openItem = (t: OpenTarget) => {
+    if (t.kind === 'conversation') return goToConversation(t.id);
+    if (t.kind === 'note') {
+      setDocumentId(t.id);
+      return navigate('notes');
+    }
+    if (t.kind === 'event') {
+      if (t.start) setCalendarFocus((f) => ({ date: t.start!, n: (f?.n ?? 0) + 1 }));
+      return navigate('calendar');
+    }
+    setTaskFocus((f) => ({ id: t.id, n: (f?.n ?? 0) + 1 }));
+    navigate('tasks');
+  };
+
   // The most recent conversation that isn't the one already open — what "pick
   // up where you left off" would actually return you to. Undefined when there
   // is nothing to go back to, which hides the card rather than showing a
@@ -263,6 +283,7 @@ function Shell() {
   );
 
   return (
+    <OpenItemContext.Provider value={openItem}>
     <div className={styles.frame}>
       <FluentTitleBar
         center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
@@ -338,9 +359,10 @@ function Shell() {
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
-              {activeView === 'tasks' && <TasksView />}
+              {activeView === 'tasks' && <TasksView focus={taskFocus} />}
               {activeView === 'calendar' && (
                 <CalendarView
+                  focus={calendarFocus}
                   onConnectGoogle={() => {
                     setSettingsTab('Integrations');
                     setSettingsOpen(true);
@@ -378,5 +400,6 @@ function Shell() {
         onNavigate={navigate}
       />
     </div>
+    </OpenItemContext.Provider>
   );
 }

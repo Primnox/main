@@ -180,8 +180,11 @@ def search(query: str, limit: int = 20) -> list[dict]:
         "SELECT id FROM tasks WHERE deleted_at IS NULL AND lower(title) LIKE ? ORDER BY updated_at DESC LIMIT ?", (q, limit))]
     ids += [r["id"] for r in c.execute(
         "SELECT id FROM calendar_events WHERE lower(title) LIKE ? ORDER BY starts_at DESC LIMIT ?", (q, limit))]
+    # An event's own reminder is not offered on its own: it is the event's
+    # (it moves and goes with it), and listing both showed the title twice.
     ids += [r["id"] for r in c.execute(
-        "SELECT id FROM reminders WHERE status!='cancelled' AND lower(text) LIKE ? ORDER BY fire_at DESC LIMIT ?", (q, limit))]
+        "SELECT id FROM reminders WHERE status!='cancelled' AND event_id IS NULL AND lower(text) LIKE ? "
+        "ORDER BY fire_at DESC LIMIT ?", (q, limit))]
     ids += [r["id"] for r in c.execute(
         "SELECT id FROM workspaces WHERE lower(title) LIKE ? ORDER BY updated_at DESC LIMIT ?", (q, limit))]
     ids += [r["id"] for r in c.execute(

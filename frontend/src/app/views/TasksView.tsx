@@ -32,6 +32,8 @@ import {
 import { AddRegular, ClockAlarmRegular, DeleteRegular, DismissRegular } from '@fluentui/react-icons';
 import { api, type Reminder, type Todo, type TodoView } from '../../lib/crs';
 import { onReminderFired } from '../data/reminderEvents';
+import { LinkedItems } from '../LinkedItems';
+import { MicButton, useVoiceInput } from '../VoiceInput';
 
 const REFRESH_MS = 60_000;
 
@@ -224,7 +226,7 @@ export function nest(list: Todo[]): { task: Todo; child: boolean }[] {
   return out;
 }
 
-export function TasksView() {
+export function TasksView({ focus }: { focus?: { id: string; n: number } | null } = {}) {
   const styles = useStyles();
   const [view, setView] = useState<TodoView | 'board'>('open');
   const [dragging, setDragging] = useState<string | null>(null);
@@ -241,10 +243,20 @@ export function TasksView() {
   const [reminderFor, setReminderFor] = useState<Todo | 'new' | null>(null);
   const [now, setNow] = useState(() => new Date());
 
-  // Quick add
+  // Quick add, typed or spoken
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
   const [adding, setAdding] = useState(false);
+  const voice = useVoiceInput(useCallback((text: string) => setTitle(text), []));
+
+  /* Opened from a link elsewhere: show that task. */
+  useEffect(() => {
+    if (!focus?.id.startsWith('task_')) return;
+    api.todos('all').then((d) => {
+      const t = (d.tasks ?? []).find((x) => x.id === focus.id);
+      if (t) setEditing(t);
+    }).catch(() => undefined);
+  }, [focus]);
 
   const load = useCallback(async () => {
     try {
@@ -496,6 +508,7 @@ export function TasksView() {
             <Field label="New task" className={styles.quickTitle}>
               <Input value={title} onChange={(_, d) => setTitle(d.value)} placeholder="e.g. Finish DBMS assignment" />
             </Field>
+            <MicButton phase={voice.phase} onClick={voice.toggle} />
             <Field label="Due">
               <Input type="date" value={due} onChange={(_, d) => setDue(d.value)} />
             </Field>
@@ -713,6 +726,7 @@ function TaskDialog({
               </Field>
               <button type="submit" hidden />
             </form>
+            <LinkedItems id={task.id} />
             {!task.parent_id && (
               <Field label="Steps">
                 <div className={styles.subList}>

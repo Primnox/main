@@ -13,6 +13,7 @@ import {
   Field,
   Input,
   Link,
+  Select,
   MessageBar,
   MessageBarBody,
   Spinner,
@@ -35,6 +36,13 @@ import {
   OpenRegular,
 } from '@fluentui/react-icons';
 import { api, type CalendarEvent, type CalendarEventInput, type Todo } from '../../lib/crs';
+import { LinkedItems } from '../LinkedItems';
+
+/* "Remind me" choices for an event, in minutes before it starts. */
+const REMIND_OPTIONS: [string, string][] = [
+  ['', 'No reminder'], ['0', 'When it starts'], ['5', '5 minutes before'], ['10', '10 minutes before'],
+  ['15', '15 minutes before'], ['30', '30 minutes before'], ['60', '1 hour before'], ['1440', '1 day before'],
+];
 
 const MAX_CHIPS = 3;
 const DAY_MS = 86_400_000;
@@ -228,7 +236,11 @@ const daysBetween = (from: Date, to: Date) => Math.round((startOfDay(to).getTime
  * link back to Google, because Primnox's Google connection cannot write, and
  * an edit field that silently does nothing is worse than no field.
  */
-export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void }) {
+export function CalendarView({ onConnectGoogle, focus }: {
+  onConnectGoogle?: () => void;
+  /** Opened from a link: show this date (an event's start). */
+  focus?: { date: string; n: number } | null;
+}) {
   const styles = useStyles();
   const today = startOfDay(new Date());
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -239,6 +251,12 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
   const [dueTasks, setDueTasks] = useState<Todo[]>([]);
   const [dropDay, setDropDay] = useState<string | null>(null);
+  useEffect(() => {
+    if (!focus?.date) return;
+    const day = startOfDay(parseWhen(focus.date));
+    setCursor(new Date(day.getFullYear(), day.getMonth(), 1));
+    setSelected(day);
+  }, [focus]);
   const [moveError, setMoveError] = useState<string | null>(null);
 
   /* Six rows from the Sunday on or before the 1st: every month fits, and the
@@ -540,6 +558,7 @@ function EventDialog({
   const [endTime, setEndTime] = useState(timeKey(initialEnd));
   const [location, setLocation] = useState(event?.location ?? '');
   const [notes, setNotes] = useState(event?.notes ?? '');
+  const [remind, setRemind] = useState(event?.remind_minutes_before != null ? String(event.remind_minutes_before) : '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -589,6 +608,8 @@ function EventDialog({
       end: allDay ? endDate : `${endDate}T${endTime}`,
       location,
       notes,
+      // Sent on an edit even when cleared: null removes the reminder.
+      ...(event || remind ? { remind_minutes_before: remind === '' ? null : Number(remind) } : {}),
     };
     try {
       if (event) await api.updateEvent(event.id, input);
@@ -670,6 +691,15 @@ function EventDialog({
               <Field label="Notes">
                 <Textarea value={notes} onChange={(_, d) => setNotes(d.value)} resize="vertical" />
               </Field>
+              <Field label="Remind me">
+                <Select value={remind} onChange={(_, d) => setRemind(d.value)}>
+                  {REMIND_OPTIONS.map(([v, label]) => (
+                    <option key={v} value={v}>{label}</option>
+                  ))}
+                </Select>
+              </Field>
+              {/* Its own reminder is the "Remind me" field above, not a chip. */}
+              {event && event.source === 'local' && <LinkedItems id={event.id} only={['linked', 'made_in']} />}
               {error && (
                 <MessageBar intent="error">
                   <MessageBarBody>{error}</MessageBarBody>

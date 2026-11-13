@@ -33,6 +33,7 @@ import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
 import { fileIcon } from './fileIcons';
 import { OutlinePanel } from './OutlinePanel';
+import { LinkedItems } from './LinkedItems';
 
 const BASE_TABS = ['Context', 'Files', 'Links', 'Memory'] as const;
 type PanelTab = (typeof BASE_TABS)[number] | 'Plan';
@@ -88,6 +89,7 @@ const useStyles = makeStyles({
   graphSurface: { width: 'min(1100px, 94vw)', maxWidth: 'none' },
   graphBody: { height: '78vh', display: 'flex', flexDirection: 'column' },
   graphButton: { marginTop: tokens.spacingVerticalS },
+  made: { marginTop: tokens.spacingVerticalM },
 });
 
 function hostOf(url: string): string {
@@ -293,6 +295,12 @@ export function ContextPanel({
                   </div>
                 ))}
               </>
+            )}
+
+            {conversationId && !incognito && (
+              <div className={styles.made}>
+                <LinkedItems id={conversationId} label="Made in this chat" only={['made_here', 'linked']} refresh={turnCount} />
+              </div>
             )}
 
             {conversationId && !incognito && (

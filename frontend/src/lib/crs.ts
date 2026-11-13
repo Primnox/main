@@ -827,6 +827,8 @@ export type CalendarEvent = {
   location: string | null;
   notes: string | null;
   url?: string | null;
+  /** Minutes before the start its reminder goes off; null when it has none. */
+  remind_minutes_before?: number | null;
 };
 
 export type CalendarEventInput = {
@@ -836,6 +838,29 @@ export type CalendarEventInput = {
   all_day?: boolean;
   location?: string | null;
   notes?: string | null;
+  remind_minutes_before?: number | null;
+};
+
+/** One end of a link (backend/primnox2/links/service.py). `how` says why it is
+ *  connected: linked by someone, made in that chat, its reminder, a step… */
+export type LinkKind = 'task' | 'event' | 'reminder' | 'note' | 'conversation';
+export type LinkedItem = {
+  id: string;
+  kind: LinkKind;
+  title: string;
+  detail: string;
+  done: boolean;
+  start?: string;
+  how?: 'linked' | 'made_in' | 'made_here' | 'reminder' | 'about' | 'step' | 'part_of';
+};
+
+export type Today = {
+  date: string;
+  events: CalendarEvent[];
+  google: { connected: boolean; error?: string };
+  tasks: Todo[];
+  reminders: Reminder[];
+  alerts: Reminder[];
 };
 
 /** A task from GET /todos (backend/primnox2/agenda/tasks.py). A due day is
@@ -887,6 +912,8 @@ export type Reminder = {
   fired_at: number | null;
   fire_count: number;
   alert: boolean;
+  event_id?: string | null;
+  before_min?: number | null;
 };
 
 export type ReminderInput = {
@@ -1073,6 +1100,16 @@ export const api = {
     fetch(`${API}/todos/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
   restoreTodo: (id: string): Promise<Todo> =>
     fetch(`${API}/todos/${encodeURIComponent(id)}/restore`, { method: 'POST' }).then(json),
+
+  linked: (id: string): Promise<{ items: LinkedItem[] }> =>
+    fetch(`${API}/links?id=${encodeURIComponent(id)}`).then(json),
+  linkSearch: (q: string): Promise<{ items: LinkedItem[] }> =>
+    fetch(`${API}/links/search?q=${encodeURIComponent(q)}`).then(json),
+  link: (a: string, b: string) =>
+    fetch(`${API}/links`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ a, b }) }).then(json),
+  unlink: (a: string, b: string) =>
+    fetch(`${API}/links?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`, { method: 'DELETE' }).then(json),
+  today: (): Promise<Today> => fetch(`${API}/today`).then(json),
 
   reminders: (view: 'pending' | 'alerts' | 'all' = 'pending'): Promise<{ reminders: Reminder[] }> =>
     fetch(`${API}/reminders?view=${view}`).then(json),

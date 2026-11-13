@@ -134,6 +134,10 @@ Qwen3-TTS 0.6B on the same 4-core CPU (Xeon with AVX-512 and AMX), warm, two sen
 | fp32, 3 threads (first run, other jobs running) | 6.1 s | 33 s | 5.4 |
 | fp32, 4 threads | 4.4 s / 6.6 s | 15.9 s / 23.4 s | 3.6 / 3.5 |
 | bf16, 4 threads | 5.6 s / 5.5 s | 20.4 s / 30.2 s | 3.6 / 5.5 |
+| int8 (dynamic quantization of the talker's linear layers), 4 threads | none | did not finish the first sentence in 4 min (a 25 min run made nothing) | — |
+
+int8 is slower, not faster, on this CPU, so the worker stays at fp32. (`torch.ao`
+dynamic quantization is also deprecated in favour of torchao.)
 
 Moonshine transcribed its output word for word, so it is clear; on a CPU it is not
 conversational. The worker now uses every core, and replies are spoken a sentence at a

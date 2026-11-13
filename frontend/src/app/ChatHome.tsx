@@ -8,6 +8,7 @@ import {
   Lightbulb24Regular,
   Sparkle24Filled,
 } from '@fluentui/react-icons';
+import { TodayPanel } from './TodayPanel';
 import { useElementWidth } from './useWidth';
 
 interface Suggestion {
@@ -294,6 +295,8 @@ export function ChatHome({
             </button>
           ))}
         </div>
+
+        <TodayPanel />
       </div>
 
       <div className={styles.footer}>

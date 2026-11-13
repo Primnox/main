@@ -18,12 +18,17 @@ import {
 import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
+import { LinkedItems } from '../LinkedItems';
 
 const PROSE_KINDS = new Set(['markdown', 'doc', 'text']);
 const PROSE_FILE = /\.(md|markdown|txt)$/i;
 
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%' },
+  links: {
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+  },
   list: {
     width: '300px',
     flex: 'none',
@@ -279,6 +284,9 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
                 </Button>
               </div>
             )}
+            <div className={styles.links}>
+              <LinkedItems id={active.id} />
+            </div>
             <CanvasBlock
               key={`${active.id}-${active.current_version}`}
               id={active.id}

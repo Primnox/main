@@ -361,7 +361,7 @@ def test_a_task_or_reminder_claimed_without_its_tool_is_challenged(conversation,
 
 
 def test_a_calendar_add_does_not_back_a_reminder_claim(conversation, scripted):
-    """Calendar events have no reminders here, so this half of the reply is false."""
+    """Added without `remind_minutes_before`, the event has no reminder, so this half of the reply is false."""
     from conftest import run_turn, wait_for_turn
     state = scripted('<tool name="calendar_add">\n{"title": "Dentist", "start": "2026-11-27T15:00"}\n</tool>',
                      "Added the dentist to your calendar, and I'll remind you an hour before.",
@@ -369,6 +369,18 @@ def test_a_calendar_add_does_not_back_a_reminder_claim(conversation, scripted):
     tid = run_turn(conversation, "dentist on the 27th at 3, remind me an hour before")
     assert wait_for_turn(tid) == "completed"
     assert "No reminder is set" in _final_text(conversation, tid) and state["n"] == 3
+
+
+def test_a_calendar_add_with_its_reminder_backs_the_claim(conversation, scripted):
+    from conftest import run_turn, wait_for_turn
+    from primnox2.agenda import service as agenda
+    state = scripted('<tool name="calendar_add">\n{"title": "Dentist", "start": "2026-11-27T15:00", "remind_minutes_before": 60}\n</tool>',
+                     "Added the dentist to your calendar, and I'll remind you an hour before.")
+    tid = run_turn(conversation, "dentist on the 27th at 3, remind me an hour before")
+    assert wait_for_turn(tid) == "completed"
+    assert "I'll remind you an hour before" in _final_text(conversation, tid) and state["n"] == 2
+    [rem] = reminders.query("pending")
+    assert agenda.get(rem["event_id"])["remind_minutes_before"] == 60
 
 
 def test_a_real_reminder_and_task_back_their_claims(conversation, scripted):
