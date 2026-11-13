@@ -117,6 +117,15 @@ def transcribe(audio: np.ndarray, language: str | None = None) -> Heard:
                  alternatives=_alternatives(probs, code), seconds=round(time.time() - started, 2))
 
 
+def detect(audio: np.ndarray) -> list[dict]:
+    """Which language this is, best first: for live captions, which name the
+    language once early in a recording and then transcribe in it."""
+    whisper = engines.engine("whisper")
+    if not whisper.available():
+        raise VoiceError("Speech recognition isn't installed (faster-whisper is missing).")
+    return [{"code": c, "name": languages.BY_CODE[c].name, "p": round(p, 3)} for c, p in whisper.detect(audio)[:3]]
+
+
 def status() -> dict:
     """What each engine can do on this machine, for Settings and the mic button."""
     w, m, s = (engines.engine(n) for n in ("whisper", "moonshine", "sravaani"))

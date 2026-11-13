@@ -2,6 +2,7 @@
 
   python scripts/setup_voice.py                  # recognition + spoken replies, CPU
   python scripts/setup_voice.py --gpu            # spoken replies on an NVIDIA GPU (CUDA torch)
+  python scripts/setup_voice.py --amd            # spoken replies on an AMD Radeon RX 9000 (ROCm, preview)
   python scripts/setup_voice.py --no-tts         # recognition only
   python scripts/setup_voice.py --download       # also fetch the models now, not on first use
 
@@ -31,6 +32,11 @@ from pathlib import Path
 
 TTS_PACKAGES = ["qwen-tts==0.1.1"]
 TORCH = ["torch==2.11.0", "torchaudio==2.11.0"]       # torchaudio stopped at 2.11; qwen-tts imports it
+# AMD's own PyTorch builds for RDNA4 (RX 9060 / 9060 XT / 9070, gfx120X), Windows
+# and Linux. A nightly index from AMD's TheRock project: not tested here (no AMD
+# GPU was available), and the index name changes with ROCm releases; check
+# https://rocm.docs.amd.com if it fails. Needs AMD's current Adrenalin driver.
+AMD_INDEX = os.getenv("PRIMNOX2_ROCM_INDEX", "https://rocm.nightlies.amd.com/v2/gfx120X-all/")
 
 
 def home() -> Path:
@@ -52,7 +58,8 @@ def pip(python: str, *args: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--gpu", action="store_true", help="CUDA torch for the speech model")
+    ap.add_argument("--gpu", action="store_true", help="CUDA torch for the speech model (NVIDIA)")
+    ap.add_argument("--amd", action="store_true", help="ROCm torch for the speech model (AMD RX 9000, preview)")
     ap.add_argument("--no-tts", action="store_true", help="skip spoken replies")
     ap.add_argument("--download", action="store_true", help="fetch the models now")
     args = ap.parse_args()
@@ -68,11 +75,19 @@ def main() -> None:
             uv = shutil.which("uv")
             env.parent.mkdir(parents=True, exist_ok=True)
             run([uv, "venv", str(env), "--python", "3.12"] if uv else [sys.executable, "-m", "venv", str(env)])
-        index = [] if args.gpu else ["--index-url", "https://download.pytorch.org/whl/cpu"]
-        pip(str(py), *TORCH, *index)
-        pip(str(py), *TTS_PACKAGES, *TORCH, *([] if args.gpu else
-            ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"]
-            if shutil.which("uv") else ["--extra-index-url", "https://download.pytorch.org/whl/cpu"]))
+        if args.amd:
+            # AMD publishes its own torch versions; take the pair it has and let
+            # qwen-tts install around them.
+            pip(str(py), "torch", "torchaudio", "--index-url", AMD_INDEX)
+            pip(str(py), *TTS_PACKAGES)
+        else:
+            index = [] if args.gpu else ["--index-url", "https://download.pytorch.org/whl/cpu"]
+            pip(str(py), *TORCH, *index)
+            pip(str(py), *TTS_PACKAGES, *TORCH, *([] if args.gpu else
+                ["--extra-index-url", "https://download.pytorch.org/whl/cpu", "--index-strategy", "unsafe-best-match"]
+                if shutil.which("uv") else ["--extra-index-url", "https://download.pytorch.org/whl/cpu"]))
+        run([str(py), "-c", "import torch; print('speech model device:', 'GPU ' + torch.cuda.get_device_name(0)"
+             " if torch.cuda.is_available() else 'CPU')"])
 
     if args.download:
         print("3. Models")

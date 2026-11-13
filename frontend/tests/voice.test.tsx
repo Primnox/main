@@ -20,13 +20,18 @@ const status = {
 };
 
 const transcribe = vi.fn();
+const detectMock = vi.fn(async () => ({ languages: [{ code: 'hi', name: 'Hindi', p: 0.9 }] }));
 const speakMock = vi.fn(async () => 'system');
 vi.mock('../src/lib/voice', async (original) => {
   const real = await original<typeof import('../src/lib/voice')>();
   return {
     ...real,
-    record: vi.fn(async () => ({ stop: async () => real.encodeWav(new Float32Array(16000)), cancel: () => undefined })),
+    record: vi.fn(async () => ({
+      stop: async () => real.encodeWav(new Float32Array(16000)), cancel: () => undefined,
+      snapshot: () => real.encodeWav(new Float32Array(48000)), seconds: () => 3,
+    })),
     transcribe: (...args: unknown[]) => transcribe(...args),
+    detect: (...args: unknown[]) => detectMock(...(args as [])),
     voiceStatus: vi.fn(async () => status),
     speak: (...args: unknown[]) => speakMock(...(args as [])),
   };
@@ -37,6 +42,7 @@ const { HeardBar, MicButton, useReadAloud, useVoiceInput } = await import('../sr
 
 afterEach(() => {
   transcribe.mockReset();
+  detectMock.mockClear();
   speakMock.mockClear();
   try {
     localStorage.clear();
@@ -71,8 +77,8 @@ describe('which voice reads replies', () => {
   });
 });
 
-function Harness({ onText }: { onText: (t: string, prev: string | null) => void }) {
-  const v = useVoiceInput(onText);
+function Harness({ onText, liveEveryMs }: { onText: (t: string, prev: string | null) => void; liveEveryMs?: number }) {
+  const v = useVoiceInput(onText, { liveEveryMs: liveEveryMs ?? 60_000 });
   return (
     <PrimnoxFluentProvider>
       <MicButton phase={v.phase} onClick={v.toggle} />
@@ -129,6 +135,24 @@ describe('speaking into the composer', () => {
   });
 });
 
+describe('live captions', () => {
+  it('names the language once, then shows what has been said so far; Stop runs the full transcript', async () => {
+    transcribe.mockImplementation(async (_wav: Blob, language?: string) =>
+      language ? heard({ text: 'मुझे कल', language: 'hi', language_name: 'Hindi', picked: true })
+               : heard({ text: 'मुझे कल याद दिलाना', language: 'hi', language_name: 'Hindi' }));
+    render(<Harness onText={() => undefined} liveEveryMs={15} />);
+    fireEvent.click(screen.getByRole('button', { name: /Speak/ }));
+    const caption = await screen.findByRole('status', { name: 'Live caption' });
+    expect(caption).toHaveTextContent('Listening · Hindi');
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Live caption' })).toHaveTextContent('मुझे कल'));
+    expect(detectMock).toHaveBeenCalledTimes(1);                         // named once, not every step
+    fireEvent.click(screen.getByRole('button', { name: 'Stop and transcribe' }));
+    expect(await screen.findByRole('status', { name: 'What was heard' })).toHaveTextContent('Hindi');
+    expect(transcribe.mock.calls.at(-1)?.[1]).toBeUndefined();          // the final pass detects on its own
+    expect(screen.queryByRole('status', { name: 'Live caption' })).toBeNull();
+  });
+});
+
 describe('reading replies aloud', () => {
   const turn = (id: string, s: string, text = `reply ${id}`) => ({ id, status: s, assistantText: text });
 
@@ -148,5 +172,15 @@ describe('reading replies aloud', () => {
     expect(result.current.on).toBe(false);
     rerender({ turns: [turn('c', 'completed')] });
     expect(speakMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('speaking a reply in pieces', () => {
+  it('splits at sentence ends, including the Devanagari danda, and never mid-word', () => {
+    expect(voice.sentences('Done. Your reminder is set for 9! Anything else?')).toEqual(['Done.', 'Your reminder is set for 9!', 'Anything else?']);
+    expect(voice.sentences('Code: ```print(1)``` then this.')).toEqual(['Code: then this.']);
+    const long = voice.sentences(`${'word '.repeat(80)}end.`, 50);
+    expect(long.every((p) => p.length <= 50 && !p.startsWith(' '))).toBe(true);
+    expect(long.join(' ')).toBe(`${'word '.repeat(80)}end.`.trim());
   });
 });

@@ -325,3 +325,11 @@ def test_a_reply_still_not_in_english_after_the_check_is_translated(conversation
     tid = run_turn(conversation, "पानी किस तापमान पर उबलता है?")
     assert wait_for_turn(tid) == "completed"
     assert _final_text(conversation, tid) == "Water boils at 100 degrees Celsius." and state["n"] == 3
+
+
+
+def test_http_detect_names_the_likeliest_languages(client, fakes):
+    fakes([("te", 0.7), ("kn", 0.2), ("ta", 0.06), ("ml", 0.04)])
+    out = client.post("/voice/detect", content=wav_bytes(1.0)).json()["languages"]
+    assert [l["code"] for l in out] == ["te", "kn", "ta"] and out[0]["name"] == "Telugu"
+    assert client.post("/voice/detect", content=b"").status_code == 400

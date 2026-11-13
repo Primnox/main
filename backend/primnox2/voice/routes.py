@@ -32,6 +32,20 @@ async def transcribe(request: Request, language: str | None = None) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
+@router.post("/voice/detect")
+async def detect(request: Request) -> dict:
+    """Body: a recording so far. The likeliest languages, best first."""
+    data = await request.body()
+
+    def run() -> dict:
+        with _one_at_a_time:
+            return {"languages": voice_router.detect(voice_audio.decode(data))}
+    try:
+        return await asyncio.to_thread(run)
+    except (voice_audio.AudioError, voice_router.VoiceError, EngineUnavailable) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @router.get("/voice/status")
 def status() -> dict:
     return voice_router.status()

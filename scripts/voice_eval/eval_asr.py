@@ -1,7 +1,10 @@
 """Spoken-language ID and transcription accuracy on FLEURS test clips.
 
 usage: eval_asr.py <fleurs_dir> <engine> <out.json>
-engine: whisper:<size> | moonshine:<size>
+engine: whisper:<size> | moonshine:<size> | sravaani:1.0 | router:app
+  sravaani  SraVaani alone (weights from PRIMNOX2_SRAVAANI_PATH or the HF cache)
+  router    the app's whole path: detection, engine choice, transcription
+            (primnox2/voice/router.py), i.e. what a user gets
 """
 import glob, json, os, re, sys, time, unicodedata
 import numpy as np, soundfile as sf, jiwer
@@ -26,7 +29,13 @@ def clips(lang):
 
 kind, size = ENGINE.split(":")
 results = {"engine": ENGINE, "langs": {}}
-if kind == "whisper":
+if kind in ("sravaani", "router"):
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2] / "backend"))
+    from primnox2.voice import engines as voice_engines, languages as voice_languages, router as voice_router
+    if kind == "sravaani" and not voice_engines.engine("sravaani").available():
+        sys.exit("SraVaani's weights are not on this machine (see docs/VOICE.md).")
+    langs = [l for l in WHISPER_CODE if not os.getenv("LANGS") or l in os.getenv("LANGS").split(",")]
+elif kind == "whisper":
     from faster_whisper import WhisperModel
     model = WhisperModel(size, device="cpu", compute_type="int8", cpu_threads=4)
     langs = [l for l in WHISPER_CODE if not os.getenv("LANGS") or l in os.getenv("LANGS").split(",")]
@@ -45,7 +54,21 @@ for lang in langs:
     for name, audio, ref in clips(lang):
         audio_s += len(audio) / 16000
         t0 = time.time()
-        if kind == "whisper":
+        if kind == "router":
+            heard = voice_router.transcribe(audio)
+            top, hyp = heard.language, heard.text
+            lid_tops[top] = lid_tops.get(top, 0) + 1
+            lid_hits += int(top == (want or "or" if lang == "or_in" else want))
+        elif kind == "sravaani":
+            hyp = voice_engines.engine("sravaani").transcribe(audio)
+            # Its script: what the router corrects the language name from. Scored
+            # by script family, since Devanagari names Hindi and Marathi alike.
+            top = voice_languages.script_of(hyp) or "en"
+            lid_tops[top] = lid_tops.get(top, 0) + 1
+            expected = want or "or"
+            family = next((k for k, group in voice_router.SAME_SCRIPT.items() if expected in group), expected)
+            lid_hits += int(top == family)
+        elif kind == "whisper":
             top, prob, _ = model.detect_language(audio)
             lid_tops[top] = lid_tops.get(top, 0) + 1
             lid_hits += int(top == want)
@@ -71,8 +94,8 @@ for lang in langs:
            "wer": round(jiwer.wer([r for r, _ in pairs], [h or "∅" for _, h in pairs]) * 100, 1),
            "cer": round(jiwer.cer([r for r, _ in pairs], [h or "∅" for _, h in pairs]) * 100, 1),
            "example": {"ref": refs[0][:120], "hyp": hyps[0][:120]}}
-    if kind == "whisper":
-        row["lid_acc"] = round(lid_hits / n * 100, 1) if want else None
+    if kind != "moonshine":
+        row["lid_acc"] = round(lid_hits / n * 100, 1) if (want or kind != "whisper") else None
         row["lid_tops"] = dict(sorted(lid_tops.items(), key=lambda kv: -kv[1]))
     results["langs"][lang] = row
     print(lang, {k: v for k, v in row.items() if k != "example"}, flush=True)

@@ -47,7 +47,9 @@ def main() -> None:
     sys.stdout = sys.stderr
     import torch
     from qwen_tts import Qwen3TTSModel
-    torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
+    # Every core: measured on 4 cores, 4 threads made speech in 3.6x real time
+    # where 3 took 5.4x, and nothing else heavy runs while a reply is spoken.
+    torch.set_num_threads(os.cpu_count() or 1)
     gpu = torch.cuda.is_available()
     model = Qwen3TTSModel.from_pretrained(
         os.getenv("PRIMNOX2_VOICE_TTS", "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"),

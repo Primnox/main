@@ -45,6 +45,13 @@ export async function transcribe(wav: Blob, language?: string): Promise<Heard> {
   return r.json();
 }
 
+/** The likeliest languages in a recording so far, best first (live captions). */
+export async function detect(wav: Blob): Promise<{ languages: { code: string; name: string; p: number }[] }> {
+  const r = await fetch(`${API}/voice/detect`, { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav });
+  if (!r.ok) throw await failure(r);
+  return r.json();
+}
+
 export async function voiceStatus(): Promise<VoiceStatus> {
   const r = await fetch(`${API}/voice/status`);
   if (!r.ok) throw await failure(r);
@@ -97,7 +104,13 @@ export function resample(input: Float32Array, from: number, to = VOICE_RATE): Fl
   return out;
 }
 
-export type Recording = { stop: () => Promise<Blob>; cancel: () => void };
+export type Recording = {
+  stop: () => Promise<Blob>;
+  cancel: () => void;
+  /** The recording so far, as WAV, without stopping it (live captions). */
+  snapshot: () => Blob;
+  seconds: () => number;
+};
 
 export async function record(): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -123,18 +136,23 @@ export async function record(): Promise<Recording> {
     stream.getTracks().forEach((t) => t.stop());
     ctx.close().catch(() => undefined);
   };
+  const collect = () => {
+    const all = new Float32Array(chunks.reduce((n, c) => n + c.length, 0));
+    let at = 0;
+    for (const c of chunks) {
+      all.set(c, at);
+      at += c.length;
+    }
+    return encodeWav(resample(all, ctx.sampleRate));
+  };
   return {
     stop: async () => {
       close();
-      const all = new Float32Array(chunks.reduce((n, c) => n + c.length, 0));
-      let at = 0;
-      for (const c of chunks) {
-        all.set(c, at);
-        at += c.length;
-      }
-      return encodeWav(resample(all, ctx.sampleRate));
+      return collect();
     },
     cancel: close,
+    snapshot: collect,
+    seconds: () => chunks.reduce((n, c) => n + c.length, 0) / ctx.sampleRate,
   };
 }
 
@@ -154,8 +172,48 @@ export function prefersNaturalVoice(status: VoiceStatus | null): boolean {
 }
 
 let playing: HTMLAudioElement | null = null;
+let speaking = 0;          // bumped to abandon a reply still being spoken
+
+/** A reply in pieces of about a sentence (never cutting a word), so the first
+ *  can play while the next is made. */
+export function sentences(text: string, max = 220): string[] {
+  const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/\s+/g, ' ').trim();
+  const parts = clean.match(/[^.!?।]+[.!?।]+["')\]]*|[^.!?।]+$/g) ?? [];
+  const out: string[] = [];
+  for (const raw of parts.map((p) => p.trim()).filter(Boolean)) {
+    let rest = raw;
+    while (rest.length > max) {
+      const cut = rest.lastIndexOf(' ', max);
+      out.push(rest.slice(0, cut > 0 ? cut : max).trim());
+      rest = rest.slice(cut > 0 ? cut : max).trim();
+    }
+    if (rest) out.push(rest);
+  }
+  return out;
+}
+
+async function fetchSpeech(text: string): Promise<string> {
+  const r = await fetch(`${API}/voice/speak`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+  });
+  if (!r.ok) throw await failure(r);
+  return URL.createObjectURL(await r.blob());
+}
+
+function play(url: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    playing = new Audio(url);
+    playing.onended = () => {
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    playing.onerror = () => reject(new Error('playback failed'));
+    playing.play().catch(reject);
+  });
+}
 
 export function stopSpeaking() {
+  speaking += 1;
   playing?.pause();
   playing = null;
   try {
@@ -167,18 +225,22 @@ export function stopSpeaking() {
 
 export async function speak(text: string, status: VoiceStatus | null): Promise<'natural' | 'system' | 'none'> {
   stopSpeaking();
+  const mine = speaking;
   if (prefersNaturalVoice(status)) {
+    const parts = sentences(text);
     try {
-      const r = await fetch(`${API}/voice/speak`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
-      });
-      if (!r.ok) throw await failure(r);
-      const url = URL.createObjectURL(await r.blob());
-      playing = new Audio(url);
-      playing.onended = () => URL.revokeObjectURL(url);
-      await playing.play();
+      // Make the next piece while the current one plays.
+      let next = parts.length ? fetchSpeech(parts[0]) : null;
+      for (let i = 0; next && i < parts.length; i++) {
+        const url = await next;
+        if (speaking !== mine) return 'natural';
+        next = i + 1 < parts.length ? fetchSpeech(parts[i + 1]) : null;
+        await play(url);
+        if (speaking !== mine) return 'natural';
+      }
       return 'natural';
     } catch {
+      if (speaking !== mine) return 'natural';
       /* fall back to the system voice below */
     }
   }

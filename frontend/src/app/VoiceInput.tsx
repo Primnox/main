@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Caption1, MessageBar, MessageBarBody, Select, Spinner, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { Dismiss20Regular, Mic20Filled, Mic20Regular, Speaker220Regular, SpeakerOff20Regular } from '@fluentui/react-icons';
-import { lowAccuracy, record, speak, stopSpeaking, transcribe, voiceStatus, type Heard, type Recording, type VoiceStatus } from '../lib/voice';
+import { detect, lowAccuracy, record, speak, stopSpeaking, transcribe, voiceStatus, type Heard, type Recording, type VoiceStatus } from '../lib/voice';
 
 const useStyles = makeStyles({
   recording: {
@@ -19,7 +19,13 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground2,
   },
   spacer: { flex: 1 },
+  live: { color: tokens.colorNeutralForeground3, fontStyle: 'italic', overflowWrap: 'anywhere' },
 });
+
+/* While recording: name the language once there is enough to go on, then keep
+   transcribing what has been said so far. Each step waits for the last, so a
+   slow engine updates less often instead of queueing behind itself. */
+const LIVE_FIRST_S = 2.5;
 
 export type VoiceMeta = { language: string; uncertain: boolean };
 
@@ -27,13 +33,36 @@ export type VoiceMeta = { language: string; uncertain: boolean };
  * speech recognition makes mistakes, and on some languages a lot of them, so
  * the person reads it, fixes it, or re-runs the same recording in the language
  * they actually spoke, before anything reaches the model. */
-export function useVoiceInput(onText: (text: string, previous: string | null) => void) {
+export function useVoiceInput(onText: (text: string, previous: string | null) => void, { liveEveryMs = 1200 } = {}) {
   const [phase, setPhase] = useState<'idle' | 'recording' | 'hearing'>('idle');
   const [heard, setHeard] = useState<Heard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<VoiceStatus | null>(null);
   const recording = useRef<Recording | null>(null);
   const lastAudio = useRef<Blob | null>(null);
+  const [live, setLive] = useState<{ name: string; text: string } | null>(null);
+  const liveRun = useRef(0);
+
+  const liveLoop = useCallback(async (run: number) => {
+    let lang: { code: string; name: string } | null = null;
+    const current = () => liveRun.current === run && recording.current;
+    while (current()) {
+      await new Promise((r) => setTimeout(r, liveEveryMs));
+      const r = recording.current;
+      if (!r || liveRun.current !== run || r.seconds() < LIVE_FIRST_S) continue;
+      try {
+        if (!lang) {
+          lang = (await detect(r.snapshot())).languages[0] ?? null;
+          if (lang && liveRun.current === run) setLive({ name: lang.name, text: '' });
+          continue;
+        }
+        const partial = await transcribe(r.snapshot(), lang.code);
+        if (liveRun.current === run) setLive({ name: lang.name, text: partial.text });
+      } catch {
+        /* a caption that failed is simply not shown; the final transcript decides */
+      }
+    }
+  }, [liveEveryMs]);
 
   useEffect(() => {
     voiceStatus().then(setStatus).catch(() => setStatus(null));
@@ -57,6 +86,8 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
 
   const toggle = useCallback(async () => {
     if (phase === 'recording') {
+      liveRun.current += 1;            // ends the live loop; its late results are dropped
+      setLive(null);
       const r = recording.current;
       recording.current = null;
       if (!r) return;
@@ -70,6 +101,8 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
     try {
       recording.current = await record();
       setPhase('recording');
+      liveRun.current += 1;
+      void liveLoop(liveRun.current);
     } catch (e) {
       setError(e instanceof Error && e.name === 'NotAllowedError'
         ? 'Microphone access was refused. Allow it for Primnox to speak to it.'
@@ -77,7 +110,10 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
     }
   }, [phase, hear]);
 
-  useEffect(() => () => recording.current?.cancel(), []);
+  useEffect(() => () => {
+    liveRun.current += 1;
+    recording.current?.cancel();
+  }, []);
 
   const repick = (language: string) => lastAudio.current && hear(lastAudio.current, language);
   const clear = () => {
@@ -86,7 +122,7 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
     lastAudio.current = null;
   };
   const meta: VoiceMeta | undefined = heard ? { language: heard.language, uncertain: heard.uncertain } : undefined;
-  return { phase, heard, error, status, toggle, repick, clear, meta };
+  return { phase, heard, error, status, toggle, repick, clear, meta, live };
 }
 
 export function MicButton({ phase, onClick, large, disabled }: {
@@ -116,7 +152,15 @@ export function MicButton({ phase, onClick, large, disabled }: {
 /** What was heard, in which language, and a way to say it was another one. */
 export function HeardBar({ voice }: { voice: ReturnType<typeof useVoiceInput> }) {
   const styles = useStyles();
-  const { heard, error, status, phase } = voice;
+  const { heard, error, status, phase, live } = voice;
+  if (phase === 'recording' && live) {
+    return (
+      <div className={styles.bar} role="status" aria-live="polite" aria-label="Live caption">
+        <Caption1>Listening · {live.name}</Caption1>
+        <Caption1 className={styles.live}>{live.text || '…'}</Caption1>
+      </div>
+    );
+  }
   if (error) {
     return (
       <MessageBar intent="error" layout="multiline">
