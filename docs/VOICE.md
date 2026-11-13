@@ -25,6 +25,13 @@ The transcript is never sent on its own: speech recognition makes mistakes, on s
 languages many, so it lands in the message box to be read, fixed, or re-run in the
 language that was actually spoken.
 
+While you speak, a live caption shows the language (named once, from the first 2.5 s,
+`POST /voice/detect`) and what has been heard so far, re-transcribed about every
+1.2 s in that language. Each step waits for the last, so on a slow engine it updates
+less often instead of falling behind. Stop runs the full detection and transcript,
+which is what goes in the message box. Settings › Voice shows which engines are on
+the computer, which languages are good, rough or missing, and the voice for replies.
+
 ## Engines
 
 | Engine | Job | Size | Licence | Download |
@@ -120,11 +127,22 @@ Santali. FLEURS has no recordings of them and the sets that do (IndicVoices) are
 
 ### Spoken replies
 
-Qwen3-TTS 0.6B on the same CPU: 33 s to make 6.1 s of speech (5.4× slower than real
-time), 52 s to load. Moonshine transcribed its output word for word, so it is clear;
-it is not conversational without a GPU. The app uses it by default only when the worker
-reports a GPU, and the system voice otherwise; `localStorage['primnox.voice.natural']`
-= `'1'` chooses it anyway. The worker is not set up for AMD GPUs (ROCm on Windows).
+Qwen3-TTS 0.6B on the same 4-core CPU (Xeon with AVX-512 and AMX), warm, two sentences:
+
+| Setting | Speech made | Time | × real time |
+|---|---|---|---|
+| fp32, 3 threads (first run, other jobs running) | 6.1 s | 33 s | 5.4 |
+| fp32, 4 threads | 4.4 s / 6.6 s | 15.9 s / 23.4 s | 3.6 / 3.5 |
+| bf16, 4 threads | 5.6 s / 5.5 s | 20.4 s / 30.2 s | 3.6 / 5.5 |
+
+Moonshine transcribed its output word for word, so it is clear; on a CPU it is not
+conversational. The worker now uses every core, and replies are spoken a sentence at a
+time (the first plays while the next is made), which shortens the wait before speech
+starts but cannot close the gap on a CPU. The app uses it by default only when the
+worker reports a GPU, and the system voice otherwise; Settings › Voice switches it on
+anyway. `scripts/setup_voice.py --gpu` installs CUDA PyTorch for NVIDIA cards and
+`--amd` AMD's ROCm PyTorch for Radeon RX 9000 (gfx120X, from AMD's nightly index;
+not tested here, as no AMD GPU was available).
 
 ## English replies
 
@@ -153,9 +171,14 @@ SraVaani, once you have a Hugging Face account:
 2. `huggingface-cli download ARTPARK-IISc/SraVaani-1.0`
    (or put the files in a folder and set `PRIMNOX2_SRAVAANI_PATH` to it).
 
-It is used from the next recording; no restart. Then measure it the same way:
-`python scripts/voice_eval/eval_asr.py <fleurs dir> ...` (add a `sravaani` engine there
-first: not done, since it could not be downloaded here).
+It is used from the next recording; no restart.
+
+Once SraVaani is there, measure it and the whole app path the same way:
+
+```bash
+python scripts/voice_eval/eval_asr.py <fleurs dir> sravaani:1.0 sravaani.json 25
+python scripts/voice_eval/eval_asr.py <fleurs dir> router:app router.json 25
+```
 
 Settings, by environment variable: `PRIMNOX2_VOICE_WHISPER` (small), `PRIMNOX2_VOICE_MOONSHINE`
 (small), `PRIMNOX2_VOICE_ENGLISH_SURE` (0.80), `PRIMNOX2_VOICE_UNCERTAIN_BELOW` (0.60),
@@ -163,7 +186,7 @@ Settings, by environment variable: `PRIMNOX2_VOICE_WHISPER` (small), `PRIMNOX2_V
 
 ## Not done yet
 
-- SraVaani is unmeasured, and SraVaani 0.5-live (streaming) is not wired: recognition
-  happens after Stop, not while speaking.
-- Code-switched speech (Telugu-English, Hinglish) has not been tested.
-- Qwen3-TTS on AMD GPUs.
+- SraVaani is unmeasured (its download is gated), and SraVaani 0.5-live is not wired:
+  live captions re-transcribe the recording so far rather than streaming.
+- Telugu-English code-switching: no openly licensed test audio was found.
+- Qwen3-TTS on AMD GPUs: the setup option exists, untested.
