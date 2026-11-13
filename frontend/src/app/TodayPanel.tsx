@@ -53,10 +53,10 @@ function rows(today: Today): Row[] {
       when: e.all_day ? 'All day' : timeFormat.format(at), sort: e.all_day ? 0 : at.getTime() });
   }
   for (const t of today.tasks ?? []) {
-    const timed = t.due && !t.due_all_day;
+    const at = t.due && !t.due_all_day ? new Date(t.due) : null;
     out.push({ key: t.id, kind: 'task', id: t.id, title: t.title, late: !!t.overdue,
-      when: t.overdue ? 'Overdue' : timed ? timeFormat.format(new Date(t.due as string)) : 'Today',
-      sort: t.overdue ? 1 : timed ? new Date(t.due as string).getTime() : Number.MAX_SAFE_INTEGER - 1 });
+      when: t.overdue ? 'Overdue' : at ? timeFormat.format(at) : 'Today',
+      sort: t.overdue ? 1 : at ? at.getTime() : Number.MAX_SAFE_INTEGER - 1 });
   }
   /* An event's own reminder is already shown by the event. */
   for (const r of (today.reminders ?? []).filter((x) => !x.event_id)) {

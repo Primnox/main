@@ -227,7 +227,8 @@ function Shell() {
       return navigate('notes');
     }
     if (t.kind === 'event') {
-      if (t.start) setCalendarFocus((f) => ({ date: t.start!, n: (f?.n ?? 0) + 1 }));
+      const date = t.start;
+      if (date) setCalendarFocus((f) => ({ date, n: (f?.n ?? 0) + 1 }));
       return navigate('calendar');
     }
     setTaskFocus((f) => ({ id: t.id, n: (f?.n ?? 0) + 1 }));
