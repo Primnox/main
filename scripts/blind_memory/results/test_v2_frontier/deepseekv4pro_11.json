@@ -1,0 +1,215 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813",
+ "sup": {
+  "walter-ohio-retiree": {
+   "true": 10,
+   "predicted": 7,
+   "correct": 6,
+   "false_retire": 1
+  }
+ },
+ "loaded": {
+  "walter-ohio-retiree": {
+   "statements": 28,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "walter-ohio-retiree": {
+   "jobs": 28,
+   "steps": 118,
+   "calls": 116,
+   "refused": 23,
+   "checks": 4,
+   "retired": 6,
+   "restored": 3,
+   "unfiled": 2,
+   "failed": 0,
+   "ms": 567464,
+   "tokens_in": 377862,
+   "tokens_out": 7957,
+   "seconds": 567.9,
+   "device": "free/deepseek-v4-pro-0813 via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q1",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q3",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q5",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q6",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q8",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q9",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q10",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q11",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q12",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q13",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q14",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q15",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "walter-ohio-retiree",
+   "id": "q16",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

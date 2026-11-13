@@ -119,7 +119,7 @@ class Job:
 
 # What this process has done, for the benchmark and for tests; never persisted.
 stats = {"jobs": 0, "steps": 0, "calls": 0, "refused": 0, "checks": 0, "retired": 0, "restored": 0,
-         "unfiled": 0, "failed": 0, "ms": 0}
+         "unfiled": 0, "failed": 0, "ms": 0, "tokens_in": 0, "tokens_out": 0}
 
 
 def reset_stats() -> None:
@@ -167,21 +167,42 @@ def _omniroute() -> str:
     return os.getenv("OMNIROUTE_HOST", "http://127.0.0.1:20128").rstrip("/").removesuffix("/v1")
 
 
+_pace = threading.Lock()
+_pace_state = {"at": 0.0}
+
+
 def _post_cloud(body: dict) -> dict:
     # OmniRoute caches replies by prompt; a job must see the model's own answer.
+    headers = {"Content-Type": "application/json", "x-omniroute-no-cache": "true"}
+    # Any OpenAI-compatible gateway works as OMNIROUTE_HOST; one that wants a key gets it here.
+    if os.getenv("OMNIROUTE_API_KEY"):
+        headers["Authorization"] = f"Bearer {os.environ['OMNIROUTE_API_KEY']}"
     req = urllib.request.Request(f"{_omniroute()}/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "x-omniroute-no-cache": "true"})
-    for attempt in range(2):
+                                 headers=headers)
+    # A gateway on a rate-limited plan: keep a minimum gap between calls (seconds, 0 = none).
+    gap = float(os.getenv("PRIMNOX2_MEMORY_CLOUD_MIN_INTERVAL_S") or 0)
+    waits = attempt = 0
+    while True:
         try:
+            with _pace:
+                late = _pace_state["at"] + gap - time.monotonic()
+                if late > 0:
+                    time.sleep(late)
+                _pace_state["at"] = time.monotonic()
             with urllib.request.urlopen(req, timeout=head.TIMEOUT_S) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
+            # 429 is the plan's rate limit, not a failure of the model: wait it out (bounded).
+            if e.code == 429 and waits < 6:
+                waits += 1
+                time.sleep(min(30.0, float(e.headers.get("Retry-After") or 5 * waits)))
+                continue
             # The provider behind the gateway fails a request now and then (a
             # 502 after 20 s, then fine); one more try before the agent stands
             # down for COOLDOWN_S. Out of credit (402) or refused (4xx) is final.
             if e.code < 500 or attempt:
                 raise
-    raise AssertionError("unreachable")
+            attempt += 1
 
 
 def _openai_messages(messages: list[dict]) -> list[dict]:
@@ -220,6 +241,9 @@ def _chat_cloud(model: str, messages: list[dict]) -> dict:
         body |= {"max_tokens": TURN_TOKENS + REASONING_ROOM, "reasoning": {"effort": "low"}}
     try:
         reply = _post_cloud(body)
+        usage = reply.get("usage") or {}
+        stats["tokens_in"] += int(usage.get("prompt_tokens") or 0)
+        stats["tokens_out"] += int(usage.get("completion_tokens") or 0)
     except urllib.error.HTTPError as e:
         if e.code != 400 or model in _must_reason:
             raise

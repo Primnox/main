@@ -504,6 +504,8 @@ def main() -> int:
     ap.add_argument("--agent", metavar="MODEL", nargs="?", const="gemma4:26b-a4b-it-q4_K_M",
                     help="memory.agent: the memory agent (an Ollama model, default Gemma 4) files each save in "
                          "folders and says what it replaced, through tools")
+    ap.add_argument("--only", help="comma-separated scenario indices (0-based) to run, e.g. 0,1,2: a long run "
+                                   "split into resumable pieces, one --json per piece")
     ap.add_argument("--misses", action="store_true")
     ap.add_argument("--json")
     ap.add_argument("--mcnemar", nargs=2, metavar=("A_JSON", "B_JSON"))
@@ -536,6 +538,9 @@ def main() -> int:
               f"{' llm-verify' if args.llm_verify else ''}"
               f"{' head=' + args.head if args.head else ''}"
               f"{' agent=' + args.agent if args.agent else ''}")
+    if args.only:
+        keep = {int(i) for i in args.only.split(",")}
+        data = [sc for i, sc in enumerate(data) if i in keep]
     t = time.perf_counter()
     results = [run_scenario(sc, args.load, args.query, args.model, args.verify_log) for sc in data]
     import primnox2
@@ -545,6 +550,7 @@ def main() -> int:
         slim = {"config": config,
                 "sup": {r["scenario"]: r["sup"] for r in results},
                 "loaded": {r["scenario"]: r["loaded"] for r in results},
+                "judged": {r["scenario"]: r.get("judged") for r in results},
                 "qs": [{"scenario": r["scenario"],
                         **{k: q[k] for k in ("id", "type", "top1", "top3", "all_k2", "empty",
                                              "stale_top", "model_as_of")}}

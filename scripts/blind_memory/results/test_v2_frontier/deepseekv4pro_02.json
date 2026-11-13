@@ -1,0 +1,226 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813",
+ "sup": {
+  "carmen-guadalajara-nurse": {
+   "true": 9,
+   "predicted": 11,
+   "correct": 7,
+   "false_retire": 3
+  }
+ },
+ "loaded": {
+  "carmen-guadalajara-nurse": {
+   "statements": 25,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "carmen-guadalajara-nurse": {
+   "jobs": 25,
+   "steps": 81,
+   "calls": 87,
+   "refused": 7,
+   "checks": 2,
+   "retired": 11,
+   "restored": 1,
+   "unfiled": 0,
+   "failed": 0,
+   "ms": 336296,
+   "tokens_in": 239622,
+   "tokens_out": 5711,
+   "seconds": 336.7,
+   "device": "free/deepseek-v4-pro-0813 via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q1",
+   "type": "current",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q3",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q4",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q5",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q6",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q7",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q8",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q9",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q11",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q12",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q13",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q14",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q15",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q16",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "carmen-guadalajara-nurse",
+   "id": "q17",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}
