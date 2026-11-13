@@ -1393,6 +1393,12 @@ export const api = {
      The manual provider key goes to v2/.env, never the database, and is only
      sent when typed: an empty field must not read as "clear the key". */
   describeSettings: (): Promise<SettingsDescription> => fetch(`${API}/settings`).then(json),
+  /** Where recordings are transcribed in a build with no speech models (voice/cloud.py). */
+  writeVoiceCloud: (settings: Record<string, string>, key?: string): Promise<{ rejected?: Record<string, string> }> =>
+    fetch(`${API}/settings`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(key ? { settings, voice_cloud_key: key } : { settings }),
+    }).then(json),
   writeSettingsWithKey: (settings: Record<string, string>, apiKey?: string): Promise<SettingsDescription & { rejected?: Record<string, string> }> =>
     fetch(`${API}/settings`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },

@@ -1,0 +1,15 @@
+# The app plus its local models: what development and the benchmarks use.
+# The beta installer is built from requirements.txt alone, and the app then
+# sends this work to cloud models instead.
+-r requirements.txt
+
+# Privacy Mirror's DeBERTa name detector (privacy/mirror.py): names and
+# addresses are caught on this computer before a turn goes to a cloud model.
+torch
+transformers>=4.40.0
+sentencepiece
+
+# Voice: Whisper is in requirements.txt (it needs no PyTorch); Moonshine
+# Streaming, the faster English engine, comes with transformers above.
+# Qwen3-TTS is NOT here: it pins transformers 4.57.3, so
+# scripts/setup_voice.py gives it its own environment.

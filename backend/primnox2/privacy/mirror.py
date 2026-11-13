@@ -429,8 +429,18 @@ def _load_model() -> None:
         _model_loading = False
 
 
+def included() -> bool:
+    """Whether this build has the local name detector at all. The beta
+    installer ships no local models (no PyTorch, no transformers), so names
+    are not caught there; the patterns below still are."""
+    import importlib.util
+    return all(importlib.util.find_spec(p) is not None for p in ("torch", "transformers"))
+
+
 def _ensure_model_loading() -> None:
     global _model_loading
+    if not included():
+        return
     with _load_lock:
         if _pipeline is None and not _model_loading and not _model_failed:
             _model_loading = True
@@ -679,6 +689,8 @@ def is_model_ready() -> bool:
 
 
 def model_status() -> str:
+    if not included():
+        return "not_included"
     if _pipeline is not None:
         return "ready"
     if _model_failed:

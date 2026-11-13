@@ -23,7 +23,12 @@ export type Heard = {
 };
 
 export type VoiceStatus = {
-  engines: Record<'whisper' | 'moonshine' | 'sravaani', { available: boolean; model: string | null }>;
+  engines: Record<'whisper' | 'moonshine' | 'sravaani', { available: boolean; model: string | null }> & {
+    /** Used when this build has no speech models of its own (voice/cloud.py). */
+    cloud?: { available: boolean; model: string | null; host: string | null; protocol: string; in_use: boolean };
+  };
+  /** Live captions: only with speech models on this computer. */
+  live?: boolean;
   languages: { code: string; name: string; native: string; recognised: boolean; detected: boolean }[];
   reply_language: string;
   tts: { available: boolean; gpu: boolean | null; model: string; speakers: string[] };

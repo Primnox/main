@@ -125,8 +125,16 @@ _search_vectors: dict[str, array] = {}
 
 def _load_search_encoder() -> None:
     global _search_fn
+    import importlib.util
     with _search_lock:
         if _search_fn is not None or _search_state["loading"] or _search_state["failed"]:
+            return
+        # The beta ships no PyTorch (requirements.txt): search ranks by words,
+        # said once, without a traceback on every start.
+        if any(importlib.util.find_spec(p) is None for p in ("torch", "transformers")):
+            _search_state["failed"] = True
+            _search_done.set()
+            log.info("memory search ranks by words: this build has no local encoder")
             return
         _search_state["loading"] = True
 

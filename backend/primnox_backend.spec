@@ -41,8 +41,19 @@ datas = []
 # mirror.py falls back to the HF hub id, and below that to regex-only
 # scrubbing. So warn rather than fail, or a developer without the model
 # cannot build at all.
+# Whether this build carries PyTorch models. The beta is built from
+# requirements.txt alone (no torch, no transformers): cloud models do the chat
+# and memory work and Privacy Mirror runs on its patterns. Voice stays on the
+# computer either way (Whisper through faster-whisper, which needs no
+# PyTorch). Built from requirements-local-models.txt, everything below is in.
+import importlib.util
+LOCAL_MODELS = all(importlib.util.find_spec(p) is not None for p in ("torch", "transformers"))
+print(f"Local models in this build: {'yes' if LOCAL_MODELS else 'no (cloud only)'}")
+
 pii_model = BACKEND / "models" / "pii"
-if (pii_model / "config.json").is_file():
+if not LOCAL_MODELS:
+    pass
+elif (pii_model / "config.json").is_file():
     datas.append((str(pii_model), "models/pii"))
 else:
     print(f"WARNING: no PII model at {pii_model} — "
@@ -69,7 +80,16 @@ binaries = []
 # transformers and tokenizers ship data files and resolve a lot dynamically;
 # sentencepiece carries a native extension. collect_all is the blunt but
 # correct tool for all three.
-for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors"):
+# Whisper (faster-whisper on CTranslate2): native libraries, and the voice
+# activity model it ships as a data file.
+for pkg in ("faster_whisper", "ctranslate2", "tokenizers"):
+    if importlib.util.find_spec(pkg) is not None:
+        pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
+        datas += pkg_datas
+        binaries += pkg_binaries
+        hiddenimports += pkg_hidden
+
+for pkg in ("transformers", "sentencepiece", "safetensors") if LOCAL_MODELS else ():
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
@@ -126,6 +146,10 @@ excludes = [
     # `is_flax_available()` guards that are False here.
     "tensorflow", "jax", "flax",
 ]
+if not LOCAL_MODELS:
+    # Never pulled in by accident (a transitive install): the cloud-only build
+    # stays the size it is meant to be.
+    excludes += ["torch", "transformers", "sentencepiece", "safetensors"]
 
 a = Analysis(                                            # noqa: F821
     ["pyinstaller_entry.py"],

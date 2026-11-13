@@ -225,11 +225,11 @@ jobs:
 
       - name: Install test dependencies
         working-directory: backend
-        # Deliberately not installing requirements.txt: it pulls torch and
-        # transformers (multi-GB) for the PII model. The unit tests cover pure
-        # logic and stub anything that needs those.
-        run: python -m pip install --upgrade pip pytest
+        # requirements.txt is the app with no local models (no torch or
+        # transformers), the same as the beta installer, so the tests run
+        # against what ships. Tests of the local models skip without them.
+        run: python -m pip install --upgrade pip pytest pytest-xdist -r requirements.txt
 
       - name: Unit tests
         working-directory: backend
-        run: python -m pytest -q
+        run: python -m pytest -q -n auto

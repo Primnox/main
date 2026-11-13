@@ -1659,6 +1659,8 @@ async def write_settings(request: Request) -> dict:
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
         result["api_key_present"] = settings_service.has_api_key()
+    if body.get("voice_cloud_key") is not None:
+        settings_service.set_voice_cloud_key(body["voice_cloud_key"])
     return {**result, **settings_service.describe()}
 
 

@@ -1,10 +1,101 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Badge, Button, Caption1, Link, MessageBar, MessageBarBody, Spinner, Switch, Text, Title2 } from '@fluentui/react-components';
+import {
+  Badge, Button, Caption1, Field, Input, Link, MessageBar, MessageBarBody, Select, Spinner, Switch, Text, Title2,
+} from '@fluentui/react-components';
+import { api } from '../../lib/crs';
 import { prefersNaturalVoice, speak, voiceStatus, type VoiceStatus } from '../../lib/voice';
 import { Section, StatusDot, useSettingsStyles } from './shared';
 
 const NATURAL_KEY = 'primnox.voice.natural';
 const SRAVAANI_URL = 'https://huggingface.co/ARTPARK-IISc/SraVaani-1.0';
+
+/* Speech recognition by a cloud service, shown only when Whisper is not on
+ * this computer: where recordings go (only a service named here, never the
+ * chat provider by default), which model, how it is asked, and its key. */
+function CloudSpeech({ status, onSaved }: { status: VoiceStatus; onSaved: () => void }) {
+  const s = useSettingsStyles();
+  const cloud = status.engines.cloud;
+  const [url, setUrl] = useState('');
+  const [model, setModel] = useState('');
+  const [protocol, setProtocol] = useState('transcriptions');
+  const [key, setKey] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    api.describeSettings()
+      .then((d) => {
+        const stored = (d?.stored ?? {}) as Record<string, string>;
+        setUrl(stored['voice.cloud_url'] ?? '');
+        setModel(stored['voice.cloud_model'] ?? '');
+        setProtocol(stored['voice.cloud_protocol'] || 'transcriptions');
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await api.writeVoiceCloud(
+        { 'voice.cloud_url': url.trim(), 'voice.cloud_model': model.trim(), 'voice.cloud_protocol': protocol },
+        key.trim() || undefined,
+      );
+      const rejected = Object.values(res?.rejected ?? {});
+      setNote(rejected.length ? { ok: false, text: rejected.join(' ') } : { ok: true, text: 'Saved. The next recording uses it.' });
+      setKey('');
+      onSaved();
+    } catch (e) {
+      setNote({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Section
+      title="Speech recognition in the cloud"
+      lead="Whisper isn't installed on this computer. A speech service you name here can transcribe instead: what you say is sent to it when you stop recording, and nowhere until you set one."
+    >
+      <div className={s.row}>
+        <div className={s.rowText}>
+          <Text weight="semibold">{cloud?.available ? `Recordings go to ${cloud.host ?? 'your speech service'}` : 'Not set up'}</Text>
+          <Caption1 className={s.sub}>
+            {cloud?.available
+              ? 'A service that does not offer speech recognition says so on the first recording.'
+              : 'Name one below: any OpenAI-compatible speech service (OpenAI, Groq and others) and its key.'}
+          </Caption1>
+        </div>
+        <span className={s.status}>
+          <StatusDot tone={cloud?.available ? 'ok' : 'warn'} />
+          {cloud?.available ? 'Cloud' : 'Needs a service'}
+        </span>
+      </div>
+      <Field label="Address" hint="e.g. https://api.groq.com/openai/v1. Empty: recordings go nowhere.">
+        <Input value={url} onChange={(_, d) => setUrl(d.value)} placeholder="https://…" />
+      </Field>
+      <Field label="Model" hint="whisper-1 for OpenAI, whisper-large-v3 for Groq, a Gemini model for audio chat.">
+        <Input value={model} onChange={(_, d) => setModel(d.value)} placeholder="whisper-1" />
+      </Field>
+      <Field label="How it is asked">
+        <Select value={protocol} onChange={(_, d) => setProtocol(d.value)}>
+          <option value="transcriptions">Speech-to-text (audio/transcriptions)</option>
+          <option value="chat-audio">A chat model that hears audio</option>
+        </Select>
+      </Field>
+      <Field label="Key" hint="Empty: your chat provider's key is used. Kept on this computer.">
+        <Input type="password" value={key} onChange={(_, d) => setKey(d.value)} placeholder="Unchanged" />
+      </Field>
+      <div>
+        <Button appearance="primary" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save'}</Button>
+      </div>
+      {note && (
+        <MessageBar intent={note.ok ? 'success' : 'error'}>
+          <MessageBarBody>{note.text}</MessageBarBody>
+        </MessageBar>
+      )}
+    </Section>
+  );
+}
 
 /* Voice: which engines are on this computer, what each language gets, and
  * which voice reads replies. Everything here is read from /voice/status, so it
@@ -40,6 +131,7 @@ export function VoiceTab() {
   if (!status) return <Spinner size="small" label="Reading the voice setup…" />;
 
   const e = status.engines;
+  const inCloud = !!e.cloud?.in_use;
   const sravaani = e.sravaani?.available;
   const full = status.languages.filter((l) => l.code !== 'en' && l.recognised && (sravaani || ['hi', 'ta'].includes(l.code)));
   const rough = status.languages.filter((l) => l.code !== 'en' && l.recognised && !full.includes(l));
@@ -63,10 +155,14 @@ export function VoiceTab() {
       <Title2>Voice</Title2>
       <Caption1 className={s.lead}>
         Speak in any of India's 22 scheduled languages or English with the microphone button in a chat.
-        Primnox always replies in English. Everything runs on this computer.
+        Primnox always replies in English.{inCloud ? '' : ' Everything runs on this computer.'}
       </Caption1>
       <br />
 
+      {inCloud && <CloudSpeech status={status} onSaved={load} />}
+
+      {!inCloud && (
+      <>
       <Section title="Speech recognition">
         {engineRow('Whisper', !!e.whisper?.available, `Names the language you spoke; transcribes when nothing better is here (${e.whisper?.model ?? 'small'}).`,
           'Run scripts/setup_voice.py to install it.')}
@@ -100,6 +196,8 @@ export function VoiceTab() {
           )}
         </div>
       </Section>
+      </>
+      )}
 
       <Section title="Spoken replies">
         <div className={s.row}>

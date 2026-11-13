@@ -48,6 +48,11 @@ ENV_KEYS = {
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
     "computer.let_go_on_mouse": "PRIMNOX2_LET_GO_ON_MOUSE",
     "computer.record_footage": "PRIMNOX2_RECORD_FOOTAGE",
+    # Where recordings are transcribed when this build has no speech models
+    # (voice/cloud.py). Empty uses the chat provider's own address.
+    "voice.cloud_url": "PRIMNOX2_VOICE_CLOUD_URL",
+    "voice.cloud_model": "PRIMNOX2_VOICE_CLOUD_MODEL",
+    "voice.cloud_protocol": "PRIMNOX2_VOICE_CLOUD_PROTOCOL",
 }
 
 # Values a setting is allowed to take, where the set is closed. Free text would
@@ -89,6 +94,7 @@ ALLOWED = {
     # Off by default: it records the whole screen, not just the window handed
     # over (computer/footage.py).
     "computer.record_footage": {"on", "off"},
+    "voice.cloud_protocol": {"transcriptions", "chat-audio"},
 }
 
 SECRET_KEYS = {"provider.api_key"}
@@ -187,27 +193,39 @@ def has_api_key() -> bool:
 
 
 def set_api_key(key: str) -> bool:
-    """Write the key to v2/.env and apply it to the running process.
+    """Write the key to v2/.env and apply it to the running process."""
+    return _set_secret("PRIMNOX_API_KEY", key)
 
-    Written atomically — a new file alongside, then swapped in — so a crash
-    mid-write cannot leave a truncated .env and an app that will not start.
-    """
-    key = (key or "").strip()
+
+def set_voice_cloud_key(key: str) -> bool:
+    """The key for the cloud speech service (voice/cloud.py), kept like the
+    provider's: in .env, never in the database."""
+    return _set_secret("PRIMNOX2_VOICE_CLOUD_KEY", key)
+
+
+def has_voice_cloud_key() -> bool:
+    return bool(os.getenv("PRIMNOX2_VOICE_CLOUD_KEY", "").strip())
+
+
+def _set_secret(name: str, value: str) -> bool:
+    """Written atomically — a new file alongside, then swapped in — so a crash
+    mid-write cannot leave a truncated .env and an app that will not start."""
+    value = (value or "").strip()
     lines: list[str] = []
     if ENV_FILE.exists():
         lines = [ln for ln in ENV_FILE.read_text(encoding="utf-8").splitlines()
-                 if not ln.strip().startswith("PRIMNOX_API_KEY=")]
-    if key:
-        lines.append(f"PRIMNOX_API_KEY={key}")
+                 if not ln.strip().startswith(f"{name}=")]
+    if value:
+        lines.append(f"{name}={value}")
 
     tmp = ENV_FILE.with_suffix(".env.tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(ENV_FILE)
 
-    if key:
-        os.environ["PRIMNOX_API_KEY"] = key
+    if value:
+        os.environ[name] = value
     else:
-        os.environ.pop("PRIMNOX_API_KEY", None)
+        os.environ.pop(name, None)
     return True
 
 
@@ -259,6 +277,7 @@ def describe() -> dict:
         "defaults": defaults,
         "allowed": {k: sorted(v) for k, v in ALLOWED.items()},
         "api_key_present": has_api_key(),
+        "voice_cloud_key_present": has_voice_cloud_key(),
         "env_file": str(ENV_FILE),
         "status": {
             "model": model,

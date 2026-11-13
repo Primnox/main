@@ -1,3 +1,8 @@
+# What the app needs, with no local models: the beta installer is built from
+# this file alone, and cloud models do the model work (chat, memory, speech).
+# requirements-local-models.txt adds PyTorch, transformers and Whisper for the
+# on-device Privacy Mirror name detector and speech engines.
+#
 # V2's own dependency list, not V1's — narrower, since V2 does not have V1's
 # S3/GDrive backup providers, vision/OCR, or meeting-audio capture. Where a
 # package is shared with V1 (backend/requirements.txt), the same unpinned
@@ -27,16 +32,12 @@ markdownify
 feedparser
 youtube-transcript-api
 
-# Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
-# the DeBERTa PII model needs the rest of this block.
-torch
-transformers>=4.40.0
-sentencepiece
+# Privacy Mirror (privacy/mirror.py) runs on patterns here; its DeBERTa name
+# detector is in requirements-local-models.txt.
 numpy
 
 # Study's maths engine (study/engines/maths.py) works every line of algebra and
-# every point of a plot. torch already pulls it in; listed because Study
-# imports it directly.
+# every point of a plot.
 sympy
 
 # Knowledge graph extraction (`graphifyy` on PyPI; the module name is
@@ -65,11 +66,11 @@ uiautomation; sys_platform == "win32"
 comtypes; sys_platform == "win32"
 Pillow
 mss
-av                      # screen recordings (computer/footage.py); faster-whisper needs it too
+av                      # screen recordings (computer/footage.py)
 
-# Voice (primnox2/voice/): Whisper names the spoken language and transcribes
-# English and the major Indian languages; Moonshine Streaming (in transformers
-# from 5.x) is the English engine. Qwen3-TTS is NOT here: it pins transformers
-# 4.57.3, so scripts/setup_voice.py gives it its own environment.
+# Voice (primnox2/voice/) stays on this computer: Whisper through
+# faster-whisper (CTranslate2, no PyTorch) names the language and transcribes.
+# Its weights download on the first recording, not with the installer.
+# Moonshine (English, needs transformers) is in requirements-local-models.txt.
 faster-whisper
 soundfile

@@ -107,13 +107,15 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
       recording.current = await record();
       setPhase('recording');
       liveRun.current += 1;
-      void liveLoop(liveRun.current);
+      // In the cloud a caption would be a request a second; the final
+      // transcript is the one sent.
+      if (status?.live !== false) void liveLoop(liveRun.current);
     } catch (e) {
       setError(e instanceof Error && e.name === 'NotAllowedError'
         ? 'Microphone access was refused. Allow it for Primnox to speak to it.'
         : `The microphone couldn't be opened: ${e instanceof Error ? e.message : String(e)}`);
     }
-  }, [phase, hear]);
+  }, [phase, hear, status, liveLoop]);
 
   useEffect(() => () => {
     liveRun.current += 1;

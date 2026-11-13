@@ -39,6 +39,12 @@ const MODEL_STATUS: Record<string, { color: 'success' | 'warning' | 'danger' | '
     note: "Names and addresses aren't caught until this finishes — emails, IPs, cards and keys still are.",
   },
   failed: { color: 'danger', label: 'Failed', note: 'Running on pattern matching only — emails, IPs, cards and keys are still caught.' },
+  // The beta carries no local models (privacy/mirror.py: included()).
+  not_included: {
+    color: 'informative',
+    label: 'Patterns only',
+    note: "This version has no on-device name detector: emails, phone numbers, IPs, cards and keys are replaced, names and addresses are not.",
+  },
   not_started: {
     color: 'informative',
     label: 'Not loaded yet',

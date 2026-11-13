@@ -90,12 +90,12 @@ jobs:
           pip install pyinstaller
           pip uninstall typing -y 2>$null
 
-      # ── Fetch PII model (Privacy Mirror) ────────────────────────────────
-      - name: Fetch Privacy Mirror PII model
-        shell: pwsh
-        run: |
-          cd backend
-          python fetch_pii_model.py
+      # ── No local models ─────────────────────────────────────────────────
+      # The beta ships without them (requirements.txt has no torch or
+      # transformers): cloud models do the model work, Privacy Mirror runs on
+      # its patterns, and voice transcribes in the cloud. So the PII model is
+      # not fetched. To build with them, install requirements-local-models.txt
+      # and run `python fetch_pii_model.py` before PyInstaller.
 
       # ── Build Python backend with PyInstaller ───────────────────────────
       - name: Build Python backend

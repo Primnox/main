@@ -172,5 +172,9 @@ _engines_lock = threading.Lock()
 def engine(name: str):
     with _engines_lock:
         if name not in _engines:
-            _engines[name] = {"whisper": Whisper, "moonshine": Moonshine, "sravaani": SraVaani}[name]()
+            if name == "cloud":
+                from .cloud import Cloud
+                _engines[name] = Cloud()
+            else:
+                _engines[name] = {"whisper": Whisper, "moonshine": Moonshine, "sravaani": SraVaani}[name]()
         return _engines[name]

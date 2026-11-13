@@ -91,8 +91,40 @@ def _by_script(text: str, guess: str) -> str:
     return script
 
 
+def local() -> bool:
+    """Whether Whisper is here. It is in every build; a recording goes to a
+    cloud service (cloud.py) only when it is not and the user named one."""
+    return engines.engine("whisper").available()
+
+
+def _transcribe_in_cloud(audio: np.ndarray, language: str | None, started: float) -> Heard:
+    from .cloud import CloudSpeechError
+    picked = language not in (None, "", "auto")
+    if picked and languages.get(language) is None:
+        raise VoiceError(f"{language!r} isn't a language Primnox listens for.")
+    try:
+        text, heard_as = engines.engine("cloud").transcribe(audio, languages.get(language).code if picked else None)
+    except CloudSpeechError as exc:
+        raise VoiceError(str(exc)) from exc
+    # The service names the language, or the transcript's script does; with
+    # neither, English, said as unsure.
+    code = heard_as or (languages.script_of(text) if text else None) or "en"
+    if code not in languages.BY_CODE:
+        code = "en"
+    sure = picked or heard_as is not None
+    lang = languages.BY_CODE[code]
+    return Heard(text="" if nothing_heard(text or "") else text, language=code, language_name=lang.name,
+                 confidence=1.0 if picked else (0.9 if sure else 0.5), engine="cloud",
+                 uncertain=not sure, picked=picked, alternatives=[],
+                 seconds=round(time.time() - started, 2))
+
+
 def transcribe(audio: np.ndarray, language: str | None = None) -> Heard:
     started = time.time()
+    if not local():
+        if not engines.engine("cloud").available():
+            raise VoiceError("Speech recognition isn't installed (faster-whisper is missing).")
+        return _transcribe_in_cloud(audio, language, started)
     whisper = engines.engine("whisper")
     sravaani = engines.engine("sravaani")
     picked = language not in (None, "", "auto")
@@ -142,26 +174,37 @@ def detect(audio: np.ndarray) -> list[dict]:
     language once early in a recording and then transcribe in it."""
     whisper = engines.engine("whisper")
     if not whisper.available():
+        # In the cloud the final transcript names the language; there are no
+        # live captions to name it early for.
         raise VoiceError("Speech recognition isn't installed (faster-whisper is missing).")
     return [{"code": c, "name": languages.BY_CODE[c].name, "p": round(p, 3)} for c, p in whisper.detect(audio)[:3]]
 
 
 def status() -> dict:
     """What each engine can do on this machine, for Settings and the mic button."""
-    w, m, s = (engines.engine(n) for n in ("whisper", "moonshine", "sravaani"))
-    have_s = s.available()
+    w, m, s, c = (engines.engine(n) for n in ("whisper", "moonshine", "sravaani", "cloud"))
+    have_s, on_device = s.available(), w.available()
+    in_cloud = not on_device and c.available()
+    from .cloud import settings as cloud_settings
     return {
         "engines": {
-            "whisper": {"available": w.available(), "model": getattr(w, "size", None)},
+            "whisper": {"available": on_device, "model": getattr(w, "size", None)},
             "moonshine": {"available": m.available(), "model": getattr(m, "repo", None)},
             "sravaani": {"available": have_s, "model": engines.SRAVAANI_REPO},
+            # Only when Whisper is missing and the user named a speech service.
+            "cloud": {"available": c.available(), "model": cloud_settings()["model"], "host": c.where(),
+                      "protocol": cloud_settings()["protocol"], "in_use": in_cloud},
         },
+        # Live captions re-transcribe the recording as it grows: on this
+        # computer that is free, in the cloud it is a request a second.
+        "live": on_device,
         "languages": [
             {"code": lang.code, "name": lang.name, "native": lang.native,
-             "recognised": lang.whisper or (have_s and lang.sravaani),
+             # In the cloud the service decides; every listed language is sent.
+             "recognised": in_cloud or lang.whisper or (have_s and lang.sravaani),
              # Whisper names its 14; with SraVaani, a language with a script of
              # its own (Odia, Santali, Meitei) is named from the transcript too.
-             "detected": lang.whisper or (have_s and lang.code in SCRIPT_NAMED)}
+             "detected": in_cloud or lang.whisper or (have_s and lang.code in SCRIPT_NAMED)}
             for lang in languages.LANGUAGES
         ],
         "reply_language": "en",
