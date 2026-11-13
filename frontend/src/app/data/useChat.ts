@@ -104,6 +104,11 @@ export function useChat() {
     [refreshList],
   );
 
+  const continueTurn = useCallback(async (turnId: string) => {
+    const id = stateRef.current.id;
+    if (!id) return;
+    await api.continueTask(id, turnId);
+  }, []);
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
   const retryTurn = useCallback((turnId: string) => api.retry(turnId), []);
   const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
@@ -243,6 +248,7 @@ export function useChat() {
     openConversation,
     newChat,
     sendMessage,
+    continueTurn,
     cancelTurn,
     retryTurn,
     retryFocusedTurn,

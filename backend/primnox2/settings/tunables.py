@@ -345,6 +345,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "task needs before anything goes wrong: find the window, control it, "
        "read it, act, read again to check. Measured on the computer-use "
        "benchmark, 8 ended 7 of 12 real-app tasks mid-way."),
+    _t("tools.max_steps_long", 48, int, 1, 200,
+       "How far a long task's step budget can grow while it keeps making progress.",
+       "A turn starts with tools.max_steps; one still making new calls that work "
+       "is given more, eight at a time, up to this. One that stops here leaves a "
+       "checkpoint, and Continue picks it up (kernel/checkpoints.py)."),
     _t("tools.inline_output_chars", 2_000, int, 200, 200_000,
        "Characters of tool output shown to the model inline.",
        "The remainder is stored as an asset and referenced instead. Raising "

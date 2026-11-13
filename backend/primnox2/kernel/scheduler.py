@@ -25,6 +25,7 @@ from ..tools import observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
 from ..voice import languages as voice_languages
+from . import checkpoints
 from .events import bus
 
 # Shares the routing tree so one logger name turns on the whole story of
@@ -318,6 +319,12 @@ class Scheduler:
         # A retry "focused" asks the same question again, held to what was asked.
         focus_note = [drift.FOCUS_NOTE] if payload.get("focus") else []
         focus_note += [_voice_note(payload["voice"])] if payload.get("voice") else []
+        # "Continue" on a task that stopped at its step limit: the model is told
+        # the request and the steps already done (kernel/checkpoints.py).
+        resumed = checkpoints.get(payload["continue_from"]) if payload.get("continue_from") else None
+        request_text = resumed["request"] if resumed else payload["text"]
+        if resumed:
+            payload["text"] = checkpoints.continuation_note(resumed) + "\n\n" + payload["text"]
 
         status = turns.status_of(turn_id)
         if status is None or status in turns.TERMINAL:
@@ -437,6 +444,12 @@ class Scheduler:
         # Bound once, not per iteration: a settings change landing mid-turn
         # would otherwise move the ceiling under a loop that is already running.
         max_steps = tools.max_tool_steps()
+        # A long task's budget grows while it keeps making progress, up to
+        # this (kernel/checkpoints.py); `budget` is where this turn stops now.
+        ceiling = max(max_steps, tools.max_tool_steps_long())
+        budget = max_steps
+        progress_log: list[bool] = []
+        step_lines: list[str] = []
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -465,7 +478,7 @@ class Scheduler:
         _routing_log.debug("turn %s compaction: %s", turn_id, turn_strategy["why"])
         sandbox_made: list[str] = []
 
-        for step in range(max_steps + 1):
+        for step in range(ceiling + 1):
             # Each model call in a turn writes its own prose, and joining them
             # with nothing between runs one into the next. Measured live: a
             # turn whose two calls both said "12 * 12 = 144" rendered as
@@ -513,7 +526,7 @@ class Scheduler:
 
             call = tools.parse_call(reply)
             if call is None:
-                claim = (None if claim_challenged or step >= max_steps
+                claim = (None if claim_challenged or step >= budget
                          else _unbacked_claim(reply, conversation_id,
                                               acted_on_screen=acted_on_screen,
                                               used_desktop=used_desktop,
@@ -544,7 +557,7 @@ class Scheduler:
                     # Replies are in English, whatever language the person
                     # spoke or typed (voice/: "identify every Indian language,
                     # reply only in English"). Asked once, like the claim check.
-                    if not english_challenged and step < max_steps:
+                    if not english_challenged and step < budget:
                         english_challenged = True
                         del visible_total[shown_before:]
                         messages.append({"role": "assistant", "content": reply})
@@ -570,10 +583,17 @@ class Scheduler:
                         _routing_log.info("turn %s still not in English; translated", turn_id)
                 break
 
-            if step == max_steps:
-                # A model that keeps calling tools is looping, not working.
-                ended_early = "step_limit"
-                break
+            if step >= budget:
+                if budget < ceiling and checkpoints.still_progressing(progress_log):
+                    # Still working through it: more steps, not a stop.
+                    budget = min(ceiling, budget + checkpoints.EXTEND_BY)
+                    bus.emit("turn.progress", {"step": step, "budget": budget, "extended": True},
+                             conversation_id=conversation_id, turn_id=turn_id)
+                else:
+                    # A model that keeps calling tools without getting
+                    # anywhere is looping, not working.
+                    ended_early = "step_limit"
+                    break
 
             if call.get("malformed"):
                 # One structured correction, then it is treated as prose. The
@@ -626,7 +646,11 @@ class Scheduler:
 
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
+            bus.emit("turn.progress", {"step": step + 1, "budget": budget, "tool": call["name"]},
+                     conversation_id=conversation_id, turn_id=turn_id)
             result = tools.execute(call["name"], call["arguments"], ctx)
+            progress_log.append(key not in seen_calls and result.get("status", "success") == "success")
+            step_lines.append(checkpoints.step_line(call["name"], result))
             if call["name"] in _DESKTOP_TOOLS:
                 used_desktop = True
             if call["name"] in _SCREEN_ACTIONS and result.get("status", "success") == "success":
@@ -731,12 +755,17 @@ class Scheduler:
                                turn_id, ", ".join(ledger.compacted),
                                ledger.stored_but_sent_whole)
 
+        if ended_early == "step_limit":
+            checkpoints.save(turn_id, conversation_id, request_text,
+                             (resumed["steps"] if resumed else []) + step_lines)
+
         final = _strip_breadcrumbs("".join(visible_total)).strip()
         if not final and ended_early:
             message = {
-                "step_limit": f"Stopped after {max_steps} tool steps without an answer. "
-                              "The model kept calling tools instead of replying — try "
-                              "again, or ask for less in one message.",
+                "step_limit": f"Stopped after {budget} tool steps without an answer. "
+                              "The model kept calling tools instead of replying — "
+                              "Continue picks it up from there, or ask for less in one "
+                              "message.",
                 "repeating": "Stopped because the model kept repeating the same tool "
                              "call. Nothing more was run — try again, or rephrase.",
                 "unreadable_call": "The model's tool call couldn't be read, twice, so "
@@ -804,15 +833,18 @@ class Scheduler:
                                  "%d model call(s) via %s",
                                  turn_id, reason, totals.get("model_calls", 0),
                                  totals.get("model") or "unknown model")
-            turns.fail(turn_id, "empty_reply", message, retryable=True)
+            # Its own code when the step limit ended it: there is a checkpoint,
+            # so the app offers Continue as well as Retry.
+            turns.fail(turn_id, "step_limit" if ended_early == "step_limit" else "empty_reply",
+                       message, retryable=True)
             self._finish(job["id"], "failed", error=reason)
             return
 
         if ended_early:
             turns.add_notice(turn_id, ended_early, {
-                "step_limit": f"Stopped after {max_steps} tool steps. This answer is "
-                              "built from what those steps found, so it may be "
-                              "incomplete.",
+                "step_limit": f"Stopped after {budget} tool steps, before the task was "
+                              "finished. This answer is built from what those steps "
+                              "found; Continue picks the task up from there.",
                 "repeating": "Stopped the model repeating the same tool call. This "
                              "answer is built from the results it already had.",
                 "unreadable_call": "A tool call in this reply couldn't be read, so "

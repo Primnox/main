@@ -801,6 +801,14 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
         if voice_languages.get(voice.get("language")):
             payload["voice"] = {"language": voice_languages.get(voice["language"]).code,
                                 "uncertain": bool(voice.get("uncertain"))}
+    # "Continue" on a task that stopped at its step limit: only a turn of this
+    # conversation that left a checkpoint (kernel/checkpoints.py).
+    continue_from = body.get("continue_from")
+    if isinstance(continue_from, str):
+        from .kernel import checkpoints
+        resumed = checkpoints.get(continue_from)
+        if resumed and resumed["conversation_id"] == conversation_id:
+            payload["continue_from"] = continue_from
     scheduler.enqueue(turn["turn_id"], "chat.reply", payload)
     return turn
 

@@ -98,6 +98,11 @@ def max_tool_steps() -> int:
     return tunables.get("tools.max_steps")
 
 
+def max_tool_steps_long() -> int:
+    from ..settings import tunables
+    return tunables.get("tools.max_steps_long")
+
+
 MAX_TOOL_STEPS = 8   # default; the live value comes from max_tool_steps()
 
 

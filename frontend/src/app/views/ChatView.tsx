@@ -19,7 +19,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, PlayRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
 import { PrimnoxMark, STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -59,7 +59,9 @@ import {
    looked exactly like a hung one. Same rule as TurnBlock's LiveStatus in
    packages/ui: the number carries the information, and only the word is
    announced. */
-function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; since: number; waitingAhead?: number }) {
+function PendingStatus({ status, since, waitingAhead = 0, progress }: {
+  status: string; since: number; waitingAhead?: number; progress?: { step: number; budget: number };
+}) {
   const styles = useStyles();
   const seconds = useElapsed(since, true);
   /* Waiting for a free slot on the local model is said as such, with the
@@ -67,7 +69,7 @@ function PendingStatus({ status, since, waitingAhead = 0 }: { status: string; si
      all was happening yet. */
   const label = waitingAhead > 0
     ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
-    : `${STATUS_COPY[status] ?? 'Working'}…`;
+    : `${STATUS_COPY[status] ?? 'Working'}…${progress && progress.step > 0 ? ` · step ${progress.step} of ${progress.budget}` : ''}`;
   return (
     <div className={styles.pending}>
       <Spinner size="tiny" />
@@ -243,6 +245,7 @@ export function ChatView({
   state,
   conversationTitle,
   onSend,
+  onContinue,
   onCancel,
   onRetry,
   onRetryFocused,
@@ -267,6 +270,8 @@ export function ChatView({
   state: ConversationState;
   conversationTitle: string;
   onSend: (text: string, assetIds?: string[], voice?: VoiceMeta) => Promise<void>;
+  /** Pick up a task that stopped at its step limit, from its checkpoint. */
+  onContinue?: (turnId: string) => Promise<unknown>;
   onCancel: (turnId: string) => Promise<unknown>;
   onRetry: (turnId: string) => Promise<unknown>;
   /* Same question again, held to what was asked. Optional: without it the
@@ -516,6 +521,23 @@ export function ChatView({
   /* A retry is a new turn that names the failed one; the failed one stays
      failed for the record. Offering Retry on it again only made duplicates. */
   const retried = useMemo(() => new Set(state.turns.map((t) => t.retryOf).filter(Boolean) as string[]), [state.turns]);
+  /* Continue picks up a task that stopped at its step limit. Only on the
+     latest turn: once anything follows it, the checkpoint is out of date. */
+  const lastTurnId = state.turns[state.turns.length - 1]?.id;
+  const [continued, setContinued] = useState<Set<string>>(() => new Set());
+  const carryOn = async (turnId: string) => {
+    if (!onContinue) return;
+    setContinued((s) => new Set(s).add(turnId));
+    try {
+      await onContinue(turnId);
+    } catch {
+      setContinued((s) => {
+        const next = new Set(s);
+        next.delete(turnId);
+        return next;
+      });
+    }
+  };
   const retryableFailed = state.turns.filter(
     (t) => t.status === 'failed' && t.error?.retryable !== false && !retried.has(t.id),
   );
@@ -1007,7 +1029,7 @@ export function ChatView({
                       <Caption1>Stopped before replying.</Caption1>
                     ) : (
                       !TERMINAL.includes(t.status) && (
-                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} />
+                        <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} progress={t.progress} />
                       )
                     ))
                   )}
@@ -1015,6 +1037,13 @@ export function ChatView({
                   {(t.notices ?? []).map((n, i) => (
                     <MessageBar key={`${n.code}-${i}`} intent="info" layout="multiline" className={styles.notice}>
                       <MessageBarBody>{n.message}</MessageBarBody>
+                      {n.code === 'step_limit' && onContinue && t.id === lastTurnId && (
+                        <MessageBarActions>
+                          <Button size="small" icon={<PlayRegular />} disabled={continued.has(t.id)} onClick={() => carryOn(t.id)}>
+                            Continue
+                          </Button>
+                        </MessageBarActions>
+                      )}
                     </MessageBar>
                   ))}
 
@@ -1062,6 +1091,11 @@ export function ChatView({
                           would only fail the same way. */}
                       {t.error.retryable !== false && !retried.has(t.id) && (
                         <MessageBarActions>
+                          {t.error.code === 'step_limit' && onContinue && t.id === lastTurnId && (
+                            <Button size="small" icon={<PlayRegular />} disabled={continued.has(t.id)} onClick={() => carryOn(t.id)}>
+                              Continue
+                            </Button>
+                          )}
                           <Button
                             size="small"
                             icon={<ArrowClockwiseRegular />}

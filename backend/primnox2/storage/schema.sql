@@ -1012,3 +1012,13 @@ CREATE INDEX IF NOT EXISTS idx_drift_checks_scope ON drift_checks(scope_kind, sc
 CREATE INDEX IF NOT EXISTS idx_drift_checks_created ON drift_checks(created_at)
     WHERE deleted_at IS NULL;
 
+
+-- v20: where a long task stopped at its step limit, so "Continue" picks it up
+-- (kernel/checkpoints.py). One row per turn that stopped; the steps it ran.
+CREATE TABLE IF NOT EXISTS turn_checkpoints (
+    turn_id         TEXT    PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
+    conversation_id TEXT    NOT NULL,
+    request         TEXT    NOT NULL,
+    steps           TEXT    NOT NULL,      -- JSON list of one-line step summaries
+    created_at      INTEGER NOT NULL
+);

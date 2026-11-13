@@ -323,6 +323,7 @@ function Shell() {
                   state={state}
                   conversationTitle={openTitle}
                   onSend={chat.sendMessage}
+                  onContinue={chat.continueTurn}
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
                   onRetryFocused={chat.retryFocusedTurn}

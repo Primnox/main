@@ -155,9 +155,12 @@ def test_desktop_tools_that_act_are_shown_as_high_risk():
 # ── The tool loop ────────────────────────────────────────────────────────────
 @pytest.fixture
 def two_steps():
-    tunables.set_many({"tools.max_steps": 2})
+    # A hard cap of two: the long-task ceiling too, or a turn still making
+    # progress is given more steps (kernel/checkpoints.py, test_long_tasks.py).
+    tunables.set_many({"tools.max_steps": 2, "tools.max_steps_long": 2})
     yield
     tunables.reset("tools.max_steps")
+    tunables.reset("tools.max_steps_long")
 
 
 def _recall(q: str) -> str:

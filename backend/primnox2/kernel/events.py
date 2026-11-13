@@ -36,6 +36,7 @@ CONVERSATION_KINDS = {
     # How a turn ended when that is not the reply itself — a step limit, a
     # tool call that could not be read. Stored with the turn (chat/turns.py).
     "turn.notice",
+    "turn.progress",
     # A local-model turn waiting for a free Ollama slot: {"ahead": n}, then
     # {"ahead": 0} when its request is sent (models/local_slots.py).
     "turn.waiting",

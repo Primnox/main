@@ -61,7 +61,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # Doing column) — plain ADD COLUMNs on the table v17 created.
 # v19 adds `links` (links/service.py; a table addition) and
 # `reminders.event_id` / `reminders.before_min` (event reminders; ADD COLUMNs).
-SCHEMA_VERSION = 19
+SCHEMA_VERSION = 20
 
 _local = threading.local()
 _db_path: Path | None = None

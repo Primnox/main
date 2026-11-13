@@ -183,6 +183,9 @@ export type Turn = {
   /* Replies ahead of this one while it waits for a free slot on the local
      model (Ollama serves a fixed number at once); 0 or absent once sent. */
   waitingAhead?: number;
+  /* Tool steps run so far and the budget they are running against; a long
+     task's budget grows while it keeps making progress. */
+  progress?: { step: number; budget: number };
   createdAt: number;
 };
 

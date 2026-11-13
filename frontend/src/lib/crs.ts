@@ -372,6 +372,12 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
     case 'turn.waiting':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
 
+    case 'turn.progress':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        progress: { step: Math.max(Number(e.payload.step) || 0, t.progress?.step ?? 0), budget: Number(e.payload.budget) || 0 },
+      })) };
+
     case 'turn.notice':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
@@ -985,6 +991,12 @@ export const api = {
     fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, asset_ids: assetIds, ...(voice ? { voice } : {}) }),
+    }).then(json),
+  /** Pick up a task that stopped at its step limit (kernel/checkpoints.py). */
+  continueTask: (conversationId: string, fromTurnId: string) =>
+    fetch(`${API}/conversations/${conversationId}/turns`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Continue', continue_from: fromTurnId }),
     }).then(json),
   /** §9.1 — the whole point of the turn having a name. */
   cancel: (turnId: string) => fetch(`${API}/turns/${turnId}`, { method: 'DELETE' }).then(json),
