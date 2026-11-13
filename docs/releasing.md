@@ -117,3 +117,16 @@ by the workflow. The same steps, for when CI is not an option:
   runs the installer with a progress bar, and opens the new version.
 
 Development builds (`npm run tauri:dev`) never update.
+
+## The beta builds
+
+From 2.0.0-beta.1 the installer carries no local models: `backend/requirements.txt`
+has no PyTorch or transformers, `primnox_backend.spec` collects them only when they
+are installed, and the release workflow no longer fetches the PII model. Whisper
+(faster-whisper, no PyTorch) is in, and downloads its weights on the first
+recording. To build with the local models again, install
+`backend/requirements-local-models.txt` and run `python fetch_pii_model.py` before
+PyInstaller.
+
+Tag notes for each release are kept in `docs/release-notes/` (for example
+`git tag -a v2.0.0-beta.1 -F docs/release-notes/v2.0.0-beta.1.md`).

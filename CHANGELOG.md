@@ -1,6 +1,27 @@
 # Changelog
 
-## Unreleased (after 2.0.0-alpha.1)
+## 2.0.0-beta.1 — 2026-11-13
+
+The first beta. In short:
+
+- **No local models in the installer.** No PyTorch, no bundled name detector:
+  chat and memory use your cloud model. Privacy Mirror runs on its patterns,
+  replacing emails, phone numbers, IPs, cards and keys but not names; Settings ›
+  Privacy says "Patterns only". Voice stays on your computer: Whisper (it needs no
+  PyTorch) downloads on the first recording, and nothing you say is sent anywhere
+  unless you name a speech service yourself (Settings › Voice, shown only when
+  Whisper is missing). `requirements-local-models.txt` puts the local models back
+  for development.
+- **Smoother.** Screens rise into place, messages arrive, the side panel slides,
+  cards lift under the pointer, the theme cross-fades; all on Fluent's own timings,
+  and none of it when Windows is set to show less motion.
+- **Tasks, reminders, a calendar that reminds you, and everything linked**: below.
+- **Voice in 22 Indian languages and English, replies in English**: below.
+- **The launch video's features**: below.
+- Builds: the release workflow installs the shared UI package's dependencies (every
+  build failed without them), and CI runs on main and pull requests only, on
+  Linux with Windows for the backend, so a work branch no longer spends the
+  Actions budget.
 
 The launch video's features (docs/launch-video-feature-gaps.md has what is still to
 check on Windows):
