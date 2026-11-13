@@ -69,6 +69,7 @@ CONVERSATION_KINDS = {
     # cannot roll back. They are emitted before an action is attempted as
     # well as after, so the action that hangs is still the one you can see.
     "computer.session.started", "computer.action", "computer.session.ended",
+    "computer.recording.saved",
 }
 SYSTEM_KINDS = {
     "sync.complete", "sync.required",

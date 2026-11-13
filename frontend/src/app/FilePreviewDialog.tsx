@@ -167,6 +167,8 @@ export function FilePreviewDialog({ target, onClose }: { target: PreviewTarget |
     content = <iframe src={inlineSrc} title={target.name} className={styles.frame} />;
   } else if (preview.kind === 'image') {
     content = <img src={inlineSrc} alt={target.name} className={styles.image} />;
+  } else if (preview.kind === 'video') {
+    content = <video src={inlineSrc} controls className={styles.image} aria-label={target.name} />;
   } else if (preview.kind === 'text' || preview.kind === 'web') {
     content = (
       <pre className={styles.pre}>

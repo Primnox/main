@@ -47,6 +47,7 @@ ENV_KEYS = {
     "model.thinking_enabled": "PRIMNOX2_THINKING",
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
     "computer.let_go_on_mouse": "PRIMNOX2_LET_GO_ON_MOUSE",
+    "computer.record_footage": "PRIMNOX2_RECORD_FOOTAGE",
 }
 
 # Values a setting is allowed to take, where the set is closed. Free text would
@@ -85,6 +86,9 @@ ALLOWED = {
     # desktop (computer/takeover.py). Off leaves holding Esc and the Take back
     # control button as the ways to stop it.
     "computer.let_go_on_mouse": {"on", "off"},
+    # Off by default: it records the whole screen, not just the window handed
+    # over (computer/footage.py).
+    "computer.record_footage": {"on", "off"},
 }
 
 SECRET_KEYS = {"provider.api_key"}
@@ -246,6 +250,7 @@ def describe() -> dict:
         "model.thinking_enabled": "off",
         "assets.version_retention": "keep",
         "computer.let_go_on_mouse": "on",
+        "computer.record_footage": "off",
     }
 
     return {

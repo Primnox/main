@@ -186,6 +186,8 @@ export type Turn = {
   /* Tool steps run so far and the budget they are running against; a long
      task's budget grows while it keeps making progress. */
   progress?: { step: number; budget: number };
+  /* Screen recordings of this reply's desktop work (computer/footage.py). */
+  recordings?: { assetId: string; name: string; seconds: number }[];
   createdAt: number;
 };
 

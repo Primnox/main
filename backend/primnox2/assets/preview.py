@@ -54,6 +54,8 @@ def describe(asset: dict) -> dict:
         return {**base, "kind": "pdf"}
     if suffix in IMAGES or (asset.get("mime") or "").startswith("image/"):
         return {**base, "kind": "image"}
+    if suffix in (".mp4", ".webm", ".mov") or (asset.get("mime") or "").startswith("video/"):
+        return {**base, "kind": "video"}
 
     path = Path(asset.get("path") or "")
     if not path.is_file():

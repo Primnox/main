@@ -201,6 +201,20 @@ export function AdvancedTab() {
             aria-label="Let go when I use the mouse"
           />
         </div>
+        <div className={s.row}>
+          <div className={s.rowText}>
+            <Text weight="semibold">Record the screen while Primnox controls it</Text>
+            <Caption1 className={s.sub}>
+              The whole screen, for as long as a window is handed over, kept as a video with the reply. It stays on this
+              computer. Everything on screen is recorded, not only that window.
+            </Caption1>
+          </div>
+          <Switch
+            checked={value('computer.record_footage') === 'on'}
+            onChange={(_, d) => set('computer.record_footage', d.checked ? 'on' : 'off')}
+            aria-label="Record the screen while Primnox controls it"
+          />
+        </div>
       </Section>
 
       <Section title="Diagnostics">

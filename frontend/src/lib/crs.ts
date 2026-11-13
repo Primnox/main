@@ -379,6 +379,14 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
     case 'turn.waiting':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
 
+    case 'computer.recording.saved':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        recordings: [...(t.recordings ?? []).filter(r => r.assetId !== e.payload.asset_id),
+          { assetId: String(e.payload.asset_id), name: String(e.payload.name ?? 'Screen recording'),
+            seconds: Number(e.payload.seconds) || 0 }],
+      })) };
+
     case 'turn.progress':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,

@@ -157,6 +157,45 @@ export function ToolCallRow({ call }: { call: ToolCall }) {
 export type SaveFolder = 'desktop' | 'documents' | 'downloads';
 const SAVE_FOLDERS: [SaveFolder, string][] = [['desktop', 'Desktop'], ['documents', 'Documents'], ['downloads', 'Downloads']];
 
+/* "Save to…" for one file Primnox made: Desktop, Documents or Downloads, and
+ * then where it went or why it could not. */
+export function SaveToMenu({ name, onSave }: { name: string; onSave: (folder: SaveFolder) => Promise<string> }) {
+  const styles = useStyles();
+  const [saved, setSaved] = useState<{ ok: boolean; text: string } | null>(null);
+  const save = async (folder: SaveFolder) => {
+    try {
+      setSaved({ ok: true, text: `Saved to ${await onSave(folder)}` });
+    } catch (e) {
+      setSaved({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  return (
+    <>
+      <Menu>
+        <MenuTrigger disableButtonEnhancement>
+          <Button size="small" appearance="subtle" icon={<ArrowDownloadRegular />} aria-label={`Save ${name} to…`}>
+            Save to…
+          </Button>
+        </MenuTrigger>
+        <MenuPopover>
+          <MenuList>
+            {SAVE_FOLDERS.map(([folder, label]) => (
+              <MenuItem key={folder} onClick={() => save(folder)}>
+                {label}
+              </MenuItem>
+            ))}
+          </MenuList>
+        </MenuPopover>
+      </Menu>
+      {saved && (
+        <Caption1 role="status" className={saved.ok ? styles.muted : styles.bad}>
+          {saved.text}
+        </Caption1>
+      )}
+    </>
+  );
+}
+
 export function ExecutionRun({
   execution,
   onOpenArtifact,
@@ -169,16 +208,6 @@ export function ExecutionRun({
   onSaveArtifact?: (id: string, name: string, folder: SaveFolder) => Promise<string>;
 }) {
   const styles = useStyles();
-  const [saved, setSaved] = useState<Record<string, { ok: boolean; text: string }>>({});
-  const save = async (id: string, name: string, folder: SaveFolder) => {
-    if (!onSaveArtifact) return;
-    try {
-      const where = await onSaveArtifact(id, name, folder);
-      setSaved((s) => ({ ...s, [id]: { ok: true, text: `Saved to ${where}` } }));
-    } catch (e) {
-      setSaved((s) => ({ ...s, [id]: { ok: false, text: e instanceof Error ? e.message : String(e) } }));
-    }
-  };
   const c = execution.changes;
   const changeCount = c ? c.created.length + c.modified.length + c.deleted.length : 0;
 
@@ -215,27 +244,7 @@ export function ExecutionRun({
                 <div key={a.asset_id} className={styles.row}>
                   <Link onClick={() => onOpenArtifact?.(a.asset_id, a.name)}>{a.name}</Link>
                   {onSaveArtifact && (
-                    <Menu>
-                      <MenuTrigger disableButtonEnhancement>
-                        <Button size="small" appearance="subtle" icon={<ArrowDownloadRegular />} aria-label={`Save ${a.name} to…`}>
-                          Save to…
-                        </Button>
-                      </MenuTrigger>
-                      <MenuPopover>
-                        <MenuList>
-                          {SAVE_FOLDERS.map(([folder, label]) => (
-                            <MenuItem key={folder} onClick={() => save(a.asset_id, a.name, folder)}>
-                              {label}
-                            </MenuItem>
-                          ))}
-                        </MenuList>
-                      </MenuPopover>
-                    </Menu>
-                  )}
-                  {saved[a.asset_id] && (
-                    <Caption1 role="status" className={saved[a.asset_id].ok ? styles.muted : styles.bad}>
-                      {saved[a.asset_id].text}
-                    </Caption1>
+                    <SaveToMenu name={a.name} onSave={(folder) => onSaveArtifact(a.asset_id, a.name, folder)} />
                   )}
                 </div>
               ))}

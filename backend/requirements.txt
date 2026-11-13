@@ -65,6 +65,7 @@ uiautomation; sys_platform == "win32"
 comtypes; sys_platform == "win32"
 Pillow
 mss
+av                      # screen recordings (computer/footage.py); faster-whisper needs it too
 
 # Voice (primnox2/voice/): Whisper names the spoken language and transcribes
 # English and the major Indian languages; Moonshine Streaming (in transformers

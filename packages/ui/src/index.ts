@@ -67,7 +67,7 @@ export * from './lib/outline';
 export { PermissionPrompt, PrivacyMirror, QuestionPrompt } from './components/FluentTurnBlocks';
 export * from './lib/on-device';
 export * from './lib/files';
-export { AssetChips, ComputerTimeline, ExecutionRun, PlanNote, Reasoning, ToolCallRow } from './components/FluentProcessBlocks';
+export { AssetChips, ComputerTimeline, ExecutionRun, PlanNote, Reasoning, SaveToMenu, ToolCallRow, type SaveFolder } from './components/FluentProcessBlocks';
 export * from './lib/line-diff';
 
 // ── Study ───────────────────────────────────────────────────────────────────

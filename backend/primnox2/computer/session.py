@@ -46,8 +46,8 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import (actions, cursor, glow, grants, input_watch, operations, pointer, takeover, targets,
-               tree, vision)
+from . import (actions, cursor, footage, glow, grants, input_watch, operations, pointer, takeover,
+               targets, tree, vision)
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -707,6 +707,10 @@ class Session:
                 cursor.hide()
                 input_watch.unwatch()
                 glow.release()
+                # The screen recording, if one is on, ends with the last
+                # window; saving it is a file write, so not on this thread.
+                threading.Thread(target=footage.finish, daemon=True,
+                                 name="primnox-footage-save").start()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -768,6 +772,8 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
     _listen()
     input_watch.watch(on_escape=take_back_control,
                       on_takeover=lambda: take_back_control(takeover.REASON))
+    # Settings › "Record the screen while Primnox controls it" (footage.py).
+    footage.begin(conversation_id, turn_id)
     glow.hold(still_in_control=anything_under_control)
 
     session._emit("computer.session.started", {

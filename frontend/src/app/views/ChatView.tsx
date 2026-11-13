@@ -5,6 +5,7 @@ import {
   Body1Strong,
   Button,
   Caption1,
+  Link,
   MessageBar,
   MessageBarActions,
   MessageBarBody,
@@ -19,7 +20,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, PlayRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, PlayRegular, RecordRegular, VideoClipRegular, WarningRegular } from '@fluentui/react-icons';
 import { PrimnoxMark, STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
@@ -47,6 +48,7 @@ import {
   PrivacyMirror,
   QuestionPrompt,
   Reasoning,
+  SaveToMenu,
   TERMINAL,
   ToolCallRow,
 } from '@primnox/ui';
@@ -82,6 +84,7 @@ function PendingStatus({ status, since, waitingAhead = 0, progress }: {
 }
 
 const useStyles = makeStyles({
+  recording: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground2 },
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
   /* Below a laptop's width the context panel floats over the transcript
      instead of taking 300px from it — beside the rail it left the
@@ -976,6 +979,15 @@ export function ChatView({
                       session={s}
                       onTakeBack={state.id ? takeBackFor(state.id) : undefined}
                     />
+                  ))}
+                  {(t.recordings ?? []).map((r) => (
+                    <div key={r.assetId} className={styles.recording}>
+                      <VideoClipRegular />
+                      <Link onClick={() => setPreview({ id: r.assetId, name: r.name })}>
+                        Screen recording · {Math.floor(r.seconds / 60)}:{String(Math.round(r.seconds % 60)).padStart(2, '0')}
+                      </Link>
+                      <SaveToMenu name={r.name} onSave={async (folder) => (await api.saveAsset(r.assetId, folder)).saved} />
+                    </div>
                   ))}
                   {t.toolCalls
                     .filter((c) => !COMPUTER_TOOLS.has(c.name))
