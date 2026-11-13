@@ -17,6 +17,7 @@ import {
   TabList,
   Text,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import {
@@ -230,7 +231,7 @@ export function ContextPanel({
   const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
   return (
-    <aside className={styles.root}>
+    <aside className={mergeClasses(styles.root, 'pmx-panel')}>
       <div className={styles.header}>
         <Text weight="semibold">Context</Text>
         <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close context panel" />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Spinner, makeStyles, tokens } from '@fluentui/react-components';
+import { Spinner, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { GlobalSearch } from './GlobalSearch';
@@ -70,6 +70,15 @@ const useStyles = makeStyles({
   main: {
     flex: 1,
     minWidth: 0,
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  /* Keyed by the screen, so switching screens plays motion.css's .pmx-view
+     once; within a screen nothing remounts. */
+  view: {
+    flex: 1,
+    minWidth: 0,
+    minHeight: 0,
     display: 'flex',
     flexDirection: 'column',
   },
@@ -305,6 +314,7 @@ function Shell() {
         )}
 
         <main className={styles.main}>
+          <div key={settingsOpen ? 'settings' : activeView} className={mergeClasses(styles.view, 'pmx-view')}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} />
           ) : (
@@ -384,6 +394,7 @@ function Shell() {
                 />}
             </>
           )}
+          </div>
         </main>
       </div>
 

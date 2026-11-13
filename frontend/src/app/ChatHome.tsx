@@ -116,8 +116,11 @@ const useStyles = makeStyles({
     textAlign: 'left',
     cursor: 'pointer',
     color: tokens.colorNeutralForeground1,
-    transitionProperty: 'background-color, border-color',
-    transitionDuration: tokens.durationFaster,
+    // The lift itself is motion.css's .pmx-lift; listed here too, since
+    // this list replaces its own.
+    transitionProperty: 'background-color, border-color, box-shadow, transform',
+    transitionDuration: tokens.durationNormal,
+    transitionTimingFunction: tokens.curveDecelerateMid,
     ':hover': {
       backgroundColor: tokens.colorNeutralBackground1Hover,
       border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
@@ -281,9 +284,9 @@ export function ChatHome({
 
         <div className={styles.composerSlot}>{composer}</div>
 
-        <div className={styles.suggestions}>
+        <div className={mergeClasses(styles.suggestions, 'pmx-stagger')}>
           {SUGGESTIONS.map((s) => (
-            <button key={s.id} type="button" className={styles.card} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
+            <button key={s.id} type="button" className={mergeClasses(styles.card, 'pmx-lift')} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
               <span className={mergeClasses(styles.cardIcon, styles[s.tone])}>{s.icon}</span>
               <span className={styles.cardText}>
                 <span className={styles.cardLabel}>{s.label}</span>
@@ -301,7 +304,7 @@ export function ChatHome({
 
       <div className={styles.footer}>
         {resumeTitle ? (
-          <button type="button" className={styles.resume} onClick={onResume}>
+          <button type="button" className={mergeClasses(styles.resume, 'pmx-lift')} onClick={onResume}>
             <span className={styles.resumeIcon}>
               <Sparkle24Filled />
             </span>

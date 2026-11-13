@@ -928,7 +928,7 @@ export function ChatView({
             </MessageBar>
           )}
           {state.turns.map((t) => (
-            <div key={t.id} className={styles.turn}>
+            <div key={t.id} className={mergeClasses(styles.turn, 'pmx-turn')}>
               <div className={styles.assistantRow}>
                 <Avatar size={28} name={accountName ?? 'You'} color="colorful" aria-hidden="true" />
                 <div className={styles.assistantBody}>

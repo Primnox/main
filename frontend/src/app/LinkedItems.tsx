@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import {
-  Button, Caption1, Input, InteractionTag, InteractionTagPrimary, InteractionTagSecondary, Spinner, TagGroup, Tooltip, makeStyles, tokens,
+  Button, Caption1, Input, InteractionTag, InteractionTagPrimary, InteractionTagSecondary, Spinner, TagGroup, Tooltip, makeStyles, mergeClasses, tokens,
 } from '@fluentui/react-components';
 import {
   AlertRegular, CalendarLtrRegular, ChatRegular, DismissRegular, DocumentTextRegular, LinkRegular, TaskListLtrRegular,
@@ -113,7 +113,7 @@ export function LinkedItems({ id, label = 'Linked', only, refresh }: {
       </div>
       {shown.length === 0 && !picking && <Caption1 className={styles.muted}>Nothing yet.</Caption1>}
       {shown.length > 0 && (
-        <TagGroup className={styles.chips} aria-label={label}>
+        <TagGroup className={mergeClasses(styles.chips, 'pmx-stagger')} aria-label={label}>
           {shown.map((i) => (
             /* Two buttons, not one: opening the item and (for a link someone
                made) removing it. A dismissible Tag is a single button, so

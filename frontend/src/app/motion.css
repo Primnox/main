@@ -1,0 +1,157 @@
+/* Motion: one vocabulary for the whole app.
+ *
+ * Fluent v9 already animates its dialogs, popovers, menus, message bars and
+ * drawers; this covers what it leaves to the app. Durations and curves are
+ * Fluent's own (tokens.durationFast/Normal/Gentle, curveDecelerateMid,
+ * curveEasyEase), restated here because a global stylesheet sits outside the
+ * FluentProvider that defines the CSS variables.
+ *
+ *   Surfaces you point at or press ease their colour, border and shadow
+ *   instead of snapping, and a pressed button gives a little.
+ *   A screen you switch to rises into place; a new message arrives rather
+ *   than appears; short lists come in one after another; a side panel slides.
+ *   A theme change cross-fades (theme-mode.tsx, through View Transitions).
+ *
+ * Small and quick on purpose: 150 to 250 ms, a few pixels of travel. Motion
+ * that is noticed as motion is too much for a tool used all day. And none at
+ * all when the system asks for less (the block at the end).
+ */
+:root {
+  --pmx-fast: 150ms;
+  --pmx-normal: 200ms;
+  --pmx-gentle: 250ms;
+  --pmx-ease: cubic-bezier(0.33, 0, 0.67, 1);         /* curveEasyEase */
+  --pmx-out: cubic-bezier(0, 0, 0, 1);                /* curveDecelerateMid */
+  --pmx-out-soft: cubic-bezier(0.1, 0.9, 0.2, 1);     /* curveDecelerateMax, softened */
+}
+
+/* ── Interaction ──────────────────────────────────────────────────────────
+ * Low specificity on purpose: a Fluent component that sets its own
+ * transition (Switch, Input's underline) keeps it. */
+button,
+a,
+[role='button'],
+[role='option'],
+[role='tab'],
+[role='menuitem'],
+[role='row'],
+input,
+textarea,
+select {
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--pmx-fast);
+  transition-timing-function: var(--pmx-ease);
+}
+
+/* A press gives a little, and springs back on release. */
+.fui-Button:active:not(:disabled):not([aria-disabled='true']),
+.fui-ToggleButton:active:not(:disabled),
+.fui-CompoundButton:active:not(:disabled),
+.pmx-pressable:active {
+  transform: scale(0.97);
+  transition-duration: 60ms;
+}
+
+/* Cards that open something lift slightly under the pointer. */
+.pmx-lift {
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: var(--pmx-normal);
+  transition-timing-function: var(--pmx-out);
+}
+.pmx-lift:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.pmx-lift:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+  transition-duration: 60ms;
+}
+
+/* ── Arrivals ─────────────────────────────────────────────────────────────
+ * `backwards`, not `both`: the start state holds through a stagger's delay,
+ * and once an arrival ends the element is its own again. With `both` the
+ * finished animation kept forcing `transform: none`, and a card under the
+ * pointer could not lift. */
+@keyframes pmx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pmx-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pmx-slide-from-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pmx-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A screen switched to. */
+.pmx-view {
+  animation: pmx-rise var(--pmx-gentle) var(--pmx-out-soft) backwards;
+}
+
+/* A message, yours or the reply, as it arrives. Only on mount: a reply that
+ * streams in grows in place and is not animated again. */
+.pmx-turn {
+  animation: pmx-rise var(--pmx-normal) var(--pmx-out) backwards;
+}
+
+/* A side panel opening. */
+.pmx-panel {
+  animation: pmx-slide-from-right var(--pmx-gentle) var(--pmx-out-soft) backwards;
+}
+
+/* Something that appears in place: a status line, a chip, a notice. */
+.pmx-pop {
+  animation: pmx-pop var(--pmx-normal) var(--pmx-out) backwards;
+}
+
+/* A short list coming in, one item after another (the first eight; anything
+ * after them arrives with the eighth). */
+.pmx-stagger > * {
+  animation: pmx-rise var(--pmx-normal) var(--pmx-out) backwards;
+}
+.pmx-stagger > *:nth-child(2) { animation-delay: 25ms; }
+.pmx-stagger > *:nth-child(3) { animation-delay: 50ms; }
+.pmx-stagger > *:nth-child(4) { animation-delay: 75ms; }
+.pmx-stagger > *:nth-child(5) { animation-delay: 100ms; }
+.pmx-stagger > *:nth-child(6) { animation-delay: 125ms; }
+.pmx-stagger > *:nth-child(7) { animation-delay: 150ms; }
+.pmx-stagger > *:nth-child(n + 8) { animation-delay: 175ms; }
+
+/* Tooltips are the one Fluent surface with no motion of its own. */
+.fui-TooltipSurface,
+.fui-Tooltip__content {
+  animation: pmx-fade var(--pmx-fast) var(--pmx-ease) backwards;
+}
+
+/* A theme change: one cross-fade of the whole window (theme-mode.tsx). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--pmx-gentle);
+  animation-timing-function: var(--pmx-ease);
+}
+
+/* ── Less motion, when asked ──────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .fui-Button:active,
+  .pmx-lift:hover,
+  .pmx-lift:active {
+    transform: none !important;
+  }
+}

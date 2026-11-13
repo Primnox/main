@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'system' | 'light' | 'dark';
 
@@ -45,7 +46,15 @@ export function useThemeModeState(initial: ThemeMode): ThemeModeContextValue {
   }, []);
 
   const setMode = (next: ThemeMode) => {
-    setModeState(next);
+    // One cross-fade of the whole window, where the webview can (View
+    // Transitions; motion.css sets its timing), instead of every surface
+    // snapping to its new colour at once. Not when less motion is asked for.
+    const doc = typeof document === 'undefined'
+      ? null
+      : (document as Document & { startViewTransition?: (update: () => void) => unknown });
+    const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (doc?.startViewTransition && !still) doc.startViewTransition(() => flushSync(() => setModeState(next)));
+    else setModeState(next);
     try {
       window.localStorage?.setItem(STORAGE_KEY, next);
     } catch {

@@ -93,7 +93,7 @@ export function TodayPanel() {
   const list = today ? rows(today) : [];
   if (list.length === 0) return null;
   return (
-    <section className={styles.root} aria-label="Today">
+    <section className={mergeClasses(styles.root, 'pmx-pop')} aria-label="Today">
       <div className={styles.head}>
         <Text weight="semibold">Today</Text>
         {list.length > MAX_ROWS && <Caption1 className={styles.muted}>{list.length - MAX_ROWS} more</Caption1>}
