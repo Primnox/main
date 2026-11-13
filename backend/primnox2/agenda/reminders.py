@@ -89,6 +89,42 @@ _REPEAT_WORDS = (("weekday", "weekdays"), ("daily", "daily"), ("every day", "dai
 _BARE_TIME = re.compile(r"^(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)?$", re.IGNORECASE)
 
 
+_TIME_IN = re.compile(r"\b(\d{1,2})(?::(\d{2}))\s*([ap]\.?m\.?)?|\b(\d{1,2})\s*([ap]\.?m\.?)", re.IGNORECASE)
+
+
+def _clock(hour: int, minute: int, meridiem: str) -> tuple[int, int]:
+    meridiem = (meridiem or "").lower().replace(".", "")
+    if meridiem == "pm" and hour < 12:
+        hour += 12
+    elif meridiem == "am" and hour == 12:
+        hour = 0
+    if not (0 <= hour < 24 and 0 <= minute < 60):
+        raise ReminderError(f"{hour}:{minute:02d} isn't a time of day.")
+    return hour, minute
+
+
+def _time_in(text) -> tuple[int, int] | None:
+    """A time of day written inside a repeat phrase: "weekdays at 09:30", "every day 7pm"."""
+    m = _TIME_IN.search(str(text or ""))
+    if not m:
+        return None
+    if m.group(1) is not None:
+        return _clock(int(m.group(1)), int(m.group(2)), m.group(3))
+    return _clock(int(m.group(4)), 0, m.group(5))
+
+
+def _first_time(at, in_minutes, repeat, now: datetime) -> datetime:
+    """When a reminder first goes off. A time of day written in `repeat` is the
+    most specific thing the request said, and wins: free/gemini-3.8-flash sent
+    in_minutes=1 with repeat="weekdays at 09:30", meaning 09:30 on weekdays,
+    not a minute from now. The day then comes from `at` if given, else today."""
+    tod = _time_in(repeat) if repeat not in (None, "") else None
+    if tod is None:
+        return _when(at, in_minutes, now)
+    base = _when(at, None, now) if at not in (None, "") else now
+    return base.replace(hour=tod[0], minute=tod[1], second=0, microsecond=0)
+
+
 def _repeat(value) -> str | None:
     if value in (None, "", "none", "never", "no", "once"):
         return None
@@ -123,14 +159,7 @@ def _when(at, in_minutes, now: datetime) -> datetime:
     bare = _BARE_TIME.match(str(at).strip())
     if bare and (bare.group(2) or bare.group(3)):
         # "09:30" or "6pm": the next time the clock shows it, today or tomorrow.
-        hour, minute = int(bare.group(1)), int(bare.group(2) or 0)
-        meridiem = (bare.group(3) or "").lower().replace(".", "")
-        if meridiem == "pm" and hour < 12:
-            hour += 12
-        elif meridiem == "am" and hour == 12:
-            hour = 0
-        if not (0 <= hour < 24 and 0 <= minute < 60):
-            raise ReminderError(f"at {at!r} isn't a time of day.")
+        hour, minute = _clock(int(bare.group(1)), int(bare.group(2) or 0), bare.group(3))
         when = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         return when if when > now else when + timedelta(days=1)
     try:
@@ -215,7 +244,7 @@ def create(text: str | None, *, at=None, in_minutes=None, repeat=None, task_id: 
            origin_turn_id: str | None = None, now: datetime | None = None) -> dict:
     now = now or service.local_now()
     rule = _repeat(repeat)
-    when = _when(at, in_minutes, now)
+    when = _first_time(at, in_minutes, repeat if rule else None, now)
     task_title = None
     if task_id:
         row = db.connect().execute("SELECT title FROM tasks WHERE id=? AND deleted_at IS NULL",
@@ -256,8 +285,11 @@ def update(reminder_id: str, *, text=None, at=None, in_minutes=None, repeat=None
     if repeat is not None:
         row["repeat"] = _repeat(repeat)
         rearm = True
-    if at not in (None, "") or in_minutes not in (None, ""):
-        when = _when(at, in_minutes, now)
+    timed_repeat = row["repeat"] and repeat is not None and _time_in(repeat) is not None
+    if at not in (None, "") or in_minutes not in (None, "") or timed_repeat:
+        if at in (None, "") and in_minutes in (None, ""):
+            at = _local(row["anchor_at"]).date().isoformat()     # keep the day, take the new time
+        when = _first_time(at, in_minutes, repeat if row["repeat"] else None, now)
         row["anchor_at"] = _ms(when)
         rearm = True
     if rearm:

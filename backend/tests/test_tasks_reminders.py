@@ -435,10 +435,13 @@ def test_http_null_list_moves_a_task_back_to_the_inbox(client):
     {"repeat": "every weekday at 9:30", "at": "2026-11-16T09:30"},
     {"repeat": "weekdays", "at": "09:30"},
     {"repeat": "every weekday", "at": "9:30am"},
+    # The third run: a minute from now was only there to satisfy "needs a time".
+    {"repeat": "weekdays at 09:30", "in_minutes": 1},
+    {"repeat": "every weekday at 9:30am"},
 ])
 def test_what_a_real_model_sent_for_every_weekday_at_930(args):
     now = local(2026, 11, 13, 12, 0)          # a Friday
-    r = reminders.create("stand-up", now=now, **{"at": args["at"], "repeat": args["repeat"]})
+    r = reminders.create("stand-up", now=now, **args)
     assert r["repeat"] == "weekdays" and r["at"].startswith("2026-11-16T09:30")
 
 
@@ -454,7 +457,7 @@ def test_a_bare_time_is_the_next_time_the_clock_shows_it(at, expected):
 
 
 def test_a_repeat_without_a_time_says_where_the_time_goes():
-    out = runtime.execute("reminder_add", {"text": "stand-up", "repeat": "every weekday at 9:30"}, CTX)
+    out = runtime.execute("reminder_add", {"text": "stand-up", "repeat": "every weekday"}, CTX)
     assert out["status"] == "error" and "the first time it goes off" in out["output"]
     bad = runtime.execute("reminder_add", {"text": "x", "in_minutes": 5, "repeat": "hourly"}, CTX)
     assert "at=2026-11-16T09:30, repeat=weekdays" in bad["output"]
@@ -469,3 +472,10 @@ def test_completing_says_a_reminder_was_cancelled_only_when_one_was():
     runtime.execute("task_add", {"title": "With one", "remind_in_minutes": 30}, CTX)
     tid2 = next(t["id"] for t in tasks.query("open") if t["title"] == "With one")
     assert "1 pending reminder about it cancelled" in runtime.execute("task_complete", {"task_id": tid2}, CTX)["output"]
+
+
+def test_a_time_in_repeat_also_moves_an_existing_reminder():
+    now = local(2026, 11, 13, 8, 0)
+    r = reminders.create("gym", at="2026-11-13T18:00", repeat="daily", now=now)
+    moved = reminders.update(r["id"], repeat="every day at 7pm", now=now)
+    assert moved["repeat"] == "daily" and moved["at"].startswith("2026-11-13T19:00")
