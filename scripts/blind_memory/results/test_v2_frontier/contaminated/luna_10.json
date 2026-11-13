@@ -1,0 +1,204 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna",
+ "sup": {
+  "tessa-perth-teacher": {
+   "true": 10,
+   "predicted": 6,
+   "correct": 6,
+   "false_retire": 0
+  }
+ },
+ "loaded": {
+  "tessa-perth-teacher": {
+   "statements": 27,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "tessa-perth-teacher": {
+   "jobs": 1,
+   "steps": 1,
+   "calls": 0,
+   "refused": 0,
+   "checks": 0,
+   "retired": 0,
+   "restored": 0,
+   "unfiled": 0,
+   "failed": 1,
+   "ms": 252,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "seconds": 0.3,
+   "device": "free/gpt-6-luna via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q1",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q3",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q5",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q6",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q8",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q9",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q11",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q12",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q13",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q14",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "tessa-perth-teacher",
+   "id": "q15",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

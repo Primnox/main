@@ -1,0 +1,215 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna",
+ "sup": {
+  "rafael-curitiba-chef": {
+   "true": 9,
+   "predicted": 7,
+   "correct": 6,
+   "false_retire": 0
+  }
+ },
+ "loaded": {
+  "rafael-curitiba-chef": {
+   "statements": 27,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "rafael-curitiba-chef": {
+   "jobs": 27,
+   "steps": 101,
+   "calls": 116,
+   "refused": 11,
+   "checks": 1,
+   "retired": 7,
+   "restored": 0,
+   "unfiled": 0,
+   "failed": 0,
+   "ms": 478195,
+   "tokens_in": 319835,
+   "tokens_out": 7541,
+   "seconds": 478.6,
+   "device": "free/gpt-6-luna via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q1",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q3",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q4",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q5",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q6",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q8",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q9",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q10",
+   "type": "past",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q11",
+   "type": "past",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q12",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q13",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q14",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q15",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "rafael-curitiba-chef",
+   "id": "q16",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4818.30it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4483.67it/s]
+memory agent: omniroute:free/gpt-6-luna failed (HTTP Error 402: Payment Required); updates are judged by the rules alone
+split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna  (0.7s)  code=/home/user/main/backend/primnox2
+
+1 scenarios, 16 questions
+                                         top-1                               top-3
+current             62.5% [ 30.6– 86.3]  (5/8)          87.5% [ 52.9– 97.8]  (7/8)
+past                75.0% [ 30.1– 95.4]  (3/4)         100.0% [ 51.0–100.0]  (4/4)
+multi              100.0% [ 34.2–100.0]  (2/2)         100.0% [ 34.2–100.0]  (2/2)
+multi: every value in top k+2   50.0% [  9.5– 90.5]  (1/2)
+answerable        71.4% [ 45.4– 88.3]  (10/14)        92.9% [ 68.5– 98.7]  (13/14)
+stale memory on top for a 'now' question   25.0% [  7.1– 59.1]  (2/8)
+absent: returned nothing (retrieval can rarely do this)    0.0% [  0.0– 65.8]  (0/2)
+
+load: 28 statements, 0 refused, 0 dropped as duplicates
+
+supersession (by old→successor pair)
+  recall      30.0% [ 10.8– 60.3]  (3/10)
+  precision   50.0% [ 18.8– 81.2]  (3/6)
+  retired something never replaced: 2 of 6 retirements
+
+memory agent: 1 saves filed of 28, 1 model turns (1.0 per save), 0 tool calls, 0 refused; 0 retired, 0 rule guesses undone, 0 left unfiled, 1 failed
+  0 s filing, 0.3 s per save on free/gpt-6-luna via OmniRoute (cloud)

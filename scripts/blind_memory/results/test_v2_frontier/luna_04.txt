@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3821.88it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3703.32it/s]
+split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna  (449.4s)  code=/home/user/main/backend/primnox2
+
+1 scenarios, 17 questions
+                                         top-1                               top-3
+current             75.0% [ 40.9– 92.9]  (6/8)          87.5% [ 52.9– 97.8]  (7/8)
+past               100.0% [ 56.6–100.0]  (5/5)         100.0% [ 56.6–100.0]  (5/5)
+multi              100.0% [ 34.2–100.0]  (2/2)         100.0% [ 34.2–100.0]  (2/2)
+multi: every value in top k+2  100.0% [ 34.2–100.0]  (2/2)
+answerable        86.7% [ 62.1– 96.3]  (13/15)        93.3% [ 70.2– 98.8]  (14/15)
+stale memory on top for a 'now' question    0.0% [  0.0– 32.4]  (0/8)
+absent: returned nothing (retrieval can rarely do this)  100.0% [ 34.2–100.0]  (2/2)
+
+load: 25 statements, 1 refused, 0 dropped as duplicates
+
+supersession (by old→successor pair)
+  recall      88.9% [ 56.5– 98.0]  (8/9)
+  precision  100.0% [ 67.6–100.0]  (8/8)
+  retired something never replaced: 0 of 8 retirements
+
+memory agent: 24 saves filed of 25, 94 model turns (3.9 per save), 90 tool calls, 10 refused; 8 retired, 0 rule guesses undone, 0 left unfiled, 0 failed
+  449 s filing, 18.7 s per save on free/gpt-6-luna via OmniRoute (cloud)

@@ -1,0 +1,204 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna",
+ "sup": {
+  "sven-gothenburg-student": {
+   "true": 9,
+   "predicted": 10,
+   "correct": 7,
+   "false_retire": 2
+  }
+ },
+ "loaded": {
+  "sven-gothenburg-student": {
+   "statements": 27,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "sven-gothenburg-student": {
+   "jobs": 5,
+   "steps": 28,
+   "calls": 27,
+   "refused": 2,
+   "checks": 1,
+   "retired": 0,
+   "restored": 0,
+   "unfiled": 0,
+   "failed": 1,
+   "ms": 128207,
+   "tokens_in": 71263,
+   "tokens_out": 1887,
+   "seconds": 128.3,
+   "device": "free/gpt-6-luna via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q1",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q3",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q5",
+   "type": "current",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q6",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q8",
+   "type": "past",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q9",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q11",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q12",
+   "type": "multi",
+   "top1": false,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q13",
+   "type": "multi",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q14",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "sven-gothenburg-student",
+   "id": "q15",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

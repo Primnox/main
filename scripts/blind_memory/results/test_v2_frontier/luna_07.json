@@ -1,0 +1,204 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna",
+ "sup": {
+  "wanjiru-nairobi-nurse": {
+   "true": 10,
+   "predicted": 9,
+   "correct": 7,
+   "false_retire": 1
+  }
+ },
+ "loaded": {
+  "wanjiru-nairobi-nurse": {
+   "statements": 25,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "wanjiru-nairobi-nurse": {
+   "jobs": 25,
+   "steps": 99,
+   "calls": 101,
+   "refused": 8,
+   "checks": 5,
+   "retired": 9,
+   "restored": 2,
+   "unfiled": 0,
+   "failed": 0,
+   "ms": 429429,
+   "tokens_in": 305138,
+   "tokens_out": 6079,
+   "seconds": 429.8,
+   "device": "free/gpt-6-luna via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q1",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q3",
+   "type": "current",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": true,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q5",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": true,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q6",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q8",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q9",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q11",
+   "type": "past",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q12",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q13",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q14",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "wanjiru-nairobi-nurse",
+   "id": "q15",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

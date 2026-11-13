@@ -1,2 +1,23 @@
-Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1902.63it/s]
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 176/199 [00:00<00:00, 1759.43it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1966.39it/s]
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights:  10%|▉         | 10/103 [00:00<00:01, 65.13it/s]Loading weights:  19%|█▉        | 20/103 [00:00<00:01, 73.43it/s]Loading weights:  31%|███       | 32/103 [00:00<00:00, 80.13it/s]Loading weights:  41%|████      | 42/103 [00:00<00:00, 73.75it/s]Loading weights:  53%|█████▎    | 55/103 [00:00<00:00, 82.14it/s]Loading weights:  65%|██████▌   | 67/103 [00:00<00:00, 89.27it/s]Loading weights:  75%|███████▍  | 77/103 [00:00<00:00, 85.83it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 109.39it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:   7%|▋         | 13/199 [00:00<00:01, 105.17it/s]Loading weights:  12%|█▏        | 24/199 [00:00<00:01, 104.17it/s]Loading weights:  18%|█▊        | 35/199 [00:00<00:02, 77.00it/s] Loading weights:  25%|██▌       | 50/199 [00:00<00:01, 91.49it/s]Loading weights:  30%|███       | 60/199 [00:00<00:02, 55.18it/s]Loading weights:  34%|███▍      | 68/199 [00:01<00:04, 31.57it/s]Loading weights:  42%|████▏     | 83/199 [00:01<00:02, 44.80it/s]Loading weights:  46%|████▌     | 91/199 [00:01<00:02, 36.76it/s]Loading weights:  50%|█████     | 100/199 [00:02<00:02, 42.20it/s]Loading weights:  66%|██████▋   | 132/199 [00:02<00:00, 82.11it/s]Loading weights:  72%|███████▏  | 144/199 [00:02<00:00, 76.01it/s]Loading weights:  78%|███████▊  | 156/199 [00:02<00:00, 79.84it/s]Loading weights:  83%|████████▎ | 166/199 [00:02<00:00, 79.50it/s]Loading weights: 100%|██████████| 199/199 [00:02<00:00, 75.28it/s]
+split=test load=chat query=oracle agent=omniroute:free/gpt-6-luna  (442.6s)  code=/home/user/main/backend/primnox2
+
+1 scenarios, 17 questions
+                                         top-1                               top-3
+current             37.5% [ 13.7– 69.4]  (3/8)          50.0% [ 21.5– 78.5]  (4/8)
+past                80.0% [ 37.6– 96.4]  (4/5)          80.0% [ 37.6– 96.4]  (4/5)
+multi              100.0% [ 34.2–100.0]  (2/2)         100.0% [ 34.2–100.0]  (2/2)
+multi: every value in top k+2  100.0% [ 34.2–100.0]  (2/2)
+answerable         60.0% [ 35.7– 80.2]  (9/15)        66.7% [ 41.7– 84.8]  (10/15)
+stale memory on top for a 'now' question   12.5% [  2.2– 47.1]  (1/8)
+absent: returned nothing (retrieval can rarely do this)    0.0% [  0.0– 65.8]  (0/2)
+
+load: 25 statements, 0 refused, 0 dropped as duplicates
+
+supersession (by old→successor pair)
+  recall      66.7% [ 35.4– 87.9]  (6/9)
+  precision   75.0% [ 40.9– 92.9]  (6/8)
+  retired something never replaced: 1 of 8 retirements
+
+memory agent: 25 saves filed of 25, 93 model turns (3.7 per save), 99 tool calls, 22 refused; 7 retired, 2 rule guesses undone, 1 left unfiled, 0 failed
+  437 s filing, 17.5 s per save on free/gpt-6-luna via OmniRoute (cloud)
