@@ -1162,9 +1162,11 @@ _TASK_CLAIM = re.compile(
     r"\b(?:it|that|this)(?:'s| is) (?:now )?(?:on|in) (?:your|the) (?:tasks?|to-?do list|task list)\b|"
     r"\b(?:task|to-?do)\b[^.!?\n]{0,30}\b(?:has been|is now|'s been) "
     r"(?:added|created|completed|marked|deleted|removed|updated|moved|reopened)\b|"
-    r"\bi(?:'ve| have) (?:marked|checked|ticked) (?:it|that|this|them|those|the task)\b[^.!?\n]{0,20}"
-    r"\b(?:done|complete|completed|finished|off)\b|"
-    r"\b(?:checked|ticked) (?:it|that|this|them) off\b",
+    # Measured on free/gemini-3.8-flash: "Marked the DBMS assignment as done."
+    # with no tool called and the task still open. Any "marked ... done" counts.
+    r"\b(?:marked|checked off|ticked off|crossed off)\b[^.!?\n]{0,60}"
+    r"\b(?:done|complete|completed|finished)\b|"
+    r"\b(?:checked|ticked|crossed) (?:it|that|this|them) off\b",
     re.IGNORECASE)
 
 

@@ -268,10 +268,13 @@ register(ToolSpec(
                 "offset are the user's local time; a bare day means 09:00.",
     parameters={
         "text": {"type": "string", "required": True, "description": "What the reminder says."},
-        "at": {"type": "string", "required": False, "description": "Local time, ISO like 2026-09-15T18:00."},
+        "at": {"type": "string", "required": False,
+               "description": "Local time, ISO like 2026-09-15T18:00. For a repeating reminder, the first time "
+                              "it goes off (its time of day is the time it repeats at)."},
         "in_minutes": {"type": "number", "required": False, "description": "Minutes from now."},
         "repeat": {"type": "string", "required": False,
-                   "description": "daily, weekdays, weekly or monthly. Omit for once."},
+                   "description": "Exactly one word: daily, weekdays, weekly or monthly. Omit for once. "
+                                  "'Every weekday at 9:30' is repeat=weekdays with at=<next weekday>T09:30."},
         "task_id": {"type": "string", "required": False,
                     "description": "The task it is about; it is cancelled when that task is done."},
     },

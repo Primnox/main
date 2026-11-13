@@ -347,6 +347,9 @@ def _final_text(conversation_id: str, turn_id: str) -> str:
     "I've added 'finish the essay' to your tasks.",
     "Your task has been added for Friday.",
     "I've marked it as done.",
+    # Said by free/gemini-3.8-flash with no tool called; the task stayed open.
+    "Marked the DBMS assignment as done. Was there anything else on the College list?",
+    "That one's now marked complete.",
 ])
 def test_a_task_or_reminder_claimed_without_its_tool_is_challenged(conversation, scripted, claim):
     from conftest import run_turn, wait_for_turn
@@ -396,6 +399,8 @@ def test_a_task_without_a_reminder_does_not_back_a_reminder_claim(conversation, 
     "I haven't set a reminder for that.",                  # a denial
     "That reminder was already set yesterday.",            # an earlier turn
     "Want me to add it to your tasks?",                    # an offer
+    "Should I mark it as done?",                           # a question
+    "I haven't marked it done yet.",                       # a denial
 ])
 def test_task_and_reminder_replies_that_claim_nothing_new_are_left_alone(conversation, scripted, reply):
     from conftest import run_turn, wait_for_turn
@@ -421,3 +426,10 @@ def test_http_null_list_moves_a_task_back_to_the_inbox(client):
     created = client.post("/todos", json={"title": "x", "list": "College"}).json()
     assert client.patch(f"/todos/{created['id']}", json={"title": "y"}).json()["list"] == "College"
     assert client.patch(f"/todos/{created['id']}", json={"list": None}).json()["list"] is None
+
+
+def test_a_schedule_written_into_repeat_says_where_the_time_goes():
+    """free/gemini-3.8-flash sent repeat="every weekday at 9:30"; the refusal must say how to fix it."""
+    out = runtime.execute("reminder_add", {"text": "stand-up", "repeat": "every weekday at 9:30"}, CTX)
+    assert out["status"] == "error" and "at=2026-11-16T09:30, repeat=weekdays" in out["output"]
+    assert reminders.query("all") == []

@@ -86,7 +86,10 @@ def _repeat(value) -> str | None:
     r = {"every day": "daily", "day": "daily", "weekday": "weekdays", "week": "weekly",
          "every week": "weekly", "month": "monthly", "every month": "monthly"}.get(r, r)
     if r not in REPEATS:
-        raise ReminderError(f"Repeat {value!r} isn't one of {', '.join(REPEATS)} (or none).")
+        # The time of day goes in `at`: a model wrote repeat="every weekday at
+        # 9:30" and then tried again with no time at all.
+        raise ReminderError(f"Repeat {value!r} isn't one of {', '.join(REPEATS)} (or none). The time of day goes "
+                            "in `at`, as the first time it goes off: at=2026-11-16T09:30, repeat=weekdays.")
     return r
 
 
@@ -103,7 +106,8 @@ def _when(at, in_minutes, now: datetime) -> datetime:
             raise ReminderError("in_minutes must be more than 0 and under five years.")
         return (now + timedelta(minutes=minutes)).replace(microsecond=0)
     if at in (None, ""):
-        raise ReminderError("A reminder needs a time: `at` (like 2026-09-15T15:00) or `in_minutes`.")
+        raise ReminderError("A reminder needs a time: `at` (like 2026-09-15T15:00; for a repeating one, the first "
+                            "time it goes off) or `in_minutes`.")
     try:
         when = service.parse(at, field="at")
     except service.EventError as exc:
