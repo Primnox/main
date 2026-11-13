@@ -73,6 +73,11 @@ export function useVoiceInput(onText: (text: string, previous: string | null) =>
     setError(null);
     try {
       const result = await transcribe(audio, language);
+      if (!result.text.trim()) {
+        // Noise or silence: nothing goes into the message box.
+        setError("Didn't catch any words. Try again, a little closer to the mic.");
+        return;
+      }
       setHeard((prev) => {
         onText(result.text, prev?.text ?? null);
         return result;

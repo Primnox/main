@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
@@ -57,6 +58,23 @@ class Heard:
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+def nothing_heard(text: str) -> bool:
+    """Output that is not words: what a model writes for noise or silence.
+
+    Measured on Hinglish speech (scripts/voice_eval, 2026-11-13): one clip of
+    thirty came back from Whisper as "ृ ृ ृ ृ ृ ृ ृ ृ ृ", a vowel sign with no
+    letter, which would have gone into the message box. Whisper's other habit
+    is one phrase over and over. Fewer than two letters, or six or more words
+    made of a third as many different words (one phrase looped), count as
+    nothing heard."""
+    letters = sum(unicodedata.category(c).startswith("L") for c in text)
+    if letters < 2:
+        return True
+    words = ["".join(c for c in w if unicodedata.category(c)[0] in "LMN").lower() for w in text.split()]
+    words = [w for w in words if w]
+    return len(words) >= 6 and len(set(words)) / len(words) <= 1 / 3
 
 
 def _alternatives(probs: list[tuple[str, float]], skip: str) -> list[dict]:
@@ -112,6 +130,8 @@ def transcribe(audio: np.ndarray, language: str | None = None) -> Heard:
                          if lang.sravaani else f"No speech engine on this computer can transcribe {lang.name}.")
 
     lang = languages.BY_CODE[code]
+    if nothing_heard(text or ""):
+        text = ""
     return Heard(text=text, language=code, language_name=lang.name, confidence=round(confidence, 3),
                  engine=name, uncertain=not picked and confidence < UNCERTAIN_BELOW, picked=picked,
                  alternatives=_alternatives(probs, code), seconds=round(time.time() - started, 2))

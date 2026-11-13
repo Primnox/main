@@ -333,3 +333,14 @@ def test_http_detect_names_the_likeliest_languages(client, fakes):
     out = client.post("/voice/detect", content=wav_bytes(1.0)).json()["languages"]
     assert [l["code"] for l in out] == ["te", "kn", "ta"] and out[0]["name"] == "Telugu"
     assert client.post("/voice/detect", content=b"").status_code == 400
+
+
+@pytest.mark.parametrize("text, empty", [
+    ("ृ ृ ृ ृ ृ ृ ृ ृ ृ", True),                              # Whisper on a Hinglish clip, 2026-11-13
+    ("", True), ("...", True),
+    ("Thank you. Thank you. Thank you. Thank you. Thank you. Thank you.", True),
+    ("अब हम देखेंगे की पस्तुदी को सेव कैसे करे हैं", False),
+    ("no no no", False), ("ok", False),
+])
+def test_output_that_is_not_words_counts_as_nothing_heard(text, empty):
+    assert router.nothing_heard(text) is empty

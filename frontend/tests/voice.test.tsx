@@ -133,6 +133,16 @@ describe('speaking into the composer', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Stop and transcribe' }));
     expect(await screen.findByText('That recording is too short to hear anything in.')).toBeInTheDocument();
   });
+
+  it('puts nothing in the message box when no words were heard', async () => {
+    transcribe.mockResolvedValueOnce(heard({ text: '' }));
+    const onText = vi.fn();
+    render(<Harness onText={onText} />);
+    fireEvent.click(screen.getByRole('button', { name: /Speak/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop and transcribe' }));
+    expect(await screen.findByText(/Didn't catch any words/)).toBeInTheDocument();
+    expect(onText).not.toHaveBeenCalled();
+  });
 });
 
 describe('live captions', () => {

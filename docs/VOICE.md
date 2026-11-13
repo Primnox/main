@@ -125,6 +125,30 @@ Santali. FLEURS has no recordings of them and the sets that do (IndicVoices) are
 - A spoken Hindi turn on the same model: answered in Hindi, asked for English, answered
   in Hindi again, then translated; the user saw English.
 
+### Code-switched speech (Hinglish)
+
+30 clips from the `hinglish_clean` split of addyo07/noisy-hinglish-asr (Apache-2.0,
+built from MUCS-Hinglish and CoSHE-500): Hindi sentences with English words in them
+("अब मेल भेजने के लिए सिर्फ़ send बटन पर क्लिक करें"), through the app's whole
+path (`scripts/voice_eval/eval_codeswitch.py`, results in
+`results/res_codeswitch_hinglish.json`), without SraVaani:
+
+| | |
+|---|---|
+| Language named | Hindi, 30 of 30 |
+| Transcribed by | Whisper small, 30 of 30 |
+| Character error | 52.4% |
+| Word error | 73.2% |
+| English words written in Latin letters | none: "सैंद बटन", "क्लिख", as the references write them |
+| Speed | 2.6 × real time (4-core CPU, other jobs running) |
+
+Short, clear sentences come through nearly whole ("अब हम देखेंगे की पस्तुदी को सेव
+कैसे करे हैं"); long or technical ones lose most of their words. One clip came back
+as "ृ ृ ृ ृ ृ ृ ृ ृ ृ", a vowel sign with no letter. Output like that (fewer than two
+letters, or one phrase looped) is now treated as nothing heard: the app says it
+didn't catch any words instead of putting it in the message box. SraVaani is the
+engine meant for this; it has not been measured here (see below).
+
 ### Spoken replies
 
 Qwen3-TTS 0.6B on the same 4-core CPU (Xeon with AVX-512 and AMX), warm, two sentences:
@@ -192,5 +216,6 @@ Settings, by environment variable: `PRIMNOX2_VOICE_WHISPER` (small), `PRIMNOX2_V
 
 - SraVaani is unmeasured (its download is gated), and SraVaani 0.5-live is not wired:
   live captions re-transcribe the recording so far rather than streaming.
-- Telugu-English code-switching: no openly licensed test audio was found.
+- Telugu-English code-switching: no openly licensed test audio was found. Hindi-English
+  is measured above.
 - Qwen3-TTS on AMD GPUs: the setup option exists, untested.
