@@ -206,3 +206,25 @@ def test_v17_tasks_gain_subtasks_and_doing_and_keep_their_rows(at_version):
     assert {"parent_id", "started_at"} <= columns
     row = db.connect().execute("SELECT title, parent_id, started_at FROM tasks WHERE id='task_1'").fetchone()
     assert (row["title"], row["parent_id"], row["started_at"]) == ("Kept", None, None)
+
+
+V18_REMINDERS = """
+CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL,
+                                applied_at INTEGER NOT NULL);
+CREATE TABLE reminders (
+    id TEXT PRIMARY KEY, text TEXT NOT NULL, fire_at INTEGER NOT NULL, anchor_at INTEGER NOT NULL,
+    repeat TEXT, task_id TEXT, status TEXT NOT NULL DEFAULT 'pending', fired_at INTEGER, seen_at INTEGER,
+    fire_count INTEGER NOT NULL DEFAULT 0, origin_turn_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+INSERT INTO schema_migrations VALUES (18, 'current', 1);
+INSERT INTO reminders (id,text,fire_at,anchor_at,created_at,updated_at) VALUES ('rem_1','Kept',1,1,1,1);
+"""
+
+
+def test_v18_reminders_gain_event_fields_and_links_appear(at_version):
+    at_version(V18_REMINDERS)
+    db.init()
+    columns = {r["name"] for r in db.connect().execute("PRAGMA table_info(reminders)")}
+    assert {"event_id", "before_min"} <= columns
+    assert db.connect().execute("SELECT text FROM reminders WHERE id='rem_1'").fetchone()["text"] == "Kept"
+    assert db.connect().execute("SELECT name FROM sqlite_master WHERE name='links'").fetchone() is not None

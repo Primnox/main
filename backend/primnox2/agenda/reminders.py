@@ -189,6 +189,7 @@ def to_dict(row, task_title: str | None = None) -> dict:
         "at": _local(r["fire_at"]).isoformat(timespec="minutes"),
         "fire_at": r["fire_at"], "repeat": r["repeat"], "task_id": r["task_id"], "task_title": task_title,
         "fired_at": r["fired_at"], "fire_count": r["fire_count"], "alert": alert,
+        "event_id": r.get("event_id"), "before_min": r.get("before_min"),
         "created_at": r["created_at"], "updated_at": r["updated_at"],
     }
 
@@ -349,6 +350,81 @@ def snooze(reminder_id: str, minutes: float = 10, *, now: datetime | None = None
                       (_ms(when), _ms(when), ts, ts, current["id"]))
     wake()
     return get(current["id"]) or {}
+
+
+# ── reminders that belong to a calendar event ────────────────────────────────
+ALL_DAY_HOUR = 9          # an all-day event's reminder counts back from 09:00 that day
+
+
+def _event_start(event: dict) -> datetime:
+    start = service.parse(event["start"])
+    return start.replace(hour=ALL_DAY_HOUR, minute=0) if event.get("all_day") else start
+
+
+def set_for_event(event: dict, before_min: int | None, *, origin_turn_id: str | None = None,
+                  now: datetime | None = None) -> dict | None:
+    """The event's reminder, `before_min` minutes before it starts; None removes it.
+    One per event: setting a new one replaces the old."""
+    now = now or service.local_now()
+    ts = service.now_ms()
+    with db.tx() as c:
+        c.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE event_id=? AND status='pending'",
+                  (ts, event["id"]))
+    if before_min is None:
+        wake()
+        return None
+    try:
+        before = int(before_min)
+    except (TypeError, ValueError) as exc:
+        raise ReminderError(f"remind_minutes_before {before_min!r} isn't a number of minutes.") from exc
+    if not 0 <= before <= 60 * 24 * 30:
+        raise ReminderError("A reminder can be from 0 minutes to 30 days before the event.")
+    fire = _event_start(event) - timedelta(minutes=before)
+    if _ms(fire) < _ms(now) - GRACE_MS:
+        raise ReminderError(f"{before} minutes before {event['title']!r} is already past.")
+    rid = new_id(REM)
+    with db.tx() as c:
+        c.execute(
+            "INSERT INTO reminders (id,text,fire_at,anchor_at,status,origin_turn_id,created_at,updated_at,event_id,"
+            "before_min) VALUES (?,?,?,?,'pending',?,?,?,?,?)",
+            (rid, event["title"], _ms(fire), _ms(fire), origin_turn_id, ts, ts, event["id"], before))
+    wake()
+    return get(rid)
+
+
+def follow_event(event: dict, now: datetime | None = None) -> None:
+    """The event moved or was renamed: its pending reminder moves with it. One
+    whose new time has already passed is cancelled rather than fired late."""
+    now = now or service.local_now()
+    ts = service.now_ms()
+    with db.tx() as c:
+        for r in c.execute("SELECT id, before_min FROM reminders WHERE event_id=? AND status='pending'",
+                           (event["id"],)).fetchall():
+            fire = _event_start(event) - timedelta(minutes=r["before_min"] or 0)
+            if _ms(fire) < _ms(now):
+                c.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE id=?", (ts, r["id"]))
+            else:
+                c.execute("UPDATE reminders SET text=?, fire_at=?, anchor_at=?, updated_at=? WHERE id=?",
+                          (event["title"], _ms(fire), _ms(fire), ts, r["id"]))
+    wake()
+
+
+def for_events(event_ids: list[str]) -> dict[str, int]:
+    """event id -> minutes before, for the events that have a pending reminder."""
+    if not event_ids:
+        return {}
+    marks = ",".join("?" * len(event_ids))
+    rows = db.connect().execute(
+        f"SELECT event_id, before_min FROM reminders WHERE status='pending' AND event_id IN ({marks})", event_ids)
+    return {r["event_id"]: r["before_min"] for r in rows}
+
+
+def cancel_for_event(event_id: str) -> int:
+    with db.tx() as c:
+        n = c.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE event_id=? AND status='pending'",
+                      (service.now_ms(), event_id)).rowcount
+    wake()
+    return n
 
 
 # ── firing ───────────────────────────────────────────────────────────────────

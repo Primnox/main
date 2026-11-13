@@ -1340,6 +1340,11 @@ from .voice.routes import router as _voice_router  # noqa: E402
 
 app.include_router(_voice_router)
 
+# Links between items, and today at a glance (links/routes.py).
+from .links.routes import router as _links_router  # noqa: E402
+
+app.include_router(_links_router)
+
 
 # ── Model profiles ───────────────────────────────────────────────────────────
 @app.get("/models")

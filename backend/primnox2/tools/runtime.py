@@ -41,6 +41,7 @@ except ImportError:                                      # pragma: no cover — 
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
 from ..agenda import task_tools as _task_tools  # noqa: F401  — tasks and reminders
+from ..links import tools as _link_tools  # noqa: F401  — links between items
 
 # Computer Use registers its tools the same way, but conditionally: it is the
 # one subsystem with hard third-party dependencies (pywin32, uiautomation,

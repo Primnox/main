@@ -118,12 +118,20 @@ def calendar_events(start: str, end: str, q: str | None = None) -> dict:
 
 @router.post("/calendar/events")
 async def create_event(request: Request) -> dict:
+    from ..agenda import reminders
     body = await request.json()
     try:
-        return agenda.create(body.get("title") or "", body.get("start"), body.get("end"),
-                             all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"))
+        event = agenda.create(body.get("title") or "", body.get("start"), body.get("end"),
+                              all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"))
     except agenda.EventError as exc:
         _fail(exc)
+    if body.get("remind_minutes_before") is not None:
+        try:
+            reminders.set_for_event(event, body["remind_minutes_before"])
+        except reminders.ReminderError as exc:
+            agenda.delete(event["id"])              # asked for together: not half of it
+            _fail(exc)
+    return agenda.get(event["id"]) or event
 
 
 @router.patch("/calendar/events/{event_id}")
@@ -131,10 +139,16 @@ async def update_event(event_id: str, request: Request) -> dict:
     body = await request.json()
     if event_id.startswith("google:"):
         _fail(IntegrationError("Google Calendar events are read-only in Primnox."), 403)
+    from ..agenda import reminders
     try:
-        return agenda.update(event_id, **{k: body.get(k) for k in ("title", "start", "end", "all_day", "location", "notes")})
+        event = agenda.update(event_id, **{k: body.get(k) for k in ("title", "start", "end", "all_day", "location", "notes")})
+        if "remind_minutes_before" in body:          # null removes it
+            reminders.set_for_event(event, body["remind_minutes_before"])
+        return agenda.get(event_id) or event
     except agenda.EventError as exc:
         _fail(exc, 404 if "no Primnox calendar event" in str(exc) else 400)
+    except reminders.ReminderError as exc:
+        _fail(exc)
 
 
 @router.delete("/calendar/events/{event_id}")

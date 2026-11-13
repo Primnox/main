@@ -106,7 +106,14 @@ def to_dict(row) -> dict:
 
 def get(event_id: str) -> dict | None:
     row = db.connect().execute("SELECT * FROM calendar_events WHERE id=?", (event_id,)).fetchone()
-    return to_dict(row) if row else None
+    return _with_reminders([to_dict(row)])[0] if row else None
+
+
+def _with_reminders(events: list[dict]) -> list[dict]:
+    """Each event with `remind_minutes_before` (None when it has no reminder)."""
+    from . import reminders
+    before = reminders.for_events([e["id"] for e in events])
+    return [{**e, "remind_minutes_before": before.get(e["id"])} for e in events]
 
 
 def create(title: str, start, end=None, *, all_day: bool = False, location: str | None = None,
@@ -169,6 +176,10 @@ def update(event_id: str, **changes) -> dict:
             " WHERE id=?",
             (row["title"], row["starts_at"], row["ends_at"], int(all_day), row["location"], row["notes"], now_ms(), event_id),
         )
+    event = get(event_id) or {}
+    if event:
+        from . import reminders
+        reminders.follow_event(event)       # a moved event takes its reminder with it
     return get(event_id) or {}
 
 
@@ -178,6 +189,8 @@ def delete(event_id: str) -> dict:
         raise EventError(f"There is no Primnox calendar event {event_id!r}.")
     with db.tx() as c:
         c.execute("DELETE FROM calendar_events WHERE id=?", (event_id,))
+    from . import reminders
+    reminders.cancel_for_event(event_id)
     return event
 
 
@@ -186,7 +199,7 @@ def in_range(start: datetime, end: datetime, query: str | None = None) -> list[d
         "SELECT * FROM calendar_events WHERE starts_at < ? AND ends_at > ? ORDER BY starts_at",
         (_ms(end), _ms(start)),
     ).fetchall()
-    events = [to_dict(r) for r in rows]
+    events = _with_reminders([to_dict(r) for r in rows])
     if query:
         q = query.lower()
         events = [e for e in events if q in f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()]

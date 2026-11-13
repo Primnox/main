@@ -801,11 +801,34 @@ CREATE TABLE IF NOT EXISTS reminders (
     origin_turn_id TEXT,
     created_at     INTEGER NOT NULL,
     updated_at     INTEGER NOT NULL,
+    event_id       TEXT,                          -- v19: goes off before this calendar event
+    before_min     INTEGER,                       -- v19: how many minutes before it
     CHECK (repeat IS NULL OR repeat IN ('daily','weekdays','weekly','monthly')),
     CHECK (status IN ('pending','done','cancelled'))
 );
 CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(fire_at) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_reminders_task ON reminders(task_id) WHERE task_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_reminders_event ON reminders(event_id) WHERE event_id IS NOT NULL;
+
+-- v19 — links between any two items (links/service.py): a task, a calendar
+-- event, a note, a reminder, a conversation. Stored once per pair in a fixed
+-- order, so A→B and B→A are the same row. No FKs: the items live in five
+-- tables and some are deleted outright; a link to something gone is skipped
+-- when read, and swept then.
+CREATE TABLE IF NOT EXISTS links (
+    id         TEXT    PRIMARY KEY,
+    a_kind     TEXT    NOT NULL,
+    a_id       TEXT    NOT NULL,
+    b_kind     TEXT    NOT NULL,
+    b_id       TEXT    NOT NULL,
+    origin     TEXT    NOT NULL DEFAULT 'user',
+    created_at INTEGER NOT NULL,
+    CHECK (origin IN ('user','model')),
+    CHECK (a_id < b_id),
+    UNIQUE (a_id, b_id)
+);
+CREATE INDEX IF NOT EXISTS idx_links_a ON links(a_id);
+CREATE INDEX IF NOT EXISTS idx_links_b ON links(b_id);
 
 -- v12 — one row per lesson plan the study pipeline builds (study/service.py).
 -- It records how planning went (beats, repairs, fallbacks, time), never the

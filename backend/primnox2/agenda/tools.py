@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from ..storage import db
 from ..tools.registry import LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import service
+from . import reminders, service
 
 
 def _fmt(event: dict) -> str:
@@ -25,6 +26,8 @@ def _fmt(event: dict) -> str:
         same_day = start.date() == end.date()
         when = f"{start.strftime('%a %d %b %H:%M')}–{end.strftime('%H:%M') if same_day else end.strftime('%a %d %b %H:%M')}"
     source = "Primnox" if event["source"] == "local" else f"Google · {event.get('calendar')}, read-only"
+    if event.get("remind_minutes_before") is not None:
+        source += f", reminder {event['remind_minutes_before']} min before"
     extra = "".join(f"\n    {k}: {event[k]}" for k in ("location", "notes") if event.get(k))
     return f"- [{event['id']}] {when} · {event['title']} ({source}){extra}"
 
@@ -66,6 +69,13 @@ register(ToolSpec(
 ))
 
 
+def _remind(value):
+    """remind_minutes_before as the model sends it: a number, "10", or none/-1 for no reminder."""
+    if value in (None, "") or str(value).strip().lower() in ("none", "no", "-1", "off"):
+        return None
+    return value
+
+
 def _add(args: dict, ctx: ToolContext) -> dict:
     try:
         event = service.create(
@@ -75,7 +85,18 @@ def _add(args: dict, ctx: ToolContext) -> dict:
         )
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was added."}
-    return {"status": "success", "summary": f"added {event['title']}", "output": "Added to the Primnox calendar:\n" + _fmt(event)}
+    want = _remind(args.get("remind_minutes_before"))
+    if want is not None:
+        try:
+            reminders.set_for_event(event, want, origin_turn_id=ctx.turn_id)
+        except reminders.ReminderError as exc:
+            # Asked for together; half of it is not what was asked for.
+            with db.tx() as c:
+                c.execute("DELETE FROM calendar_events WHERE id=?", (event["id"],))
+            return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was added."}
+        event = service.get(event["id"]) or event
+    return {"status": "success", "summary": f"added {event['title']}",
+            "output": "Added to the Primnox calendar:\n" + _fmt(event), "reminder_set": want is not None}
 
 
 register(ToolSpec(
@@ -90,6 +111,9 @@ register(ToolSpec(
         "all_day": {"type": "boolean", "required": False},
         "location": {"type": "string", "required": False},
         "notes": {"type": "string", "required": False},
+        "remind_minutes_before": {"type": "number", "required": False,
+                                  "description": "Also remind the user this many minutes before it starts (0 = at the "
+                                                 "start). An all-day event counts back from 09:00 that day."},
     },
 ))
 
@@ -109,14 +133,19 @@ def _update(args: dict, ctx: ToolContext) -> dict:
     try:
         event = service.update(str(args["event_id"]), **{k: args.get(k) for k in
                                                          ("title", "start", "end", "all_day", "location", "notes")})
-    except service.EventError as exc:
-        return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was changed."}
-    return {"status": "success", "summary": f"updated {event['title']}", "output": "Updated:\n" + _fmt(event)}
+        if "remind_minutes_before" in args:
+            reminders.set_for_event(event, _remind(args["remind_minutes_before"]), origin_turn_id=ctx.turn_id)
+            event = service.get(event["id"]) or event
+    except (service.EventError, reminders.ReminderError) as exc:
+        return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing more was changed."}
+    return {"status": "success", "summary": f"updated {event['title']}", "output": "Updated:\n" + _fmt(event),
+            "reminder_set": event.get("remind_minutes_before") is not None and "remind_minutes_before" in args}
 
 
 register(ToolSpec(
     name="calendar_update", danger=LOW, persistent=True, handler=_update,
-    description="Change a Primnox calendar event — only the fields you pass change. Moving the start keeps its length.",
+    description="Change a Primnox calendar event — only the fields you pass change. Moving the start keeps its length, "
+                "and its reminder moves with it.",
     parameters={
         "event_id": {"type": "string", "required": True, "description": "An id from calendar_events."},
         "title": {"type": "string", "required": False},
@@ -125,6 +154,8 @@ register(ToolSpec(
         "all_day": {"type": "boolean", "required": False},
         "location": {"type": "string", "required": False},
         "notes": {"type": "string", "required": False},
+        "remind_minutes_before": {"type": "number", "required": False,
+                                  "description": "Set its reminder this many minutes before; -1 removes it."},
     },
 ))
 

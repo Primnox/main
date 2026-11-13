@@ -59,7 +59,9 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # pure table additions, so no migration function.
 # v18 adds `tasks.parent_id` (subtasks) and `tasks.started_at` (the board's
 # Doing column) — plain ADD COLUMNs on the table v17 created.
-SCHEMA_VERSION = 18
+# v19 adds `links` (links/service.py; a table addition) and
+# `reminders.event_id` / `reminders.before_min` (event reminders; ADD COLUMNs).
+SCHEMA_VERSION = 19
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -553,6 +555,17 @@ def _m018_subtasks_and_doing(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE tasks ADD COLUMN {column}")
 
 
+def _m019_event_reminders(conn: sqlite3.Connection) -> None:
+    """v18 -> v19: reminders that belong to a calendar event. `links` comes
+    from schema.sql; only an existing `reminders` table needs the columns."""
+    if not _has_table(conn, "reminders"):
+        return
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(reminders)")}
+    for column in ("event_id TEXT", "before_min INTEGER"):
+        if column.split()[0] not in existing:
+            conn.execute(f"ALTER TABLE reminders ADD COLUMN {column}")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -563,6 +576,7 @@ _MIGRATIONS = [
     (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
     (15, "study_evidence_and_state", _m015_study_evidence_and_state),
     (18, "subtasks_and_doing", _m018_subtasks_and_doing),
+    (19, "event_reminders", _m019_event_reminders),
 ]
 
 
