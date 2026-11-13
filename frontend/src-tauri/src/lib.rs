@@ -59,7 +59,7 @@ pub fn run() {
             backend::start(&resource_dir, cfg!(debug_assertions), &version);
             Ok(())
         })
-        .on_window_event(|window, event| {
+        .on_window_event(|_window, event| {
             if let WindowEvent::CloseRequested { .. } = event {
                 backend::stop();
             }

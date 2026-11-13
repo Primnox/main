@@ -36,8 +36,15 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            packages/ui/package-lock.json
 
+      # The shared UI package resolves its own imports (react, Fluent) from
+      # its own node_modules; without this, typecheck and build fail on it.
+      - name: Install shared UI dependencies
+        working-directory: packages/ui
+        run: npm ci
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
@@ -138,7 +145,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            packages/ui/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -146,6 +155,11 @@ jobs:
         with:
           workspaces: frontend/src-tauri
 
+      # The shared UI package resolves its own imports (react, Fluent) from
+      # its own node_modules; without this, typecheck and build fail on it.
+      - name: Install shared UI dependencies
+        working-directory: packages/ui
+        run: npm ci
       - name: Install dependencies
         working-directory: frontend
         run: npm ci

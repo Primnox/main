@@ -45,7 +45,9 @@ pub fn backend_path(resource_dir: &Path) -> PathBuf {
 /// holds the port just the same.
 pub fn is_our_backend_process(image_name: &str) -> bool {
     let name = image_name.trim().to_ascii_lowercase();
-    name.contains("primnox_backend") || name.contains("primnox2_backend") || name.starts_with("python")
+    name.contains("primnox_backend")
+        || name.contains("primnox2_backend")
+        || name.starts_with("python")
 }
 
 /// Extract listening PIDs for `port` from Windows `netstat -ano -p tcp` output.
@@ -248,7 +250,8 @@ mod tests {
             let (mut conn, _) = listener.accept().unwrap();
             let mut request = [0u8; 256];
             let n = conn.read(&mut request).unwrap();
-            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").unwrap();
+            conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}")
+                .unwrap();
             String::from_utf8_lossy(&request[..n]).to_string()
         });
         assert!(release_computer_control(port));
@@ -262,7 +265,11 @@ mod tests {
     #[test]
     fn a_backend_that_is_not_there_does_not_hold_up_quitting() {
         // Bind then drop: a port nothing is listening on.
-        let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
         let started = std::time::Instant::now();
         assert!(!release_computer_control(port));
         assert!(started.elapsed() < Duration::from_secs(2));

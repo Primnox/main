@@ -112,12 +112,18 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            packages/ui/package-lock.json
 
       - name: Install frontend dependencies
         shell: pwsh
         run: |
-          cd frontend
+          # The shared UI package resolves react and Fluent from its own
+          # node_modules; the frontend build fails on it without them.
+          cd packages/ui
+          npm ci
+          cd ../../frontend
           npm ci
 
       # ── Build frontend (Vite) ───────────────────────────────────────────

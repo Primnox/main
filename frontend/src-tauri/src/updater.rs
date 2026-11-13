@@ -69,7 +69,10 @@ pub struct Available {
 #[serde(tag = "event", rename_all = "camelCase")]
 pub enum Progress {
     #[serde(rename_all = "camelCase")]
-    Chunk { downloaded: u64, total: Option<u64> },
+    Chunk {
+        downloaded: u64,
+        total: Option<u64>,
+    },
     Finished,
 }
 
@@ -98,10 +101,17 @@ const SIGNATURE_REFUSED: &str =
 
 /// The installer a signature was made for, from its trusted comment.
 pub fn signed_file(signature: &str) -> Option<String> {
-    let decoded = base64::engine::general_purpose::STANDARD.decode(signature.trim()).ok()?;
+    let decoded = base64::engine::general_purpose::STANDARD
+        .decode(signature.trim())
+        .ok()?;
     let text = String::from_utf8(decoded).ok()?;
-    let comment = text.lines().find_map(|l| l.strip_prefix("trusted comment: "))?;
-    comment.split('\t').find_map(|f| f.strip_prefix("file:")).map(str::to_string)
+    let comment = text
+        .lines()
+        .find_map(|l| l.strip_prefix("trusted comment: "))?;
+    comment
+        .split('\t')
+        .find_map(|f| f.strip_prefix("file:"))
+        .map(str::to_string)
 }
 
 /// Was this signature made for `version`'s installer? The bundler names it
@@ -231,7 +241,10 @@ pub async fn update_download(
 
 /// Stops the backend and runs the installer. On Windows this does not return.
 #[tauri::command]
-pub fn update_install<R: Runtime>(app: AppHandle<R>, pending: State<'_, Pending>) -> Result<(), String> {
+pub fn update_install<R: Runtime>(
+    app: AppHandle<R>,
+    pending: State<'_, Pending>,
+) -> Result<(), String> {
     let update = pending
         .update
         .lock()
@@ -242,7 +255,11 @@ pub fn update_install<R: Runtime>(app: AppHandle<R>, pending: State<'_, Pending>
         .bytes
         .lock()
         .ok()
-        .and_then(|b| b.as_ref().filter(|(v, _)| *v == update.version).map(|(_, b)| b.clone()))
+        .and_then(|b| {
+            b.as_ref()
+                .filter(|(v, _)| *v == update.version)
+                .map(|(_, b)| b.clone())
+        })
         .ok_or("The update hasn't finished downloading.")?;
     update.install(bytes).map_err(|e| describe(&e))?;
     // Only reached where install() returns (macOS, Linux): start the new build.
@@ -261,7 +278,9 @@ mod tests {
 
     #[test]
     fn a_build_without_a_key_says_so() {
-        assert!(unavailable_reason(false, "").unwrap().contains("update key"));
+        assert!(unavailable_reason(false, "")
+            .unwrap()
+            .contains("update key"));
         assert!(unavailable_reason(false, "  \n").is_some());
         assert_eq!(unavailable_reason(false, "dW50cnVzdGVkIGNvbW1lbnQ6"), None);
     }
@@ -277,7 +296,10 @@ mod tests {
     #[test]
     fn a_bad_signature_is_named_as_one() {
         let said = describe(&Error::MissingSignedVersion);
-        assert!(said.contains("signature") && said.contains("not installed"), "{said}");
+        assert!(
+            said.contains("signature") && said.contains("not installed"),
+            "{said}"
+        );
         let said = describe(&Error::SignedVersionMismatch {
             signed: "2.0.0".into(),
             announced: "9.9.9".into(),
@@ -298,7 +320,10 @@ Qk9C
     #[test]
     fn reads_the_installer_a_signature_was_made_for() {
         let s = sig("timestamp:1790386031\tfile:Primnox_2.0.1_x64-setup.exe");
-        assert_eq!(signed_file(&s).as_deref(), Some("Primnox_2.0.1_x64-setup.exe"));
+        assert_eq!(
+            signed_file(&s).as_deref(),
+            Some("Primnox_2.0.1_x64-setup.exe")
+        );
         assert_eq!(signed_file("not base64 at all"), None);
         assert_eq!(signed_file(&sig("timestamp:1")), None);
     }
@@ -309,9 +334,18 @@ Qk9C
         assert!(signed_for(&s, "2.0.1"));
         assert!(!signed_for(&s, "2.0.2"));
         assert!(!signed_for(&s, "2.0.10"));
-        assert!(!signed_for(&sig("timestamp:1\tfile:Primnox_2.0.10_x64-setup.exe"), "2.0.1"));
-        assert!(signed_for(&sig("timestamp:1\tfile:Primnox_2.0.0-alpha.1_x64-setup.exe"), "2.0.0-alpha.1"));
-        assert!(!signed_for(&sig("timestamp:1\tfile:Primnox_2.0.0-alpha_x64-setup.exe"), "2.0.0-alpha.1"));
+        assert!(!signed_for(
+            &sig("timestamp:1\tfile:Primnox_2.0.10_x64-setup.exe"),
+            "2.0.1"
+        ));
+        assert!(signed_for(
+            &sig("timestamp:1\tfile:Primnox_2.0.0-alpha.1_x64-setup.exe"),
+            "2.0.0-alpha.1"
+        ));
+        assert!(!signed_for(
+            &sig("timestamp:1\tfile:Primnox_2.0.0-alpha_x64-setup.exe"),
+            "2.0.0-alpha.1"
+        ));
     }
 
     #[test]
