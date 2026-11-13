@@ -5,7 +5,24 @@ not do yet. The video ships with corrected lines. Each entry below is the featur
 that would make the original line true, so the line can go back into the video
 once the feature ships. The voiceover is a separate track, so re-cutting a line is cheap.
 
-Status: nothing started. Sizes are rough guesses, not estimates.
+## Status, 2026-11-13
+
+All seven product features are built. Each line can go back into the video once
+it has been checked on Windows, where the parts marked below could not be run
+(the build machine has no Windows desktop).
+
+| # | Built | Checked here | Still to check on Windows |
+|---|---|---|---|
+| 1 | A click, the wheel or a real movement (150 px in half a second) of your own mouse ends control at once (`computer/takeover.py`). Mid-draw your input stays held, as you asked; hold Esc then. Keys don't count, since you may be typing to Primnox. Settings › Advanced › "Let go when I use the mouse", on. | The decision rules, the setting | The hook end to end with a real mouse |
+| 2 | The label reads "Primnox is using your computer · hold Esc to stop". | — | How it looks on the glow |
+| 3 | Settings › Advanced › "Record the screen while Primnox controls it" (off by default) records the desktop as H.264 while a window is under control, and keeps it on the reply: play it, or Save to… (`computer/footage.py`). | Recording and encoding with a fake screen | Capturing the real desktop with the glow |
+| 4a | Spoken replies: Qwen3-TTS, see VOICE.md. | Yes | — |
+| 4b | A turn still making progress gets more steps (up to 48); one that stops leaves a checkpoint, and Continue picks it up; "step N of M" while it works (`kernel/checkpoints.py`). | Scripted turns | A real long desktop task |
+| 5 | "Save to…" on a file a run made, and a `save_file` step in `change_files`; never overwrites. | With the folders pointed at temp dirs | The real known folders |
+| 6 | Facts that disagree across uploaded documents, as "Contradiction: …" nodes in the graph and a list on the knowledge screen (`knowledge/contradictions.py`). | Yes | — |
+| 7 | One `§PERSON_n§` per whole name, and a later lone first name numbered to match. Also closed a leak: an untagged middle name went out in clear. | Yes, with the real model | — |
+
+The original plan follows. Sizes were rough guesses, not estimates.
 
 | # | Script moment | What 2.0 does today | Feature to build | Where to start | Size |
 |---|---|---|---|---|---|

@@ -2,6 +2,29 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+The launch video's features (docs/launch-video-feature-gaps.md has what is still to
+check on Windows):
+
+- **Reaching for your mouse takes control back.** While Primnox controls a window, a
+  click, the wheel or a real movement of your own mouse ends control at once, like
+  holding Esc. Not while it draws (your input is held then, as before), not the
+  keyboard, not over Primnox's own window. Settings › Advanced, on by default.
+- **Long tasks keep going.** A turn still making progress at its 16 steps gets more,
+  up to 48; one that stops leaves a checkpoint, and **Continue** picks it up with the
+  steps already done. The chat shows "step 17 of 24" while it works.
+- **Save to Desktop.** Files a sandbox run made have "Save to…" (Desktop, Documents,
+  Downloads), and the model can do the same with `change_files`' `save_file` step,
+  which you approve. Nothing is ever overwritten.
+- **Screen recordings of the work.** Settings › Advanced › "Record the screen while
+  Primnox controls it" (off by default) keeps an MP4 of the session with the reply.
+- **Documents that disagree.** Two uploaded files with different budgets, figures or
+  yes/no answers for the same thing show as "Contradiction: …" in the knowledge
+  graph and in a list beside it.
+- **One placeholder per person.** "Ada Lovelace" goes to a cloud model as
+  `§PERSON_1§`, and a later "Ada" as `§FIRSTNAME_1§`. A middle name the detector
+  missed ("Rahul Kumar Sharma") no longer goes out in clear.
+- The control label reads "Primnox is using your computer · hold Esc to stop".
+
 Voice (docs/VOICE.md has the measurements):
 
 - **Speak to Primnox.** A mic button in the composer records you, works out which
@@ -22,6 +45,10 @@ Voice (docs/VOICE.md has the measurements):
   for Marathi, Telugu, Kannada, Malayalam, Bengali and Assamese, and the app says so
   on each transcript. Language naming: 88-100% for English and nine Indian languages,
   0% for Assamese, Odia, Sindhi and Urdu (see VOICE.md for what SraVaani corrects).
+- **Hindi-English mixed speech** is named Hindi every time (30 of 30 clips) and,
+  without SraVaani, transcribed at 52% character error. Noise that comes back as
+  no real words ("ृ ृ ृ") now says "didn't catch any words" instead of filling the
+  message box.
 - `python scripts/setup_voice.py` installs it; Qwen3-TTS gets its own Python
   environment because qwen-tts pins an older transformers than the backend's.
 
