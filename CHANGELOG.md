@@ -29,7 +29,26 @@ Tasks and reminders:
   tool to have run this turn. A calendar event has no reminder, so "added it to
   your calendar and I'll remind you an hour before" after only `calendar_add`
   is challenged too. "An hour before" no longer reads as "done earlier".
-- Under the hood: schema v17 adds `tasks` and `reminders`; tasks are served at
+- **Steps, a board, and moving things on the calendar.** A task can have steps
+  (subtasks, one level deep), shown under it with a done count; finishing or
+  deleting a task takes its open steps with it, and Undo brings back exactly
+  those. A Board view has To do, Doing and Done columns: drag a card, or use its
+  buttons. On the calendar, drag a Primnox event to another day (it keeps its
+  times and length) or a task to change its due day. The model can add steps
+  (`parent_id`) and start a task (`doing`).
+- **Reminders reach you with the window hidden.** In the desktop app a fired
+  reminder is also a system notification, through the shell's own `notify`
+  command (tauri-plugin-notification, pinned to ~2.4 to match the locked Tauri).
+- **What a model sends is read, not refused.** Measured on free/gemini-3.8-flash:
+  `repeat="every weekday"`, a bare `at="09:30"`, and a time written inside
+  `repeat` all now mean what they say, and every result names the day in words
+  ("on Monday", "tomorrow"), because "Mon 16 Nov … in 3 days" was read back to a
+  user as "tomorrow".
+- CI's E2E step had no `test:e2e` script. It now runs a Playwright smoke test of
+  the built app with no backend: it starts with a spinner, retries a handful of
+  times, calls nothing external and throws no errors.
+- Under the hood: schema v17 adds `tasks` and `reminders`, v18 adds
+  `tasks.parent_id` and `tasks.started_at`; tasks are served at
   `/todos` (`/tasks` is still the assistant's own work state) and reminders at
   `/reminders`; a fired reminder is a logged `reminder.fired` system event, so
   a window that reconnects still gets it.

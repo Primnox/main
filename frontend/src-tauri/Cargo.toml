@@ -38,6 +38,12 @@ tauri-plugin-updater = "2"
 # A second launch focuses the running window instead of opening another app
 # whose backend start kills the first one's (both want port 4109).
 tauri-plugin-single-instance = "2"
+# Reminders (backend/primnox2/agenda/reminders.py) going off while the window
+# is minimised or behind another app. Called through our own `notify` command
+# (src/notify.rs), like the updater, not through the plugin's JS commands.
+# ~2.4: 2.5 and later need tauri 2.12, and the shell is locked at 2.11; move
+# the two together.
+tauri-plugin-notification = "~2.4"
 base64 = "0.22"
 
 [profile.release]

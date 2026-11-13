@@ -28,9 +28,17 @@ def list_tasks(view: str = "open", list: str | None = None, q: str | None = None
     except tasks.TaskError as exc:
         _fail(exc)
     now = service.local_now()
+    found = tasks.with_subtask_counts(found)
     for t in found:
         t["overdue"] = tasks.overdue(t, now)
     return {"tasks": found, "lists": tasks.lists()}
+
+
+@router.get("/todos/{task_id}/subtasks")
+def list_subtasks(task_id: str) -> dict:
+    if tasks.get(task_id) is None:
+        _fail(tasks.TaskError(f"There is no task {task_id!r}."))
+    return {"tasks": tasks.subtasks(task_id)}
 
 
 @router.get("/todos/due")
@@ -48,7 +56,8 @@ async def create_task(request: Request) -> dict:
     body = await request.json()
     try:
         return tasks.create(body.get("title") or "", due=body.get("due"), notes=body.get("notes"),
-                            priority=body.get("priority"), list_name=body.get("list"))
+                            priority=body.get("priority"), list_name=body.get("list"),
+                            parent_id=body.get("parent_id") or None)
     except tasks.TaskError as exc:
         _fail(exc)
 
@@ -64,6 +73,8 @@ async def update_task(task_id: str, request: Request) -> dict:
             # null moves it back to the Inbox; an absent key leaves it alone.
             list_name=(body["list"] or "") if "list" in body else None,
         )
+        if "doing" in body:
+            task = tasks.set_doing(task_id, bool(body["doing"]))
         if "done" in body:
             task = tasks.set_done(task_id, bool(body["done"]))
         return task

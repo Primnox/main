@@ -179,3 +179,7 @@ web/client/.vite/
 # local tool state
 .primnox/
 .impeccable/
+
+# Playwright output (frontend/e2e, `npm run test:e2e`).
+frontend/test-results/
+frontend/playwright-report/

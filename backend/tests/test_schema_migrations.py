@@ -178,3 +178,31 @@ def test_a_newer_database_is_refused_rather_than_corrupted(at_version):
 
     with pytest.raises(RuntimeError, match="Upgrade the app"):
         db.init()
+
+
+# The tasks table as v17 shipped it (agenda/tasks.py), before subtasks and the
+# board's Doing column. The partial index on parent_id in schema.sql is exactly
+# the kind of statement that fails if the migration does not run first.
+V17_TASKS = """
+CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL,
+                                applied_at INTEGER NOT NULL);
+CREATE TABLE tasks (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, notes TEXT, list_name TEXT,
+    priority TEXT NOT NULL DEFAULT 'normal', due_at INTEGER,
+    due_all_day INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'open',
+    completed_at INTEGER, origin_turn_id TEXT,
+    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, deleted_at INTEGER,
+    CHECK (priority IN ('low','normal','high')), CHECK (status IN ('open','done')),
+    CHECK (due_all_day IN (0,1)), CHECK ((status = 'done') = (completed_at IS NOT NULL)));
+INSERT INTO schema_migrations VALUES (17, 'current', 1);
+INSERT INTO tasks (id,title,created_at,updated_at) VALUES ('task_1','Kept',1,1);
+"""
+
+
+def test_v17_tasks_gain_subtasks_and_doing_and_keep_their_rows(at_version):
+    at_version(V17_TASKS)
+    db.init()
+    columns = {r["name"] for r in db.connect().execute("PRAGMA table_info(tasks)")}
+    assert {"parent_id", "started_at"} <= columns
+    row = db.connect().execute("SELECT title, parent_id, started_at FROM tasks WHERE id='task_1'").fetchone()
+    assert (row["title"], row["parent_id"], row["started_at"]) == ("Kept", None, None)

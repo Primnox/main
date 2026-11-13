@@ -853,6 +853,12 @@ export type Todo = {
   created_at: number;
   updated_at: number;
   overdue?: boolean;
+  /** A subtask's parent task; subtasks go one level deep. */
+  parent_id: string | null;
+  /** Open and started: the board's Doing column. */
+  doing: boolean;
+  /** [done, total] of its subtasks, from GET /todos. */
+  subtasks?: [number, number];
 };
 
 export type TodoView = 'open' | 'today' | 'upcoming' | 'overdue' | 'done' | 'all';
@@ -864,6 +870,8 @@ export type TodoInput = {
   priority?: Todo['priority'];
   list?: string | null;
   done?: boolean;
+  doing?: boolean;
+  parent_id?: string | null;
 };
 
 /** A reminder (agenda/reminders.py). `alert` = it went off and is not dismissed. */
@@ -1057,6 +1065,8 @@ export const api = {
     fetch(`${API}/todos/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
     }).then(json),
+  subtasks: (id: string): Promise<{ tasks: Todo[] }> =>
+    fetch(`${API}/todos/${encodeURIComponent(id)}/subtasks`).then(json),
   deleteTodo: (id: string): Promise<Todo> =>
     fetch(`${API}/todos/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
   restoreTodo: (id: string): Promise<Todo> =>

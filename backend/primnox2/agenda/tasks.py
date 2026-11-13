@@ -9,6 +9,11 @@ with `due_all_day` set.
 Removing a task is a soft delete, and completing or removing one cancels the
 reminders that were about it: a reminder for something already done is noise
 that teaches people to ignore reminders.
+
+A task can have subtasks (`parent_id`), one level deep. Finishing or deleting
+a task takes its open subtasks with it; restoring brings back the ones that
+went at the same moment. A started task (`started_at`) that is still open is
+in the board's Doing column.
 """
 from __future__ import annotations
 
@@ -69,7 +74,27 @@ def to_dict(row) -> dict:
         "done": r["status"] == "done", "completed_at": r["completed_at"],
         "created_at": r["created_at"], "updated_at": r["updated_at"],
         "deleted": r["deleted_at"] is not None,
+        "parent_id": r.get("parent_id"),
+        "doing": r["status"] == "open" and r.get("started_at") is not None,
     }
+
+
+def with_subtask_counts(found: list[dict]) -> list[dict]:
+    """Each task with `subtasks` = [done, total] of its live subtasks."""
+    ids = [t["id"] for t in found]
+    if not ids:
+        return found
+    marks = ",".join("?" * len(ids))
+    counts = {r["parent_id"]: (r["done"] or 0, r["total"]) for r in db.connect().execute(
+        f"SELECT parent_id, SUM(status='done') AS done, COUNT(*) AS total FROM tasks"
+        f" WHERE deleted_at IS NULL AND parent_id IN ({marks}) GROUP BY parent_id", ids)}
+    return [{**t, "subtasks": list(counts.get(t["id"], (0, 0)))} for t in found]
+
+
+def subtasks(task_id: str) -> list[dict]:
+    rows = db.connect().execute(
+        "SELECT * FROM tasks WHERE parent_id=? AND deleted_at IS NULL ORDER BY created_at", (task_id,)).fetchall()
+    return [to_dict(r) for r in rows]
 
 
 def overdue(task: dict, now: datetime | None = None) -> bool:
@@ -167,18 +192,24 @@ def due_between(start: datetime, end: datetime) -> list[dict]:
 
 # ── writes ───────────────────────────────────────────────────────────────────
 def create(title: str, *, due=None, notes: str | None = None, priority=None, list_name=None,
-           origin_turn_id: str | None = None) -> dict:
+           parent_id: str | None = None, origin_turn_id: str | None = None) -> dict:
     title = (title or "").strip()
     if not title:
         raise TaskError("A task needs a title.")
     due_at, all_day = _due(due)
+    if parent_id:
+        parent = _require(parent_id)
+        if parent["parent_id"]:
+            raise TaskError(f"{parent['title']!r} is itself a subtask; subtasks go one level deep.")
+        if list_name is None:
+            list_name = parent["list"]          # a subtask lives in its parent's list
     tid, ts = new_id(TSK), service.now_ms()
     with db.tx() as c:
         c.execute(
             "INSERT INTO tasks (id,title,notes,list_name,priority,due_at,due_all_day,status,origin_turn_id,"
-            "created_at,updated_at) VALUES (?,?,?,?,?,?,?,'open',?,?,?)",
+            "created_at,updated_at,parent_id) VALUES (?,?,?,?,?,?,?,'open',?,?,?,?)",
             (tid, title, (notes or "").strip() or None, _list_name(list_name), _priority(priority),
-             due_at, int(all_day), origin_turn_id, ts, ts),
+             due_at, int(all_day), origin_turn_id, ts, ts, parent_id or None),
         )
     return get(tid) or {}
 
@@ -215,39 +246,73 @@ def update(task_id: str, *, title=None, due=None, clear_due: bool = False, notes
 
 
 def set_done(task_id: str, done: bool = True) -> dict:
-    """Finish (or reopen) a task. Finishing cancels its pending reminders;
-    `reminders_cancelled` says how many, so nobody claims one that never existed."""
+    """Finish (or reopen) a task. Finishing takes its open subtasks with it and
+    cancels the pending reminders of all of them. `reminders_cancelled` and
+    `subtasks_finished` say how many, so nobody claims one that never existed."""
     task = _require(task_id)
     ts = service.now_ms()
-    cancelled = 0
+    cancelled = finished = 0
     with db.tx() as c:
         if done:
             c.execute("UPDATE tasks SET status='done', completed_at=COALESCE(completed_at, ?), updated_at=?"
                       " WHERE id=?", (ts, ts, task["id"]))
             cancelled = _cancel_reminders(c, task["id"], ts)
+            open_subs = [r["id"] for r in c.execute(
+                "SELECT id FROM tasks WHERE parent_id=? AND status='open' AND deleted_at IS NULL", (task["id"],))]
+            for sid in open_subs:
+                c.execute("UPDATE tasks SET status='done', completed_at=?, updated_at=? WHERE id=?", (ts, ts, sid))
+                cancelled += _cancel_reminders(c, sid, ts)
+            finished = len(open_subs)
         else:
             c.execute("UPDATE tasks SET status='open', completed_at=NULL, updated_at=? WHERE id=?",
                       (ts, task["id"]))
     _wake_reminders()
-    return {**(get(task["id"]) or {}), "reminders_cancelled": cancelled}
+    return {**(get(task["id"]) or {}), "reminders_cancelled": cancelled, "subtasks_finished": finished}
 
 
-def delete(task_id: str) -> dict:
+def set_doing(task_id: str, doing: bool = True) -> dict:
+    """Start a task (the board's Doing column) or put it back to To do. Starting
+    a finished task opens it again: it is being worked on."""
     task = _require(task_id)
     ts = service.now_ms()
     with db.tx() as c:
-        c.execute("UPDATE tasks SET deleted_at=?, updated_at=? WHERE id=?", (ts, ts, task["id"]))
-        _cancel_reminders(c, task["id"], ts)
+        if doing:
+            c.execute("UPDATE tasks SET started_at=COALESCE(started_at, ?), status='open', completed_at=NULL,"
+                      " updated_at=? WHERE id=?", (ts, ts, task["id"]))
+        else:
+            c.execute("UPDATE tasks SET started_at=NULL, updated_at=? WHERE id=?", (ts, task["id"]))
+    return get(task["id"]) or {}
+
+
+def delete(task_id: str) -> dict:
+    """Soft-delete a task and its subtasks, all stamped with the same moment so
+    restore() can bring back exactly the ones that went with it."""
+    task = _require(task_id)
+    ts = service.now_ms()
+    with db.tx() as c:
+        # A subtask deleted on its own in this same millisecond must not share
+        # the stamp, or restoring the parent would bring it back too.
+        while c.execute("SELECT 1 FROM tasks WHERE parent_id=? AND deleted_at=?", (task["id"], ts)).fetchone():
+            ts += 1
+        ids = [task["id"]] + [r["id"] for r in c.execute(
+            "SELECT id FROM tasks WHERE parent_id=? AND deleted_at IS NULL", (task["id"],))]
+        for tid in ids:
+            c.execute("UPDATE tasks SET deleted_at=?, updated_at=? WHERE id=?", (ts, ts, tid))
+            _cancel_reminders(c, tid, ts)
     _wake_reminders()
-    return task
+    return {**task, "subtasks_deleted": len(ids) - 1}
 
 
 def restore(task_id: str) -> dict:
     row = db.connect().execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
     if row is None:
         raise TaskError(f"There is no task {task_id!r}.")
+    gone_at = row["deleted_at"]
     with db.tx() as c:
         c.execute("UPDATE tasks SET deleted_at=NULL, updated_at=? WHERE id=?", (service.now_ms(), task_id))
+        if gone_at is not None:
+            c.execute("UPDATE tasks SET deleted_at=NULL, updated_at=? WHERE parent_id=? AND deleted_at=?",
+                      (service.now_ms(), task_id, gone_at))
     return get(task_id) or {}
 
 

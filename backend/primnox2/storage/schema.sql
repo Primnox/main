@@ -772,6 +772,8 @@ CREATE TABLE IF NOT EXISTS tasks (
     created_at     INTEGER NOT NULL,
     updated_at     INTEGER NOT NULL,
     deleted_at     INTEGER,
+    parent_id      TEXT,                          -- v18: a subtask's task; one level only, no FK
+    started_at     INTEGER,                       -- v18: open and started = "Doing" on the board
     CHECK (priority IN ('low','normal','high')),
     CHECK (status IN ('open','done')),
     CHECK (due_all_day IN (0,1)),
@@ -779,6 +781,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 );
 CREATE INDEX IF NOT EXISTS idx_tasks_open_due ON tasks(due_at)
     WHERE deleted_at IS NULL AND status = 'open';
+CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks(parent_id) WHERE parent_id IS NOT NULL;
 
 -- v17 — reminders (agenda/reminders.py). `fire_at` is when it next goes off;
 -- a repeating one keeps `anchor_at`, its first scheduled time, so a snooze or

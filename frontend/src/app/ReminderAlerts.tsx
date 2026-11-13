@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Caption1, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { ClockAlarmRegular } from '@fluentui/react-icons';
-import { api, type Reminder, type ReminderFired } from '../lib/crs';
+import { api, type Reminder } from '../lib/crs';
+import { notifyDesktop } from '../lib/notify';
 import { onReminderFired } from './data/reminderEvents';
 
 const MAX_SHOWN = 3;
@@ -38,20 +39,6 @@ const useStyles = makeStyles({
 
 const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
-/** The operating system's own notification, when this webview has one and may use it. */
-function notifySystem(fired: ReminderFired) {
-  try {
-    if (typeof Notification === 'undefined') return;
-    const show = () => new Notification('Primnox reminder', { body: fired.text, tag: `${fired.reminder_id}:${fired.fired_at}` });
-    if (Notification.permission === 'granted') show();
-    else if (Notification.permission === 'default') {
-      Notification.requestPermission().then((p) => p === 'granted' && show()).catch(() => undefined);
-    }
-  } catch {
-    /* no system notifications here; the in-app card still shows */
-  }
-}
-
 /* Reminders that went off and have not been dismissed, over whatever screen is
  * open. The list is always read back from the backend — the durable state —
  * so a `reminder.fired` replayed after a reconnect cannot show a reminder
@@ -75,7 +62,8 @@ export function ReminderAlerts({ onOpenTasks }: { onOpenTasks?: () => void }) {
       const key = `${fired.reminder_id}:${fired.fired_at}`;
       if (!notified.current.has(key) && Date.now() - fired.fired_at < FRESH_MS) {
         notified.current.add(key);
-        notifySystem(fired);
+        void notifyDesktop('Primnox reminder', fired.task_title && fired.task_title !== fired.text
+          ? `${fired.text} · ${fired.task_title}` : fired.text);
       }
       load();
     });

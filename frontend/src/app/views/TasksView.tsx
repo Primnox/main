@@ -110,6 +110,34 @@ const useStyles = makeStyles({
   reminderAlert: { borderLeftColor: tokens.colorPaletteMarigoldBorderActive },
   reminderBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
   reminderActions: { display: 'flex', gap: tokens.spacingHorizontalXS, marginTop: tokens.spacingVerticalXXS },
+  /* A subtask sits under its parent, indented past the parent's checkbox. */
+  child: { marginLeft: '28px' },
+  board: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalM, alignItems: 'start' },
+  column: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    minHeight: '240px',
+    padding: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground2,
+    border: `${tokens.strokeWidthThin} dashed transparent`,
+  },
+  columnOver: { border: `${tokens.strokeWidthThin} dashed ${tokens.colorBrandStroke1}` },
+  columnHead: { display: 'flex', justifyContent: 'space-between', fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2 },
+  card: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    padding: tokens.spacingHorizontalS,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow2,
+    cursor: 'grab',
+  },
+  cardActions: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXXS, marginTop: tokens.spacingVerticalXXS },
+  subList: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  subAdd: { display: 'flex', gap: tokens.spacingHorizontalS },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
   presets: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
@@ -174,9 +202,33 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * loads (and it re-reads every minute, on focus, and when a reminder fires).
  * Done tasks stay under "Done"; a deleted one can be brought back from the
  * bar that appears, because a model can delete too. */
+type Column = 'todo' | 'doing' | 'done';
+const COLUMNS: { id: Column; label: string }[] = [
+  { id: 'todo', label: 'To do' },
+  { id: 'doing', label: 'Doing' },
+  { id: 'done', label: 'Done' },
+];
+const DONE_SHOWN = 20;
+export const columnOf = (t: Todo): Column => (t.done ? 'done' : t.doing ? 'doing' : 'todo');
+
+/** Top-level tasks with their listed subtasks right after them. A subtask
+ *  whose parent is not in the list stands on its own. */
+export function nest(list: Todo[]): { task: Todo; child: boolean }[] {
+  const ids = new Set(list.map((t) => t.id));
+  const out: { task: Todo; child: boolean }[] = [];
+  for (const t of list) {
+    if (t.parent_id && ids.has(t.parent_id)) continue;
+    out.push({ task: t, child: false });
+    for (const c of list) if (c.parent_id === t.id) out.push({ task: c, child: true });
+  }
+  return out;
+}
+
 export function TasksView() {
   const styles = useStyles();
-  const [view, setView] = useState<TodoView>('open');
+  const [view, setView] = useState<TodoView | 'board'>('open');
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [over, setOver] = useState<Column | null>(null);
   const [list, setList] = useState<string | null>(null);
   const [tasks, setTasks] = useState<Todo[] | null>(null);
   const [lists, setLists] = useState<{ name: string; open: number }[]>([]);
@@ -196,7 +248,11 @@ export function TasksView() {
 
   const load = useCallback(async () => {
     try {
-      const [t, pending, fired] = await Promise.all([api.todos(view, list), api.reminders('pending'), api.reminders('alerts')]);
+      const [t, pending, fired] = await Promise.all([
+        api.todos(view === 'board' ? 'all' : view, list),
+        api.reminders('pending'),
+        api.reminders('alerts'),
+      ]);
       setTasks(t.tasks ?? []);
       setLists(t.lists ?? []);
       setReminders(pending.reminders ?? []);
@@ -256,16 +312,91 @@ export function TasksView() {
 
   const groups = useMemo(() => {
     if (view !== 'open') return null;
-    const map = new Map<string, Todo[]>();
-    for (const t of tasks ?? []) {
-      const b = bucketOf(t, now);
-      map.set(b, [...(map.get(b) ?? []), t]);
+    const map = new Map<string, { task: Todo; child: boolean }[]>();
+    let bucket = '';
+    for (const item of nest(tasks ?? [])) {
+      // A subtask follows its parent into the parent's group.
+      if (!item.child) bucket = bucketOf(item.task, now);
+      map.set(bucket, [...(map.get(bucket) ?? []), item]);
     }
-    return BUCKETS.filter((b) => map.has(b)).map((b) => ({ name: b, tasks: map.get(b)! }));
+    return BUCKETS.filter((b) => map.has(b)).map((b) => ({ name: b, items: map.get(b)! }));
   }, [tasks, view, now]);
 
-  const row = (t: Todo) => (
-    <div key={t.id} className={styles.row}>
+  const moveTo = (t: Todo, column: Column) => {
+    if (columnOf(t) === column) return Promise.resolve();
+    if (column === 'done') return act(() => api.updateTodo(t.id, { done: true }));
+    if (column === 'doing') return act(() => api.updateTodo(t.id, { doing: true }));
+    return act(() => api.updateTodo(t.id, { doing: false, done: false }));
+  };
+
+  const board = () => {
+    const top = (tasks ?? []).filter((t) => !t.parent_id);
+    const cards = (c: Column) => {
+      const list = top.filter((t) => columnOf(t) === c);
+      return c === 'done' ? [...list].sort((a, b) => (b.completed_at ?? 0) - (a.completed_at ?? 0)).slice(0, DONE_SHOWN) : list;
+    };
+    return (
+      <div className={styles.board}>
+        {COLUMNS.map((col) => (
+          <section
+            key={col.id}
+            aria-label={col.label}
+            className={mergeClasses(styles.column, over === col.id && styles.columnOver)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(col.id);
+            }}
+            onDragLeave={() => setOver((o) => (o === col.id ? null : o))}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(null);
+              const t = top.find((x) => x.id === (e.dataTransfer.getData('text/plain') || dragging));
+              setDragging(null);
+              if (t) moveTo(t, col.id);
+            }}
+          >
+            <div className={styles.columnHead}>
+              <span>{col.label}</span>
+              <span>{cards(col.id).length}</span>
+            </div>
+            {cards(col.id).map((t) => (
+              <div
+                key={t.id}
+                className={styles.card}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', t.id);
+                  setDragging(t.id);
+                }}
+                onDragEnd={() => setDragging(null)}
+              >
+                <Body1 className={mergeClasses(styles.title, t.done && styles.done)}>{t.title}</Body1>
+                <Caption1 className={styles.meta}>
+                  {t.due && <span className={t.overdue ? styles.late : undefined}>{describeDue(t, now)}</span>}
+                  {t.subtasks && t.subtasks[1] > 0 && <span>{t.subtasks[0]}/{t.subtasks[1]} steps</span>}
+                  {t.list && <span>{t.list}</span>}
+                </Caption1>
+                {/* The same moves without a mouse. */}
+                <div className={styles.cardActions}>
+                  {COLUMNS.filter((c) => c.id !== col.id).map((c) => (
+                    <Button key={c.id} size="small" appearance="subtle" onClick={() => moveTo(t, c.id)}>
+                      {c.id === 'todo' ? 'To do' : c.id === 'doing' ? 'Start' : 'Done'}
+                    </Button>
+                  ))}
+                  <Button size="small" appearance="subtle" onClick={() => setEditing(t)}>
+                    Edit
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    );
+  };
+
+  const row = (t: Todo, child = false) => (
+    <div key={t.id} className={mergeClasses(styles.row, child && styles.child)}>
       <Checkbox
         checked={t.done}
         aria-label={t.done ? `Mark ${t.title} not done` : `Mark ${t.title} done`}
@@ -273,12 +404,14 @@ export function TasksView() {
       />
       <button type="button" className={styles.rowBody} onClick={() => setEditing(t)}>
         <Body1 className={mergeClasses(styles.title, t.done && styles.done)}>{t.title}</Body1>
-        {(t.due || t.list || t.priority !== 'normal') && (
+        {(t.due || (t.list && !child) || t.priority !== 'normal' || t.doing || (t.subtasks && t.subtasks[1] > 0)) && (
           <Caption1 className={styles.meta}>
+            {t.doing && <Badge appearance="tint" color="brand" size="small">Doing</Badge>}
             {t.due && <span className={t.overdue ? styles.late : undefined}>{describeDue(t, now)}</span>}
             {t.priority === 'high' && <Badge appearance="tint" color="danger" size="small">High</Badge>}
             {t.priority === 'low' && <Badge appearance="tint" color="subtle" size="small">Low</Badge>}
-            {t.list && <span>{t.list}</span>}
+            {t.subtasks && t.subtasks[1] > 0 && <span>{t.subtasks[0]}/{t.subtasks[1]} steps</span>}
+            {t.list && !child && <span>{t.list}</span>}
           </Caption1>
         )}
       </button>
@@ -303,11 +436,12 @@ export function TasksView() {
           Ask Primnox in a chat ("add finish the essay for Friday", "remind me at 6 to call mum") or add them here.
         </Caption1>
 
-        <TabList className={styles.tabs} selectedValue={view} onTabSelect={(_, d) => setView(d.value as TodoView)}>
+        <TabList className={styles.tabs} selectedValue={view} onTabSelect={(_, d) => setView(d.value as TodoView | 'board')}>
           <Tab value="open">All open</Tab>
           <Tab value="today">Today</Tab>
           <Tab value="upcoming">Next 7 days</Tab>
           <Tab value="done">Done</Tab>
+          <Tab value="board">Board</Tab>
         </TabList>
 
         {lists.length > 1 && (
@@ -371,21 +505,23 @@ export function TasksView() {
           </form>
         )}
 
-        {tasks && tasks.length === 0 && !loadError && (
+        {tasks && tasks.length === 0 && !loadError && view !== 'board' && (
           <Body1 className={styles.empty}>
             {view === 'done' ? 'Nothing finished yet.' : view === 'open' ? 'No open tasks.' : 'Nothing due.'}
           </Body1>
         )}
-        {groups
-          ? groups.map((g) => (
-              <section key={g.name} className={styles.group} aria-label={g.name}>
-                <Caption1 className={mergeClasses(styles.groupHead, g.name === 'Overdue' && styles.groupLate)}>
-                  {g.name} · {g.tasks.length}
-                </Caption1>
-                {g.tasks.map(row)}
-              </section>
-            ))
-          : (tasks ?? []).map(row)}
+        {view === 'board'
+          ? board()
+          : groups
+            ? groups.map((g) => (
+                <section key={g.name} className={styles.group} aria-label={g.name}>
+                  <Caption1 className={mergeClasses(styles.groupHead, g.name === 'Overdue' && styles.groupLate)}>
+                    {g.name} · {g.items.filter((i) => !i.child).length}
+                  </Caption1>
+                  {g.items.map((i) => row(i.task, i.child))}
+                </section>
+              ))
+            : nest(tasks ?? []).map((i) => row(i.task, i.child))}
       </div>
 
       <aside className={styles.side} aria-label="Reminders">
@@ -483,6 +619,30 @@ function TaskDialog({
   const [list, setList] = useState(task.list ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [steps, setSteps] = useState<Todo[]>([]);
+  const [step, setStep] = useState('');
+
+  const loadSteps = useCallback(async () => {
+    if (task.parent_id) return;            // one level deep: a subtask has no steps
+    try {
+      setSteps((await api.subtasks(task.id)).tasks ?? []);
+    } catch {
+      setSteps([]);
+    }
+  }, [task.id, task.parent_id]);
+  useEffect(() => {
+    loadSteps();
+  }, [loadSteps]);
+
+  const stepAct = async (fn: () => Promise<unknown>) => {
+    try {
+      setError(null);
+      await fn();
+    } catch (e) {
+      setError(errorText(e));
+    }
+    await loadSteps();
+  };
 
   const save = async () => {
     setBusy(true);
@@ -553,6 +713,41 @@ function TaskDialog({
               </Field>
               <button type="submit" hidden />
             </form>
+            {!task.parent_id && (
+              <Field label="Steps">
+                <div className={styles.subList}>
+                  {steps.map((st) => (
+                    <div key={st.id} className={styles.row}>
+                      <Checkbox
+                        checked={st.done}
+                        aria-label={st.done ? `Mark ${st.title} not done` : `Mark ${st.title} done`}
+                        onChange={(_, d) => stepAct(() => api.updateTodo(st.id, { done: !!d.checked }))}
+                      />
+                      <Body1 className={mergeClasses(styles.title, st.done && styles.done)}>{st.title}</Body1>
+                      <div className={styles.spacer} />
+                      <Tooltip content="Remove step" relationship="label">
+                        <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={() => stepAct(() => api.deleteTodo(st.id))} />
+                      </Tooltip>
+                    </div>
+                  ))}
+                  <form
+                    className={styles.subAdd}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!step.trim()) return;
+                      const title = step.trim();
+                      setStep('');
+                      stepAct(() => api.createTodo({ title, parent_id: task.id }));
+                    }}
+                  >
+                    <Input value={step} placeholder="Add a step" aria-label="New step" onChange={(_, d) => setStep(d.value)} />
+                    <Button type="submit" icon={<AddRegular />} disabled={!step.trim()}>
+                      Add step
+                    </Button>
+                  </form>
+                </div>
+              </Field>
+            )}
           </DialogContent>
           <DialogActions>
             <Button appearance="subtle" icon={<DeleteRegular />} onClick={onDelete} disabled={busy}>

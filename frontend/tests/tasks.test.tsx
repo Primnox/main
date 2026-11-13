@@ -5,13 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import type { Reminder, Todo } from '../src/lib/crs';
-import { TasksView, bucketOf, describeDue } from '../src/app/views/TasksView';
+import { TasksView, bucketOf, columnOf, describeDue, nest } from '../src/app/views/TasksView';
 import { ReminderAlerts } from '../src/app/ReminderAlerts';
 import { emitReminderFired } from '../src/app/data/reminderEvents';
 
 const todo = (over: Partial<Todo> = {}): Todo => ({
   id: 'task_1', title: 'Finish DBMS assignment', notes: null, list: 'College', priority: 'normal',
-  due: null, due_all_day: false, done: false, completed_at: null, created_at: 1, updated_at: 1, ...over,
+  due: null, due_all_day: false, done: false, completed_at: null, created_at: 1, updated_at: 1,
+  parent_id: null, doing: false, ...over,
 });
 
 const reminder = (over: Partial<Reminder> = {}): Reminder => ({
@@ -21,13 +22,14 @@ const reminder = (over: Partial<Reminder> = {}): Reminder => ({
 
 type Calls = { method: string; url: string; body: unknown }[];
 
-function backend(state: { tasks?: Todo[]; pending?: Reminder[]; alerts?: Reminder[] }) {
+function backend(state: { tasks?: Todo[]; pending?: Reminder[]; alerts?: Reminder[]; subtasks?: Todo[] }) {
   const calls: Calls = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     const method = init?.method ?? 'GET';
     calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     const ok = (data: unknown) => new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    if (url.includes('/subtasks')) return ok({ tasks: state.subtasks ?? [] });
     if (url.includes('/todos') && method === 'GET') return ok({ tasks: state.tasks ?? [], lists: [{ name: 'College', open: 1 }] });
     if (url.includes('/reminders?view=pending')) return ok({ reminders: state.pending ?? [] });
     if (url.includes('/reminders?view=alerts')) return ok({ reminders: state.alerts ?? [] });
@@ -172,5 +174,124 @@ describe('ReminderAlerts', () => {
     fire(now);
     fire(now);                 // the same firing replayed: once only
     expect(shown).toEqual(['Fresh']);
+  });
+});
+
+
+describe('subtasks and the board', () => {
+  it('nests a subtask right after its parent', () => {
+    const parent = todo({ id: 'p', title: 'Launch' });
+    const other = todo({ id: 'o', title: 'Other' });
+    const sub = todo({ id: 's', title: 'Record demo', parent_id: 'p' });
+    const orphan = todo({ id: 'x', title: 'Orphan step', parent_id: 'gone' });
+    expect(nest([sub, parent, other, orphan]).map((i) => `${i.child ? '  ' : ''}${i.task.id}`)).toEqual(['p', '  s', 'o', 'x']);
+  });
+
+  it('places tasks in columns', () => {
+    expect(columnOf(todo())).toBe('todo');
+    expect(columnOf(todo({ doing: true }))).toBe('doing');
+    expect(columnOf(todo({ done: true }))).toBe('done');
+  });
+
+  it('shows subtasks under their parent with a step count', async () => {
+    backend({ tasks: [todo({ id: 'p', title: 'Launch', subtasks: [1, 2] }), todo({ id: 's', title: 'Record demo', parent_id: 'p' })] });
+    wrap(<TasksView />);
+    expect(await screen.findByText('Record demo')).toBeInTheDocument();
+    expect(screen.getByText('1/2 steps')).toBeInTheDocument();
+  });
+
+  it('the board moves a card with its buttons', async () => {
+    const calls = backend({ tasks: [todo({ id: 'p', title: 'Launch' })] });
+    wrap(<TasksView />);
+    await screen.findByText('Launch');
+    fireEvent.click(screen.getByRole('tab', { name: 'Board' }));
+    await waitFor(() => expect(calls.some((c) => c.url.includes('/todos?view=all'))).toBe(true));
+    const todoColumn = await screen.findByRole('region', { name: 'To do' });
+    expect(todoColumn).toHaveTextContent('Launch');
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
+    expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ doing: true });
+  });
+
+  it('a step added in the dialog is a subtask of that task', async () => {
+    const calls = backend({ tasks: [todo({ id: 'p', title: 'Launch' })], subtasks: [] });
+    wrap(<TasksView />);
+    fireEvent.click(await screen.findByText('Launch'));
+    fireEvent.change(await screen.findByLabelText('New step'), { target: { value: 'Record demo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/todos'))).toBe(true));
+    expect(calls.find((c) => c.method === 'POST' && c.url.endsWith('/todos'))!.body).toEqual({ title: 'Record demo', parent_id: 'p' });
+  });
+});
+
+describe('calendar drag and drop', async () => {
+  const { CalendarView, shiftEvent, dueOn } = await import('../src/app/views/CalendarView');
+  const event = (over: Record<string, unknown> = {}) => ({
+    id: 'cal_1', source: 'local' as const, calendar: 'Primnox', title: 'Dentist', start: '2026-11-13T15:00',
+    end: '2026-11-13T16:30', all_day: false, location: null, notes: null, ...over,
+  });
+
+  it('moves an event by whole days, keeping its times', () => {
+    expect(shiftEvent(event(), 3)).toEqual({ start: '2026-11-16T15:00', end: '2026-11-16T16:30', all_day: false });
+    expect(shiftEvent(event({ all_day: true, start: '2026-11-13', end: '2026-11-15' }), -2))
+      .toEqual({ start: '2026-11-11', end: '2026-11-13', all_day: true });
+  });
+
+  it('moves a task due date, keeping its time', () => {
+    const day = new Date(2026, 10, 20);
+    expect(dueOn(todo({ due: '2026-11-14T19:00' }), day)).toBe('2026-11-20T19:00');
+    expect(dueOn(todo({ due: '2026-11-14', due_all_day: true }), day)).toBe('2026-11-20');
+  });
+
+  it('dropping a task on another day changes its due date', async () => {
+    const today = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const target = new Date(today.getFullYear(), today.getMonth(), today.getDate() === 1 ? 2 : 1);
+    const calls: { method: string; url: string; body: unknown }[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ method: init?.method ?? 'GET', url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      const ok = (d: unknown) => new Response(JSON.stringify(d), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (url.includes('/todos/due')) return ok({ tasks: [todo({ id: 'task_9', title: 'Essay', due: key(today), due_all_day: true })] });
+      if (url.includes('/calendar/events')) return ok({ events: [], google: { connected: false } });
+      return ok({});
+    }));
+    wrap(<CalendarView />);
+    const chip = await screen.findByTitle(/Task due: Essay/);
+    const data = new Map<string, string>();
+    const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? '' };
+    fireEvent.dragStart(chip, { dataTransfer });
+    const cell = screen.getAllByRole('button').find((b) => b.getAttribute('aria-label')?.startsWith(
+      new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(target)))!;
+    fireEvent.dragOver(cell, { dataTransfer });
+    fireEvent.drop(cell, { dataTransfer });
+    await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
+    expect(calls.find((c) => c.method === 'PATCH')!).toMatchObject({ url: expect.stringContaining('/todos/task_9'), body: { due: key(target) } });
+  });
+});
+
+
+describe('desktop notifications', () => {
+  it('inside the desktop app a reminder goes through the shell command', async () => {
+    const invoke = vi.fn(async () => undefined);
+    vi.doMock('@tauri-apps/api/core', () => ({ invoke }));
+    (window as any).__TAURI_INTERNALS__ = {};
+    try {
+      const { notifyDesktop } = await import('../src/lib/notify');
+      expect(await notifyDesktop('Primnox reminder', 'Call mum')).toBe(true);
+      expect(invoke).toHaveBeenCalledWith('notify', { title: 'Primnox reminder', body: 'Call mum' });
+    } finally {
+      delete (window as any).__TAURI_INTERNALS__;
+      vi.doUnmock('@tauri-apps/api/core');
+    }
+  });
+
+  it('in a browser without permission it reports that nothing was shown', async () => {
+    vi.stubGlobal('Notification', Object.assign(function () {}, {
+      permission: 'denied', requestPermission: async () => 'denied',
+    }));
+    const { notifyDesktop } = await import('../src/lib/notify');
+    expect(await notifyDesktop('t', 'b')).toBe(false);
   });
 });

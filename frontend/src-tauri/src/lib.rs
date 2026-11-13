@@ -15,10 +15,13 @@
 //! folding to a tray — the simplest, most predictable behaviour, and the
 //! right default for a first release with no tray UI of its own yet.
 //!
-//! The one thing the React side does call into is the updater (`updater.rs`):
-//! installing has to stop the backend first, which only this side can do.
+//! The React side calls into two things: the updater (`updater.rs`), because
+//! installing has to stop the backend first, which only this side can do; and
+//! `notify` (`notify.rs`), so a reminder that goes off while the window is
+//! hidden still reaches the person.
 
 pub mod backend;
+pub mod notify;
 pub mod updater;
 
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -38,12 +41,14 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_notification::init())
         .manage(updater::Pending::default())
         .invoke_handler(tauri::generate_handler![
             updater::update_info,
             updater::update_check,
             updater::update_download,
             updater::update_install,
+            notify::notify,
         ])
         .setup(|app| {
             let handle = app.handle();

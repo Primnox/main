@@ -39,31 +39,67 @@ def _relative(target: datetime, now: datetime) -> str:
     return f"in {text}" if future else f"{text} ago"
 
 
+def _day_word(target: datetime, now: datetime) -> str:
+    """The day in words. Given only "Mon 16 Nov ... in 3 days", free/gemini-3.8-flash
+    told a user on a Friday that their weekday reminder started "tomorrow"."""
+    diff = (target.date() - now.date()).days
+    if diff == 0:
+        return "today"
+    if diff == 1:
+        return "tomorrow"
+    if diff == -1:
+        return "yesterday"
+    if 1 < diff < 7:
+        return f"on {target.strftime('%A')}"
+    return f"on {target.strftime('%A %d %B')}"
+
+
 def _due_text(task: dict, now: datetime) -> str:
     if not task["due"]:
         return ""
     due = service.parse(task["due"])
     when = due.strftime("%a %d %b") if task["due_all_day"] else due.strftime("%a %d %b %H:%M")
-    late = " (overdue)" if tasks.overdue(task, now) else ""
-    return f" · due {when}{late}"
+    late = ", overdue" if tasks.overdue(task, now) else ""
+    return f" · due {when} ({_day_word(due, now)}{late})"
 
 
-def _task_line(task: dict, now: datetime) -> str:
-    box = "done" if task["done"] else "open"
+def _task_line(task: dict, now: datetime, indent: str = "") -> str:
+    box = "done" if task["done"] else "doing" if task.get("doing") else "open"
+    done_n, total = task.get("subtasks") or (0, 0)
     extra = "".join([
         _due_text(task, now),
         f" · {task['priority']} priority" if task["priority"] != "normal" else "",
-        f" · list {task['list']}" if task["list"] else "",
+        f" · list {task['list']}" if task["list"] and not indent else "",
+        f" · {done_n}/{total} subtasks done" if total else "",
     ])
-    notes = f"\n    notes: {task['notes']}" if task.get("notes") else ""
-    return f"- [{task['id']}] ({box}) {task['title']}{extra}{notes}"
+    notes = f"\n{indent}    notes: {task['notes']}" if task.get("notes") else ""
+    return f"{indent}- [{task['id']}] ({box}) {task['title']}{extra}{notes}"
+
+
+def _task_tree(found: list[dict], now: datetime) -> list[str]:
+    """Subtasks indented under their parent when both are listed; a subtask
+    listed without its parent says whose it is."""
+    found = tasks.with_subtask_counts(found)
+    listed = {t["id"] for t in found}
+    lines = []
+    for t in found:
+        if t["parent_id"] and t["parent_id"] in listed:
+            continue
+        line = _task_line(t, now)
+        if t["parent_id"]:
+            parent = tasks.get(t["parent_id"])
+            line += f" · subtask of \"{parent['title']}\" [{t['parent_id']}]" if parent else ""
+        lines.append(line)
+        lines += [_task_line(c, now, "    ") for c in found if c["parent_id"] == t["id"]]
+    return lines
 
 
 def _reminder_line(reminder: dict, now: datetime) -> str:
     # The exact instant, not the minute-rounded `at`: "in 20 min" read 19.
     at = datetime.fromtimestamp(reminder["fire_at"] / 1000).astimezone()
     if reminder["status"] == "pending":
-        when = f"{at.strftime('%a %d %b %Y %H:%M')} ({_relative(at, now)})"
+        first = "next goes off " if reminder["repeat"] else ""
+        when = f"{first}{at.strftime('%A %d %b %Y %H:%M')} ({_day_word(at, now)}, {_relative(at, now)})"
     elif reminder["status"] == "done":
         when = "went off " + _relative(datetime.fromtimestamp(reminder["fired_at"] / 1000).astimezone(), now)
     else:
@@ -107,10 +143,10 @@ def _task_add(args: dict, ctx: ToolContext) -> dict:
     try:
         task = tasks.create(str(args.get("title") or ""), due=args.get("due"), notes=args.get("notes"),
                             priority=args.get("priority"), list_name=args.get("list"),
-                            origin_turn_id=ctx.turn_id)
+                            parent_id=args.get("parent_id") or None, origin_turn_id=ctx.turn_id)
     except tasks.TaskError as exc:
         return _error(exc, "Nothing was added.")
-    lines = ["Added task:", _task_line(task, now)]
+    lines = ["Added subtask:" if task.get("parent_id") else "Added task:", _task_line(task, now)]
     if want_reminder:
         try:
             reminder = reminders.create(None, at=args.get("remind_at"), in_minutes=args.get("remind_in_minutes"),
@@ -145,6 +181,8 @@ register(ToolSpec(
                       "description": "Also set a reminder about it at this local time (ISO)."},
         "remind_in_minutes": {"type": "number", "required": False,
                               "description": "Also set a reminder about it this many minutes from now."},
+        "parent_id": {"type": "string", "required": False,
+                      "description": "Make it a subtask (step) of this task; one level deep."},
     },
 ))
 
@@ -156,7 +194,7 @@ def _task_list(args: dict, ctx: ToolContext) -> dict:
         found = tasks.query(view, list_name=args.get("list") or None, text=args.get("query") or None, now=now)
     except tasks.TaskError as exc:
         return _error(exc, "")
-    lines = [_now_line(now), f"Tasks ({view}):"] + ([_task_line(t, now) for t in found] or ["No tasks."])
+    lines = [_now_line(now), f"Tasks ({view}):"] + (_task_tree(found, now) or ["No tasks."])
     return {"status": "success", "summary": f"{len(found)} tasks", "output": "\n".join(lines)}
 
 
@@ -179,6 +217,8 @@ def _task_update(args: dict, ctx: ToolContext) -> dict:
         task = tasks.update(str(args["task_id"]), title=args.get("title"), due=args.get("due"),
                             clear_due=bool(args.get("clear_due")), notes=args.get("notes"),
                             priority=args.get("priority"), list_name=args.get("list"))
+        if args.get("doing") is not None:
+            task = tasks.set_doing(task["id"], _flag(args["doing"]))
     except tasks.TaskError as exc:
         return _error(exc, "Nothing was changed.")
     return {"status": "success", "summary": f"updated task {task['title']}",
@@ -196,14 +236,21 @@ register(ToolSpec(
         "notes": {"type": "string", "required": False},
         "priority": {"type": "string", "required": False},
         "list": {"type": "string", "required": False},
+        "doing": {"type": "boolean", "required": False,
+                  "description": "true when the user has started it (the board's Doing column); false puts it back."},
     },
 ))
 
 
+def _flag(value) -> bool:
+    """A boolean the way models send one: true, "true", "false", 0."""
+    if isinstance(value, str):
+        return value.strip().lower() not in ("false", "0", "no", "")
+    return bool(value)
+
+
 def _task_complete(args: dict, ctx: ToolContext) -> dict:
-    done = args.get("done")
-    done = True if done is None else (str(done).lower() not in ("false", "0", "no") if isinstance(done, str)
-                                      else bool(done))
+    done = True if args.get("done") is None else _flag(args["done"])
     try:
         task = tasks.set_done(str(args["task_id"]), done)
     except tasks.TaskError as exc:
@@ -212,7 +259,11 @@ def _task_complete(args: dict, ctx: ToolContext) -> dict:
     # Only when there were some: "the reminder was cancelled" about a task that
     # never had one was repeated to the user by free/gemini-3.8-flash.
     n = task.get("reminders_cancelled") or 0
-    note = f" {n} pending reminder{'s' if n != 1 else ''} about it cancelled." if n else ""
+    subs = task.get("subtasks_finished") or 0
+    note = "".join([
+        f" Its {subs} open subtask{'s' if subs != 1 else ''} marked done too." if subs else "",
+        f" {n} pending reminder{'s' if n != 1 else ''} cancelled." if n else "",
+    ])
     return {"status": "success", "summary": f"{said.lower()} {task['title']}",
             "output": f"{said}:{note}\n" + _task_line(task, service.local_now())}
 
@@ -232,8 +283,11 @@ def _task_delete(args: dict, ctx: ToolContext) -> dict:
         task = tasks.delete(str(args["task_id"]))
     except tasks.TaskError as exc:
         return _error(exc, "Nothing was deleted.")
+    subs = task.get("subtasks_deleted") or 0
+    with_subs = f" with its {subs} subtask{'s' if subs != 1 else ''}" if subs else ""
     return {"status": "success", "summary": f"deleted task {task['title']}",
-            "output": "Deleted (it can be restored from the Tasks page):\n" + _task_line(task, service.local_now())}
+            "output": f"Deleted{with_subs} (it can be restored from the Tasks page):\n"
+                      + _task_line(task, service.local_now())}
 
 
 def _task_delete_prompt(args: dict) -> str:

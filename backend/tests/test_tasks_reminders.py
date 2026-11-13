@@ -471,7 +471,7 @@ def test_completing_says_a_reminder_was_cancelled_only_when_one_was():
     assert "cancelled" not in out and "No reminder" in plain["output"]
     runtime.execute("task_add", {"title": "With one", "remind_in_minutes": 30}, CTX)
     tid2 = next(t["id"] for t in tasks.query("open") if t["title"] == "With one")
-    assert "1 pending reminder about it cancelled" in runtime.execute("task_complete", {"task_id": tid2}, CTX)["output"]
+    assert "1 pending reminder cancelled." in runtime.execute("task_complete", {"task_id": tid2}, CTX)["output"]
 
 
 def test_a_time_in_repeat_also_moves_an_existing_reminder():
@@ -479,3 +479,84 @@ def test_a_time_in_repeat_also_moves_an_existing_reminder():
     r = reminders.create("gym", at="2026-11-13T18:00", repeat="daily", now=now)
     moved = reminders.update(r["id"], repeat="every day at 7pm", now=now)
     assert moved["repeat"] == "daily" and moved["at"].startswith("2026-11-13T19:00")
+
+
+def test_results_name_the_day_so_a_friday_reminder_for_monday_is_not_tomorrow(monkeypatch):
+    friday = local(2026, 11, 13, 12, 0)
+    monkeypatch.setattr(service, "local_now", lambda: friday)
+    out = runtime.execute("reminder_add", {"text": "stand-up", "at": "09:30", "repeat": "weekdays"}, CTX)["output"]
+    assert "next goes off Monday 16 Nov 2026 09:30 (on Monday, in 2 days)" in out and "tomorrow" not in out
+    out = runtime.execute("task_add", {"title": "Essay", "due": "2026-11-14T19:00"}, CTX)["output"]
+    assert "due Sat 14 Nov 19:00 (tomorrow)" in out
+    late = runtime.execute("task_add", {"title": "Lab", "due": "2026-11-12"}, CTX)["output"]
+    assert "(yesterday, overdue)" in late
+
+
+# ── subtasks and the board ───────────────────────────────────────────────────
+def test_subtasks_live_in_their_parents_list_and_go_one_level_deep():
+    parent = tasks.create("Launch Primnox", list_name="Primnox")
+    step = tasks.create("Record the demo", parent_id=parent["id"])
+    assert step["parent_id"] == parent["id"] and step["list"] == "Primnox"
+    with pytest.raises(tasks.TaskError, match="one level deep"):
+        tasks.create("Too deep", parent_id=step["id"])
+    with pytest.raises(tasks.TaskError, match="no task"):
+        tasks.create("Orphan", parent_id="task_missing")
+    counted = {t["id"]: t["subtasks"] for t in tasks.with_subtask_counts(tasks.query("all"))}
+    assert counted[parent["id"]] == [0, 1] and counted[step["id"]] == [0, 0]
+
+
+def test_finishing_a_task_finishes_its_open_subtasks_and_their_reminders():
+    now = service.local_now()
+    parent = tasks.create("Move flat")
+    a = tasks.create("Book van", parent_id=parent["id"])
+    b = tasks.create("Pack books", parent_id=parent["id"])
+    tasks.set_done(a["id"])
+    r = reminders.create(None, in_minutes=60, task_id=b["id"], now=now)
+    done = tasks.set_done(parent["id"])
+    assert done["subtasks_finished"] == 1 and done["reminders_cancelled"] == 1
+    assert tasks.get(b["id"])["done"] and reminders.get(r["id"])["status"] == "cancelled"
+
+
+def test_deleting_a_task_takes_its_subtasks_and_restore_brings_back_those_only():
+    parent = tasks.create("Trip")
+    a = tasks.create("Tickets", parent_id=parent["id"])
+    b = tasks.create("Visa", parent_id=parent["id"])
+    tasks.delete(b["id"])                         # gone earlier, on its own
+    gone = tasks.delete(parent["id"])
+    assert gone["subtasks_deleted"] == 1 and tasks.get(a["id"]) is None
+    tasks.restore(parent["id"])
+    assert tasks.get(a["id"]) is not None and tasks.get(b["id"]) is None
+
+
+def test_doing_is_an_open_started_task():
+    t = tasks.create("Write report")
+    assert tasks.set_doing(t["id"])["doing"] is True
+    assert tasks.set_doing(t["id"], False)["doing"] is False
+    done = tasks.set_done(tasks.set_doing(t["id"])["id"])
+    assert done["done"] and not done["doing"]
+    reopened = tasks.set_doing(t["id"])           # dragged back to Doing
+    assert reopened["doing"] and not reopened["done"]
+
+
+def test_subtask_and_doing_tools():
+    runtime.execute("task_add", {"title": "Launch"}, CTX)
+    parent = tasks.query("all")[0]["id"]
+    out = runtime.execute("task_add", {"title": "Record demo", "parent_id": parent}, CTX)
+    assert out["status"] == "success" and out["output"].startswith("Added subtask:")
+    listed = runtime.execute("task_list", {}, CTX)["output"]
+    assert "Launch · 0/1 subtasks done" in listed and "\n    - [" in listed and "Record demo" in listed
+    started = runtime.execute("task_update", {"task_id": parent, "doing": "true"}, CTX)
+    assert "(doing) Launch" in started["output"]
+    finished = runtime.execute("task_complete", {"task_id": parent}, CTX)["output"]
+    assert "Its 1 open subtask marked done too." in finished
+
+
+def test_http_subtasks_and_doing(client):
+    parent = client.post("/todos", json={"title": "Exam prep"}).json()
+    sub = client.post("/todos", json={"title": "Past papers", "parent_id": parent["id"]}).json()
+    assert sub["parent_id"] == parent["id"]
+    assert [t["title"] for t in client.get(f"/todos/{parent['id']}/subtasks").json()["tasks"]] == ["Past papers"]
+    row = next(t for t in client.get("/todos").json()["tasks"] if t["id"] == parent["id"])
+    assert row["subtasks"] == [0, 1]
+    assert client.patch(f"/todos/{parent['id']}", json={"doing": True}).json()["doing"] is True
+    assert client.get("/todos/task_missing/subtasks").status_code == 404

@@ -79,6 +79,7 @@ const useStyles = makeStyles({
   },
   outside: { backgroundColor: tokens.colorNeutralBackground2, color: tokens.colorNeutralForeground4 },
   selected: { boxShadow: `inset 0 0 0 2px ${tokens.colorBrandStroke1}` },
+  dropTarget: { backgroundColor: tokens.colorBrandBackground2 },
   // The cell is a flex column, which would stretch the today badge across it.
   dayNum: { alignSelf: 'flex-start', fontSize: tokens.fontSizeBase200, color: tokens.colorNeutralForeground3, marginBottom: '2px' },
   today: {
@@ -123,6 +124,7 @@ const useStyles = makeStyles({
     lineHeight: tokens.lineHeightBase200,
     padding: `1px ${tokens.spacingHorizontalXS}`,
     color: tokens.colorNeutralForeground2,
+    cursor: 'grab',
   },
   sideSection: { marginTop: tokens.spacingVerticalM, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightSemibold },
   taskItem: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
@@ -198,6 +200,25 @@ function describeWhen(e: CalendarEvent): string {
     : `${shortDayFmt.format(start)} ${timeFmt.format(start)} – ${shortDayFmt.format(end)} ${timeFmt.format(end)}`;
 }
 
+/** An event moved by whole days, keeping its times and length. Dragged from
+ *  any day of a multi-day event, the whole event moves by the same amount. */
+export function shiftEvent(e: CalendarEvent, days: number): { start: string; end: string; all_day: boolean } {
+  if (e.all_day) {
+    return { start: dateKey(addDays(parseWhen(e.start), days)), end: dateKey(addDays(parseWhen(e.end), days)), all_day: true };
+  }
+  const move = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, d.getHours(), d.getMinutes());
+  const start = move(parseWhen(e.start));
+  const end = move(parseWhen(e.end));
+  return { start: `${dateKey(start)}T${timeKey(start)}`, end: `${dateKey(end)}T${timeKey(end)}`, all_day: false };
+}
+
+/** A task's due date moved to `day`, keeping its time if it has one. */
+export function dueOn(t: Todo, day: Date): string {
+  return t.due_all_day || !t.due ? dateKey(day) : `${dateKey(day)}T${timeKey(parseWhen(t.due))}`;
+}
+
+const daysBetween = (from: Date, to: Date) => Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY_MS);
+
 /* The calendar: Primnox's own events, and Google Calendar's beside them when
  * Google is connected.
  *
@@ -217,6 +238,8 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
   const [dueTasks, setDueTasks] = useState<Todo[]>([]);
+  const [dropDay, setDropDay] = useState<string | null>(null);
+  const [moveError, setMoveError] = useState<string | null>(null);
 
   /* Six rows from the Sunday on or before the 1st: every month fits, and the
      grid doesn't jump in height as the arrows move. */
@@ -270,6 +293,29 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
     }
     return map;
   }, [dueTasks]);
+  /* Drag data: "event|<id>|<day it was dragged from>" or "task|<id>". */
+  const drop = async (data: string, day: Date) => {
+    const [kind, id, from] = data.split('|');
+    try {
+      setMoveError(null);
+      if (kind === 'event') {
+        const e = (events ?? []).find((x) => x.id === id);
+        const delta = from ? daysBetween(parseWhen(from), day) : 0;
+        if (!e || e.source !== 'local' || delta === 0) return;
+        await api.updateEvent(e.id, shiftEvent(e, delta));
+      } else if (kind === 'task') {
+        const t = dueTasks.find((x) => x.id === id);
+        if (!t || (t.due && dateKey(parseWhen(t.due)) === dateKey(day))) return;
+        await api.updateTodo(t.id, { due: dueOn(t, day) });
+      } else {
+        return;
+      }
+    } catch (err) {
+      setMoveError(err instanceof Error ? err.message : String(err));
+    }
+    await load();
+  };
+
   const finishTask = async (t: Todo) => {
     try {
       await api.updateTodo(t.id, { done: true });
@@ -318,6 +364,11 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <MessageBarBody>Couldn't load the calendar: {loadError}</MessageBarBody>
           </MessageBar>
         )}
+        {moveError && (
+          <MessageBar intent="error" className={styles.notice}>
+            <MessageBarBody>Couldn't move it: {moveError}</MessageBarBody>
+          </MessageBar>
+        )}
         {google?.error && (
           <MessageBar intent="warning" layout="multiline" className={styles.notice}>
             <MessageBarBody>Google Calendar couldn't be read, so only Primnox events are shown. {google.error}</MessageBarBody>
@@ -350,7 +401,22 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                 tabIndex={0}
                 aria-label={`${dayFmt.format(day)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`
                   + (due.length ? `, ${due.length} ${due.length === 1 ? 'task' : 'tasks'} due` : '')}
-                className={mergeClasses(styles.day, !inMonth && styles.outside, key === dateKey(selected) && styles.selected)}
+                className={mergeClasses(
+                  styles.day,
+                  !inMonth && styles.outside,
+                  key === dateKey(selected) && styles.selected,
+                  dropDay === key && styles.dropTarget,
+                )}
+                onDragOver={(ev) => {
+                  ev.preventDefault();
+                  setDropDay(key);
+                }}
+                onDragLeave={() => setDropDay((d) => (d === key ? null : d))}
+                onDrop={(ev) => {
+                  ev.preventDefault();
+                  setDropDay(null);
+                  drop(ev.dataTransfer.getData('text/plain'), day);
+                }}
                 onClick={() => setSelected(day)}
                 onDoubleClick={() => setEditing({ event: null, day })}
                 onKeyDown={(e) => {
@@ -364,7 +430,9 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                     type="button"
                     className={mergeClasses(styles.chip, e.source === 'google' && styles.chipGoogle)}
                     style={e.source === 'google' && e.color ? { borderLeftColor: e.color } : undefined}
-                    title={`${e.title} · ${describeWhen(e)}`}
+                    title={`${e.title} · ${describeWhen(e)}${e.source === 'local' ? ' · drag to another day to move it' : ''}`}
+                    draggable={e.source === 'local'}
+                    onDragStart={(ev) => ev.dataTransfer.setData('text/plain', `event|${e.id}|${key}`)}
                     onClick={(ev) => {
                       ev.stopPropagation();
                       setSelected(day);
@@ -376,7 +444,13 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                   </button>
                 ))}
                 {due.slice(0, taskRoom).map((t) => (
-                  <span key={t.id} className={styles.taskChip} title={`Task due: ${t.title}`}>
+                  <span
+                    key={t.id}
+                    className={styles.taskChip}
+                    title={`Task due: ${t.title} · drag to another day to move it`}
+                    draggable
+                    onDragStart={(ev) => ev.dataTransfer.setData('text/plain', `task|${t.id}`)}
+                  >
                     ☐ {t.due_all_day ? '' : `${timeFmt.format(parseWhen(t.due!))} `}
                     {t.title}
                   </span>
