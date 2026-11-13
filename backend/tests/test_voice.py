@@ -1,0 +1,244 @@
+"""Voice: audio decoding, which engine hears what, and the honest refusals.
+
+The engines are replaced by fakes that say what they were asked: the routing
+decisions are the code under test here, and real accuracy is measured
+separately on FLEURS (scripts/voice_eval, docs/VOICE.md).
+"""
+from __future__ import annotations
+
+import io
+import sys
+import textwrap
+import wave
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+from primnox2.app import app
+from primnox2.voice import audio, engines, languages, router, tts
+
+
+def wav_bytes(seconds=1.0, rate=16000, channels=1, width=2) -> bytes:
+    t = np.linspace(0, seconds, int(rate * seconds), endpoint=False)
+    tone = 0.3 * np.sin(2 * np.pi * 220 * t)
+    frames = np.repeat(tone[:, None], channels, axis=1).reshape(-1)
+    out = io.BytesIO()
+    with wave.open(out, "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(width)
+        w.setframerate(rate)
+        w.writeframes((frames * 32767).astype("<i2").tobytes())
+    return out.getvalue()
+
+
+# ── audio ────────────────────────────────────────────────────────────────────
+def test_a_stereo_44k_recording_becomes_16k_mono():
+    out = audio.decode(wav_bytes(seconds=2.0, rate=44100, channels=2))
+    assert out.dtype == np.float32 and abs(len(out) - 32000) <= 1 and float(np.abs(out).max()) <= 1.0
+
+
+@pytest.mark.parametrize("data, message", [
+    (b"", "No audio"),
+    (b"not audio at all", "couldn't be read"),
+    (wav_bytes(seconds=0.1), "too short"),
+])
+def test_unusable_audio_is_refused_with_a_reason(data, message):
+    with pytest.raises(audio.AudioError, match=message):
+        audio.decode(data)
+
+
+def test_wav_round_trip():
+    a = audio.decode(wav_bytes(1.0))
+    assert len(audio.decode(audio.to_wav(a))) == len(a)
+
+
+# ── languages ────────────────────────────────────────────────────────────────
+def test_all_22_scheduled_languages_and_english_are_listed():
+    assert len(languages.LANGUAGES) == 23
+    assert len(languages.WHISPER_CODES) == 15          # 14 scheduled + English
+    assert not languages.get("ks").whisper and not languages.get("ks").sravaani
+
+
+@pytest.mark.parametrize("text, script", [
+    ("ମୁଁ ଭଲ ଅଛି", "or"), ("मैं ठीक हूँ", "hi"), ("আমি ভালো আছি", "bn"), ("நான் நலம்", "ta"),
+    ("میں ٹھیک ہوں", "ur"), ("I am fine", None), ("", None),
+])
+def test_the_script_of_a_transcript(text, script):
+    assert languages.script_of(text) == script
+
+
+def test_indic_share():
+    assert languages.indic_share("Hello there") == 0.0
+    assert languages.indic_share("नमस्ते दोस्त") == 1.0
+    # Vowel signs are marks, not letters: क ल ह against Meeting and at.
+    assert languages.indic_share("Meeting कल है at 3") == 0.25
+
+
+# ── routing ──────────────────────────────────────────────────────────────────
+class FakeWhisper:
+    name = "whisper"
+    size = "fake"
+
+    def __init__(self, probs):
+        self.probs, self.asked = probs, []
+
+    def available(self):
+        return True
+
+    def detect(self, audio):
+        return self.probs
+
+    def transcribe(self, audio, language):
+        self.asked.append(language)
+        return f"whisper heard {language}"
+
+
+class FakeEngine:
+    def __init__(self, name, ok=True, text=None):
+        self.name, self.ok, self.text, self.asked = name, ok, text, []
+        self.repo = name
+
+    def available(self):
+        return self.ok
+
+    def transcribe(self, audio, language=None):
+        self.asked.append(language)
+        return self.text or f"{self.name} heard {language}"
+
+
+@pytest.fixture
+def fakes(monkeypatch):
+    def install(probs, sravaani=False, sravaani_text=None):
+        made = {"whisper": FakeWhisper(probs), "moonshine": FakeEngine("moonshine"),
+                "sravaani": FakeEngine("sravaani", ok=sravaani, text=sravaani_text)}
+        monkeypatch.setattr(engines, "_engines", made)
+        return made
+    return install
+
+
+SPEECH = np.zeros(16000, dtype=np.float32)
+
+
+def test_english_whisper_is_sure_of_goes_to_moonshine(fakes):
+    made = fakes([("en", 0.97), ("hi", 0.03)])
+    heard = router.transcribe(SPEECH)
+    assert (heard.engine, heard.language, heard.uncertain) == ("moonshine", "en", False)
+    assert heard.text == "moonshine heard None" or heard.text.startswith("moonshine heard")
+
+
+def test_hindi_goes_to_whisper_without_sravaani_and_to_sravaani_with_it(fakes):
+    made = fakes([("hi", 0.9), ("ur", 0.1)])
+    assert router.transcribe(SPEECH).engine == "whisper" and made["whisper"].asked == ["hi"]
+    made = fakes([("hi", 0.9), ("ur", 0.1)], sravaani=True, sravaani_text="मैं ठीक हूँ")
+    heard = router.transcribe(SPEECH)
+    assert (heard.engine, heard.language, heard.text) == ("sravaani", "hi", "मैं ठीक हूँ")
+
+
+def test_odia_is_named_from_sravaanis_script_when_whisper_cannot_name_it(fakes):
+    fakes([("bn", 0.55), ("hi", 0.45)], sravaani=True, sravaani_text="ମୁଁ ଭଲ ଅଛି")
+    heard = router.transcribe(SPEECH)
+    assert (heard.language, heard.language_name, heard.engine) == ("or", "Odia", "sravaani")
+
+
+def test_the_same_script_keeps_whispers_name(fakes):
+    """Devanagari does not tell Marathi from Hindi; Whisper's name stands."""
+    fakes([("mr", 0.8), ("hi", 0.2)], sravaani=True, sravaani_text="मी ठीक आहे")
+    assert router.transcribe(SPEECH).language == "mr"
+
+
+def test_urdu_never_goes_to_sravaani(fakes):
+    made = fakes([("ur", 0.9), ("hi", 0.1)], sravaani=True)
+    heard = router.transcribe(SPEECH)
+    assert heard.engine == "whisper" and made["sravaani"].asked == []
+
+
+def test_a_weak_detection_is_marked_uncertain_with_the_runners_up(fakes):
+    fakes([("as", 0.45), ("bn", 0.40), ("hi", 0.15)])
+    heard = router.transcribe(SPEECH)
+    assert heard.uncertain and [a["code"] for a in heard.alternatives] == ["bn", "hi"]
+
+
+def test_a_picked_language_is_used_as_is(fakes):
+    made = fakes([("hi", 0.99)])
+    heard = router.transcribe(SPEECH, language="mr")
+    assert (heard.language, heard.picked, heard.uncertain) == ("mr", True, False)
+    assert made["whisper"].asked == ["mr"]
+
+
+@pytest.mark.parametrize("pick, message", [
+    ("or", "Odia needs the SraVaani speech model"),
+    ("ks", "No speech engine on this computer can transcribe Kashmiri"),
+    ("xx", "isn't a language Primnox listens for"),
+])
+def test_a_language_nothing_here_can_transcribe_is_refused(fakes, pick, message):
+    fakes([("hi", 0.9)])
+    with pytest.raises(router.VoiceError, match=message):
+        router.transcribe(SPEECH, language=pick)
+
+
+def test_status_says_what_each_language_needs(fakes):
+    fakes([("hi", 1.0)])
+    by_code = {l["code"]: l for l in router.status()["languages"]}
+    assert by_code["hi"]["recognised"] and by_code["hi"]["detected"]
+    assert not by_code["or"]["recognised"] and not by_code["or"]["detected"]
+    fakes([("hi", 1.0)], sravaani=True)
+    by_code = {l["code"]: l for l in router.status()["languages"]}
+    assert by_code["or"]["recognised"] and by_code["or"]["detected"]
+    assert by_code["brx"]["recognised"] and not by_code["brx"]["detected"]   # Devanagari: picked, not named
+
+
+# ── HTTP ─────────────────────────────────────────────────────────────────────
+@pytest.fixture
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def test_http_transcribe_and_status(client, fakes):
+    fakes([("ta", 0.92), ("ml", 0.08)])
+    r = client.post("/voice/transcribe", content=wav_bytes(1.0), headers={"Content-Type": "audio/wav"})
+    assert r.status_code == 200 and r.json()["language_name"] == "Tamil" and r.json()["engine"] == "whisper"
+    assert client.post("/voice/transcribe", content=b"nope").status_code == 400
+    assert client.post("/voice/transcribe?language=ks", content=wav_bytes(1.0)).status_code == 400
+    status = client.get("/voice/status").json()
+    assert len(status["languages"]) == 23 and status["reply_language"] == "en"
+
+
+def test_http_speak_without_the_speech_model_is_503(client, monkeypatch):
+    monkeypatch.setenv("PRIMNOX2_TTS_PYTHON", "/nonexistent/python")
+    assert client.post("/voice/speak", json={"text": "hello"}).status_code == 503
+    assert client.post("/voice/speak", json={"text": "  "}).status_code == 400
+
+
+# ── speech out ───────────────────────────────────────────────────────────────
+def test_what_gets_read_aloud_has_no_markdown_or_code():
+    said = tts._clean("**Done.** See [the doc](https://x.y/z) or https://a.b\n```py\nprint(1)\n```\n# Next")
+    assert said == "Done. See the doc or a link (code omitted) Next"
+
+
+def test_the_worker_protocol(tmp_path, monkeypatch):
+    """A stand-in worker that speaks the protocol: ready line, then one WAV per request."""
+    fake = tmp_path / "worker.py"
+    fake.write_text(textwrap.dedent(f"""
+        import base64, json, sys
+        print("a library banner on stdout")
+        print(json.dumps({{"ready": True, "speakers": ["ryan"], "gpu": False}}), flush=True)
+        wav = base64.b64encode({wav_bytes(0.5)!r}).decode()
+        for line in sys.stdin:
+            req = json.loads(line)
+            if req["text"] == "fail":
+                print(json.dumps({{"id": req["id"], "ok": False, "error": "boom"}}), flush=True)
+            else:
+                print(json.dumps({{"id": req["id"], "ok": True, "rate": 16000, "wav": wav}}), flush=True)
+    """))
+    monkeypatch.setenv("PRIMNOX2_TTS_PYTHON", sys.executable)
+    monkeypatch.setattr(tts, "WORKER_SCRIPT", fake)
+    try:
+        out = tts.speak("Your reminder is set.")
+        assert out[:4] == b"RIFF" and tts.status()["speakers"] == ["ryan"] and tts.status()["gpu"] is False
+        with pytest.raises(tts.TTSUnavailable, match="boom"):
+            tts.speak("fail")
+        assert tts.speak("again")[:4] == b"RIFF"          # the worker survives a failed request
+    finally:
+        tts.shutdown()

@@ -263,6 +263,9 @@ async def _shutdown() -> None:
     from .agenda import reminders as agenda_reminders
     if not agenda_reminders.stop(timeout=5.0):
         clean = False
+    # The speech worker is a child process with the model loaded: not left behind.
+    from .voice import tts as voice_tts
+    voice_tts.shutdown()
     # The Ollama Primnox started for a local profile goes with it; one it
     # found already running is never touched.
     from .models import ollama_server
@@ -1324,6 +1327,11 @@ app.include_router(_integrations_router)
 from .agenda.routes import router as _agenda_router  # noqa: E402
 
 app.include_router(_agenda_router)
+
+# Voice: speech in any Indian language or English, replies spoken in English (voice/).
+from .voice.routes import router as _voice_router  # noqa: E402
+
+app.include_router(_voice_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────
