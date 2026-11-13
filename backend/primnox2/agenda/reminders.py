@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import calendar as _calendar
 import logging
+import re
 import threading
 from datetime import date, datetime, timedelta
 
@@ -79,12 +80,23 @@ def next_occurrence(anchor: datetime, repeat: str, after: datetime) -> datetime:
     raise ReminderError("Couldn't work out the next occurrence.")     # pragma: no cover
 
 
+# Measured on free/gemini-3.8-flash: repeat="every weekday", then
+# "every weekday at 9:30", and at="09:30" with no date. Each was refused and
+# retried. The meaning is not in doubt, so it is read here rather than
+# argued about over three model calls.
+_REPEAT_WORDS = (("weekday", "weekdays"), ("daily", "daily"), ("every day", "daily"), ("each day", "daily"),
+                 ("weekly", "weekly"), ("week", "weekly"), ("monthly", "monthly"), ("month", "monthly"))
+_BARE_TIME = re.compile(r"^(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?)?$", re.IGNORECASE)
+
+
 def _repeat(value) -> str | None:
-    if value in (None, "", "none", "never", "no"):
+    if value in (None, "", "none", "never", "no", "once"):
         return None
     r = str(value).strip().lower()
-    r = {"every day": "daily", "day": "daily", "weekday": "weekdays", "week": "weekly",
-         "every week": "weekly", "month": "monthly", "every month": "monthly"}.get(r, r)
+    if r not in REPEATS:
+        # "every weekday", "every weekday at 9:30", "each week": the rule word,
+        # wherever it is. A time inside it is ignored; the time comes from `at`.
+        r = next((rule for word, rule in _REPEAT_WORDS if re.search(rf"\b{word}", r)), r)
     if r not in REPEATS:
         # The time of day goes in `at`: a model wrote repeat="every weekday at
         # 9:30" and then tried again with no time at all.
@@ -108,6 +120,19 @@ def _when(at, in_minutes, now: datetime) -> datetime:
     if at in (None, ""):
         raise ReminderError("A reminder needs a time: `at` (like 2026-09-15T15:00; for a repeating one, the first "
                             "time it goes off) or `in_minutes`.")
+    bare = _BARE_TIME.match(str(at).strip())
+    if bare and (bare.group(2) or bare.group(3)):
+        # "09:30" or "6pm": the next time the clock shows it, today or tomorrow.
+        hour, minute = int(bare.group(1)), int(bare.group(2) or 0)
+        meridiem = (bare.group(3) or "").lower().replace(".", "")
+        if meridiem == "pm" and hour < 12:
+            hour += 12
+        elif meridiem == "am" and hour == 12:
+            hour = 0
+        if not (0 <= hour < 24 and 0 <= minute < 60):
+            raise ReminderError(f"at {at!r} isn't a time of day.")
+        when = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        return when if when > now else when + timedelta(days=1)
     try:
         when = service.parse(at, field="at")
     except service.EventError as exc:

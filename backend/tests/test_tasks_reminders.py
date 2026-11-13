@@ -428,8 +428,44 @@ def test_http_null_list_moves_a_task_back_to_the_inbox(client):
     assert client.patch(f"/todos/{created['id']}", json={"list": None}).json()["list"] is None
 
 
-def test_a_schedule_written_into_repeat_says_where_the_time_goes():
-    """free/gemini-3.8-flash sent repeat="every weekday at 9:30"; the refusal must say how to fix it."""
+# What free/gemini-3.8-flash actually sent for "every weekday at 9:30 remind me
+# about stand-up", one refused call after another. Each one means one thing.
+@pytest.mark.parametrize("args", [
+    {"repeat": "every weekday", "at": "2026-11-16T09:30"},
+    {"repeat": "every weekday at 9:30", "at": "2026-11-16T09:30"},
+    {"repeat": "weekdays", "at": "09:30"},
+    {"repeat": "every weekday", "at": "9:30am"},
+])
+def test_what_a_real_model_sent_for_every_weekday_at_930(args):
+    now = local(2026, 11, 13, 12, 0)          # a Friday
+    r = reminders.create("stand-up", now=now, **{"at": args["at"], "repeat": args["repeat"]})
+    assert r["repeat"] == "weekdays" and r["at"].startswith("2026-11-16T09:30")
+
+
+@pytest.mark.parametrize("at, expected", [
+    ("09:30", (2026, 11, 14, 9, 30)),         # already past today: tomorrow
+    ("6pm", (2026, 11, 13, 18, 0)),
+    ("6:15 PM", (2026, 11, 13, 18, 15)),
+    ("12am", (2026, 11, 14, 0, 0)),
+])
+def test_a_bare_time_is_the_next_time_the_clock_shows_it(at, expected):
+    r = reminders.create("x", at=at, now=local(2026, 11, 13, 12, 0))
+    assert r["fire_at"] == int(local(*expected).timestamp() * 1000)
+
+
+def test_a_repeat_without_a_time_says_where_the_time_goes():
     out = runtime.execute("reminder_add", {"text": "stand-up", "repeat": "every weekday at 9:30"}, CTX)
-    assert out["status"] == "error" and "at=2026-11-16T09:30, repeat=weekdays" in out["output"]
+    assert out["status"] == "error" and "the first time it goes off" in out["output"]
+    bad = runtime.execute("reminder_add", {"text": "x", "in_minutes": 5, "repeat": "hourly"}, CTX)
+    assert "at=2026-11-16T09:30, repeat=weekdays" in bad["output"]
     assert reminders.query("all") == []
+
+
+def test_completing_says_a_reminder_was_cancelled_only_when_one_was():
+    plain = runtime.execute("task_add", {"title": "No reminder"}, CTX)
+    tid = tasks.query("all")[0]["id"]
+    out = runtime.execute("task_complete", {"task_id": tid}, CTX)["output"]
+    assert "cancelled" not in out and "No reminder" in plain["output"]
+    runtime.execute("task_add", {"title": "With one", "remind_in_minutes": 30}, CTX)
+    tid2 = next(t["id"] for t in tasks.query("open") if t["title"] == "With one")
+    assert "1 pending reminder about it cancelled" in runtime.execute("task_complete", {"task_id": tid2}, CTX)["output"]

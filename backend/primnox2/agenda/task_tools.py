@@ -209,7 +209,10 @@ def _task_complete(args: dict, ctx: ToolContext) -> dict:
     except tasks.TaskError as exc:
         return _error(exc, "Nothing was changed.")
     said = "Marked done" if done else "Reopened"
-    note = " Its pending reminders were cancelled." if done else ""
+    # Only when there were some: "the reminder was cancelled" about a task that
+    # never had one was repeated to the user by free/gemini-3.8-flash.
+    n = task.get("reminders_cancelled") or 0
+    note = f" {n} pending reminder{'s' if n != 1 else ''} about it cancelled." if n else ""
     return {"status": "success", "summary": f"{said.lower()} {task['title']}",
             "output": f"{said}:{note}\n" + _task_line(task, service.local_now())}
 

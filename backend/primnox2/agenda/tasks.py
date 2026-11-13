@@ -215,19 +215,21 @@ def update(task_id: str, *, title=None, due=None, clear_due: bool = False, notes
 
 
 def set_done(task_id: str, done: bool = True) -> dict:
-    """Finish (or reopen) a task. Finishing cancels its pending reminders."""
+    """Finish (or reopen) a task. Finishing cancels its pending reminders;
+    `reminders_cancelled` says how many, so nobody claims one that never existed."""
     task = _require(task_id)
     ts = service.now_ms()
+    cancelled = 0
     with db.tx() as c:
         if done:
             c.execute("UPDATE tasks SET status='done', completed_at=COALESCE(completed_at, ?), updated_at=?"
                       " WHERE id=?", (ts, ts, task["id"]))
-            _cancel_reminders(c, task["id"], ts)
+            cancelled = _cancel_reminders(c, task["id"], ts)
         else:
             c.execute("UPDATE tasks SET status='open', completed_at=NULL, updated_at=? WHERE id=?",
                       (ts, task["id"]))
     _wake_reminders()
-    return get(task["id"]) or {}
+    return {**(get(task["id"]) or {}), "reminders_cancelled": cancelled}
 
 
 def delete(task_id: str) -> dict:
@@ -249,9 +251,9 @@ def restore(task_id: str) -> dict:
     return get(task_id) or {}
 
 
-def _cancel_reminders(c, task_id: str, ts: int) -> None:
-    c.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE task_id=? AND status='pending'",
-              (ts, task_id))
+def _cancel_reminders(c, task_id: str, ts: int) -> int:
+    return c.execute("UPDATE reminders SET status='cancelled', updated_at=? WHERE task_id=? AND status='pending'",
+                     (ts, task_id)).rowcount
 
 
 def _wake_reminders() -> None:
