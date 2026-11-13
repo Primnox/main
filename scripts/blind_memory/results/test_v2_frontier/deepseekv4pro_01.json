@@ -1,0 +1,226 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813",
+ "sup": {
+  "bjorn-bergen-teacher": {
+   "true": 10,
+   "predicted": 10,
+   "correct": 9,
+   "false_retire": 1
+  }
+ },
+ "loaded": {
+  "bjorn-bergen-teacher": {
+   "statements": 24,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "bjorn-bergen-teacher": {
+   "jobs": 24,
+   "steps": 87,
+   "calls": 95,
+   "refused": 8,
+   "checks": 1,
+   "retired": 10,
+   "restored": 0,
+   "unfiled": 0,
+   "failed": 0,
+   "ms": 382291,
+   "tokens_in": 260657,
+   "tokens_out": 5876,
+   "seconds": 382.7,
+   "device": "free/deepseek-v4-pro-0813 via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q1",
+   "type": "current",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q2",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q3",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q5",
+   "type": "multi",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q6",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q8",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q9",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q11",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q12",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q13",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q14",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q15",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q16",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "bjorn-bergen-teacher",
+   "id": "q17",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813",
+ "sup": {
+  "hiroshi-osaka-chef": {
+   "true": 8,
+   "predicted": 8,
+   "correct": 5,
+   "false_retire": 2
+  }
+ },
+ "loaded": {
+  "hiroshi-osaka-chef": {
+   "statements": 24,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "hiroshi-osaka-chef": {
+   "jobs": 24,
+   "steps": 90,
+   "calls": 88,
+   "refused": 19,
+   "checks": 6,
+   "retired": 8,
+   "restored": 5,
+   "unfiled": 1,
+   "failed": 0,
+   "ms": 379925,
+   "tokens_in": 263901,
+   "tokens_out": 5811,
+   "seconds": 380.3,
+   "device": "free/deepseek-v4-pro-0813 via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q1",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q2",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q3",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q4",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": true,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q5",
+   "type": "multi",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q6",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q7",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q8",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q9",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q10",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q11",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q12",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q13",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q14",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q15",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q16",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "hiroshi-osaka-chef",
+   "id": "q17",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": true,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "config": "split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813",
+ "sup": {
+  "anika-bengaluru-designer": {
+   "true": 9,
+   "predicted": 10,
+   "correct": 9,
+   "false_retire": 1
+  }
+ },
+ "loaded": {
+  "anika-bengaluru-designer": {
+   "statements": 25,
+   "refused": 0,
+   "duplicates": 0
+  }
+ },
+ "judged": {
+  "anika-bengaluru-designer": {
+   "jobs": 25,
+   "steps": 99,
+   "calls": 106,
+   "refused": 14,
+   "checks": 2,
+   "retired": 10,
+   "restored": 1,
+   "unfiled": 0,
+   "failed": 0,
+   "ms": 408657,
+   "tokens_in": 307598,
+   "tokens_out": 6725,
+   "seconds": 409.0,
+   "device": "free/deepseek-v4-pro-0813 via OmniRoute (cloud)",
+   "who": "agent"
+  }
+ },
+ "qs": [
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q1",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q2",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q3",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q4",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q5",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q6",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q7",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q8",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q9",
+   "type": "current",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q10",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q11",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q12",
+   "type": "multi",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q13",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q14",
+   "type": "past",
+   "top1": false,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q15",
+   "type": "current",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q16",
+   "type": "past",
+   "top1": true,
+   "top3": true,
+   "all_k2": true,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  },
+  {
+   "scenario": "anika-bengaluru-designer",
+   "id": "q17",
+   "type": "absent",
+   "top1": false,
+   "top3": false,
+   "all_k2": false,
+   "empty": false,
+   "stale_top": false,
+   "model_as_of": null
+  }
+ ]
+}

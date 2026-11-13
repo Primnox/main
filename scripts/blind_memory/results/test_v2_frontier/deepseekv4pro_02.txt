@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2776.06it/s]
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3477.78it/s]
+split=test load=chat query=oracle agent=omniroute:free/deepseek-v4-pro-0813  (337.4s)  code=/home/user/main/backend/primnox2
+
+1 scenarios, 17 questions
+                                         top-1                               top-3
+current             62.5% [ 30.6– 86.3]  (5/8)          75.0% [ 40.9– 92.9]  (6/8)
+past                80.0% [ 37.6– 96.4]  (4/5)         100.0% [ 56.6–100.0]  (5/5)
+multi              100.0% [ 34.2–100.0]  (2/2)         100.0% [ 34.2–100.0]  (2/2)
+multi: every value in top k+2   50.0% [  9.5– 90.5]  (1/2)
+answerable        73.3% [ 48.0– 89.1]  (11/15)        86.7% [ 62.1– 96.3]  (13/15)
+stale memory on top for a 'now' question    0.0% [  0.0– 32.4]  (0/8)
+absent: returned nothing (retrieval can rarely do this)   50.0% [  9.5– 90.5]  (1/2)
+
+load: 25 statements, 0 refused, 0 dropped as duplicates
+
+supersession (by old→successor pair)
+  recall      77.8% [ 45.3– 93.7]  (7/9)
+  precision   63.6% [ 35.4– 84.8]  (7/11)
+  retired something never replaced: 3 of 11 retirements
+
+memory agent: 25 saves filed of 25, 81 model turns (3.2 per save), 87 tool calls, 7 refused; 11 retired, 1 rule guesses undone, 0 left unfiled, 0 failed
+  337 s filing, 13.5 s per save on free/deepseek-v4-pro-0813 via OmniRoute (cloud)
