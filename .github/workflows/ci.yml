@@ -1,13 +1,31 @@
 name: CI
 
 # The only pre-existing workflow (build-windows.yml) runs on tags and only
-# builds. This one runs the test suites on every push and PR, across all three
-# platforms Primnox ships to.
+# builds. This one runs the test suites.
+#
+# Minutes are a budget (2,000 a month on this plan; Windows bills at 2x and
+# macOS at 10x). On 2026-11-13 one day of pushes to a work branch, each running
+# nine jobs across three systems plus an installer build, used 90% of it. So:
+# work branches do not run CI on push, only main and pull requests do; a
+# change to docs or benchmark results alone runs nothing; the suites run on
+# Linux, with Windows kept for the backend, whose desktop tests only exist
+# there; macOS is gone (Primnox ships for Windows); and the installer build is
+# on demand. A work branch can still be checked by hand (Actions > CI > Run).
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'scripts/blind_memory/results/**'
+      - 'scripts/voice_eval/results/**'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'scripts/blind_memory/results/**'
+      - 'scripts/voice_eval/results/**'
   workflow_dispatch:
 
 concurrency:
@@ -27,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest]
 
     steps:
       - uses: actions/checkout@v4
@@ -83,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest]
 
     steps:
       - uses: actions/checkout@v4
@@ -135,6 +153,9 @@ jobs:
   # "Connection Lost", which is the correct behaviour, not a build failure.
   windows-installer:
     name: Windows installer
+    # On demand only: a full Tauri build is the most expensive job here, and
+    # the release workflow (build-windows.yml) builds the real one on a tag.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 45
 
@@ -192,7 +213,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Windows too: the desktop-control and file tests only run there.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: actions/checkout@v4
