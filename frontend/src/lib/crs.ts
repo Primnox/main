@@ -61,6 +61,13 @@ export type TaskAction = {
   detail: string | null;
 };
 
+export type DocumentContradiction = {
+  kind: 'value' | 'number' | 'negation';
+  about: string;
+  a: { asset_id: string; name: string; text: string };
+  b: { asset_id: string; name: string; text: string };
+};
+
 export type TaskRecord = {
   id: string;
   goal: string;
@@ -1430,6 +1437,9 @@ export const api = {
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),
+  /** Facts that disagree across uploaded documents (knowledge/contradictions.py). */
+  documentContradictions: (): Promise<{ contradictions: DocumentContradiction[] }> =>
+    fetch(`${API}/knowledge/contradictions`).then(json),
   /** A page, not data — Graphify's own self-contained viewer, for a frame. */
   knowledgeViewUrl: (scope: string, all = false) =>
     `${API}/knowledge/view?scope=${encodeURIComponent(scope)}${all ? '&limit=0' : ''}`,

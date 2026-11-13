@@ -6,6 +6,7 @@ import {
   Input,
   MessageBar,
   MessageBarBody,
+  MessageBarTitle,
   Option,
   OptionGroup,
   Spinner,
@@ -16,7 +17,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
-import { api, type KnowledgeScope } from '../../lib/crs';
+import { api, type DocumentContradiction, type KnowledgeScope } from '../../lib/crs';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, height: '100%', minHeight: '520px' },
@@ -31,6 +32,8 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1,
   },
+  clashes: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, maxHeight: '220px', overflowY: 'auto' },
+  sides: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   empty: {
     flex: 1,
     display: 'flex',
@@ -126,6 +129,22 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
   };
 
   const current = scopes?.find((s) => s.scope === scope);
+  /* Where two uploaded documents state different things. Shown with the
+     "about you" graph, whose canvas draws each one as a Contradiction node. */
+  const [clashes, setClashes] = useState<DocumentContradiction[]>([]);
+  useEffect(() => {
+    if (current?.kind !== 'facts') {
+      setClashes([]);
+      return;
+    }
+    let live = true;
+    api.documentContradictions()
+      .then((d) => live && setClashes(d?.contradictions ?? []))
+      .catch(() => live && setClashes([]));
+    return () => {
+      live = false;
+    };
+  }, [current?.kind, current?.scope]);
   const labelOf = (s: KnowledgeScope) => `${s.label ?? s.scope} · ${s.nodes} node${s.nodes === 1 ? "" : "s"}`;
 
   return (
@@ -198,6 +217,22 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
         <Caption1>
           Indexing reads a folder of code or documents locally, with no model calls, so Primnox can answer questions about it.
         </Caption1>
+      )}
+
+      {clashes.length > 0 && (
+        <div className={styles.clashes} role="region" aria-label="Documents that disagree">
+          {clashes.map((c, i) => (
+            <MessageBar key={i} intent="warning" layout="multiline">
+              <MessageBarBody>
+                <MessageBarTitle>Contradiction: {c.about}</MessageBarTitle>
+                <div className={styles.sides}>
+                  <Caption1>{c.a.name}: {c.a.text}</Caption1>
+                  <Caption1>{c.b.name}: {c.b.text}</Caption1>
+                </div>
+              </MessageBarBody>
+            </MessageBar>
+          ))}
+        </div>
       )}
 
       {scopes === null ? (

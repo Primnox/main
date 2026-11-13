@@ -12,6 +12,7 @@ What belongs here is what was SAVED:
   decision      something settled in a conversation — "we'll use WAL mode"
   entity        a thing that keeps coming up across chats
   document      a file you uploaded
+  contradiction two of those files stating different things (contradictions.py)
   conversation  the chat a fact came from, as the hub that ties them together
 
 Derived on read rather than stored. The inputs — memories, conversation graphs,
@@ -151,6 +152,17 @@ def build() -> dict:
                    "document", a["kind"])
         for cid in chats:
             edge(doc, node(f"conv:{cid}", titles[cid], "conversation"), "shared_in")
+
+    # ── where documents disagree ──────────────────────────────────────────
+    # A node of its own between the two files, so the disagreement is a thing
+    # on the canvas with a name, not just a line. Both files are drawn even if
+    # neither reached a chat: disagreeing is a relationship.
+    from . import contradictions
+    for n, clash in enumerate(contradictions.current(), 1):
+        mark = node(f"clash:{n}", f"Contradiction: {clash.about}", "contradiction",
+                    f"{clash.a.name}: {clash.a.text} | {clash.b.name}: {clash.b.text}")
+        for side in (clash.a, clash.b):
+            edge(node(f"doc:{side.name}", side.name, "document"), mark, "contradicts")
 
     # A conversation with nothing attached to it is a chat, not knowledge.
     # Dropping the empties keeps the canvas about what was learned.

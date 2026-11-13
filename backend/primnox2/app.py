@@ -1797,6 +1797,13 @@ async def delete_all_memories() -> dict:
 
 
 # ── Knowledge graph ──────────────────────────────────────────────────────────
+@app.get("/knowledge/contradictions")
+async def document_contradictions() -> dict:
+    """Facts that disagree across uploaded documents (knowledge/contradictions.py)."""
+    from .knowledge import contradictions
+    return {"contradictions": [c.to_dict() for c in contradictions.current()]}
+
+
 @app.get("/knowledge/scopes")
 async def knowledge_scopes() -> dict:
     """What can be viewed, with the user's own knowledge FIRST.
