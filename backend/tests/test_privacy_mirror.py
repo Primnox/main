@@ -956,3 +956,68 @@ def test_a_dashed_card_number_is_not_mistaken_for_subtraction(monkeypatch):
 
     monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
     assert "1234-5678-9012" not in mirror.ScrubSession().scrub(text)
+
+
+# ── One placeholder per person ────────────────────────────────────────────────
+#
+# Launch-video gap 7 (`NAME → [PERSON_01]`): "Ada Lovelace" was
+# §FIRSTNAME_1§ §LASTNAME_1§, two tokens and two reveal rows for one person.
+
+_ADA = {"Ada": ("FIRSTNAME", 0.99), "Lovelace": ("LASTNAME", 0.99), "Byron": ("MIDDLENAME", 0.99),
+        "Charles": ("FIRSTNAME", 0.99), "Babbage": ("LASTNAME", 0.99)}
+
+
+def test_a_first_and_last_name_together_are_one_person(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(_ADA))
+    sess = mirror.ScrubSession()
+    out = sess.scrub("Email Ada Lovelace and Charles Babbage about the engine.")
+    assert out == "Email §PERSON_1§ and §PERSON_2§ about the engine."
+    assert [e["label"] for e in sess.mapping] == ["PERSON", "PERSON"]
+    assert sess.rehydrate("Sent to §PERSON_1§ and §PERSON_2§.") == "Sent to Ada Lovelace and Charles Babbage."
+
+
+def test_a_middle_name_stays_inside_the_person(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(_ADA))
+    sess = mirror.ScrubSession()
+    assert sess.scrub("Ada Byron Lovelace wrote it.") == "§PERSON_1§ wrote it."
+    assert sess.rehydrate("§PERSON_1§") == "Ada Byron Lovelace"
+
+
+def test_a_lone_first_name_later_is_numbered_as_its_person(monkeypatch):
+    """So the model can tell "Ada" is the Ada Lovelace from before — even when
+    the lone name comes first in the text, and across turns."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(_ADA))
+    sess = mirror.ScrubSession()
+    first = sess.scrub("Charles Babbage met Ada first; Ada Lovelace replied.")
+    assert first == "§PERSON_1§ met §FIRSTNAME_2§ first; §PERSON_2§ replied."
+    assert sess.scrub("Ask Charles.") == "Ask §FIRSTNAME_1§."
+    assert sess.rehydrate("§FIRSTNAME_2§ and §FIRSTNAME_1§") == "Ada and Charles"
+
+
+def test_names_apart_are_not_joined(monkeypatch):
+    """Only spaces between: across a comma or a line they are separate people."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(_ADA))
+    sess = mirror.ScrubSession()
+    assert sess.scrub("Ada, Lovelace") == "§FIRSTNAME_1§, §LASTNAME_1§"
+    assert sess.scrub("Lovelace Ada") == "§LASTNAME_1§ §FIRSTNAME_1§"
+
+
+def test_a_person_written_in_another_case_is_the_same_placeholder(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {**_ADA, "ada": ("FIRSTNAME", 0.99), "lovelace": ("LASTNAME", 0.99)}))
+    sess = mirror.ScrubSession()
+    assert sess.scrub("Ada Lovelace. Later ada lovelace again.") == "§PERSON_1§. Later §PERSON_1§ again."
+    assert sess.rehydrate("§PERSON_1§") == "Ada Lovelace"
+
+
+def test_an_untagged_middle_name_between_first_and_last_goes_with_the_person(monkeypatch):
+    """Measured on the real model: "Rahul Kumar Sharma" tagged Rahul and Sharma
+    but not Kumar, which went to the provider in clear."""
+    monkeypatch.setattr(mirror, "_pipeline", _tagging_pipeline(
+        {"Rahul": ("FIRSTNAME", 0.99), "Sharma": ("LASTNAME", 0.99)}))
+    sess = mirror.ScrubSession()
+    assert sess.scrub("My manager Rahul Kumar Sharma said Rahul will call.") == \
+        "My manager §PERSON_1§ said §FIRSTNAME_1§ will call."
+    assert sess.rehydrate("§PERSON_1§") == "Rahul Kumar Sharma"
+    # Lower-case words between are not a name: "Rahul and Sharma" stay two.
+    assert mirror.ScrubSession().scrub("Rahul and Sharma") == "§FIRSTNAME_1§ and §LASTNAME_1§"

@@ -1145,11 +1145,53 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
 # distance small enough to catch typos also collapses Jon/Joan and Ali/Alia,
 # which are different people.
 _CASE_INSENSITIVE_LABELS = {
-    "FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX",
+    "PERSON", "FIRSTNAME", "MIDDLENAME", "LASTNAME", "PREFIX",
     "CITY", "COUNTY", "STATE", "STREET", "SECONDARYADDRESS",
     "COMPANYNAME", "JOBAREA", "JOBTITLE", "JOBTYPE",
     "CREDITCARDISSUER", "EYECOLOR", "GENDER", "SEX",
 }
+
+
+# A whole name: first, any middle names, last, with only spaces between.
+_PERSON_PARTS = ("FIRSTNAME", "MIDDLENAME", "LASTNAME")
+_NAME_GAP_RE = re.compile(r"[ \t]{1,2}")
+# Between a tagged first and last name, one or two capitalised words or
+# initials the model left untagged. Measured 2026-11-13 on the real model:
+# "Rahul Kumar Sharma" came back as FIRSTNAME, LASTNAME and "Kumar" in clear.
+_UNTAGGED_MIDDLE_RE = re.compile(r"[ \t]{1,2}(?:[A-Z][\w'’-]*\.?[ \t]{1,2}){1,2}")
+
+
+def _join_people(text: str, spans: list[dict]) -> list[dict]:
+    """"Ada Lovelace" as one PERSON span, not FIRSTNAME + LASTNAME.
+
+    Launch-video gap 7: two placeholders per person made a plainer card harder
+    to read and cost tokens. The parts are kept on the span, so a later lone
+    "Ada" can be numbered to match (see ScrubSession._placeholder_for).
+    A run must start with a first name and end with a last name; anything
+    else (a lone surname, two first names) is left as it was."""
+    ordered = sorted(spans, key=lambda x: x["start"])
+    out: list[dict] = []
+    i = 0
+    while i < len(ordered):
+        sp = ordered[i]
+        j = i
+        if sp["label"] == "FIRSTNAME":
+            while (j + 1 < len(ordered) and ordered[j + 1]["label"] in ("MIDDLENAME", "LASTNAME")
+                   and (_NAME_GAP_RE.fullmatch(gap := text[ordered[j]["end"]:ordered[j + 1]["start"]])
+                        or (ordered[j + 1]["label"] == "LASTNAME" and _UNTAGGED_MIDDLE_RE.fullmatch(gap)))):
+                j += 1
+                if ordered[j]["label"] == "LASTNAME":
+                    break
+        if j > i and ordered[j]["label"] == "LASTNAME":
+            start, end = sp["start"], ordered[j]["end"]
+            out.append({"start": start, "end": end, "label": "PERSON", "text": text[start:end],
+                        "score": min(x.get("score", 1.0) for x in ordered[i:j + 1]),
+                        "parts": [(x["label"], x["text"]) for x in ordered[i:j + 1]]})
+            i = j + 1
+            continue
+        out.append(sp)
+        i += 1
+    return out
 
 
 class ScrubSession:
@@ -1161,8 +1203,10 @@ class ScrubSession:
         self.to_original: dict[str, str] = {}        # §LABEL_n§ -> original
         self._counters: dict[str, int] = {}
         self.events: list[dict] = []                 # ordered unique reveals
+        # (label, casefolded part) -> n of the §PERSON_n§ it belongs to.
+        self._person_parts: dict[tuple[str, str], int] = {}
 
-    def _placeholder_for(self, original: str, label: str) -> str:
+    def _placeholder_for(self, original: str, label: str, parts: "list | None" = None) -> str:
         existing = self._to_placeholder.get(original)
         if existing:
             return existing
@@ -1178,9 +1222,21 @@ class ScrubSession:
                 # the streamed reply restore different spellings.
                 self._to_placeholder[original] = existing
                 return existing
-        n = self._counters.get(label, 0) + 1
-        self._counters[label] = n
+        # A lone "Ada" after "Ada Lovelace" is §FIRSTNAME_k§ for §PERSON_k§,
+        # so the model can tell it is the same person; a number already
+        # taken falls back to the next free one.
+        wanted = self._person_parts.get((label, original.casefold())) if label in _PERSON_PARTS else None
+        if wanted is not None and f"§{label}_{wanted}§" not in self.to_original:
+            n = wanted
+        else:
+            n = self._counters.get(label, 0) + 1
+            while f"§{label}_{n}§" in self.to_original:
+                n += 1
+            self._counters[label] = n
         ph = f"§{label}_{n}§"
+        if parts:
+            for part_label, part in parts:
+                self._person_parts.setdefault((part_label, part.casefold()), n)
         self._to_placeholder[original] = ph
         if folded is not None:
             self._folded[folded] = ph
@@ -1191,12 +1247,14 @@ class ScrubSession:
     def scrub(self, text: str) -> str:
         if not text:
             return text
-        spans = _detect_spans(text)  # left-to-right (reading order)
+        spans = _join_people(text, _detect_spans(text))  # left-to-right (reading order)
         if not spans:
             return text
-        # Assign placeholders in reading order so numbering reads naturally…
-        for sp in spans:
-            self._placeholder_for(sp["text"], sp["label"])
+        # Whole names first, so a lone first name anywhere in this text can
+        # take its person's number; otherwise in reading order, so numbering
+        # reads naturally…
+        for sp in sorted(spans, key=lambda x: x["label"] != "PERSON"):
+            self._placeholder_for(sp["text"], sp["label"], sp.get("parts"))
         # …but splice right-to-left so earlier offsets stay valid.
         chars = list(text)
         for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
