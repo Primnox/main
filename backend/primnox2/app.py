@@ -208,6 +208,11 @@ async def _startup() -> None:
     _push_sub_id = bus.subscribe(_push_to_clients)
     recorder.start()
     scheduler.scheduler.start()
+    # After the bus subscription above: a reminder that came due while the app
+    # was closed fires on the loop's first check, and that event must reach
+    # the clients that are about to connect.
+    from .agenda import reminders as agenda_reminders
+    agenda_reminders.start()
     # After db.init(): the schedule reads its interval from the tunables table.
     account_backup.start_scheduler(APPDATA)
     # Beta only: says this build is still in use, on its own thread so a slow
@@ -253,6 +258,11 @@ async def _shutdown() -> None:
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     clean = scheduler.scheduler.join(timeout=10.0)
+    # The reminder loop writes to primnox.db too; it must be gone before the
+    # vault lock below deletes the plaintext.
+    from .agenda import reminders as agenda_reminders
+    if not agenda_reminders.stop(timeout=5.0):
+        clean = False
     # The Ollama Primnox started for a local profile goes with it; one it
     # found already running is never touched.
     from .models import ollama_server
@@ -1309,6 +1319,11 @@ async def list_tools() -> dict:
 from .integrations.routes import router as _integrations_router  # noqa: E402
 
 app.include_router(_integrations_router)
+
+# Tasks and reminders (agenda/routes.py).
+from .agenda.routes import router as _agenda_router  # noqa: E402
+
+app.include_router(_agenda_router)
 
 
 # ── Model profiles ───────────────────────────────────────────────────────────

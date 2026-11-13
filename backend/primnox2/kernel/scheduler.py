@@ -421,6 +421,8 @@ class Scheduler:
         changed_document = False
         saved_memory = False
         changed_agenda = False
+        changed_tasks = False
+        set_reminder = False
         any_tool_succeeded = False
         claim_challenged = False
         # Why the loop ended early, when it did. Decides whether the model gets
@@ -514,7 +516,9 @@ class Scheduler:
                                               changed_document=changed_document,
                                               saved_memory=saved_memory,
                                               any_tool_succeeded=any_tool_succeeded,
-                                              changed_agenda=changed_agenda))
+                                              changed_agenda=changed_agenda,
+                                              changed_tasks=changed_tasks,
+                                              set_reminder=set_reminder))
                 if claim:
                     # Measured on qwen2.5:7b: "The Harness Player app has been
                     # paused." — nothing called, the player still playing. The
@@ -603,6 +607,10 @@ class Scheduler:
                     saved_memory = True
                 if call["name"] in _AGENDA_ACTIONS:
                     changed_agenda = True
+                if call["name"] in _TASK_ACTIONS:
+                    changed_tasks = True
+                if call["name"] in _REMINDER_ACTIONS or result.get("reminder_set"):
+                    set_reminder = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", "")}
             if call["name"] in _CODE_TOOLS:
@@ -1113,6 +1121,11 @@ _SAVE_CLAIM = re.compile(
 _NOT_A_NEW_SAVE = re.compile(
     r"\b(?:already|earlier|before|last time|previously|yesterday|not|never|no longer)\b|n't\b",
     re.IGNORECASE)
+# "an hour before" is a lead time, not an earlier turn: "I'll remind you an
+# hour before" is a new claim, and the bare `before` above excused it.
+_LEAD_TIME = re.compile(
+    r"\b(?:\d+|an?|one|two|three|few|couple of)\s+(?:min(?:ute)?s?|hours?|days?|weeks?)\s+before\b",
+    re.IGNORECASE)
 
 
 # A calendar change claimed with no calendar tool behind it: "I've added it
@@ -1125,9 +1138,33 @@ _AGENDA_CLAIM = re.compile(
     r"\b(?:added|put|scheduled|booked|moved|deleted|removed|cancell?ed)\b[^.!?\n]{0,40}"
     r"\b(?:to|on|in|into|from) (?:your|the) calendar\b|"
     r"\b(?:it|that|this)(?:'s| is) (?:now )?(?:on|in) (?:your|the) calendar\b|"
-    r"\b(?:event|meeting|appointment|reminder)\b[^.!?\n]{0,20}\b(?:has been|is now|'s been) "
-    r"(?:added|scheduled|booked|created|set|moved|updated|deleted|cancell?ed)\b|"
-    r"\breminder(?:'s| is| has been)? set\b|\bset (?:a|the|your) reminder\b|\bi(?:'ll| will) remind you\b",
+    r"\b(?:event|meeting|appointment)\b[^.!?\n]{0,20}\b(?:has been|is now|'s been) "
+    r"(?:added|scheduled|booked|created|set|moved|updated|deleted|cancell?ed)\b",
+    re.IGNORECASE)
+
+# Reminders and tasks have tools of their own (agenda/task_tools.py), so a
+# claim about one is believed only when one of ITS tools succeeded: a calendar
+# event has no reminder, and "added it to your calendar, and I'll remind you
+# 10 minutes before" after a calendar_add is half a fake. A task_add sets a
+# reminder only when asked to, which its result says (`reminder_set`).
+_REMINDER_ACTIONS = frozenset({"reminder_add", "reminder_update", "reminder_cancel"})
+_REMINDER_CLAIM = re.compile(
+    r"\breminder(?:'s| is| has been)? set\b|\bset (?:a|the|your|up a) reminder\b|"
+    r"\bi(?:'ll| will) (?:remind|ping|nudge) you\b|"
+    r"\breminder\b[^.!?\n]{0,20}\b(?:has been|is now|'s been) "
+    r"(?:added|scheduled|created|set|moved|updated|deleted|cancell?ed)\b|"
+    r"\b(?:cancell?ed|deleted|removed|turned off) (?:the|your|that|this) reminder\b",
+    re.IGNORECASE)
+_TASK_ACTIONS = frozenset({"task_add", "task_update", "task_complete", "task_delete"})
+_TASK_CLAIM = re.compile(
+    r"\b(?:added|put|moved|deleted|removed)\b[^.!?\n]{0,40}"
+    r"\b(?:to|on|in|into|from) (?:your|the) (?:tasks?|to-?dos?|to-?do list|task list|list of tasks)\b|"
+    r"\b(?:it|that|this)(?:'s| is) (?:now )?(?:on|in) (?:your|the) (?:tasks?|to-?do list|task list)\b|"
+    r"\b(?:task|to-?do)\b[^.!?\n]{0,30}\b(?:has been|is now|'s been) "
+    r"(?:added|created|completed|marked|deleted|removed|updated|moved|reopened)\b|"
+    r"\bi(?:'ve| have) (?:marked|checked|ticked) (?:it|that|this|them|those|the task)\b[^.!?\n]{0,20}"
+    r"\b(?:done|complete|completed|finished|off)\b|"
+    r"\b(?:checked|ticked) (?:it|that|this|them) off\b",
     re.IGNORECASE)
 
 
@@ -1140,7 +1177,7 @@ def _first_claim(reply: str, *patterns) -> "str | None":
             start = max(reply.rfind(c, 0, m.start()) for c in ".!?\n") + 1
             ends = [i for i in (reply.find(c, m.end()) for c in ".!?\n") if i != -1]
             sentence = reply[start:m.start()] + reply[m.end():min(ends, default=len(reply))]
-            if not _NOT_A_NEW_SAVE.search(sentence):
+            if not _NOT_A_NEW_SAVE.search(_LEAD_TIME.sub(" ", sentence)):
                 return m.group(0)
     return None
 
@@ -1154,11 +1191,12 @@ def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -
 def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
                     used_desktop: bool, changed_document: bool,
                     saved_memory: bool = True, any_tool_succeeded: bool = True,
-                    changed_agenda: bool = True) -> "str | None":
+                    changed_agenda: bool = True, changed_tasks: bool = True,
+                    set_reminder: bool = True) -> "str | None":
     """The phrase in `reply` claiming something was done that no tool did this
     turn — a screen action while the desktop is in play, a note change
-    while this conversation has a note, a calendar change, or a memory save.
-    Anything else is left alone."""
+    while this conversation has a note, a calendar, task or reminder change,
+    or a memory save. Anything else is left alone."""
     reply = reply or ""
     m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
     if m and (used_desktop or _desktop_live(conversation_id)):
@@ -1166,9 +1204,11 @@ def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
     m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
     if m and _has_workspace(conversation_id):
         return m.group(0)
-    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM)
-    if claim:
-        return claim
+    for done, pattern in ((changed_agenda, _AGENDA_CLAIM), (set_reminder, _REMINDER_CLAIM),
+                          (changed_tasks, _TASK_CLAIM)):
+        claim = None if done else _first_claim(reply, pattern)
+        if claim:
+            return claim
     return _memory_claim(reply, saved_memory=saved_memory, any_tool_succeeded=any_tool_succeeded)
 
 

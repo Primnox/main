@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CrsSocket, api, emptyState, reduce, turnsFromHistory, type ConversationState } from '../../lib/crs';
+import { CrsSocket, api, emptyState, reduce, turnsFromHistory, type ConversationState, type ReminderFired } from '../../lib/crs';
+import { emitReminderFired } from './reminderEvents';
 
 /* Real backend wiring for the chat and the conversation list.
  *
@@ -188,7 +189,10 @@ export function useChat() {
 
   useEffect(() => {
     const socket = new CrsSocket({
-      onEvent: (e) => setState((s) => reduce(s, e)),
+      onEvent: (e) => {
+        if (e.kind === 'reminder.fired') emitReminderFired(e.payload as ReminderFired);
+        setState((s) => reduce(s, e));
+      },
       onStatus: ({ connected, synced }) => setState((s) => ({ ...s, connected, synced })),
       getCursor: () => stateRef.current.cursor,
       getConversations: () => (stateRef.current.id ? [stateRef.current.id] : []),

@@ -9,6 +9,8 @@ import { ProjectsView } from './views/ProjectsView';
 import { MemoryView } from './views/MemoryView';
 import { NotesView } from './views/NotesView';
 import { CalendarView } from './views/CalendarView';
+import { TasksView } from './views/TasksView';
+import { ReminderAlerts } from './ReminderAlerts';
 import { LibraryView } from './views/LibraryView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
@@ -79,8 +81,9 @@ const useStyles = makeStyles({
  *   Notes     — documents authored in chat (/workspaces)
  *   Library   — every stored file (/assets)
  *   Memory    — permanent memory (/memories)
- *   Calendar  — a real month grid; there is no calendar backend, and the
- *               screen says so instead of inventing events
+ *   Tasks     — to-dos and reminders (/todos, /reminders); reminders that
+ *               go off show over every screen (ReminderAlerts)
+ *   Calendar  — Primnox's calendar and Google's, with tasks due on each day
  */
 /* Newest activity first, whatever is pinned. */
 const byRecency = <T extends { updated_at?: number | null }>(list: T[]): T[] =>
@@ -335,6 +338,7 @@ function Shell() {
               {activeView === 'projects' && <ProjectsView chat={chat} onOpenConversation={goToConversation} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
+              {activeView === 'tasks' && <TasksView />}
               {activeView === 'calendar' && (
                 <CalendarView
                   onConnectGoogle={() => {
@@ -358,6 +362,8 @@ function Shell() {
           )}
         </main>
       </div>
+
+      <ReminderAlerts onOpenTasks={() => navigate('tasks')} />
 
       <GlobalSearch
         open={searchOpen}

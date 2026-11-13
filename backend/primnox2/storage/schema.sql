@@ -755,6 +755,55 @@ CREATE TABLE IF NOT EXISTS calendar_events (
 );
 CREATE INDEX IF NOT EXISTS idx_calendar_events_start ON calendar_events(starts_at);
 
+-- v17 — tasks (agenda/tasks.py). A due DAY is stored as local midnight with
+-- due_all_day = 1; a due time as its instant. Soft-deleted, so a task removed
+-- by mistake (or by a model) can be brought back.
+CREATE TABLE IF NOT EXISTS tasks (
+    id             TEXT    PRIMARY KEY,
+    title          TEXT    NOT NULL,
+    notes          TEXT,
+    list_name      TEXT,                          -- "College", "Primnox"; NULL = Inbox
+    priority       TEXT    NOT NULL DEFAULT 'normal',
+    due_at         INTEGER,
+    due_all_day    INTEGER NOT NULL DEFAULT 0,
+    status         TEXT    NOT NULL DEFAULT 'open',
+    completed_at   INTEGER,
+    origin_turn_id TEXT,                          -- no FK: informational only
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    deleted_at     INTEGER,
+    CHECK (priority IN ('low','normal','high')),
+    CHECK (status IN ('open','done')),
+    CHECK (due_all_day IN (0,1)),
+    CHECK ((status = 'done') = (completed_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_tasks_open_due ON tasks(due_at)
+    WHERE deleted_at IS NULL AND status = 'open';
+
+-- v17 — reminders (agenda/reminders.py). `fire_at` is when it next goes off;
+-- a repeating one keeps `anchor_at`, its first scheduled time, so a snooze or
+-- a restart never shifts the schedule. A reminder that went off and has not
+-- been dismissed is `fired_at > seen_at` (or seen_at NULL): that is the inbox.
+CREATE TABLE IF NOT EXISTS reminders (
+    id             TEXT    PRIMARY KEY,
+    text           TEXT    NOT NULL,
+    fire_at        INTEGER NOT NULL,
+    anchor_at      INTEGER NOT NULL,
+    repeat         TEXT,
+    task_id        TEXT,                          -- no FK: a task can be deleted and restored
+    status         TEXT    NOT NULL DEFAULT 'pending',
+    fired_at       INTEGER,
+    seen_at        INTEGER,
+    fire_count     INTEGER NOT NULL DEFAULT 0,
+    origin_turn_id TEXT,
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL,
+    CHECK (repeat IS NULL OR repeat IN ('daily','weekdays','weekly','monthly')),
+    CHECK (status IN ('pending','done','cancelled'))
+);
+CREATE INDEX IF NOT EXISTS idx_reminders_due ON reminders(fire_at) WHERE status = 'pending';
+CREATE INDEX IF NOT EXISTS idx_reminders_task ON reminders(task_id) WHERE task_id IS NOT NULL;
+
 -- v12 — one row per lesson plan the study pipeline builds (study/service.py).
 -- It records how planning went (beats, repairs, fallbacks, time), never the
 -- lesson's content: the plan itself lives with the lesson. Feeds the topic

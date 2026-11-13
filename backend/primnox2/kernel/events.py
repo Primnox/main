@@ -69,7 +69,12 @@ CONVERSATION_KINDS = {
     # well as after, so the action that hangs is still the one you can see.
     "computer.session.started", "computer.action", "computer.session.ended",
 }
-SYSTEM_KINDS = {"sync.complete", "sync.required"}
+SYSTEM_KINDS = {
+    "sync.complete", "sync.required",
+    # A reminder went off (agenda/reminders.py). System-scoped and logged, so
+    # a client that was not connected at that moment still gets it on replay.
+    "reminder.fired",
+}
 AMBIENT_KINDS = {
     "now_playing", "flow_state", "focus_changed", "proactive_message",
     "mic_state", "vad_level", "transcript",

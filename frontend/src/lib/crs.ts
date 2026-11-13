@@ -838,6 +838,70 @@ export type CalendarEventInput = {
   notes?: string | null;
 };
 
+/** A task from GET /todos (backend/primnox2/agenda/tasks.py). A due day is
+ *  `YYYY-MM-DD` with `due_all_day`; a due time is a local ISO time. */
+export type Todo = {
+  id: string;
+  title: string;
+  notes: string | null;
+  list: string | null;
+  priority: 'low' | 'normal' | 'high';
+  due: string | null;
+  due_all_day: boolean;
+  done: boolean;
+  completed_at: number | null;
+  created_at: number;
+  updated_at: number;
+  overdue?: boolean;
+};
+
+export type TodoView = 'open' | 'today' | 'upcoming' | 'overdue' | 'done' | 'all';
+
+export type TodoInput = {
+  title?: string;
+  due?: string | null;
+  notes?: string | null;
+  priority?: Todo['priority'];
+  list?: string | null;
+  done?: boolean;
+};
+
+/** A reminder (agenda/reminders.py). `alert` = it went off and is not dismissed. */
+export type Reminder = {
+  id: string;
+  text: string;
+  status: 'pending' | 'done' | 'cancelled';
+  at: string;
+  fire_at: number;
+  repeat: 'daily' | 'weekdays' | 'weekly' | 'monthly' | null;
+  task_id: string | null;
+  task_title: string | null;
+  fired_at: number | null;
+  fire_count: number;
+  alert: boolean;
+};
+
+export type ReminderInput = {
+  text?: string;
+  at?: string;
+  in_minutes?: number;
+  repeat?: Reminder['repeat'] | 'none';
+  task_id?: string | null;
+};
+
+/** The payload of a `reminder.fired` system event. */
+export type ReminderFired = {
+  reminder_id: string;
+  text: string;
+  task_id: string | null;
+  task_title: string | null;
+  scheduled_at: number;
+  fired_at: number;
+  late: boolean;
+  repeat: Reminder['repeat'];
+  next_at: number | null;
+};
+
 /* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
    toISOString() would move a local midnight to the previous day in UTC. */
 export function localIso(d: Date): string {
@@ -979,6 +1043,43 @@ export const api = {
     }).then(json),
   deleteEvent: (id: string): Promise<CalendarEvent> =>
     fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+
+  /* Tasks live under /todos: /tasks is the assistant's own work state. */
+  todos: (view: TodoView = 'open', list?: string | null): Promise<{ tasks: Todo[]; lists: { name: string; open: number }[] }> =>
+    fetch(`${API}/todos?view=${view}${list ? `&list=${encodeURIComponent(list)}` : ''}`).then(json),
+  todosDue: (start: Date, end: Date): Promise<{ tasks: Todo[] }> =>
+    fetch(`${API}/todos/due?start=${encodeURIComponent(localIso(start))}&end=${encodeURIComponent(localIso(end))}`).then(json),
+  createTodo: (todo: TodoInput & { title: string }): Promise<Todo> =>
+    fetch(`${API}/todos`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(todo),
+    }).then(json),
+  updateTodo: (id: string, changes: TodoInput): Promise<Todo> =>
+    fetch(`${API}/todos/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+    }).then(json),
+  deleteTodo: (id: string): Promise<Todo> =>
+    fetch(`${API}/todos/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  restoreTodo: (id: string): Promise<Todo> =>
+    fetch(`${API}/todos/${encodeURIComponent(id)}/restore`, { method: 'POST' }).then(json),
+
+  reminders: (view: 'pending' | 'alerts' | 'all' = 'pending'): Promise<{ reminders: Reminder[] }> =>
+    fetch(`${API}/reminders?view=${view}`).then(json),
+  createReminder: (reminder: ReminderInput & { text: string }): Promise<Reminder> =>
+    fetch(`${API}/reminders`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reminder),
+    }).then(json),
+  updateReminder: (id: string, changes: ReminderInput): Promise<Reminder> =>
+    fetch(`${API}/reminders/${encodeURIComponent(id)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+    }).then(json),
+  cancelReminder: (id: string): Promise<Reminder> =>
+    fetch(`${API}/reminders/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  dismissReminder: (id: string): Promise<Reminder> =>
+    fetch(`${API}/reminders/${encodeURIComponent(id)}/dismiss`, { method: 'POST' }).then(json),
+  snoozeReminder: (id: string, minutes = 10): Promise<Reminder> =>
+    fetch(`${API}/reminders/${encodeURIComponent(id)}/snooze`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ minutes }),
+    }).then(json),
 
   /** A note written outside a chat: a one-file markdown workspace. */
   createNote: (title: string, content: string) =>

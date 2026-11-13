@@ -3,6 +3,7 @@ import {
   Body1,
   Button,
   Caption1,
+  Checkbox,
   Dialog,
   DialogActions,
   DialogBody,
@@ -33,7 +34,7 @@ import {
   LocationRegular,
   OpenRegular,
 } from '@fluentui/react-icons';
-import { api, type CalendarEvent, type CalendarEventInput } from '../../lib/crs';
+import { api, type CalendarEvent, type CalendarEventInput, type Todo } from '../../lib/crs';
 
 const MAX_CHIPS = 3;
 const DAY_MS = 86_400_000;
@@ -110,6 +111,21 @@ const useStyles = makeStyles({
   },
   chipGoogle: { backgroundColor: tokens.colorNeutralBackground3, ':hover': { backgroundColor: tokens.colorNeutralBackground3Hover } },
   more: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
+  /* A task is not a block of time: no fill, just its title after a box. */
+  taskChip: {
+    display: 'block',
+    width: '100%',
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontSize: tokens.fontSizeBase100,
+    lineHeight: tokens.lineHeightBase200,
+    padding: `1px ${tokens.spacingHorizontalXS}`,
+    color: tokens.colorNeutralForeground2,
+  },
+  sideSection: { marginTop: tokens.spacingVerticalM, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightSemibold },
+  taskItem: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   side: {
     width: '320px',
     flex: 'none',
@@ -200,6 +216,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const [google, setGoogle] = useState<{ connected: boolean; error?: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
+  const [dueTasks, setDueTasks] = useState<Todo[]>([]);
 
   /* Six rows from the Sunday on or before the 1st: every month fits, and the
      grid doesn't jump in height as the arrows move. */
@@ -215,6 +232,12 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
     } catch (e) {
       setEvents((prev) => prev ?? []);
       setLoadError(e instanceof Error ? e.message : String(e));
+    }
+    /* Separately: tasks failing to load must not take the events with them. */
+    try {
+      setDueTasks((await api.todosDue(gridStart, addDays(gridStart, 42))).tasks ?? []);
+    } catch {
+      setDueTasks([]);
     }
   }, [gridStart]);
 
@@ -238,6 +261,24 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
     return map;
   }, [events]);
 
+  const tasksByDay = useMemo(() => {
+    const map = new Map<string, Todo[]>();
+    for (const t of dueTasks) {
+      if (!t.due) continue;
+      const key = dateKey(parseWhen(t.due));
+      map.set(key, [...(map.get(key) ?? []), t]);
+    }
+    return map;
+  }, [dueTasks]);
+  const finishTask = async (t: Todo) => {
+    try {
+      await api.updateTodo(t.id, { done: true });
+    } catch {
+      /* the reload below shows it still open */
+    }
+    await load();
+  };
+
   const label = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(cursor);
   const dow = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
@@ -249,6 +290,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
     setSelected(today);
   };
   const selectedEvents = byDay.get(dateKey(selected)) ?? [];
+  const selectedTasks = tasksByDay.get(dateKey(selected)) ?? [];
 
   return (
     <div className={styles.root}>
@@ -297,13 +339,17 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
           {days.map((day) => {
             const key = dateKey(day);
             const list = byDay.get(key) ?? [];
+            const due = tasksByDay.get(key) ?? [];
+            const taskRoom = Math.max(0, MAX_CHIPS - list.length);
+            const hidden = Math.max(0, list.length - MAX_CHIPS) + Math.max(0, due.length - taskRoom);
             const inMonth = day.getMonth() === cursor.getMonth();
             return (
               <div
                 key={key}
                 role="button"
                 tabIndex={0}
-                aria-label={`${dayFmt.format(day)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`}
+                aria-label={`${dayFmt.format(day)}, ${list.length} ${list.length === 1 ? 'event' : 'events'}`
+                  + (due.length ? `, ${due.length} ${due.length === 1 ? 'task' : 'tasks'} due` : '')}
                 className={mergeClasses(styles.day, !inMonth && styles.outside, key === dateKey(selected) && styles.selected)}
                 onClick={() => setSelected(day)}
                 onDoubleClick={() => setEditing({ event: null, day })}
@@ -329,7 +375,13 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                     {e.title}
                   </button>
                 ))}
-                {list.length > MAX_CHIPS && <span className={styles.more}>+{list.length - MAX_CHIPS} more</span>}
+                {due.slice(0, taskRoom).map((t) => (
+                  <span key={t.id} className={styles.taskChip} title={`Task due: ${t.title}`}>
+                    ☐ {t.due_all_day ? '' : `${timeFmt.format(parseWhen(t.due!))} `}
+                    {t.title}
+                  </span>
+                ))}
+                {hidden > 0 && <span className={styles.more}>+{hidden} more</span>}
               </div>
             );
           })}
@@ -343,7 +395,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Button appearance="subtle" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
         </div>
-        {selectedEvents.length === 0 && <Body1 className={styles.empty}>Nothing scheduled.</Body1>}
+        {selectedEvents.length === 0 && selectedTasks.length === 0 && <Body1 className={styles.empty}>Nothing scheduled.</Body1>}
         {selectedEvents.map((e) => (
           <button
             key={e.id}
@@ -363,6 +415,18 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             )}
           </button>
         ))}
+        {selectedTasks.length > 0 && (
+          <>
+            <Caption1 className={styles.sideSection}>Tasks due</Caption1>
+            {selectedTasks.map((t) => (
+              <div key={t.id} className={styles.taskItem}>
+                <Checkbox aria-label={`Mark ${t.title} done`} checked={false} onChange={() => finishTask(t)} />
+                <Text>{t.title}</Text>
+                {!t.due_all_day && t.due && <Caption1 className={styles.itemMeta}>{timeFmt.format(parseWhen(t.due))}</Caption1>}
+              </div>
+            ))}
+          </>
+        )}
       </aside>
 
       {editing && (

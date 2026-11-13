@@ -2,6 +2,38 @@
 
 ## Unreleased (after 2.0.0-alpha.1)
 
+Tasks and reminders:
+
+- **Tasks.** A new Tasks page (rail, under Notes) holds things to get done:
+  an optional due day or deadline, priority, a list ("College", "Work"; Inbox
+  by default) and notes. Grouped as Overdue, Today, Next 7 days, Later and No
+  date, with Today, Next 7 days and Done views. Deleting can be undone from the
+  bar that appears. Open tasks also show on the calendar on the day they are due.
+- **Reminders that go off.** Set one from a chat or the Tasks page: a time, a
+  number of minutes from now, or a repeat (every day, weekdays, weekly,
+  monthly). A background loop fires it, and a card appears over whatever
+  screen is open, with Dismiss, Snooze 10 min and, for a reminder about a task,
+  Mark task done. The system notification is also used where the window allows it.
+  A reminder due while Primnox was closed fires once when it starts again; a
+  repeating one then moves to its next time instead of firing once per missed
+  day. Finishing or deleting a task cancels its reminders.
+- **The model can manage them.** New tools: `task_add` (optionally with a
+  reminder), `task_list`, `task_update`, `task_complete`, `task_delete` (asks
+  first), `reminder_add`, `reminder_list`, `reminder_update` and
+  `reminder_cancel`. Each result states the exact time stored ("Fri 14 Nov
+  19:00, in 3 h 20 min"), so the reply repeats a checked fact. Text that went
+  to a cloud model with names as Privacy Mirror placeholders is stored with the
+  real names.
+- **A reminder or task claimed with nothing behind it is challenged.** "I'll
+  remind you", "reminder set" and "added to your tasks" now each need their own
+  tool to have run this turn. A calendar event has no reminder, so "added it to
+  your calendar and I'll remind you an hour before" after only `calendar_add`
+  is challenged too. "An hour before" no longer reads as "done earlier".
+- Under the hood: schema v17 adds `tasks` and `reminders`; tasks are served at
+  `/todos` (`/tasks` is still the assistant's own work state) and reminders at
+  `/reminders`; a fired reminder is a logged `reminder.fired` system event, so
+  a window that reconnects still gets it.
+
 Both found by giving Ornith-1.5 9B everyday requests through the real app.
 
 - **Your files are reachable from any request.** "how many screenshots did i take

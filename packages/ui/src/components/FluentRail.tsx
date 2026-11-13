@@ -38,6 +38,8 @@ import {
   PanelLeftExpand20Regular,
   Search24Regular,
   SettingsRegular,
+  TaskListLtr24Filled,
+  TaskListLtr24Regular,
   bundleIcon,
 } from '@fluentui/react-icons';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -63,11 +65,12 @@ const CalendarLtr = bundleIcon(CalendarLtr24Filled, CalendarLtr24Regular);
 const Book = bundleIcon(Book24Filled, Book24Regular);
 const HatGraduation = bundleIcon(HatGraduation24Filled, HatGraduation24Regular);
 const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
+const TaskList = bundleIcon(TaskListLtr24Filled, TaskListLtr24Regular);
 
-export type RailView = 'chats' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library';
+export type RailView = 'chats' | 'projects' | 'study' | 'memory' | 'notes' | 'tasks' | 'calendar' | 'library';
 
 /* Grouped rather than one flat list: the destinations split cleanly into
- * things you keep (Projects/Notes/Calendar/Library) and what Primnox keeps
+ * things you keep (Projects/Notes/Tasks/Calendar/Library) and what Primnox keeps
  * about you (Memory). */
 const SECTIONS: { heading: string; items: { view: RailView; label: string; icon: React.ReactElement }[] }[] = [
   {
@@ -76,6 +79,7 @@ const SECTIONS: { heading: string; items: { view: RailView; label: string; icon:
       { view: 'projects', label: 'Projects', icon: <Folder /> },
       { view: 'study', label: 'Study', icon: <HatGraduation /> },
       { view: 'notes', label: 'Notes', icon: <Note /> },
+      { view: 'tasks', label: 'Tasks', icon: <TaskList /> },
       { view: 'calendar', label: 'Calendar', icon: <CalendarLtr /> },
       { view: 'library', label: 'Library', icon: <Book /> },
     ],
