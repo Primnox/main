@@ -965,6 +965,7 @@ export function ChatView({
                       key={x.id}
                       execution={x}
                       onOpenArtifact={(id, name) => setPreview({ id, name })}
+                      onSaveArtifact={async (id, _name, folder) => (await api.saveAsset(id, folder)).saved}
                     />
                   ))}
                   {(historyRuns[t.id] ?? []).map((run) => (

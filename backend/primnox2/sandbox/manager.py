@@ -211,7 +211,7 @@ def execute(
         exit_code=result.exit_code, changes=changes, backend=result.backend,
         duration_ms=result.duration_ms, error=result.error,
         code=None if status == "completed" else _reason_for(result),
-        destroyed=destroyed,
+        destroyed=destroyed, artifacts=artifacts,
     )
 
 

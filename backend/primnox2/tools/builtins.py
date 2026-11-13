@@ -75,6 +75,14 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
             # app: the reply told the user the folder was on their Desktop.
             summary += (", created in the sandbox's own folder, not on the user's "
                         f"computer: {', '.join(created[:5])}")
+        saved = result.get("artifacts") or []
+        if saved:
+            # The one way out of the sandbox: change_files's save_file step,
+            # which the user approves. Without the ids the model could only
+            # say where the file was, which is where it was not wanted.
+            summary += (". To put one in the user's folders, use change_files with "
+                        "{\"op\": \"save_file\", \"asset_id\": ..., \"path\": \"Desktop\"}: "
+                        + ", ".join(f"{a['name']} = {a['asset_id']}" for a in saved[:5]))
     else:
         code = result.get("exit_code")
         # Windows reports exit codes as unsigned DWORDs: -1 arrives as

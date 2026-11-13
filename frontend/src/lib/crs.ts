@@ -1011,6 +1011,11 @@ export const api = {
   /** `inline` serves it for display instead of as an attachment — a frame
       pointed at the plain URL downloads a PDF rather than showing it. */
   assetUrl: (id: string, inline = false) => `${API}/assets/${id}/download${inline ? '?inline=1' : ''}`,
+  /** Copy a file Primnox made into Desktop, Documents or Downloads; never overwrites. */
+  saveAsset: (id: string, folder: 'desktop' | 'documents' | 'downloads'): Promise<{ saved: string }> =>
+    fetch(`${API}/assets/${encodeURIComponent(id)}/save`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folder }),
+    }).then(json),
   /** Only actually removes it if nothing was ever sent with it attached —
       see the backend's assets.delete() docstring. Safe to call whenever an
       attachment leaves the composer unsent; a no-op is not an error here. */

@@ -18,6 +18,10 @@ So file work gets real file operations, bounded tightly:
 
   Never overwrite, never delete for good. `trash` is the Recycle Bin.
 
+  `save_file` copies a file Primnox made (a sandbox run's output, an asset)
+  into those folders: the sandbox keeps its own files apart by design, and
+  this is the one way out, on the same terms.
+
   One plan, validated whole before any step runs, shown to the user as one
   card in plain words, and asked every time — changing someone's files is
   outside any window grant, and the plan IS the thing being approved.
@@ -26,6 +30,7 @@ from __future__ import annotations
 
 import ctypes
 import os
+import shutil
 import sys
 import uuid
 from datetime import datetime
@@ -49,7 +54,7 @@ MAX_STEPS = 100
 MAX_TEXT_CHARS = 1_000_000
 LISTED = 200
 
-OPS = ("make_folder", "write_file", "rename", "move", "trash")
+OPS = ("make_folder", "write_file", "save_file", "rename", "move", "trash")
 
 
 class _GUID(ctypes.Structure):
@@ -204,7 +209,7 @@ def _check(step: object, state: _Plan) -> "tuple[str, dict]":
     if op not in OPS:
         raise Refused(f"{op!r} is not something change_files does ({', '.join(OPS)}).")
     path, root = resolve(step.get("path") or "")
-    if path == roots()[root] and op != "make_folder":
+    if path == roots()[root] and op not in ("make_folder", "save_file"):
         raise Refused(f"{DISPLAY[root]} itself cannot be renamed, moved or deleted.")
 
     if op == "make_folder":
@@ -213,6 +218,16 @@ def _check(step: object, state: _Plan) -> "tuple[str, dict]":
         _parent_exists(path, state)
         state.add(path, "folder")
         return op, {"path": path}
+
+    if op == "save_file":
+        source, label = _asset_file(step.get("asset_id"))
+        if state.kind(path) == "folder":
+            path = path / label
+        if state.kind(path):
+            raise Refused(f"{shown(path)} already exists, and files are never overwritten.")
+        _parent_exists(path, state)
+        state.add(path, "file")
+        return op, {"path": path, "source": source, "name": label}
 
     if op == "write_file":
         text = step.get("text")
@@ -250,6 +265,48 @@ def _check(step: object, state: _Plan) -> "tuple[str, dict]":
     return op, {"path": path, "to": target}
 
 
+def _asset_file(asset_id: object) -> "tuple[Path, str]":
+    """(stored bytes, original name) of a file Primnox made or was given."""
+    from ..assets import service as assets
+    asset = assets.get(str(asset_id or "").strip()) if asset_id else None
+    if asset is None:
+        raise Refused(f"there is no file {asset_id!r} to save (give the asset_id of a file "
+                      "a run made or a file in this chat).")
+    source = Path(asset["path"] or "")
+    if not source.is_file():
+        raise Refused(f"{asset['original_name']} is no longer stored, so it cannot be saved.")
+    name = Path(str(asset.get("original_name") or source.name)).name
+    if not name or any(c in name for c in '\\/:*?"<>|'):
+        name = source.name
+    return source, name
+
+
+def free_name(folder: Path, name: str) -> Path:
+    """`report.pptx`, or `report (2).pptx` if that is taken, and so on."""
+    candidate, stem, suffix = folder / name, Path(name).stem, Path(name).suffix
+    n = 2
+    while candidate.exists():
+        candidate = folder / f"{stem} ({n}){suffix}"
+        n += 1
+    return candidate
+
+
+def save_asset(asset_id: str, folder: str) -> str:
+    """Save one file Primnox made into Desktop, Documents or Downloads.
+
+    For the app's own "Save to…" button: the click is the approval, so this is
+    the same `save_file` step a plan would run, checked the same way, with the
+    name made free first (the button never asks about a clash)."""
+    source, label = _asset_file(asset_id)
+    root = (folder or "").strip().lower()
+    if root not in _KNOWN:
+        raise Refused(f"{folder!r} is not one of {', '.join(DISPLAY.values())}.")
+    target = free_name(roots()[root], label)
+    [(op, args)] = plan([{"op": "save_file", "asset_id": asset_id, "path": str(target)}])
+    _run(op, args)
+    return shown(args["path"])
+
+
 def _parent_exists(path: Path, state: _Plan) -> None:
     if state.kind(path.parent) != "folder":
         raise Refused(f"the folder {shown(path.parent)} does not exist (make it in an "
@@ -283,6 +340,11 @@ def _run(op: str, args: dict) -> str:
         with open(path, "x", encoding="utf-8", newline="") as handle:
             handle.write(args["text"])
         return f"created {shown(path)}"
+    if op == "save_file":
+        # "x": a file that appeared since the plan was checked is not replaced.
+        with open(args["source"], "rb") as src, open(path, "xb") as dst:
+            shutil.copyfileobj(src, dst)
+        return f"saved {args['name']} to {shown(path)}"
     if op == "trash":
         _to_recycle_bin(path)
         return f"moved {shown(path)} to the Recycle Bin"
@@ -300,6 +362,8 @@ def _describe_step(op: str, args: dict) -> str:
         return f"Make a folder {path}"
     if op == "write_file":
         return f"Create {path} ({len(args['text']):,} characters)"
+    if op == "save_file":
+        return f"Save {args['name']} (made by Primnox) as {path}"
     if op == "trash":
         return f"Move {path} to the Recycle Bin"
     if op == "rename":
@@ -393,7 +457,8 @@ register(ToolSpec(
     name="change_files",
     description=("Change files and folders on the user's computer, inside Desktop, "
                  "Documents, Downloads, Pictures, Music and Videos, as one plan the user "
-                 "approves. Never overwrites; deleting goes to the Recycle Bin."),
+                 "approves. Never overwrites; deleting goes to the Recycle Bin. Files a "
+                 "sandbox run made are saved here with save_file."),
     parameters={
         "steps": {"type": "array", "required": True,
                   "description": ("Steps in order, each an object with 'op' and its paths: "
@@ -401,7 +466,10 @@ register(ToolSpec(
                                   "{\"op\": \"write_file\", \"path\": \"Documents/New/a.txt\", "
                                   "\"text\": \"...\"}, {\"op\": \"rename\", \"path\": \"...\", "
                                   "\"to\": \"new name\"}, {\"op\": \"move\", \"path\": \"...\", "
-                                  "\"to\": \"Desktop\"}, {\"op\": \"trash\", \"path\": \"...\"}.")},
+                                  "\"to\": \"Desktop\"}, {\"op\": \"trash\", \"path\": \"...\"}, "
+                                  "{\"op\": \"save_file\", \"asset_id\": \"<id of a file a run made>\", "
+                                  "\"path\": \"Desktop\"} (copies a file Primnox made out of the "
+                                  "sandbox; a folder keeps its name).")},
     },
     # Outside any window grant, so nothing else would ask, and the plan is the
     # thing being approved — hence always, like control_window and launch_app.

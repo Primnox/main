@@ -8,6 +8,11 @@ import {
   Button,
   Caption1,
   Link,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   Spinner,
   makeStyles,
   mergeClasses,
@@ -15,6 +20,7 @@ import {
 } from '@fluentui/react-components';
 import {
   ArrowCounterclockwiseRegular,
+  ArrowDownloadRegular,
   BrainCircuitRegular,
   CheckmarkRegular,
   CodeRegular,
@@ -73,6 +79,7 @@ const useStyles = makeStyles({
   clock: { fontVariantNumeric: 'tabular-nums', color: tokens.colorNeutralForeground3, flex: 'none' },
   clockLow: { color: tokens.colorPaletteRedForeground1 },
   chips: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', marginTop: tokens.spacingVerticalS },
+  artifacts: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, marginTop: tokens.spacingVerticalS },
   chip: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -147,14 +154,31 @@ export function ToolCallRow({ call }: { call: ToolCall }) {
 /* One sandbox run: what it printed and what it changed. Collapsed by default —
  * an execution is worth reviewing after the fact, not worth defaulting to full
  * height. Opposite of ComputerTimeline, and on purpose. */
+export type SaveFolder = 'desktop' | 'documents' | 'downloads';
+const SAVE_FOLDERS: [SaveFolder, string][] = [['desktop', 'Desktop'], ['documents', 'Documents'], ['downloads', 'Downloads']];
+
 export function ExecutionRun({
   execution,
   onOpenArtifact,
+  onSaveArtifact,
 }: {
   execution: Execution;
   onOpenArtifact?: (id: string, name: string) => void;
+  /** Copies the file out of the sandbox into one of the user's folders;
+   *  resolves to where it went ("Desktop\\report.pdf"). */
+  onSaveArtifact?: (id: string, name: string, folder: SaveFolder) => Promise<string>;
 }) {
   const styles = useStyles();
+  const [saved, setSaved] = useState<Record<string, { ok: boolean; text: string }>>({});
+  const save = async (id: string, name: string, folder: SaveFolder) => {
+    if (!onSaveArtifact) return;
+    try {
+      const where = await onSaveArtifact(id, name, folder);
+      setSaved((s) => ({ ...s, [id]: { ok: true, text: `Saved to ${where}` } }));
+    } catch (e) {
+      setSaved((s) => ({ ...s, [id]: { ok: false, text: e instanceof Error ? e.message : String(e) } }));
+    }
+  };
   const c = execution.changes;
   const changeCount = c ? c.created.length + c.modified.length + c.deleted.length : 0;
 
@@ -186,11 +210,34 @@ export function ExecutionRun({
             changeCount === 0 && <Caption1 className={mergeClasses(styles.muted, styles.pad)}>No output.</Caption1>
           )}
           {execution.artifacts.length > 0 && (
-            <div className={mergeClasses(styles.chips, styles.pad)}>
+            <div className={mergeClasses(styles.artifacts, styles.pad)}>
               {execution.artifacts.map((a) => (
-                <Link key={a.asset_id} onClick={() => onOpenArtifact?.(a.asset_id, a.name)}>
-                  {a.name}
-                </Link>
+                <div key={a.asset_id} className={styles.row}>
+                  <Link onClick={() => onOpenArtifact?.(a.asset_id, a.name)}>{a.name}</Link>
+                  {onSaveArtifact && (
+                    <Menu>
+                      <MenuTrigger disableButtonEnhancement>
+                        <Button size="small" appearance="subtle" icon={<ArrowDownloadRegular />} aria-label={`Save ${a.name} to…`}>
+                          Save to…
+                        </Button>
+                      </MenuTrigger>
+                      <MenuPopover>
+                        <MenuList>
+                          {SAVE_FOLDERS.map(([folder, label]) => (
+                            <MenuItem key={folder} onClick={() => save(a.asset_id, a.name, folder)}>
+                              {label}
+                            </MenuItem>
+                          ))}
+                        </MenuList>
+                      </MenuPopover>
+                    </Menu>
+                  )}
+                  {saved[a.asset_id] && (
+                    <Caption1 role="status" className={saved[a.asset_id].ok ? styles.muted : styles.bad}>
+                      {saved[a.asset_id].text}
+                    </Caption1>
+                  )}
+                </div>
               ))}
             </div>
           )}

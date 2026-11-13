@@ -1080,6 +1080,26 @@ async def diff_workspace(workspace_id: str, a: int, b: int) -> dict:
     return workspaces.diff(workspace_id, a, b)
 
 
+@app.post("/assets/{asset_id}/save")
+async def save_asset_to_folder(asset_id: str, body: dict):
+    """"Save to Desktop / Documents / Downloads" on a file Primnox made.
+
+    The click is the approval, so this runs `change_files`'s own `save_file`
+    step: only into the user's known folders, never over an existing file (a
+    taken name gets " (2)"). Windows-only, like the folders it resolves.
+    """
+    from .tools import files
+    if not files.available():
+        raise HTTPException(status_code=501, detail="Saving to your folders works in the Windows app.")
+    try:
+        saved = files.save_asset(asset_id, str((body or {}).get("folder") or ""))
+    except files.Refused as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except OSError as exc:
+        raise HTTPException(status_code=409, detail=f"It could not be saved: {exc}")
+    return {"saved": saved}
+
+
 @app.get("/assets/{asset_id}/versions")
 async def asset_versions(asset_id: str) -> dict:
     """Version history for a generated asset.
