@@ -121,3 +121,8 @@ def test_letting_go_ends_the_glow_and_forgets_waiting_cards(held):
     assert glow.current() == OFF
     glow.hold(still_in_control=lambda: True)
     assert glow.current() == WORKING, "a card from before was carried into the next control"
+
+
+def test_the_label_says_what_is_happening_and_how_to_stop_it():
+    """The launch video's line, plus the one thing a person needs to know."""
+    assert glow.LABEL.startswith("Primnox is using your computer") and "hold Esc to stop" in glow.LABEL
