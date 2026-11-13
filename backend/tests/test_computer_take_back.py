@@ -83,6 +83,31 @@ def test_primnoxs_own_mouse_input_gets_through_a_hold():
         input_watch.unwatch()
 
 
+def test_primnoxs_own_mouse_input_is_never_a_takeover():
+    """Reaching for the mouse ends control (takeover.py), but the hook must
+    tell the user from Primnox: injected movement and clicks never count, and
+    the mouse hook stays in for the session, not only during a hold. What real
+    input does is covered by test_takeover.py's rules, since a test cannot
+    make real input."""
+    import win32api
+    import win32con
+    import win32gui
+
+    fired = []
+    home = win32gui.GetCursorPos()
+    input_watch.watch(on_escape=lambda: None, on_takeover=lambda: fired.append(1))
+    try:
+        time.sleep(0.2)
+        assert input_watch._watcher is not None and input_watch._watcher._mouse_hook
+        for _ in range(5):
+            win32api.mouse_event(win32con.MOUSEEVENTF_MOVE, 60, 0, 0, 0)
+        time.sleep(0.3)
+        assert fired == []
+    finally:
+        win32api.SetCursorPos(home)
+        input_watch.unwatch()
+
+
 def test_stopping_the_reply_lets_go_of_its_windows(explorer, conversation):  # noqa: F811
     """Measured 2026-09-25 through the app: after Stop, the grant ran on for
     five minutes and the screen kept glowing — Primnox still "in control"

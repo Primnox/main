@@ -13,6 +13,12 @@ Two jobs, one low-level hook thread (spec: .planning/specs/agent-presence.md):
   first movement (the first answer) cost the drawing instead. The user asked
   for their input to be blocked for those seconds.
 
+  Outside those seconds, a person who reaches for their own mouse (a click,
+  the wheel, a real movement; takeover.py says what counts) takes control
+  back at once, as holding Esc does. So while a window is under control the
+  mouse hook stays in, unless Settings turns "let go when I use the mouse"
+  off; input over Primnox's own windows does not count.
+
 Windows marks input a program sent (injected) apart from input a person made,
 which is what lets Primnox's own strokes through a hold and keeps its own Esc
 presses from counting. Held Esc is read before anything is held back, so it
@@ -28,13 +34,14 @@ never reaches a hook at all.
 from __future__ import annotations
 
 import ctypes
+import os
 import threading
 import time
 from contextlib import contextmanager
 from ctypes import wintypes
 from typing import Callable
 
-from . import glow
+from . import glow, takeover
 
 VK_ESCAPE = 0x1B
 HOLD_S = 1.0
@@ -45,6 +52,7 @@ WM_QUIT = 0x0012
 WM_APP = 0x8000
 ARM_MOUSE, DISARM_MOUSE = WM_APP + 1, WM_APP + 2
 LLKHF_INJECTED, LLMHF_INJECTED = 0x10, 0x01
+GA_ROOT = 2
 
 
 class EscHold:
@@ -139,9 +147,18 @@ _HOOKPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, ctypes.c_int, wintypes.WPARAM, 
 
 
 class _Watcher(threading.Thread):
-    def __init__(self, on_escape: Callable[[], None]) -> None:
+    def __init__(self, on_escape: Callable[[], None],
+                 on_takeover: "Callable[[], None] | None" = None) -> None:
         super().__init__(daemon=True, name="primnox-input-watch")
         self.on_escape = on_escape
+        self.on_takeover = on_takeover
+        self.takeover = takeover.Takeover()
+        # The mouse hook stays in for the whole session only when there is a
+        # takeover to watch for; otherwise only while input is held.
+        self.keep_mouse = on_takeover is not None and takeover.enabled()
+        # This process (the backend, and the glow it draws) and its parent
+        # (the app's window): input over these is the user using Primnox.
+        self._own_pids = {os.getpid(), os.getppid()}
         self.hold = EscHold()
         self.input_hold: "InputHold | None" = None
         self.thread_id = 0
@@ -156,6 +173,10 @@ class _Watcher(threading.Thread):
         self._user32.CallNextHookEx.argtypes = [ctypes.c_void_p, ctypes.c_int, wintypes.WPARAM,
                                                 wintypes.LPARAM]
         self._user32.UnhookWindowsHookEx.argtypes = [ctypes.c_void_p]
+        self._user32.WindowFromPoint.argtypes = [wintypes.POINT]
+        self._user32.WindowFromPoint.restype = wintypes.HWND
+        self._user32.GetAncestor.argtypes = [wintypes.HWND, ctypes.c_uint]
+        self._user32.GetAncestor.restype = wintypes.HWND
         # Kept on the instance: a callback ctypes has handed to Windows must not
         # be collected while the hook is installed.
         self._key_proc = _HOOKPROC(self._on_key)
@@ -178,23 +199,45 @@ class _Watcher(threading.Thread):
 
     def _on_mouse(self, code: int, wparam: int, lparam: int) -> int:
         held = self.input_hold
-        if code >= 0 and held is not None:
+        if code >= 0:
             info = ctypes.cast(lparam, ctypes.POINTER(_MSLLHOOKSTRUCT)).contents
-            if held.swallows_mouse(wparam, injected=bool(info.flags & LLMHF_INJECTED),
-                                   at=time.monotonic()):
-                return 1
+            injected, now = bool(info.flags & LLMHF_INJECTED), time.monotonic()
+            if held is not None:
+                # Movement while held is not a takeover: it was held back.
+                self.takeover.reset()
+                if held.swallows_mouse(wparam, injected=injected, at=now):
+                    return 1
+            elif (self.on_takeover is not None
+                  and self.takeover.feed(wparam, info.pt.x, info.pt.y, injected=injected, at=now)):
+                if self._over_own_window(info.pt):
+                    self.takeover.reset()
+                else:
+                    threading.Thread(target=self.on_takeover, daemon=True).start()
         return self._user32.CallNextHookEx(None, code, wparam, lparam)
+
+    def _over_own_window(self, point: wintypes.POINT) -> bool:
+        """Whether the pointer is over one of Primnox's own windows. Asked only
+        when a takeover fires, never per movement, to keep the hook cheap."""
+        try:
+            root = self._user32.GetAncestor(self._user32.WindowFromPoint(point), GA_ROOT)
+            pid = wintypes.DWORD()
+            self._user32.GetWindowThreadProcessId(root, ctypes.byref(pid))
+            return pid.value in self._own_pids
+        except Exception:                                # pragma: no cover
+            return False
 
     def run(self) -> None:
         user32, kernel32 = self._user32, ctypes.windll.kernel32
         self.thread_id = kernel32.GetCurrentThreadId()
         self.keyboard_hook = user32.SetWindowsHookExW(WH_KEYBOARD_LL, self._key_proc, None, 0)
+        if self.keep_mouse:
+            self._mouse_hook = user32.SetWindowsHookExW(WH_MOUSE_LL, self._mouse_proc, None, 0)
         self.ready.set()
         message = wintypes.MSG()
         while user32.GetMessageW(ctypes.byref(message), None, 0, 0) > 0:
             if message.message == ARM_MOUSE and not self._mouse_hook:
                 self._mouse_hook = user32.SetWindowsHookExW(WH_MOUSE_LL, self._mouse_proc, None, 0)
-            elif message.message == DISARM_MOUSE and self._mouse_hook:
+            elif message.message == DISARM_MOUSE and self._mouse_hook and not self.keep_mouse:
                 user32.UnhookWindowsHookEx(self._mouse_hook)
                 self._mouse_hook = None
             user32.TranslateMessage(ctypes.byref(message))
@@ -214,14 +257,18 @@ _lock = threading.Lock()
 _watcher: "_Watcher | None" = None
 
 
-def watch(on_escape: Callable[[], None]) -> None:
-    """Start watching for a held Esc. Idempotent."""
+def watch(on_escape: Callable[[], None], on_takeover: "Callable[[], None] | None" = None) -> None:
+    """Start watching for a held Esc, and for the user taking the mouse back
+    when `on_takeover` is given. Idempotent; a window handed over again starts
+    the takeover watch afresh."""
     global _watcher
     with _lock:
         if _watcher is not None and _watcher.is_alive():
             _watcher.on_escape = on_escape
+            _watcher.on_takeover = on_takeover
+            _watcher.takeover.reset()
             return
-        _watcher = _Watcher(on_escape)
+        _watcher = _Watcher(on_escape, on_takeover)
         _watcher.start()
     _watcher.ready.wait(timeout=3.0)
 

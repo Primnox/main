@@ -46,7 +46,8 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, cursor, glow, grants, input_watch, operations, pointer, targets, tree, vision
+from . import (actions, cursor, glow, grants, input_watch, operations, pointer, takeover, targets,
+               tree, vision)
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -765,7 +766,8 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
     # approval is the user handing it over again.
     _taken_back.pop(conversation_id, None)
     _listen()
-    input_watch.watch(on_escape=take_back_control)
+    input_watch.watch(on_escape=take_back_control,
+                      on_takeover=lambda: take_back_control(takeover.REASON))
     glow.hold(still_in_control=anything_under_control)
 
     session._emit("computer.session.started", {
@@ -780,8 +782,9 @@ TAKE_BACK_REASON = "the user held Esc to take back control"
 _taken_back: dict[str, float] = {}
 
 
-def take_back_control() -> None:
-    """Let go of every window at once: the user held Esc.
+def take_back_control(reason: str = TAKE_BACK_REASON) -> None:
+    """Let go of every window at once: the user held Esc, or took the mouse
+    back (takeover.py).
 
     Microsoft Teams' "Take back control", for an agent. Every session in every
     conversation closes, and the conversations remember it, so the model's
@@ -792,7 +795,7 @@ def take_back_control() -> None:
                 if not s.closed]
     for conversation_id, session in held:
         _taken_back[conversation_id] = time.time()
-        session.close(TAKE_BACK_REASON)
+        session.close(reason)
 
 
 # Control is lent for one reply. The user, on 2026-09-25: "the glow won't go

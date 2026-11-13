@@ -46,6 +46,7 @@ ENV_KEYS = {
     "privacy.mirror_enabled": "PRIMNOX2_PRIVACY_MIRROR",
     "model.thinking_enabled": "PRIMNOX2_THINKING",
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
+    "computer.let_go_on_mouse": "PRIMNOX2_LET_GO_ON_MOUSE",
 }
 
 # Values a setting is allowed to take, where the set is closed. Free text would
@@ -80,6 +81,10 @@ ALLOWED = {
     # ability to undo on a silent default is the same class of data loss this
     # feature exists to fix, so the safe default is the one that costs disk.
     "assets.version_retention": {"keep", "history"},
+    # On by default: reaching for your own mouse ends Primnox's control of the
+    # desktop (computer/takeover.py). Off leaves holding Esc and the Take back
+    # control button as the ways to stop it.
+    "computer.let_go_on_mouse": {"on", "off"},
 }
 
 SECRET_KEYS = {"provider.api_key"}
@@ -240,6 +245,7 @@ def describe() -> dict:
         "privacy.mirror_enabled": "on",
         "model.thinking_enabled": "off",
         "assets.version_retention": "keep",
+        "computer.let_go_on_mouse": "on",
     }
 
     return {

@@ -186,6 +186,23 @@ export function AdvancedTab() {
         </div>
       </Section>
 
+      <Section title="Using your computer">
+        <div className={s.row}>
+          <div className={s.rowText}>
+            <Text weight="semibold">Let go when I use the mouse</Text>
+            <Caption1 className={s.sub}>
+              While Primnox controls a window, a click, the wheel or a real movement of your own mouse takes control back at
+              once. Not while it is drawing, when your input is held: hold Esc then. Off leaves Esc and Take back control.
+            </Caption1>
+          </div>
+          <Switch
+            checked={(value('computer.let_go_on_mouse') || 'on') !== 'off'}
+            onChange={(_, d) => set('computer.let_go_on_mouse', d.checked ? 'on' : 'off')}
+            aria-label="Let go when I use the mouse"
+          />
+        </div>
+      </Section>
+
       <Section title="Diagnostics">
         <div className={s.row}>
           <div className={s.rowText}>
