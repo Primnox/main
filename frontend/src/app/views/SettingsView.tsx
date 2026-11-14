@@ -41,6 +41,8 @@ import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
+import { motion } from 'motion/react';
+import { swap } from '../motionKit';
 import { useSettingsStyles } from '../settings/shared';
 
 /* Every tab reads or writes something the backend actually has.
@@ -172,7 +174,8 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
       </div>
 
       <div className={styles.body}>
-        <div className={styles.inner}>
+        {/* Keyed by tab: each page cross-fades in. */}
+        <motion.div key={tab} {...swap} className={styles.inner}>
           {tab === 'Account' && <AccountTab />}
           {tab === 'General' && (
             <>
@@ -345,7 +348,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
     </div>
   );

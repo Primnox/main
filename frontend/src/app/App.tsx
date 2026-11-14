@@ -12,6 +12,7 @@ import { CalendarView } from './views/CalendarView';
 import { TasksView } from './views/TasksView';
 import { ReminderAlerts } from './ReminderAlerts';
 import { OpenItemContext, type OpenTarget } from './data/openItem';
+import { MotionRoot } from './motionKit';
 import { LibraryView } from './views/LibraryView';
 import { StudyView } from './views/StudyView';
 import { SettingsView, type SettingsTab } from './views/SettingsView';
@@ -293,6 +294,7 @@ function Shell() {
   );
 
   return (
+    <MotionRoot>
     <OpenItemContext.Provider value={openItem}>
     <div className={styles.frame}>
       <FluentTitleBar
@@ -414,5 +416,6 @@ function Shell() {
       />
     </div>
     </OpenItemContext.Provider>
+    </MotionRoot>
   );
 }

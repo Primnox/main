@@ -17,7 +17,6 @@ import {
   TabList,
   Text,
   makeStyles,
-  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import {
@@ -32,6 +31,8 @@ import {
 import { fileKindLabel, type OutlineItem } from '@primnox/ui';
 import { api, type Contradiction, type MemoryRow } from '../lib/crs';
 import { KnowledgeGraph } from './knowledge/KnowledgeGraph';
+import { motion } from 'motion/react';
+import { GLIDE } from './motionKit';
 import { fileIcon } from './fileIcons';
 import { OutlinePanel } from './OutlinePanel';
 import { LinkedItems } from './LinkedItems';
@@ -42,15 +43,24 @@ type PanelTab = (typeof BASE_TABS)[number] | 'Plan';
 const MEMORY_PREVIEW = 8;
 
 const useStyles = makeStyles({
+  /* The panel's width opens from nothing (the transcript eases aside rather
+     than jumping), while its content keeps its own 300px and slides in. */
   root: {
-    width: '300px',
     // Floated over a phone-width window it must still fit, Close included.
     maxWidth: '100%',
     flex: 'none',
     display: 'flex',
-    flexDirection: 'column',
+    overflow: 'hidden',
     borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground2,
+  },
+  inner: {
+    width: '300px',
+    maxWidth: '100vw',
+    flex: 'none',
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: 0,
   },
   header: {
     display: 'flex',
@@ -231,7 +241,14 @@ export function ContextPanel({
   const tabs: PanelTab[] = hasPlan ? ['Plan', ...BASE_TABS] : [...BASE_TABS];
 
   return (
-    <aside className={mergeClasses(styles.root, 'pmx-panel')}>
+    <motion.aside
+      className={styles.root}
+      initial={{ width: 0, opacity: 0 }}
+      animate={{ width: 'auto', opacity: 1 }}
+      exit={{ width: 0, opacity: 0 }}
+      transition={GLIDE}
+    >
+      <div className={styles.inner}>
       <div className={styles.header}>
         <Text weight="semibold">Context</Text>
         <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={onClose} aria-label="Close context panel" />
@@ -401,6 +418,7 @@ export function ContextPanel({
           </>
         )}
       </div>
-    </aside>
+      </div>
+    </motion.aside>
   );
 }

@@ -6,7 +6,6 @@ import {
   Input,
   MessageBar,
   MessageBarBody,
-  MessageBarTitle,
   Option,
   OptionGroup,
   Spinner,
@@ -16,7 +15,11 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, FolderAddRegular, OrganizationRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, FolderAddRegular, OrganizationRegular, WarningRegular } from '@fluentui/react-icons';
+import { AnimatePresence, motion } from 'motion/react';
+import { listItem } from '../motionKit';
+
+const CLASHES_SHOWN = 3;
 import { api, type DocumentContradiction, type KnowledgeScope } from '../../lib/crs';
 
 const useStyles = makeStyles({
@@ -32,8 +35,43 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1,
   },
-  clashes: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, maxHeight: '220px', overflowY: 'auto' },
-  sides: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
+  /* Documents that disagree: one quiet card, not a stack of warnings. A
+     small marigold mark says "worth a look"; the content is the two claims
+     side by side, which is what a person needs to decide which file is right. */
+  clashes: {
+    display: 'flex',
+    flexDirection: 'column',
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    overflow: 'hidden',
+  },
+  clashHead: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+  },
+  clashMark: { display: 'flex', color: tokens.colorPaletteMarigoldForeground1, fontSize: '16px' },
+  clashGrow: { flex: 1, minWidth: 0 },
+  clash: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+    columnGap: tokens.spacingHorizontalL,
+    rowGap: tokens.spacingVerticalXXS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke3}`,
+    '@media (max-width: 640px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+  },
+  clashAbout: { gridColumn: '1 / -1', fontWeight: tokens.fontWeightSemibold },
+  side: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+  sideFile: {
+    color: tokens.colorNeutralForeground3,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  sideText: { color: tokens.colorNeutralForeground1, overflowWrap: 'anywhere' },
   empty: {
     flex: 1,
     display: 'flex',
@@ -132,6 +170,7 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
   /* Where two uploaded documents state different things. Shown with the
      "about you" graph, whose canvas draws each one as a Contradiction node. */
   const [clashes, setClashes] = useState<DocumentContradiction[]>([]);
+  const [allClashes, setAllClashes] = useState(false);
   useEffect(() => {
     if (current?.kind !== 'facts') {
       setClashes([]);
@@ -220,19 +259,32 @@ export function KnowledgeGraph({ initialScope, compact = false }: { initialScope
       )}
 
       {clashes.length > 0 && (
-        <div className={styles.clashes} role="region" aria-label="Documents that disagree">
-          {clashes.map((c, i) => (
-            <MessageBar key={i} intent="warning" layout="multiline">
-              <MessageBarBody>
-                <MessageBarTitle>Contradiction: {c.about}</MessageBarTitle>
-                <div className={styles.sides}>
-                  <Caption1>{c.a.name}: {c.a.text}</Caption1>
-                  <Caption1>{c.b.name}: {c.b.text}</Caption1>
-                </div>
-              </MessageBarBody>
-            </MessageBar>
-          ))}
-        </div>
+        <section className={styles.clashes} role="region" aria-label="Documents that disagree">
+          <div className={styles.clashHead}>
+            <span className={styles.clashMark} aria-hidden="true"><WarningRegular /></span>
+            <Text weight="semibold" className={styles.clashGrow}>
+              {clashes.length === 1 ? 'Your documents disagree on one thing' : `Your documents disagree on ${clashes.length} things`}
+            </Text>
+            {clashes.length > CLASHES_SHOWN && (
+              <Button size="small" appearance="subtle" onClick={() => setAllClashes((v) => !v)}>
+                {allClashes ? 'Show fewer' : `Show all ${clashes.length}`}
+              </Button>
+            )}
+          </div>
+          <AnimatePresence initial={false}>
+            {(allClashes ? clashes : clashes.slice(0, CLASHES_SHOWN)).map((c) => (
+              <motion.div key={`${c.a.text}|${c.b.text}`} {...listItem} className={styles.clash}>
+                <Text size={200} className={styles.clashAbout}>{c.about.charAt(0).toUpperCase() + c.about.slice(1)}</Text>
+                {[c.a, c.b].map((side) => (
+                  <div key={side.asset_id + side.text} className={styles.side}>
+                    <Caption1 className={styles.sideFile} title={side.name}>{side.name}</Caption1>
+                    <Text size={200} className={styles.sideText}>{side.text}</Text>
+                  </div>
+                ))}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </section>
       )}
 
       {scopes === null ? (

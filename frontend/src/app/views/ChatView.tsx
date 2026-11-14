@@ -25,6 +25,8 @@ import { PrimnoxMark, STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
+import { AnimatePresence, motion } from 'motion/react';
+import { FADE, createFollower } from '../motionKit';
 import { ChatHome } from '../ChatHome';
 import { ComposerActions } from '../ComposerActions';
 import { HeardBar, MicButton, ReadAloudButton, useReadAloud, useVoiceInput, type VoiceMeta } from '../VoiceInput';
@@ -611,17 +613,30 @@ export function ChatView({
      scrolled up to read, which must not be yanked away from them. */
   const transcriptRef = useRef<HTMLDivElement>(null);
   const followEnd = useRef(true);
+  /* Streaming text is followed in one glide (motionKit's follower) rather
+     than a jump per word. Opening a chat still lands at its end at once.
+     While the glide runs, only a scroll UP is the person reading back. */
+  const follower = useRef<ReturnType<typeof createFollower> | null>(null);
+  const lastTop = useRef(0);
   const onTranscriptScroll = () => {
     const el = transcriptRef.current;
-    if (el) followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (!el) return;
+    const up = el.scrollTop < lastTop.current - 2;
+    lastTop.current = el.scrollTop;
+    if (follower.current?.running() && !up) return;
+    followEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (!followEnd.current) follower.current?.stop();
   };
   useLayoutEffect(() => {
     followEnd.current = true;
+    const el = transcriptRef.current;
+    follower.current?.stop();
+    follower.current = el ? createFollower(el, () => followEnd.current) : null;
+    follower.current?.jump();
   }, [state.id]);
   useLayoutEffect(() => {
-    const el = transcriptRef.current;
-    if (el && followEnd.current) el.scrollTop = el.scrollHeight;
-  }, [state.id, state.turns]);
+    if (followEnd.current) follower.current?.follow();
+  }, [state.turns]);
   /* Some of a turn arrives after its render: the run rows fetched afterwards,
      a footer that appears once the turn settles, an image that loads. Measured
      on a 14-turn chat, that left the view 56px short of the end. Follow those
@@ -630,8 +645,9 @@ export function ChatView({
   useEffect(() => {
     const el = transcriptRef.current;
     if (!el || typeof MutationObserver === 'undefined') return;
+    if (!follower.current) follower.current = createFollower(el, () => followEnd.current);
     const stick = () => {
-      if (followEnd.current) el.scrollTop = el.scrollHeight;
+      if (followEnd.current) follower.current?.follow();
     };
     const observer = new MutationObserver(stick);
     observer.observe(el, { childList: true, subtree: true, characterData: true });
@@ -1172,8 +1188,10 @@ export function ChatView({
   return (
     <div className={styles.frame}>
       {body}
+      <AnimatePresence>
       {contextOpen && !isHome && contextOverlay && (
-        <div className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true" />
+        <motion.div key="scrim" className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={FADE} />
       )}
       {contextOpen && !isHome && (
         <div className={contextOverlay ? styles.panelOverlay : undefined} style={contextOverlay ? undefined : { display: 'contents' }}>
@@ -1193,6 +1211,7 @@ export function ChatView({
           />
         </div>
       )}
+      </AnimatePresence>
       <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
       <TraceDialog turnId={traceTurn} onClose={() => setTraceTurn(null)} />
     </div>

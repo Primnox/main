@@ -34,6 +34,8 @@ import { api, type Reminder, type Todo, type TodoView } from '../../lib/crs';
 import { onReminderFired } from '../data/reminderEvents';
 import { LinkedItems } from '../LinkedItems';
 import { MicButton, useVoiceInput } from '../VoiceInput';
+import { AnimatePresence, motion } from 'motion/react';
+import { GLIDE, listItem, swap } from '../motionKit';
 
 const REFRESH_MS = 60_000;
 
@@ -54,6 +56,8 @@ const useStyles = makeStyles({
     marginBottom: tokens.spacingVerticalL,
   },
   quickTitle: { flex: '1 1 260px', minWidth: 0 },
+  // A tab's page; positioned so its rows' layout motion is measured from it.
+  page: { position: 'relative' },
   group: { marginBottom: tokens.spacingVerticalL },
   groupHead: {
     display: 'block',
@@ -371,9 +375,11 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
               <span>{col.label}</span>
               <span>{cards(col.id).length}</span>
             </div>
+            <AnimatePresence initial={false}>
             {cards(col.id).map((t) => (
+              <motion.div key={t.id} layoutId={`card-${t.id}`} layout="position" transition={GLIDE}
+                initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }}>
               <div
-                key={t.id}
                 className={styles.card}
                 draggable
                 onDragStart={(e) => {
@@ -400,7 +406,9 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
                   </Button>
                 </div>
               </div>
+              </motion.div>
             ))}
+            </AnimatePresence>
           </section>
         ))}
       </div>
@@ -408,7 +416,7 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
   };
 
   const row = (t: Todo, child = false) => (
-    <div key={t.id} className={mergeClasses(styles.row, child && styles.child)}>
+    <motion.div key={t.id} {...listItem} className={mergeClasses(styles.row, child && styles.child)}>
       <Checkbox
         checked={t.done}
         aria-label={t.done ? `Mark ${t.title} not done` : `Mark ${t.title} done`}
@@ -433,7 +441,7 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
       <Tooltip content="Delete" relationship="label">
         <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(t)} />
       </Tooltip>
-    </div>
+    </motion.div>
   );
 
   return (
@@ -523,6 +531,9 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
             {view === 'done' ? 'Nothing finished yet.' : view === 'open' ? 'No open tasks.' : 'Nothing due.'}
           </Body1>
         )}
+        {/* Each tab's page cross-fades in; within a page, a task that is
+            finished or deleted fades out while the rest glide into its place. */}
+        <motion.div key={view} {...swap} className={styles.page}>
         {view === 'board'
           ? board()
           : groups
@@ -531,10 +542,11 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
                   <Caption1 className={mergeClasses(styles.groupHead, g.name === 'Overdue' && styles.groupLate)}>
                     {g.name} · {g.items.filter((i) => !i.child).length}
                   </Caption1>
-                  {g.items.map((i) => row(i.task, i.child))}
+                  <AnimatePresence initial={false}>{g.items.map((i) => row(i.task, i.child))}</AnimatePresence>
                 </section>
               ))
-            : nest(tasks ?? []).map((i) => row(i.task, i.child))}
+            : <AnimatePresence initial={false}>{nest(tasks ?? []).map((i) => row(i.task, i.child))}</AnimatePresence>}
+        </motion.div>
       </div>
 
       <aside className={styles.side} aria-label="Reminders">
@@ -545,8 +557,9 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
             <Button appearance="subtle" icon={<AddRegular />} onClick={() => setReminderFor('new')} />
           </Tooltip>
         </div>
+        <AnimatePresence initial={false}>
         {alerts.map((r) => (
-          <div key={`a-${r.id}`} className={mergeClasses(styles.reminder, styles.reminderAlert)}>
+          <motion.div key={`a-${r.id}`} {...listItem} className={mergeClasses(styles.reminder, styles.reminderAlert)}>
             <div className={styles.reminderBody}>
               <Text weight="semibold">{r.text}</Text>
               <Caption1 className={styles.meta}>Went off {r.fired_at ? timeFmt.format(new Date(r.fired_at)) : ''}</Caption1>
@@ -559,11 +572,13 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
                 </Button>
               </div>
             </div>
-          </div>
+          </motion.div>
         ))}
+        </AnimatePresence>
         {reminders.length === 0 && alerts.length === 0 && <Body1 className={styles.empty}>No reminders set.</Body1>}
+        <AnimatePresence initial={false}>
         {reminders.map((r) => (
-          <div key={r.id} className={styles.reminder}>
+          <motion.div key={r.id} {...listItem} className={styles.reminder}>
             <div className={styles.reminderBody}>
               <Text weight="semibold">{r.text}</Text>
               <Caption1 className={styles.meta}>
@@ -575,8 +590,9 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
             <Tooltip content="Cancel reminder" relationship="label">
               <Button appearance="subtle" size="small" icon={<DismissRegular />} onClick={() => act(() => api.cancelReminder(r.id))} />
             </Tooltip>
-          </div>
+          </motion.div>
         ))}
+        </AnimatePresence>
       </aside>
 
       {editing && (

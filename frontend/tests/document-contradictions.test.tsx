@@ -30,9 +30,13 @@ describe('documents that disagree', () => {
     backend([{ scope: 'facts', label: 'What Primnox knows about you', kind: 'facts', nodes: 3 }]);
     render(<PrimnoxFluentProvider><KnowledgeGraph /></PrimnoxFluentProvider>);
     const list = await screen.findByRole('region', { name: 'Documents that disagree' });
-    expect(within(list).getByText('Contradiction: the budget of Atlas')).toBeInTheDocument();
-    expect(within(list).getByText('Atlas plan.docx: The budget for Atlas is $50,000.')).toBeInTheDocument();
-    expect(within(list).getByText('Board update.pdf: The budget for Atlas is $75,000.')).toBeInTheDocument();
+    expect(within(list).getByText('Your documents disagree on one thing')).toBeInTheDocument();
+    expect(within(list).getByText('The budget of Atlas')).toBeInTheDocument();
+    // Each file's name over what it says, side by side.
+    expect(within(list).getByText('Atlas plan.docx')).toBeInTheDocument();
+    expect(within(list).getByText('The budget for Atlas is $50,000.')).toBeInTheDocument();
+    expect(within(list).getByText('Board update.pdf')).toBeInTheDocument();
+    expect(within(list).getByText('The budget for Atlas is $75,000.')).toBeInTheDocument();
   });
 
   it('are not listed over an indexed folder or a conversation', async () => {

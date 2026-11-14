@@ -29,6 +29,8 @@ import {
 import { AddRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
 import { api, type MemoryList, type MemoryRow } from '../../lib/crs';
 import { FactList } from '../knowledge/FactList';
+import { motion } from 'motion/react';
+import { swap } from '../motionKit';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
@@ -203,6 +205,8 @@ export function MemoryView() {
         <Tab value="graph">Knowledge graph</Tab>
       </TabList>
 
+      {/* Each tab's page cross-fades in rather than swapping at once. */}
+      <motion.div key={tab} {...swap}>
       {tab === 'observed' && <FactList />}
       {tab === 'graph' && <KnowledgeGraph />}
 
@@ -331,6 +335,7 @@ export function MemoryView() {
       )}
       </>
       )}
+      </motion.div>
 
       <Dialog open={confirmWipe} onOpenChange={(_, d) => setConfirmWipe(d.open)}>
         <DialogSurface>

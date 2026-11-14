@@ -1,6 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { MotionGlobalConfig } from 'motion/react';
+
+/* Layout and presence motion (app/motionKit.tsx) is skipped in tests: an
+   item leaves the DOM when it is removed, as a test expects, rather than
+   after its exit animation. */
+MotionGlobalConfig.skipAnimations = true;
 
 /* Everything below is a jsdom gap, not a component concession.
    jsdom implements the DOM, not the whole browser: these four APIs are ones

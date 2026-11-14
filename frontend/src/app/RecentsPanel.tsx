@@ -40,6 +40,12 @@ import {
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
+import { AnimatePresence, motion } from 'motion/react';
+import { listItem } from './motionKit';
+
+/* A chat that moves to the top glides there, one removed fades out, and the
+ * rest close up, instead of the list redrawing in its new order at once. */
+const MotionListItem = motion.create(ListItem);
 
 const useStyles = makeStyles({
   /* No horizontal padding of its own: the drawer body already insets its
@@ -364,8 +370,10 @@ function ConvoList({
   const styles = useStyles();
   return (
     <List navigationMode="composite">
+      <AnimatePresence initial={false}>
       {rows.map((c) => (
-        <ListItem
+        <MotionListItem
+          {...listItem}
           key={c.id}
           value={c.id}
           onAction={() => onOpen(c.id)}
@@ -381,8 +389,9 @@ function ConvoList({
           <span role="gridcell" className={styles.convoCell}>
             <RowMenu conversation={c} actions={actions} />
           </span>
-        </ListItem>
+        </MotionListItem>
       ))}
+      </AnimatePresence>
     </List>
   );
 }
