@@ -85,7 +85,7 @@ def build_plan(topic: str, *, level: str = "beginner", sources: list[dict] | Non
 
     result = generate.generate_plan(
         topic, level=level, brief=brief, sources=sources, limits=limits,
-        call=call or oneshot.complete_json, on_plan=on_plan, on_beat=on_beat,
+        call=call or oneshot.complete_json_for_study, on_plan=on_plan, on_beat=on_beat,
         cancelled=cancelled, model=model, base_url=base_url)
 
     frames: list = []

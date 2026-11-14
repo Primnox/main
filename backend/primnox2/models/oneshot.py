@@ -8,8 +8,12 @@ budget before any JSON appears), and the context size Primnox uses for chat.
 Two things it does not trust. The `format` constraint narrows what the model
 writes but is not proof: output is parsed, unwrapped from a code fence if the
 model added one, and on failure the model is asked once to send valid JSON.
-And it is local only. These calls carry the learner's own material, so with
-no local model there is no call, rather than a quiet hop to a cloud provider.
+And it is local by default. These calls carry the learner's own material, so
+with no local model there is no call, rather than a quiet hop to a cloud
+provider. Study can use the active cloud model once the learner has said so
+(Settings key "study.cloud_ok", turned on from the Study screen): a build
+shipped without local models would otherwise have no way to write a lesson.
+That consent is Study's alone; other callers stay local.
 
 Errors come back as values (`JsonResult.error`), never as exceptions: a
 caller deciding between "repair", "fall back" and "give up" needs to branch
@@ -18,6 +22,7 @@ on the outcome, not catch it.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 import urllib.error
@@ -94,7 +99,8 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
         on_device = getattr(provider, "is_local", None)
         if not (on_device if isinstance(on_device, bool) else gateway.is_local_url(base_url)):
             return ("Study lessons are planned on a local model, and the active model is "
-                    "in the cloud. Choose a local model in Settings › Models.")
+                    "in the cloud. Let Study use it from the Study screen, or choose a "
+                    "local model in Settings › Models.")
     elif not gateway.is_local_url(base_url):
         return "Study lessons are planned on a local model, and that address isn't on this PC."
     root = base_url.rstrip("/")
@@ -104,11 +110,30 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
     return root, model
 
 
+def study_cloud_allowed() -> bool:
+    """Settings › "study.cloud_ok"; off unless the learner turned it on."""
+    return (os.getenv("PRIMNOX2_STUDY_CLOUD") or "off").strip().lower() == "on"
+
+
+def complete_json_for_study(messages: list[dict], schema: dict, **kw) -> JsonResult:
+    """Study's calls: the local model, or the active cloud model once allowed.
+    Local calls go through complete_json unchanged, so whatever stands in for
+    it (a test's fake model) sees exactly what it always did."""
+    if study_cloud_allowed():
+        return complete_json(messages, schema, allow_cloud=True, **kw)
+    return complete_json(messages, schema, **kw)
+
+
 def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,
-                  post: Callable[[str, dict, float], dict] | None = None) -> JsonResult:
+                  post: Callable[[str, dict, float], dict] | None = None,
+                  allow_cloud: bool = False, provider=None) -> JsonResult:
     started = time.monotonic()
+    if allow_cloud and not base_url:
+        cloud = provider or _cloud_provider()
+        if cloud is not None:
+            return _complete_in_cloud(cloud, model, messages, schema, started)
     target = _target(model, base_url)
     if isinstance(target, str):
         return JsonResult(None, target, "", 0, 0, model)
@@ -137,6 +162,43 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
             return JsonResult(data, None, raw, attempt, _ms(started), model)
         payload = {**payload, "messages": list(messages) + [
             {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]}
+    return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
+                      raw, 2, _ms(started), model)
+
+
+def _cloud_provider():
+    """The active provider when it is a real one off this machine, else None
+    (a local provider takes the native route below; echo answers nothing)."""
+    provider, _ = gateway.active_provider()
+    if isinstance(provider, gateway.EchoProvider):
+        return None
+    on_device = getattr(provider, "is_local", None)
+    if on_device if isinstance(on_device, bool) else gateway.is_local_url(getattr(provider, "base_url", "") or ""):
+        return None
+    return provider
+
+
+def _complete_in_cloud(provider, model: str | None, messages: list[dict], schema: dict,
+                       started: float) -> JsonResult:
+    """The same contract over a chat provider's own stream. Cloud APIs differ
+    in how (and whether) they constrain output to a schema, so the schema goes
+    in the instructions and the reply is held to it the same way as locally:
+    parsed, unwrapped, and repaired once."""
+    model = model or getattr(provider, "model", None)
+    shape = ("Reply with only a JSON object that matches this JSON Schema, with no "
+             "other text:\n" + json.dumps(schema, separators=(",", ":")))
+    ask = [{"role": "system", "content": shape}, *messages]
+    raw = ""
+    for attempt in (1, 2):
+        try:
+            raw = "".join(provider.stream(ask, model=model))
+        except Exception as e:  # a provider error is an outcome here, not a crash
+            return JsonResult(None, f"The cloud model didn't answer: {e}.", raw, attempt,
+                              _ms(started), model)
+        data = _parse(raw)
+        if data is not None:
+            return JsonResult(data, None, raw, attempt, _ms(started), model)
+        ask = [*ask, {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]
     return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
                       raw, 2, _ms(started), model)
 

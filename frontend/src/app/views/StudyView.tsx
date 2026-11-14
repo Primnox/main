@@ -241,6 +241,17 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
 
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => { api.models().then(setModels).catch(() => undefined); }, []);
+  /* Study writes lessons on a local model unless the learner has let it use
+     the cloud one ("study.cloud_ok"; models/oneshot.py). A build shipped
+     without local models has only the cloud, so this is the way in. */
+  const [cloudOk, setCloudOk] = useState(false);
+  useEffect(() => {
+    api.describeSettings().then((d) => setCloudOk((d.stored?.['study.cloud_ok'] || d.effective?.['study.cloud_ok']) === 'on')).catch(() => undefined);
+  }, []);
+  const allowCloud = useCallback(async () => {
+    const out = await api.writeSettings({ 'study.cloud_ok': 'on' });
+    if (!out.rejected?.['study.cloud_ok']) setCloudOk(true);
+  }, []);
 
   useEffect(() => {
     setJump(null);
@@ -358,12 +369,14 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
   /* The title bar carries the board's breadcrumb and the model chip. */
   const activeProfile = models?.profiles.find((p) => p.name === models.active) ?? null;
   const local = activeProfile ? onDeviceFor(activeProfile.kind, activeProfile.base_url) : false;
+  const needsModel = activeProfile ? !local && !cloudOk : false;
+  const cloudName = activeProfile && !local ? modelLabel(activeProfile.model) : null;
   useEffect(() => {
     if (!onTitle) return;
     const chip = activeProfile && (
       <span className={mergeClasses(s.modelChip, screen === 'home' && s.homeChip)}>
-        <span className={mergeClasses(s.modelDot, !local && s.modelDotWarn)} aria-hidden="true" />
-        {local ? `${modelLabel(activeProfile.model)} · on this PC` : 'Study needs a local model'}
+        <span className={mergeClasses(s.modelDot, needsModel && s.modelDotWarn)} aria-hidden="true" />
+        {local ? `${modelLabel(activeProfile.model)} · on this PC` : cloudOk ? `${modelLabel(activeProfile.model)} · cloud` : 'Study is set to local only'}
       </span>
     );
     onTitle(screen === 'home' ? (
@@ -399,7 +412,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     ));
     // goHome only reads setters and refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, vars, s, detail, crumbCourse, saveState]);
+  }, [onTitle, onSearch, screen, starting, detail?.title, activeProfile?.model, local, cloudOk, needsModel, vars, s, detail, crumbCourse, saveState]);
   useEffect(() => () => onTitle?.(null), [onTitle]);
 
   const objectsHere = useMemo(() => {
@@ -685,7 +698,9 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
         courses={courses}
         courseId={startCourse}
         onCourse={setStartCourse}
-        needsLocalModel={activeProfile ? !local : false}
+        needsLocalModel={needsModel}
+        cloudModel={cloudName}
+        onAllowCloud={allowCloud}
         onManageModels={onManageModels}
         builtIn={builtIn}
         busy={busy}
@@ -720,7 +735,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     middle = (
       <StatusCard
         busy
-        title="Your local model is planning this lesson"
+        title="Planning this lesson"
         body={`Usually a minute or two on this PC; steps appear here as they're written.${elapsed !== null ? ` ${elapsed} so far.` : ''}`}
         secondary={{ label: 'Stop', run: () => void removeLesson() }}
       />
@@ -729,7 +744,7 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
     middle = (
       <StatusCard
         title="This lesson couldn’t be written"
-        body={detail.reason ?? 'Your local model didn’t produce a lesson.'}
+        body={detail.reason ?? 'The model didn’t produce a lesson.'}
         action={{ label: 'Try again', run: () => void start({ topic: detail.topic, depth: detail.depth }) }}
       />
     );
@@ -795,7 +810,9 @@ export function StudyView({ onTitle, onSearch, homeSignal, onManageModels, incog
             rows={rows}
             recentAnswers={recentAnswers}
             continueDetail={contId && contId === detail?.id ? detail : contDetail}
-            needsLocalModel={activeProfile ? !local : false}
+            needsLocalModel={needsModel}
+            cloudModel={cloudName}
+            onAllowCloud={allowCloud}
             onManageModels={onManageModels}
             onOpen={openLesson}
             onNew={() => newLesson()}

@@ -542,7 +542,7 @@ export function StickyNote({
 
 /* ── starting a lesson ───────────────────────────────────────────────────── */
 export function StartLessonCard({
-  builtIn, busy, error, onStart, onCancel, needsLocalModel = false, onManageModels,
+  builtIn, busy, error, onStart, onCancel, needsLocalModel = false, cloudModel = null, onAllowCloud, onManageModels,
   courses = [], courseId = null, onCourse,
 }: {
   /* The courses a lesson can be started in, and the one chosen. */
@@ -551,6 +551,8 @@ export function StartLessonCard({
   onCourse?: (id: string | null) => void;
   /* The active model is in the cloud, and lessons are planned only on this PC. */
   needsLocalModel?: boolean;
+  cloudModel?: string | null;
+  onAllowCloud?: () => void;
   onManageModels?: () => void;
   builtIn: { key: string; title: string }[];
   busy: boolean;
@@ -569,7 +571,7 @@ export function StartLessonCard({
         <div className={s.startTitle}>Start a lesson</div>
         {onCancel && <button type="button" className={s.textBtn} onClick={onCancel}>Cancel</button>}
       </div>
-      <div className={s.startNote}>Your local model writes it, on this PC. Ask about anything; the topics below are drawn step by step.</div>
+      <div className={s.startNote}>Ask about anything; the topics below are drawn step by step.</div>
       <form className={s.startForm} onSubmit={(e) => { e.preventDefault(); if (topic.trim()) onStart({ topic, depth }); }}>
         <input
           ref={input}
@@ -604,7 +606,8 @@ export function StartLessonCard({
       {error && <div className={s.error} role="alert">{error}</div>}
       {needsLocalModel && (
         <div className={s.needsModel} role="note">
-          <span>Lessons are written by a model on this PC, and the one you have selected runs in the cloud.</span>
+          <span>Lessons are written on this PC unless you let Study use {cloudModel ?? 'the selected model'}, which runs in the cloud.</span>
+          {onAllowCloud && <button type="button" className={s.secondary} onClick={onAllowCloud}>Use {cloudModel ?? 'it'} for Study</button>}
           {onManageModels && <button type="button" className={s.secondary} onClick={onManageModels}>Choose a local model</button>}
         </div>
       )}

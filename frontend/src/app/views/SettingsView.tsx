@@ -11,7 +11,6 @@ import {
   Text,
   Title1,
   Title2,
-  Title3,
   makeStyles,
   mergeClasses,
   tokens,
@@ -77,10 +76,35 @@ const DANGER_COLOR: Record<string, 'success' | 'warning' | 'danger' | 'informati
 
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%' },
-  nav: { width: '220px', flex: 'none', padding: tokens.spacingHorizontalM, borderRight: `1px solid ${tokens.colorNeutralStroke1}` },
-  tabs: { marginTop: tokens.spacingVerticalM },
+  /* On the page frame's lines (PageFrame.tsx): the same top inset, and
+     titles on a 40px line, so "Settings" and the tab's own title sit level
+     with each other and with every other page's title. */
+  nav: {
+    width: '220px',
+    flex: 'none',
+    overflowY: 'auto',
+    boxSizing: 'border-box',
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalM}`,
+    borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  navTitle: {
+    display: 'block',
+    margin: 0,
+    padding: `0 ${tokens.spacingHorizontalS}`,
+    fontSize: tokens.fontSizeBase500,
+    lineHeight: '40px',
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  tabs: { marginTop: tokens.spacingVerticalS },
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
-  inner: { maxWidth: '980px', padding: tokens.spacingHorizontalXXL },
+  inner: {
+    maxWidth: '880px',
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXXXL}`,
+    // Every tab opens with a Title2 naming it.
+    '& .fui-Title2': { display: 'block', fontSize: tokens.fontSizeBase600, lineHeight: '40px' },
+    '@media (max-width: 720px)': { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}` },
+  },
   themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
   themeCard: {
     flex: 1,
@@ -163,7 +187,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   return (
     <div className={styles.root}>
       <div className={styles.nav}>
-        <Title3>Settings</Title3>
+        <h1 className={styles.navTitle}>Settings</h1>
         <TabList vertical selectedValue={tab} onTabSelect={(_, data) => setTab(data.value as SettingsTab)} className={styles.tabs}>
           {SETTINGS_TABS.map((t) => (
             <Tab key={t} value={t}>

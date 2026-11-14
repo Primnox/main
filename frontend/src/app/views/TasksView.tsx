@@ -22,8 +22,6 @@ import {
   TabList,
   Text,
   Textarea,
-  Title2,
-  Title3,
   Tooltip,
   makeStyles,
   mergeClasses,
@@ -36,26 +34,27 @@ import { LinkedItems } from '../LinkedItems';
 import { MicButton, useVoiceInput } from '../VoiceInput';
 import { AnimatePresence, motion } from 'motion/react';
 import { GLIDE, listItem, swap } from '../motionKit';
+import { usePageFrame } from '../PageFrame';
 
 const REFRESH_MS = 60_000;
 
 const useStyles = makeStyles({
-  root: { display: 'flex', height: '100%', minHeight: 0 },
-  main: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalS },
   spacer: { flex: 1 },
   notice: { marginBottom: tokens.spacingVerticalM },
   hint: { color: tokens.colorNeutralForeground3, display: 'block', marginBottom: tokens.spacingVerticalM },
   tabs: { marginBottom: tokens.spacingVerticalS },
   lists: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, marginBottom: tokens.spacingVerticalM },
+  /* One line, like the composer: no field labels stacked over the inputs
+     (they made adding a task look like filling in a form). */
   quick: {
     display: 'flex',
     flexWrap: 'wrap',
     gap: tokens.spacingHorizontalS,
-    alignItems: 'flex-end',
+    alignItems: 'center',
     marginBottom: tokens.spacingVerticalL,
   },
   quickTitle: { flex: '1 1 260px', minWidth: 0 },
+  quickDue: { width: '150px' },
   // A tab's page; positioned so its rows' layout motion is measured from it.
   page: { position: 'relative' },
   group: { marginBottom: tokens.spacingVerticalL },
@@ -73,6 +72,13 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXS}`,
     borderRadius: tokens.borderRadiusMedium,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    /* Remind and Delete wait until the row is pointed at or focused, as the
+       sidebar's row menus do: a column of alarm and bin icons down every row
+       outweighed the tasks. On a touch screen there is no hover, so they stay. */
+    '& .row-act': { opacity: 0, transitionProperty: 'opacity', transitionDuration: tokens.durationFaster },
+    ':hover .row-act': { opacity: 1 },
+    ':focus-within .row-act': { opacity: 1 },
+    '@media (hover: none)': { '& .row-act': { opacity: 1 } },
   },
   rowBody: {
     flex: 1,
@@ -93,17 +99,6 @@ const useStyles = makeStyles({
   meta: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
   late: { color: tokens.colorPaletteRedForeground1 },
   empty: { color: tokens.colorNeutralForeground3 },
-  side: {
-    width: '320px',
-    flex: 'none',
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
-    padding: tokens.spacingHorizontalL,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    overflowY: 'auto',
-    backgroundColor: tokens.colorNeutralBackground2,
-  },
   reminder: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -232,6 +227,7 @@ export function nest(list: Todo[]): { task: Todo; child: boolean }[] {
 
 export function TasksView({ focus }: { focus?: { id: string; n: number } | null } = {}) {
   const styles = useStyles();
+  const frame = usePageFrame();
   const [view, setView] = useState<TodoView | 'board'>('open');
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<Column | null>(null);
@@ -436,23 +432,23 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
         )}
       </button>
       <Tooltip content="Remind me" relationship="label">
-        <Button appearance="subtle" size="small" icon={<ClockAlarmRegular />} onClick={() => setReminderFor(t)} />
+        <Button className="row-act" appearance="subtle" size="small" icon={<ClockAlarmRegular />} onClick={() => setReminderFor(t)} />
       </Tooltip>
       <Tooltip content="Delete" relationship="label">
-        <Button appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(t)} />
+        <Button className="row-act" appearance="subtle" size="small" icon={<DeleteRegular />} onClick={() => remove(t)} />
       </Tooltip>
     </motion.div>
   );
 
   return (
-    <div className={styles.root}>
-      <div className={styles.main}>
-        <div className={styles.header}>
-          <Title2>Tasks</Title2>
+    <div className={frame.split}>
+      <div className={frame.scroller}>
+      <div className={mergeClasses(frame.column, frame.narrowColumn)}>
+        <div className={frame.header}>
+          <h1 className={frame.title}>Tasks</h1>
           {tasks === null && <Spinner size="tiny" />}
-          <div className={styles.spacer} />
         </div>
-        <Caption1 className={styles.hint}>
+        <Caption1 className={frame.intro}>
           Ask Primnox in a chat ("add finish the essay for Friday", "remind me at 6 to call mum") or add them here.
         </Caption1>
 
@@ -513,13 +509,18 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
               add();
             }}
           >
-            <Field label="New task" className={styles.quickTitle}>
-              <Input value={title} onChange={(_, d) => setTitle(d.value)} placeholder="e.g. Finish DBMS assignment" />
-            </Field>
+            <Input
+              className={styles.quickTitle}
+              aria-label="New task"
+              contentBefore={<AddRegular />}
+              value={title}
+              onChange={(_, d) => setTitle(d.value)}
+              placeholder="e.g. Finish DBMS assignment"
+            />
             <MicButton phase={voice.phase} onClick={voice.toggle} />
-            <Field label="Due">
-              <Input type="date" value={due} onChange={(_, d) => setDue(d.value)} />
-            </Field>
+            <Tooltip content="Due date (optional)" relationship="description">
+              <Input className={styles.quickDue} aria-label="Due" type="date" value={due} onChange={(_, d) => setDue(d.value)} />
+            </Tooltip>
             <Button type="submit" appearance="primary" icon={<AddRegular />} disabled={!title.trim() || adding}>
               Add
             </Button>
@@ -548,11 +549,11 @@ export function TasksView({ focus }: { focus?: { id: string; n: number } | null 
             : <AnimatePresence initial={false}>{nest(tasks ?? []).map((i) => row(i.task, i.child))}</AnimatePresence>}
         </motion.div>
       </div>
+      </div>
 
-      <aside className={styles.side} aria-label="Reminders">
-        <div className={styles.header}>
-          <Title3>Reminders</Title3>
-          <div className={styles.spacer} />
+      <aside className={frame.side} aria-label="Reminders">
+        <div className={frame.sideHeader}>
+          <h2 className={frame.sideTitle}>Reminders</h2>
           <Tooltip content="New reminder" relationship="label">
             <Button appearance="subtle" icon={<AddRegular />} onClick={() => setReminderFor('new')} />
           </Tooltip>

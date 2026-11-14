@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { ShieldCheckmarkFilled, ShieldProhibitedRegular, ShieldTaskRegular } from '@fluentui/react-icons';
+import { Caption1, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
+import { ShieldCheckmarkFilled, ShieldDismissRegular, ShieldTaskRegular } from '@fluentui/react-icons';
 import { onDeviceFor } from '@primnox/ui';
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
-  badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
-  on: { color: tokens.colorPaletteGreenForeground1 },
-  off: { color: tokens.colorPaletteRedForeground1 },
-  local: { color: tokens.colorNeutralForeground3 },
+  /* Quiet in every state: the words carry the meaning and the icon's colour
+     confirms it. "Not protected" in red sat in the composer of every new
+     install (the mirror starts off), reading as an error before anything had
+     been typed. Off is a setting, not a fault. */
+  badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, color: tokens.colorNeutralForeground3 },
+  onIcon: { display: 'flex', color: tokens.colorPaletteGreenForeground1 },
+  icon: { display: 'flex' },
 });
 
 type State =
@@ -40,7 +43,7 @@ export function PrivacyBadge() {
        flag, not from settings' provider.active_profile — that key goes stale
        (it read "OmniRoute" here while Ollama was serving every turn) and a
        badge built on it reported protection for unscrubbed turns. */
-    Promise.all([api.models(), api.settings()])
+    Promise.all([api.models(), api.describeSettings()])
       .then(([m, s]) => {
         if (!live) return;
         const active = (m.profiles ?? []).find((p: any) => p.active);
@@ -49,7 +52,11 @@ export function PrivacyBadge() {
           setState({ kind: 'local', profile: name });
           return;
         }
-        setState({ kind: s.stored?.['privacy.mirror_enabled'] === 'on' ? 'on' : 'off', profile: name });
+        /* What is in force: a stored choice, else its variable, else the
+           default (on). Reading only the stored value reported "off" on every
+           install that had never touched the setting, while the mirror ran. */
+        const mirror = s.stored?.['privacy.mirror_enabled'] || s.effective?.['privacy.mirror_enabled'] || s.defaults?.['privacy.mirror_enabled'] || 'on';
+        setState({ kind: mirror === 'on' ? 'on' : 'off', profile: name });
       })
       .catch(() => {
         // Unknown is not "off". Saying nothing is honest; claiming protection
@@ -66,8 +73,10 @@ export function PrivacyBadge() {
   if (state.kind === 'local') {
     return (
       <Tooltip content={`${state.profile} runs on this device — nothing is sent out`} relationship="label">
-        <span className={mergeClasses(styles.badge, styles.local)}>
-          <ShieldTaskRegular fontSize={14} />
+        <span className={styles.badge}>
+          <span className={styles.icon}>
+            <ShieldTaskRegular fontSize={14} />
+          </span>
           <Caption1>On device</Caption1>
         </span>
       </Tooltip>
@@ -80,13 +89,15 @@ export function PrivacyBadge() {
       content={
         on
           ? `Personal details are replaced before anything reaches ${state.profile}`
-          : `Privacy Mirror is off — messages reach ${state.profile} unchanged`
+          : `Privacy Mirror is off: messages reach ${state.profile} unchanged. Turn it on in Settings, Privacy.`
       }
       relationship="label"
     >
-      <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
-        {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
-        <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>
+      <span className={styles.badge}>
+        <span className={on ? styles.onIcon : styles.icon}>
+          {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldDismissRegular fontSize={14} />}
+        </span>
+        <Caption1>{on ? 'Protected' : 'Mirror off'}</Caption1>
       </span>
     </Tooltip>
   );

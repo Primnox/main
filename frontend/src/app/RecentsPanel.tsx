@@ -54,7 +54,7 @@ const useStyles = makeStyles({
   root: {
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalXS,
+    gap: tokens.spacingVerticalXXS,
     padding: `${tokens.spacingVerticalS} 0`,
   },
   /* Actions in the rail read as rows of the same list as the destinations:
@@ -68,14 +68,14 @@ const useStyles = makeStyles({
     // rendered component, so icons and labels line up down the whole rail.
     paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`,
     fontWeight: tokens.fontWeightRegular,
-    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL },
+    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalM },
   },
   groupLabel: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXS,
-    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXS}`,
-    fontSize: tokens.fontSizeBase300,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXXS}`,
+    fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightRegular,
     color: tokens.colorNeutralForeground3,
   },
@@ -85,11 +85,11 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
     width: '100%',
-    minHeight: '38px',
+    minHeight: '32px',
     padding: `0 ${tokens.spacingHorizontalMNudge}`,
     borderRadius: tokens.borderRadiusMedium,
     textAlign: 'left',
-    fontSize: tokens.fontSizeBase400,
+    fontSize: tokens.fontSizeBase300,
     color: tokens.colorNeutralForeground2,
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
@@ -100,10 +100,12 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
-    minHeight: '38px',
+    // A chat is a line of text, not a destination: shorter than the NavItems
+    // above, so a dozen fit rather than three.
+    minHeight: '32px',
     padding: `0 ${tokens.spacingHorizontalXXS} 0 ${tokens.spacingHorizontalMNudge}`,
     borderRadius: tokens.borderRadiusMedium,
-    fontSize: tokens.fontSizeBase400,
+    fontSize: tokens.fontSizeBase300,
     color: tokens.colorNeutralForeground1,
     cursor: 'pointer',
     ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
@@ -197,10 +199,12 @@ export function RecentsPanel({
   const [deleting, setDeleting] = useState<Conversation | null>(null);
   const [archivedOpen, setArchivedOpen] = useState(false);
 
-  /* A chat nobody has written in is not listed unless it is the one open —
-     New chat reuses it, so a row for it is only ever an empty "New Chat". */
+  /* A chat nobody has written in is not listed: New chat reuses it, so a row
+     for it is only ever an empty "New Chat" over the home screen. The open
+     one is listed as soon as it has a message, before the list catches up. */
+  const openHasTurns = chat.state.turns.length > 0;
   const filtered = (conversations as Conversation[]).filter(
-    (c) => (c.turn_count ?? 1) > 0 || c.id === activeConversationId,
+    (c) => (c.turn_count ?? 1) > 0 || (c.id === activeConversationId && openHasTurns),
   );
 
   const pinned = filtered.filter((c) => c.pinned_at);

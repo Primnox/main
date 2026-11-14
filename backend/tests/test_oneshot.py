@@ -124,3 +124,84 @@ def test_an_explicit_cloud_address_is_refused():
     result = oneshot.complete_json([{"role": "user", "content": "hi"}], SCHEMA, model="m",
                                    base_url="https://api.example.com", post=post)
     assert not result.ok and post.calls == []
+
+
+# ── Study's cloud consent ───────────────────────────────────────────────────
+class CloudChat:
+    """A cloud chat provider: what it was asked, and replies in order."""
+    base_url = "https://api.example.com/v1"
+    is_local = False
+    model = "big-model"
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.asked = []
+
+    def stream(self, messages, model=None, **_):
+        self.asked.append((messages, model))
+        reply = self.replies.pop(0) if len(self.replies) > 1 else self.replies[0]
+        yield from (reply[:5], reply[5:])
+
+
+def _study(monkeypatch, provider, consent):
+    monkeypatch.setattr(oneshot.gateway, "active_provider", lambda: (provider, provider.model))
+    if consent:
+        monkeypatch.setenv("PRIMNOX2_STUDY_CLOUD", "on")
+    else:
+        monkeypatch.delenv("PRIMNOX2_STUDY_CLOUD", raising=False)
+    return oneshot.complete_json_for_study([{"role": "user", "content": "plan binary search"}], SCHEMA)
+
+
+def test_study_stays_local_until_the_learner_allows_the_cloud(monkeypatch):
+    cloud = CloudChat('{"say": "x"}')
+    result = _study(monkeypatch, cloud, consent=False)
+    assert not result.ok and "Let Study use it" in result.error
+    assert cloud.asked == []
+
+
+def test_once_allowed_study_uses_the_active_cloud_model_with_the_schema_in_the_instructions(monkeypatch):
+    cloud = CloudChat('{"say": "Halve the range."}')
+    result = _study(monkeypatch, cloud, consent=True)
+    assert result.ok and result.data == {"say": "Halve the range."}
+    messages, model = cloud.asked[0]
+    assert model == "big-model"
+    assert messages[0]["role"] == "system" and '"required":["say"]' in messages[0]["content"]
+    assert messages[-1]["content"] == "plan binary search"
+
+
+def test_a_cloud_reply_that_is_not_json_is_repaired_once(monkeypatch):
+    cloud = CloudChat("Sure! Here you go.", '```json\n{"say": "ok"}\n```')
+    result = _study(monkeypatch, cloud, consent=True)
+    assert result.ok and result.attempts == 2
+    assert cloud.asked[1][0][-1]["content"] == oneshot.REPAIR_PROMPT
+
+
+def test_a_cloud_error_comes_back_as_a_value(monkeypatch):
+    class Down(CloudChat):
+        def stream(self, messages, model=None, **_):
+            raise OSError("connection refused")
+            yield  # pragma: no cover
+    result = _study(monkeypatch, Down(), consent=True)
+    assert not result.ok and "cloud model didn't answer" in result.error
+
+
+def test_study_consent_does_not_reach_other_callers(monkeypatch):
+    """The consent is Study's: drift's judge and anything else calling
+    complete_json directly stays local whatever the setting says."""
+    cloud = CloudChat('{"say": "x"}')
+    monkeypatch.setattr(oneshot.gateway, "active_provider", lambda: (cloud, cloud.model))
+    monkeypatch.setenv("PRIMNOX2_STUDY_CLOUD", "on")
+    result = oneshot.complete_json([{"role": "user", "content": "hi"}], SCHEMA, post=FakePost('{"say": "x"}'))
+    assert not result.ok and cloud.asked == []
+
+
+def test_a_local_model_is_still_used_natively_when_the_cloud_is_allowed(monkeypatch):
+    class Local:
+        base_url = "http://127.0.0.1:11434/v1"
+        is_local = True
+        model = "gemma4:26b"
+    monkeypatch.setattr(oneshot.gateway, "active_provider", lambda: (Local(), "gemma4:26b"))
+    monkeypatch.setenv("PRIMNOX2_STUDY_CLOUD", "on")
+    post = FakePost('{"say": "x"}')
+    result = oneshot.complete_json_for_study([{"role": "user", "content": "hi"}], SCHEMA, post=post)
+    assert result.ok and post.calls[0][0].endswith("/api/chat")

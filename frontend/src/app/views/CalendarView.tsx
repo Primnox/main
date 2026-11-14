@@ -20,8 +20,6 @@ import {
   Switch,
   Text,
   Textarea,
-  Title2,
-  Title3,
   Tooltip,
   makeStyles,
   mergeClasses,
@@ -37,6 +35,7 @@ import {
 } from '@fluentui/react-icons';
 import { api, type CalendarEvent, type CalendarEventInput, type Todo } from '../../lib/crs';
 import { LinkedItems } from '../LinkedItems';
+import { usePageFrame } from '../PageFrame';
 
 /* "Remind me" choices for an event, in minutes before it starts. */
 const REMIND_OPTIONS: [string, string][] = [
@@ -48,9 +47,6 @@ const MAX_CHIPS = 3;
 const DAY_MS = 86_400_000;
 
 const useStyles = makeStyles({
-  root: { display: 'flex', height: '100%', minHeight: 0 },
-  main: { flex: 1, minWidth: 0, padding: tokens.spacingHorizontalXXL, overflowY: 'auto' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalM },
   label: { minWidth: '11ch' },
   spacer: { flex: 1 },
   notice: { marginBottom: tokens.spacingVerticalM },
@@ -136,18 +132,6 @@ const useStyles = makeStyles({
   },
   sideSection: { marginTop: tokens.spacingVerticalM, color: tokens.colorNeutralForeground3, fontWeight: tokens.fontWeightSemibold },
   taskItem: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS },
-  side: {
-    width: '320px',
-    flex: 'none',
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
-    padding: tokens.spacingHorizontalL,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    overflowY: 'auto',
-    backgroundColor: tokens.colorNeutralBackground2,
-  },
-  sideHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   item: {
     display: 'flex',
     flexDirection: 'column',
@@ -242,6 +226,7 @@ export function CalendarView({ onConnectGoogle, focus }: {
   focus?: { date: string; n: number } | null;
 }) {
   const styles = useStyles();
+  const frame = usePageFrame();
   const today = startOfDay(new Date());
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date>(today);
@@ -357,18 +342,19 @@ export function CalendarView({ onConnectGoogle, focus }: {
   const selectedTasks = tasksByDay.get(dateKey(selected)) ?? [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.main}>
-        <div className={styles.header}>
+    <div className={frame.split}>
+      <div className={frame.scroller}>
+      <div className={frame.column}>
+        <div className={frame.header}>
+          <h1 className={mergeClasses(frame.title, styles.label)}>{label}</h1>
+          {events === null && <Spinner size="tiny" />}
           <Tooltip content="Previous month" relationship="label">
             <Button appearance="subtle" icon={<ChevronLeftRegular />} onClick={() => move(-1)} />
           </Tooltip>
           <Tooltip content="Next month" relationship="label">
             <Button appearance="subtle" icon={<ChevronRightRegular />} onClick={() => move(1)} />
           </Tooltip>
-          <Title2 className={styles.label}>{label}</Title2>
-          {events === null && <Spinner size="tiny" />}
-          <div className={styles.spacer} />
+          <div className={frame.spacer} />
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
@@ -393,7 +379,7 @@ export function CalendarView({ onConnectGoogle, focus }: {
           </MessageBar>
         )}
         {google && !google.connected && (
-          <Caption1 className={styles.hint}>
+          <Caption1 className={frame.intro}>
             Showing Primnox's calendar. Events you or Primnox add in a chat appear here.{' '}
             {onConnectGoogle && <Link onClick={onConnectGoogle}>Connect Google Calendar</Link>}
           </Caption1>
@@ -479,10 +465,11 @@ export function CalendarView({ onConnectGoogle, focus }: {
           })}
         </div>
       </div>
+      </div>
 
-      <aside className={styles.side} aria-label="Selected day">
-        <div className={styles.sideHead}>
-          <Title3>{dayFmt.format(selected)}</Title3>
+      <aside className={frame.side} aria-label="Selected day">
+        <div className={frame.sideHeader}>
+          <h2 className={frame.sideTitle}>{dayFmt.format(selected)}</h2>
           <Tooltip content="Add an event on this day" relationship="label">
             <Button appearance="subtle" icon={<AddRegular />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>

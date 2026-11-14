@@ -48,6 +48,7 @@ ENV_KEYS = {
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
     "computer.let_go_on_mouse": "PRIMNOX2_LET_GO_ON_MOUSE",
     "computer.record_footage": "PRIMNOX2_RECORD_FOOTAGE",
+    "study.cloud_ok": "PRIMNOX2_STUDY_CLOUD",
     # Where recordings are transcribed when this build has no speech models
     # (voice/cloud.py). Empty uses the chat provider's own address.
     "voice.cloud_url": "PRIMNOX2_VOICE_CLOUD_URL",
@@ -94,6 +95,10 @@ ALLOWED = {
     # Off by default: it records the whole screen, not just the window handed
     # over (computer/footage.py).
     "computer.record_footage": {"on", "off"},
+    # Off by default: Study's calls carry the learner's own course material,
+    # so they go to a cloud model only once the learner has said so, from the
+    # Study screen (models/oneshot.py, complete_json_for_study).
+    "study.cloud_ok": {"on", "off"},
     "voice.cloud_protocol": {"transcriptions", "chat-audio"},
 }
 
@@ -269,6 +274,7 @@ def describe() -> dict:
         "assets.version_retention": "keep",
         "computer.let_go_on_mouse": "on",
         "computer.record_footage": "off",
+        "study.cloud_ok": "off",
     }
 
     return {

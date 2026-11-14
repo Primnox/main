@@ -20,26 +20,26 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import {
-  Book24Filled,
-  Book24Regular,
-  BrainCircuit24Filled,
-  BrainCircuit24Regular,
-  CalendarLtr24Filled,
-  CalendarLtr24Regular,
-  ChatAdd24Regular,
+  Book20Filled,
+  Book20Regular,
+  BrainCircuit20Filled,
+  BrainCircuit20Regular,
+  CalendarLtr20Filled,
+  CalendarLtr20Regular,
+  ChatAdd20Regular,
   ChevronDown20Regular,
-  Folder24Filled,
-  Folder24Regular,
-  HatGraduation24Filled,
-  HatGraduation24Regular,
-  Note24Filled,
-  Note24Regular,
+  Folder20Filled,
+  Folder20Regular,
+  HatGraduation20Filled,
+  HatGraduation20Regular,
+  Note20Filled,
+  Note20Regular,
   PanelLeftContract20Regular,
   PanelLeftExpand20Regular,
-  Search24Regular,
+  Search20Regular,
   SettingsRegular,
-  TaskListLtr24Filled,
-  TaskListLtr24Regular,
+  TaskListLtr20Filled,
+  TaskListLtr20Regular,
   bundleIcon,
 } from '@fluentui/react-icons';
 import { PrimnoxMark } from './PrimnoxMark';
@@ -56,16 +56,16 @@ import { PrimnoxMark } from './PrimnoxMark';
  * are actions, not places, so they stay out of the NavItem selection model —
  * but they are drawn as rows of the same list, as in the reference.
  *
- * Icons are the sized 24px set. The unsized icons are 1em, so inside a NavItem
+ * Icons are the sized 20px set. The unsized icons are 1em, so inside a NavItem
  * they took the text size and read as specks beside the button icons.
  */
-const Folder = bundleIcon(Folder24Filled, Folder24Regular);
-const Note = bundleIcon(Note24Filled, Note24Regular);
-const CalendarLtr = bundleIcon(CalendarLtr24Filled, CalendarLtr24Regular);
-const Book = bundleIcon(Book24Filled, Book24Regular);
-const HatGraduation = bundleIcon(HatGraduation24Filled, HatGraduation24Regular);
-const BrainCircuit = bundleIcon(BrainCircuit24Filled, BrainCircuit24Regular);
-const TaskList = bundleIcon(TaskListLtr24Filled, TaskListLtr24Regular);
+const Folder = bundleIcon(Folder20Filled, Folder20Regular);
+const Note = bundleIcon(Note20Filled, Note20Regular);
+const CalendarLtr = bundleIcon(CalendarLtr20Filled, CalendarLtr20Regular);
+const Book = bundleIcon(Book20Filled, Book20Regular);
+const HatGraduation = bundleIcon(HatGraduation20Filled, HatGraduation20Regular);
+const BrainCircuit = bundleIcon(BrainCircuit20Filled, BrainCircuit20Regular);
+const TaskList = bundleIcon(TaskListLtr20Filled, TaskListLtr20Regular);
 
 export type RailView = 'chats' | 'projects' | 'study' | 'memory' | 'notes' | 'tasks' | 'calendar' | 'library';
 
@@ -88,8 +88,11 @@ const SECTIONS: { heading: string; items: { view: RailView; label: string; icon:
 ];
 
 const useStyles = makeStyles({
-  drawer: { width: '296px', height: '100%', flexShrink: 0 },
-  drawerCollapsed: { width: '68px' },
+  /* Background2, the theme's "rail, side panels" plane. Fluent's NavDrawer
+     paints Background4 by default, the raised/hover plane, which made the rail
+     the brightest surface in the app, brighter than the cards. */
+  drawer: { width: '272px', height: '100%', flexShrink: 0, backgroundColor: tokens.colorNeutralBackground2 },
+  drawerCollapsed: { width: '60px' },
   // NavDrawerHeader lays its children out as a column by default.
   header: {
     display: 'flex',
@@ -102,7 +105,7 @@ const useStyles = makeStyles({
   /* The reference sets the name as a letter-spaced wordmark, not as a label. */
   wordmark: {
     flex: 1,
-    fontSize: tokens.fontSizeBase400,
+    fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightRegular,
     letterSpacing: '0.38em',
     textTransform: 'uppercase',
@@ -111,19 +114,21 @@ const useStyles = makeStyles({
   },
   /* One row geometry for every item in the rail — NavItems and the action rows
      alike — so icons and labels form one column. */
+  /* Fluent's own row (40px, 20px icon, 14px text). At 48/24/16 the rail
+     outweighed the page it navigates, and left room for two or three chats. */
   item: {
-    minHeight: '48px',
-    fontSize: tokens.fontSizeBase400,
+    minHeight: '40px',
+    fontSize: tokens.fontSizeBase300,
   },
   action: {
     width: '100%',
-    minHeight: '48px',
+    minHeight: '40px',
     justifyContent: 'flex-start',
     // NavItem's own inset (10px) less the button's 1px border.
     paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`,
-    fontSize: tokens.fontSizeBase400,
+    fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightRegular,
-    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalL, fontSize: '24px', width: '24px', height: '24px' },
+    '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalM, fontSize: '20px', width: '20px', height: '20px' },
   },
   /* New chat carries the reference's selected-looking surface: it is where the
      rail starts, and the one action that is always available. */
@@ -196,7 +201,7 @@ export function FluentRail({
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
-          <PrimnoxMark size={26} />
+          <PrimnoxMark size={24} />
           {onToggleCollapsed && (
             <Tooltip content="Show sidebar" relationship="label">
               <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={onToggleCollapsed} aria-label="Show sidebar" />
@@ -206,11 +211,11 @@ export function FluentRail({
         <NavDrawerBody>
           <div className={styles.collapsedActions}>
             <Tooltip content="New chat" relationship="label">
-              <Button appearance="subtle" size="large" icon={<ChatAdd24Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" />
+              <Button appearance="subtle" size="large" icon={<ChatAdd20Regular className={styles.newChatIcon} />} onClick={onNewChat} aria-label="New chat" />
             </Tooltip>
             {onSearch && (
               <Tooltip content="Search" relationship="label">
-                <Button appearance="subtle" size="large" icon={<Search24Regular />} onClick={onSearch} aria-label="Search" />
+                <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onSearch} aria-label="Search" />
               </Tooltip>
             )}
           </div>
@@ -246,7 +251,7 @@ export function FluentRail({
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
       <NavDrawerHeader className={styles.header}>
-        <PrimnoxMark size={30} />
+        <PrimnoxMark size={26} />
         <span className={styles.wordmark}>Primnox</span>
         {onToggleCollapsed && (
           <Tooltip content="Collapse sidebar" relationship="label">
@@ -259,14 +264,14 @@ export function FluentRail({
         <div className={styles.actions}>
           <Button
             appearance="subtle"
-            icon={<ChatAdd24Regular className={styles.newChatIcon} />}
+            icon={<ChatAdd20Regular className={styles.newChatIcon} />}
             onClick={onNewChat}
             className={mergeClasses(styles.action, styles.newChat)}
           >
             New chat
           </Button>
           {onSearch && (
-            <Button appearance="subtle" icon={<Search24Regular />} onClick={onSearch} className={styles.action}>
+            <Button appearance="subtle" icon={<Search20Regular />} onClick={onSearch} className={styles.action}>
               Search
             </Button>
           )}

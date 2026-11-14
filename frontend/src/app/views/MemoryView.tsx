@@ -21,9 +21,9 @@ import {
   TabList,
   Text,
   Textarea,
-  Title2,
   Tooltip,
   makeStyles,
+  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { AddRegular, CheckmarkRegular, DeleteRegular, DismissRegular, EditRegular } from '@fluentui/react-icons';
@@ -32,13 +32,11 @@ import { FactList } from '../knowledge/FactList';
 import { motion } from 'motion/react';
 import { swap } from '../motionKit';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
+import { usePageFrame } from '../PageFrame';
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%', maxWidth: '880px' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
-  headerSpacer: { flex: 1 },
   intro: {
     color: tokens.colorNeutralForeground3,
     display: 'block',
@@ -92,6 +90,7 @@ const PROVENANCE_LABEL: Record<string, string> = {
  */
 export function MemoryView() {
   const styles = useStyles();
+  const frame = usePageFrame();
   const [data, setData] = useState<MemoryList | null>(null);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
@@ -173,15 +172,15 @@ export function MemoryView() {
   const memories: MemoryRow[] = data?.memories ?? [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Memory</Title2>
+    <div className={mergeClasses(frame.page, frame.narrowPage)}>
+      <div className={frame.header}>
+        <h1 className={frame.title}>Memory</h1>
         {data && (
-          <Caption1 className={styles.meta}>
+          <Caption1 className={frame.meta}>
             {data.stats.total} kept{data.stats.forgotten ? ` · ${data.stats.forgotten} forgotten` : ''}
           </Caption1>
         )}
-        <div className={styles.headerSpacer} />
+        <div className={frame.spacer} />
         {tab === 'memories' && (
           <>
             <SearchBox placeholder="Search memories…" value={query} onChange={(_, d) => setQuery(d.value)} />
@@ -191,7 +190,7 @@ export function MemoryView() {
           </>
         )}
       </div>
-      <Body1 className={styles.intro}>
+      <Body1 className={frame.intro}>
         {tab === 'memories'
           ? "What Primnox remembers about you across conversations. Edit anything that's wrong; forget anything you'd rather it didn't keep."
           : tab === 'observed'
@@ -238,7 +237,7 @@ export function MemoryView() {
               </Option>
             ))}
           </Dropdown>
-          <div className={styles.headerSpacer} />
+          <div className={frame.spacer} />
           <Button appearance="primary" icon={<AddRegular />} disabled={busy || !draft.trim()} onClick={add}>
             Remember
           </Button>

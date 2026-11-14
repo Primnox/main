@@ -387,9 +387,9 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     repairs. Rules run first; the judges run only on a reply the rules passed.
     If nothing passes, the board's own facts are given instead, labelled as such."""
     given = call is not None
-    call = call or oneshot.complete_json
+    call = call or oneshot.complete_json_for_study
     if judge is None:
-        judge = _not_judged if given else oneshot.complete_json
+        judge = _not_judged if given else oneshot.complete_json_for_study
     msgs = messages(board, question, selected, max_words, open_prediction)
     repairs = 0
     error = None

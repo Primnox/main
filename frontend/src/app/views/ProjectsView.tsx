@@ -20,7 +20,6 @@ import {
   MessageBarBody,
   Subtitle2,
   Text,
-  Title2,
   makeStyles,
   mergeClasses,
   tokens,
@@ -35,11 +34,9 @@ import {
 } from '@fluentui/react-icons';
 import type { ChatApi } from '../data/useChat';
 import { NameDialog } from '../NameDialog';
+import { usePageFrame } from '../PageFrame';
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: tokens.spacingVerticalS },
-  intro: { display: 'block', color: tokens.colorNeutralForeground3, marginBottom: tokens.spacingVerticalL },
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
@@ -93,6 +90,7 @@ function ago(ms: number): string {
  */
 export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOpenConversation: (id: string) => void }) {
   const styles = useStyles();
+  const frame = usePageFrame();
   const { folders, conversations } = chat;
   const [selected, setSelected] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -113,14 +111,15 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
   const selectedConversations = selected ? byFolder.get(selected) ?? [] : [];
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Projects</Title2>
+    <div className={frame.page}>
+      <div className={frame.header}>
+        <h1 className={frame.title}>Projects</h1>
+        <div className={frame.spacer} />
         <Button appearance="primary" icon={<AddRegular />} onClick={() => setCreating(true)}>
           New project
         </Button>
       </div>
-      <Body1 className={styles.intro}>Group related conversations together. Move a chat into a project from its menu in the sidebar.</Body1>
+      <Body1 className={frame.intro}>Group related conversations together. Move a chat into a project from its menu in the sidebar.</Body1>
 
       {error && (
         <MessageBar intent="error" layout="multiline">
@@ -129,7 +128,7 @@ export function ProjectsView({ chat, onOpenConversation }: { chat: ChatApi; onOp
       )}
 
       {folders.length === 0 ? (
-        <div className={styles.empty}>No projects yet.</div>
+        <div className={frame.empty}>No projects yet. Make one with New project, then move chats into it from their menu in the sidebar.</div>
       ) : (
         <div className={styles.grid}>
           {folders.map((f) => {

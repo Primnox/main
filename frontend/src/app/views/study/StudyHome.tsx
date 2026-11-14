@@ -451,7 +451,7 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 }
 
 export function StudyHome({
-  rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, onManageModels,
+  rows, recentAnswers, continueDetail, onOpen, onNew, needsLocalModel = false, cloudModel = null, onAllowCloud, onManageModels,
   courses = [], onOpenCourse, onNewCourse,
 }: {
   courses?: StudyCourse[];
@@ -459,6 +459,9 @@ export function StudyHome({
   onNewCourse?: () => void;
   /* The active model runs in the cloud; lessons are written only on this PC. */
   needsLocalModel?: boolean;
+  /** The selected model's name when it runs in the cloud. */
+  cloudModel?: string | null;
+  onAllowCloud?: () => void;
   onManageModels?: () => void;
   rows: LessonSummary[];
   recentAnswers: number[];
@@ -500,7 +503,11 @@ export function StudyHome({
 
         {needsLocalModel && (
           <div className={s.notice} role="note">
-            <span>New lessons are written by a model on this PC, and the one selected runs in the cloud. Lessons you have keep working.</span>
+            <span>
+              New lessons are written on this PC unless you let Study use {cloudModel ?? 'the selected model'}, which runs in the cloud and would be sent
+              what you ask and your course material. Lessons you have keep working.
+            </span>
+            {onAllowCloud && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onAllowCloud}>Use {cloudModel ?? 'it'} for Study</button>}
             {onManageModels && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onManageModels}>Choose a local model</button>}
           </div>
         )}
@@ -529,7 +536,7 @@ export function StudyHome({
         ) : (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Start">
             <div className={s.contBody}>
-              <div className={s.contText}>Type a topic and your local model plans a lesson; Primnox computes every step of the drawing.</div>
+              <div className={s.contText}>Type a topic and Primnox plans a lesson; Primnox computes every step of the drawing.</div>
               <div className={s.actions}>
                 <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={onNew}>Start a lesson</button>
               </div>
@@ -731,7 +738,7 @@ export function StudyCoursePage({
             </div>
           ) : (
             <div className={mergeClasses(s.card, s.emptyCard)} style={{ marginTop: 14 }}>
-              No lessons yet. Start one and your local model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
+              No lessons yet. Start one and Primnox plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
             </div>
           )}
         </section>

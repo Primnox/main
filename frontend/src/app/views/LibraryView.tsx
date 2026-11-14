@@ -14,7 +14,6 @@ import {
   Tab,
   TabList,
   TableCellLayout,
-  Title2,
   Tooltip,
   createTableColumn,
   makeStyles,
@@ -26,6 +25,7 @@ import { fileCategory, fileKindLabel, formatBytes, type FileCategory } from '@pr
 import { api, type AssetRow } from '../../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
+import { usePageFrame } from '../PageFrame';
 
 const FILTERS = ['All', 'Documents', 'Images', 'Code', 'Others'] as const;
 type Filter = 'All' | FileCategory;
@@ -37,14 +37,19 @@ const SOURCE_LABEL: Record<string, string> = {
 };
 
 const useStyles = makeStyles({
-  root: { padding: tokens.spacingHorizontalXXL, overflowY: 'auto', height: '100%' },
-  header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, marginBottom: tokens.spacingVerticalM },
-  headerSpacer: { flex: 1 },
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   name: { overflowWrap: 'anywhere' },
   row: { cursor: 'pointer' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
+  /* DataGrid gives every column the same width, which left a third of the
+     table to a two-button column and squeezed the names. Widths by what each
+     column holds; the buttons sit at the right edge. */
+  col_name: { flex: '3 1 0' },
+  col_kind: { flex: '1.2 1 0' },
+  col_size: { flex: '0.8 1 0' },
+  col_created: { flex: '1 1 0' },
+  col_actions: { flex: '0 0 88px', justifyContent: 'flex-end' },
   hiddenInput: { display: 'none' },
   message: { marginTop: tokens.spacingVerticalM },
   empty: {
@@ -66,6 +71,9 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
  */
 export function LibraryView() {
   const styles = useStyles();
+  const frame = usePageFrame();
+  const colClass = (id: string | number) =>
+    ({ name: styles.col_name, kind: styles.col_kind, size: styles.col_size, created: styles.col_created, actions: styles.col_actions })[String(id)];
   const [assets, setAssets] = useState<AssetRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -213,10 +221,10 @@ export function LibraryView() {
   }, [assets, filter, query]);
 
   return (
-    <div className={styles.root}>
-      <div className={styles.header}>
-        <Title2>Library</Title2>
-        <div className={styles.headerSpacer} />
+    <div className={frame.page}>
+      <div className={frame.header}>
+        <h1 className={frame.title}>Library</h1>
+        <div className={frame.spacer} />
         <SearchBox placeholder="Search files…" value={query} onChange={(_, data) => setQuery(data.value)} />
         <input
           ref={inputRef}
@@ -282,7 +290,11 @@ export function LibraryView() {
           className={styles.grid}
         >
           <DataGridHeader>
-            <DataGridRow>{({ renderHeaderCell }) => <DataGridHeaderCell>{renderHeaderCell()}</DataGridHeaderCell>}</DataGridRow>
+            <DataGridRow>
+              {({ renderHeaderCell, columnId }) => (
+                <DataGridHeaderCell className={colClass(columnId)}>{renderHeaderCell()}</DataGridHeaderCell>
+              )}
+            </DataGridRow>
           </DataGridHeader>
           <DataGridBody<AssetRow>>
             {({ item, rowId }) => (
@@ -294,7 +306,7 @@ export function LibraryView() {
                   if (e.key === 'Enter' && e.target === e.currentTarget) setPreview({ id: item.id, name: item.original_name });
                 }}
               >
-                {({ renderCell }) => <DataGridCell>{renderCell(item)}</DataGridCell>}
+                {({ renderCell, columnId }) => <DataGridCell className={colClass(columnId)}>{renderCell(item)}</DataGridCell>}
               </DataGridRow>
             )}
           </DataGridBody>

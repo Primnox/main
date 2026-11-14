@@ -1,15 +1,13 @@
-import { useRef } from 'react';
 import { Body1, Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import {
   ArrowRight20Regular,
-  BookOpen24Regular,
-  Code24Regular,
-  DocumentText24Regular,
-  Lightbulb24Regular,
-  Sparkle24Filled,
+  BookOpen20Regular,
+  Code20Regular,
+  DocumentText20Regular,
+  History20Regular,
+  Lightbulb20Regular,
 } from '@fluentui/react-icons';
 import { TodayPanel } from './TodayPanel';
-import { useElementWidth } from './useWidth';
 
 interface Suggestion {
   id: string;
@@ -21,10 +19,10 @@ interface Suggestion {
 }
 
 const SUGGESTIONS: Suggestion[] = [
-  { id: 'explain', label: 'Explain a concept', hint: "Like I'm five", icon: <DocumentText24Regular />, tone: 'lavender', prompt: 'Explain this concept simply: ' },
-  { id: 'code', label: 'Write code', hint: 'Build, debug, optimize', icon: <Code24Regular />, tone: 'green', prompt: 'Write code that ' },
-  { id: 'summarize', label: 'Summarize a file', hint: 'Get key insights', icon: <BookOpen24Regular />, tone: 'pink', prompt: 'Summarize this file: ' },
-  { id: 'brainstorm', label: 'Brainstorm ideas', hint: 'Turn thoughts into plans', icon: <Lightbulb24Regular />, tone: 'gold', prompt: 'Help me brainstorm ideas for ' },
+  { id: 'explain', label: 'Explain a concept', hint: "Like I'm five", icon: <DocumentText20Regular />, tone: 'lavender', prompt: 'Explain this concept simply: ' },
+  { id: 'code', label: 'Write code', hint: 'Build, debug, optimize', icon: <Code20Regular />, tone: 'green', prompt: 'Write code that ' },
+  { id: 'summarize', label: 'Summarize a file', hint: 'Get key insights', icon: <BookOpen20Regular />, tone: 'pink', prompt: 'Summarize this file: ' },
+  { id: 'brainstorm', label: 'Brainstorm ideas', hint: 'Turn thoughts into plans', icon: <Lightbulb20Regular />, tone: 'gold', prompt: 'Help me brainstorm ideas for ' },
 ];
 
 function greeting(now = new Date()): string {
@@ -40,16 +38,13 @@ function firstName(full?: string): string | null {
   return name || null;
 }
 
-/* Decoration is suppressed below this width of the HOME SCREEN — not of the
-   window. Keyed to the window, it stayed on at 1190px with the rail open,
-   which left the home screen 894px, and the edge caption ran into the
-   greeting. Narrower than this, the edge text collides with the composer and
-   the artwork sits under the cards. */
-const DECORATED_MIN = 1100;
-
+/* One column, one width, top to bottom: greeting, composer, starters, then
+   what to come back to (the last chat, today's list). The page used to carry
+   letter-spaced margin captions and a ridgeline drawing as well; at most
+   window sizes they ran into the Today card, and the resume card sat in a
+   footer of its own, out of line with everything above it. */
 const useStyles = makeStyles({
   root: {
-    position: 'relative',
     flex: 1,
     minHeight: 0,
     overflowY: 'auto',
@@ -57,60 +52,45 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
   },
-  /* The artwork is painted first and everything else sits above it. */
-  art: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: '46%',
-    maxWidth: '640px',
-    height: 'auto',
-    pointerEvents: 'none',
-  },
   column: {
-    position: 'relative',
-    zIndex: 1,
     flex: 1,
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
     justifyContent: 'center',
-    gap: tokens.spacingVerticalXXL,
+    gap: tokens.spacingVerticalL,
     width: '100%',
-    maxWidth: '1030px',
+    maxWidth: '800px',
     margin: '0 auto',
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
     boxSizing: 'border-box',
   },
-  hero: { textAlign: 'center', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalL },
   title: {
-    margin: 0,
-    fontSize: '50px',
-    lineHeight: '60px',
+    margin: `0 0 ${tokens.spacingVerticalS}`,
+    textAlign: 'center',
+    fontSize: '32px',
+    lineHeight: '40px',
     fontWeight: tokens.fontWeightSemibold,
-    letterSpacing: '-0.5px',
+    letterSpacing: '-0.3px',
     color: tokens.colorNeutralForeground1,
   },
   // The name is the one brand-coloured element on an otherwise neutral screen,
   // so it reads as "this is yours" rather than as decoration.
   name: { color: tokens.colorBrandForeground1 },
-  tagline: { margin: 0, fontSize: '26px', lineHeight: '34px', fontWeight: tokens.fontWeightRegular, color: tokens.colorNeutralForeground3 },
   composerSlot: { width: '100%' },
   suggestions: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    gap: tokens.spacingHorizontalL,
+    gap: tokens.spacingHorizontalS,
     width: '100%',
-    '@media (min-width: 1100px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
+    '@media (min-width: 1000px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
   },
   card: {
     display: 'flex',
     alignItems: 'flex-start',
-    gap: tokens.spacingHorizontalM,
-    minHeight: '86px',
-    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
+    gap: tokens.spacingHorizontalS,
+    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalM}`,
     boxSizing: 'border-box',
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusLarge,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground1,
     textAlign: 'left',
@@ -127,102 +107,49 @@ const useStyles = makeStyles({
     },
     ':disabled': { cursor: 'default', opacity: 0.6 },
   },
-  cardIcon: { display: 'flex', flex: 'none', fontSize: '24px' },
+  cardIcon: { display: 'flex', flex: 'none', fontSize: '20px', marginTop: '1px' },
   lavender: { color: tokens.colorPaletteLavenderForeground2 },
   green: { color: tokens.colorPaletteLightGreenForeground2 },
   pink: { color: tokens.colorPalettePinkForeground2 },
   gold: { color: tokens.colorPaletteMarigoldForeground2 },
-  cardText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
-  cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium },
+  cardText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+  cardLabel: { fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300, fontWeight: tokens.fontWeightMedium },
   cardHint: { color: tokens.colorNeutralForeground3 },
-  cardArrow: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground2, marginTop: '2px' },
-  footer: {
-    position: 'relative',
-    zIndex: 1,
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: tokens.spacingHorizontalL,
-    padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXXXL}`,
-  },
+  cardArrow: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground3 },
+  /* What to come back to: the last chat and today's list, under the
+     starters with a little more air, as the page's second half. */
+  later: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, marginTop: tokens.spacingVerticalM },
   resume: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    width: '430px',
-    maxWidth: '100%',
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    width: '100%',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
     boxSizing: 'border-box',
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusLarge,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground1,
     textAlign: 'left',
     cursor: 'pointer',
     color: tokens.colorNeutralForeground1,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    transitionProperty: 'background-color, border-color, box-shadow, transform',
+    transitionDuration: tokens.durationNormal,
+    transitionTimingFunction: tokens.curveDecelerateMid,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover, border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}` },
   },
   resumeIcon: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    width: '44px',
-    height: '44px',
+    width: '36px',
+    height: '36px',
     flex: 'none',
     borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorBrandForeground1,
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorBrandForeground2,
   },
   resumeTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  /* Letter-spaced edge captions, set like a print layout's margin notes. */
-  edge: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase200,
-    letterSpacing: '0.34em',
-    textTransform: 'uppercase',
-    color: tokens.colorNeutralForeground3,
-    userSelect: 'none',
-    '::after': {
-      content: '""',
-      display: 'block',
-      width: '28px',
-      height: '1px',
-      marginTop: tokens.spacingVerticalXL,
-      backgroundColor: tokens.colorNeutralStroke1,
-    },
-  },
-  edgeTop: { position: 'absolute', top: '84px', right: '140px', zIndex: 1 },
-  spacer: { flex: 1 },
 });
-
-/* The ridgeline in the bottom-right corner. Drawn rather than shipped as an
-   image: it is three filled paths, it takes the theme's neutral ramp so it
-   stays a faint silhouette in both themes, and it costs nothing to load. */
-function Ridgeline({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 640 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <defs>
-        <linearGradient id="primnox-ridge-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.10 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.02 }} />
-        </linearGradient>
-        <linearGradient id="primnox-ridge-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.16 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.03 }} />
-        </linearGradient>
-        <linearGradient id="primnox-ridge-snow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground1, stopOpacity: 0.22 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground1, stopOpacity: 0 }} />
-        </linearGradient>
-      </defs>
-      <path d="M0 300 L120 214 L178 236 L262 170 L330 196 L420 118 L472 150 L540 70 L596 112 L640 84 L640 300 Z" fill="url(#primnox-ridge-far)" />
-      <path d="M540 70 L556 96 L548 128 L566 110 L578 104 L596 112 L572 92 Z" fill="url(#primnox-ridge-snow)" />
-      <path d="M80 300 L210 248 L288 262 L380 206 L452 230 L520 176 L588 212 L640 190 L640 300 Z" fill="url(#primnox-ridge-near)" />
-    </svg>
-  );
-}
 
 /* The landing surface for a chat with nothing in it yet. Everything here is
  * real: the greeting comes from the clock, the name from the signed-in
@@ -251,36 +178,18 @@ export function ChatHome({
 }) {
   const styles = useStyles();
   const name = firstName(accountName);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const decorated = useElementWidth(rootRef) >= DECORATED_MIN;
 
   return (
-    <div className={styles.root} ref={rootRef}>
-      {decorated && <Ridgeline className={styles.art} />}
-
-      {decorated && (
-        <div className={mergeClasses(styles.edge, styles.edgeTop)} aria-hidden="true">
-          <span>Ideas</span>
-          <span>Tools</span>
-          <span>Memory</span>
-          <span>In action</span>
-        </div>
-      )}
-
+    <div className={styles.root}>
       <div className={styles.column}>
-        <div className={styles.hero}>
-          <h1 className={styles.title}>
-            {greeting()}
-            {name ? (
-              <>
-                , <span className={styles.name}>{name}.</span>
-              </>
-            ) : (
-              '.'
-            )}
-          </h1>
-          <p className={styles.tagline}>Think deeper. Do more.</p>
-        </div>
+        <h1 className={styles.title}>
+          {greeting()}
+          {name ? (
+            <>
+              , <span className={styles.name}>{name}</span>
+            </>
+          ) : null}
+        </h1>
 
         <div className={styles.composerSlot}>{composer}</div>
 
@@ -292,39 +201,27 @@ export function ChatHome({
                 <span className={styles.cardLabel}>{s.label}</span>
                 <Caption1 className={styles.cardHint}>{s.hint}</Caption1>
               </span>
-              <span className={styles.cardArrow}>
-                <ArrowRight20Regular />
-              </span>
             </button>
           ))}
         </div>
 
-        <TodayPanel />
-      </div>
-
-      <div className={styles.footer}>
-        {resumeTitle ? (
-          <button type="button" className={mergeClasses(styles.resume, 'pmx-lift')} onClick={onResume}>
-            <span className={styles.resumeIcon}>
-              <Sparkle24Filled />
-            </span>
-            <span className={styles.cardText}>
-              <Body1>Pick up where you left off</Body1>
-              <Caption1 className={mergeClasses(styles.cardHint, styles.resumeTitle)}>{resumeTitle}</Caption1>
-            </span>
-            <span className={styles.cardArrow}>
-              <ArrowRight20Regular />
-            </span>
-          </button>
-        ) : (
-          <span className={styles.spacer} />
-        )}
-        {decorated && (
-          <div className={styles.edge} aria-hidden="true">
-            <span>A smarter you</span>
-            <span>every day</span>
-          </div>
-        )}
+        <div className={styles.later}>
+          {resumeTitle && (
+            <button type="button" className={mergeClasses(styles.resume, 'pmx-lift')} onClick={onResume}>
+              <span className={styles.resumeIcon}>
+                <History20Regular />
+              </span>
+              <span className={styles.cardText}>
+                <Body1>Pick up where you left off</Body1>
+                <Caption1 className={mergeClasses(styles.cardHint, styles.resumeTitle)}>{resumeTitle}</Caption1>
+              </span>
+              <span className={styles.cardArrow}>
+                <ArrowRight20Regular />
+              </span>
+            </button>
+          )}
+          <TodayPanel />
+        </div>
       </div>
     </div>
   );

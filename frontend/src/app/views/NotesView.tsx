@@ -10,7 +10,6 @@ import {
   Spinner,
   Text,
   Textarea,
-  Title2,
   makeStyles,
   mergeClasses,
   tokens,
@@ -19,6 +18,7 @@ import { AddRegular, CodeRegular, DocumentTextRegular, EditRegular } from '@flue
 import { api, type WorkspaceRow } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
 import { LinkedItems } from '../LinkedItems';
+import { usePageFrame } from '../PageFrame';
 
 const PROSE_KINDS = new Set(['markdown', 'doc', 'text']);
 const PROSE_FILE = /\.(md|markdown|txt)$/i;
@@ -32,7 +32,8 @@ const useStyles = makeStyles({
   list: {
     width: '300px',
     flex: 'none',
-    borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
     display: 'flex',
     flexDirection: 'column',
     minHeight: 0,
@@ -41,9 +42,11 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalS,
-    padding: tokens.spacingHorizontalM,
+    // The page frame's top inset and title height (PageFrame.tsx), so "Notes"
+    // sits where every other page's title does.
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalM}`,
   },
-  titleRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
+  titleRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: '40px' },
   intro: { color: tokens.colorNeutralForeground3 },
   rows: { flex: 1, minHeight: 0, overflowY: 'auto' },
   row: {
@@ -61,7 +64,7 @@ const useStyles = makeStyles({
   rowIcon: { color: tokens.colorNeutralForeground3, marginTop: '2px', flex: 'none' },
   rowText: { minWidth: 0, display: 'flex', flexDirection: 'column' },
   meta: { color: tokens.colorNeutralForeground3 },
-  pane: { flex: 1, minWidth: 0, minHeight: 0, padding: tokens.spacingHorizontalXXL, display: 'flex', flexDirection: 'column' },
+  pane: { flex: 1, minWidth: 0, minHeight: 0, padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXXL}`, display: 'flex', flexDirection: 'column' },
   paneBar: {
     display: 'flex',
     alignItems: 'center',
@@ -108,6 +111,7 @@ type Draft = { id: string | null; path: string; title: string; content: string }
  */
 export function NotesView({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string) => void }) {
   const styles = useStyles();
+  const frame = usePageFrame();
   const [docs, setDocs] = useState<WorkspaceRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -190,7 +194,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
       <div className={styles.list}>
         <div className={styles.listHeader}>
           <div className={styles.titleRow}>
-            <Title2>Notes</Title2>
+            <h1 className={frame.title}>Notes</h1>
             <Button appearance="primary" size="small" icon={<AddRegular />} onClick={newNote}>
               New note
             </Button>

@@ -39,10 +39,10 @@ const useStyles = makeStyles({
   bar: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-    minHeight: '72px',
+    gap: tokens.spacingHorizontalS,
+    minHeight: '56px',
     minWidth: 0,
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalXXL} ${tokens.spacingVerticalM} ${tokens.spacingHorizontalXXXL}`,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalS} ${tokens.spacingHorizontalXL}`,
     boxSizing: 'border-box',
   },
   // Beside a narrow window the padding is what gives way first.
@@ -55,9 +55,9 @@ const useStyles = makeStyles({
   title: {
     flexShrink: 1,
     minWidth: 0,
-    fontSize: tokens.fontSizeBase500,
+    fontSize: tokens.fontSizeBase400,
     fontWeight: tokens.fontWeightRegular,
-    maxWidth: '420px',
+    maxWidth: '480px',
     paddingLeft: tokens.spacingHorizontalS,
     paddingRight: tokens.spacingHorizontalS,
   },
@@ -66,17 +66,20 @@ const useStyles = makeStyles({
   /* A button, not a real input: it opens the same Ctrl+K overlay that owns the
      query, so a second field here would mean two places holding search state.
      It looks like a field because that is what makes the shortcut findable. */
+  /* Compact, and the first thing to give way: the chat's title is what this
+     bar is for, and the sidebar has Search too. At 408px wide it took the
+     space the title needed and cut it off at a few words. */
   search: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-    flex: '0 1 408px',
+    gap: tokens.spacingHorizontalS,
+    flex: '0 3 260px',
     minWidth: '140px',
-    height: '48px',
-    padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
+    height: '32px',
+    padding: `0 ${tokens.spacingHorizontalXS} 0 ${tokens.spacingHorizontalM}`,
     boxSizing: 'border-box',
-    borderRadius: tokens.borderRadiusXLarge,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground1,
     color: tokens.colorNeutralForeground3,
     cursor: 'pointer',
@@ -84,11 +87,12 @@ const useStyles = makeStyles({
   },
   searchLabel: { flex: 1, textAlign: 'left', fontSize: tokens.fontSizeBase300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   kbd: {
-    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorNeutralForeground2,
-    fontSize: tokens.fontSizeBase200,
+    padding: `0 ${tokens.spacingHorizontalXS}`,
+    borderRadius: tokens.borderRadiusSmall,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase100,
+    lineHeight: '18px',
   },
 });
 
@@ -143,8 +147,16 @@ export function TopBar({
         </Tooltip>
       )}
 
-      {/* The open conversation's name, and what can be done to it. On a chat
-          with nothing sent yet that name is "New Chat", as in the reference. */}
+      {/* The open conversation's name, and what can be done to it. Home is a
+          chat with nothing in it, so it has no name worth a title over the
+          greeting, and nothing to rename or delete: only incognito is left. */}
+      {home ? (
+        onStartIncognito && (
+          <Tooltip content="New incognito chat" relationship="label">
+            <Button appearance="subtle" icon={<EyeOff20Regular />} onClick={onStartIncognito} aria-label="New incognito chat" />
+          </Tooltip>
+        )
+      ) : (
       <Menu>
         <MenuTrigger disableButtonEnhancement>
           <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
@@ -180,27 +192,26 @@ export function TopBar({
           </MenuList>
         </MenuPopover>
       </Menu>
+      )}
 
       <TaskIndicator />
       <div className={styles.spacer} />
 
       {compact ? (
         <Tooltip content="Search (Ctrl+K)" relationship="label">
-          <Button appearance="subtle" size="large" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
+          <Button appearance="subtle" icon={<Search20Regular />} onClick={onOpenSearch} aria-label="Search" />
         </Tooltip>
       ) : (
         <button type="button" className={styles.search} onClick={onOpenSearch}>
           <Search20Regular />
-          <Caption1 className={styles.searchLabel}>Search chats, files, or anything…</Caption1>
-          <span className={styles.kbd}>Ctrl</span>
-          <span className={styles.kbd}>K</span>
+          <Caption1 className={styles.searchLabel}>Search</Caption1>
+          <span className={styles.kbd}>Ctrl K</span>
         </button>
       )}
 
       <Tooltip content={dark ? 'Switch to light theme' : 'Switch to dark theme'} relationship="label">
         <Button
           appearance="subtle"
-          size="large"
           icon={dark ? <WeatherSunny20Regular /> : <WeatherMoon20Regular />}
           onClick={() => setMode(dark ? 'light' : 'dark')}
           aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
@@ -213,7 +224,6 @@ export function TopBar({
         <Tooltip content={contextOpen ? 'Hide context panel' : 'Show context panel'} relationship="label">
           <Button
             appearance="subtle"
-            size="large"
             icon={<PanelRightExpand20Regular />}
             onClick={onToggleContext}
             aria-pressed={contextOpen}
