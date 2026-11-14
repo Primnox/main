@@ -22,9 +22,11 @@ OUTLINE = {"title": "Sets", "concepts": [],
 class Model:
     def __init__(self):
         self.systems: list[str] = []
+        self.users: list[str] = []
 
     def __call__(self, messages, schema, **kw):
         self.systems.append(messages[0]["content"])
+        self.users.append(messages[-1]["content"])
         if schema is plan_schema.OUTLINE_SCHEMA:
             return JsonResult(OUTLINE, None, json.dumps(OUTLINE), 1, 1, "fake")
         data = {"say": "Here is the next part.", "draw": [], "connect": [], "highlight": [],
@@ -67,7 +69,10 @@ def test_a_lesson_started_in_a_course_belongs_to_it_and_the_model_hears_the_subj
     made = lessons.create("Subsets", depth="beginner", style="clean", background=False, call=model,
                           course_id=course["id"])
     assert made["course_id"] == course["id"]
-    assert "MA 204 Discrete maths, a maths course" in model.systems[0]
+    # The course is the learner's text, so it rides in the user message, where
+    # a cloud call's Privacy Mirror reaches it (study/prompts.py, _brief_block).
+    assert "MA 204 Discrete maths, a maths course" in model.users[0]
+    assert "MA 204" not in model.systems[0]
     row = next(r for r in client.get("/lessons").json()["lessons"] if r["id"] == made["id"])
     assert row["course_id"] == course["id"]
 

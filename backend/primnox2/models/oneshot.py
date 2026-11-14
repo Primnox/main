@@ -13,7 +13,8 @@ with no local model there is no call, rather than a quiet hop to a cloud
 provider. Study can use the active cloud model once the learner has said so
 (Settings key "study.cloud_ok", turned on from the Study screen): a build
 shipped without local models would otherwise have no way to write a lesson.
-That consent is Study's alone; other callers stay local.
+That consent is Study's alone; other callers stay local. Those cloud calls go
+through the Privacy Mirror like a chat turn (_complete_in_cloud).
 
 Errors come back as values (`JsonResult.error`), never as exceptions: a
 caller deciding between "repair", "fall back" and "give up" needs to branch
@@ -183,24 +184,50 @@ def _complete_in_cloud(provider, model: str | None, messages: list[dict], schema
     """The same contract over a chat provider's own stream. Cloud APIs differ
     in how (and whether) they constrain output to a schema, so the schema goes
     in the instructions and the reply is held to it the same way as locally:
-    parsed, unwrapped, and repaired once."""
+    parsed, unwrapped, and repaired once.
+
+    It leaves through the Privacy Mirror, as a chat turn does (the gateway's
+    own scrub, so the setting and its fail-open behaviour are the same): the
+    learner's words and pages go out with names, emails and the like as
+    placeholders, and the parsed answer gets the originals back. The schema
+    line and Study's instructions are Primnox's own text and go as written;
+    the learner's brief is in the user message for that reason (prompts.py).
+    The reply is parsed before it is restored: a restored value with a quote
+    or a backslash in it would otherwise break the JSON around it."""
     model = model or getattr(provider, "model", None)
+    sess, outbound = gateway._scrub_outbound(messages)
     shape = ("Reply with only a JSON object that matches this JSON Schema, with no "
              "other text:\n" + json.dumps(schema, separators=(",", ":")))
-    ask = [{"role": "system", "content": shape}, *messages]
+    ask = [{"role": "system", "content": shape}, *outbound]
     raw = ""
     for attempt in (1, 2):
         try:
             raw = "".join(provider.stream(ask, model=model))
         except Exception as e:  # a provider error is an outcome here, not a crash
-            return JsonResult(None, f"The cloud model didn't answer: {e}.", raw, attempt,
-                              _ms(started), model)
+            return JsonResult(None, f"The cloud model didn't answer: {e}.", _restore(sess, raw),
+                              attempt, _ms(started), model)
         data = _parse(raw)
         if data is not None:
-            return JsonResult(data, None, raw, attempt, _ms(started), model)
+            return JsonResult(_restore(sess, data), None, _restore(sess, raw), attempt,
+                              _ms(started), model)
+        # The model is shown its own reply as it wrote it, placeholders and all.
         ask = [*ask, {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]
     return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
-                      raw, 2, _ms(started), model)
+                      _restore(sess, raw), 2, _ms(started), model)
+
+
+def _restore(sess, value):
+    """Put the originals back for the placeholders a scrub handed out, in a
+    string or in every string inside parsed JSON (keys included)."""
+    if sess is None:
+        return value
+    if isinstance(value, str):
+        return sess.rehydrate(value)
+    if isinstance(value, list):
+        return [_restore(sess, v) for v in value]
+    if isinstance(value, dict):
+        return {_restore(sess, k): _restore(sess, v) for k, v in value.items()}
+    return value
 
 
 def _ms(started: float) -> int:

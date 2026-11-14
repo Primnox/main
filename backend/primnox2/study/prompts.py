@@ -80,10 +80,16 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
         f"it isn't the point. Use at most {max_objects} operations or items. "
         f"Give up to {max_beats} beat_goals: one short line each on what that part teaches. "
         f"{_LEVELS.get(level, _LEVELS['beginner'])} Reply with JSON only.")
-    if brief:
-        system += f"\n\nKeep in mind:\n{brief}"
-    user = f"Topic: {topic}\n\n{_sources_block(sources, limit=800)}"
+    user = f"Topic: {topic}\n\n{_brief_block(brief)}{_sources_block(sources, limit=800)}"
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def _brief_block(brief: str | None) -> str:
+    """The learner's own note for the lesson. It goes in the user message, not
+    the system one: on a cloud model the user message passes through the
+    Privacy Mirror and the system message, Primnox's own instructions, is sent
+    as written (models/oneshot.py, _complete_in_cloud)."""
+    return f"Keep in mind:\n{brief}\n\n" if brief else ""
 
 
 def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
@@ -108,9 +114,9 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"remark about this moment; use a box for something later beats should still show. "
         f"List any technical term you explain in 'defines'. Cite a source only by quoting its "
         f"exact words. Reply with JSON only: say, draw, connect, highlight, sources, defines.")
-    if brief:
-        system += f"\n\nKeep in mind:\n{brief}"
     lines = [f"Lesson: {title}"]
+    if brief:
+        lines.append(_brief_block(brief).strip())
     if goal:
         lines.append(f"This beat teaches: {goal}")
     if steps:
@@ -140,9 +146,9 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
                    "anything out yourself, and use only the numbers listed below. Never say what a "
                    "later step will give: the learner is about to predict it. Write maths as plain "
                    "text, like x² − 4 or 2x = 8, never LaTeX or $ signs.")
-    if brief:
-        system += f"\n\nKeep in mind:\n{brief}"
     lines = [f"Lesson: {title}"]
+    if brief:
+        lines.append(_brief_block(brief).strip())
     if goal:
         lines.append(f"This beat teaches: {goal}")
     if steps:

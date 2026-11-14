@@ -143,13 +143,41 @@ class CloudChat:
         yield from (reply[:5], reply[5:])
 
 
-def _study(monkeypatch, provider, consent):
+def _study(monkeypatch, provider, consent, content="plan binary search", scrub=None):
     monkeypatch.setattr(oneshot.gateway, "active_provider", lambda: (provider, provider.model))
+    # The mirror is the gateway's; these tests stand in for it, so they don't
+    # load a detector model and can say exactly what it hid.
+    monkeypatch.setattr(oneshot.gateway, "_scrub_outbound", scrub or (lambda m: (None, m)))
     if consent:
         monkeypatch.setenv("PRIMNOX2_STUDY_CLOUD", "on")
     else:
         monkeypatch.delenv("PRIMNOX2_STUDY_CLOUD", raising=False)
-    return oneshot.complete_json_for_study([{"role": "user", "content": "plan binary search"}], SCHEMA)
+    return oneshot.complete_json_for_study([{"role": "user", "content": content}], SCHEMA)
+
+
+class FakeMirror:
+    """A scrub that hides the values it is given behind §LABEL_n§ placeholders
+    and puts them back, as privacy/mirror.py's ScrubSession does."""
+
+    def __init__(self, **hidden):
+        self.to_original = {f"§{label}_1§": value for label, value in hidden.items()}
+        self.seen = []
+
+    def __call__(self, messages):
+        self.seen.append(messages)
+        out = []
+        for m in messages:
+            text = m["content"]
+            if m["role"] != "system":
+                for ph, value in self.to_original.items():
+                    text = text.replace(value, ph)
+            out.append({**m, "content": text})
+        return self, out
+
+    def rehydrate(self, text):
+        for ph, value in self.to_original.items():
+            text = text.replace(ph, value)
+        return text
 
 
 def test_study_stays_local_until_the_learner_allows_the_cloud(monkeypatch):
@@ -205,3 +233,67 @@ def test_a_local_model_is_still_used_natively_when_the_cloud_is_allowed(monkeypa
     post = FakePost('{"say": "x"}')
     result = oneshot.complete_json_for_study([{"role": "user", "content": "hi"}], SCHEMA, post=post)
     assert result.ok and post.calls[0][0].endswith("/api/chat")
+
+
+# ── Study's cloud calls and the Privacy Mirror ──────────────────────────────
+def test_a_study_cloud_call_sends_placeholders_and_gives_back_the_originals(monkeypatch):
+    """What reaches the cloud is the scrubbed text; what reaches the lesson is
+    the learner's own words."""
+    mirror = FakeMirror(EMAIL="ada@example.com")
+    cloud = CloudChat('{"say": "Write to §EMAIL_1§ when the range is empty."}')
+    result = _study(monkeypatch, cloud, consent=True,
+                    content="plan binary search for ada@example.com", scrub=mirror)
+    sent = cloud.asked[0][0]
+    assert all("ada@example.com" not in m["content"] for m in sent)
+    assert sent[-1]["content"] == "plan binary search for §EMAIL_1§"
+    assert result.ok and result.data == {"say": "Write to ada@example.com when the range is empty."}
+    assert "§EMAIL_1§" not in result.raw
+
+
+def test_the_schema_instruction_is_not_scrubbed(monkeypatch):
+    """Primnox's own instruction goes as written, as the gateway sends a chat's
+    system prompt: scrubbing it mangles the syntax the model must follow."""
+    mirror = FakeMirror(EMAIL="ada@example.com")
+    cloud = CloudChat('{"say": "x"}')
+    _study(monkeypatch, cloud, consent=True, scrub=mirror)
+    assert mirror.seen[0] == [{"role": "user", "content": "plan binary search"}]
+    assert cloud.asked[0][0][0]["content"].startswith("Reply with only a JSON object")
+
+
+def test_originals_are_restored_after_parsing_so_quotes_and_backslashes_survive(monkeypatch):
+    """Put back into the raw text first, a path with a quote in it would end
+    the JSON string early and the answer would fail to parse."""
+    path = r'C:\Users\Ada "Lovelace"'
+    mirror = FakeMirror(PATH=path)
+    cloud = CloudChat('{"say": "Open §PATH_1§ first.", "§PATH_1§": ["§PATH_1§"]}')
+    result = _study(monkeypatch, cloud, consent=True, content=f"notes are in {path}", scrub=mirror)
+    assert result.ok
+    assert result.data == {"say": f"Open {path} first.", path: [path]}
+
+
+def test_a_repair_shows_the_model_its_own_scrubbed_reply(monkeypatch):
+    mirror = FakeMirror(EMAIL="ada@example.com")
+    cloud = CloudChat("Sure, §EMAIL_1§!", '{"say": "ok"}')
+    result = _study(monkeypatch, cloud, consent=True, content="for ada@example.com", scrub=mirror)
+    assert result.ok and result.attempts == 2
+    retry = cloud.asked[1][0]
+    assert all("ada@example.com" not in m["content"] for m in retry)
+    assert retry[-2] == {"role": "assistant", "content": "Sure, §EMAIL_1§!"}
+
+
+def test_the_learners_brief_is_in_the_user_message_where_the_mirror_reaches_it():
+    """The system message is sent as written; the brief is the learner's text."""
+    from primnox2.study import prompts
+    brief = "Exam on Friday; email results to ada@example.com"
+    built = [
+        prompts.outline_messages("AVL rotations", level="beginner", brief=brief, sources=None,
+                                 max_objects=8, max_beats=4),
+        prompts.narration_messages(title="AVL", level="beginner", brief=brief, goal="g",
+                                   steps=["Insert 30."], drawn=[], sources=None, max_words=40),
+        prompts.narration_messages(title="TCP", level="beginner", brief=brief, goal="g",
+                                   steps=["SYN"], drawn=[], sources=None, max_words=40,
+                                   can_draw=False),
+    ]
+    for system, user in built:
+        assert brief not in system["content"]
+        assert f"Keep in mind:\n{brief}" in user["content"]

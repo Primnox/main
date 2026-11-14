@@ -73,6 +73,42 @@ describe('encryption from Settings › Privacy', () => {
   });
 });
 
+describe('Study on a cloud model, from Settings › Privacy', () => {
+  const allowed = () => {
+    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
+    vi.spyOn(api, 'describeSettings').mockResolvedValue({ stored: { 'study.cloud_ok': 'on' }, status: {} } as never);
+    return renderWithAccount(<PrivacyTab />, makeAccount());
+  };
+
+  it('a yes given on the Study screen can be taken back here', async () => {
+    const write = vi.spyOn(api, 'writeSettings').mockResolvedValue({} as never);
+    allowed();
+    const toggle = await screen.findByRole('switch', { name: 'Let Study use a cloud model' });
+    await waitFor(() => expect(toggle).toBeChecked());
+    await userEvent.click(toggle);
+    expect(write).toHaveBeenCalledWith({ 'study.cloud_ok': 'off' });
+    await waitFor(() => expect(toggle).not.toBeChecked());
+  });
+
+  it('a change the backend refuses is not shown as made', async () => {
+    vi.spyOn(api, 'writeSettings').mockResolvedValue({ rejected: { 'study.cloud_ok': 'nope' } } as never);
+    allowed();
+    const toggle = await screen.findByRole('switch', { name: 'Let Study use a cloud model' });
+    await waitFor(() => expect(toggle).toBeChecked());
+    await userEvent.click(toggle);
+    expect(await screen.findByText(/setting is unchanged/)).toBeInTheDocument();
+    expect(toggle).toBeChecked();
+  });
+
+  it('is off when nothing was ever chosen', async () => {
+    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
+    privacy();
+    const toggle = await screen.findByRole('switch', { name: 'Let Study use a cloud model' });
+    await waitFor(() => expect(toggle).not.toBeDisabled());
+    expect(toggle).not.toBeChecked();
+  });
+});
+
 describe('the recovery words', () => {
   it('h21 — do not claim nothing on this computer keeps them', () => {
     renderWithAccount(<RecoveryWords words={WORDS} onDone={() => {}} />, makeAccount());

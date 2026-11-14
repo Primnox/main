@@ -69,6 +69,9 @@ export function PrivacyTab() {
   const [modelStatus, setModelStatus] = useState<string | null>(null);
   const [mirrorBusy, setMirrorBusy] = useState(false);
   const [mirrorError, setMirrorError] = useState<string | null>(null);
+  const [studyCloud, setStudyCloud] = useState<boolean | null>(null);
+  const [studyBusy, setStudyBusy] = useState(false);
+  const [studyError, setStudyError] = useState<string | null>(null);
 
   const { account } = useAccount();
   const [vault, setVault] = useState<{ enabled: boolean; locked: boolean } | null>(null);
@@ -98,6 +101,8 @@ export function PrivacyTab() {
         // An absent value fails toward privacy on the backend, so it reads as on.
         setMirrorOn((d.stored?.['privacy.mirror_enabled'] ?? 'on') !== 'off');
         setModelStatus(d.status?.privacy_model ?? null);
+        // Off unless the learner said yes (from Study, or here).
+        setStudyCloud((d.stored?.['study.cloud_ok'] || d.effective?.['study.cloud_ok'] || 'off') === 'on');
       })
       .catch(() => setMirrorError('Could not read the current privacy setting.'));
     loadVault();
@@ -116,6 +121,23 @@ export function PrivacyTab() {
       setMirrorError('Could not change that. The setting is unchanged.');
     } finally {
       setMirrorBusy(false);
+    }
+  };
+
+  /* Study asks once, on its own screen, before it sends anything to a cloud
+     model. This is where that yes is taken back (or given again): a consent
+     with no way to withdraw it is not much of one. */
+  const setStudy = async (next: boolean) => {
+    setStudyBusy(true);
+    setStudyError(null);
+    try {
+      const res = await api.writeSettings({ 'study.cloud_ok': next ? 'on' : 'off' });
+      if (res?.rejected?.['study.cloud_ok']) throw new Error(res.rejected['study.cloud_ok']);
+      setStudyCloud(next);
+    } catch {
+      setStudyError('Could not change that. The setting is unchanged.');
+    } finally {
+      setStudyBusy(false);
     }
   };
 
@@ -210,6 +232,29 @@ export function PrivacyTab() {
           </MessageBar>
         )}
         <GuideInline slug="what-leaves-your-device" label="What leaves this device" />
+      </Section>
+
+      <Section title="Study on a cloud model">
+        <div className={s.row}>
+          <div className={s.rowText}>
+            <Caption1 className={s.sub}>
+              Study writes lessons on a model on this PC. With this on, it uses your active model even when that model is in
+              the cloud, and sends it the topic, your note for the lesson, your questions and the course pages you added. While
+              Privacy Mirror is on, names, emails and the rest are replaced first, as in a chat.
+            </Caption1>
+          </div>
+          <Switch
+            checked={studyCloud ?? false}
+            disabled={studyBusy || studyCloud === null}
+            onChange={(_, d) => setStudy(d.checked)}
+            aria-label="Let Study use a cloud model"
+          />
+        </div>
+        {studyError && (
+          <MessageBar intent="error" layout="multiline">
+            <MessageBarBody>{studyError}</MessageBarBody>
+          </MessageBar>
+        )}
       </Section>
 
       <Section title="Encrypted database" lead="Encrypts primnox.db at rest with a key derived from twelve words only you hold.">

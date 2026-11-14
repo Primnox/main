@@ -505,7 +505,7 @@ export function StudyHome({
           <div className={s.notice} role="note">
             <span>
               New lessons are written on this PC unless you let Study use {cloudModel ?? 'the selected model'}, which runs in the cloud and would be sent
-              what you ask and your course material. Lessons you have keep working.
+              what you ask and your course material. Lessons you have keep working. You can turn this off again in Settings › Privacy.
             </span>
             {onAllowCloud && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onAllowCloud}>Use {cloudModel ?? 'it'} for Study</button>}
             {onManageModels && <button type="button" className={mergeClasses(s.btn, s.small)} onClick={onManageModels}>Choose a local model</button>}

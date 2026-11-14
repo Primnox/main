@@ -119,6 +119,16 @@ const useStyles = makeStyles({
   item: {
     minHeight: '40px',
     fontSize: tokens.fontSizeBase300,
+    /* NavItem paints Background4 at rest, the plane of the drawer it expects.
+       On this rail (Background2) that turned every row into a lighter block,
+       brighter than the cards, and the current page looked like the rest.
+       Rows sit on the rail; pointing at one lifts it a step; the current page
+       takes the selected surface as well as the indicator. */
+    backgroundColor: 'transparent',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover },
+    ':active': { backgroundColor: tokens.colorNeutralBackground2Pressed },
+    '&[aria-current="page"]': { backgroundColor: tokens.colorNeutralBackground2Selected },
+    '&[aria-current="page"]:hover': { backgroundColor: tokens.colorNeutralBackground2Selected },
   },
   action: {
     width: '100%',

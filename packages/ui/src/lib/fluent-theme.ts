@@ -57,6 +57,13 @@ export const primnoxBrandRamp: BrandVariants = {
 const darkNeutrals = {
   colorNeutralBackground3: '#0B0B0D', // app canvas — deepest plane, not pure black
   colorNeutralBackground2: '#121216', // rail, side panels
+  /* Rows on the rail. Fluent's stock values are mid greys (#333333 hover)
+     that would light a row up brighter than any card; these stay between the
+     rail and the card plane, and the current page takes the card's own
+     surface, the one New chat already wears. */
+  colorNeutralBackground2Hover: '#16161B',
+  colorNeutralBackground2Pressed: '#141418',
+  colorNeutralBackground2Selected: '#17171C',
   colorNeutralBackground1: '#17171C', // cards, composer, default surface
   colorNeutralBackground4: '#1D1D23', // raised / hovered surface
   colorNeutralForeground1: '#F2F2F5', // primary text
