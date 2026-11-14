@@ -30,3 +30,14 @@ tuned against. Three are plain life updates, one is phrased differently, two are
 traps (additions, accessories, other people's facts, one-off events) where almost
 nothing may be retired. Run it for supersession numbers (`--split change
 --query oracle`); its few questions are not a retrieval benchmark.
+
+## Resumable and cloud runs
+
+- `--only 0,3` runs just those scenarios (0-based) of a split.
+- `scripts/bench_memory_chunks.sh OUT TAG DATA SPLIT N [bench args]` runs one scenario per
+  invocation into `OUT/TAG_NN.json` and skips finished ones, so a killed run resumes. Run it in
+  the foreground per scenario if the container restarts often: background jobs do not survive.
+- The slim JSON now has a `judged` block per scenario (jobs, failed, tokens, seconds). A scenario
+  with `failed > 0` was partly judged by the rules and is contaminated; do not score it.
+- Cloud-agent results live in `results/test_v2_frontier/` and are summarised in
+  `docs/MEMORY_FRONTIER.md`. They are exploratory, because v2 has been seen.

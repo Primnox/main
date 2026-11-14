@@ -93,6 +93,22 @@ Measured before building (2026-10-20, Ollama 0.40.6, two slots): a warm three-st
 replace, done) took 4.7 s. Any other client loading Gemma with a different `num_ctx` makes
 Ollama reload it on every switch (about 23 s each); the app always uses `models.ollama_context`.
 
+## Cloud path (frontier models)
+
+`PRIMNOX2_MEMORY_AGENT_MODEL="omniroute:<model id>"` runs the same loop on an OpenAI-compatible
+gateway (`OMNIROUTE_HOST`, `OMNIROUTE_API_KEY`). It is off by default and falls back to the
+deterministic rules and verifier when there is no key or network. Details added with the
+frontier runs:
+
+- 429s are retried with backoff (honouring `Retry-After`, up to six waits).
+- `PRIMNOX2_MEMORY_CLOUD_MIN_INTERVAL_S` spaces requests for rate-limited plans (4.2 s fits 15 rpm;
+  about four requests per save).
+- `stats` carries `tokens_in` and `tokens_out` per run.
+- A failed save stands the agent down for a while and the rules judge those updates, so a
+  benchmark scenario with `judged.failed > 0` is contaminated and must be rerun.
+
+Results on blind v2 (exploratory, no gate met, nothing wired in) are in `docs/MEMORY_FRONTIER.md`.
+
 ## Not in phase 1
 
 Filing from raw user messages (saving still goes through `remember`), merging and splitting

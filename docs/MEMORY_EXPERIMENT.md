@@ -226,3 +226,5 @@ Walking one fact through its life (`tests/test_memory_lifecycle.py`):
 - These are retrieval scores. End-to-end quality with a real model writing the
   query (plan phase 5) is not measured yet.
 - The Memory tab has no UI for the re-check endpoint yet.
+
+Frontier-model runs of the memory agent on blind v2: `docs/MEMORY_FRONTIER.md`.
