@@ -347,6 +347,22 @@ def test_i_will_remember_is_a_claim_too(conversation, scripted):
     assert "I'll remember" not in _final_text(conversation, tid) and state["n"] == 2
 
 
+@pytest.mark.parametrize("claim", [
+    # Relay run, 2026-11-19: asked to keep a flight, a birthday and an allergy
+    # in mind, the model said this, called nothing, and a new chat had none of it.
+    "Got it, Rohan. I'll keep these in mind: flight 6:45am Dec 3, Karan's birthday March 17.",
+    "Sure, I'll keep them in mind.",
+    "I will keep all of that in mind for you.",
+])
+def test_keeping_several_things_in_mind_is_a_claim_too(conversation, scripted, claim):
+    from conftest import run_turn, wait_for_turn
+    state = scripted(claim, "That's only in this chat - I haven't saved it for future chats.")
+    tid = run_turn(conversation, "3 things to keep in mind: my flight, karan's bday, my allergy")
+    assert wait_for_turn(tid) == "completed"
+    text = _final_text(conversation, tid)
+    assert claim not in text and "only in this chat" in text and state["n"] == 2
+
+
 def test_a_save_backed_by_remember_is_left_alone(conversation, scripted):
     from conftest import run_turn, wait_for_turn
     state = scripted('<tool name="remember">\n{"text": "Is allergic to penicillin.", "asked_by_user": true}\n</tool>',

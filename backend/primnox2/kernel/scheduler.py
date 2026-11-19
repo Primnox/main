@@ -1100,7 +1100,9 @@ _DOCUMENT_CLAIM = re.compile(
 #     at all, since after a real file or calendar change it is true.
 _MEMORY_ACTIONS = frozenset({"remember"})
 _MEMORY_CLAIM = re.compile(
-    r"\bi(?:'ll| will) (?:remember|keep (?:that|it|this) in mind|not forget)\b|"
+    # "these/them/those/all of that" too: relay run, "I'll keep these in mind"
+    # over a flight, a birthday and an allergy, nothing called, a new chat blank.
+    r"\bi(?:'ll| will) (?:remember|keep (?:that|it|this|these|them|those|all (?:of )?(?:that|this|these|them)) in mind|not forget)\b|"
     r"\bi won'?t forget\b|"
     r"\b(?:saved|stored|noted|filed|added|committed)\b[^.!?\n]{0,30}\b(?:to|in|into) (?:my|your|long-term) memor(?:y|ies)\b|"
     r"\bi(?:'ve| have) (?:remembered|memori[sz]ed|made a note of)\b",
