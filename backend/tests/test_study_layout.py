@@ -229,6 +229,47 @@ def test_graph_nodes_show_visit_order_and_the_frontier():
     assert nodes["v:b"].tone == "frontier" and nodes["v:b"].badge == ""
 
 
+_BFS_GRAPH = dict(nodes=["a", "b", "c", "d", "e", "f"],
+                  edges=[["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"]])
+
+
+def _holder(objects):
+    slots = sorted((o for o in objects if o.id.startswith("h:") and o.shape == "queue_slot"),
+                   key=lambda o: o.x)
+    label = next((o for o in objects if o.id == "h:label"), None)
+    return [o.text for o in slots], label, slots
+
+
+def test_bfs_draws_its_queue_in_order_under_the_graph():
+    """Drawing-harness run, 2026-11-19: the caption said "Visit b. Add d to the
+    back of the queue" and nothing on the canvas was a queue — only node tones,
+    which cannot show that c is ahead of d."""
+    steps = engines.run("graph", [("bfs", {"start": "a"})], **_BFS_GRAPH)
+    visit_b = next(s for s in steps if s.kind == "visit" and s.data.get("node") == "b")
+    objects, _ = layout.engine_scene("graph", visit_b.state)
+    texts, label, slots = _holder(objects)
+    assert texts == ["c", "d"]
+    assert label is not None and label.text.startswith("queue")
+    assert slots[0].badge == "front"
+    graph_bottom = max(o.y + o.h for o in objects if o.shape == "graph_node")
+    assert all(s.y >= graph_bottom for s in slots)
+    _assert_no_overlap(objects)
+
+
+def test_dfs_draws_its_stack_with_the_top_marked():
+    steps = engines.run("graph", [("dfs", {"start": "a"})], **_BFS_GRAPH)
+    first_visit = next(s for s in steps if s.kind == "visit")
+    texts, label, slots = _holder(layout.engine_scene("graph", first_visit.state)[0])
+    assert texts == first_visit.state["frontier"] and label.text.startswith("stack")
+    assert slots[-1].badge == "top"
+
+
+def test_a_finished_search_says_its_queue_is_empty():
+    steps = engines.run("graph", [("bfs", {"start": "a"})], **_BFS_GRAPH)
+    texts, label, _ = _holder(layout.engine_scene("graph", steps[-1].state)[0])
+    assert texts == [] and label.text == "queue: empty"
+
+
 def test_directed_graph_edges_say_so_and_long_names_get_wider_nodes():
     state = engines.run("graph", [("dfs", {"start": "intro"})], nodes=["intro", "algorithms"],
                         edges=[["intro", "algorithms"]], directed=True)[-1].state

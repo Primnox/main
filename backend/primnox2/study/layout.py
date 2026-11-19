@@ -253,9 +253,39 @@ def _graph(state: dict) -> tuple[list[Placed], list[Link]]:
             objects.append(Placed(f"v:{n}", "graph_node", x, MARGIN + depth * (h + TREE_GAP_Y), w, h, n,
                                   badge=str(order.index(n) + 1) if n in order else "", tone=tone))
             x += w + TREE_GAP_X
+    if state.get("holder"):
+        top = max((o.y + o.h for o in objects), default=MARGIN) + HOLDER_GAP_Y
+        objects += _holder_row(state["holder"], list(state.get("frontier") or []), top)
     directed = bool(state.get("directed"))
     links = [Link(f"v:{a}", f"v:{b}", directed=directed) for a, b in edges]
     return objects, links
+
+
+HOLDER_GAP_Y = 40
+HOLDER_MAX_SHOWN = 8
+
+
+def _holder_row(holder: str, items: list, top: float) -> list[Placed]:
+    """The search's queue or stack as a row of slots under the graph.
+
+    The captions are about it — "Add d to the back of the queue" — and node
+    tones alone cannot show that c is ahead of d. A queue reads front first,
+    with the front marked; a stack reads bottom to top, with the top marked.
+    Empty, it says so: that is the moment the search ends."""
+    w, h = _size("queue_slot")
+    text = f"{holder}:" if items else f"{holder}: empty"
+    label_w = len(text) * GRAPH_CHAR_W + GRAPH_PAD_X
+    row = [Placed("h:label", "label", MARGIN, top, label_w, h, text)]
+    shown = items if len(items) <= HOLDER_MAX_SHOWN else items[:HOLDER_MAX_SHOWN - 1]
+    x = MARGIN + label_w + CELL_GAP
+    for k, item in enumerate(shown):
+        badge = ("front" if holder == "queue" and k == 0
+                 else "top" if holder == "stack" and k == len(items) - 1 else "")
+        row.append(Placed(f"h:{k}", "queue_slot", x, top, w, h, str(item), badge=badge))
+        x += w + CELL_GAP
+    if len(shown) < len(items):
+        row.append(Placed("h:more", "label", x, top, w, h, f"+{len(items) - len(shown)}"))
+    return row
 
 
 def part_lines(label: str) -> list[str]:

@@ -74,7 +74,7 @@ ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "sorting": ("array_cell",),
     "search": ("array_cell", "pointer"),
     "linear": ("stack_frame", "queue_slot"),
-    "graph": ("graph_node", "edge"),
+    "graph": ("graph_node", "edge", "queue_slot", "label"),
     "diagram": ("part", "edge"),
     "sequence": ("actor", "lifeline", "anchor", "edge"),
     "maths": ("formula", "move", "axis", "grid", "curve", "tick", "point"),
