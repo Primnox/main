@@ -114,6 +114,10 @@ def next_request(queue: Path, wait_s: float) -> int:
         out.append(f"--- [{i}] {message['role'].upper()} ---")
         out.append(message["content"])
     out.append("=== END ===")
+    if record.get("format"):
+        out.append("=== REQUIRED: reply with ONLY one JSON object matching this JSON schema — "
+                   "no prose, no code fence ===")
+        out.append(json.dumps(record["format"], separators=(",", ":")))
     out.append(f"Answer as the assistant's NEXT message, then run:\n"
                f"python -m scripts.relay.brain --dir {queue} reply {record['id']} <<'PRIMNOX_REPLY'\n"
                f"<your reply>\nPRIMNOX_REPLY")

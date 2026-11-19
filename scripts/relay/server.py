@@ -10,6 +10,11 @@ needs no API key: the point is to exercise Primnox end to end (history,
 tools, memory, the sandbox) with a model it cannot tell apart from a slow
 cloud route.
 
+It also answers Ollama's native `/api/chat` (non-streaming, with a JSON
+schema as `format`), which is how Study plans a lesson: `models.oneshot`
+only ever calls a local model, so for a Study run Primnox is started with
+PRIMNOX_PROVIDER_KIND=local and the schema is shown to the brain.
+
 Timing is the one thing it has to get right. Primnox gives a cloud route
 120 s between bytes and 180 s for the whole reply (gateway._timeouts), so the
 relay sends an SSE comment every few seconds while it waits — Primnox skips
@@ -68,6 +73,8 @@ def enqueue(queue: Path, body: dict) -> str:
         "messages": [{"role": m.get("role"), "content": _text(m.get("content"))}
                      for m in body.get("messages", []) if m.get("role") != "system"],
     }
+    if isinstance(body.get("format"), dict):
+        record["format"] = body["format"]
     tmp = queue / f".req_{request_id}.json"
     tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.rename(queue / f"req_{request_id}.json")      # appears whole, never half-written
@@ -106,7 +113,11 @@ def make_handler(queue: Path):
                 self._json(404, {"error": {"message": "not found"}})
 
         def do_POST(self):
-            if not self.path.rstrip("/").endswith("/chat/completions"):
+            path = self.path.rstrip("/")
+            if path.endswith("/api/chat"):
+                self._ollama_chat()
+                return
+            if not path.endswith("/chat/completions"):
                 self._json(404, {"error": {"message": "not found"}})
                 return
             length = int(self.headers.get("Content-Length") or 0)
@@ -125,6 +136,19 @@ def make_handler(queue: Path):
                     "choices": [{"index": 0, "finish_reason": "stop",
                                  "message": {"role": "assistant", "content": reply}}],
                 })
+
+        def _ollama_chat(self) -> None:
+            length = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(length) or b"{}")
+            request_id = enqueue(queue, body)
+            print(f"[relay] request {request_id} (ollama /api/chat, "
+                  f"{'json schema' if 'format' in body else 'text'})", flush=True)
+            reply = self._wait(request_id)
+            if reply is None:
+                self._json(504, {"error": "the relay's model did not answer in time"})
+                return
+            self._json(200, {"model": body.get("model"), "done": True,
+                             "message": {"role": "assistant", "content": reply}})
 
         def _wait(self, request_id: str, on_tick=None) -> str | None:
             deadline = time.time() + REPLY_DEADLINE_S
