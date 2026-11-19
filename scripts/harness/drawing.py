@@ -190,13 +190,18 @@ def frame_svg(frame: dict, caption: str = "") -> str:
         if o["shape"] in ROUND:
             out.append(f'<circle cx="{o["x"] + o["w"] / 2}" cy="{o["y"] + o["h"] / 2}" r="{min(o["w"], o["h"]) / 2}" '
                        f'fill="#f4f6fb" stroke="{stroke}" stroke-width="{sw}"/>')
-        elif o["shape"] not in OVERLAY:
+        elif o["shape"] not in OVERLAY and o["shape"] != "label":
             out.append(f'<rect x="{o["x"]}" y="{o["y"]}" width="{o["w"]}" height="{o["h"]}" rx="4" '
                        f'fill="#f4f6fb" stroke="{stroke}" stroke-width="{sw}"/>')
         if o.get("text"):
             px = _font_px(o) or 13
-            out.append(f'<text x="{o["x"] + o["w"] / 2}" y="{o["y"] + o["h"] / 2}" font-size="{px:.1f}" '
-                       f'text-anchor="middle" dominant-baseline="central">{html.escape(o["text"][:60])}</text>')
+            # A label is bare text from its left edge, as the app draws it.
+            x, anchor = (o["x"], "start") if o["shape"] == "label" else (o["x"] + o["w"] / 2, "middle")
+            out.append(f'<text x="{x}" y="{o["y"] + o["h"] / 2}" font-size="{px:.1f}" '
+                       f'text-anchor="{anchor}" dominant-baseline="central">{html.escape(o["text"][:60])}</text>')
+        if o.get("badge"):
+            out.append(f'<text x="{o["x"] + o["w"] / 2}" y="{o["y"] - 6}" font-size="11" fill="#666" '
+                       f'text-anchor="middle">{html.escape(str(o["badge"]))}</text>')
     out.append("</g>")
     if caption:
         out.append(f'<text x="{pad}" y="{h + 2 * pad + 24}" font-size="14" fill="#222">'
