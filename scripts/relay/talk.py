@@ -70,7 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     tools = [c.get("name", "") for c in turn.tool_calls]
     if tools:
         print(f"tools used: {', '.join(tools)}")
-    files = created_files(turn)
+    # Three events each report the same file (snapshot, completed, tool result).
+    files = list(dict.fromkeys(created_files(turn)))
     if files:
         print(f"files made: {', '.join(os.path.basename(f) for f in files)}")
     for line in asked:

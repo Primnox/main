@@ -28,6 +28,13 @@ from .appcontainer import PLUMBING as _AC_PLUMBING
 # document as though the model had written one.
 _IGNORED = {"main.py", "main.js", "main.cmd", "primnox_docs.py"} | set(_AC_PLUMBING)
 
+# The execution's own scratch folder: both backends point TEMP/TMPDIR and
+# MPLCONFIGDIR into it. Counted as output, the first chart in a fresh sandbox
+# came back with matplotlib's font cache (fontlist-v3.11.0.json) attached as a
+# file the model had made. Anything meant for the user is written to the
+# working directory, as the prompt tells the model to.
+_SCRATCH_DIRS = {"temp"}
+
 
 def _fingerprint(path: Path) -> str:
     try:
@@ -53,6 +60,8 @@ def snapshot(root: Path) -> dict[str, str]:
         try:
             rel = p.relative_to(root).as_posix()
         except ValueError:
+            continue
+        if rel.split("/", 1)[0] in _SCRATCH_DIRS:
             continue
         out[rel] = _fingerprint(p)
     return out

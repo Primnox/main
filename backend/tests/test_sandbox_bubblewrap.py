@@ -162,3 +162,13 @@ def _cmdline(pid: str) -> str:
         return Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode().strip()
     except OSError:
         return ""
+
+
+def test_a_chart_comes_back_without_matplotlibs_font_cache():
+    """Seen in a relay run: the first chart in a fresh sandbox listed
+    fontlist-v3.11.0.json (matplotlib's cache, in temp/) as a file it made."""
+    pytest.importorskip("matplotlib")
+    r = run("import matplotlib\nmatplotlib.use('Agg')\nimport matplotlib.pyplot as plt\n"
+            "plt.bar(['a', 'b'], [1, 2])\nplt.savefig('chart.png')\n")
+    assert r["ok"], r
+    assert r["changes"]["created"] == ["chart.png"], r["changes"]
