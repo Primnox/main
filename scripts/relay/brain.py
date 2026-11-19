@@ -40,6 +40,22 @@ def _save_state(queue: Path, state: dict) -> None:
     (queue / STATE).write_text(json.dumps(state), encoding="utf-8")
 
 
+def _system_delta(queue: Path, previous: str, system: str) -> str | None:
+    """The changed lines against the last system prompt shown, or None when
+    they differ so much that reading it whole is clearer. With the tool
+    shortlist on, the prompt changes every request — but only in its tool
+    list and a dated line or two, not in its ~4,000 tokens of instructions."""
+    import difflib
+    try:
+        before = (queue / f"system_{previous}.txt").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    lines = [ln for ln in difflib.unified_diff(before, system.splitlines(), lineterm="", n=0)
+             if not ln.startswith(("---", "+++", "@@"))]
+    delta = "\n".join(lines)
+    return delta if len(delta) < 0.5 * len(system) else None
+
+
 def _pending(queue: Path) -> list[Path]:
     return sorted(queue.glob("req_*.json"))
 
@@ -66,11 +82,19 @@ def next_request(queue: Path, wait_s: float) -> int:
     digest = record.get("system_hash")
     if digest and digest not in state["systems_shown"]:
         system = (queue / f"system_{digest}.txt").read_text(encoding="utf-8")
-        out += [f"=== SYSTEM PROMPT {digest} (new — read it; it defines how you answer and the tool syntax) ===",
-                system, "=== END SYSTEM PROMPT ==="]
+        previous = state.get("last_system")
+        delta = _system_delta(queue, previous, system) if previous else None
+        if delta is not None:
+            out += [f"=== SYSTEM PROMPT {digest}: the same as {previous} except these lines "
+                    f"(- removed, + added) ===", delta, "=== END CHANGES ==="]
+        else:
+            out += [f"=== SYSTEM PROMPT {digest} (new — read it; it defines how you answer and the tool syntax) ===",
+                    system, "=== END SYSTEM PROMPT ==="]
         state["systems_shown"].append(digest)
     elif digest:
         out.append(f"(system prompt {digest}: the same one you already read)")
+    if digest:
+        state["last_system"] = digest
 
     hashes = [_digest(m) for m in record["messages"]]
     best_id, best_len = None, 0

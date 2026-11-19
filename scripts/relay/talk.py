@@ -30,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     n = sub.add_parser("new")
     n.add_argument("title", nargs="?", default="New chat")
+    n.add_argument("--incognito", action="store_true", help="nothing said in it reaches long-term memory")
     s = sub.add_parser("say")
     s.add_argument("conversation_id")
     s.add_argument("text")
@@ -42,7 +43,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Primnox is not answering at {args.base}")
         return 2
     if args.cmd == "new":
-        print(backend.new_conversation(args.title))
+        body = {"title": args.title, **({"incognito": True} if args.incognito else {})}
+        print(backend.call("POST", "/conversations", body)["id"])
         return 0
 
     asked: list[str] = []
