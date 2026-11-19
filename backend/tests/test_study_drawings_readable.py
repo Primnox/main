@@ -68,4 +68,4 @@ def test_the_text_form_names_visit_order_and_the_queue():
     made = lessons.create("Breadth-first search", quick=True)
     beats = sorted(lessons.get(made["id"])["lesson"]["beats"], key=lambda b: b["index"])
     text = drawing.describe(beats[2]["frames"][-1])
-    assert "(visited, #1)" in text and "queue slot c (front)" in text and "queue slot d" in text
+    assert "(visited, badge 1)" in text and "queue slot c (badge front)" in text and "queue slot d" in text

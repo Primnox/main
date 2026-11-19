@@ -156,8 +156,9 @@ def describe(frame: dict) -> str:
     names = {o["id"]: (o.get("text") or o["id"]) for o in objects}
 
     def one(o: dict) -> str:
-        marks = [m for m in (o.get("tone"), f"#{o['badge']}" if (o.get("badge") or "").isdigit()
-                             else o.get("badge")) if m]
+        # A badge is a visit number in a search and a balance factor in a tree,
+        # so it is named as what it is on screen, not interpreted.
+        marks = [m for m in (o.get("tone"), f"badge {o['badge']}" if o.get("badge") else "") if m]
         return f"{o['shape'].replace('_', ' ')} {names[o['id']]}" + (f" ({', '.join(marks)})" if marks else "")
 
     parts = [", ".join(one(o) for o in objects if o["shape"] not in OVERLAY or o.get("text"))]
