@@ -71,6 +71,17 @@ def test_home_is_unreachable_so_a_desktop_folder_fails_loudly():
     assert not Path(bubblewrap.NO_HOME).exists()
 
 
+def test_the_root_and_tmp_are_read_only_but_the_directory_is_writable():
+    r = run("import os\n"
+            "for p in ('/newdir', '/usr/x', '/tmp/x'):\n"
+            "    try:\n"
+            "        os.makedirs(p); print('WROTE', p)\n"
+            "    except OSError as e:\n"
+            "        print('refused', p, e.errno)\n"
+            "open('here', 'w').write('x'); print('cwd ok')\n")
+    assert r["ok"] and "WROTE" not in r["stdout"] and "cwd ok" in r["stdout"], r
+
+
 def test_what_it_writes_in_its_directory_is_captured():
     r = run("open('report.txt', 'w').write('done')\nprint('wrote it')")
     assert r["ok"], r

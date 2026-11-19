@@ -16,6 +16,8 @@ import os
 import time
 from pathlib import Path
 
+import pytest
+
 from primnox2.sandbox import permissions
 from primnox2.tools import builtins
 from primnox2.tools.registry import ToolContext
@@ -40,11 +42,13 @@ def test_a_shell_run_captures_every_command_not_just_the_last():
     assert "one" in both and "two" in both, both
 
 
+@pytest.mark.skipif(os.name != "nt", reason="cmd.exe syntax / Windows profile")
 def test_a_silent_shell_run_is_given_shell_advice():
     output = _run("shell", "rem nothing to say")["output"]
     assert "echo" in output and "print()" not in output, output
 
 
+@pytest.mark.skipif(os.name != "nt", reason="cmd.exe syntax / Windows profile")
 def test_the_users_home_is_not_a_folder_inside_the_sandbox():
     """Measured through the app: `~` did not expand, so '~/Desktop/PrimnoxTest'
     became a folder named `~` in the sandbox, the run succeeded, and the model
@@ -57,6 +61,7 @@ def test_the_users_home_is_not_a_folder_inside_the_sandbox():
     assert shell["status"] == "error", shell
 
 
+@pytest.mark.skipif(os.name != "nt", reason="cmd.exe syntax / Windows profile")
 def test_a_limited_shell_cannot_write_into_the_real_documents_folder():
     target = Path(os.environ["USERPROFILE"]) / "Documents" / f"primnox-reach-probe-{time.time_ns()}.txt"
     try:

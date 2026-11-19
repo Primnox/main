@@ -6,8 +6,8 @@ permissions.py: what it enforces was measured on this code, not assumed
 
   network      enforced. A new network namespace with nothing in it but `lo`:
                socket.create_connection() raises OSError.
-  filesystem   enforced. A fresh, read-only root (--remount-ro /; only /tmp
-               and the execution directory are writable) holding /usr, the interpreter and Node
+  filesystem   enforced. A fresh, read-only root (--remount-ro / and /tmp; only
+               the execution directory is writable) holding /usr, the interpreter and Node
                read-only, and the execution's own directory read-write. Nothing
                else exists — the user's home, this repository, /root and
                /etc/shadow all raise FileNotFoundError, not PermissionError.
@@ -221,6 +221,15 @@ def _limits(manifest: Manifest) -> dict:
     return {"rlimits": rlimits, "cpus": cpus}
 
 
+def _traverse_only(directory: Path) -> list[str]:
+    """Directories bwrap made on the way to the workspace can be entered, not
+    listed — the Windows ACLs do the same — so the script cannot enumerate its
+    parent. Mode 0111: the owner is subject to it too, and the capability that
+    would override it is dropped. Skipped for "/" and "/tmp", which are mounts."""
+    return [arg for parent in directory.parents if str(parent) not in ("/", "/tmp")
+            for arg in ("--chmod", "0111", str(parent))]
+
+
 def command(directory: Path, runtime: str, manifest: Manifest) -> tuple[list[str], dict[str, str]]:
     """The full command line, and the (empty-of-secrets) environment for bwrap
     itself. The script's own environment is set inside, by --setenv."""
@@ -246,10 +255,15 @@ def command(directory: Path, runtime: str, manifest: Manifest) -> tuple[list[str
         "--dev", "/dev",
         "--size", str(TMP_BYTES), "--tmpfs", "/tmp",
         "--bind", str(directory), str(directory),
+        *_traverse_only(directory),
         # The new root is a writable tmpfs: without this, makedirs("~/Desktop/x")
         # succeeds into a throwaway area and the files vanish, and the model
         # tells the user they are on their Desktop. Remounting only "/" leaves
-        # the /tmp tmpfs and the execution directory (separate mounts) writable.
+        # the execution directory (its own bind mount) writable. /tmp is remounted
+        # too: the workspace lives under it, so bwrap makes its parent directories
+        # inside that tmpfs, and "../escaped.txt" would otherwise write into them
+        # (measured). Scratch space is TMPDIR, inside the workspace.
+        "--remount-ro", "/tmp",
         "--remount-ro", "/",
         "--chdir", str(directory),
         "--",
