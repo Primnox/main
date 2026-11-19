@@ -1,0 +1,188 @@
+"""A stand-in model server that hands each request to an agent, file by file.
+
+    python -m scripts.relay.server --dir /path/to/queue --port 4200
+
+Primnox talks to it as to any OpenAI-compatible endpoint (PRIMNOX_BASE_URL).
+Each chat request is written to the queue directory; whoever is playing the
+model — an agent driving `scripts.relay.brain` — writes the reply, and the
+relay streams it back. Nothing here calls a real model, so a whole test run
+needs no API key: the point is to exercise Primnox end to end (history,
+tools, memory, the sandbox) with a model it cannot tell apart from a slow
+cloud route.
+
+Timing is the one thing it has to get right. Primnox gives a cloud route
+120 s between bytes and 180 s for the whole reply (gateway._timeouts), so the
+relay sends an SSE comment every few seconds while it waits — Primnox skips
+lines that are not `data:` — and gives up at REPLY_DEADLINE_S with an error
+the turn reports, rather than letting the socket die mid-wait.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import secrets
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+REPLY_DEADLINE_S = 170.0
+KEEPALIVE_S = 5.0
+POLL_S = 0.25
+CHUNK_CHARS = 160
+
+
+def system_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
+
+
+def _text(content) -> str:
+    """OpenAI content is a string or a list of parts; the brain reads text."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, dict) and part.get("type") == "text":
+                parts.append(part.get("text", ""))
+            elif isinstance(part, dict):
+                parts.append(f"[{part.get('type', 'part')} omitted]")
+        return "\n".join(parts)
+    return str(content)
+
+
+def enqueue(queue: Path, body: dict) -> str:
+    request_id = f"{int(time.time() * 1000)}_{secrets.token_hex(3)}"
+    system = "\n\n".join(_text(m.get("content")) for m in body.get("messages", [])
+                         if m.get("role") == "system")
+    digest = system_hash(system)
+    sys_file = queue / f"system_{digest}.txt"
+    if system and not sys_file.exists():
+        sys_file.write_text(system, encoding="utf-8")
+    record = {
+        "id": request_id,
+        "created": time.time(),
+        "model": body.get("model"),
+        "system_hash": digest if system else None,
+        "messages": [{"role": m.get("role"), "content": _text(m.get("content"))}
+                     for m in body.get("messages", []) if m.get("role") != "system"],
+    }
+    tmp = queue / f".req_{request_id}.json"
+    tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.rename(queue / f"req_{request_id}.json")      # appears whole, never half-written
+    return request_id
+
+
+def take_reply(queue: Path, request_id: str) -> str | None:
+    path = queue / f"res_{request_id}.txt"
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8")
+    (queue / f"req_{request_id}.json").rename(queue / f"done_{request_id}.json")
+    return text
+
+
+def make_handler(queue: Path):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):        # one line per request, not two
+            pass
+
+        def _json(self, status: int, payload: dict) -> None:
+            raw = json.dumps(payload).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self):
+            if self.path.rstrip("/").endswith("/models"):
+                self._json(200, {"object": "list", "data": [
+                    {"id": "relay", "object": "model", "owned_by": "relay"}]})
+            else:
+                self._json(404, {"error": {"message": "not found"}})
+
+        def do_POST(self):
+            if not self.path.rstrip("/").endswith("/chat/completions"):
+                self._json(404, {"error": {"message": "not found"}})
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(length) or b"{}")
+            request_id = enqueue(queue, body)
+            print(f"[relay] request {request_id} ({len(body.get('messages', []))} messages)", flush=True)
+            if body.get("stream"):
+                self._stream(request_id, body)
+            else:
+                reply = self._wait(request_id)
+                if reply is None:
+                    self._json(504, {"error": {"message": "the relay's model did not answer in time"}})
+                    return
+                self._json(200, {
+                    "id": f"relay-{request_id}", "object": "chat.completion", "model": body.get("model"),
+                    "choices": [{"index": 0, "finish_reason": "stop",
+                                 "message": {"role": "assistant", "content": reply}}],
+                })
+
+        def _wait(self, request_id: str, on_tick=None) -> str | None:
+            deadline = time.time() + REPLY_DEADLINE_S
+            next_tick = time.time() + KEEPALIVE_S
+            while time.time() < deadline:
+                reply = take_reply(queue, request_id)
+                if reply is not None:
+                    return reply
+                if on_tick and time.time() >= next_tick:
+                    on_tick()
+                    next_tick = time.time() + KEEPALIVE_S
+                time.sleep(POLL_S)
+            stale = queue / f"req_{request_id}.json"
+            if stale.exists():
+                stale.rename(queue / f"expired_{request_id}.json")
+            return None
+
+        def _send_chunk(self, data: bytes) -> None:
+            self.wfile.write(f"{len(data):X}\r\n".encode() + data + b"\r\n")
+            self.wfile.flush()
+
+        def _stream(self, request_id: str, body: dict) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            try:
+                reply = self._wait(request_id, on_tick=lambda: self._send_chunk(b": waiting\n\n"))
+                if reply is None:
+                    err = {"error": {"message": "the relay's model did not answer in time"}}
+                    self._send_chunk(f"data: {json.dumps(err)}\n\n".encode())
+                else:
+                    for i in range(0, len(reply), CHUNK_CHARS):
+                        chunk = {"id": f"relay-{request_id}", "object": "chat.completion.chunk",
+                                 "model": body.get("model"),
+                                 "choices": [{"index": 0, "delta": {"content": reply[i:i + CHUNK_CHARS]}}]}
+                        self._send_chunk(f"data: {json.dumps(chunk)}\n\n".encode())
+                self._send_chunk(b"data: [DONE]\n\n")
+                self._send_chunk(b"")
+            except (BrokenPipeError, ConnectionResetError):
+                print(f"[relay] {request_id}: Primnox hung up before the reply", flush=True)
+
+    return Handler
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m scripts.relay.server")
+    ap.add_argument("--dir", required=True, help="queue directory shared with the brain")
+    ap.add_argument("--port", type=int, default=4200)
+    args = ap.parse_args(argv)
+    queue = Path(args.dir)
+    queue.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(queue))
+    print(f"[relay] http://127.0.0.1:{args.port}/v1 · queue {queue}", flush=True)
+    server.serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
