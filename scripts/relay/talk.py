@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     turn = run_turn(backend, args.conversation_id, args.text,
                     on_permission=on_permission, on_question=on_question)
 
-    print(f"status: {turn.status} · {turn.seconds}s")
+    print(f"status: {turn.status} · {turn.seconds}s · {len(turn.reply.split())} words")
     if turn.error:
         print(f"error: {turn.error}")
     tools = [c.get("name", "") for c in turn.tool_calls]
