@@ -17,6 +17,7 @@ be a JSON document.
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime
 
@@ -58,6 +59,17 @@ from .permissions import ALLOW_ONCE, ALLOW_TURN, DENY, broker
 from .registry import HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, tool_names
 
 _TOOL_BLOCK = re.compile(r'<tool\s+name="([^"]+)"\s*>(.*?)</tool>', re.S)
+
+# Which OS the sandbox is, for the model. Linux (bubblewrap) has a /tmp, but it
+# is a small in-memory scratch area thrown away after the run, so files written
+# there are never shown to the user — the rule is the same, the reason differs.
+_SANDBOX_OS_LINE = (
+    "- The sandbox is Windows. `/tmp` does not exist — do not use it, and do "
+    "not use absolute paths.\n"
+    if os.name == "nt" else
+    "- The sandbox is Linux, and run_shell runs `sh`. Do not write to `/tmp` or "
+    "absolute paths — only the current directory is kept.\n"
+)
 _PLAN_BLOCK = re.compile(r"<plan>\s*(.*?)\s*</plan>", re.S)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_+-]*\s*\n?(.*?)\n?```$", re.S)
 
@@ -376,8 +388,7 @@ def system_prompt(*, incognito: bool = False,
         "Writing files:\n"
         "- Write to the CURRENT directory with a plain relative filename, e.g. "
         '`open("report.pdf", "wb")`.\n'
-        "- The sandbox is Windows. `/tmp` does not exist — do not use it, and do "
-        "not use absolute paths.\n"
+        + _SANDBOX_OS_LINE +
         "- Anything you write is captured automatically and shown to the user as a "
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
         "Available tools:\n" + describe_for_prompt(
