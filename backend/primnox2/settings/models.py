@@ -184,8 +184,17 @@ FIELDS = ("name", "base_url", "api_type", "model", "kind")
 
 # ── keyring ──────────────────────────────────────────────────────────────────
 def _keyring():
+    """The keyring module, or None when there is nowhere to keep a secret.
+
+    The package importing is not enough: with no OS backend (headless Linux, no
+    Secret Service) keyring selects its `fail` backend, every set_password
+    raises, and set_key() returned False to a caller that ignores it. describe()
+    then told the UI a keychain existed while each saved key quietly vanished."""
     try:
         import keyring
+        from keyring.backends import fail
+        if isinstance(keyring.get_keyring(), fail.Keyring):
+            return None
         return keyring
     except Exception:
         return None
