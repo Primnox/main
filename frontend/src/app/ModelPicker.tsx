@@ -24,11 +24,16 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
+    minWidth: 0,
+    maxWidth: '220px',
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
     cursor: 'pointer',
     ':hover': { color: tokens.colorNeutralForeground2 },
   },
+  // A long profile name ("glm-5.3-flash via a custom gateway") ends in an
+  // ellipsis with the full name on hover, rather than widening the composer.
+  triggerName: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   itemModel: {
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase100,
@@ -74,8 +79,8 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
   return (
     <Menu>
       <MenuTrigger disableButtonEnhancement>
-        <button type="button" className={styles.trigger}>
-          <Text>{active?.name ?? 'Model'}</Text>
+        <button type="button" className={styles.trigger} title={active?.name ?? 'Model'}>
+          <Text className={styles.triggerName}>{active?.name ?? 'Model'}</Text>
           <ChevronDownRegular fontSize={12} />
         </button>
       </MenuTrigger>

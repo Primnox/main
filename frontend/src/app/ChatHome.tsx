@@ -46,6 +46,12 @@ function firstName(full?: string): string | null {
    the artwork sits under the cards. */
 const DECORATED_MIN = 1100;
 
+/* Below this width of the home screen the cards go to one column and the
+   greeting steps down a size. At a 390px window two columns left each card's
+   title ~50px, so "Explain" ran under its own arrow and every hint broke one
+   word per line; the 50px greeting took three lines. */
+const COMPACT_MAX = 560;
+
 const useStyles = makeStyles({
   root: {
     position: 'relative',
@@ -94,6 +100,9 @@ const useStyles = makeStyles({
   // so it reads as "this is yours" rather than as decoration.
   name: { color: tokens.colorBrandForeground1 },
   tagline: { margin: 0, fontSize: '26px', lineHeight: '34px', fontWeight: tokens.fontWeightRegular, color: tokens.colorNeutralForeground3 },
+  columnCompact: { padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`, gap: tokens.spacingVerticalXL },
+  titleCompact: { fontSize: '34px', lineHeight: '42px' },
+  taglineCompact: { fontSize: '20px', lineHeight: '28px' },
   composerSlot: { width: '100%' },
   suggestions: {
     display: 'grid',
@@ -102,6 +111,14 @@ const useStyles = makeStyles({
     width: '100%',
     '@media (min-width: 1100px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
   },
+  // Repeats the media key so it overrides the four-column rule as well — a
+  // wide window can still leave home narrow beside the rail and context panel.
+  suggestionsCompact: {
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: tokens.spacingVerticalS,
+    '@media (min-width: 1100px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+  },
+  cardCompact: { minHeight: '64px', alignItems: 'center' },
   card: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -129,7 +146,7 @@ const useStyles = makeStyles({
   pink: { color: tokens.colorPalettePinkForeground2 },
   gold: { color: tokens.colorPaletteMarigoldForeground2 },
   cardText: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
-  cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium },
+  cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium, overflowWrap: 'anywhere' },
   cardHint: { color: tokens.colorNeutralForeground3 },
   cardArrow: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground2, marginTop: '2px' },
   footer: {
@@ -248,7 +265,9 @@ export function ChatHome({
   const styles = useStyles();
   const name = firstName(accountName);
   const rootRef = useRef<HTMLDivElement>(null);
-  const decorated = useElementWidth(rootRef) >= DECORATED_MIN;
+  const width = useElementWidth(rootRef);
+  const decorated = width >= DECORATED_MIN;
+  const compact = width < COMPACT_MAX;
 
   return (
     <div className={styles.root} ref={rootRef}>
@@ -263,9 +282,9 @@ export function ChatHome({
         </div>
       )}
 
-      <div className={styles.column}>
+      <div className={mergeClasses(styles.column, compact && styles.columnCompact)}>
         <div className={styles.hero}>
-          <h1 className={styles.title}>
+          <h1 className={mergeClasses(styles.title, compact && styles.titleCompact)}>
             {greeting()}
             {name ? (
               <>
@@ -275,14 +294,14 @@ export function ChatHome({
               '.'
             )}
           </h1>
-          <p className={styles.tagline}>Think deeper. Do more.</p>
+          <p className={mergeClasses(styles.tagline, compact && styles.taglineCompact)}>Think deeper. Do more.</p>
         </div>
 
         <div className={styles.composerSlot}>{composer}</div>
 
-        <div className={styles.suggestions}>
+        <div className={mergeClasses(styles.suggestions, compact && styles.suggestionsCompact)}>
           {SUGGESTIONS.map((s) => (
-            <button key={s.id} type="button" className={styles.card} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
+            <button key={s.id} type="button" className={mergeClasses(styles.card, compact && styles.cardCompact)} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
               <span className={mergeClasses(styles.cardIcon, styles[s.tone])}>{s.icon}</span>
               <span className={styles.cardText}>
                 <span className={styles.cardLabel}>{s.label}</span>
