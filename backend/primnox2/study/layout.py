@@ -282,7 +282,8 @@ def _holder_row(holder: str, items: list, top: float) -> list[Placed]:
     for k, item in enumerate(shown):
         badge = ("front" if holder == "queue" and k == 0
                  else "top" if holder == "stack" and k == len(items) - 1 else "")
-        row.append(Placed(f"h:{k}", "queue_slot", x, top, w, h, str(item), badge=badge))
+        shape = "stack_frame" if holder == "stack" else "queue_slot"
+        row.append(Placed(f"h:{k}", shape, x, top, w, h, str(item), badge=badge))
         x += w + CELL_GAP
     if len(shown) < len(items):
         row.append(Placed("h:more", "label", x, top, w, h, f"+{len(items) - len(shown)}"))
@@ -368,25 +369,60 @@ def _diagram(state: dict) -> tuple[list[Placed], list[Link]]:
     size = {p: _part_size(label[p]) for p in ids}
     height = {r: sum(size[p][1] for p in m) + DIAGRAM_GAP_Y * (len(m) - 1) for r, m in columns.items()}
     tallest = max(height.values(), default=0)
-    objects: list[Placed] = []
-    x = MARGIN
-    fresh = state.get("fresh")
-    for r in sorted(columns):
-        members = columns[r]
-        width = max(size[p][0] for p in members)
-        y = MARGIN + (tallest - height[r]) / 2
-        for p in members:
-            w, h = size[p]
-            objects.append(Placed(f"d:{p}", "part", x + (width - w) / 2, y, w, h, label[p]))
-            y += h + DIAGRAM_GAP_Y
+    ranks = sorted(columns)
+    widths = {r: max(size[p][0] for p in columns[r]) for r in ranks}
+    gaps = {}
+    for r in ranks:
         # Room for the labels on the arrows leaving this column.
         out_labels = [len(l["label"]) for l in links if rank.get(l["from"]) == r and l["label"]]
-        gap = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)
-        x += width + gap
+        gaps[r] = max(DIAGRAM_GAP_X, max(out_labels, default=0) * LINK_LABEL_CHAR_W + LINK_LABEL_PAD)
+    rows = _diagram_rows(ranks, widths, gaps, tallest)
+    objects: list[Placed] = []
+    fresh = state.get("fresh")
+    for line, line_ranks in enumerate(rows):
+        x = MARGIN
+        top = MARGIN + line * (tallest + DIAGRAM_ROW_GAP)
+        for r in line_ranks:
+            members = columns[r]
+            y = top + (tallest - height[r]) / 2
+            for p in members:
+                w, h = size[p]
+                objects.append(Placed(f"d:{p}", "part", x + (widths[r] - w) / 2, y, w, h, label[p]))
+                y += h + DIAGRAM_GAP_Y
+            x += widths[r] + gaps[r]
     drawn = [Link(f"d:{l['from']}", f"d:{l['to']}", l["label"], directed=True,
                   tone="now" if fresh == f"link:{i}" else "")
              for i, l in enumerate(links)]
     return objects, drawn
+
+
+# A single row of parts is naturally wide (about 108px tall), and four parts
+# in a row read well; the fold is for the long flows that become a strip.
+DIAGRAM_MAX_ASPECT = 6.0
+DIAGRAM_WRAP_MIN = 5
+DIAGRAM_ROW_GAP = 56
+
+
+def _diagram_rows(ranks: list[int], widths: dict, gaps: dict, tallest: float) -> list[list[int]]:
+    """The flow's columns in one row, or folded into rows like lines of text
+    when one row would be too wide for its height.
+
+    Study run, 2026-11-19: key → hash → index → bucket → value drew as a
+    926x108 strip, which the stage shrinks to a sliver to fit. Rows read left
+    to right and top to bottom; the arrow from a row's end to the next row's
+    start still joins them."""
+    def width_of(line: list[int]) -> float:
+        return MARGIN * 2 + sum(widths[r] for r in line) + sum(gaps[r] for r in line[:-1])
+
+    if len(ranks) < DIAGRAM_WRAP_MIN:
+        return [ranks]
+    for count in range(1, len(ranks) + 1):
+        per_row = -(-len(ranks) // count)
+        lines = [ranks[i:i + per_row] for i in range(0, len(ranks), per_row)]
+        total_h = MARGIN * 2 + len(lines) * tallest + (len(lines) - 1) * DIAGRAM_ROW_GAP
+        if max(width_of(l) for l in lines) / total_h <= DIAGRAM_MAX_ASPECT or per_row <= 2:
+            return lines
+    return [ranks]
 
 
 def _sequence(state: dict) -> tuple[list[Placed], list[Link]]:

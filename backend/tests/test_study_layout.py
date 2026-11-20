@@ -234,7 +234,7 @@ _BFS_GRAPH = dict(nodes=["a", "b", "c", "d", "e", "f"],
 
 
 def _holder(objects):
-    slots = sorted((o for o in objects if o.id.startswith("h:") and o.shape == "queue_slot"),
+    slots = sorted((o for o in objects if o.id.startswith("h:") and o.shape in ("queue_slot", "stack_frame")),
                    key=lambda o: o.x)
     label = next((o for o in objects if o.id == "h:label"), None)
     return [o.text for o in slots], label, slots
@@ -261,7 +261,7 @@ def test_dfs_draws_its_stack_with_the_top_marked():
     first_visit = next(s for s in steps if s.kind == "visit")
     texts, label, slots = _holder(layout.engine_scene("graph", first_visit.state)[0])
     assert texts == first_visit.state["frontier"] and label.text.startswith("stack")
-    assert slots[-1].badge == "top"
+    assert slots[-1].badge == "top" and all(s.shape == "stack_frame" for s in slots)
 
 
 def test_a_finished_search_says_its_queue_is_empty():
@@ -290,3 +290,32 @@ def test_a_plain_bst_draws_no_balance_numbers():
     state = engines.run("avl", [("insert", {"key": k}) for k in (8, 3, 10)], balanced=False)[-1].state
     nodes = layout.engine_scene("avl", state)[0]
     assert all(o.badge == "" and o.tone == "" for o in nodes)
+
+
+def _chain(n):
+    ids = ["key", "hash", "index", "bucket", "value", "result", "done"][:n]
+    ops = []
+    for i, p in enumerate(ids):
+        ops.append(("add", {"id": p, "label": p.title()}))
+        if i:
+            ops.append(("connect", {"from": ids[i - 1], "to": p, "label": ""}))
+    return engines.run("diagram", ops)[-1].state
+
+
+def test_a_long_flow_wraps_into_rows_instead_of_a_strip():
+    """Study run, 2026-11-19: 'why are hash tables fast' drew key → hash →
+    index → bucket → value in one row, a 926x108 strip the stage shrinks to a
+    sliver; the drawing harness flagged it as squashed (aspect 8.6)."""
+    objects, links = layout.engine_scene("diagram", _chain(5))
+    width = max(o.x + o.w for o in objects) + layout.MARGIN
+    height = max(o.y + o.h for o in objects) + layout.MARGIN
+    assert width / height <= 3.5, (width, height)
+    _assert_no_overlap(objects)
+    # Still reads like text: left to right, then the next row down.
+    order = sorted(objects, key=lambda o: (round(o.y), o.x))
+    assert [o.text for o in order] == ["Key", "Hash", "Index", "Bucket", "Value"]
+
+
+def test_a_short_flow_stays_on_one_row():
+    objects, _ = layout.engine_scene("diagram", _chain(3))
+    assert len({round(o.y) for o in objects}) == 1
