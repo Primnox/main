@@ -245,7 +245,7 @@ def _gated(call: Callable) -> Callable:
     """A judge call that waits its turn for the local model, like a chat reply does."""
     def inner(messages, schema, **kw):
         from ..models import local_slots as slots  # imported late: models import settings
-        slots.GATE.acquire()
+        slots.GATE.acquire(reentrant=True)
         try:
             return call(messages, schema, **kw)
         finally:

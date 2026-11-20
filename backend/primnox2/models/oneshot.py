@@ -124,7 +124,9 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
     raw = ""
     for attempt in (1, 2):
         try:
-            reply = post(f"{root}/api/chat", payload, timeout_s)
+            from . import local_slots
+            with local_slots.slot():
+                reply = post(f"{root}/api/chat", payload, timeout_s)
         except HttpError as e:
             return JsonResult(None, f"The local model returned an error ({e.status}).", raw,
                               attempt, _ms(started), model)

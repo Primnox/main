@@ -153,9 +153,12 @@ def _host() -> str:
 
 
 def _post(path: str, body: dict) -> dict:
+    from ..models import local_slots
     req = urllib.request.Request(f"{_host()}{path}", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+    # A slot like any chat reply: the head and the agent (which posts through
+    # here) share Ollama's parallel slots with chat, Study and the verifier.
+    with local_slots.slot(), urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
         return json.loads(r.read())
 
 
