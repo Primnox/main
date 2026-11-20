@@ -166,6 +166,7 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
     on_board: set[str] = set()
     defined: set[str] = set()
     worked = set(_ANY_NUMBER)
+    earlier_gists: list[set[str]] = []
     for n, beat in enumerate(plan.beats, 1):
         beat_steps = report.beat_steps[n - 1] if n - 1 < len(report.beat_steps) else []
         if beat_steps:
@@ -241,6 +242,18 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         if words > max_words:
             add(Finding("narration", f"Beat {n}'s caption is {words} words; keep it to "
                                      f"{max_words} or fewer.", n))
+        if engine_name in engines.GENERAL or engine_name is None:
+            gist = _gist(beat.say)
+            # A caption that says its own beat's computed steps ("Client sends
+            # ACK to Server") is the engine talking, not padding.
+            own = _gist(" ".join(s.event for s in beat_steps))
+            restates_own = bool(beat_steps) and _repeats(gist, own)
+            again = None if restates_own else next(
+                (m for m, earlier in enumerate(earlier_gists, 1) if _repeats(gist, earlier)), None)
+            if again is not None:
+                add(Finding("narration", f"Beat {n}'s caption repeats beat {again}. Say what this "
+                                         f"beat adds instead.", n))
+            earlier_gists.append(gist)
         # The prompt lists drawn ids to highlight, and a model will sometimes
         # write one into the sentence ("each term of f:0").
         leaked = sorted(i for i in shapes.engine_object_ids(engine_name, state) if ":" in i
@@ -273,6 +286,30 @@ def _check_beats(plan, report, initial_state, page_text, max_words, min_quote_ch
         # predictions
         if beat.predict is not None:
             _check_predict(n, beat, plan, report)
+
+
+# A diagram or sequence caption is all the model's words, so one that says
+# what an earlier one said is padding: live, photosynthesis steps 3, 4 and 5
+# each said carbon dioxide is "the third/last ingredient". Compared on the
+# words that carry meaning; a caption this much the same is a repeat.
+REPEAT_OVERLAP = 0.7
+_GIST_MIN_WORDS = 4
+_FILLER = frozenset({
+    "the", "and", "that", "this", "with", "from", "when", "then", "than", "into", "also", "just",
+    "have", "has", "are", "was", "were", "will", "they", "them", "their", "there", "which", "what",
+    "each", "every", "for", "its", "not", "but", "you", "your", "can", "one", "all", "any", "more",
+    "most", "how", "why", "who", "here", "now", "is", "it", "so", "as", "of", "to", "in", "on",
+})
+
+
+def _gist(text: str) -> set[str]:
+    return {w for w in re.findall(r"\w+", text.lower()) if len(w) >= 3 and w not in _FILLER}
+
+
+def _repeats(a: set[str], b: set[str]) -> bool:
+    if len(a) < _GIST_MIN_WORDS or len(b) < _GIST_MIN_WORDS:
+        return False
+    return len(a & b) / len(a | b) >= REPEAT_OVERLAP
 
 
 def _numbers(text: str) -> set[float]:

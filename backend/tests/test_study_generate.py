@@ -285,3 +285,19 @@ def test_a_search_prediction_says_what_it_is_looking_for():
     ask = next(s for s in steps if s.kind == "mid")
     reveal = steps[steps.index(ask) + 1]
     assert skeleton.predict("search", ask, reveal)["question"].startswith("We're looking for 23.")
+
+
+# Live run, 2026-11-20: "प्रकाश संश्लेषण क्या है" (what is photosynthesis) got a
+# lesson entirely in English, with no word about it: no prompt said which
+# language to write in. Each stage now says to follow the learner's.
+def test_every_study_prompt_says_to_write_in_the_learners_language():
+    from primnox2.study import ask, lessons, prompts
+    outline = prompts.outline_messages("प्रकाश संश्लेषण क्या है", level="beginner", brief=None,
+                                       sources=None, max_objects=8, max_beats=6)
+    narrations = [prompts.narration_messages(title="t", level="beginner", brief=None, goal="g",
+                                             steps=[], drawn=[], sources=None, max_words=40,
+                                             can_draw=can_draw) for can_draw in (True, False)]
+    board = ask.board_at(lessons.create("AVL rotations", quick=True)["lesson"], 0)
+    tutor = ask.messages(board, "ye kya hai?", [], 60)
+    for msgs in (outline, *narrations, tutor):
+        assert "language" in msgs[0]["content"].lower(), msgs[0]["content"][:120]

@@ -294,7 +294,8 @@ def messages(board: Board, question: str, selected: list[str], max_words: int,
         system += ("claims: each statement you make about the lesson's material is a claim. Give it "
                    "source 'page' with its asset_id, page and a quote copied exactly from that page, "
                    "or source 'general' if it is common knowledge the material does not state.\n")
-    system += "Reply with JSON only: answer, on_topic, refers_to, claims."
+    system += ("Answer in the language the learner's question is written in.\n"
+               "Reply with JSON only: answer, on_topic, refers_to, claims.")
     if open_prediction:
         # Predicting before the reveal is where the learning is; a tutor that
         # answers the prediction for the learner removes it.

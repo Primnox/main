@@ -69,6 +69,14 @@ def _sources_block(sources: list[dict] | None, limit: int = SOURCE_CHARS) -> str
     return "\n\n".join(parts)
 
 
+# A Hindi topic came back as an English lesson: nothing said which language.
+# Ids, code and the engine's computed lines stay as they are.
+LANGUAGE_RULE = ("Write in the language the topic is written in, and keep to it for the "
+                 "title, every beat goal and every label.")
+NARRATION_LANGUAGE_RULE = ("Write in the language of the lesson's title and beat goal, "
+                           "even where the computed lines are in English.")
+
+
 def outline_messages(topic: str, *, level: str, brief: str | None, sources: list[dict] | None,
                      max_objects: int, max_beats: int) -> list[dict]:
     system = (
@@ -81,7 +89,7 @@ def outline_messages(topic: str, *, level: str, brief: str | None, sources: list
         f"the learner watches each step; use params for a starting structure only when building "
         f"it isn't the point. Use at most {max_objects} operations or items. "
         f"Give up to {max_beats} beat_goals: one short line each on what that part teaches. "
-        f"{_LEVELS.get(level, _LEVELS['beginner'])} Reply with JSON only.")
+        f"{_LEVELS.get(level, _LEVELS['beginner'])} {LANGUAGE_RULE} Reply with JSON only.")
     if brief:
         system += f"\n\nKeep in mind:\n{brief}"
     user = f"Topic: {topic}\n\n{_sources_block(sources, limit=800)}"
@@ -109,7 +117,8 @@ def narration_messages(*, title: str, level: str, brief: str | None, goal: str,
         f"A {' or '.join(sorted(shapes.TRANSIENT))} is wiped when this beat ends, so use it for a "
         f"remark about this moment; use a box for something later beats should still show. "
         f"List any technical term you explain in 'defines'. Cite a source only by quoting its "
-        f"exact words. Reply with JSON only: say, draw, connect, highlight, sources, defines.")
+        f"exact words. {NARRATION_LANGUAGE_RULE} Reply with JSON only: say, draw, connect, "
+        f"highlight, sources, defines.")
     if brief:
         system += f"\n\nKeep in mind:\n{brief}"
     lines = [f"Lesson: {title}"]
@@ -135,8 +144,8 @@ def _narration_words_only(*, title: str, level: str, brief: str | None, goal: st
         f"repeating what earlier beats said. {_LEVELS.get(level, _LEVELS['beginner'])}\n\n"
         "Don't add drawn items: leave draw and connect empty. You may list drawn ids in "
         "'highlight' to point at them. List any technical term you explain in 'defines'. Cite a "
-        "source only by quoting its exact words. Reply with JSON only: say, draw, connect, "
-        "highlight, sources, defines.")
+        "source only by quoting its exact words. " + NARRATION_LANGUAGE_RULE + " Reply with "
+        "JSON only: say, draw, connect, highlight, sources, defines.")
     if computed:
         system += ("\n\nEvery line of working is computed. Explain why each move is made; don't work "
                    "anything out yourself, and use only the numbers listed below. Never say what a "

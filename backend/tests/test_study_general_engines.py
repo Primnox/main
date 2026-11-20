@@ -285,3 +285,23 @@ def test_actors_are_spaced_by_the_messages_between_them():
     assert x["s:B"] - x["s:A"] > x["s:C"] - x["s:B"]
     boxes = sorted((o for o in objects if o.shape == "actor"), key=lambda o: o.x)
     assert all(a.x + a.w <= b.x for a, b in zip(boxes, boxes[1:]))
+
+
+# Live run, 2026-11-20: photosynthesis steps 3, 4 and 5 all said carbon dioxide
+# is "the third/last ingredient"; WW1 steps 3 and 5 said the same thing. A
+# diagram's captions are all the model's words, so a repeat is padding.
+def test_a_diagram_caption_that_repeats_an_earlier_one_is_refused():
+    plan = _plan(_engine("diagram", CPU))
+    assert len(plan["beats"]) >= 2
+    plan["beats"][0]["say"] = "Carbon dioxide from the air is the third ingredient the leaf needs."
+    plan["beats"][1]["say"] = "Carbon dioxide from the air is the last ingredient the leaf needs."
+    report = validate.validate(plan)
+    assert any(f.rule == "narration" and "repeats" in f.message and f.beat == 2
+               for f in report.findings), report.findings
+
+
+def test_captions_on_one_subject_that_say_new_things_pass():
+    plan = _plan(_engine("diagram", CPU))
+    plan["beats"][0]["say"] = "The CPU asks the cache first, because the cache is small and very fast."
+    plan["beats"][1]["say"] = "On a miss the request goes on to main memory, which is larger but slower."
+    assert not [f for f in validate.validate(plan).findings if "repeats" in f.message]
