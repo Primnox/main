@@ -344,7 +344,15 @@ def system_prompt(*, incognito: bool = False,
     passed.
     """
     focus = _focus(conversation_id, user_text)
-    prompt = (
+    # Said every turn, either way. The memory guide warns that "an incognito
+    # chat saves nothing", and with no word on which kind this was, a small
+    # model told an ordinary chat "Memory is off in this incognito chat".
+    mode = ("This chat is incognito: nothing from it is saved to memory, so there are no "
+            "memory tools. If asked to remember something, say it won't be kept after this chat.\n\n"
+            if incognito else
+            "This chat is not incognito: when the user asks you to remember something, save it "
+            "with `remember`.\n\n")
+    prompt = mode + (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
         "For run_python and run_shell, put the code straight in the block with "

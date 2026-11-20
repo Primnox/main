@@ -210,6 +210,8 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
         asks = [predict(engine_name, steps[g[-1]], steps[groups[k + 1][0]]) if k + 1 < len(groups) else None
                 for k, g in enumerate(groups)]
         asks = _spread(asks, _PREDICTION_CAP.get(engine_name))
+        if engine_name in _JOIN_UNASKED:
+            groups, asks = _join_unasked(groups, asks, steps, _REVEALS[engine_name])
         for group, ask in zip(groups, asks):
             beat_steps = [steps[i] for i in group]
             beats.append(_beat(caption(beat_steps, max_words), [group[0], group[-1]], ask))
@@ -220,6 +222,29 @@ def build(engine_name: str | None, engine: dict | None, *, beat_goals: list[str]
             beats.append(_beat(" ".join(words[:max_words]) or title, None, None))
     return {"schema_version": SCHEMA_VERSION, "title": title, "level": level,
             "concepts": list(concepts), "engine": engine, "beats": beats}
+
+
+# A diagram's arrows are their own beats so a question can come before them,
+# but only a few beats ask one (_PREDICTION_CAP). An arrow nobody was asked
+# about stays with the parts before it: live, WW1 and photosynthesis came out
+# as ten steps in pairs — the box, then its arrow — and a small model wrote the
+# same caption for both ("alliances were promises…", "countries had signed
+# defence promises…").
+_JOIN_UNASKED = {"diagram"}
+
+
+def _join_unasked(groups: list[list[int]], asks: list, steps: list[Step],
+                  reveals: set) -> tuple[list[list[int]], list]:
+    out_groups: list[list[int]] = []
+    out_asks: list = []
+    for group, ask in zip(groups, asks):
+        if out_groups and out_asks[-1] is None and steps[group[0]].kind in reveals:
+            out_groups[-1] = out_groups[-1] + list(group)
+            out_asks[-1] = ask       # the joined beat ends where this one did
+        else:
+            out_groups.append(list(group))
+            out_asks.append(ask)
+    return out_groups, out_asks
 
 
 def _spread(asks: list, cap: int | None) -> list:

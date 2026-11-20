@@ -167,10 +167,13 @@ def test_diagram_beats_show_parts_then_ask_where_the_arrow_goes():
     plan = _plan(_engine("diagram", CPU))
     steps = engines.run("diagram", CPU)
     kinds = [[steps[i].kind for i in range(b["steps"][0], b["steps"][1] + 1)] for b in plan["beats"]]
-    assert kinds[0] == ["add", "add"] and kinds[1][0] == "connect"
     # With only one other part on screen the answer would be given away, so
-    # the first arrow isn't asked about; the first real choice is.
+    # the first arrow isn't asked about — and, unasked, it stays in the beat
+    # with its parts rather than being a step of its own. The first real
+    # choice is asked, and its arrow is the next beat's reveal.
+    assert kinds[0] == ["add", "add", "connect"]
     assert plan["beats"][0]["predict"] is None
+    assert kinds[1] == ["add"] and kinds[2] == ["connect"]
     ask = next(b["predict"] for b in plan["beats"] if b["predict"])
     assert ask["question"] == "What does Cache connect to next? (the arrow says “on a miss”)"
     assert ask["choices"][ask["answer"]]["text"] == "Main memory"
@@ -305,3 +308,25 @@ def test_captions_on_one_subject_that_say_new_things_pass():
     plan["beats"][0]["say"] = "The CPU asks the cache first, because the cache is small and very fast."
     plan["beats"][1]["say"] = "On a miss the request goes on to main memory, which is larger but slower."
     assert not [f for f in validate.validate(plan).findings if "repeats" in f.message]
+
+
+# Live run, 2026-11-20: WW1 and photosynthesis were ten steps in pairs — a
+# cause, then its arrow — and the arrow step repeated the cause's caption.
+def test_a_long_diagram_is_a_step_per_part_not_two():
+    parts = ["alliances", "militarism", "empires", "nationalism", "assassination", "war"]
+    ops = [("add", {"id": parts[0], "label": parts[0].title()})]
+    for prev, part in zip(parts, parts[1:]):
+        ops += [("add", {"id": part, "label": part.title()}),
+                ("connect", {"from": prev, "to": part, "label": "leads to"})]
+    plan = _plan(_engine("diagram", _diagram_ops(*ops)))
+    asked = sum(1 for b in plan["beats"] if b["predict"])
+    assert asked <= 3
+    assert len(plan["beats"]) <= len(parts) + asked, [b["say"] for b in plan["beats"]]
+    assert validate.validate(plan).ok
+
+
+def test_a_repeated_caption_is_caught_in_hindi_too():
+    plan = _plan(_engine("diagram", CPU))
+    plan["beats"][0]["say"] = "कार्बन डाइऑक्साइड हवा से पत्ती के छोटे छिद्रों के रास्ते अंदर जाती है।"
+    plan["beats"][1]["say"] = "कार्बन डाइऑक्साइड हवा से पत्ती के छिद्रों के रास्ते अंदर जाती है।"
+    assert any("repeats" in f.message for f in validate.validate(plan).findings)

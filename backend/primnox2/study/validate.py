@@ -302,8 +302,13 @@ _FILLER = frozenset({
 })
 
 
+# Words split at spaces and punctuation, not at \w: \w breaks Devanagari at
+# every vowel sign ("कार्बन" came out as "क", "र", "बन").
+_WORD_BREAK = re.compile(r"[\s.,;:!?\u0964\u0965\"'\u201c\u201d\u2018\u2019()\[\]{}\u2026\u2014\u2013/-]+")
+
+
 def _gist(text: str) -> set[str]:
-    return {w for w in re.findall(r"\w+", text.lower()) if len(w) >= 3 and w not in _FILLER}
+    return {w for w in _WORD_BREAK.split(text.lower()) if len(w) >= 3 and w not in _FILLER}
 
 
 def _repeats(a: set[str], b: set[str]) -> bool:

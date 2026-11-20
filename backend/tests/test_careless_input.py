@@ -121,3 +121,15 @@ def test_ordinary_utf8_is_unchanged(tmp_path):
 def test_a_model_name_that_is_not_text_is_refused(client):
     r = client.post("/models/OmniRoute/model", json={"model": 5})
     assert r.status_code == 400, r.text
+
+
+# Live chat run, 2026-11-20: in ordinary chats the assistant answered "my code
+# word is lark-77, remember it" with "I cannot save that. Memory is off in this
+# incognito chat." The memory guide says "an incognito chat saves nothing" and
+# nothing said which kind of chat this was; a small model took it as this one.
+def test_the_tool_prompt_says_whether_this_chat_is_incognito():
+    from primnox2.tools import runtime
+    normal = runtime.system_prompt(incognito=False)
+    private = runtime.system_prompt(incognito=True)
+    assert "This chat is not incognito" in normal and "remember" in normal
+    assert "This chat is incognito" in private and "This chat is not incognito" not in private
