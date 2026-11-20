@@ -129,7 +129,8 @@ function relatedFor(lesson: LessonDetail['lesson']): { builds: string[]; next: s
       const algo = engine.ops?.[0]?.args?.algorithm;
       return algo === 'merge' ? { builds: ['Arrays', 'Recursion'], next: ['Quick sort'] }
         : algo === 'quick' ? { builds: ['Arrays', 'Recursion'], next: ['Heaps and heapsort'] }
-          : { builds: ['Arrays', 'Comparisons'], next: ['Merge sort'] };
+          : algo === 'bubble' || algo === 'selection' ? { builds: ['Arrays', 'Comparisons'], next: ['Insertion sort'] }
+            : { builds: ['Arrays', 'Comparisons'], next: ['Merge sort'] };
     }
     default: return null;
   }

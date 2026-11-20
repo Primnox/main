@@ -67,6 +67,12 @@ BUILT_IN: dict[str, dict] = {
     "insertion_sort": {"title": "Insertion sort", "concepts": ["insertion sort"],
                        "engine": {"name": "sorting", "params": {"array": [5, 2, 4, 1, 3]},
                                   "ops": _ops("sort", "algorithm", ("insertion",))}},
+    "bubble_sort": {"title": "Bubble sort", "concepts": ["bubble sort", "adjacent swaps", "passes"],
+                    "engine": {"name": "sorting", "params": {"array": [5, 1, 4, 2, 3]},
+                               "ops": _ops("sort", "algorithm", ("bubble",))}},
+    "selection_sort": {"title": "Selection sort", "concepts": ["selection sort", "minimum"],
+                       "engine": {"name": "sorting", "params": {"array": [4, 2, 5, 1, 3]},
+                                  "ops": _ops("sort", "algorithm", ("selection",))}},
     "bfs": {"title": "Breadth-first search", "concepts": ["graph", "breadth-first search", "queue"],
             "engine": {"name": "graph",
                        "params": {"nodes": ["a", "b", "c", "d", "e", "f"],
@@ -87,25 +93,37 @@ BUILT_IN: dict[str, dict] = {
                          "ops": _ops("enqueue", "value", (1, 2, 3)) + [{"op": "dequeue", "args": {}}]}},
 }
 
-# Order matters: "quick sort" must not match the generic "sort", and
-# "depth-first search on a graph" must not match the generic "graph".
+# Which built-in lesson a topic asks for: the quick chips, and the fallback
+# when the model can't write a lesson. Order matters: "quick sort" must not
+# match the generic "sort", and "depth-first search on a graph" must not
+# match "graph". Each pattern names the lesson itself, not a word it shares
+# with other subjects — a live run handed "partition of india" Quick sort and
+# "earth's rotation" AVL rotations — and the second pattern rules out topics
+# that use the word for something else.
+_OTHER_SORTS = (r"\b(heap|counting|radix|bucket|shell|tim|topological|cocktail|bogo|gnome|"
+                r"pancake|comb|cycle|tree)[- ]?sort")
 _MATCH = [
-    ("avl", r"\bavl\b|rotation|self[- ]balanc|balanced (binary )?tree"),
-    ("binary_search", r"binary search|bisect"),
-    ("merge_sort", r"merge ?sort"),
-    ("quick_sort", r"quick ?sort|partition|pivot"),
-    ("insertion_sort", r"insertion ?sort|\bsort"),
-    ("dfs", r"\bdfs\b|depth[- ]first|backtrack"),
-    ("bfs", r"\bbfs\b|breadth[- ]first|shortest (path|hop)|\bgraph"),
-    ("queue", r"\bqueue|fifo|first in,? first out"),
-    ("stack", r"\bstack|lifo|last in,? first out|undo|call stack|recursion"),
+    ("avl", r"\bavl\b|self[- ]balanc|tree rotation|rotations? in (an? )?(avl|bst|binary)|"
+            r"balanced (binary )?(search )?tree", None),
+    ("binary_search", r"binary search|bisect", r"binary search tree|\bbst\b"),
+    ("merge_sort", r"merge ?sort", None),
+    ("quick_sort", r"quick ?sort|lomuto|hoare partition", None),
+    ("bubble_sort", r"bubble ?sort", None),
+    ("selection_sort", r"selection ?sort", None),
+    ("insertion_sort", r"insertion ?sort|\bsort(ing)?\b(?!\s+of\b)", _OTHER_SORTS),
+    ("dfs", r"\bdfs\b|depth[- ]first", None),
+    ("bfs", r"\bbfs\b|breadth[- ]first|shortest hop|unweighted graph|graph (traversal|search)|"
+            r"level[- ]order", None),
+    ("queue", r"\bqueues?\b|fifo|first in,? first out", r"priority queue|message queue"),
+    ("stack", r"\bstacks?\b|lifo|last in,? first out",
+     r"full[- ]stack|tech(nology)? stack|stack ?overflow|stack exchange|haystack"),
 ]
 
 
 def match_built_in(topic: str) -> str | None:
     text = topic.lower()
-    for key, pattern in _MATCH:
-        if re.search(pattern, text):
+    for key, pattern, unless in _MATCH:
+        if re.search(pattern, text) and not (unless and re.search(unless, text)):
             return key
     return None
 

@@ -1,0 +1,118 @@
+"""What a careless client or a careless person sends, answered with a reason.
+
+Live probe run, 2026-11-20 (78 odd inputs against one running copy): each of
+these was an HTTP 500 — "Internal Server Error" and nothing else — or was
+stored as garbage. None needs a model to reproduce.
+"""
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from primnox2.app import app
+from primnox2.assets.service import _extract_text
+from primnox2.context import service as context
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def chat(client):
+    return client.post("/conversations", json={"title": "careless"}).json()["id"]
+
+
+# ── chat titles ──────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("title", [["a"], {"x": 1}, 123, True])
+def test_a_title_that_is_not_text_is_refused_with_a_reason(client, title):
+    r = client.post("/conversations", json={"title": title})
+    assert r.status_code == 400, r.text
+    assert "title" in r.json()["detail"].lower()
+
+
+def test_a_blank_title_becomes_new_chat(client):
+    assert client.post("/conversations", json={"title": "   "}).json()["title"] == "New Chat"
+
+
+def test_a_huge_title_is_kept_to_the_same_length_a_rename_allows(client):
+    assert len(client.post("/conversations", json={"title": "a" * 10_000}).json()["title"]) == 200
+
+
+@pytest.mark.parametrize("title", [5, ["x"], None])
+def test_renaming_to_something_that_is_not_text_is_refused(client, chat, title):
+    r = client.patch(f"/conversations/{chat}", json={"title": title})
+    assert r.status_code == 400, r.text
+
+
+# ── messages ─────────────────────────────────────────────────────────────────
+@pytest.mark.parametrize("text", [42, ["hi"], {"t": "hi"}])
+def test_a_message_that_is_not_text_is_refused(client, chat, text):
+    r = client.post(f"/conversations/{chat}/turns", json={"text": text})
+    assert r.status_code == 400, r.text
+
+
+def test_a_model_profile_that_is_not_text_is_ignored_not_a_crash(client, chat):
+    r = client.post(f"/conversations/{chat}/turns", json={"text": "hi", "model_profile": 5})
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("raw", [b"[1, 2]", b'"hi"', b"7"])
+def test_a_body_that_is_not_a_json_object_is_refused(client, chat, raw):
+    r = client.post(f"/conversations/{chat}/turns", content=raw,
+                    headers={"Content-Type": "application/json"})
+    assert r.status_code == 400, r.text
+
+
+# ── settings and courses ─────────────────────────────────────────────────────
+@pytest.mark.parametrize("value", ["on", ["privacy.mirror_enabled"], 1])
+def test_settings_that_are_not_an_object_are_refused(client, value):
+    r = client.patch("/settings", json={"settings": value})
+    assert r.status_code == 400, r.text
+
+
+def test_an_exam_date_past_any_real_calendar_is_refused(client):
+    r = client.post("/courses", json={"name": "Bio", "subject": "biology", "exam_at": 10 ** 20})
+    assert r.status_code == 400, r.text
+    assert "exam" in r.json()["detail"].lower()
+
+
+# ── text files that aren't plain UTF-8 ───────────────────────────────────────
+# A binary file named .txt went to the model as 10 KB of control characters;
+# Notepad's "Unicode" (UTF-16) and ANSI saves came out garbled.
+def test_a_binary_file_named_txt_gives_no_text_and_says_why(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_bytes(bytes(range(256)) * 40)
+    text, meta = _extract_text(path, "text")
+    assert not text and meta.get("binary") is True
+    block, _, _ = context._render_assets(
+        [{"id": "a1", "original_name": "notes.txt", "extracted_text": text,
+          "metadata": meta}], 2000)
+    assert "not readable text" in block
+
+
+def test_a_utf16_file_from_notepad_is_read(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_bytes("﻿café meeting at 10\r\n".encode("utf-16-le"))
+    text, meta = _extract_text(path, "text")
+    assert text.strip() == "café meeting at 10" and not meta.get("binary")
+
+
+def test_a_windows_ansi_file_is_read(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_bytes("café — résumé".encode("cp1252"))
+    assert _extract_text(path, "text")[0] == "café — résumé"
+
+
+def test_utf8_with_a_bom_loses_the_bom(tmp_path):
+    path = tmp_path / "notes.md"
+    path.write_bytes("﻿# Notes".encode("utf-8"))
+    assert _extract_text(path, "text")[0] == "# Notes"
+
+
+def test_ordinary_utf8_is_unchanged(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_text("plain notes\twith a tab\nनमस्ते\n", encoding="utf-8")
+    assert _extract_text(path, "text")[0] == "plain notes\twith a tab\nनमस्ते\n"

@@ -20,7 +20,7 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
   It is AVL-balanced (rotations, balance numbers) unless params has "balanced": false — use
   false for a plain binary search tree lesson, where nothing rotates.
   ops: insert {"key": n}, delete {"key": n}.
-- sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick"}.
+- sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick" | "bubble" | "selection"}.
 - search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.
 - linear: params {"kind": "stack" | "queue", "items": []}.
   ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.

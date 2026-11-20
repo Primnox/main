@@ -142,7 +142,7 @@ def test_avl_rejects_a_non_integer_key():
 
 
 # ── sorting and search (task 3) ──────────────────────────────────────────────
-@pytest.mark.parametrize("algorithm", ["insertion", "merge", "quick"])
+@pytest.mark.parametrize("algorithm", ["insertion", "merge", "quick", "bubble", "selection"])
 @pytest.mark.parametrize("seed", range(25))
 def test_every_sort_ends_sorted_and_keeps_the_same_values(algorithm, seed):
     rng = random.Random(seed)
@@ -168,6 +168,35 @@ def test_a_compare_step_names_the_two_positions():
     steps = eng.apply(eng.initial(array=[2, 1]), "sort", {"algorithm": "insertion"})
     cmp = next(s for s in steps if s.kind == "compare")
     assert set(cmp.changed) == {"i0", "i1"}
+
+
+# Live run, 2026-11-20: "selection sort" was drawn as three labelled boxes,
+# not an array, because the engine had no selection sort; bubble sort is
+# the other one nearly every course starts with.
+def test_bubble_sort_passes_until_a_pass_makes_no_swap():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[3, 1, 2]), "sort", {"algorithm": "bubble"})
+    assert [s.kind for s in steps if s.kind in ("swap", "pass")][:2] == ["swap", "swap"]
+    passes = [s for s in steps if s.kind == "pass"]
+    assert len(passes) == 2 and "no swaps" in passes[-1].event.lower()
+    assert steps[-1].state["array"] == [1, 2, 3]
+
+
+def test_bubble_sort_on_a_sorted_array_stops_after_one_pass():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[1, 2, 3, 4]), "sort", {"algorithm": "bubble"})
+    assert not [s for s in steps if s.kind == "swap"]
+    assert len([s for s in steps if s.kind == "pass"]) == 1
+
+
+def test_selection_sort_finds_the_smallest_then_swaps_it_into_place():
+    eng = engines.get("sorting")
+    steps = eng.apply(eng.initial(array=[4, 2, 3, 1]), "sort", {"algorithm": "selection"})
+    first_swap = next(s for s in steps if s.kind == "swap")
+    assert first_swap.state["array"][0] == 1 and "1" in first_swap.event
+    assert set(first_swap.changed) == {"i0", "i3"}
+    placed = [s for s in steps if s.kind == "placed"]
+    assert len(placed) == 3
 
 
 def test_an_unknown_sort_is_an_error_value():

@@ -75,6 +75,32 @@ def test_topics_find_the_right_built_in_lesson(topic, key):
     assert lessons.match_built_in(topic) == key
 
 
+# Live run, 2026-11-20: when the model can't write a lesson, the topic picks a
+# built-in one — by keyword. "partition of india" got Quick sort, "earth's
+# rotation" AVL rotations, "graphing y = x^2" Breadth-first search, "bubble
+# sort" Insertion sort, each labelled "this is the built-in one". A weak
+# local model fails often, so that is a wrong lesson handed to a student.
+@pytest.mark.parametrize("topic", [
+    "partition of india 1947", "earth's rotation and day/night", "pivot tables in excel",
+    "graphing y = x^2 - 4", "bar graph vs histogram", "full stack web development",
+    "what is stack overflow", "priority queue with a heap", "heap sort", "topological sort",
+    "what sort of rock is granite", "binary search tree insert", "backtracking n-queens",
+    "dijkstra shortest path", "undo in a text editor", "recursion factorial",
+])
+def test_a_topic_that_only_shares_a_word_gets_no_built_in_lesson(topic):
+    assert lessons.match_built_in(topic) is None
+
+
+@pytest.mark.parametrize("topic,key", [
+    ("bubble sort??", "bubble_sort"), ("selection sort pls", "selection_sort"),
+    ("how does a stack work", "stack"), ("bfs on a graph", "bfs"),
+    ("queue vs stack", "queue"), ("binary search on a sorted list", "binary_search"),
+    ("AVL tree rotations", "avl"), ("merge sort step by step", "merge_sort"),
+])
+def test_what_students_type_still_finds_its_lesson(topic, key):
+    assert lessons.match_built_in(topic) == key
+
+
 def test_a_quick_lesson_opens_ready_in_the_shape_the_renderer_plays(client):
     r = client.post("/lessons", json={"topic": "AVL rotations", "quick": True})
     assert r.status_code == 200, r.text

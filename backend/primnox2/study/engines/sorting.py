@@ -1,4 +1,5 @@
-"""Sorting, traced comparison by comparison: insertion, merge and quick sort.
+"""Sorting, traced comparison by comparison: insertion, merge, quick, bubble
+and selection sort.
 
 Every step snapshots the whole array, so the renderer never has to replay
 earlier steps to know what a bar should show. Arrays in a lesson are small
@@ -9,7 +10,7 @@ from __future__ import annotations
 
 from .base import Engine, EngineError, Step
 
-ALGORITHMS = ("insertion", "merge", "quick")
+ALGORITHMS = ("insertion", "merge", "quick", "bubble", "selection")
 
 
 def _is_number(v) -> bool:
@@ -55,6 +56,50 @@ class SortingEngine(Engine):
                 j -= 1
             steps.append(Step({"array": list(a)}, "placed",
                               f"The first {i + 1} items are now in order.",
+                              tuple(f"i{k}" for k in range(i + 1)), {"sorted_upto": i}))
+
+    @staticmethod
+    def _bubble(a: list, steps: list[Step]) -> None:
+        n = len(a)
+        for done in range(n - 1):
+            swaps = 0
+            for j in range(n - 1 - done):
+                steps.append(Step({"array": list(a)}, "compare", f"Compare {a[j]} and {a[j + 1]}.",
+                                  (f"i{j}", f"i{j + 1}"), {"i": j, "j": j + 1}))
+                if a[j] > a[j + 1]:
+                    a[j], a[j + 1] = a[j + 1], a[j]
+                    swaps += 1
+                    steps.append(Step({"array": list(a)}, "swap",
+                                      f"{a[j + 1]} is larger, so they swap.",
+                                      (f"i{j}", f"i{j + 1}"), {"i": j, "j": j + 1}))
+            last = n - 1 - done
+            if not swaps:
+                steps.append(Step({"array": list(a)}, "pass",
+                                  f"Pass {done + 1} made no swaps, so the list is sorted.",
+                                  (), {"pass": done + 1, "swaps": 0}))
+                return
+            steps.append(Step({"array": list(a)}, "pass",
+                              f"Pass {done + 1} done: {a[last]} has bubbled up to position {last}.",
+                              (f"i{last}",), {"pass": done + 1, "swaps": swaps}))
+
+    @staticmethod
+    def _selection(a: list, steps: list[Step]) -> None:
+        n = len(a)
+        for i in range(n - 1):
+            smallest = i
+            for j in range(i + 1, n):
+                steps.append(Step({"array": list(a)}, "compare",
+                                  f"Compare {a[j]} with the smallest so far, {a[smallest]}.",
+                                  (f"i{j}", f"i{smallest}"), {"i": j, "smallest_at": smallest}))
+                if a[j] < a[smallest]:
+                    smallest = j
+            if smallest != i:
+                caption = f"The smallest is {a[smallest]}: swap it with {a[i]} at position {i}."
+                a[i], a[smallest] = a[smallest], a[i]
+                steps.append(Step({"array": list(a)}, "swap", caption,
+                                  (f"i{i}", f"i{smallest}"), {"i": i, "j": smallest}))
+            steps.append(Step({"array": list(a)}, "placed",
+                              f"Position {i} is final: the first {i + 1} items are in order.",
                               tuple(f"i{k}" for k in range(i + 1)), {"sorted_upto": i}))
 
     def _merge(self, a: list, steps: list[Step], lo: int = 0, hi: int | None = None) -> None:

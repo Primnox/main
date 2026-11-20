@@ -52,7 +52,7 @@ _PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3}
 MAX_CHOICES = 3
 # A beat ends after these: sorting groups compares and swaps up to the moment
 # a stretch of the array is settled.
-_ENDS = {"sorting": {"placed", "merged"}}
+_ENDS = {"sorting": {"placed", "merged", "pass"}}
 MAX_STEPS_PER_BEAT = 8
 
 

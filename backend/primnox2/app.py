@@ -594,10 +594,13 @@ async def search(q: str = "") -> dict:
 @app.post("/conversations")
 async def create_conversation(request: Request) -> dict:
     body = await _json(request)
-    return turns.create_conversation(
-        title=body.get("title", "New Chat"),
-        incognito=bool(body.get("incognito", False)),
-    )
+    try:
+        return turns.create_conversation(
+            title=body.get("title", "New Chat"),
+            incognito=bool(body.get("incognito", False)),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.patch("/conversations/{conversation_id}")
@@ -758,7 +761,7 @@ async def contradictions(conversation_id: str) -> dict:
 @app.post("/conversations/{conversation_id}/turns")
 async def create_turn(conversation_id: str, request: Request) -> dict:
     body = await _json(request)
-    text = (body.get("text") or "").strip()
+    text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
     if not _conversation_exists(conversation_id):
@@ -803,7 +806,8 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # generated, not to the turn row itself. Optional and best-effort: an
     # unset or unrecognised profile name degrades to the normal active
     # provider (`routing.head_candidate_for()`), never a 400.
-    model_profile = (body.get("model_profile") or "").strip() or None
+    raw_profile = body.get("model_profile")
+    model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": text,
                        "model_profile": model_profile})
@@ -1617,6 +1621,8 @@ async def read_settings() -> dict:
 @app.patch("/settings")
 async def write_settings(request: Request) -> dict:
     body = await _json(request)
+    if not isinstance(body.get("settings") or {}, dict):
+        raise HTTPException(status_code=400, detail="settings must be an object of name: value")
     result = settings_service.set_many(body.get("settings") or {})
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
@@ -1712,7 +1718,7 @@ async def apply_memory_recheck() -> dict:
 @app.post("/memories")
 async def create_memory(request: Request) -> dict:
     body = await _json(request)
-    text = (body.get("text") or "").strip()
+    text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="text is required")
     try:
@@ -1873,7 +1879,22 @@ async def knowledge_view(scope: str, limit: int | None = None) -> HTMLResponse:
 
 
 async def _json(request: Request) -> dict:
+    """The request's JSON object; {} for no body or one that isn't JSON. A
+    body that IS JSON but not an object (a list, a string) is refused: every
+    route reads it with .get(), so it was an HTTP 500 with no reason given."""
     try:
-        return await request.json()
+        body = await request.json()
     except Exception:
         return {}
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Send a JSON object.")
+    return body
+
+
+def _text_field(body: dict) -> str:
+    """body["text"], stripped; "" when absent. A number or list there was an
+    HTTP 500 from .strip()."""
+    text = body.get("text")
+    if text is not None and not isinstance(text, str):
+        raise HTTPException(status_code=400, detail="text must be a string")
+    return (text or "").strip()
