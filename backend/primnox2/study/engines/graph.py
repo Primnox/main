@@ -101,9 +101,18 @@ class GraphEngine(Engine):
             order.append(node)
             pending = [n for n in reversed(adj[node]) if n not in visited]
             stack.extend(pending)
+            # Said step by step: what was pushed and what is on top, or that
+            # this is a dead end and which node the search backs up to. Study
+            # run, 2026-11-19: six steps of "go as deep as possible before
+            # backing up" never once said the push or the back-up.
+            if pending:
+                event = f"Visit {node}. Push {', '.join(pending)} onto the stack; {pending[-1]} is on top."
+            else:
+                up = next((n for n in reversed(stack) if n not in visited), None)
+                event = (f"Visit {node}. Nothing new to push, so back up to {up} on top of the stack."
+                         if up else f"Visit {node}. Nothing new to push, and the stack is empty.")
             steps.append(Step(self._snap(state, order, stack, visited, "stack"), "visit",
-                              f"Visit {node} and go as deep as possible before backing up.",
-                              (f"v:{node}",), {"node": node}))
+                              event, (f"v:{node}",), {"node": node, "pushed": pending}))
         steps.append(Step(self._snap(state, order, [], visited, "stack"), "done",
                           f"Every node reachable from {start} has been visited.", (),
                           {"order": list(order)}))

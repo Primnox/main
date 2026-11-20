@@ -327,3 +327,24 @@ def test_an_unbalanced_delete_does_not_rebalance():
     steps = engines.run("avl", ops, balanced=False)
     assert not any(s.kind.startswith("rotate") for s in steps)
     assert steps[-1].state["tree"]["key"] == 5
+
+
+# ── DFS says what the stack does ─────────────────────────────────────────────
+# Study run, 2026-11-19: six DFS steps in a row read "Visit X and go as deep as
+# possible before backing up." — never the push, never the back-up after a dead
+# end, which is the idea the lesson exists to teach.
+
+_DFS = dict(nodes=["a", "b", "c", "d", "e", "f"],
+            edges=[["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"]])
+
+
+def test_dfs_names_what_it_pushes_and_what_is_on_top():
+    visits = [s for s in engines.run("graph", [("dfs", {"start": "a"})], **_DFS) if s.kind == "visit"]
+    assert visits[0].event == "Visit a. Push c, b onto the stack; b is on top."
+
+
+def test_dfs_says_when_it_backs_up_and_to_what():
+    visits = [s for s in engines.run("graph", [("dfs", {"start": "a"})], **_DFS) if s.kind == "visit"]
+    at_f = next(s for s in visits if s.data["node"] == "f")
+    assert at_f.event == "Visit f. Nothing new to push, so back up to c on top of the stack."
+    assert len({s.event for s in visits}) == len(visits)
