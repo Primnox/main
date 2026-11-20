@@ -380,7 +380,8 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
             reason = out["reason"]
             if out["fallback_beats"]:
                 reason = (f"{out['fallback_beats']} of {len(out['plan']['beats'])} steps use "
-                          f"Primnox's own captions, because the model's didn't pass the checks.")
+                          f"simpler wording from Primnox, because the model's own didn't pass "
+                          f"its accuracy checks.")
             _update(lesson_id, title=out["plan"]["title"][:120],
                     status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
                     lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
@@ -560,6 +561,11 @@ def _try_value_kind(lesson: dict | None) -> str | None:
     return TRY_LABELS.get(name) if name in TRY_OPS else None
 
 
+# A learner's own value goes in a node or a cell; a 31-digit key went in and
+# could not be read there.
+TRY_VALUE_MAX = 99_999
+
+
 def try_value(lesson_id: str, value) -> dict | None:
     """Run the learner's own value through the lesson's engine and append the
     steps it produces as new beats, captioned by the skeleton. The beats
@@ -589,6 +595,9 @@ def try_value(lesson_id: str, value) -> dict | None:
                 raise LessonError("Type a whole number.") from exc
         if isinstance(value, bool) or not isinstance(value, int):
             raise LessonError("Type a whole number.")
+        if abs(value) > TRY_VALUE_MAX:
+            raise LessonError(f"Use a number between -{TRY_VALUE_MAX:,} and {TRY_VALUE_MAX:,}, "
+                              f"so it fits in the drawing.")
     from ..settings import tunables
     old_ops = list(engine.get("ops") or [])
     if len(old_ops) >= int(tunables.get("drawing.max_objects")):

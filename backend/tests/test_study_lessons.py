@@ -136,7 +136,9 @@ def test_a_model_lesson_is_saved_beat_by_beat_and_ends_ready():
 def test_a_model_lesson_with_computed_captions_is_ready_and_says_how_many():
     out = lessons.create("AVL rotations", background=False, call=Model(bad_narration=True))
     assert out["status"] == "ready"
-    assert f"{out['beats']} of {out['beats']} steps use Primnox's own captions" in out["reason"]
+    # Said to a student, so no "captions" or "checks" jargon (live run, 2026-11-20).
+    assert f"{out['beats']} of {out['beats']} steps use simpler wording from Primnox" in out["reason"]
+    assert "captions" not in out["reason"]
 
 
 def test_when_the_model_is_down_a_known_topic_falls_back_to_the_built_in_lesson():

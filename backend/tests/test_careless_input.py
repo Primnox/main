@@ -133,3 +133,40 @@ def test_the_tool_prompt_says_whether_this_chat_is_incognito():
     private = runtime.system_prompt(incognito=True)
     assert "This chat is not incognito" in normal and "remember" in normal
     assert "This chat is incognito" in private and "This chat is not incognito" not in private
+
+
+# ── round 2: folders, memories, a lesson's own value ─────────────────────────
+@pytest.mark.parametrize("name", [5, ["a"], {"n": 1}])
+def test_a_folder_name_that_is_not_text_is_refused(client, name):
+    assert client.post("/folders", json={"name": name}).status_code == 400
+    folder = client.post("/folders", json={"name": "School"}).json()["id"]
+    assert client.patch(f"/folders/{folder}", json={"name": name}).status_code == 400
+
+
+def test_editing_a_memory_to_nothing_or_a_number_says_why(client):
+    made = client.post("/memories", json={"text": "My test cat is called Miso"}).json()
+    for text in ("", "   ", 5):
+        r = client.patch(f"/memories/{made['id']}", json={"text": text})
+        assert r.status_code == 400, (text, r.text)
+
+
+def _avl_lesson(client):
+    return client.post("/lessons", json={"topic": "AVL rotations", "quick": True}).json()["id"]
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_true_or_false_is_not_a_number_to_add(client, value):
+    r = client.post(f"/lessons/{_avl_lesson(client)}/insert", json={"value": value})
+    assert r.status_code in (400, 422), r.text
+
+
+@pytest.mark.parametrize("value", [10 ** 30, "1000000", -10 ** 7])
+def test_a_value_too_big_to_draw_is_refused_with_the_range(client, value):
+    r = client.post(f"/lessons/{_avl_lesson(client)}/insert", json={"value": value})
+    assert r.status_code == 400, r.text
+    assert "between" in r.json()["detail"]
+
+
+def test_an_ordinary_value_still_goes_in(client):
+    r = client.post(f"/lessons/{_avl_lesson(client)}/insert", json={"value": " 42 "})
+    assert r.status_code == 200, r.text

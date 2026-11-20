@@ -650,7 +650,7 @@ async def list_folders() -> dict:
 async def create_folder(request: Request) -> dict:
     body = await _json(request)
     try:
-        return turns.create_folder(body.get("name", ""))
+        return turns.create_folder(_text_field(body, "name"))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -659,7 +659,7 @@ async def create_folder(request: Request) -> dict:
 async def rename_folder(folder_id: str, request: Request) -> dict:
     body = await _json(request)
     try:
-        return turns.rename_folder(folder_id, body.get("name", ""))
+        return turns.rename_folder(folder_id, _text_field(body, "name"))
     except KeyError:
         raise HTTPException(status_code=404, detail="no such folder")
     except ValueError as exc:
@@ -1741,8 +1741,11 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
         if not memory.restore(memory_id):
             raise HTTPException(status_code=404, detail=memory_id)
         return {"id": memory_id, "restored": True}
+    text = _text_field(body)
+    if not text:
+        raise HTTPException(status_code=400, detail="text is required")
     try:
-        updated = memory.update(memory_id, body.get("text") or "")
+        updated = memory.update(memory_id, text)
     except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if not updated:
