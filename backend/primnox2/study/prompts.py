@@ -16,7 +16,9 @@ NARRATION_SCHEMA = {"type": "object",
                     "required": list(NARRATION_KEYS)}
 
 ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null):
-- avl: an AVL tree. params {"keys": [whole numbers]} for a starting tree, or {}.
+- avl: a binary search tree. params {"keys": [whole numbers]} for a starting tree, or {}.
+  It is AVL-balanced (rotations, balance numbers) unless params has "balanced": false — use
+  false for a plain binary search tree lesson, where nothing rotates.
   ops: insert {"key": n}, delete {"key": n}.
 - sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick"}.
 - search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.

@@ -296,3 +296,34 @@ def test_an_unknown_param_is_named_in_the_error():
     result = engines.run("search", [("binary_search", {"target": 5})], array=[1, 5], target=5)
     assert isinstance(result, engines.EngineError)
     assert "target" in result.message and "array" in result.message
+
+
+# ── a plain binary search tree ───────────────────────────────────────────────
+# Study run, 2026-11-19: "how inserting into a binary search tree works" was
+# planned on the AVL engine (the only tree), so a beginner BST lesson carried
+# unexplained balance numbers on every node — and keys inserted in order would
+# have shown AVL rotations, which a plain BST never does.
+
+def test_an_unbalanced_tree_never_rotates():
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (1, 2, 3)], balanced=False)
+    assert [s.kind for s in steps] == ["insert", "insert", "insert"]
+    tree = steps[-1].state["tree"]
+    assert tree["key"] == 1 and tree["right"]["key"] == 2 and tree["right"]["right"]["key"] == 3
+
+
+def test_the_default_tree_still_rebalances():
+    steps = engines.run("avl", [("insert", {"key": k}) for k in (1, 2, 3)])
+    assert "rotate_left" in [s.kind for s in steps]
+    assert steps[-1].state["tree"]["key"] == 2
+
+
+def test_an_unbalanced_tree_carries_no_balance_and_says_so():
+    state = engines.run("avl", [("insert", {"key": 5}), ("insert", {"key": 3})], balanced=False)[-1].state
+    assert state["balanced"] is False and state["balance"] == {}
+
+
+def test_an_unbalanced_delete_does_not_rebalance():
+    ops = [("insert", {"key": k}) for k in (5, 3, 8, 9)] + [("delete", {"key": 3})]
+    steps = engines.run("avl", ops, balanced=False)
+    assert not any(s.kind.startswith("rotate") for s in steps)
+    assert steps[-1].state["tree"]["key"] == 5

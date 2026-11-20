@@ -284,3 +284,9 @@ def test_each_frame_names_the_engine_step_it_shows():
     kinds = [f.kind for beat in frames for f in beat]
     assert kinds == [s.kind for steps in report.beat_steps for s in steps]
     assert "rotate_right" in kinds and frames[0][0].to_dict()["kind"] == "insert"
+
+
+def test_a_plain_bst_draws_no_balance_numbers():
+    state = engines.run("avl", [("insert", {"key": k}) for k in (8, 3, 10)], balanced=False)[-1].state
+    nodes = layout.engine_scene("avl", state)[0]
+    assert all(o.badge == "" and o.tone == "" for o in nodes)

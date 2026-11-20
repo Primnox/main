@@ -89,13 +89,14 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         info = _avl_nodes(state.get("tree")).get(key)
         if info is None:
             return f"{oid}: key {key}, no longer in the tree."
+        balanced = state.get("balanced", True)
         bal = state.get("balance", {}).get(str(key), 0)
         parts = [f"{oid}: key {key}",
                  "the root" if info["parent"] is None else f"child of {info['parent']}",
-                 f"balance {_signed(bal)} (left height minus right height)",
+                 *([f"balance {_signed(bal)} (left height minus right height)"] if balanced else []),
                  f"left child {info['left']}" if info["left"] is not None else "no left child",
                  f"right child {info['right']}" if info["right"] is not None else "no right child"]
-        if abs(bal) > 1:
+        if balanced and abs(bal) > 1:
             parts.append("out of balance")
         return ", ".join(parts) + "."
     if engine in ("sorting", "search") and oid.startswith("i"):

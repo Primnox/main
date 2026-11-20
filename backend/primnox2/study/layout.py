@@ -141,6 +141,7 @@ def _tree(state: dict) -> tuple[list[Placed], list[Link]]:
     links: list[Link] = []
     order = [0]
     balance = state.get("balance") or {}
+    show_balance = state.get("balanced", True)
 
     def walk(node, depth, parent):
         if node is None:
@@ -150,8 +151,8 @@ def _tree(state: dict) -> tuple[list[Placed], list[Link]]:
         objects.append(Placed(f"n{node['key']}", "tree_node",
                               MARGIN + order[0] * TREE_GAP_X, MARGIN + depth * TREE_GAP_Y,
                               w, h, str(node["key"]),
-                              badge=f"+{bal}" if bal > 0 else str(bal),
-                              tone="alert" if abs(bal) > 1 else ""))
+                              badge=(f"+{bal}" if bal > 0 else str(bal)) if show_balance else "",
+                              tone="alert" if show_balance and abs(bal) > 1 else ""))
         order[0] += 1
         walk(node["right"], depth + 1, node)
         if parent is not None:
