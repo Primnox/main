@@ -385,6 +385,14 @@ class Scheduler:
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble)
         messages = list(bundle.messages)
+        if bundle.prompt_cut:
+            # Said, not just done: the model reads part of the message, and the
+            # person should know which part before trusting the answer.
+            kept, total = bundle.prompt_cut
+            turns.add_notice(turn_id, "prompt_truncated",
+                             f"Your message was too long for this model, so only "
+                             f"{max(1, round(100 * kept / total))}% of it was sent: the start "
+                             f"and the end, with the middle left out.")
 
         if cancelled():
             turns.finish_cancelled(turn_id, "")

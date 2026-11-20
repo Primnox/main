@@ -189,10 +189,19 @@ def _excerpt(text: str, budget_tokens: int) -> str:
     """Trim text to a token budget, marking where the cut happened."""
     if estimate_tokens(text) <= budget_tokens:
         return text
-    # estimate_tokens is ~4 chars/token; convert the budget back to a char
-    # count and leave room for the elision marker.
+    # A first guess at ~4 characters a token, then shrunk until the shared
+    # estimate agrees: it counts non-English text and unbroken runs (base64,
+    # hex, minified code) at far fewer characters a token, so a fixed ratio
+    # overran the budget for exactly the output that is hardest to read.
     budget_chars = max(40, budget_tokens * 4 - 20)
-    return f"{text[:budget_chars].rstrip()}…[truncated]"
+    cut = f"{text[:budget_chars].rstrip()}…[truncated]"
+    for _ in range(6):
+        cost = estimate_tokens(cut)
+        if cost <= budget_tokens or budget_chars <= 40:
+            break
+        budget_chars = max(40, int(budget_chars * budget_tokens / cost * 0.95))
+        cut = f"{text[:budget_chars].rstrip()}…[truncated]"
+    return cut
 
 
 def _describe_lines(text: str, budget_tokens: int) -> str:

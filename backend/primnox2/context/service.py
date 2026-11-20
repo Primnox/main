@@ -18,6 +18,7 @@ module has the seam for them rather than a pretence that they exist.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
@@ -50,8 +51,60 @@ def output_reserve() -> float:
     return _tune("context.output_reserve")
 
 
+# 64+ printable ASCII characters with no space between: base64, hex, minified
+# code. Tokenizers cut those into short pieces, about two characters a token.
+_UNBROKEN = re.compile(r"[!-~]{64,}")
+UNBROKEN_CHARS_PER_TOKEN = 2.0
+
+
 def estimate_tokens(text: str) -> int:
-    return max(1, int(len(text) / chars_per_token())) if text else 0
+    """Tokens for budgeting, erring high where it matters.
+
+    chars_per_token (3.5) is a ratio for English prose. Token run, 2026-11-20:
+    180,000 characters each of Hindi, Chinese and emoji were estimated at
+    ~51,000 tokens; tokenizers spend about one per character on those scripts
+    and several per emoji, so the budget could pass a prompt several times the
+    model's window, which the provider refuses and the turn fails. So: a token
+    per non-ASCII character, unbroken runs at two characters a token, and the
+    configured ratio for the rest. English prose estimates exactly as before;
+    over-estimating anything else only means less history fits."""
+    if not text:
+        return 0
+    runs = sum(map(len, _UNBROKEN.findall(text))) if len(text) >= 64 else 0
+    non_ascii = 0 if text.isascii() else len(text) - len(text.encode("ascii", "ignore"))
+    rest = len(text) - runs - non_ascii
+    return max(1, int(rest / chars_per_token() + runs / UNBROKEN_CHARS_PER_TOKEN + non_ascii))
+
+
+# Of a message too long for the window, this share is kept from the start and
+# the rest from the end: people ask first ("summarize this:") or last ("…so
+# what's wrong?"), and the middle of a paste is the part least likely to hold
+# the question.
+PROMPT_HEAD_SHARE = 0.7
+
+
+def _fit_prompt(text: str, available: int) -> tuple[str, int]:
+    """`text` cut to `available` tokens: its start and its end, with the gap
+    marked so the model knows it is reading part of it. Returns the text and
+    how many of the original characters it still holds.
+
+    Token run, 2026-11-20: an 800,000-character paste went as its first
+    510,000 characters. The end was gone, and nothing said so."""
+    keep = int(max(available, 0) * chars_per_token())
+    if keep < 200:
+        return text[:200], min(200, len(text))
+    for _ in range(6):        # the estimate is not linear in length for mixed scripts
+        head = int(keep * PROMPT_HEAD_SHARE)
+        tail = max(keep - head, 0)
+        gap = len(text) - head - tail
+        marker = (f"\n\n[… {gap:,} characters left out here: the message was longer than this "
+                  f"model can read at once …]\n\n")
+        cut = text[:head] + marker + (text[-tail:] if tail else "")
+        cost = estimate_tokens(cut)
+        if cost <= available:
+            return cut, head + tail
+        keep = int(keep * available / cost * 0.97)
+    return text[:200], min(200, len(text))
 
 
 @dataclass
@@ -65,6 +118,9 @@ class ContextBundle:
     truncated_assets: list[str] = field(default_factory=list)
     pending_assets: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # (characters of the user's message that were sent, characters it had)
+    # when it was too long for the window; None when it went whole.
+    prompt_cut: tuple[int, int] | None = None
     retrieved: list[str] = field(default_factory=list)   # which sources fired
 
     def to_dict(self) -> dict:
@@ -73,7 +129,7 @@ class ContextBundle:
             "included_turns": self.included_turns, "dropped_turns": self.dropped_turns,
             "assets": self.asset_ids, "truncated_assets": self.truncated_assets,
             "pending_assets": self.pending_assets, "notes": self.notes,
-            "retrieved": self.retrieved,
+            "retrieved": self.retrieved, "prompt_cut": self.prompt_cut,
         }
 
 
@@ -187,13 +243,11 @@ def build(
     # long conversation can never squeeze out the thing being asked.
     user_cost = estimate_tokens(user_text)
     if system_cost + user_cost > bundle.budget:
-        keep = int((bundle.budget - system_cost) * chars_per_token())
-        if keep < 200:
-            bundle.notes.append("prompt exceeds the model's context window")
-            user_text = user_text[:200]
-        else:
-            user_text = user_text[:keep]
-            bundle.notes.append("prompt truncated to fit the context window")
+        original = len(user_text)
+        user_text, kept = _fit_prompt(user_text, bundle.budget - system_cost)
+        bundle.prompt_cut = (kept, original)
+        bundle.notes.append("prompt truncated to fit the context window" if kept >= 200
+                            else "prompt exceeds the model's context window")
         user_cost = estimate_tokens(user_text)
     spent += system_cost + user_cost
 
@@ -495,8 +549,26 @@ def _retrieve(conversation_id: str, user_text: str,
     return [(c.label, c.text) for c in result.accepted]
 
 
-def _clip(text: str, token_budget: int) -> str:
+def _chars_within(text: str, token_budget: int) -> int:
+    """How many leading characters of `text` fit in `token_budget` tokens.
+
+    A first guess at chars_per_token, then shrunk until the estimate agrees.
+    Cut by the fixed ratio alone, a Hindi document or a base64 blob came out
+    at several times its budget — and attached documents were added with no
+    second check, so the prompt could pass the window."""
     limit = int(token_budget * chars_per_token())
+    for _ in range(6):
+        if limit >= len(text):
+            return len(text)
+        cost = estimate_tokens(text[:limit])
+        if cost <= token_budget:
+            return limit
+        limit = max(0, int(limit * token_budget / cost * 0.97))
+    return limit
+
+
+def _clip(text: str, token_budget: int) -> str:
+    limit = _chars_within(text, token_budget)
     if len(text) <= limit:
         return text
     cut = text[:limit].rfind("\n")
@@ -526,7 +598,7 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
             used += estimate_tokens(header) + 8
             continue
 
-        limit_chars = int(per_asset * chars_per_token())
+        limit_chars = _chars_within(text, per_asset)
         if len(text) > limit_chars:
             text = text[:limit_chars] + "\n… document truncated …"
             truncated.append(a["id"])
