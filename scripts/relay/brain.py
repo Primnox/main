@@ -106,7 +106,11 @@ def next_request(queue: Path, wait_s: float) -> int:
             n += 1
         if n > best_len:
             best_id, best_len = shown_id, n
-    if best_id:
+    # The newest message is always shown. A rerun sends the same opening
+    # message as an earlier conversation; matched in full, nothing was shown,
+    # and the brain answered an empty conversation ("Ready when you are.").
+    best_len = max(0, min(best_len, len(hashes) - 1))
+    if best_id and best_len:
         out.append(f"(messages 1-{best_len} are the same as in request {best_id}; "
                    f"only what follows is new)")
     out.append(f"=== CONVERSATION ({len(record['messages'])} messages) ===")
