@@ -301,3 +301,32 @@ def test_every_study_prompt_says_to_write_in_the_learners_language():
     tutor = ask.messages(board, "ye kya hai?", [], 60)
     for msgs in (outline, *narrations, tutor):
         assert "language" in msgs[0]["content"].lower(), msgs[0]["content"][:120]
+
+
+# Live run, 2026-11-20: a diagram's asked-about arrow is a step of its own (the
+# question comes before it), and the model narrated it by describing the part
+# again — "Water comes up from the roots…", then "Water flows from the roots…".
+# An arrow-only step is told it is about the arrow.
+def test_an_arrow_only_diagram_step_is_told_to_explain_the_link():
+    parts = ["sun", "leaf", "water", "sugar"]
+    ops = [{"op": "add", "args": {"id": parts[0], "label": "Sunlight"}}]
+    for prev, part in zip(parts, parts[1:]):
+        ops += [{"op": "add", "args": {"id": part, "label": part.title()}},
+                {"op": "connect", "args": {"from": prev, "to": part, "label": "feeds"}}]
+    outline = {"title": "Photosynthesis", "concepts": [], "beat_goals": [],
+               "engine": {"name": "diagram", "params": {}, "ops": ops}}
+    words = ["Sunlight reaches green cells first.", "Leaves hold tiny openings underneath.",
+             "Roots pull moisture upward steadily.", "Sugar stores energy for later growth.",
+             "Chlorophyll absorbs mostly red light.", "Oxygen leaves through those openings.",
+             "Night pauses the light reactions.", "Starch keeps surplus sugar safely."]
+    script = Script([outline], [narration(w) for w in words])
+    result = generate.generate_plan("photosynthesis", limits=limits(), call=script)
+    from primnox2.study import engines
+    steps = engines.run("diagram", [(o["op"], o["args"]) for o in ops])
+    arrow_only = [b for b in result.plan["beats"]
+                  if all(steps[k].kind == "connect" for k in range(b["steps"][0], b["steps"][1] + 1))]
+    assert arrow_only, [b["steps"] for b in result.plan["beats"]]
+    hinted = [m for schema, m in script.calls if schema is not plan_schema.OUTLINE_SCHEMA
+              and "describing the parts again" in m[1]["content"]]
+    assert len(hinted) == len(arrow_only)
+    assert all("arrow" in m[1]["content"].lower() for m in hinted)

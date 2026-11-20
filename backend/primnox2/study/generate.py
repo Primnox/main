@@ -144,6 +144,10 @@ def _drawn_ids(plan: dict, report: validate.Report, index: int) -> list[str]:
     return sorted(ids)
 
 
+ARROW_ONLY_GOAL = ("only the new arrow: say what this link means and why it happens, "
+                   "without describing the parts again")
+
+
 def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
              sources: list[dict] | None, limits: Limits, call: Callable, call_kw: dict,
              on_beat: Callable | None, cancelled: Callable | None,
@@ -156,10 +160,17 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
         if cancelled and cancelled():
             result.outcome = "partial"
             break
-        steps_text = [s.event for s in report.beat_steps[i]] if i < len(report.beat_steps) else []
+        beat_steps = report.beat_steps[i] if i < len(report.beat_steps) else []
+        steps_text = [s.event for s in beat_steps]
+        goal = goals[i] if i < len(goals) else ""
+        # An asked-about arrow is a step of its own, and a model narrated it by
+        # describing the part again: "Water comes up from the roots…", then
+        # "Water flows from the roots…".
+        if not goal and name == "diagram" and beat_steps and all(s.kind == "connect" for s in beat_steps):
+            goal = ARROW_ONLY_GOAL
         msgs = prompts.narration_messages(
             title=plan["title"], level=level, brief=brief,
-            goal=goals[i] if i < len(goals) else "", steps=steps_text,
+            goal=goal, steps=steps_text,
             drawn=_drawn_ids(plan, report, i), sources=sources, max_words=limits.max_words,
             can_draw=can_draw, earlier=[b["say"] for b in plan["beats"][:i]], computed=name == "maths")
         accepted = False
