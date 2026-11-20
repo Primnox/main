@@ -172,3 +172,12 @@ def test_a_chart_comes_back_without_matplotlibs_font_cache():
             "plt.bar(['a', 'b'], [1, 2])\nplt.savefig('chart.png')\n")
     assert r["ok"], r
     assert r["changes"]["created"] == ["chart.png"], r["changes"]
+
+
+def test_pandas_imports_inside_the_sandbox():
+    """requirements.txt lists pandas for the sandbox; it has to load there,
+    from the read-only interpreter tree, not just on the host."""
+    pytest.importorskip("pandas")
+    r = run("import pandas as pd\nprint(pd.DataFrame({'a': [3, 5, 10]})['a'].mean())")
+    assert r["ok"], r
+    assert r["stdout"].strip() == "6.0", r

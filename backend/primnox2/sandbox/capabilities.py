@@ -67,6 +67,27 @@ def _build_probe() -> str:
     )
 
 
+def _packages_stamp() -> str:
+    """When this interpreter's package folders last changed.
+
+    A folder's mtime moves when an entry is added or removed, which is what pip
+    does. Keyed on this along with the interpreter, an install shows up on the
+    next launch instead of after the week-long TTL (relay run, 2026-11-20:
+    pandas installed, and the cached probe still said it wasn't). A frozen
+    build's sandbox interpreter is another install, so it is not stamped here."""
+    import sys
+    import sysconfig
+    if getattr(sys, "frozen", False):
+        return ""
+    stamps = []
+    for key in ("purelib", "platlib"):
+        try:
+            stamps.append(str(int(Path(sysconfig.get_paths()[key]).stat().st_mtime)))
+        except (KeyError, OSError):
+            continue
+    return ",".join(dict.fromkeys(stamps))
+
+
 def detect(force: bool = False) -> dict[str, bool]:
     """Return {module: available}. Cached in memory, then on disk."""
     global _memo
@@ -83,12 +104,14 @@ def detect(force: bool = False) -> dict[str, bool]:
     except Exception:
         interpreter = ""
 
+    packages = _packages_stamp()
     cache = _cache_path()
     if not force and cache.is_file():
         try:
             blob = json.loads(cache.read_text(encoding="utf-8"))
             if (time.time() - blob.get("at", 0) < CACHE_TTL_S
-                    and blob.get("interpreter") == interpreter):
+                    and blob.get("interpreter") == interpreter
+                    and blob.get("packages", "") == packages):
                 _memo = blob["capabilities"]
                 return _memo
         except (OSError, json.JSONDecodeError, KeyError):
@@ -119,7 +142,8 @@ def detect(force: bool = False) -> dict[str, bool]:
     if probed:
         try:
             cache.write_text(json.dumps({"at": time.time(), "interpreter": interpreter,
-                                         "capabilities": caps}), encoding="utf-8")
+                                         "packages": packages, "capabilities": caps}),
+                             encoding="utf-8")
         except OSError:
             pass
     return caps
