@@ -159,7 +159,9 @@ def describe(frame: dict) -> str:
         # A badge is a visit number in a search and a balance factor in a tree,
         # so it is named as what it is on screen, not interpreted.
         marks = [m for m in (o.get("tone"), f"badge {o['badge']}" if o.get("badge") else "") if m]
-        return f"{o['shape'].replace('_', ' ')} {names[o['id']]}" + (f" ({', '.join(marks)})" if marks else "")
+        # The id is what a learner (or a harness) passes to select it in a question.
+        return (f"{o['shape'].replace('_', ' ')} {names[o['id']]} [{o['id']}]"
+                + (f" ({', '.join(marks)})" if marks else ""))
 
     parts = [", ".join(one(o) for o in objects if o["shape"] not in OVERLAY or o.get("text"))]
     links = [f"{names.get(l['src'], l['src'])}{'->' if l.get('directed') else '-'}{names.get(l['dst'], l['dst'])}"
@@ -174,10 +176,15 @@ def describe(frame: dict) -> str:
 
 def frame_svg(frame: dict, caption: str = "") -> str:
     w, h = frame.get("width") or 100, frame.get("height") or 100
-    pad, cap_h = 16, 40 if caption else 0
+    pad = 16
+    # The app shows the caption as text under the stage, wrapped; drawn as
+    # one SVG line it ran off the image and read as cut off.
+    view_w = max(w + 2 * pad, 380)
+    cap_lines = _wrap(caption, int((view_w - 2 * pad) / 7.2)) if caption else []
+    cap_h = 14 + 18 * len(cap_lines) if cap_lines else 0
     lit = set(frame.get("highlight") or [])
     by_id = {o["id"]: o for o in frame.get("objects") or []}
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w + 2 * pad}" height="{h + 2 * pad + cap_h}" '
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{view_w}" height="{h + 2 * pad + cap_h}" '
            f'font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>'
            f'<g transform="translate({pad},{pad})">']
     for link in frame.get("links") or []:
@@ -201,14 +208,28 @@ def frame_svg(frame: dict, caption: str = "") -> str:
             out.append(f'<text x="{x}" y="{o["y"] + o["h"] / 2}" font-size="{px:.1f}" '
                        f'text-anchor="{anchor}" dominant-baseline="central">{html.escape(o["text"][:60])}</text>')
         if o.get("badge"):
-            out.append(f'<text x="{o["x"] + o["w"] / 2}" y="{o["y"] - 6}" font-size="11" fill="#666" '
-                       f'text-anchor="middle">{html.escape(str(o["badge"]))}</text>')
+            # Top-right, as shapes.tsx places it (x = w + BADGE_GAP, y = -4),
+            # clear of the edges that come into a node from above.
+            out.append(f'<text x="{o["x"] + o["w"] + 6}" y="{o["y"] - 4}" font-size="11" fill="#666" '
+                       f'text-anchor="start">{html.escape(str(o["badge"]))}</text>')
     out.append("</g>")
-    if caption:
-        out.append(f'<text x="{pad}" y="{h + 2 * pad + 24}" font-size="14" fill="#222">'
-                   f'{html.escape(caption[:140])}</text>')
+    for i, line in enumerate(cap_lines):
+        out.append(f'<text x="{pad}" y="{h + 2 * pad + 18 + 18 * i}" font-size="14" fill="#222">'
+                   f'{html.escape(line)}</text>')
     out.append("</svg>")
     return "".join(out)
+
+
+def _wrap(text: str, per_line: int) -> list[str]:
+    lines, line = [], ""
+    for word in text.split():
+        nxt = f"{line} {word}" if line else word
+        if len(nxt) > per_line and line:
+            lines.append(line)
+            line = word
+        else:
+            line = nxt
+    return lines + ([line] if line else [])
 
 
 def _get(base: str, path: str) -> dict:
