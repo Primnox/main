@@ -91,7 +91,9 @@ BUILT_IN: dict[str, dict] = {
                          "ops": _ops("push", "value", ("a", "b", "c")) + [{"op": "pop", "args": {}}]}},
     "stack_vs_queue": {"title": "Stack vs queue", "concepts": ["stack", "queue", "LIFO", "FIFO"],
                        "engine": {"name": "linear", "params": {"kind": "both", "items": []},
-                                  "ops": _ops("add", "value", ("a", "b", "c"))
+                                  # Four in, two out: each removal differs (d and a,
+                                  # then c and b). With three, the second gave b twice.
+                                  "ops": _ops("add", "value", ("a", "b", "c", "d"))
                                   + [{"op": "remove", "args": {}}, {"op": "remove", "args": {}}]}},
     "queue": {"title": "Queues: first in, first out", "concepts": ["queue", "enqueue", "dequeue"],
               "engine": {"name": "linear", "params": {"kind": "queue", "items": []},

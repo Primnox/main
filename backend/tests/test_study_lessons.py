@@ -443,3 +443,10 @@ def test_the_stack_vs_queue_lesson_asks_what_the_stack_gives_back():
     assert "stack" in ask["question"].lower()
     assert "newest" in ask["choices"][ask["answer"]]["text"]
     assert validate.validate(plan).ok
+
+
+def test_each_removal_in_the_stack_vs_queue_lesson_shows_two_different_values():
+    spec = lessons.BUILT_IN["stack_vs_queue"]["engine"]
+    steps = engines.run("linear", [(o["op"], o["args"]) for o in spec["ops"]], **spec["params"])
+    removals = [s.data for s in steps if s.kind == "remove"]
+    assert removals and all(r["stack_value"] != r["queue_value"] for r in removals)
