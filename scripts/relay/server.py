@@ -15,6 +15,18 @@ schema as `format`), which is how Study plans a lesson: `models.oneshot`
 only ever calls a local model, so for a Study run Primnox is started with
 PRIMNOX_PROVIDER_KIND=local and the schema is shown to the brain.
 
+For token measurement it can also run without a brain:
+
+    --auto     answer every request at once: the text after an "AUTO-REPLY:"
+               line in the latest message (\n for newlines), else "ok". A test
+               can script tool calls this way and drive 40-turn chats free.
+    --usage    end each streamed reply with an OpenAI-style usage chunk
+               (prompt/completion tokens, counted as characters / 4), so
+               Primnox's own usage accounting can be checked against it.
+
+Every request is logged to requests.jsonl in the queue: how big its system
+prompt and its messages were, and what was reported as usage.
+
 Timing is the one thing it has to get right. Primnox gives a cloud route
 120 s between bytes and 180 s for the whole reply (gateway._timeouts), so the
 relay sends an SSE comment every few seconds while it waits — Primnox skips
@@ -33,6 +45,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 REPLY_DEADLINE_S = 170.0
+USAGE_CHARS_PER_TOKEN = 4.0
 KEEPALIVE_S = 5.0
 POLL_S = 0.25
 CHUNK_CHARS = 160
@@ -57,6 +70,32 @@ def _text(content) -> str:
     return str(content)
 
 
+def _auto_reply(record: dict) -> str:
+    for m in reversed(record["messages"]):
+        content = m.get("content") or ""
+        for line in content.splitlines():
+            if line.startswith("AUTO-REPLY:"):
+                return line[len("AUTO-REPLY:"):].strip().replace("\\n", "\n")
+        if m.get("role") == "user":
+            break
+    return "ok"
+
+
+def log_request(queue: Path, record: dict, body: dict, route: str, extra: dict | None = None) -> dict:
+    system = "\n\n".join(_text(m.get("content")) for m in body.get("messages", [])
+                         if m.get("role") == "system")
+    message_chars = sum(len(m["content"]) for m in record["messages"])
+    users = [m for m in record["messages"] if m.get("role") == "user"]
+    row = {"id": record["id"], "t": record["created"], "route": route,
+           "n_messages": len(record["messages"]), "system_chars": len(system),
+           "message_chars": message_chars, "total_chars": len(system) + message_chars,
+           "last_user_chars": len(users[-1]["content"]) if users else 0,
+           "first_user": (users[0]["content"][:60] if users else ""), **(extra or {})}
+    with (queue / "requests.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
+    return row
+
+
 def enqueue(queue: Path, body: dict) -> str:
     request_id = f"{int(time.time() * 1000)}_{secrets.token_hex(3)}"
     system = "\n\n".join(_text(m.get("content")) for m in body.get("messages", [])
@@ -78,7 +117,14 @@ def enqueue(queue: Path, body: dict) -> str:
     tmp = queue / f".req_{request_id}.json"
     tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.rename(queue / f"req_{request_id}.json")      # appears whole, never half-written
+    if AUTO:
+        (queue / f"res_{request_id}.txt").write_text(_auto_reply(record), encoding="utf-8")
+    log_request(queue, record, body, "ollama" if "format" in body else "openai")
     return request_id
+
+
+AUTO = False
+USAGE = False
 
 
 def take_reply(queue: Path, request_id: str) -> str | None:
@@ -187,6 +233,15 @@ def make_handler(queue: Path):
                                  "model": body.get("model"),
                                  "choices": [{"index": 0, "delta": {"content": reply[i:i + CHUNK_CHARS]}}]}
                         self._send_chunk(f"data: {json.dumps(chunk)}\n\n".encode())
+                if USAGE and reply is not None:
+                    prompt = sum(len(_text(m.get("content"))) for m in body.get("messages", []))
+                    usage = {"prompt_tokens": int(prompt / USAGE_CHARS_PER_TOKEN),
+                             "completion_tokens": max(1, int(len(reply) / USAGE_CHARS_PER_TOKEN))}
+                    with (queue / "usage.jsonl").open("a", encoding="utf-8") as fh:
+                        fh.write(json.dumps({"id": request_id, **usage}) + "\n")
+                    chunk = {"id": f"relay-{request_id}", "object": "chat.completion.chunk",
+                             "model": body.get("model"), "choices": [], "usage": usage}
+                    self._send_chunk(f"data: {json.dumps(chunk)}\n\n".encode())
                 self._send_chunk(b"data: [DONE]\n\n")
                 self._send_chunk(b"")
             except (BrokenPipeError, ConnectionResetError):
@@ -199,7 +254,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scripts.relay.server")
     ap.add_argument("--dir", required=True, help="queue directory shared with the brain")
     ap.add_argument("--port", type=int, default=4200)
+    ap.add_argument("--auto", action="store_true", help="answer at once, no brain (see module doc)")
+    ap.add_argument("--usage", action="store_true", help="report token usage on each streamed reply")
     args = ap.parse_args(argv)
+    global AUTO, USAGE
+    AUTO, USAGE = args.auto, args.usage
     queue = Path(args.dir)
     queue.mkdir(parents=True, exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(queue))
