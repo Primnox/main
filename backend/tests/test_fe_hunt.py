@@ -6,6 +6,7 @@ the code as it stood, so a pass is a fix, not a description.
 from __future__ import annotations
 
 import json
+import sys
 
 import pytest
 
@@ -19,6 +20,8 @@ from primnox2.tools import runtime as _tools  # noqa: F401 — registers the bui
 from primnox2.workspaces import service as workspaces
 
 from conftest import run_turn, wait_for_turn
+
+windows_only = pytest.mark.skipif(sys.platform != "win32", reason="Computer Use is Windows-only")
 
 
 def _history_turn(conversation_id: str, turn_id: str) -> dict:
@@ -143,6 +146,7 @@ def test_incognito_is_not_offered_the_memory_tools():
 
 
 # ── The Tools page does not call typing into a window "low risk" ─────────────
+@windows_only
 def test_desktop_tools_that_act_are_shown_as_high_risk():
     for name in ("type_into", "click_at", "press_keys"):
         risk, note = registry.shown_risk(registry.get(name))
