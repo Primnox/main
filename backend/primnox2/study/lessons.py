@@ -89,6 +89,10 @@ BUILT_IN: dict[str, dict] = {
     "stack": {"title": "Stacks: last in, first out", "concepts": ["stack", "push", "pop"],
               "engine": {"name": "linear", "params": {"kind": "stack", "items": []},
                          "ops": _ops("push", "value", ("a", "b", "c")) + [{"op": "pop", "args": {}}]}},
+    "stack_vs_queue": {"title": "Stack vs queue", "concepts": ["stack", "queue", "LIFO", "FIFO"],
+                       "engine": {"name": "linear", "params": {"kind": "both", "items": []},
+                                  "ops": _ops("add", "value", ("a", "b", "c"))
+                                  + [{"op": "remove", "args": {}}, {"op": "remove", "args": {}}]}},
     "queue": {"title": "Queues: first in, first out", "concepts": ["queue", "enqueue", "dequeue"],
               "engine": {"name": "linear", "params": {"kind": "queue", "items": []},
                          "ops": _ops("enqueue", "value", (1, 2, 3)) + [{"op": "dequeue", "args": {}}]}},
@@ -115,6 +119,8 @@ _MATCH = [
     ("dfs", r"\bdfs\b|depth[- ]first", None),
     ("bfs", r"\bbfs\b|breadth[- ]first|shortest hop|unweighted graph|graph (traversal|search)|"
             r"level[- ]order", None),
+    ("stack_vs_queue", r"\b(stacks?|lifo)\b.*\b(queues?|fifo)\b|\b(queues?|fifo)\b.*\b(stacks?|lifo)\b",
+     r"priority queue|message queue|full[- ]stack|tech(nology)? stack|call stack"),
     ("queue", r"\bqueues?\b|fifo|first in,? first out", r"priority queue|message queue"),
     ("stack", r"\bstacks?\b|lifo|last in,? first out",
      r"full[- ]stack|tech(nology)? stack|stack ?overflow|stack exchange|haystack"),
@@ -549,7 +555,7 @@ def delete_branch(lesson_id: str, branch_id: str) -> bool:
 # The op a learner's value runs as, per engine; engines not listed don't take
 # a value (a sort has nothing to add, a traversal no key to insert).
 TRY_OPS = {"avl": ("insert", "key"), "search": ("binary_search", "target")}
-TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue"}
+TRY_LABELS = {"avl": "Insert", "search": "Find", "stack": "Push", "queue": "Enqueue", "both": "Add"}
 
 
 def _try_value_kind(lesson: dict | None) -> str | None:
@@ -582,7 +588,8 @@ def try_value(lesson_id: str, value) -> dict | None:
     engine = dict(lesson["engine"])
     name = engine["name"]
     if name == "linear":
-        op, arg = ("push", "value") if kind == "Push" else ("enqueue", "value")
+        op, arg = {"Push": ("push", "value"), "Enqueue": ("enqueue", "value"),
+                   "Add": ("add", "value")}[kind]
         value = str(value).strip()[:12]
         if not value:
             raise LessonError("Type a value to add.")

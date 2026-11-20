@@ -22,9 +22,11 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
   ops: insert {"key": n}, delete {"key": n}.
 - sorting: params {"array": [numbers]}. ops: sort {"algorithm": "insertion" | "merge" | "quick" | "bubble" | "selection"}.
 - search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.
-- linear: params {"kind": "stack" | "queue", "items": []}.
+- linear: params {"kind": "stack" | "queue" | "both", "items": []}.
   ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.
-  It draws ONE stack or ONE queue. To compare a stack with a queue, use a diagram instead.
+  To compare a stack with a queue, use "both": a stack and a queue side by side. ops: add
+  {"value": x} puts x into each, remove {} takes one out of each (the stack gives back the newest,
+  the queue the oldest). Add three or four values, then remove twice.
 - graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
   ops: bfs {"start": node}, dfs {"start": node}.
 - diagram: parts and the arrows between them, for how something is built or how it flows

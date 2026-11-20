@@ -114,6 +114,17 @@ def describe(engine: str | None, state: dict | None, obj: dict) -> str:
         at = state.get(name)
         return f"{oid}: the {name} pointer, at position {at}." if at is not None \
             else f"{oid}: the {name} pointer, not set."
+    if engine == "linear" and oid.startswith(("st:", "qu:")):
+        side = "stack" if oid.startswith("st:") else "queue"
+        items = state.get(side) or []
+        i = int(oid.split(":", 1)[1])
+        value = items[i] if i < len(items) else None
+        end = ""
+        if items and side == "stack" and i == len(items) - 1:
+            end = ", the top of the stack: the newest, so it comes out next"
+        elif items and side == "queue" and i == 0:
+            end = ", the front of the queue: the oldest, so it comes out next"
+        return f"{oid}: {side} item {value}{end}."
     if engine == "linear" and oid.startswith("i"):
         i = int(oid[1:])
         items = state.get("items") or []

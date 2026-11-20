@@ -27,7 +27,7 @@ from .validate import matches
 _STARTS = {
     "avl": {"insert", "delete"},
     "search": {"start", "mid"},
-    "linear": {"push", "pop", "enqueue", "dequeue"},
+    "linear": {"push", "pop", "enqueue", "dequeue", "add", "remove"},
     "graph": {"start", "visit"},
     "sorting": set(),
     "sequence": {"send"},
@@ -48,7 +48,7 @@ _REVEALS = {
 # Every boundary of a diagram or sequence could ask something, and a question
 # at every step is a quiz, not a lesson: these keep at most this many,
 # spread through the lesson.
-_PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3}
+_PREDICTION_CAP = {"diagram": 3, "sequence": 3, "maths": 3, "linear": 3}
 MAX_CHOICES = 3
 # A beat ends after these: sorting groups compares and swaps up to the moment
 # a stretch of the array is settled.
@@ -178,6 +178,13 @@ def predict(engine: str, ask_step: Step, reveal: Step) -> dict | None:
         question = f"What does {reveal.data['from_label']} connect to next?{how}"
         choices = [{"text": p["label"], "expect": {"kind": "connect", "to": p["id"]}}
                    for p in parts if p["id"] in keep]
+    elif engine == "linear" and reveal.kind == "remove" and len(ask_step.state.get("stack") or []) >= 2:
+        # The comparison itself: the same values went into both, so which one
+        # the stack gives back is the whole difference.
+        stack = ask_step.state["stack"]
+        question = "One item comes out of each now. What does the stack give back?"
+        choices = [{"text": f"{stack[0]}, the oldest", "expect": {"kind": "remove", "stack_value": stack[0]}},
+                   {"text": f"{stack[-1]}, the newest", "expect": {"kind": "remove", "stack_value": stack[-1]}}]
     elif engine == "sequence" and reveal.kind == "send":
         question = "Who sends the next message?"
         choices = [{"text": a, "expect": {"kind": "send", "from": a}}

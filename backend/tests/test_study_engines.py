@@ -377,3 +377,53 @@ def test_dfs_says_when_it_backs_up_and_to_what():
     at_f = next(s for s in visits if s.data["node"] == "f")
     assert at_f.event == "Visit f. Nothing new to push, so back up to c on top of the stack."
     assert len({s.event for s in visits}) == len(visits)
+
+
+# ── a stack and a queue side by side ─────────────────────────────────────────
+# "queue vs stack" was asked live three times and could only ever draw one of
+# them. kind "both" takes the same values into each, so a removal shows the
+# stack giving back the newest while the queue gives back the oldest.
+def _both(*ops):
+    return engines.run("linear", list(ops), kind="both", items=[])
+
+
+def test_both_take_the_same_values_and_give_back_opposite_ends():
+    steps = _both(("add", {"value": "a"}), ("add", {"value": "b"}), ("add", {"value": "c"}),
+                  ("remove", {}))
+    last = steps[-1]
+    assert last.kind == "remove"
+    assert last.data == {"stack_value": "c", "queue_value": "a"}
+    assert last.state["stack"] == ["a", "b"] and last.state["queue"] == ["b", "c"]
+    assert "newest" in last.event and "oldest" in last.event
+
+
+def test_in_both_push_and_enqueue_touch_only_their_own_side():
+    steps = _both(("push", {"value": 1}), ("enqueue", {"value": 2}))
+    assert steps[-1].state["stack"] == [1] and steps[-1].state["queue"] == [2]
+
+
+def test_removing_from_an_empty_pair_is_an_error_value():
+    assert isinstance(_both(("remove", {})), EngineError)
+
+
+def test_add_and_remove_belong_to_both_only():
+    assert isinstance(engines.run("linear", [("add", {"value": 1})], kind="stack", items=[]), EngineError)
+
+
+def test_the_pair_is_laid_out_stack_left_queue_right_with_their_rules_as_titles():
+    from primnox2.study import layout
+    state = {"kind": "both", "stack": ["a", "b", "c"], "queue": ["a", "b", "c"]}
+    placed = {p.id: p for p in layout._linear(state)}
+    stack = [placed[f"st:{k}"] for k in range(3)]
+    queue = [placed[f"qu:{k}"] for k in range(3)]
+    assert max(p.x + p.w for p in stack) < min(p.x for p in queue)
+    assert stack[2].y < stack[0].y                 # newest on top
+    assert queue[0].x < queue[2].x                 # oldest at the front
+    assert "newest" in placed["t:stack"].text and "oldest" in placed["t:queue"].text
+
+
+def test_the_tutor_names_the_end_that_comes_out_next():
+    from primnox2.study import ask
+    state = {"kind": "both", "stack": ["a", "b"], "queue": ["a", "b"]}
+    assert "newest" in ask.describe("linear", state, {"id": "st:1"})
+    assert "oldest" in ask.describe("linear", state, {"id": "qu:0"})

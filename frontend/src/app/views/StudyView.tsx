@@ -124,7 +124,9 @@ function relatedFor(lesson: LessonDetail['lesson']): { builds: string[]; next: s
       : { builds: ['Graphs', 'Queues'], next: ['Shortest paths'] };
     case 'linear': return engine.params?.kind === 'queue'
       ? { builds: ['Arrays'], next: ['Breadth-first search'] }
-      : { builds: ['Arrays'], next: ['Recursion'] };
+      : engine.params?.kind === 'both'
+        ? { builds: ['Stacks', 'Queues'], next: ['Breadth-first search', 'Depth-first search'] }
+        : { builds: ['Arrays'], next: ['Recursion'] };
     case 'sorting': {
       const algo = engine.ops?.[0]?.args?.algorithm;
       return algo === 'merge' ? { builds: ['Arrays', 'Recursion'], next: ['Quick sort'] }

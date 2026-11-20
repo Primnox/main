@@ -73,7 +73,7 @@ ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
     "avl": ("tree_node", "edge"),
     "sorting": ("array_cell",),
     "search": ("array_cell", "pointer"),
-    "linear": ("stack_frame", "queue_slot"),
+    "linear": ("stack_frame", "queue_slot", "label"),
     "graph": ("graph_node", "edge", "queue_slot", "stack_frame", "label"),
     "diagram": ("part", "edge"),
     "sequence": ("actor", "lifeline", "anchor", "edge"),
@@ -83,7 +83,7 @@ ENGINE_SHAPES: dict[str, tuple[str, ...]] = {
 # A plan's own ids: short, lower-case, and never shaped like an engine id, so
 # "n30" always means tree node 30 and can't be shadowed by a drawn label.
 LIBRARY_ID = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
-ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|v:.+|d:.+|s:.+|l:.+|m\d+:[ab]|f:.+|g:.+|engine)$")
+ENGINE_ID = re.compile(r"^(n-?\d+|i\d+|st:\d+|qu:\d+|v:.+|d:.+|s:.+|l:.+|m\d+:[ab]|f:.+|g:.+|engine)$")
 
 
 def engine_labels(engine: str, state: dict | None) -> set[str]:
@@ -97,6 +97,8 @@ def engine_labels(engine: str, state: dict | None) -> set[str]:
     if engine in ("sorting", "search"):
         return {str(v) for v in state.get("array") or []}
     if engine == "linear":
+        if state.get("kind") == "both":
+            return {str(v) for v in (state.get("stack") or []) + (state.get("queue") or [])}
         return {str(v) for v in state.get("items") or []}
     if engine == "graph":
         return {str(n) for n in state.get("nodes") or []}
@@ -125,6 +127,9 @@ def engine_object_ids(engine: str, state: dict | None) -> set[str]:
     if engine in ("sorting", "search"):
         return {f"i{k}" for k in range(len(state.get("array") or []))}
     if engine == "linear":
+        if state.get("kind") == "both":
+            return ({f"st:{k}" for k in range(len(state.get("stack") or []))}
+                    | {f"qu:{k}" for k in range(len(state.get("queue") or []))})
         return {f"i{k}" for k in range(len(state.get("items") or []))}
     if engine == "graph":
         return {f"v:{n}" for n in state.get("nodes") or []}

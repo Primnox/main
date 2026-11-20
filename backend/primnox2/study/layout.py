@@ -205,7 +205,37 @@ def _search(state: dict, max_shown: int) -> list[Placed]:
     return cells + pointers
 
 
+# A stack and a queue side by side: the stack a column on the left, newest at
+# the top; the queue a row on the right, oldest at the front (left). Each has
+# its rule as its title, since that rule is the whole comparison.
+PAIR_GAP = 48
+PAIR_TITLE_GAP = 10
+
+
+def _pair(state: dict) -> list[Placed]:
+    stack, queue = state.get("stack") or [], state.get("queue") or []
+    _, label_h = _size("label")
+    fw, fh = _size("stack_frame")
+    sw, sh = _size("queue_slot")
+    titles = ("Stack: newest on top" if stack else "Stack: empty",
+              "Queue: oldest at the front" if queue else "Queue: empty")
+    stack_w = max(fw, len(titles[0]) * GRAPH_CHAR_W + GRAPH_PAD_X)
+    top = MARGIN + label_h + PAIR_TITLE_GAP
+    out = [Placed("t:stack", "label", MARGIN, MARGIN, stack_w, label_h, titles[0])]
+    base = top + max(len(stack) - 1, 0) * (fh + CELL_GAP)
+    out += [Placed(f"st:{k}", "stack_frame", MARGIN, base - k * (fh + CELL_GAP), fw, fh, str(v))
+            for k, v in enumerate(stack)]
+    qx = MARGIN + stack_w + PAIR_GAP
+    queue_w = max(len(queue) * (sw + CELL_GAP) - CELL_GAP, len(titles[1]) * GRAPH_CHAR_W + GRAPH_PAD_X)
+    out.append(Placed("t:queue", "label", qx, MARGIN, queue_w, label_h, titles[1]))
+    out += [Placed(f"qu:{k}", "queue_slot", qx + k * (sw + CELL_GAP), top, sw, sh, str(v))
+            for k, v in enumerate(queue)]
+    return out
+
+
 def _linear(state: dict) -> list[Placed]:
+    if state.get("kind") == "both":
+        return _pair(state)
     items = state.get("items") or []
     if state.get("kind") == "queue":
         w, h = _size("queue_slot")

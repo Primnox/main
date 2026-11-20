@@ -94,7 +94,9 @@ def test_a_topic_that_only_shares_a_word_gets_no_built_in_lesson(topic):
 @pytest.mark.parametrize("topic,key", [
     ("bubble sort??", "bubble_sort"), ("selection sort pls", "selection_sort"),
     ("how does a stack work", "stack"), ("bfs on a graph", "bfs"),
-    ("queue vs stack", "queue"), ("binary search on a sorted list", "binary_search"),
+    ("queue vs stack", "stack_vs_queue"), ("binary search on a sorted list", "binary_search"),
+    ("difference between a stack and a queue", "stack_vs_queue"), ("stacks and queues", "stack_vs_queue"),
+    ("how does a queue work", "queue"),
     ("AVL tree rotations", "avl"), ("merge sort step by step", "merge_sort"),
 ])
 def test_what_students_type_still_finds_its_lesson(topic, key):
@@ -430,3 +432,14 @@ def test_the_selection_example_needs_every_swap():
     spec = lessons.BUILT_IN["selection_sort"]["engine"]
     steps = engines.run("sorting", [("sort", {"algorithm": "selection"})], **spec["params"])
     assert len([s for s in steps if s.kind == "swap"]) == len(spec["params"]["array"]) - 1
+
+
+
+def test_the_stack_vs_queue_lesson_asks_what_the_stack_gives_back():
+    plan = lessons.built_in_plan("stack_vs_queue", "beginner")
+    asks = [b["predict"] for b in plan["beats"] if b["predict"]]
+    assert asks, [b["say"] for b in plan["beats"]]
+    ask = asks[0]
+    assert "stack" in ask["question"].lower()
+    assert "newest" in ask["choices"][ask["answer"]]["text"]
+    assert validate.validate(plan).ok
