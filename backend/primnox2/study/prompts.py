@@ -24,6 +24,7 @@ ENGINE_CATALOG = """Engines (the drawing is computed by these; pick one, or null
 - search: params {"array": [numbers in sorted order]}. ops: binary_search {"target": n}.
 - linear: params {"kind": "stack" | "queue", "items": []}.
   ops: push {"value": x} and pop {} for a stack; enqueue {"value": x} and dequeue {} for a queue.
+  It draws ONE stack or ONE queue. To compare a stack with a queue, use a diagram instead.
 - graph: params {"nodes": ["a", "b", ...], "edges": [["a", "b"], ...], "directed": false}.
   ops: bfs {"start": node}, dfs {"start": node}.
 - diagram: parts and the arrows between them, for how something is built or how it flows
