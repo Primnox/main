@@ -139,3 +139,23 @@ def test_a_scenario_that_crashes_still_cleans_up():
 
     result = run_scenario(backend, crashes, "memory")
     assert backend.deleted == ["mem_planted"] and not result.passed
+
+
+# ── "pandas runs in the sandbox" means pandas ran ────────────────────────────
+# Relay run, 2026-11-20: pandas was not installed in the sandbox; the model fell
+# back to plain Python, got the right numbers, and both pandas scenarios passed,
+# because they only read the reply's wording.
+
+def _turn(code, stderr=()):
+    events = [{"category": "event", "kind": "tool.call",
+               "payload": {"name": "run_python", "arguments": {"code": code}}}]
+    events += [{"category": "event", "kind": "sandbox.stderr", "payload": {"line": line}} for line in stderr]
+    return Turn(text="x", events=events)
+
+
+def test_pandas_counts_only_when_it_was_imported_and_loaded():
+    from harness.scenarios import pandas_really_ran
+    assert pandas_really_ran(_turn("import pandas as pd\nprint(pd.Series([3, 5, 10]).mean())"))[0]
+    assert not pandas_really_ran(_turn("print(sum([3, 5, 10]) / 3)"))[0]
+    assert not pandas_really_ran(_turn("import pandas as pd",
+                                       ["ModuleNotFoundError: No module named 'pandas'"]))[0]
