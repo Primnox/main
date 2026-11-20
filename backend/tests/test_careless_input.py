@@ -116,3 +116,8 @@ def test_ordinary_utf8_is_unchanged(tmp_path):
     path = tmp_path / "notes.txt"
     path.write_text("plain notes\twith a tab\nनमस्ते\n", encoding="utf-8")
     assert _extract_text(path, "text")[0] == "plain notes\twith a tab\nनमस्ते\n"
+
+
+def test_a_model_name_that_is_not_text_is_refused(client):
+    r = client.post("/models/OmniRoute/model", json={"model": 5})
+    assert r.status_code == 400, r.text

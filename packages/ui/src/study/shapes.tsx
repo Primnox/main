@@ -121,9 +121,9 @@ export function nameLines(text: string): string[] {
 const GLYPH_RATIO = 0.62;
 const FIT_INSET = 10;
 
-function fitStyle(obj: StudyObject, base: number): CSSProperties | undefined {
+function fitStyle(obj: StudyObject, base: number, chars = obj.text.length): CSSProperties | undefined {
   if (!ROUND.has(obj.shape) && !BOXED.has(obj.shape)) return undefined;
-  const needed = obj.text.length * base * GLYPH_RATIO;
+  const needed = chars * base * GLYPH_RATIO;
   const room = obj.w - FIT_INSET;
   return needed > room ? { fontSize: `${Math.max((base * room) / needed, 8).toFixed(1)}px` } : undefined;
 }
@@ -289,7 +289,8 @@ export function StudyShape({ obj, style, highlighted, appearing, reduced, onTogg
         const lines = nameLines(obj.text);
         const top = obj.h / 2 - ((lines.length - 1) * NAME_LINE_H) / 2;
         return (
-          <text className={textClass} textAnchor="middle" dominantBaseline="central">
+          <text className={textClass} textAnchor="middle" dominantBaseline="central"
+            style={fitStyle(obj, baseFont, Math.max(...lines.map((l) => l.length)))}>
             {lines.map((line, i) => <tspan key={i} x={obj.w / 2} y={top + i * NAME_LINE_H}>{line}</tspan>)}
           </text>
         );

@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from primnox2.models.oneshot import JsonResult
 from primnox2.storage import db
-from primnox2.study import lessons, plan_schema, routes, validate
+from primnox2.study import engines, lessons, plan_schema, routes, validate
 
 OUTLINE = {"title": "AVL rotations", "concepts": ["AVL tree"],
            "engine": {"name": "avl", "params": {},
@@ -151,6 +151,20 @@ def test_when_the_model_is_down_an_unknown_topic_fails_with_a_reason():
     assert out["status"] == "failed"
     assert "Ollama" in out["reason"]
     assert out["lesson"] is None
+
+
+# Live run, 2026-11-20: with a cloud model active, a lesson failed with "...the
+# active model is in the cloud. Choose a local model in Settings › Models.).
+# Check that Ollama is running, then try again." — two fixes that contradict.
+def test_with_no_local_model_the_reason_is_just_what_to_change():
+    from primnox2.models import oneshot
+    out = lessons.create("photosynthesis", background=False, call=Model(fail=oneshot.CLOUD_IS_ACTIVE))
+    assert out["status"] == "failed"
+    assert out["reason"] == oneshot.CLOUD_IS_ACTIVE
+    fell_back = lessons.create("binary search", background=False, call=Model(fail=oneshot.NO_LOCAL_MODEL))
+    assert fell_back["status"] == "fallback"
+    assert fell_back["reason"].startswith(oneshot.NO_LOCAL_MODEL) and "built-in" in fell_back["reason"]
+    assert "Ollama" not in fell_back["reason"] and "couldn't write" not in fell_back["reason"]
 
 
 def test_a_lesson_left_generating_by_a_closed_app_becomes_partial_or_failed():
@@ -382,3 +396,35 @@ def test_keys_the_learner_could_not_have_been_shown_are_refused(client):
 def test_state_of_an_unknown_lesson_is_not_found(client):
     assert client.get("/lessons/ls_missing/state").status_code == 404
     assert client.post("/lessons/ls_missing/state/remove", json={"key": "goal"}).status_code == 404
+
+
+# ── built-in sort lessons read as a lesson, not a log ───────────────────────
+# Live run, 2026-11-20: a selection-sort step listed four "Compare …" lines and
+# lost the swap and "Position 0 is final" to the word limit; bubble sort's
+# "Pass 1 done" landed in a step of its own after a 40-word run of compares;
+# the selection array was sorted two steps early; the last step said "Sorted."
+def _says(key):
+    return [b["say"] for b in lessons.built_in_plan(key, "beginner")["beats"]]
+
+
+def test_each_selection_step_says_which_position_it_settled():
+    says = _says("selection_sort")
+    assert all("is final" in s for s in says[:-1]), says
+
+
+def test_each_bubble_pass_is_one_step_with_its_swaps():
+    says = _says("bubble_sort")
+    assert all("Pass" in s for s in says[:-1]), says
+    assert not [s for s in says if s.startswith("Pass")], says
+
+
+@pytest.mark.parametrize("key", ["bubble_sort", "selection_sort", "insertion_sort"])
+def test_a_sort_lesson_ends_by_showing_the_sorted_values(key):
+    last = _says(key)[-1]
+    assert "sorted" in last.lower() and "1, 2, 3, 4, 5" in last
+
+
+def test_the_selection_example_needs_every_swap():
+    spec = lessons.BUILT_IN["selection_sort"]["engine"]
+    steps = engines.run("sorting", [("sort", {"algorithm": "selection"})], **spec["params"])
+    assert len([s for s in steps if s.kind == "swap"]) == len(spec["params"]["array"]) - 1

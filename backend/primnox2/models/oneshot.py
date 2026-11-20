@@ -81,6 +81,16 @@ def _parse(text: str) -> dict | None:
     return None
 
 
+# Why there is no local model to call: a setting the person changes, not a
+# model that failed. Callers say these as they are, without "check that
+# Ollama is running" after them — which contradicted "choose a local model".
+NO_LOCAL_MODEL = "No local model is selected. Choose one in Settings › Models."
+CLOUD_IS_ACTIVE = ("Study lessons are planned on a local model, and the active model is "
+                   "in the cloud. Choose a local model in Settings › Models.")
+NOT_ON_THIS_PC = "Study lessons are planned on a local model, and that address isn't on this PC."
+SETUP_ERRORS = frozenset({NO_LOCAL_MODEL, CLOUD_IS_ACTIVE, NOT_ON_THIS_PC})
+
+
 def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
     """(root URL, model) for the call, or why there is no local model."""
     if not base_url:
@@ -88,19 +98,18 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
         base_url = getattr(provider, "base_url", "") or ""
         model = model or active_model
         if not base_url:
-            return "No local model is selected. Choose one in Settings › Models."
+            return NO_LOCAL_MODEL
         # The provider knows what an address can't show: a gateway listening
         # on 127.0.0.1 (OmniRoute, LiteLLM) forwards to the cloud.
         on_device = getattr(provider, "is_local", None)
         if not (on_device if isinstance(on_device, bool) else gateway.is_local_url(base_url)):
-            return ("Study lessons are planned on a local model, and the active model is "
-                    "in the cloud. Choose a local model in Settings › Models.")
+            return CLOUD_IS_ACTIVE
     elif not gateway.is_local_url(base_url):
-        return "Study lessons are planned on a local model, and that address isn't on this PC."
+        return NOT_ON_THIS_PC
     root = base_url.rstrip("/")
     root = root[:-3] if root.endswith("/v1") else root
     if not model:
-        return "No local model is selected. Choose one in Settings › Models."
+        return NO_LOCAL_MODEL
     return root, model
 
 

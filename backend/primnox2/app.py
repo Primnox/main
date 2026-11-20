@@ -1361,7 +1361,7 @@ async def save_model_profile(request: Request) -> dict:
 @app.post("/models/{name}/model")
 async def choose_model(name: str, request: Request) -> dict:
     body = await _json(request)
-    model = (body.get("model") or "").strip()
+    model = _text_field(body, "model")
     if not model:
         raise HTTPException(status_code=400, detail="model is required")
     try:
@@ -1564,7 +1564,7 @@ async def reset_model_health(request: Request) -> dict:
     """Forget what routing believes — for someone who has just fixed the thing
     a breaker is waiting out and does not want to wait for the cooldown."""
     body = await _json(request)
-    key = (body.get("key") or "").strip() or None
+    key = _text_field(body, "key") or None
     from .models import health as model_health_state
     cleared = model_health_state.reset(key)
     return {"cleared": cleared, "circuits": model_health_state.snapshot()}
@@ -1667,7 +1667,7 @@ async def vault_setup(request: Request) -> dict:
     if vault.is_enabled(db_path):
         raise HTTPException(status_code=409, detail="Vault is already enabled")
     body = await _json(request)
-    mnemonic = (body.get("mnemonic") or "").strip() or None
+    mnemonic = _text_field(body, "mnemonic") or None
     try:
         phrase = vault.setup_vault(db_path, mnemonic)
     except ValueError as exc:
@@ -1809,7 +1809,7 @@ async def knowledge_index(request: Request) -> dict:
     it (CRS §2.2, ambient work).
     """
     body = await _json(request)
-    target = (body.get("target") or "").strip()
+    target = _text_field(body, "target")
     if not target:
         raise HTTPException(status_code=400, detail="target is required")
     path = Path(target).expanduser()
@@ -1819,7 +1819,7 @@ async def knowledge_index(request: Request) -> dict:
         raise HTTPException(status_code=503,
                             detail="graphify is not installed (pip install graphifyy)")
 
-    scope = (body.get("scope") or "").strip() or f"dir:{path.name}"
+    scope = _text_field(body, "scope") or f"dir:{path.name}"
     job_id = knowledge_service.request_build(path, scope=scope)
     return {"job_id": job_id, "scope": scope, "target": str(path)}
 
@@ -1891,10 +1891,10 @@ async def _json(request: Request) -> dict:
     return body
 
 
-def _text_field(body: dict) -> str:
-    """body["text"], stripped; "" when absent. A number or list there was an
+def _text_field(body: dict, key: str = "text") -> str:
+    """body[key], stripped; "" when absent. A number or list there was an
     HTTP 500 from .strip()."""
-    text = body.get("text")
-    if text is not None and not isinstance(text, str):
-        raise HTTPException(status_code=400, detail="text must be a string")
-    return (text or "").strip()
+    value = body.get(key)
+    if value is not None and not isinstance(value, str):
+        raise HTTPException(status_code=400, detail=f"{key} must be a string")
+    return (value or "").strip()

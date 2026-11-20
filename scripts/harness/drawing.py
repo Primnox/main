@@ -67,9 +67,25 @@ def _font_px(obj: dict) -> float | None:
     if not text:
         return None
     base = BASE_PX.get(obj["shape"], 15)
-    needed = len(text) * base * GLYPH_RATIO
+    # A part's label past NAME_WRAP characters is drawn on two lines (nameLines
+    # in shapes.tsx), so only its longer line has to fit across.
+    longest = max(map(len, _name_lines(text))) if obj["shape"] == "part" else len(text)
+    needed = longest * base * GLYPH_RATIO
     room = obj["w"] - FIT_INSET
     return base if needed <= room else max(base * room / needed, 8.0)
+
+
+NAME_WRAP = 14
+
+
+def _name_lines(text: str) -> list[str]:
+    """shapes.tsx's nameLines: one line, or two balanced ones past NAME_WRAP."""
+    words = text.split()
+    if len(text) <= NAME_WRAP or len(words) < 2:
+        return [text]
+    best = min(range(1, len(words)),
+               key=lambda k: max(len(" ".join(words[:k])), len(" ".join(words[k:]))))
+    return [" ".join(words[:best]), " ".join(words[best:])]
 
 
 def _wrapped_lines(text: str, width: float, char_w: float) -> int:

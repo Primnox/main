@@ -422,8 +422,12 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
     # Facts instead of an unchecked answer.
     focus = [s for s in selected if s in board.facts]
     facts = [board.facts[s] for s in focus] or [f"The step on screen: {board.caption}"]
-    lead = ("Your local model couldn't answer just now" + (f" ({error})" if error else "")
-            if error else "I couldn't give a checked answer to that")
+    # A setup error is already a sentence saying what to change; anything else
+    # goes in brackets. Facts end in a full stop of their own.
+    lead = (error if error in oneshot.SETUP_ERRORS
+            else f"Your local model couldn't answer just now ({error.rstrip('.')})." if error
+            else "I couldn't give a checked answer to that.")
+    shown = " ".join(f if f.endswith((".", "!", "?")) else f + "." for f in facts)
     ask_back = "" if focus else " Can you point at the part of the drawing you mean?"
-    return Answer(f"{lead}. Here is what the board shows: " + " ".join(facts) + "." + ask_back,
+    return Answer(f"{lead} Here is what the board shows: {shown}{ask_back}",
                   True, focus, False, repairs, error, trail, False)

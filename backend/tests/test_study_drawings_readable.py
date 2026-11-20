@@ -64,6 +64,25 @@ def test_the_checker_catches_each_kind_of_unreadable_frame(frame, expected):
     assert any(p.startswith(expected) for p in drawing.check_frame(frame)), drawing.check_frame(frame)
 
 
+# Live run, 2026-11-20: nearly every diagram lesson came back with "tiny text"
+# problems — "Right-angled triangle shrinks to 9.2px to fit a 130px shape" —
+# for labels the renderer draws on two lines at full size. The checker
+# measured them as one line; a learner never saw small text there.
+def test_a_part_label_drawn_on_two_lines_is_not_tiny_text():
+    from primnox2.study import layout
+    for label in ("Right-angled triangle", "Two short sides", "Light-dependent reactions"):
+        w, h = layout._part_size(label)
+        frame = {"objects": [_node("p", 0, 0, w=w, h=h, text=label, shape="part")],
+                 "links": [], "highlight": [], "width": 400, "height": 200}
+        assert not [p for p in drawing.check_frame(frame) if p.startswith("tiny text")], label
+
+
+def test_one_long_word_squeezed_into_a_part_is_still_tiny_text():
+    frame = {"objects": [_node("p", 0, 0, w=72, h=40, text="Electroencephalography", shape="part")],
+             "links": [], "highlight": [], "width": 400, "height": 200}
+    assert any(p.startswith("tiny text") for p in drawing.check_frame(frame))
+
+
 def test_the_text_form_names_visit_order_and_the_queue():
     made = lessons.create("Breadth-first search", quick=True)
     beats = sorted(lessons.get(made["id"])["lesson"]["beats"], key=lambda b: b["index"])

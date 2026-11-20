@@ -36,7 +36,9 @@ class SortingEngine(Engine):
         a = list(state["array"])
         steps: list[Step] = []
         getattr(self, f"_{algorithm}")(a, steps)
-        steps.append(Step({"array": list(a)}, "done", "Sorted.", (), {"algorithm": algorithm}))
+        steps.append(Step({"array": list(a)}, "done",
+                          f"Sorted: {', '.join(map(str, a))}." if a else "Sorted.",
+                          (), {"algorithm": algorithm}))
         return steps
 
     @staticmethod
@@ -51,7 +53,7 @@ class SortingEngine(Engine):
                     break
                 a[j - 1], a[j] = a[j], a[j - 1]
                 steps.append(Step({"array": list(a)}, "swap",
-                                  f"{a[j]} is larger, so it moves right.",
+                                  f"{a[j]} is larger than {a[j - 1]}, so it moves right.",
                                   (f"i{j - 1}", f"i{j}"), {"i": j - 1, "j": j}))
                 j -= 1
             steps.append(Step({"array": list(a)}, "placed",
@@ -70,7 +72,7 @@ class SortingEngine(Engine):
                     a[j], a[j + 1] = a[j + 1], a[j]
                     swaps += 1
                     steps.append(Step({"array": list(a)}, "swap",
-                                      f"{a[j + 1]} is larger, so they swap.",
+                                      f"Swap {a[j + 1]} and {a[j]}: {a[j + 1]} is larger.",
                                       (f"i{j}", f"i{j + 1}"), {"i": j, "j": j + 1}))
             last = n - 1 - done
             if not swaps:
@@ -89,7 +91,7 @@ class SortingEngine(Engine):
             smallest = i
             for j in range(i + 1, n):
                 steps.append(Step({"array": list(a)}, "compare",
-                                  f"Compare {a[j]} with the smallest so far, {a[smallest]}.",
+                                  f"Compare {a[j]} with the smallest, {a[smallest]}.",
                                   (f"i{j}", f"i{smallest}"), {"i": j, "smallest_at": smallest}))
                 if a[j] < a[smallest]:
                     smallest = j
@@ -99,7 +101,8 @@ class SortingEngine(Engine):
                 steps.append(Step({"array": list(a)}, "swap", caption,
                                   (f"i{i}", f"i{smallest}"), {"i": i, "j": smallest}))
             steps.append(Step({"array": list(a)}, "placed",
-                              f"Position {i} is final: the first {i + 1} items are in order.",
+                              f"Position {i} is final: the first {i + 1} items are in order."
+                              if i else "Position 0 is final: it holds the smallest.",
                               tuple(f"i{k}" for k in range(i + 1)), {"sorted_upto": i}))
 
     def _merge(self, a: list, steps: list[Step], lo: int = 0, hi: int | None = None) -> None:

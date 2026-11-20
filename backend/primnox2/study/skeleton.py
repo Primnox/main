@@ -67,8 +67,10 @@ def partition(engine: str, steps: list[Step], *, max_beats: int) -> list[list[in
     for i, step in enumerate(steps):
         begins_reveal = step.kind in reveals and (i == 0 or steps[i - 1].kind not in reveals)
         begins_after = step.kind in then and i > 0 and steps[i - 1].kind in after
-        if current and (step.kind in starts or begins_reveal or begins_after
-                        or len(current) >= MAX_STEPS_PER_BEAT):
+        # A full beat still takes the step that ends it: a bubble pass of
+        # eight compares and swaps kept its "Pass 1 done" for a beat of its own.
+        full = len(current) >= MAX_STEPS_PER_BEAT and step.kind not in ends
+        if current and (step.kind in starts or begins_reveal or begins_after or full):
             beats.append(current)
             current = []
         current.append(i)
@@ -94,17 +96,36 @@ def _cap(beats: list[list[int]], steps: list[Step], reveals: set, max_beats: int
     return beats
 
 
+# Steps a caption can do without when it runs long: the looking, not the
+# doing. A live selection-sort step spent its 40 words on four "Compare …"
+# lines, and the swap and "Position 0 is final" — what the step was for —
+# fell off the end.
+ROUTINE = frozenset({"compare"})
+
+
 def caption(steps: list[Step], max_words: int) -> str:
-    """The computed caption: the engine's own sentences, cut at a sentence
-    boundary to fit the word limit."""
+    """The computed caption: the engine's own sentences, in order, within the
+    word limit. Over it, routine sentences go first, earliest first, so the
+    step keeps what it did; then it is cut at a sentence boundary."""
+    sentences = [(s.kind, part) for s in steps
+                 for part in s.event.replace(". ", ".\n").split("\n") if part.strip()]
+
+    def words(items):
+        return len(" ".join(t for _, t in items).split())
+
+    while words(sentences) > max_words:
+        routine = next((i for i, (k, _) in enumerate(sentences) if k in ROUTINE), None)
+        if routine is None or len(sentences) == 1:
+            break
+        del sentences[routine]
     out: list[str] = []
-    for sentence in " ".join(s.event for s in steps).replace(". ", ".\n").split("\n"):
+    for _, sentence in sentences:
         if len(" ".join(out + [sentence]).split()) > max_words and out:
             break
         out.append(sentence)
     text = " ".join(out).strip()
-    words = text.split()
-    return " ".join(words[:max_words]) if len(words) > max_words else text
+    words_ = text.split()
+    return " ".join(words_[:max_words]) if len(words_) > max_words else text
 
 
 def _avl_child(state: dict, key: int, side: str) -> int | None:
