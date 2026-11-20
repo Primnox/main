@@ -51,29 +51,64 @@ def output_reserve() -> float:
     return _tune("context.output_reserve")
 
 
-# 64+ printable ASCII characters with no space between: base64, hex, minified
-# code. Tokenizers cut those into short pieces, about two characters a token.
-_UNBROKEN = re.compile(r"[!-~]{64,}")
-UNBROKEN_CHARS_PER_TOKEN = 2.0
+# The estimate counts text the way BPE tokenizers cut it — words, digit
+# groups, symbol runs, line breaks, and other scripts by their UTF-8 width —
+# instead of one characters-per-token ratio. Token run, 2026-11-20, checked
+# against cl100k and o200k (the higher of the two) on 34 kinds of text: one
+# ratio of 3.5 put server logs at 0.67 of their real size, CSV 0.53, UUIDs
+# 0.45, emoji 0.44 — so a prompt the budget passed as 150k tokens could be
+# 220k+ and refused by the provider. This estimate stays between 1.02 and 1.5
+# of the real count on all of them, code and prose included. Erring high only
+# means less history fits; erring low fails the turn.
+_BLOB = re.compile(r"[A-Za-z0-9+/=_-]{40,}")        # base64, keys, hashes: ~1.2 chars a token
+_HEX_BLOB = re.compile(r"[0-9a-fA-F-]+")            # hex is kinder: ~1.6
+_LETTERS = re.compile(r"[A-Za-z]+")
+_CASE_SWITCH = re.compile(r"[a-z][A-Z]")            # camelCase and random case split there
+_DIGITS = re.compile(r"\d+")                        # tokenizers group digits in threes
+_SYMBOLS = re.compile(r"([!-/:-@\[-`{-~]+)([A-Za-z]?)")  # one symbol joins the word after it
+_BREAKS = re.compile(r"\n|[ \t\r\f\v]{2,}")
+_SPACE_BEFORE_SYMBOL = re.compile(r" (?=[0-9!-/:-@\[-`{-~])")  # before a word, a space is free
+_TWO_BYTE = re.compile("[\u0080-߿]+")          # Latin-ext, Greek, Cyrillic, Arabic, Hebrew
+_THREE_BYTE = re.compile("[ࠀ-꯿ힰ-￿]+")  # CJK, Devanagari, Thai, kana
+_HANGUL = re.compile("[가-힯]+")
+_FOUR_BYTE = re.compile("[\U00010000-\U0010ffff]+")  # emoji
+BLOB_CHARS_PER_TOKEN, HEX_CHARS_PER_TOKEN = 1.2, 1.6
+WORD_CHARS = 7                                      # a word costs a token per 7 letters, rounded up
+DIGITS_PER_TOKEN, SYMBOLS_PER_TOKEN = 3, 3
+TWO_BYTE_TOKENS, THREE_BYTE_TOKENS, HANGUL_TOKENS, FOUR_BYTE_TOKENS = 0.7, 1.3, 1.4, 2.7
+# Fitted with context.chars_per_token at its default; the setting scales the
+# estimate from there, so it stays the one knob both halves of a budget read.
+CALIBRATED_CHARS_PER_TOKEN = 3.5
+SAFETY = 1.13
+
+
+def _chars(pattern: re.Pattern, text: str) -> int:
+    return sum(map(len, pattern.findall(text)))
 
 
 def estimate_tokens(text: str) -> int:
-    """Tokens for budgeting, erring high where it matters.
-
-    chars_per_token (3.5) is a ratio for English prose. Token run, 2026-11-20:
-    180,000 characters each of Hindi, Chinese and emoji were estimated at
-    ~51,000 tokens; tokenizers spend about one per character on those scripts
-    and several per emoji, so the budget could pass a prompt several times the
-    model's window, which the provider refuses and the turn fails. So: a token
-    per non-ASCII character, unbroken runs at two characters a token, and the
-    configured ratio for the rest. English prose estimates exactly as before;
-    over-estimating anything else only means less history fits."""
+    """Tokens for budgeting, erring high (see the constants above)."""
     if not text:
         return 0
-    runs = sum(map(len, _UNBROKEN.findall(text))) if len(text) >= 64 else 0
-    non_ascii = 0 if text.isascii() else len(text) - len(text.encode("ascii", "ignore"))
-    rest = len(text) - runs - non_ascii
-    return max(1, int(rest / chars_per_token() + runs / UNBROKEN_CHARS_PER_TOKEN + non_ascii))
+    tokens = 0.0
+    if len(text) >= 40:
+        blobs = _BLOB.findall(text)
+        if blobs:
+            tokens += sum(len(b) / (HEX_CHARS_PER_TOKEN if _HEX_BLOB.fullmatch(b) else BLOB_CHARS_PER_TOKEN)
+                          for b in blobs)
+            text = _BLOB.sub(" ", text)
+    if not text.isascii():
+        tokens += (_chars(_TWO_BYTE, text) * TWO_BYTE_TOKENS
+                   + _chars(_THREE_BYTE, text) * THREE_BYTE_TOKENS
+                   + _chars(_HANGUL, text) * HANGUL_TOKENS
+                   + _chars(_FOUR_BYTE, text) * FOUR_BYTE_TOKENS)
+    tokens += sum(-(-len(w) // WORD_CHARS) for w in _LETTERS.findall(text))
+    tokens += len(_CASE_SWITCH.findall(text))
+    tokens += sum(-(-len(d) // DIGITS_PER_TOKEN) for d in _DIGITS.findall(text))
+    tokens += sum(-(-(len(s) - bool(joined)) // SYMBOLS_PER_TOKEN) for s, joined in _SYMBOLS.findall(text))
+    tokens += len(_BREAKS.findall(text)) + len(_SPACE_BEFORE_SYMBOL.findall(text))
+    scale = SAFETY * CALIBRATED_CHARS_PER_TOKEN / chars_per_token()
+    return max(1, int(tokens * scale))
 
 
 # Of a message too long for the window, this share is kept from the start and
@@ -105,6 +140,20 @@ def _fit_prompt(text: str, available: int) -> tuple[str, int]:
             return cut, head + tail
         keep = int(keep * available / cost * 0.97)
     return text[:200], min(200, len(text))
+
+
+# Below this much room, an old message that does not fit is left out rather
+# than sent as a sliver of its start and end.
+HISTORY_CUT_MIN_TOKENS = 1000
+
+
+def _question_cost(row: dict, rows: list[dict]) -> int:
+    """For an assistant reply, the cost of the user message it answered."""
+    if row["role"] != "assistant":
+        return 0
+    question = next((q for q in rows if q["seq_in_conversation"] == row["seq_in_conversation"]
+                     and q["role"] == "user"), None)
+    return estimate_tokens(question["text"]) if question else 0
 
 
 @dataclass
@@ -308,15 +357,31 @@ def build(
 
     selected: list[dict] = []
     seen_turns: set[int] = set()
+    cut_turn: int | None = None
     for r in rows:
-        cost = estimate_tokens(r["text"])
+        if cut_turn is not None and r["seq_in_conversation"] != cut_turn:
+            break                     # the turn that was cut is the oldest one sent
+        text = r["text"]
+        cost = estimate_tokens(text)
         if spent + cost > bundle.budget:
             # Stop at the first message that does not fit rather than skipping
             # it and continuing: continuing would drop a turn from the middle
             # of the history and leave the model reading a conversation with a
             # hole in it.
-            break
-        selected.append({"role": r["role"], "content": r["text"], "seq": r["seq_in_conversation"]})
+            #
+            # But send that message's start and end if there is room for them.
+            # Token run, 2026-11-20: a 350,000-character log, then "how many
+            # errors were there?" — the log was one message bigger than the
+            # budget, so the follow-up went with no log at all and nothing
+            # said so. An assistant reply keeps room for its question, or the
+            # pairing rule below would drop the turn anyway.
+            room = bundle.budget - spent - _question_cost(r, rows)
+            if cut_turn is not None or room < HISTORY_CUT_MIN_TOKENS:
+                break
+            text, _ = _fit_prompt(text, room)
+            cost = estimate_tokens(text)
+            cut_turn = r["seq_in_conversation"]
+        selected.append({"role": r["role"], "content": text, "seq": r["seq_in_conversation"]})
         seen_turns.add(r["seq_in_conversation"])
         spent += cost
 
@@ -549,7 +614,7 @@ def _retrieve(conversation_id: str, user_text: str,
     return [(c.label, c.text) for c in result.accepted]
 
 
-def _chars_within(text: str, token_budget: int) -> int:
+def chars_within(text: str, token_budget: int) -> int:
     """How many leading characters of `text` fit in `token_budget` tokens.
 
     A first guess at chars_per_token, then shrunk until the estimate agrees.
@@ -568,7 +633,7 @@ def _chars_within(text: str, token_budget: int) -> int:
 
 
 def _clip(text: str, token_budget: int) -> str:
-    limit = _chars_within(text, token_budget)
+    limit = chars_within(text, token_budget)
     if len(text) <= limit:
         return text
     cut = text[:limit].rfind("\n")
@@ -598,7 +663,7 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
             used += estimate_tokens(header) + 8
             continue
 
-        limit_chars = _chars_within(text, per_asset)
+        limit_chars = chars_within(text, per_asset)
         if len(text) > limit_chars:
             text = text[:limit_chars] + "\n… document truncated …"
             truncated.append(a["id"])

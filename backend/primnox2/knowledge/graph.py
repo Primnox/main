@@ -251,8 +251,11 @@ def render(nodes: list[dict], edges: list[dict], *, token_budget: int | None = N
     Nodes first: they are the answer's anchors, and a truncation that ate them
     would leave edges referring to labels the model never saw.
     """
+    # Imported here so that loading the graph does not load the context
+    # service and the model gateway behind it.
+    from ..context.service import chars_within
+
     token_budget = token_budget or _tune("knowledge.query_tokens")
-    char_budget = max(200, int(token_budget * _tune("context.chars_per_token")))
     lines: list[str] = []
     for n in sorted(nodes, key=lambda x: (x.get("hops", 0), -x.get("weight", 0) or 0)):
         loc = f" loc={n['source_location']}" if n.get("source_location") else ""
@@ -273,10 +276,14 @@ def render(nodes: list[dict], edges: list[dict], *, token_budget: int | None = N
         at = f" at={e['edge_file']}:{e['edge_loc']}" if e.get("edge_loc") else ""
         lines.append(f"EDGE {a} --{e['relation']} [{e['confidence']}{ctx}]--> {b}{at}")
 
+    # Cut by the same estimate the budget was reserved with: graph lines are
+    # paths, line numbers and arrows, which cost more tokens per character
+    # than prose, so a character count ran over the share computed for them.
     out = "\n".join(lines)
-    if len(out) > char_budget:
-        cut = out[:char_budget].rfind("\n")
-        out = out[: cut if cut > 0 else char_budget] + "\n… (truncated to budget)"
+    fit = max(200, chars_within(out, token_budget))
+    if len(out) > fit:
+        cut = out[:fit].rfind("\n")
+        out = out[: cut if cut > 0 else fit] + "\n… (truncated to budget)"
     return out
 
 

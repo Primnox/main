@@ -6,8 +6,10 @@
 Each scenario is a scripted conversation; the relay logs every request it is
 sent (requests.jsonl), so the cost of each turn is measured from the prompt
 Primnox actually built, not estimated from the outside. Sizes are reported in
-characters and as tokens at 3.5 characters each — Primnox's own estimate
-(context.chars_per_token) — which is optimistic for non-English text.
+characters and as tokens at 3.5 characters each: a rough guide only, low for
+logs, data and non-English text. For real counts, run a tokenizer over the
+relay's done_*.json files; Primnox's own budget estimate
+(context.estimate_tokens) is checked against two in tests/test_token_estimate.py.
 
 At the end, Primnox's own usage page (/usage) is compared with what the relay
 reported for the same conversations, so the accounting is checked too.

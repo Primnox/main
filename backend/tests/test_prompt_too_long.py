@@ -55,3 +55,52 @@ def test_a_normal_message_gets_no_such_notice(scripted, conversation):
     turn_id = run_turn(conversation, "hi")
     assert wait_for_turn(turn_id) == "completed"
     assert not [n for n in _notices(conversation, turn_id) if n["code"] == "prompt_truncated"]
+
+
+# ── an old message too big for what is left of the budget ───────────────────
+# Token run, 2026-11-20 ('giant'): a 350,000-character log, then "how many
+# errors were there?". The log was one message bigger than the budget, so the
+# follow-up went with no log at all and nothing said so: history stops at the
+# first message that does not fit. It now goes cut, start and end.
+
+def _history(bundle) -> list[dict]:
+    return [m for m in bundle.messages[1:-1] if m["role"] != "system"]
+
+
+def test_an_old_paste_too_big_to_resend_goes_as_its_start_and_end(scripted, conversation, monkeypatch):
+    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    scripted("I see a few timeouts.")
+    log = "here's our log, whats wrong?\n" + _paste(4000) + "LAST LINE: PINEAPPLE"
+    assert wait_for_turn(run_turn(conversation, log)) == "completed"
+
+    bundle = context.build(conversation, "how many errors were there?", budget=12_000)
+    history = _history(bundle)
+    assert [m["role"] for m in history] == ["user", "assistant"]
+    sent = history[0]["content"]
+    assert sent.startswith("here's our log") and sent.rstrip().endswith("PINEAPPLE")
+    assert "left out" in sent and len(sent) < len(log)
+    assert history[1]["content"] == "I see a few timeouts."
+    assert bundle.tokens <= bundle.budget and bundle.included_turns == 1
+
+
+def test_an_old_reply_too_big_keeps_its_question(scripted, conversation, monkeypatch):
+    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    essay = "Containers standardised shipping. " * 3000 + "THE END"
+    scripted(essay)
+    assert wait_for_turn(run_turn(conversation, "write me a very long essay on containers")) == "completed"
+
+    bundle = context.build(conversation, "thanks, now shorter", budget=12_000)
+    history = _history(bundle)
+    assert [m["role"] for m in history] == ["user", "assistant"]
+    assert history[0]["content"] == "write me a very long essay on containers"
+    assert history[1]["content"].rstrip().endswith("THE END") and "left out" in history[1]["content"]
+    assert bundle.tokens <= bundle.budget
+
+
+def test_with_no_real_room_left_the_old_message_is_left_out(scripted, conversation, monkeypatch):
+    monkeypatch.setattr(context, "budget_for_model", lambda: 12_000)
+    scripted("ok")
+    assert wait_for_turn(run_turn(conversation, "log:\n" + _paste(4000))) == "completed"
+    filler = "x " * int((12_000 - context.HISTORY_CUT_MIN_TOKENS) * 1.6)
+    bundle = context.build(conversation, filler, budget=12_000)
+    assert _history(bundle) == [] and bundle.dropped_turns == 1
