@@ -27,6 +27,7 @@ from ..kernel.events import bus
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
+from . import native_calls
 from . import files  # noqa: F401  — the user's own folders
 try:
     # Windows-only (os.startfile, and computer.targets imports win32api at
@@ -147,6 +148,7 @@ class StreamFilter:
         for bar in ("｜｜", "｜", "|"):
             self._CLOSE[f"<{bar}DSML{bar}"] = tuple(
                 f"</{bar}DSML{bar}{gap}{end}>" for end in ("calls", "invoke") for gap in (" ", ""))
+        self._CLOSE.update(native_calls.STREAM_BLOCKS)
         self._OPEN = tuple(self._CLOSE)
         # Every closer, checked for on its own — not just as the thing that
         # ends a block this filter itself opened.
@@ -161,7 +163,8 @@ class StreamFilter:
         # job is "the user reads prose, not protocol markup", and an orphan
         # closer is exactly as much protocol markup as a matched pair is.
         self._BARE_CLOSERS = tuple(dict.fromkeys(
-            c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)))
+            c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)
+            if c not in (native_calls.END, "```")))
         self._MAX_PARTIAL = max(len(o) for o in (*self._OPEN, *self._BARE_CLOSERS)) - 1
 
     def feed(self, chunk: str) -> str:
@@ -195,7 +198,14 @@ class StreamFilter:
                 self._buf = self._buf[i + len(closer):]
                 continue
             if hits:
-                i, opener = min(hits)
+                # `<tool` is also the start of `<tool_call>`: at one position the
+                # longest opener wins, and one that could still grow waits.
+                i, opener = min(hits, key=lambda h: (h[0], -len(h[1])))
+                tail = self._buf[i:]
+                if any(len(o) > len(tail) and o.startswith(tail) for o in self._OPEN):
+                    out.append(self._buf[:i])
+                    self._buf = tail
+                    return "".join(out)
                 out.append(self._buf[:i])
                 self._buf = self._buf[i + len(opener):]
                 self._closing = self._CLOSE[opener]
@@ -882,6 +892,10 @@ def parse_call(text: str) -> dict | None:
     if not matches:
         matches = [m for m in (p.search(text) for p in _variant_patterns()) if m]
     if not matches:
+        native = native_calls.parse(text)
+        if native is not None:
+            return native
+    if not matches:
         # Last resort, and only when the BODY is complete — see `_unterminated`.
         opener = _unterminated().search(text)
         if opener is not None and _looks_complete(opener.group(2)):
@@ -1078,7 +1092,7 @@ def visible_text(text: str) -> str:
     without = _PLAN_BLOCK.sub("", without)
     without = _DSML_INVOKE.sub("", without)
     without = _DSML_ANY.sub("", without)
-    return without.strip()
+    return native_calls.strip(without).strip()
 
 
 def needs_permission(spec) -> bool:

@@ -21,7 +21,7 @@ from ..chat import ephemeral, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots
 from ..skills import loader as skills
-from ..tools import observations
+from ..tools import native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
 from ..storage import db
 from .events import bus
@@ -514,6 +514,14 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             call = tools.parse_call(reply)
+            if call is not None:
+                # A call with no markup of its own (bare JSON, `name(k=v)`)
+                # cannot be held back while it streams, so it comes out of the
+                # step's shown text once it is known to be a call.
+                shown = "".join(visible_total[shown_before:])
+                cleaned = native_calls.strip(shown)
+                if cleaned != shown:
+                    visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
