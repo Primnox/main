@@ -279,15 +279,28 @@ def _holder_row(holder: str, items: list, top: float) -> list[Placed]:
     row = [Placed("h:label", "label", MARGIN, top, label_w, h, text)]
     shown = items if len(items) <= HOLDER_MAX_SHOWN else items[:HOLDER_MAX_SHOWN - 1]
     x = MARGIN + label_w + CELL_GAP
+    shape = "stack_frame" if holder == "stack" else "queue_slot"
+    slots = []
     for k, item in enumerate(shown):
-        badge = ("front" if holder == "queue" and k == 0
-                 else "top" if holder == "stack" and k == len(items) - 1 else "")
-        shape = "stack_frame" if holder == "stack" else "queue_slot"
-        row.append(Placed(f"h:{k}", shape, x, top, w, h, str(item), badge=badge))
+        slots.append(Placed(f"h:{k}", shape, x, top, w, h, str(item)))
         x += w + CELL_GAP
+    row += slots
     if len(shown) < len(items):
         row.append(Placed("h:more", "label", x, top, w, h, f"+{len(items) - len(shown)}"))
+    # The front of a queue, or the top of a stack, marked by a label of its
+    # own just above that slot. As the slot's badge it was drawn at the
+    # top-right (shapes.tsx), over the gap before the next slot, and a
+    # student read the second item as the front (Study re-check, 2026-11-20).
+    end = (slots[0] if holder == "queue" else slots[-1]) if slots and (
+        holder == "queue" or len(shown) == len(items)) else None
+    if end is not None:
+        row.append(Placed("h:end", "label", end.x, end.y - HOLDER_MARK_H - HOLDER_MARK_GAP,
+                          end.w, HOLDER_MARK_H, "front" if holder == "queue" else "top"))
     return row
+
+
+HOLDER_MARK_H = 16
+HOLDER_MARK_GAP = 4
 
 
 def part_lines(label: str) -> list[str]:

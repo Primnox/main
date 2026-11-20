@@ -240,6 +240,17 @@ def _holder(objects):
     return [o.text for o in slots], label, slots
 
 
+def _assert_marker_over(objects, slot, text):
+    """Study re-check, 2026-11-20: 'front' was the slot's badge, drawn at its
+    top-right (shapes.tsx), over the gap before the next slot — a reader took
+    the second item for the front. The marker is now a label of its own, its
+    left edge on the slot's, just above it, and no slot carries a badge."""
+    marker = next((o for o in objects if o.id == "h:end"), None)
+    assert marker is not None and marker.text == text
+    assert marker.x == slot.x and marker.y + marker.h <= slot.y and slot.y - marker.y <= 30
+    assert all(not o.badge for o in objects if o.id.startswith("h:") and o.id != "h:end")
+
+
 def test_bfs_draws_its_queue_in_order_under_the_graph():
     """Drawing-harness run, 2026-11-19: the caption said "Visit b. Add d to the
     back of the queue" and nothing on the canvas was a queue — only node tones,
@@ -250,7 +261,7 @@ def test_bfs_draws_its_queue_in_order_under_the_graph():
     texts, label, slots = _holder(objects)
     assert texts == ["c", "d"]
     assert label is not None and label.text.startswith("queue")
-    assert slots[0].badge == "front"
+    _assert_marker_over(objects, slots[0], "front")
     graph_bottom = max(o.y + o.h for o in objects if o.shape == "graph_node")
     assert all(s.y >= graph_bottom for s in slots)
     _assert_no_overlap(objects)
@@ -261,7 +272,8 @@ def test_dfs_draws_its_stack_with_the_top_marked():
     first_visit = next(s for s in steps if s.kind == "visit")
     texts, label, slots = _holder(layout.engine_scene("graph", first_visit.state)[0])
     assert texts == first_visit.state["frontier"] and label.text.startswith("stack")
-    assert slots[-1].badge == "top" and all(s.shape == "stack_frame" for s in slots)
+    _assert_marker_over(layout.engine_scene("graph", first_visit.state)[0], slots[-1], "top")
+    assert all(s.shape == "stack_frame" for s in slots)
 
 
 def test_a_finished_search_says_its_queue_is_empty():
