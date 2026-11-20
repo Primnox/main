@@ -664,6 +664,13 @@ class ConflictResult:
     reason: str = ""
 
 
+# Topics where a liking ("I like X") is one of several tastes, while what the
+# person does or has ("I drink coffee every morning") is still one value.
+TASTE_TOPICS = frozenset({"coffee"})
+_LIKING = re.compile(r"\b(?:i|we)\s+(?:really\s+|also\s+)?(?:like|love|enjoy|adore)\b", re.I)
+_FAVOURITE = re.compile(r"\bfavou?rite\b", re.I)
+
+
 def resolve(
     new_text: str,
     candidates: list[dict],
@@ -737,6 +744,13 @@ def resolve(
         old_topic = c.get("topic")
         if new_topic and old_topic:
             if new_topic != old_topic or additive:
+                return False
+            # Liking one drink, then another, is two tastes, not a change:
+            # "I like tea" then "I like coffee" forgot the tea. A drink goes
+            # only when the person says it changed (switched, no longer,
+            # hate it now, a new favourite, how they take it).
+            if (new_topic in TASTE_TOPICS and _LIKING.search(new_text) and _LIKING.search(old)
+                    and not new_reversal and not _FAVOURITE.search(new_text)):
                 return False
             if _topics.is_multi_valued(new_topic):
                 # A second medication is added, not swapped in. Only a
