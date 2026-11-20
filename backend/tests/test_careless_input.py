@@ -170,3 +170,16 @@ def test_a_value_too_big_to_draw_is_refused_with_the_range(client, value):
 def test_an_ordinary_value_still_goes_in(client):
     r = client.post(f"/lessons/{_avl_lesson(client)}/insert", json={"value": " 42 "})
     assert r.status_code == 200, r.text
+
+
+# Attachment run, 2026-11-20: a file named report.pdf that was not a PDF at all
+# was filed as "needs OCR", and the model told the user to run OCR on it —
+# which can't help. A file that won't open is reported as damaged.
+def test_a_pdf_that_will_not_open_is_damaged_not_a_scan(tmp_path):
+    path = tmp_path / "bank-statement.pdf"
+    path.write_bytes(b"this is not really a pdf")
+    text, meta = _extract_text(path, "pdf")
+    assert not text and meta.get("damaged") is True and not meta.get("ocr_required")
+    block, _, _ = context._render_assets(
+        [{"id": "a1", "original_name": path.name, "extracted_text": text, "metadata": meta}], 2000)
+    assert "could not be opened" in block and "OCR" not in block

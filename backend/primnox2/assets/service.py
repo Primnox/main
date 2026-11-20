@@ -191,7 +191,9 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
                 return None, meta
             return text, meta
         except Exception as exc:
-            return None, {"ocr_required": True, "reason": f"{type(exc).__name__}: {exc}"}
+            # A file that won't open is damaged, or not a PDF at all; OCR would
+            # not help. Filed as "needs OCR", the model told the user to run it.
+            return None, {"damaged": True, "reason": f"{type(exc).__name__}: {exc}"}
 
     if kind == "pptx":
         # Every uploaded .pptx measured live landed here as {"unsupported":

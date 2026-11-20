@@ -314,3 +314,49 @@ def test_a_wiped_notes_id_can_name_a_new_note_but_a_kept_box_cannot_be_redrawn()
     plan["beats"][2]["draw"] = [{"id": "rule", "shape": "box", "text": "Another rule"}]
     report = validate.validate(plan, page_text=page_text)
     assert any(f.rule == "shape" and "already exists" in f.message for f in report.findings)
+
+
+# Live run, 2026-11-20 ('binary search for a number that isn't in the list'):
+# the step that asks "Position 6 holds 38. What happens next?" said "it is
+# bigger than the target" — the answer to the question, and wrong (38 < 40);
+# the next step then said it was smaller.
+def _search_plan():
+    from primnox2.study import skeleton
+    engine = {"name": "search", "params": {"array": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]},
+              "ops": [{"op": "binary_search", "args": {"target": 40}}]}
+    return skeleton.build("search", engine, beat_goals=[], level="beginner", title="Search",
+                          concepts=[], max_beats=20, max_words=40)
+
+
+def _beat_where(plan, kinds):
+    from primnox2.study import engines
+    steps = engines.run("search", [("binary_search", {"target": 40})],
+                        array=[2, 5, 8, 12, 16, 23, 38, 56, 72, 91])
+    for n, b in enumerate(plan["beats"]):
+        if [steps[i].kind for i in range(b["steps"][0], b["steps"][1] + 1)][-1] in kinds:
+            return n
+    raise AssertionError(kinds)
+
+
+def test_a_search_step_that_asks_may_not_give_the_comparison_away():
+    plan = _search_plan()
+    n = _beat_where(plan, {"mid"})
+    assert plan["beats"][n]["predict"]
+    plan["beats"][n]["say"] = "Only one item is left, and it is bigger than the target."
+    found = [f for f in validate.validate(plan).findings if f.beat == n + 1]
+    assert any("gives away" in f.message for f in found), found
+
+
+def test_a_search_step_may_not_get_the_comparison_backwards():
+    plan = _search_plan()
+    n = _beat_where(plan, {"move_lo"})
+    plan["beats"][n]["say"] = "The middle value is bigger than the target, so the left half goes."
+    found = [f for f in validate.validate(plan).findings if f.beat == n + 1]
+    assert any("smaller" in f.message for f in found), found
+
+
+def test_a_search_caption_that_compares_correctly_passes():
+    plan = _search_plan()
+    n = _beat_where(plan, {"move_lo"})
+    plan["beats"][n]["say"] = "That value is smaller than the target, so the target is bigger than it."
+    assert not [f for f in validate.validate(plan).findings if f.beat == n + 1 and f.rule == "narration"]

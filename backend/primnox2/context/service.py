@@ -660,6 +660,8 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
             meta = str(a.get("metadata") or "{}")
             why = ("needs OCR" if "ocr_required" in meta
                    else "not readable text: it looks like a binary file" if "binary" in meta
+                   else "could not be opened: the file may be damaged, or not really this kind of file"
+                   if "damaged" in meta
                    else "no text could be extracted")
             parts.append(f"{header}\n[{why}]")
             used += estimate_tokens(header) + 8
