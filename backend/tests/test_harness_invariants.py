@@ -87,3 +87,55 @@ def test_an_action_claimed_without_a_tool_call_fails_the_turn():
     r2.turns.append(real)
     invariants(r2, real, expects_context=False)
     assert all(ok for label, ok, _ in r2.checks if "claims no action" in label)
+
+
+# ── a run leaves the user's memory as it found it ────────────────────────────
+# Relay run, 2026-11-20: after the memory suite, a new chat told the person
+# their locker code was 4257-KESTREL. The harness had planted it — with "the
+# user's name is Riya", "wants metric units", a gate code and Spotify — and
+# only two of twelve scenarios cleaned up, though the README says memories it
+# plants are forgotten. Pointed at the installed app (its default), a run wrote
+# fake facts into the person's real memory.
+
+class _FakeBackend:
+    def __init__(self, existing):
+        self.memories = {m: {"id": m, "text": m} for m in existing}
+        self.deleted = []
+
+    def call(self, method, path, body=None):
+        if method == "GET" and path == "/memories":
+            return {"memories": list(self.memories.values())}
+        if method == "DELETE" and path.startswith("/memories/"):
+            mid = path.rsplit("/", 1)[1]
+            self.deleted.append(mid)
+            self.memories.pop(mid, None)
+            return {}
+        raise AssertionError(f"unexpected call {method} {path}")
+
+
+def test_memories_a_scenario_plants_are_removed_and_older_ones_kept():
+    from harness.__main__ import run_scenario
+
+    backend = _FakeBackend(["mem_users_own"])
+
+    def plants(b):
+        b.memories["mem_planted_1"] = {"id": "mem_planted_1"}
+        b.memories["mem_planted_2"] = {"id": "mem_planted_2"}
+        return Result("plants", "memory").finish()
+
+    run_scenario(backend, plants, "memory")
+    assert sorted(backend.deleted) == ["mem_planted_1", "mem_planted_2"]
+    assert "mem_users_own" in backend.memories
+
+
+def test_a_scenario_that_crashes_still_cleans_up():
+    from harness.__main__ import run_scenario
+
+    backend = _FakeBackend([])
+
+    def crashes(b):
+        b.memories["mem_planted"] = {"id": "mem_planted"}
+        raise RuntimeError("turn timed out")
+
+    result = run_scenario(backend, crashes, "memory")
+    assert backend.deleted == ["mem_planted"] and not result.passed

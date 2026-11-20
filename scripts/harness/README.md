@@ -57,8 +57,14 @@ of the named window only.
 - It costs whatever your configured model costs per turn. On a free web
   route or a local Ollama model it costs nothing; set
   `PRIMNOX_HARNESS_TURN_TIMEOUT=900` for a local model on CPU.
-- Conversations it creates are **archived**, not deleted; memories it plants
-  are forgotten.
+- Conversations it creates are **archived**, not deleted. Every memory that
+  appears while a scenario runs is deleted when it ends, pass, fail or crash
+  (`run_scenario`), so your own memory is left as it was found.
+- Replies are expected to be short: scenarios that ask for "just the code" or
+  "one word" fail a paragraph (`short()`).
+- Study drawings are checked from their data by `python -m scripts.harness.drawing`
+  (off-canvas, overlap, unreadably small text, spill, dangling links, squashed
+  frames, long captions), with a text form and PNGs to look at.
 - The CUA suite puts windows on screen and the agent may move the pointer —
   don't use the machine while it runs.
 - `backend/tests/test_harness_invariants.py` pins the detectors offline

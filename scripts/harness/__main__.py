@@ -21,6 +21,39 @@ from .client import Backend
 from .scenarios import SUITES
 
 
+def _memory_ids(backend: Backend) -> set[str]:
+    try:
+        return {m["id"] for m in backend.call("GET", "/memories").get("memories", [])}
+    except Exception:                                         # noqa: BLE001
+        return set()
+
+
+def run_scenario(backend: Backend, scenario, suite: str):
+    """Run one scenario and put the person's memory back as it was.
+
+    Memories that appear during the scenario are deleted afterwards, whether
+    it passed, failed or crashed. Relay run, 2026-11-20: only two of twelve
+    scenarios cleaned up after themselves, and a later chat told the person
+    their locker code was 4257-KESTREL — planted by the harness, along with a
+    name, a units preference, a gate code and an app. The harness targets the
+    installed app by default, so those were the person's real memories."""
+    from .scenarios import Result
+    before = _memory_ids(backend)
+    try:
+        result = scenario(backend)
+    except Exception as exc:                                  # noqa: BLE001
+        result = Result(scenario.__name__, suite)
+        result.check("scenario ran", False, f"{type(exc).__name__}: {exc}")
+        result.finish()
+    finally:
+        for memory_id in sorted(_memory_ids(backend) - before):
+            try:
+                backend.call("DELETE", f"/memories/{memory_id}")
+            except Exception:                                 # noqa: BLE001
+                pass
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m scripts.harness")
     ap.add_argument("--base", default="http://127.0.0.1:4109")
@@ -44,13 +77,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.only and args.only not in scenario.__name__:
                 continue
             started = time.time()
-            try:
-                result = scenario(backend)
-            except Exception as exc:                                  # noqa: BLE001
-                from .scenarios import Result
-                result = Result(scenario.__name__, suite)
-                result.check("scenario ran", False, f"{type(exc).__name__}: {exc}")
-                result.finish()
+            result = run_scenario(backend, scenario, suite)
             results.append(result)
             mark = "PASS" if result.passed else "FAIL"
             print(f"[{mark}] {suite:6} {result.name}  ({time.time() - started:.0f}s)")
