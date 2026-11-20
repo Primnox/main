@@ -33,7 +33,9 @@ would run once per turn.
 """
 from __future__ import annotations
 
+import logging
 import threading
+import time
 
 # Small, and small on purpose: 22M parameters, CPU-only, roughly 80 MB on
 # disk. Tool retrieval competes with the model it is helping for the same
@@ -104,11 +106,56 @@ EXAMPLES: dict[str, list[str]] = {
     "render_slide_json": ["turn this into a deck", "make me some slides"],
 }
 
+log = logging.getLogger("primnox2.tools.retrieval")
+
+# A load that failed is tried again after this long, not never. Found while
+# checking a relay run, 2026-11-20: one failed load set a permanent flag and
+# logged nothing, so memory search (memory/embeddings.py shares this encoder)
+# fell back to word matching for the life of the process, unannounced.
+RETRY_S = 600.0
+
 _lock = threading.Lock()
 _encoder = None                 # callable(list[str]) -> tensor, once ready
 _loading = False
-_failed = False
+_failed = False                 # the last load attempt failed (tests set this to mean "no encoder")
+_failed_at: float | None = None  # when it failed, for the retry window
 _done = threading.Event()       # a load attempt has ended, successfully or not
+
+
+def _now() -> float:
+    return time.monotonic()
+
+
+def _still_failed() -> bool:
+    """Failed, and inside the retry window. A failure with no time on it
+    (set directly, as tests do) stays failed."""
+    if not _failed:
+        return False
+    return _failed_at is None or _now() - _failed_at < RETRY_S
+
+
+def _build_encoder():
+    """The embed callable: MiniLM, mean-pooled and normalised."""
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(ENCODER)
+    model = AutoModel.from_pretrained(ENCODER)
+    model.eval()
+
+    def embed(texts: list[str]):
+        batch = tokenizer(texts, padding=True, truncation=True,
+                          max_length=256, return_tensors="pt")
+        with torch.no_grad():
+            hidden = model(**batch).last_hidden_state
+        # Mean pooling over real tokens only. Counting padding drags
+        # every vector toward the pad embedding and compresses the
+        # distances this depends on.
+        mask = batch["attention_mask"].unsqueeze(-1).float()
+        pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
+        return torch.nn.functional.normalize(pooled, dim=1)
+
+    return embed
 _vectors = None                # cached tool matrix
 _owner: list[int] = []          # row -> index into the spec list it came from
 _vector_names: list[str] = []   # the registry the cache was built against
@@ -116,43 +163,29 @@ _vector_names: list[str] = []   # the registry the cache was built against
 
 def _load() -> None:
     """Bring the encoder up on a background thread. Never raises."""
-    global _encoder, _loading, _failed
+    global _encoder, _loading
     with _lock:
-        if _encoder is not None or _loading or _failed:
+        if _encoder is not None or _loading or _still_failed():
             return
         _loading = True
 
     def work() -> None:
-        global _encoder, _loading, _failed
+        global _encoder, _loading, _failed, _failed_at
         try:
-            import torch
-            from transformers import AutoModel, AutoTokenizer
-
-            tokenizer = AutoTokenizer.from_pretrained(ENCODER)
-            model = AutoModel.from_pretrained(ENCODER)
-            model.eval()
-
-            def embed(texts: list[str]):
-                batch = tokenizer(texts, padding=True, truncation=True,
-                                  max_length=256, return_tensors="pt")
-                with torch.no_grad():
-                    hidden = model(**batch).last_hidden_state
-                # Mean pooling over real tokens only. Counting padding drags
-                # every vector toward the pad embedding and compresses the
-                # distances this depends on.
-                mask = batch["attention_mask"].unsqueeze(-1).float()
-                pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
-                return torch.nn.functional.normalize(pooled, dim=1)
-
+            embed = _build_encoder()
             with _lock:
-                _encoder, _loading = embed, False
+                _encoder, _loading, _failed, _failed_at = embed, False, False, None
             _done.set()
-        except Exception:
-            # No encoder means no narrowing, which is the behaviour that
-            # existed before this module. Marked failed so a machine without
-            # the model pays one attempt rather than one per turn.
+        except Exception as exc:
+            # No encoder means no narrowing — every tool is shown, the
+            # behaviour from before this module. Said out loud, and tried
+            # again after RETRY_S: a machine without the model pays one
+            # attempt per window rather than one per turn, and a transient
+            # failure no longer costs the shortlist until the next restart.
+            log.warning("tool shortlist unavailable (%s: %s); showing every tool, "
+                        "retrying in %.0fs", type(exc).__name__, exc, RETRY_S)
             with _lock:
-                _loading, _failed = False, True
+                _loading, _failed, _failed_at = False, True, _now()
             _done.set()
 
     threading.Thread(target=work, name="tool-retrieval", daemon=True).start()
@@ -194,7 +227,7 @@ def encoder(wait_s: float = 0.0):
     """The embed callable, or None while it is unavailable. Starts the load on
     first use; `wait_s` blocks that long for it, for callers that would rather
     pay the cold start than fall back (benchmarks, tests)."""
-    if _encoder is None and not _failed:
+    if _encoder is None and not _still_failed():
         _load()
         if wait_s > 0:
             _done.wait(wait_s)

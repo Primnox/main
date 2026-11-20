@@ -104,6 +104,9 @@ os.environ["OMNIROUTE_HOST"] = "http://0.0.0.0:9"
 # The memory agent is on in the app; a test that wants it turns it on itself,
 # so every other save is judged by the rules alone, as the tests expect.
 os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"
+# The app warms the tool shortlist's encoder at startup; tests that need it
+# load it themselves (tests/test_tool_retrieval_notes.py).
+os.environ["PRIMNOX2_TOOL_RETRIEVAL_WARM"] = "0"
 
 from primnox2 import paths                                    # noqa: E402
 from primnox2.chat import turns                               # noqa: E402

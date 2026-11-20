@@ -224,6 +224,7 @@ async def _startup() -> None:
     # it to answer takes seconds, and none of that belongs on the event loop.
     _spawn_omniroute_once()
     _spawn_local_model_warm_once()
+    _spawn_retrieval_warm_once()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -390,6 +391,30 @@ def _spawn_local_model_warm_once() -> None:
 
 _omniroute_started = False
 _omniroute_lock = threading.Lock()
+
+
+_retrieval_warm_started = False
+_retrieval_warm_lock = threading.Lock()
+
+
+def _spawn_retrieval_warm_once() -> None:
+    """Start loading the tool shortlist's encoder with the app, once.
+
+    retrieval.warm() said it was called at startup, and nothing called it.
+    Memory search shares this encoder (memory/embeddings.py) and answers by
+    word matching until it is up, so it stayed lexical until something
+    happened to ask. Loading runs on its own thread inside warm().
+    PRIMNOX2_TOOL_RETRIEVAL_WARM=0 skips it (the test suite, which starts the
+    app hundreds of times)."""
+    global _retrieval_warm_started
+    if os.environ.get("PRIMNOX2_TOOL_RETRIEVAL_WARM") == "0":
+        return
+    with _retrieval_warm_lock:
+        if _retrieval_warm_started:
+            return
+        _retrieval_warm_started = True
+    from .tools import retrieval
+    retrieval.warm()
 
 
 def _spawn_omniroute_once() -> None:
