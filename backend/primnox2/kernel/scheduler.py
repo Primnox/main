@@ -22,7 +22,7 @@ from ..ids import JOB, new_id
 from ..models import gateway, local_slots
 from ..skills import loader as skills
 from ..tools import native_calls, observations
-from ..tools.registry import READING_TOOLS, SIGHT_TOOLS
+from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
 from ..storage import db
 from .events import bus
 
@@ -547,6 +547,21 @@ class Scheduler:
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
+                    continue
+                unmet = (None if claim_challenged or step >= max_steps
+                         else _unmet_request(payload["text"], reply, incognito=incognito,
+                                             saved_memory=saved_memory, changed_agenda=changed_agenda,
+                                             changed_document=changed_document, made_file=bool(sandbox_made)))
+                if unmet:
+                    claim_challenged = True
+                    del visible_total[shown_before:]
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f"[check] The user asked for this, and `{unmet}` does it, but no "
+                                     "tool was called in this turn, so it has not happened. Call it now, "
+                                     "or tell the user plainly that it was not done."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
                 break
 
@@ -1147,6 +1162,50 @@ _AGENDA_CLAIM = re.compile(
     r"(?:added|scheduled|booked|created|set|moved|updated|deleted|cancell?ed)\b|"
     r"\breminder(?:'s| is| has been)? set\b|\bset (?:a|the|your) reminder\b|\bi(?:'ll| will) remind you\b",
     re.IGNORECASE)
+
+
+# Something the person plainly asked for, by the tool that does it. The claim
+# checks above key on the reply's wording, which a lazy reply escapes: on the
+# relay, "remember my moms bday is march 3" got "Noted: your mom's birthday is
+# March 3." and "remind me to call the dentist tmrw at 10" got "I can't set
+# that reminder", both with the tool offered and never called, so a new chat
+# knew nothing. These key on the request instead.
+_LEAD = (r"^\W*(?:(?:pls|please|plz|hey|ok|okay|also|and|so|yo|oh)\W+)*"
+         r"(?:(?:can|could|would|will) (?:you|u)\W+(?:pls\W+|please\W+)?)?")
+_ASKED_FOR = (
+    ("remember", re.compile(
+        _LEAD + r"(?:remember|memori[sz]e|note down)\b(?!\s+(?:when|how|what|where|who|why|if|whether)\b)"
+        r"|\bdon'?t forget (?:that|my|this)\b|\bkeep (?:this|that|it) in mind\b|\bfor future chats\b",
+        re.IGNORECASE | re.MULTILINE)),
+    ("calendar_add", re.compile(
+        r"\bremind me\b|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
+        r"|\b(?:put|add) (?:it |this |that )?(?:on|in|to) (?:my |the )?calendar\b",
+        re.IGNORECASE)),
+    ("create_workspace", re.compile(
+        r"\b(?:add|put)\b[^.!?\n]{0,60}\b(?:to|on|in|onto) (?:my|the) (?:[\w-]+ )?(?:list|notes?)\b"
+        r"|\b(?:make|start|create) (?:me )?(?:a|my) (?:[\w-]+ )?(?:list|note)\b",
+        re.IGNORECASE)),
+    # "make me a csv of …" answered with the rows typed into the chat: nothing to download.
+    ("run_python", re.compile(
+        _LEAD + r"(?:make|create|give|generate|export|save|turn|put|convert)\b[^.!?\n]{0,50}"
+        r"\b(?:csv|excel|xlsx|spreadsheet|pdf|docx|word doc(?:ument)?|pptx|powerpoint)\b",
+        re.IGNORECASE | re.MULTILINE)),
+)
+
+
+def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
+                   changed_agenda: bool, changed_document: bool, made_file: bool = False) -> "str | None":
+    """The tool for something the person plainly asked for, when no tool of that kind
+    succeeded this turn. None in incognito (those tools are not offered) and when the
+    reply ends by asking the person something, which is a fair answer to any of them."""
+    if incognito or (reply or "").rstrip().endswith("?"):
+        return None
+    done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
+            "run_python": made_file}
+    for tool, asked in _ASKED_FOR:
+        if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
+            return tool
+    return None
 
 
 def _first_claim(reply: str, *patterns) -> "str | None":
