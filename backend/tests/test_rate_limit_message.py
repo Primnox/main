@@ -43,3 +43,29 @@ def test_it_survives_a_wrapped_failover_error():
     outer.__cause__ = inner
     _, message, _ = scheduler._classify(outer)
     assert "about 5 hours" in message and "daily limit" in message
+
+
+def test_a_model_paused_by_a_rate_limit_says_so_plainly(monkeypatch):
+    """Groq, a used-up daily cap: the pause message was the provider's raw
+    JSON cut mid-word, with the account's org id in it."""
+    import types
+
+    import pytest
+
+    from primnox2.models import gateway, health
+    p = gateway.OpenAICompatProvider("https://api.groq.com/openai/v1", "k", "openai/gpt-oss-120b",
+                                     False, True, kind="cloud")
+    cand = gateway.routing.Candidate(label="active", provider=p, model="openai/gpt-oss-120b")
+    monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: iter([cand]))
+    monkeypatch.setattr(health, "is_open", lambda key: True)
+    monkeypatch.setattr(health, "circuit", lambda key: types.SimpleNamespace(
+        last_error='Too Many Requests {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` '
+                   'in organization `org_01kexample` service tier `on_demand` on tokens per day (TPD): '
+                   'Limit 200000"}}', reason="rate_limit", state="open"))
+    monkeypatch.setattr(health, "opens_in_s", lambda key: 756.0)
+    with pytest.raises(gateway.ProviderBenched) as err:
+        list(gateway.stream_completion([{"role": "user", "content": "hi"}]))
+    assert str(err.value) == ("active (openai/gpt-oss-120b) hit the provider's daily rate limit, so Primnox "
+                              "is holding off for about 13 minutes. It will try again by itself; pick another "
+                              "model in Settings to keep going now.")
+    assert "org_" not in scheduler._classify(err.value)[1]

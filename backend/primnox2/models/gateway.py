@@ -1234,6 +1234,16 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         benched = [a for a in attempts if a.get("reason") == "circuit_open"]
         if benched:
             first = benched[0]
+            said = (first.get("error") or "").lower()
+            if "429" in said or "rate limit" in said or "too many requests" in said:
+                # The provider's own JSON (cut mid-word, with the account's org
+                # id in it) was the message here; it says nothing a person needs.
+                daily = any(k in said for k in ("per day", "(tpd)", "(rpd)", "daily"))
+                raise ProviderBenched(
+                    f"{first['provider']} ({first['model']}) hit the provider's "
+                    f"{'daily ' if daily else ''}rate limit, so Primnox is holding off for about "
+                    f"{human_wait(first.get('opens_in_s') or 0)}. It will try again by itself; "
+                    "pick another model in Settings to keep going now.")
             why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
             raise ProviderBenched(
                 f"{first['provider']} ({first['model']}) is paused for about "
@@ -1251,6 +1261,14 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
     ) from first_exception
+
+
+def human_wait(seconds: float) -> str:
+    """A wait as a person says it: seconds, minutes or hours."""
+    if seconds < 90:
+        return f"{max(1, round(seconds))} seconds"
+    minutes = round(seconds / 60)
+    return f"{minutes} minutes" if minutes < 90 else f"{round(seconds / 3600)} hours"
 
 
 # Longest provider-requested wait sat out inside a turn. Per-minute limits

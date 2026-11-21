@@ -1349,11 +1349,8 @@ def _rate_limit_message(exc: Exception) -> str:
             else "The provider is rate-limiting this key")
     if not wait:
         return f"{lead}. Give it a moment." if not daily else f"{lead}. Pick another model in Settings to keep going."
-    minutes = round(wait / 60)
-    when = (f"{max(1, round(wait))} seconds" if wait < 90 else
-            f"{minutes} minutes" if minutes < 90 else f"{round(wait / 3600)} hours")
     rest = " Pick another model in Settings to keep going now." if daily or wait >= 120 else ""
-    return f"{lead}. It says to try again in about {when}.{rest}"
+    return f"{lead}. It says to try again in about {gateway.human_wait(wait)}.{rest}"
 
 
 def _classify(exc: Exception) -> tuple[str, str, bool]:
