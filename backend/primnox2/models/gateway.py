@@ -1166,6 +1166,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         except BaseException as exc:                          # noqa: BLE001
             elapsed = (time.time() - started) * 1000
             failure = failures.from_exception(exc, cand.label, cand.model)
+            # The body is read once, above; the turn's error message needs what it said.
+            exc.primnox_failure = failure
             health.record_failure(cand.key, failure, lockout)
             note(provider=cand.label, model=cand.model, status="failed",
                  reason=failure.type, retryable=failure.retryable,

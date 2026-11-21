@@ -1316,6 +1316,31 @@ def _served_locally() -> bool:
     return any(h in base for h in ("127.0.0.1", "localhost", "[::1]"))
 
 
+_TRY_AGAIN_IN = re.compile(r"try again in\s+(?:(\d+)h)?\s*(?:(\d+)m(?!s))?\s*(?:([\d.]+)s)?", re.IGNORECASE)
+
+
+def _rate_limit_message(exc: Exception) -> str:
+    """How long the provider said to wait, and whether it is a daily cap. Measured
+    on Groq's free tier: "Give it a moment" was shown for a 23-minute wait on a
+    used-up daily token limit, and for every turn after it."""
+    failure = getattr(exc, "primnox_failure", None) or getattr(exc.__cause__, "primnox_failure", None)
+    said = (getattr(failure, "message", "") or str(exc)).lower()
+    wait = getattr(failure, "retry_after_s", None)
+    if wait is None and (m := _TRY_AGAIN_IN.search(said)) and any(m.groups()):
+        h, mins, secs = m.groups()
+        wait = int(h or 0) * 3600 + int(mins or 0) * 60 + float(secs or 0)
+    daily = any(k in said for k in ("per day", "(tpd)", "(rpd)", "daily"))
+    lead = ("This model's daily limit with the provider is used up" if daily
+            else "The provider is rate-limiting this key")
+    if not wait:
+        return f"{lead}. Give it a moment." if not daily else f"{lead}. Pick another model in Settings to keep going."
+    minutes = round(wait / 60)
+    when = (f"{max(1, round(wait))} seconds" if wait < 90 else
+            f"{minutes} minutes" if minutes < 90 else f"{round(wait / 3600)} hours")
+    rest = " Pick another model in Settings to keep going now." if daily or wait >= 120 else ""
+    return f"{lead}. It says to try again in about {when}.{rest}"
+
+
 def _classify(exc: Exception) -> tuple[str, str, bool]:
     """CRS §10.2 — map a provider failure to an actionable, honest error.
 
@@ -1340,7 +1365,7 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
                 "isn't allowed to use this model — check the key's permissions, or the "
                 "base URL if you're going through a proxy.", False)
     if "429" in text or "rate limit" in text:
-        return "provider_rate_limited", "The provider is rate-limiting us. Give it a moment.", True
+        return "provider_rate_limited", _rate_limit_message(exc), True
     if "402" in text or "quota" in text or "billing" in text or "insufficient" in text:
         return "provider_quota", "The provider says this account is out of quota.", False
     if "404" in text or "model_not_found" in text:
