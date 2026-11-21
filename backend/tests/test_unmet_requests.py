@@ -25,9 +25,10 @@ from conftest import run_turn, wait_for_turn
     ("set a reminder for my meds at 9pm", "calendar_add"),
     ("put it on my calendar for friday", "calendar_add"),
     ("add milk eggs n bread to my shopping list", "create_workspace"),
-    ("make me a packing list for a beach trip", "create_workspace"),
+    ("start a note for my trip ideas", "create_workspace"),
     ("make me a csv of the 10 biggest countries by area", "run_python"),
     ("can u turn this into a pdf", "run_python"),
+    ("make an excel sheet of my expenses", "run_python"),
 ])
 def test_a_plain_request_with_no_tool_is_challenged(text, tool):
     assert scheduler._unmet_request(text, "Noted.", incognito=False, saved_memory=False,
@@ -42,6 +43,13 @@ def test_a_plain_request_with_no_tool_is_challenged(text, tool):
     "whats a good reminder app",
     "how do i make a csv in excel",
     "whats the difference between xlsx and csv",
+    "can you remind me what the capital of australia is",
+    "remind me how long division works",
+    "what should i add to my grocery list for tacos",
+    "make me a list of 10 movie ideas for date night",
+    "give me a spreadsheet formula to sum column B",
+    "turn off excel autosave",
+    "summarize this email:\nHi team,\nRemember the meeting moved to 3pm.\nThanks",
 ])
 def test_questions_that_mention_these_words_are_left_alone(text):
     assert scheduler._unmet_request(text, "Here you go.", incognito=False, saved_memory=False,
@@ -81,5 +89,6 @@ def test_a_noted_reply_gets_one_nudge_then_the_tool_runs(conversation, monkeypat
     nudge = sent[1][-1]["content"]
     assert nudge.startswith("[check] The user asked for this, and `remember` does it")
     assert "remember my moms bday is march 3" in nudge
+    assert "did not see your reply above" in nudge
     row = next(t for t in turns.get_history(conversation) if t["turn_id"] == tid)
     assert (row.get("assistant_message") or {}).get("text") == "Saved: your mom's birthday is March 3."

@@ -559,7 +559,8 @@ class Scheduler:
                     messages.append({"role": "user", "content":
                                      f"[check] The user asked for this, and `{unmet}` does it, but no "
                                      "tool was called in this turn, so it has not happened. Call it now, "
-                                     "or tell the user plainly that it was not done."
+                                     "or tell the user plainly that it was not done. The user did not "
+                                     "see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
@@ -1173,24 +1174,37 @@ _AGENDA_CLAIM = re.compile(
 _LEAD = (r"^\W*(?:(?:pls|please|plz|hey|ok|okay|also|and|so|yo|oh)\W+)*"
          r"(?:(?:can|could|would|will) (?:you|u)\W+(?:pls\W+|please\W+)?)?")
 _ASKED_FOR = (
+    # The message's own first words only: a pasted email's "Remember the
+    # meeting moved to 3pm" is the email talking, not a request to save it.
     ("remember", re.compile(
         _LEAD + r"(?:remember|memori[sz]e|note down)\b(?!\s+(?:when|how|what|where|who|why|if|whether)\b)"
         r"|\bdon'?t forget (?:that|my|this)\b|\bkeep (?:this|that|it) in mind\b|\bfor future chats\b",
-        re.IGNORECASE | re.MULTILINE)),
+        re.IGNORECASE)),
+    # "remind me what the capital of Australia is" asks to be told, not reminded.
     ("calendar_add", re.compile(
-        r"\bremind me\b|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
+        r"\bremind me\b(?!\s+(?:again\s+)?(?:what|how|who|why|which|whether|if|of|where|when)\b)"
+        r"|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
         r"|\b(?:put|add) (?:it |this |that )?(?:on|in|to) (?:my |the )?calendar\b",
         re.IGNORECASE)),
+    # Adding to a list the person keeps. "make me a list of movie ideas" wants
+    # the list in the reply, so making a list is not on its own a request to store one.
     ("create_workspace", re.compile(
         r"\b(?:add|put)\b[^.!?\n]{0,60}\b(?:to|on|in|onto) (?:my|the) (?:[\w-]+ )?(?:list|notes?)\b"
-        r"|\b(?:make|start|create) (?:me )?(?:a|my) (?:[\w-]+ )?(?:list|note)\b",
+        r"|\b(?:make|start|create) (?:me )?(?:a|my) (?:[\w-]+ )?note\b",
         re.IGNORECASE)),
-    # "make me a csv of …" answered with the rows typed into the chat: nothing to download.
+    # "make me a csv of …" answered with the rows typed into the chat: nothing
+    # to download. The file has to be the thing asked for, not a formula or a
+    # setting in the app.
     ("run_python", re.compile(
         _LEAD + r"(?:make|create|give|generate|export|save|turn|put|convert)\b[^.!?\n]{0,50}"
-        r"\b(?:csv|excel|xlsx|spreadsheet|pdf|docx|word doc(?:ument)?|pptx|powerpoint)\b",
-        re.IGNORECASE | re.MULTILINE)),
+        r"\b(?:a|an|as|into|to|in|the) (?:csv|xlsx|excel (?:file|sheet|spreadsheet)|spreadsheet|pdf|docx|"
+        r"word (?:doc|document|file)|pptx|powerpoint)\b"
+        r"(?!\s+(?:formulas?|functions?|shortcuts?|settings?|macros?|tips?|tricks?|templates? (?:site|website)))",
+        re.IGNORECASE)),
 )
+# A question about these things is not a request to do them.
+_QUESTION_LEAD = re.compile(
+    r"^\W*(?:what|what'?s|whats|how|why|which|who|where|when|should|shall|is|are|do|does|did)\b", re.IGNORECASE)
 
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
@@ -1198,7 +1212,7 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
-    if incognito or (reply or "").rstrip().endswith("?"):
+    if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
     done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
             "run_python": made_file}
