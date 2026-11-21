@@ -479,11 +479,13 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             step_scrub_map: list = []
+            step_thinking: list[str] = []
             shown_before = len(visible_total)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
                                                scrub_map_out=step_scrub_map,
-                                               model_profile=payload.get("model_profile"))
+                                               model_profile=payload.get("model_profile"),
+                                               thinking_out=step_thinking)
             if stopped:
                 return
             raw_total.append(reply)
@@ -514,6 +516,16 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
 
             call = tools.parse_call(reply)
+            if call is None and step_thinking:
+                # gpt-oss on Groq ends its REASONING with the tool block and then
+                # replies "Your mom's birthday has been saved." with nothing run.
+                # The call it meant is that block; the reply came before it ran.
+                found = tools.call_in_reasoning("".join(step_thinking))
+                if found is not None:
+                    call, reply = found
+                    del visible_total[shown_before:]
+                    _routing_log.info("turn %s: tool call %s taken from the model's reasoning",
+                                      turn_id, call["name"])
             if call is not None:
                 # A call with no markup of its own (bare JSON, `name(k=v)`)
                 # cannot be held back while it streams, so it comes out of the
@@ -850,7 +862,8 @@ class Scheduler:
                      messages: list[dict], visible_total: list[str],
                      totals: dict | None = None,
                      scrub_map_out: list | None = None,
-                     model_profile: str | None = None) -> tuple[str, bool]:
+                     model_profile: str | None = None,
+                     thinking_out: list | None = None) -> tuple[str, bool]:
         """One model call. Returns (raw reply, turn_ended?).
 
         Protocol markup is kept out of the token stream: the user reads prose,
@@ -898,6 +911,8 @@ class Scheduler:
         def on_thinking(piece: str) -> None:
             nonlocal thinking_last_flush
             thinking_buf.append(piece)
+            if thinking_out is not None:
+                thinking_out.append(piece)
             if time.time() - thinking_last_flush > FLUSH_INTERVAL_S or len(thinking_buf) >= FLUSH_TOKENS:
                 flush_thinking()
                 thinking_last_flush = time.time()

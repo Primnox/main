@@ -914,6 +914,28 @@ def parse_call(text: str) -> dict | None:
     return _parse_body(m.group(1), m.group(2))
 
 
+# How far from the end of a model's reasoning its tool block may sit and still
+# be the call it settled on: a closing sentence or a stray token, not more
+# thinking that may have changed its mind.
+REASONING_CALL_SLACK = 80
+
+
+def call_in_reasoning(thinking: str) -> "tuple[dict, str] | None":
+    """The tool call a reasoning model wrote as the LAST thing in its reasoning
+    instead of in its reply, and the block itself. A block followed by more
+    thinking is a draft, not a decision."""
+    text = (thinking or "").rstrip()
+    blocks = list(_TOOL_BLOCK.finditer(text))
+    if not blocks:
+        return None
+    last = blocks[-1]
+    if (len(text) - last.end() > REASONING_CALL_SLACK or last.group(1) not in tool_names()
+            or (last.group(2).strip() and not _looks_complete(last.group(2)))):
+        return None
+    call = _parse_body(last.group(1), last.group(2))
+    return None if call.get("malformed") else (call, last.group(0))
+
+
 # DeepSeek's own tool-call markup ("DSML"), which it falls back to whenever it
 # does not follow the grammar in the system prompt — measured 2026-09-26 on
 # deepseek-v4-flash through OmniRoute, whose web bridge drops the system
