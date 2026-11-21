@@ -1069,7 +1069,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # tests monkeypatch `routing.chain` to expect.
     chain_call = (routing.chain(policy.max_attempts, override_profile=override_profile)
                  if override_profile else routing.chain(policy.max_attempts))
-    for cand in chain_call:
+    queue = list(chain_call)
+    waited_out: set = set()
+    while queue:
+        cand = queue.pop(0)
         if tried >= policy.max_attempts:
             log.warning("attempt budget of %d exhausted; %s and anything after it "
                         "will not be tried", policy.max_attempts, cand.label)
@@ -1175,6 +1178,21 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             if first_failure is None:
                 first_failure, first_exception = failure, exc
 
+            # A per-minute limit that clears in seconds is waited out once, on the
+            # same route, before giving up on it: measured on Groq's free tier
+            # (8,000 tokens a minute, ~5,000 per request), every turn that used a
+            # tool made its second request inside the minute, was told "try again
+            # in 7-26s", and failed outright.
+            if (failure.type == failures.RATE_LIMIT and failure.retry_after_s is not None
+                    and failure.retry_after_s <= SHORT_RATE_WAIT_S and cand.key not in waited_out
+                    and not health.is_open(cand.key)):
+                waited_out.add(cand.key)
+                log.warning("%s asked to wait %.0fs; waiting, then trying it again",
+                            cand.label, failure.retry_after_s)
+                if _wait_out(failure.retry_after_s, on_wait):
+                    tried -= 1
+                    queue.insert(0, cand)
+                    continue
             if not failures.should_failover(failure, policy):
                 log.error("%s failed with %s and the chain stops here: %s",
                           cand.label, failure.summary, failure.message[:300])
@@ -1233,6 +1251,23 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
     ) from first_exception
+
+
+# Longest provider-requested wait sat out inside a turn. Per-minute limits
+# clear in seconds; anything longer is a daily cap or an outage, and the turn
+# says so instead of hanging.
+SHORT_RATE_WAIT_S = 30.0
+
+
+def _wait_out(seconds: float, on_wait: "Callable[[int], bool] | None") -> bool:
+    """Sleep `seconds` (plus a beat), asking `on_wait` whether the turn is still
+    wanted. False if it was stopped meanwhile."""
+    deadline = time.time() + seconds + 0.5
+    while time.time() < deadline:
+        if on_wait is not None and not on_wait(0):
+            return False
+        time.sleep(min(0.5, max(0.0, deadline - time.time())))
+    return True
 
 
 class ProviderBenched(RuntimeError):
