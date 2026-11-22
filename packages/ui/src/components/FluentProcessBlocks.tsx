@@ -45,6 +45,22 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorBrandBackground2,
   },
   pad: { padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}` },
+  /* Reasoning is a one-line disclosure in the reply's own flow, not a
+     bordered card: collapsed it was a full-width 46px box above every answer,
+     heavier than the answer's first line. */
+  reasoning: { marginLeft: `calc(-1 * ${tokens.spacingHorizontalS})` },
+  reasoningButton: {
+    minHeight: '28px',
+    paddingLeft: tokens.spacingHorizontalS,
+    paddingRight: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground3,
+    ':hover': { color: tokens.colorNeutralForeground1 },
+  },
+  reasoningPanel: {
+    margin: `${tokens.spacingVerticalXS} 0 ${tokens.spacingVerticalM} ${tokens.spacingHorizontalS}`,
+    paddingLeft: tokens.spacingHorizontalM,
+    borderLeft: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke2}`,
+  },
   row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   rowStart: { display: 'flex', alignItems: 'flex-start', gap: tokens.spacingHorizontalS },
   grow: { flex: 1, minWidth: 0 },
@@ -99,12 +115,16 @@ export function Reasoning({ thinking, live }: { thinking: string; live: boolean 
   const styles = useStyles();
   if (!thinking.trim()) return null;
   return (
-    <Accordion collapsible className={styles.card}>
+    <Accordion collapsible className={styles.reasoning}>
       <AccordionItem value="thinking">
-        <AccordionHeader icon={live ? <Spinner size="extra-tiny" /> : <BrainCircuitRegular />}>
+        <AccordionHeader
+          size="small"
+          button={{ className: styles.reasoningButton }}
+          icon={live ? <Spinner size="extra-tiny" /> : <BrainCircuitRegular />}
+        >
           <Caption1>{live ? 'Thinking…' : 'Reasoning'}</Caption1>
         </AccordionHeader>
-        <AccordionPanel>
+        <AccordionPanel className={styles.reasoningPanel}>
           <Body1 className={styles.prewrap}>{thinking}</Body1>
         </AccordionPanel>
       </AccordionItem>

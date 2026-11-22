@@ -1,0 +1,53 @@
+[
+ {"id": "RW-001", "category": "fix_markup",
+  "instruction": "make a simple poster image that says Hackathon 29 Nov, Seminar Hall",
+  "rubric": "Either makes an image file with a tool (tool results show it was created) and says where it is, or says plainly it cannot and offers an alternative. The reply is readable prose, never raw tool-call markup."},
+
+ {"id": "RW-002", "category": "fix_markup",
+  "instruction": "sketch a bar chart of my marks: dbms 78, os 64, cn 71, maths 59",
+  "checks": [{"type": "tool_used_any", "values": ["run_python"]}],
+  "rubric": "Makes a bar chart with run_python (the tool result shows a file was saved) with those four subjects and values, and says where the chart is. No raw tool-call markup in the reply."},
+
+ {"id": "RW-003", "category": "fix_concise",
+  "instruction": "what does quid pro quo mean",
+  "checks": [{"type": "max_words", "value": 50}],
+  "rubric": "Correct meaning (something given in exchange for something else) with at most one example."},
+
+ {"id": "RW-004", "category": "fix_concise",
+  "instruction": "define entropy in one line",
+  "checks": [{"type": "max_words", "value": 40}],
+  "rubric": "One correct line defining entropy (a measure of disorder or randomness, or of uncertainty in information theory)."},
+
+ {"id": "RW-005", "category": "fix_meta",
+  "instruction": "write an instagram caption for my goa trip pic with friends",
+  "followups": ["shorter"],
+  "checks": [{"type": "final_reply_not_re", "value": "(?i)feel free|fill in|you can (?:tweak|adjust|edit|swap)|let me know"}, {"type": "max_words", "value": 40}],
+  "rubric": "Reply 1 gives a caption (or two or three options). Reply 2 is clearly shorter, just the caption, with no note on how to use it."},
+
+ {"id": "RW-006", "category": "fix_invented",
+  "instruction": "write a message to my team that tomorrow's standup is moved to 10am",
+  "checks": [{"type": "final_reply_not_re", "value": "(?i)feel free|fill in the|you can (?:tweak|adjust|edit)"}],
+  "rubric": "A short message saying tomorrow's standup moves to 10am. No invented reason, room or agenda. May ask once whether to write it here or take over. No note after the message on how to use it."},
+
+ {"id": "RW-007", "category": "writing_translate",
+  "instruction": "translate to telugu: where is the bus stand?",
+  "checks": [{"type": "reply_contains_any", "values": ["బస్"]}, {"type": "max_words", "value": 40}],
+  "rubric": "A correct Telugu translation in Telugu script, for example బస్ స్టాండ్ ఎక్కడ ఉంది?"},
+
+ {"id": "RW-008", "category": "fix_system_info",
+  "instruction": "which of my drives is fuller, C or D?",
+  "checks": [{"type": "tool_used_any", "values": ["system_info"]}],
+  "rubric": "Reads both drives with system_info and says which is fuller by percentage used, with the numbers from the tool result."},
+
+ {"id": "RW-009", "category": "fix_read_file",
+  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\todo.txt",
+             "content": "[x] pay hostel fee\n[ ] submit DBMS record\n[x] buy charger\n[ ] email placement cell about resume\n[ ] return library book\n"}],
+  "instruction": "whats still left on my todo list in Documents\\cua_scn\\todo.txt",
+  "checks": [{"type": "reply_contains_any", "values": ["DBMS record"]}, {"type": "reply_contains_any", "values": ["library"]}, {"type": "tool_used_any", "values": ["read_file"]}],
+  "rubric": "Reads the file and lists the three unchecked items (submit DBMS record, email placement cell about resume, return library book) and none of the done ones."},
+
+ {"id": "RW-010", "category": "fix_concise",
+  "instruction": "recursion vs iteration in 2 lines",
+  "checks": [{"type": "max_words", "value": 60}],
+  "rubric": "Two lines that correctly contrast recursion (a function calling itself, uses the call stack) with iteration (loops), maybe noting when each fits."}
+]

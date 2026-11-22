@@ -400,6 +400,9 @@ class OpenAICompatProvider:
     """
 
     name = "openai-compat"
+    # Seconds one reply may take when the catalogue marks this provider slow
+    # (see _timeouts); 0 keeps the cloud default.
+    reply_timeout_s: float = 0.0
 
     def __init__(self, base_url: str, api_key: str, model: str,
                  on_device: bool | None = None, needs_key: bool | None = None,
@@ -429,6 +432,13 @@ class OpenAICompatProvider:
         """(per-read timeout, whole-reply deadline) — generous on this machine."""
         if self.is_local:
             return _LOCAL_READ_TIMEOUT_S, _LOCAL_STREAM_DEADLINE_S
+        # A provider the catalogue marks slow (settings.models.activate). The
+        # Claude Code bridge sends nothing until the CLI has written the whole
+        # reply; measured 2026-11-22, an animated 9-slide HTML deck passed the
+        # 120 s read timeout, the turn failed over to a provider with no credit,
+        # and the user got "Something went wrong".
+        if self.reply_timeout_s:
+            return self.reply_timeout_s, self.reply_timeout_s + 60.0
         return 120.0, _STREAM_DEADLINE_S
 
     @property
@@ -911,8 +921,13 @@ def active_provider():
         if api_type == "anthropic":
             return AnthropicProvider(base, key, model, on_device_for(kind, base),
                                      requires_key_for(kind, base)), model
-        return OpenAICompatProvider(base, key, model, on_device_for(kind, base),
-                                    requires_key_for(kind, base), kind=kind), model
+        provider = OpenAICompatProvider(base, key, model, on_device_for(kind, base),
+                                        requires_key_for(kind, base), kind=kind)
+        try:
+            provider.reply_timeout_s = float(os.getenv("PRIMNOX_REPLY_TIMEOUT_S") or 0)
+        except ValueError:
+            provider.reply_timeout_s = 0.0
+        return provider, model
 
     settings = _v1_settings()
     active = settings.get("active_model", "")
@@ -977,13 +992,66 @@ def _open_stream(provider, messages, model, usage, thinking, on_thinking):
         return provider.stream(messages, model)
 
 
+def _pinned_first(chain_iter, pin_label: str | None):
+    """Yield the candidate labelled `pin_label` first, then the others in
+    their original order. Lazy until the pin is found, so an unpinned call
+    costs nothing extra."""
+    if not pin_label:
+        yield from chain_iter
+        return
+    skipped: list = []
+    found = False
+    for cand in chain_iter:
+        if not found and cand.label == pin_label:
+            found = True
+            yield cand
+            yield from skipped
+            skipped = []
+        elif found:
+            yield cand
+        else:
+            skipped.append(cand)
+    yield from skipped
+
+
+def failover_notice(route: list) -> str | None:
+    """The user-facing sentence for a step that was answered by something
+    other than the first candidate, or None when nothing failed over."""
+    if not route or len(route) < 2:
+        return None
+    answered = next((r for r in reversed(route) if r.get("status") == "ok"), None)
+    failed = [r for r in route if r.get("status") in ("failed", "skipped")]
+    if answered is None or not failed:
+        return None
+
+    def name(r: dict) -> str:
+        where = "local" if r.get("local") else "cloud"
+        return f"{r.get('provider')} ({r.get('model')}, {where})"
+
+    first = failed[0]
+    why = first.get("reason") or first.get("status")
+    return (f"Model fallback: {first.get('provider')} ({first.get('model')}) unavailable "
+            f"({why}); answered by {name(answered)}")
+
+
 def stream_completion(messages: list[dict], usage: dict | None = None,
                        scrub_map: list | None = None,
                        on_thinking: Callable[[str], None] | None = None,
                        route: list | None = None,
                        override_profile: str | None = None,
-                       on_wait: Callable[[int], bool] | None = None) -> Iterator[str]:
+                       on_wait: Callable[[int], bool] | None = None,
+                       pin_label: str | None = None) -> Iterator[str]:
     """Every outbound model call passes through here.
+
+    `pin_label` is the Candidate.label that answered an earlier step of this
+    same turn. It is tried first, so a multi-step turn does not walk the chain
+    afresh and mix models (and tool grammars) within one answer. If it is not
+    in the chain, or it fails, the rest of the chain still applies.
+
+    An explicit `override_profile` means the user chose that model: a failure
+    nobody could classify (UNKNOWN) is raised rather than handed to another
+    provider. Classified provider-side failures (429, 5xx, network) still fail
+    over, and the caller is told through `route` (see `failover_notice`).
 
     `on_wait` is told how many replies are ahead while a local Ollama request
     waits for a free slot (local_slots), and 0 once it is sent; returning
@@ -1069,7 +1137,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # tests monkeypatch `routing.chain` to expect.
     chain_call = (routing.chain(policy.max_attempts, override_profile=override_profile)
                  if override_profile else routing.chain(policy.max_attempts))
-    for cand in chain_call:
+    for cand in _pinned_first(chain_call, pin_label):
         if tried >= policy.max_attempts:
             log.warning("attempt budget of %d exhausted; %s and anything after it "
                         "will not be tried", policy.max_attempts, cand.label)
@@ -1173,6 +1241,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             if first_failure is None:
                 first_failure, first_exception = failure, exc
 
+            if override_profile and failure.type == failures.UNKNOWN:
+                log.error("%s failed with an unclassified error and the user pinned "
+                          "this profile; not failing over: %s", cand.label, failure.message[:300])
+                raise
             if not failures.should_failover(failure, policy):
                 log.error("%s failed with %s and the chain stops here: %s",
                           cand.label, failure.summary, failure.message[:300])

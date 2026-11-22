@@ -46,6 +46,9 @@ const BOOT_RETRY_MAX_MS = 4000;
    retries continue underneath, so it recovers on its own if the backend
    eventually comes up. */
 const BOOT_PATIENCE_MS = 15_000;
+/* Dev builds only: `?guest=1` opens the app without signing in, for local runs
+   on a machine with no account set up. Production builds drop this branch. */
+const GUEST = import.meta.env.DEV && new URLSearchParams(window.location.search).has('guest');
 
 /* Who is using Primnox, decided before anything else mounts.
  *
@@ -147,7 +150,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     );
   }
 
-  const gated = account.state !== 'signed_in' || offerBackup;
+  const gated = !GUEST && (account.state !== 'signed_in' || offerBackup);
   return (
     <AccountContext.Provider value={{ account, setAccount: adopt }}>
       {gated ? (

@@ -345,3 +345,51 @@ def test_the_driver_is_selectable_and_not_only_a_blind_window_fallback(
     assert computer._backend() == "auto"
     monkeypatch.setenv("PRIMNOX_COMPUTER_BACKEND", "nonsense")
     assert computer._backend() == "auto", "an unknown value must not disable reads"
+
+
+# ── A select is checked, not trusted ────────────────────────────────────────
+# Firefox ignores a background click on its tab strip while the driver reports
+# the click as delivered. Measured: "selected 'Gmail'" came back and the window
+# went on showing the Bunkwise tab.
+
+def _quick(monkeypatch):
+    from primnox2.computer import actions
+    monkeypatch.setattr(actions, "_settle", lambda: None)
+    return actions
+
+
+def test_a_select_the_application_ignored_is_reported_as_a_failure(
+        driver, target, monkeypatch):
+    actions = _quick(monkeypatch)
+    driver.window = snapshot(element(0, "TabItem", "Gmail", selected=False))
+    tab = cua.read(target).elements[0]
+    with pytest.raises(actions.ActionFailed, match="still not selected"):
+        actions.select(tab)
+    with pytest.raises(actions.ActionFailed, match="still not selected"):
+        actions.invoke(tab)
+
+
+def test_a_select_that_took_effect_still_reports_success(
+        driver, target, monkeypatch):
+    actions = _quick(monkeypatch)
+    driver.window = snapshot(element(0, "TabItem", "Gmail", selected=False))
+    tab = cua.read(target).elements[0]
+
+    real_call = driver.call
+
+    def call(tool, **args):
+        if tool == "click":
+            driver.window = snapshot(element(0, "TabItem", "Gmail", selected=True))
+        return real_call(tool, **args)
+
+    monkeypatch.setattr(cua_driver, "call", call)
+    assert actions.select(tab) == "selected TabItem 'Gmail'"
+    assert actions.invoke(tab) == "selected 'Gmail'"
+
+
+def test_a_select_with_no_readable_state_is_not_called_a_failure(
+        driver, target, monkeypatch):
+    actions = _quick(monkeypatch)
+    driver.window = snapshot(element(0, "ListItem", "report.txt"))
+    item = cua.read(target).elements[0]
+    assert actions.select(item) == "selected ListItem 'report.txt'"

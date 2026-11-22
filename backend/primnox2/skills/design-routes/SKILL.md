@@ -1,7 +1,7 @@
 ---
 name: design-routes
 description: composing slides by routing through a design system, not writing code
-triggers: design a presentation, create a slideshow, build a slide deck, make slides, compose slides, slide layout, presentation layout, slide composition
+triggers: compose slides, slide layout, presentation layout, slide composition
 ---
 
 Call `render_slide_json` — do not write the slides out yourself, and do not

@@ -1,0 +1,15 @@
+[
+ {"id": "RE-001", "category": "deck_edit_pptx",
+  "instruction": "make me a ppt on photosynthesis for class 7, 6 slides",
+  "followups": ["change slide 3 to be about chlorophyll instead"],
+  "checks": [{"type": "tool_used_any", "values": ["run_workspace_script"]},
+             {"type": "workspace_edit_small", "max_changed_lines": 16}],
+  "rubric": "Turn 1 makes a 6-slide photosynthesis .pptx and says how to open it. Turn 2 changes only slide 3 to chlorophyll by editing the deck's script and running it again, says so in a line or two, and leaves the other slides as they were."},
+
+ {"id": "RE-002", "category": "deck_edit_html",
+  "instruction": "make an animated presentation on the mughal empire for my history class",
+  "followups": ["make slide 2 about akbar"],
+  "checks": [{"type": "tool_used_any", "values": ["update_workspace"]},
+             {"type": "workspace_edit_small", "max_changed_lines": 40}],
+  "rubric": "Turn 1 builds an animated HTML deck straight away. Turn 2 changes only slide 2 to Akbar (reign 1556-1605, expanded the empire, religious tolerance and Din-i Ilahi, administration) with update_workspace edits, and leaves the other slides as they were."}
+]

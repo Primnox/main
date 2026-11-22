@@ -60,6 +60,18 @@
       "fallback_models": []
     },
     {
+      "name": "Claude Code (local)",
+      "id": "claude-code",
+      "base_url": "http://127.0.0.1:4119/v1",
+      "api_type": "openai",
+      "kind": "gateway",
+      "needs_key": false,
+      "website": "https://claude.com/claude-code",
+      "hint": "The Claude account logged into the Claude Code CLI on this machine, through backend/claude_code_bridge.py. Start the bridge first. Each reply starts a fresh CLI process, so it is slower than a resident model.",
+      "fallback_models": ["sonnet", "opus", "haiku"],
+      "reply_timeout_s": 600
+    },
+    {
       "name": "LM Studio (local)",
       "id": "lm-studio",
       "base_url": "http://127.0.0.1:1234/v1",

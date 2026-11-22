@@ -50,7 +50,17 @@ _DESKTOP_SHAPE_RE = re.compile(
     # shape of you in spotify", "skip this song on spotify", "pause the
     # music", "use CUA", "use computer use to do it", "yeah so control now".
     r'play|pause|resume|skip|song|music|track|playlist|volume|mute|unmute|'
-    r'cua|computer[- ]use|control|launch|open)\b',
+    r'cua|computer[- ]use|control|launch|open|'
+    # Browsers and what people do in them. Measured 2026-11-21: "In Nimbus
+    # use find-in-page to count 'domain' on example.com" matched nothing, the
+    # desktop tools were hidden, and the model said it could not use Nimbus.
+    r'nimbus|firefox|arc|edge|brave|opera|browser|find[- ]in[- ]page|'
+    # "Which programs are running in windows right now?" matched nothing (the
+    # word above is singular), the model ran `tasklist` in the sandbox, which
+    # cannot see the user's processes and hung for 300 s, twice.
+    r'windows|programs? (?:are )?(?:running|open)|running (?:apps|programs)|'
+    r'open (?:apps|programs|windows)|'
+    r'address bar|url bar|gmail|compose|bookmark|reload|refresh|ctrl\+\w+)\b',
     re.IGNORECASE,
 )
 
@@ -106,6 +116,10 @@ def names_open_window(user_text: "str | None", titles: "list[tuple[str, str]]") 
     for title, process in titles:
         candidates = [s.strip() for s in _TITLE_SPLIT_RE.split(title or "") if s.strip()]
         candidates.append((process or "").lower().removesuffix(".exe"))
+        # Single distinctive words too: "Primnox's Nimbus" is one segment, and
+        # a request says "in Nimbus", never the whole segment. A false match
+        # only keeps the desktop tools listed, which is harmless.
+        candidates += [w for seg in list(candidates) for w in re.findall(r"[A-Za-z]{5,}", seg)]
         for candidate in candidates:
             word = candidate.lower()
             if len(word) < 3 or len(word) > 40 or all(part in _GENERIC for part in word.split()):

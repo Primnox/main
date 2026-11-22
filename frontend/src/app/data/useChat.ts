@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CrsSocket, api, emptyState, reduce, turnsFromHistory, type ConversationState } from '../../lib/crs';
+import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type ConversationState } from '../../lib/crs';
+
+/* Why the screen has no chat to show, when it is because something failed.
+   `id` is the chat that would not open; null means a new chat could not be
+   made. Every failure here used to be swallowed, which left "Loading your
+   chats…" or "Opening your chat…" spinning for ever with nothing to press. */
+export type OpenError = { id: string | null; message: string };
 
 /* Real backend wiring for the chat and the conversation list.
  *
@@ -17,6 +23,8 @@ export function useChat() {
   const [conversations, setConversations] = useState<any[]>([]);
   const [folders, setFolders] = useState<any[]>([]);
   const [conversationsLoaded, setConversationsLoaded] = useState(false);
+  const [listError, setListError] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<OpenError | null>(null);
   const listRef = useRef<any[]>([]);
   listRef.current = conversations;
   const [state, setState] = useState<ConversationState>(emptyState());
@@ -29,11 +37,17 @@ export function useChat() {
   const openSeq = useRef(0);
 
   const refreshList = useCallback(async () => {
-    const { conversations: list, folders: fl } = await api.listConversations();
-    setConversations(list);
-    setFolders(fl ?? []);
-    setConversationsLoaded(true);
-    return list as any[];
+    try {
+      const { conversations: list, folders: fl } = await api.listConversations();
+      setConversations(list);
+      setFolders(fl ?? []);
+      setConversationsLoaded(true);
+      setListError(null);
+      return list as any[];
+    } catch (e) {
+      setListError(friendlyError(e));
+      throw e;
+    }
   }, []);
 
   /* Leaving an incognito chat ends it. It used to stay in the rail, survive a
@@ -50,8 +64,16 @@ export function useChat() {
   const openConversation = useCallback(async (id: string) => {
     endIncognitoIfLeaving(id);
     const mine = ++openSeq.current;
-    const { turns, head, incognito, gone } = await api.history(id);
+    let history;
+    try {
+      history = await api.history(id);
+    } catch (e) {
+      if (mine === openSeq.current) setOpenError({ id, message: friendlyError(e) });
+      throw e;
+    }
+    const { turns, head, incognito, gone } = history;
     if (mine !== openSeq.current) return;          // a later open won
+    setOpenError(null);
     setState((s) => ({
       ...s,
       id,
@@ -80,8 +102,15 @@ export function useChat() {
         return spare.id as string;
       }
       endIncognitoIfLeaving(null);
-      openSeq.current++;                              // nothing still loading may land over it
-      const c = await api.createConversation(incognito ? 'Incognito' : 'New Chat', incognito);
+      const mine = ++openSeq.current;                 // nothing still loading may land over it
+      let c;
+      try {
+        c = await api.createConversation(incognito ? 'Incognito' : 'New Chat', incognito);
+      } catch (e) {
+        if (mine === openSeq.current) setOpenError({ id: null, message: friendlyError(e) });
+        throw e;
+      }
+      setOpenError(null);
       await refreshList();
       setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false }));
       socketRef.current?.resubscribe([c.id]);
@@ -235,6 +264,9 @@ export function useChat() {
     conversations,
     folders,
     conversationsLoaded,
+    listError,
+    openError,
+    dismissOpenError: () => setOpenError(null),
     state,
     openConversation,
     newChat,

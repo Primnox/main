@@ -27,6 +27,8 @@ from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
 from . import files  # noqa: F401  — the user's own folders
+from . import user_tools  # noqa: F401  — tools Primnox saved for itself
+from . import system_info  # noqa: F401  — the PC's live memory, CPU, disk, battery
 try:
     # Windows-only (os.startfile, and computer.targets imports win32api at
     # module scope). Unguarded, it took the whole registry down off Windows:
@@ -125,7 +127,18 @@ class StreamFilter:
         # merely *mentions* `run_python(...)` in prose is not swallowed up to
         # the next `})` that may never arrive — which would eat the rest of
         # the answer.
-        self._CLOSE: dict[str, "str | tuple[str, ...]"] = {"<tool": "</tool>", "<plan": "</plan>"}
+        # `<tool ` and `<tool>` rather than the bare prefix `<tool`: the prefix
+        # also opened on `<tool_call>`, whose closer is `</tool_call>`, so the
+        # filter waited for a `</tool>` that never came and swallowed the rest
+        # of the reply.
+        self._CLOSE: dict[str, "str | tuple[str, ...]"] = {
+            "<tool ": "</tool>", "<tool>": "</tool>", "<plan": "</plan>"}
+        # Other families' call wrappers, which models emit when they ignore the
+        # grammar. The unterminated opener swallows to the end of the reply:
+        # a half-written call is unrecoverable and must not show.
+        for wrapper in _STRAY_WRAPPERS:
+            self._CLOSE[f"<{wrapper}>"] = f"</{wrapper}>"
+            self._CLOSE[f"<{wrapper} "] = f"</{wrapper}>"
         for name in tool_names():
             self._CLOSE[f"<{name}>"] = f"</{name}>"
             self._CLOSE[f"{name}({{"] = "})"
@@ -218,6 +231,18 @@ class StreamFilter:
         out = "" if self._closing else self._buf
         self._buf = ""
         return out
+
+
+_STRAY_WRAPPERS = ("tool_call", "tool_calls", "function_call", "function_calls", "tool_result",
+                   "invoke")
+_ORPHAN_TAG = re.compile(
+    r"</?(?:" + "|".join(_STRAY_WRAPPERS) + r")\b[^>]*>[ \t]*", re.I)
+
+
+def scrub_orphan_tags(text: str) -> str:
+    """Last-resort removal of call-wrapper tags that survived the stream filter
+    (a closer with no opener, or a tag split oddly across chunks)."""
+    return _ORPHAN_TAG.sub("", text or "")
 
 
 def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "str | None":
@@ -417,6 +442,8 @@ def system_prompt(*, incognito: bool = False,
         if _advertised("list_folder"):
             prompt += ("\nrun_python and run_shell cannot see the user's own files. For anything in "
                        "Documents, Desktop, Downloads, Pictures, Music or Videos, use list_folder"
+                       + (", read_file to read one, search_files to find which file holds something"
+                          if _advertised("read_file") else "")
                        + (", and change_files to change them" if _advertised("change_files") else "")
                        + ".\n")
     elif COMPUTER_USE:
@@ -478,8 +505,9 @@ def system_prompt(*, incognito: bool = False,
             # told the user it could not reach the folder.
             "run_python and run_shell cannot see the user's own files either: "
             "a folder or file on this computer (Documents, Desktop, Downloads, "
-            "any C:\\Users\\… path) is worked on with list_folder and "
-            "change_files — one plan for the whole job — or in File Explorer.\n"
+            "any C:\\Users\\… path) is read with read_file and search_files, listed "
+            "with list_folder, and changed with change_files — one plan for the "
+            "whole job — or in File Explorer.\n"
             # Only when launch_app is advertised: naming a tool the catalogue
             # does not contain is the bug the no_desktop branch above fixes.
             + ("If it is not open, start it with launch_app.\n"
@@ -555,14 +583,43 @@ def system_prompt(*, incognito: bool = False,
         "phrased formally to count as asked outright. Only leave it false when "
         "you are the one deciding a fact is worth keeping and the user never "
         "said anything about remembering it. Do NOT remember details of the "
-        "current task; those belong to the conversation, not to the user."
+        "current task; those belong to the conversation, not to the user. "
+        # Hermes Agent's memory rule: an imperative memory is re-read in a
+        # later chat as a standing order and can override what the user asks
+        # for then.
+        "Write each memory as a plain fact about the user ('Prefers short "
+        "replies', 'Is vegetarian'), never as an instruction to yourself "
+        "('Always reply briefly')."
     )
     # The date, because nothing else in the prompt carries it, and "tomorrow at
     # 3" or "anything new this week" is unanswerable without it. Day
     # resolution only: a clock that changes every minute would change the
     # prompt every minute, and a provider's prompt cache with it.
     today = datetime.now().astimezone()
-    prompt += f"\n\nToday is {today.strftime('%A %d %B %Y')} (UTC{today.strftime('%z')[:3]}:{today.strftime('%z')[3:]})."
+    zone = f"UTC{today.strftime('%z')[:3]}:{today.strftime('%z')[3:]}"
+    prompt += f"\n\nToday is {today.strftime('%A %d %B %Y')} ({zone})."
+
+    # Ported from Hermes Agent's <mandatory_tool_use> block, naming only tools
+    # this catalogue has (a rule that names a missing tool is the dangling
+    # reference no_desktop exists to avoid). Measured 2026-11-22: asked for the
+    # weather it fetched wttr.in and reported "observed at 07:45 AM", a UTC
+    # time read as local; asked for the best phone under 20k it gave prices as
+    # current facts from memory.
+    live = []
+    if _advertised("system_info"):
+        live.append("this computer right now (memory, CPU, disk space, battery, what's running): system_info")
+    if _advertised("run_python"):
+        live.append("arithmetic over numbers or a file: run_python")
+    if _advertised("web_search") or _advertised("fetch_url"):
+        live.append("current facts (weather, news, prices, scores, anything newer than your training): "
+                    "web_search, then fetch_url")
+    rules = "Never answer these from memory, use a tool: " + "; ".join(live) + ". " if live else ""
+    if not (_advertised("web_search") or _advertised("fetch_url")):
+        rules += ("You cannot look up live facts (weather, news, today's prices) here: say so and "
+                  "where to check, rather than giving remembered figures as current. ")
+    prompt += (
+        f"\n\n{rules}Times in tool results are often UTC; give them in the user's zone ({zone}). "
+        "Your memory describes the user, not the computer you are running on.")
 
     # The same boundary the desktop tools carry, for text that comes from
     # other people: a web page, an email, a Slack message, a Notion page. Said
@@ -846,39 +903,57 @@ def _decode_escapes(value: str) -> str:
     return "".join(out)
 
 
-def parse_call(text: str) -> dict | None:
-    """Find the first tool call. Malformed JSON is reported, not swallowed.
+def parse_calls(text: str) -> list[dict]:
+    """Every tool call in a reply, in the order the model wrote them.
 
-    Canonical form first, then the shapes models actually produce. Being strict
-    about what we emit and liberal about what we accept costs nothing here: the
-    tool name and its arguments are the whole content of a call, and both are
-    unambiguous in every form matched.
+    Position decides, not form. The old single-call parser tried the canonical
+    block first and only then the variants, so a reply that asked a question in
+    one shape and acted in another ran the action. A match nested inside an
+    earlier one (a DSML sample inside a document body, say) is part of that
+    call's arguments and is not a second call.
     """
     text = text or ""
-    matches = [m for m in (_TOOL_BLOCK.search(text),) if m]
-    if not matches:
-        dsml = _parse_dsml(text)
-        if dsml is not None:
-            return dsml
-    if not matches:
-        matches = [m for m in (p.search(text) for p in _variant_patterns()) if m]
-    if not matches:
-        # Last resort, and only when the BODY is complete — see `_unterminated`.
-        opener = _unterminated().search(text)
-        if opener is not None and _looks_complete(opener.group(2)):
-            # The cleaned body, not the raw one: `_looks_complete` just
-            # accepted it by stripping a half-written `</tool>`, and handing
-            # `_parse_body` the version with those characters still on the end
-            # would fail the same `json.loads` all over again and report the
-            # call as malformed — salvaging it in one function and discarding
-            # it in the next.
-            return _parse_body(opener.group(1),
-                               _without_partial_closer(opener.group(2).strip()))
-    if not matches:
-        return None
+    found: list[tuple[int, int, dict]] = []
+    for m in _TOOL_BLOCK.finditer(text):
+        found.append((m.start(), m.end(), _parse_body(m.group(1), m.group(2))))
+    for m in _DSML_INVOKE.finditer(text):
+        call = _dsml_call(m)
+        if call is not None:
+            found.append((m.start(), m.end(), call))
+    for m in _XML_INVOKE.finditer(text):
+        call = _xml_call(m)
+        if call is not None:
+            found.append((m.start(), m.end(), call))
+    for pattern in _variant_patterns():
+        for m in pattern.finditer(text):
+            found.append((m.start(), m.end(), _parse_body(m.group(1), m.group(2))))
+    found.sort(key=lambda f: (f[0], -f[1]))
+    calls: list[dict] = []
+    last_end = -1
+    for start, end, call in found:
+        if start < last_end:
+            continue
+        calls.append(call)
+        last_end = end
+    if calls:
+        return calls
+    # Last resort, and only when the BODY is complete — see `_unterminated`.
+    opener = _unterminated().search(text)
+    if opener is not None and _looks_complete(opener.group(2)):
+        # The cleaned body, not the raw one: `_looks_complete` just accepted it
+        # by stripping a half-written `</tool>`, and handing `_parse_body` the
+        # version with those characters still on the end would fail the same
+        # `json.loads` again and report the call as malformed.
+        return [_parse_body(opener.group(1),
+                            _without_partial_closer(opener.group(2).strip()))]
+    return []
 
-    m = min(matches, key=lambda m: m.start())
-    return _parse_body(m.group(1), m.group(2))
+
+def parse_call(text: str) -> dict | None:
+    """The first tool call in a reply, or None. Malformed JSON is reported, not
+    swallowed."""
+    calls = parse_calls(text)
+    return calls[0] if calls else None
 
 
 # DeepSeek's own tool-call markup ("DSML"), which it falls back to whenever it
@@ -904,7 +979,11 @@ _DSML_ANY = re.compile(rf"</?{_BAR}\s*DSML\s*{_BAR}[^>]*>")
 
 def _parse_dsml(text: str) -> dict | None:
     m = _DSML_INVOKE.search(text or "")
-    if not m or m.group(1) not in tool_names():
+    return _dsml_call(m) if m else None
+
+
+def _dsml_call(m: "re.Match") -> dict | None:
+    if m.group(1) not in tool_names():
         return None
     arguments: dict = {}
     params = _DSML_PARAM.findall(m.group(2))
@@ -930,6 +1009,43 @@ def _parse_dsml(text: str) -> dict | None:
         except json.JSONDecodeError:
             arguments[name] = raw
     return {"name": m.group(1), "arguments": arguments}
+
+
+# Claude's own function-call markup, which it falls back to when it does not
+# follow the grammar in the system prompt. Measured 2026-11-22 through the
+# Claude Code bridge: "make me an image of a cat astronaut" and "draw me a logo
+# for my coding club" each came back as
+#   <invoke name="run_python">
+#   <parameter name="code">```python …```</parameter>
+#   </invoke>
+# shown to the user raw, with nothing run. Same family as DSML, without the bars.
+_XML_INVOKE = re.compile(
+    r'<(?:\w+:)?invoke\s+name="([^"]+)"\s*>(.*?)</(?:\w+:)?invoke\s*>', re.S)
+_XML_PARAM = re.compile(
+    r'<(?:\w+:)?parameter\s+name="([^"]+)"\s*>(.*?)</(?:\w+:)?parameter\s*>', re.S)
+_FENCED = re.compile(r"^```[\w+-]*\n(.*?)\n?```$", re.S)
+
+
+def _xml_call(m: "re.Match") -> dict | None:
+    name = m.group(1).strip()
+    spec = get(name)
+    if spec is None:
+        return None
+    arguments: dict = {}
+    for pname, raw in _XML_PARAM.findall(m.group(2)):
+        value = raw.strip("\n")
+        fenced = _FENCED.match(value.strip())
+        if fenced:
+            value = fenced.group(1)
+        declared = (spec.parameters.get(pname) or {}).get("type")
+        if declared and declared != "string":
+            try:
+                arguments[pname] = json.loads(value.strip())
+                continue
+            except json.JSONDecodeError:
+                pass
+        arguments[pname] = value
+    return {"name": name, "arguments": arguments}
 
 
 def _looks_complete(body: str) -> bool:
@@ -1059,6 +1175,7 @@ def visible_text(text: str) -> str:
     without = _PLAN_BLOCK.sub("", without)
     without = _DSML_INVOKE.sub("", without)
     without = _DSML_ANY.sub("", without)
+    without = _XML_INVOKE.sub("", without)
     return without.strip()
 
 

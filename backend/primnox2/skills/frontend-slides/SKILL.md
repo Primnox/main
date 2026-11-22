@@ -1,7 +1,7 @@
 ---
 name: frontend-slides
 description: building a presentation as an animated HTML deck, or converting a .pptx into one
-triggers: html slides, html deck, web deck, animated slides, animated deck, interactive presentation, pitch deck, keynote, beautiful slides, slides for a talk, convert pptx, pptx to html
+triggers: html slides, html deck, web deck, animated slides, animated deck, interactive presentation, pitch deck, keynote, beautiful slides, slides for a talk, convert pptx, pptx to html, with animations, with animation, animated presentation, animated ppt, presentation with animations, slides with animations, ppt with animations, transitions
 ---
 
 <!--
@@ -27,6 +27,39 @@ question is read.
 # Frontend Slides
 
 Create zero-dependency, animation-rich HTML presentations that run entirely in the browser.
+
+## In Primnox: build first, ask after
+
+<!-- Third Primnox adaptation. Measured 2026-11-22: "make me a really good
+presentation on climate change for my class with animations" got four questions
+and a promise of style previews, and no deck. A student asking for slides wants
+slides; the phases below are for refining one. Hermes Agent's clarify rule says
+the same: decide low-stakes questions yourself. -->
+
+When the user names a topic, do not ask anything first. Skip Phases 1 and 2:
+
+1. Decide yourself: 8-10 slides, a speaking deck (big visuals, few words), and
+   content you write from what you know about the topic. Use only facts you are
+   sure of; mark anything about the user (names, numbers) as [brackets].
+2. Pick ONE preset from STYLE_PRESETS.md that fits the topic and audience
+   (`read_skill` with this skill's name and `"file": "STYLE_PRESETS.md"`), and
+   read `viewport-base.css` and `animation-patterns.md` the same way.
+3. Build the whole deck as one file with `create_workspace`, kind `html`,
+   files `{"index.html": "…"}`, following the Fixed Stage Rules below, with
+   staggered reveal animations on each slide and keyboard/arrow navigation.
+   Write it readable, one element per line and never minified, with a comment
+   `<!-- slide N: title -->` before each slide, so one slide can be found and
+   changed later without touching the rest.
+4. Reply in two or three lines: what the deck covers, that it opens in the
+   workspace beside the chat (arrow keys to move between slides), and that you
+   can restyle it or change any slide.
+5. To change a slide later: `read_workspace`, then `update_workspace` with
+   `edits` that replace only that slide's `<section>` (copy `old` exactly).
+   Never resend the whole file for a one-slide change: the other slides must
+   come out exactly as they were.
+
+Ask before building only when there is no topic at all. Phase 2's three style
+previews are for when the user asks for a different look.
 
 ## Core Principles
 

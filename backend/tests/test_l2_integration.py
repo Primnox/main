@@ -506,7 +506,9 @@ class TestMultiStepReplyText:
             "SELECT text FROM messages WHERE turn_id=? AND role='assistant'",
             (tid,)).fetchone()["text"]
         assert "14412" not in text, f"two calls ran together: {text!r}"
-        assert text.count("144") == 2
+        # The closing reply is the last step's prose alone (Hermes port 1), so
+        # the restated answer is stored once, not joined onto the first.
+        assert text.strip() == "12 * 12 = 144"
 
 
 class TestWeakModelFailureModes:

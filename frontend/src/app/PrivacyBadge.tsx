@@ -30,7 +30,10 @@ type State =
  * reporting that as "off" would read as a warning about a situation that is
  * strictly safer than the one it warns about.
  */
-export function PrivacyBadge() {
+/* `compact` drops the word and keeps the shield: in a narrow composer the
+ * label pushed the model name off the edge. The tooltip still says it, and
+ * labels the shield for a screen reader. */
+export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
   const styles = useStyles();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
@@ -68,7 +71,7 @@ export function PrivacyBadge() {
       <Tooltip content={`${state.profile} runs on this device — nothing is sent out`} relationship="label">
         <span className={mergeClasses(styles.badge, styles.local)}>
           <ShieldTaskRegular fontSize={14} />
-          <Caption1>On device</Caption1>
+          {!compact && <Caption1>On device</Caption1>}
         </span>
       </Tooltip>
     );
@@ -86,7 +89,7 @@ export function PrivacyBadge() {
     >
       <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
         {on ? <ShieldCheckmarkFilled fontSize={14} /> : <ShieldProhibitedRegular fontSize={14} />}
-        <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>
+        {!compact && <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>}
       </span>
     </Tooltip>
   );

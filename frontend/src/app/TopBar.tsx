@@ -32,6 +32,7 @@ import {
 } from '@fluentui/react-icons';
 import { useThemeMode } from '@primnox/ui';
 import { NameDialog } from './NameDialog';
+import { useOverflowTooltip } from './OverflowTooltip';
 import { TaskIndicator } from './TaskIndicator';
 import { useElementWidth } from './useWidth';
 
@@ -57,11 +58,16 @@ const useStyles = makeStyles({
     minWidth: 0,
     fontSize: tokens.fontSizeBase500,
     fontWeight: tokens.fontWeightRegular,
+    // The type is 20px but the Button kept its own 20px line height, so the
+    // clipping span cut off every descender (q, y, p) in a truncated title.
+    lineHeight: tokens.lineHeightBase500,
     maxWidth: '420px',
     paddingLeft: tokens.spacingHorizontalS,
     paddingRight: tokens.spacingHorizontalS,
   },
   titleText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  // The chat's title is quoted in the dialog; an unbroken one ran out of it.
+  dialogText: { overflowWrap: 'anywhere' },
   spacer: { flex: 1 },
   /* A button, not a real input: it opens the same Ctrl+K overlay that owns the
      query, so a second field here would mean two places holding search state.
@@ -132,8 +138,12 @@ export function TopBar({
      controls on the right always fit. */
   const barRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(barRef);
-  const compact = width < 620;
+  /* 720, not 620: between the two the search field sat at its 140px minimum,
+     where the placeholder truncated to nothing and only "Ctrl K" showed. The
+     icon is the honest form of that much room. */
+  const compact = width < 720;
   const tight = width < 420;
+  const titleTip = useOverflowTooltip<HTMLSpanElement>();
 
   return (
     <div ref={barRef} className={mergeClasses(styles.bar, !home && styles.divided, tight && styles.barTight)}>
@@ -147,9 +157,13 @@ export function TopBar({
           with nothing sent yet that name is "New Chat", as in the reference. */}
       <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
-            <span className={styles.titleText}>{title || 'New Chat'}</span>
-          </Button>
+          <Tooltip content={title || 'New Chat'} positioning="below-start" {...titleTip.tooltipProps}>
+            <Button appearance="subtle" icon={<ChevronDown20Regular />} iconPosition="after" className={styles.title}>
+              <span ref={titleTip.ref} className={styles.titleText}>
+                {title || 'New Chat'}
+              </span>
+            </Button>
+          </Tooltip>
         </MenuTrigger>
         <MenuPopover>
           <MenuList>
@@ -227,7 +241,7 @@ export function TopBar({
           <DialogSurface>
             <DialogBody>
               <DialogTitle>Delete this chat?</DialogTitle>
-              <DialogContent>
+              <DialogContent className={styles.dialogText}>
                 "{title || 'New Chat'}" and its messages are deleted permanently. Files it produced stay in the Library.
               </DialogContent>
               <DialogActions>

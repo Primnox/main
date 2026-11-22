@@ -27,3 +27,35 @@ def test_a_code_question_with_no_desktop_words_does_not_want_desktop():
     answer different questions — code-shaped text alone is not a desktop
     signal, the same way "files" alone is not a corpus signal there."""
     assert wants_desktop("what does update_workspace() do?") is False
+
+
+# Measured 2026-11-21 (scenario CUA-009): the desktop tools were hidden and the
+# model said it could not use Nimbus.
+def test_browser_requests_keep_the_desktop_tools():
+    from primnox2.cognition.tool_domain import wants_desktop
+    for text in ("In Nimbus use find-in-page to count occurrences of the word 'domain' on example.com.",
+                 "reload the page in firefox", "draft it in gmail", "go to the address bar",
+                 "In Arc search for Ada Lovelace"):
+        assert wants_desktop(text), text
+
+
+def test_a_single_word_of_a_window_title_names_it():
+    from primnox2.cognition.tool_domain import names_open_window
+    titles = [("Example Domain — Primnox's Nimbus", "firefox.exe")]
+    assert names_open_window("count the links in nimbus", titles)
+
+
+def test_plain_questions_still_do_not_want_the_desktop():
+    from primnox2.cognition.tool_domain import wants_desktop
+    for text in ("What is the capital of France?", "write me a poem about rain",
+                 "explain recursion simply"):
+        assert not wants_desktop(text), text
+
+
+def test_questions_about_running_programs_want_the_desktop():
+    """Measured 2026-11-21 (GEN-189523498-014): no match, sandboxed tasklist
+    hung 300 s twice instead of list_windows."""
+    from primnox2.cognition.tool_domain import wants_desktop
+    for text in ("Which programs are running in windows right now?",
+                 "list my open apps", "what windows do I have open"):
+        assert wants_desktop(text), text

@@ -136,8 +136,51 @@ def enabled() -> bool:
     return bool(_tunable("memory.agent"))
 
 
+ACTIVE = "active"
+
+
 def model_name() -> str:
-    return os.getenv("PRIMNOX2_MEMORY_AGENT_MODEL") or DEFAULT_MODEL
+    # Default: the model the chat is using right now (the active profile), so
+    # memory is filed by the same model the user picked. A fixed model can
+    # still be forced with PRIMNOX2_MEMORY_AGENT_MODEL (an Ollama name, or
+    # "omniroute/<id>").
+    return os.getenv("PRIMNOX2_MEMORY_AGENT_MODEL") or ACTIVE
+
+
+def uses_active() -> bool:
+    return model_name() == ACTIVE
+
+
+def _active_endpoint() -> "tuple[str, dict, str] | None":
+    """(chat/completions URL, headers, model) of the active chat profile, or
+    None when it is not an OpenAI-compatible provider."""
+    from ..models import gateway
+    provider, _ = gateway.active_provider()
+    base = getattr(provider, "base_url", "")
+    model = getattr(provider, "model", "")
+    if not base or not model or getattr(provider, "api_type", "openai") == "anthropic":
+        return None
+    headers = {"Content-Type": "application/json", "x-omniroute-no-cache": "true"}
+    key = getattr(provider, "api_key", "")
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
+    return f"{base}/chat/completions", headers, model
+
+
+def _post_active(body: dict) -> dict:
+    found = _active_endpoint()
+    if found is None:
+        raise ValueError("the active chat model is not an OpenAI-compatible endpoint")
+    url, headers, model = found
+    req = urllib.request.Request(url, data=json.dumps(dict(body, model=model)).encode(), headers=headers)
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=max(head.TIMEOUT_S, 180)) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt:
+                raise
+    raise AssertionError("unreachable")
 
 
 def cloud_model() -> str | None:
@@ -152,6 +195,8 @@ _ready_lock = threading.Lock()
 
 
 def _chat(messages: list[dict]) -> dict:
+    if uses_active():
+        return _chat_openai(None, messages, post=_post_active)
     cloud = cloud_model()
     if cloud:
         return _chat_cloud(cloud, messages)
@@ -206,6 +251,10 @@ def _openai_messages(messages: list[dict]) -> list[dict]:
 
 
 def _chat_cloud(model: str, messages: list[dict]) -> dict:
+    return _chat_openai(model, messages, post=_post_cloud)
+
+
+def _chat_openai(model, messages: list[dict], *, post) -> dict:
     """One turn through OmniRoute, answered in the shape Ollama gives, so the
     job runs the same either way. Calls without an id get one, unique within
     the job, for the tool answers to name.
@@ -216,15 +265,16 @@ def _chat_cloud(model: str, messages: list[dict]) -> dict:
     nothing."""
     body = {"model": model, "stream": False, "temperature": 0, "max_tokens": TURN_TOKENS,
             "reasoning": {"enabled": False}, "tools": TOOLS, "messages": _openai_messages(messages)}
-    if model in _must_reason:
+    key = model or ACTIVE
+    if key in _must_reason:
         body |= {"max_tokens": TURN_TOKENS + REASONING_ROOM, "reasoning": {"effort": "low"}}
     try:
-        reply = _post_cloud(body)
+        reply = post(body)
     except urllib.error.HTTPError as e:
-        if e.code != 400 or model in _must_reason:
+        if e.code != 400 or key in _must_reason:
             raise
-        _must_reason.add(model)
-        return _chat_cloud(model, messages)
+        _must_reason.add(key)
+        return _chat_openai(model, messages, post=post)
     message = ((reply.get("choices") or [{}])[0].get("message") or {})
     calls = [dict(c, id=c.get("id") or f"call_{len(messages)}_{i}")
              for i, c in enumerate(message.get("tool_calls") or [])]
@@ -236,19 +286,23 @@ def _review(asked: str) -> verifier.Verdict | None:
     confidence is read from token probabilities only: a model that sends none
     gives 0, so a safety fact never goes on its word alone."""
     cloud = cloud_model()
-    if not cloud:
+    if uses_active():
+        cloud, post = None, _post_active
+    elif not cloud:
         return head.review(asked)
+    else:
+        post = _post_cloud
     began = time.perf_counter()
     body = {"model": cloud, "stream": False, "temperature": 0, "max_tokens": head.REVIEW_TOKENS,
             "logprobs": True, "top_logprobs": 5,
             "messages": [{"role": "system", "content": head.SYSTEM}, {"role": "user", "content": asked}]}
     try:
         try:
-            reply = _post_cloud(body)
+            reply = post(body)
         except urllib.error.HTTPError as e:
             if e.code != 400:
                 raise
-            reply = _post_cloud({k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")})
+            reply = post({k: v for k, v in body.items() if k not in ("logprobs", "top_logprobs")})
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError):
         return None
     choice = (reply.get("choices") or [{}])[0]
@@ -285,6 +339,14 @@ def _ready() -> bool:
             return True
         if time.monotonic() < _state["down_until"]:
             return False
+        if uses_active():
+            # Nothing to probe cheaply on every provider; the first job's own
+            # call is the check, and a failure there sets the cooldown.
+            if _active_endpoint() is None:
+                _unavailable("the active chat model is not an OpenAI-compatible endpoint")
+                return False
+            _state["ready"] = True
+            return True
         cloud = cloud_model()
         server = "OmniRoute" if cloud else "Ollama"
         try:
@@ -312,6 +374,10 @@ def prepare() -> bool:
     cold start paid first."""
     if not enabled() or not _ready():
         return False
+    if uses_active():
+        found = _active_endpoint()
+        _state["device"] = f"{found[2]} (the active chat model)" if found else None
+        return True
     if cloud_model():
         _state["device"] = f"{cloud_model()} via OmniRoute (cloud)"
         return True
@@ -451,7 +517,7 @@ class _Session:
             backs = verdict is not None and verdict.relation == "replaces" and verdict.confidence >= sure
             if verdict is not None:
                 verifier._record(verifier.Job(self.new["id"], self.new["text"]),
-                                 {"id": mid, "text": old["text"], "sim": None}, verdict, backs, model=model_name())
+                                 {"id": mid, "text": old["text"], "sim": None}, verdict, backs, model=model_label())
             if not backs:
                 return self._refuse(f"{ref} is a safety fact and a second look did not confirm the change; it stays")
         self.retire[mid] = {"id": mid, "text": old["text"]}
@@ -676,3 +742,11 @@ def drain() -> None:
     if thread is not None:
         thread.join()
 
+
+
+def model_label() -> str:
+    """The real model behind the agent, for the action log."""
+    if uses_active():
+        found = _active_endpoint()
+        return found[2] if found else ACTIVE
+    return model_name()

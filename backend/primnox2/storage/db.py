@@ -55,7 +55,7 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # so existing databases get it here; fresh ones get it from schema.sql.
 # v16 adds `drift_checks` (cognition/drift.py): one row per check per attempt at a
 # reply. A pure table addition, so no migration function.
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -538,6 +538,62 @@ def _m015_study_evidence_and_state(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE study_attempts ADD COLUMN memory_entry_id TEXT")
 
 
+def _m017_workspace_node_kind(conn: sqlite3.Connection) -> None:
+    """v16 -> v17: let `workspaces.kind` be 'node'.
+
+    The pptx skill builds decks with pptxgenjs, so a deck's script is a `.js`
+    file kept in a workspace. Measured 2026-11-22: create_workspace kind 'node'
+    failed with "CHECK constraint failed: kind IN (...)" and the model stored
+    its deck in a 'shell' workspace instead. Same rebuild as `_m010`: SQLite
+    cannot ALTER a CHECK, and workspaces hold user work, so the rows are copied.
+    """
+    if not _has_table(conn, "workspaces"):
+        return  # fresh database: schema.sql already builds the widened CHECK
+    ddl = conn.execute("SELECT sql FROM sqlite_master WHERE name='workspaces'").fetchone()
+    if ddl and "'node'" in (ddl["sql"] or ""):
+        return
+
+    conn.execute("PRAGMA foreign_keys = OFF")
+    # Keeps workspace_versions' REFERENCES workspaces(id) pointing at the new
+    # table rather than being rewritten to follow the rename.
+    conn.execute("PRAGMA legacy_alter_table = ON")
+    try:
+        with tx() as c:
+            c.execute("ALTER TABLE workspaces RENAME TO workspaces_old")
+            c.execute("""
+                CREATE TABLE workspaces (
+                    id              TEXT    PRIMARY KEY,
+                    kind            TEXT    NOT NULL,
+                    title           TEXT    NOT NULL,
+                    origin_turn_id  TEXT    REFERENCES turns(id) ON DELETE SET NULL,
+                    current_version INTEGER NOT NULL DEFAULT 1,
+                    created_at      INTEGER NOT NULL,
+                    updated_at      INTEGER NOT NULL,
+                    CHECK (kind IN ('react','python','node','markdown','html','notebook','doc','shell'))
+                )
+            """)
+            c.execute("""
+                INSERT INTO workspaces SELECT id, kind, title, origin_turn_id,
+                       current_version, created_at, updated_at
+                  FROM workspaces_old
+            """)
+            c.execute("DROP TABLE workspaces_old")
+
+        # Only the tables this rebuild touched: a database can already hold
+        # unrelated dangling rows (measured: 140 in asset_chunks), and those
+        # must not block this migration forever.
+        broken = (conn.execute("PRAGMA foreign_key_check(workspaces)").fetchall()
+                  + conn.execute("PRAGMA foreign_key_check(workspace_versions)").fetchall())
+        if broken:
+            raise RuntimeError(
+                f"migration 17 left {len(broken)} dangling reference(s) — refusing to "
+                f"mark it applied. First: {tuple(broken[0])}"
+            )
+    finally:
+        conn.execute("PRAGMA legacy_alter_table = OFF")
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -547,6 +603,7 @@ _MIGRATIONS = [
     (10, "widen_asset_kind_check", _m010_widen_asset_kind_check),
     (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
     (15, "study_evidence_and_state", _m015_study_evidence_and_state),
+    (17, "workspace_node_kind", _m017_workspace_node_kind),
 ]
 
 

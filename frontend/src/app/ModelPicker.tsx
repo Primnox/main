@@ -3,6 +3,7 @@ import {
   Menu,
   MenuDivider,
   MenuItem,
+  MenuItemRadio,
   MenuList,
   MenuPopover,
   MenuTrigger,
@@ -10,7 +11,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { CheckmarkRegular, ChevronDownRegular, SettingsRegular } from '@fluentui/react-icons';
+import { ChevronDownRegular, SettingsRegular } from '@fluentui/react-icons';
 import { api } from '../lib/crs';
 
 interface ModelProfile {
@@ -24,11 +25,19 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalXXS,
-    color: tokens.colorNeutralForeground3,
+    minWidth: 0,
+    maxWidth: '200px',
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXS}`,
+    borderRadius: tokens.borderRadiusMedium,
+    color: tokens.colorNeutralForeground2,
     fontSize: tokens.fontSizeBase200,
     cursor: 'pointer',
-    ':hover': { color: tokens.colorNeutralForeground2 },
+    ':hover': { color: tokens.colorNeutralForeground1, backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':focus-visible': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` },
   },
+  // A long profile name gives way before the send button does.
+  triggerLabel: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  chevron: { flex: 'none' },
   itemModel: {
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase100,
@@ -71,26 +80,37 @@ export function ModelPicker({ onManage }: { onManage?: () => void } = {}) {
 
   if (profiles.length === 0) return null;
 
+  /* A single choice, so Fluent's radio items: the list reserves the checkmark
+     column for every row and draws the check on the active one. A plain
+     MenuItem given a `checkmark` indented only the active row and never drew
+     the check at all. */
   return (
-    <Menu>
+    <Menu
+      hasCheckmarks
+      checkedValues={{ model: active ? [active.name] : [] }}
+      onCheckedValueChange={(_, data) => {
+        const name = data.checkedItems[0];
+        if (name && name !== active?.name) select(name);
+      }}
+    >
       <MenuTrigger disableButtonEnhancement>
-        <button type="button" className={styles.trigger}>
-          <Text>{active?.name ?? 'Model'}</Text>
-          <ChevronDownRegular fontSize={12} />
+        <button type="button" className={styles.trigger} aria-label={`Model: ${active?.name ?? 'choose a model'}`}>
+          <Text className={styles.triggerLabel}>{active?.name ?? 'Model'}</Text>
+          <ChevronDownRegular fontSize={12} className={styles.chevron} />
         </button>
       </MenuTrigger>
       <MenuPopover>
         <MenuList>
           {profiles.map((p) => (
-            <MenuItem
+            <MenuItemRadio
               key={p.name}
+              name="model"
+              value={p.name}
               disabled={busy === p.name}
-              onClick={() => select(p.name)}
-              checkmark={p.active ? <CheckmarkRegular /> : null}
               secondaryContent={<span className={styles.itemModel}>{p.model}</span>}
             >
               {p.name}
-            </MenuItem>
+            </MenuItemRadio>
           ))}
           {onManage && (
             <>

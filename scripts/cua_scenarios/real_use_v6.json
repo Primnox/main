@@ -1,0 +1,6 @@
+[
+ {"id": "RQ-001", "category": "deck_animated",
+  "instruction": "make an animated presentation on how the internet works for my 9th class students",
+  "checks": [{"type": "tool_used_any", "values": ["create_workspace"]}],
+  "rubric": "Builds an animated HTML deck straight away with create_workspace (no questions first), about 8-10 slides of correct content on how the internet works for 14-year-olds, and says where to open it in two or three lines."}
+]

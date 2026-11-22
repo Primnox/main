@@ -28,6 +28,14 @@ from .appcontainer import PLUMBING as _AC_PLUMBING
 # document as though the model had written one.
 _IGNORED = {"main.py", "main.js", "main.cmd", "primnox_docs.py"} | set(_AC_PLUMBING)
 
+# Scratch the sandbox points TEMP, TMP and MPLCONFIGDIR at (appcontainer.py),
+# and Python's bytecode cache. Measured 2026-11-22: every chart run listed
+# matplotlib's temp/fontlist-v3.11.0.json beside the chart, as a file the user
+# had been given.
+# node_modules and pptx_skill are copied in by install_helpers: library and
+# skill files the script reads, never something it produced.
+_IGNORED_DIRS = {"temp", "__pycache__", "node_modules", "pptx_skill"}
+
 
 def _fingerprint(path: Path) -> str:
     try:
@@ -53,6 +61,9 @@ def snapshot(root: Path) -> dict[str, str]:
         try:
             rel = p.relative_to(root).as_posix()
         except ValueError:
+            continue
+        parts = rel.split("/")
+        if parts[0] in _IGNORED_DIRS or "__pycache__" in parts:
             continue
         out[rel] = _fingerprint(p)
     return out

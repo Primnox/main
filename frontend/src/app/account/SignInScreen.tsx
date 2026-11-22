@@ -19,15 +19,34 @@ import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 
 const useStyles = makeStyles({
+  /* The full width of the card it sits in. At a fixed 400px inside the 560px
+     card it had ~80px of empty space either side and 32px above and below,
+     so the card looked too big for what was in it. */
   panel: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'stretch',
     gap: tokens.spacingVerticalL,
-    width: 'min(400px, 100%)',
-    marginInline: 'auto',
+    width: '100%',
   },
   head: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalS },
+  /* The rail's lockup — mark and letter-spaced wordmark — so the first screen
+     anyone sees is signed the way the app is. */
+  brand: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    marginBottom: tokens.spacingVerticalL,
+    color: tokens.colorNeutralForeground1,
+  },
+  wordmark: {
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightRegular,
+    letterSpacing: '0.38em',
+    textTransform: 'uppercase',
+    userSelect: 'none',
+  },
+  title: { margin: 0 },
   lead: { color: tokens.colorNeutralForeground2 },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
@@ -37,6 +56,17 @@ const useStyles = makeStyles({
 });
 
 type Mode = 'signin' | 'signup';
+
+/* GitHub's own mark, from primer/octicons (mark-github-16.svg). Fluent ships
+   no brand icons, and a "Continue with GitHub" button without the mark looked
+   unfinished beside every other sign-in page people know. */
+function GitHubMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+    </svg>
+  );
+}
 
 /* The whole window, until someone has signed in once — the same account as
  * Primnox on the web, the same two ways in: email and password (or create an
@@ -96,11 +126,16 @@ export function SignInScreen() {
   return (
     <div className={styles.panel}>
       <div className={styles.head}>
-        <PrimnoxMark size={40} />
-        <Title2 as="h1">{mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}</Title2>
+        <div className={styles.brand} aria-hidden="true">
+          <PrimnoxMark size={28} />
+          <span className={styles.wordmark}>Primnox</span>
+        </div>
+        <Title2 as="h1" className={styles.title}>
+          {mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}
+        </Title2>
         <Body1 className={styles.lead}>
-          One account for Primnox here and on the web. You sign in once — after that Primnox opens straight into your
-          chats, even offline.
+          One account for Primnox here and on the web. Sign in once and Primnox opens straight into your chats, even
+          offline.
         </Body1>
       </div>
 
@@ -135,8 +170,13 @@ export function SignInScreen() {
       ) : (
         <>
           <form className={styles.form} onSubmit={submit} noValidate>
-            <Field label="Email" required>
+            {/* Both fields are plainly needed, so no asterisks: two red marks on
+                a two-field form were noise. `required` stays on the inputs for
+                assistive tech; the button stays off until both are filled. */}
+            <Field label="Email">
               <Input
+                size="large"
+                required
                 type="email"
                 name="email"
                 value={email}
@@ -152,10 +192,11 @@ export function SignInScreen() {
             </Field>
             <Field
               label="Password"
-              required
               hint={mode === 'signup' ? 'At least 6 characters. You’ll use it on the web too.' : undefined}
             >
               <Input
+                size="large"
+                required
                 type="password"
                 name="password"
                 value={password}
@@ -183,9 +224,10 @@ export function SignInScreen() {
             </Button>
           </form>
 
-          <Divider>or</Divider>
+          {/* strong: the default stroke is invisible on the dark card, leaving "or" floating. */}
+          <Divider appearance="strong">or</Divider>
 
-          <Button size="large" disabled={busy !== null} onClick={() => act('github', api.signinGithub)}>
+          <Button size="large" icon={<GitHubMark />} disabled={busy !== null} onClick={() => act('github', api.signinGithub)}>
             {busy === 'github' ? 'Opening your browser…' : 'Continue with GitHub'}
           </Button>
 

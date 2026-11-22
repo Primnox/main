@@ -60,7 +60,14 @@ MAX_SESSIONS = 4
 # two or three more as dialogs open and close. Beyond that the model is not
 # behind, it is talking about a different window, and rebinding a ref from
 # fifteen reads ago would be honouring a claim nobody should still trust.
-REBIND_HISTORY = 4
+#
+# 4 -> 32 on 2026-11-21. Reads are not only the model's: every verified click
+# re-reads the window, so one 8-click Calculator batch ("7 7 9 + 5 4 6 =")
+# moved the generation past 4 by its fifth click, and step 5 was refused as
+# stale against a read the model had made seconds earlier. A rebind still
+# requires the same role, name and ordinal in the current read and refuses
+# otherwise, so depth does not license a guess.
+REBIND_HISTORY = 32
 
 # How many distinct reads a session remembers for "same as read N". A task
 # reads a window a few dozen times at most; this only bounds a runaway.
@@ -200,6 +207,7 @@ class Session:
         # Reads the model has made since its last action here, for the
         # "reading without acting" note (tools/computer.py READS_BEFORE_NUDGE).
         self.reads_since_action = 0
+        self.route_note = ""
         self.log: list[dict] = []
         self.reversals: list[Reversal] = []
         self.recording: "list[dict] | None" = None

@@ -25,7 +25,7 @@ from ..storage import db
 
 now_ms = lambda: int(time.time() * 1000)
 
-KINDS = ("react", "python", "markdown", "html", "notebook", "doc", "shell")
+KINDS = ("react", "python", "node", "markdown", "html", "notebook", "doc", "shell")
 
 
 def create(

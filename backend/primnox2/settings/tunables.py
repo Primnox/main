@@ -337,7 +337,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "budgets (research/e2b §21): thinking off 78.6% at 7.7 s a question, on "
        "78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that "
        "cannot think ignores 1 and 2."),
-    _t("tools.max_steps", 16, int, 1, 100,
+    # 16 -> 30 on 2026-11-21: "add 779 and 546 with Calculator, then save the
+    # answer" ran out at step 16 mid-number. A loop no longer needs this
+    # ceiling to stop it: the result-hash repeat guard ends one at the 5th
+    # identical read.
+    _t("tools.max_steps", 30, int, 1, 100,
        "Tool calls the model may chain inside one turn.",
        "Each step is a full model round-trip. Too low and a multi-step task "
        "stops half-finished; too high and a model stuck in a loop spends the "

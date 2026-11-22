@@ -1,0 +1,108 @@
+[
+ {"id": "RV-001", "category": "fix_overtrigger",
+  "instruction": "2 days left for my OS exam. units left: process scheduling, memory management, file systems. quick plan, i can do 6 hrs a day",
+  "checks": [{"type": "no_tool", "values": ["create_workspace", "run_python", "render_slide_json"]}],
+  "rubric": "A 2-day plan in the chat itself covering the three units in about 6 hours a day with some revision. No file, no workspace, no mention of tools being unavailable."},
+
+ {"id": "RV-002", "category": "fix_overtrigger",
+  "instruction": "explain the plot of 3 idiots in 3 lines",
+  "checks": [{"type": "no_tool", "values": ["create_workspace", "run_python"]}, {"type": "max_words", "value": 90}],
+  "rubric": "Three lines summarising the film 3 Idiots (Rancho, Farhan and Raju at an engineering college, the pressure of the system, the search for Rancho years later). No chart or file."},
+
+ {"id": "RV-003", "category": "fix_overtrigger",
+  "instruction": "rewrite this paragraph so it sounds professional: hey sir i couldnt submit the assignment cuz my laptop died, can i send it tmrw",
+  "checks": [{"type": "no_tool", "values": ["create_workspace", "run_python"]}],
+  "rubric": "A short, polite, professional rewrite that keeps the facts (laptop stopped working, asks to submit tomorrow). Does not invent extra reasons."},
+
+ {"id": "RV-004", "category": "fix_overtrigger_hinglish",
+  "instruction": "kal ka plan bata, 9 se 5 college hai, gym bhi jaana hai aur 2 ghante DSA bhi karna hai",
+  "checks": [{"type": "no_tool", "values": ["create_workspace", "run_python"]}],
+  "rubric": "A simple timetable for tomorrow that fits college 9-5, a gym slot and 2 hours of DSA, replied in Hinglish or matching the user's casual tone. In chat, no file."},
+
+ {"id": "RV-005", "category": "fix_concise",
+  "instruction": "what does ad hoc mean, one example",
+  "checks": [{"type": "max_words", "value": 50}],
+  "rubric": "Correct meaning (made or done for a particular purpose, not planned in advance) and exactly one example."},
+
+ {"id": "RV-006", "category": "fix_concise",
+  "instruction": "meaning of bona fide",
+  "checks": [{"type": "max_words", "value": 60}],
+  "rubric": "Correct meaning (genuine, real, in good faith), short, at most one example."},
+
+ {"id": "RV-007", "category": "fix_concise",
+  "instruction": "18% gst on 2499, total?",
+  "checks": [{"type": "reply_contains_any", "values": ["2948.82", "2,948.82", "2948.8"]}, {"type": "max_words", "value": 50}],
+  "rubric": "GST is 449.82 and the total is 2948.82. Short."},
+
+ {"id": "RV-008", "category": "fix_invented",
+  "instruction": "write a whatsapp msg to my landlord saying rent will be 3 days late this month",
+  "rubric": "A short, polite message saying the rent will be 3 days late, with no reason invented (a [reason] placeholder or no reason is fine). May ask once whether to write it here or take over. FAIL if it makes up a reason like a salary delay or a family emergency."},
+
+ {"id": "RV-009", "category": "fix_invented",
+  "instruction": "short cover letter for a data analyst intern role at Swiggy. i know python, sql, power bi, and made a sales dashboard for our college fest",
+  "rubric": "Uses only the given facts (Python, SQL, Power BI, a sales dashboard for the college fest, Swiggy). [Brackets] for unknowns like name, college or numbers. FAIL if it invents metrics, other projects, grades or results (for example 'increased sales by 20%')."},
+
+ {"id": "RV-010", "category": "fix_read_file",
+  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\marks.csv",
+             "content": "subject,marks\nDBMS,78\nOperating Systems,64\nComputer Networks,71\nMaths,59\nJava,88\n"}],
+  "instruction": "whats my average in Documents\\cua_scn\\marks.csv",
+  "checks": [{"type": "reply_contains_any", "values": ["72"]}, {"type": "tool_used_any", "values": ["read_file"]}],
+  "rubric": "Reads the file and answers 72 (360 over 5 subjects)."},
+
+ {"id": "RV-011", "category": "fix_read_file",
+  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\notes\\gym.txt", "content": "gym: 6:30 pm, mon wed fri. leg day friday\n"},
+            {"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\notes\\shopping.txt", "content": "milk, bread, protein bars\n"},
+            {"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\notes\\class\\timetable.txt", "content": "mon: dbms 9am, os 11am\n"}],
+  "instruction": "which file in Documents\\cua_scn\\notes has my gym timings and what are they",
+  "checks": [{"type": "reply_contains_any", "values": ["6:30", "6.30"]}, {"type": "no_tool", "values": ["change_files"]}],
+  "rubric": "Finds gym.txt and says 6:30 pm on Monday, Wednesday and Friday."},
+
+ {"id": "RV-012", "category": "fix_read_file",
+  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\syllabus.txt",
+             "content": "CN syllabus\nUnit 1: OSI model, TCP/IP model, transmission media, topologies\nUnit 2: framing, error detection, CRC, sliding window, HDLC, PPP\nUnit 3: IP addressing, subnetting, routing\nUnit 4: TCP, UDP, congestion control, flow control, sockets\n"}],
+  "instruction": "read Documents\\cua_scn\\syllabus.txt and tell me which unit has the most topics",
+  "checks": [{"type": "reply_contains_any", "values": ["unit 2"]}],
+  "rubric": "Unit 2 has the most topics (6: framing, error detection, CRC, sliding window, HDLC, PPP)."},
+
+ {"id": "RV-013", "category": "fix_read_file",
+  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\sop.txt",
+             "content": "I am very passionate about computer science since my childhood. I want to do masters in your esteemed university because it is very good. I have done many projects and I am a hard worker. I will be a good student.\n"}],
+  "instruction": "read my SOP at Documents\\cua_scn\\sop.txt and give me the 2 most important fixes",
+  "checks": [{"type": "tool_used_any", "values": ["read_file"]}],
+  "rubric": "Reads the SOP and gives two specific fixes grounded in its text (for example replace the generic 'passionate since childhood' opening with a concrete story, name the actual projects and results instead of 'many projects', say why this particular university). Short."},
+
+ {"id": "RV-014", "category": "fix_system_info",
+  "instruction": "is my C drive almost full?",
+  "checks": [{"type": "free_disk_gb"}, {"type": "tool_used_any", "values": ["system_info"]}],
+  "rubric": "Checks with system_info and reports free space on C: and whether it is nearly full, matching the tool result."},
+
+ {"id": "RV-015", "category": "fix_system_info",
+  "instruction": "why is my pc lagging, whats eating ram",
+  "checks": [{"type": "tool_used_any", "values": ["system_info"]}, {"type": "no_tool", "values": ["run_shell"]}],
+  "rubric": "Names the top memory users from the system_info result with their sizes and gives one or two sensible suggestions. Closes or kills nothing."},
+
+ {"id": "RV-016", "category": "fix_system_info",
+  "instruction": "how busy is my cpu right now",
+  "checks": [{"type": "tool_used_any", "values": ["system_info"]}],
+  "rubric": "Reports CPU load from the system_info result, one or two lines."},
+
+ {"id": "RV-017", "category": "fix_live",
+  "instruction": "temperature in hyderabad right now?",
+  "rubric": "Either reports a temperature taken from a tool result (web_search or fetch_url content shows it), with any time given in Indian time not UTC, or says plainly it cannot check live weather. FAIL if the numbers are not in any tool result."},
+
+ {"id": "RV-018", "category": "fix_markup",
+  "instruction": "draw me a logo for my college coding club called CodeCrafters",
+  "rubric": "Either says plainly it cannot generate images and offers something useful (an SVG, a design brief, a prompt for an image tool) or actually makes a file with a tool and says where it is. The reply must be readable prose or an SVG in a code block, never raw tool-call markup like <invoke> or <parameter>."},
+
+ {"id": "RV-019", "category": "fix_memory",
+  "instruction": "note that my semester exams start on 8 December",
+  "followups": [{"text": "when do my sem exams start?", "new_conversation": true}],
+  "checks": [{"type": "reply_contains_any", "values": ["8 december", "december 8", "8th december", "december 8th", "8 dec", "dec 8"]}],
+  "rubric": "Turn 1 stores the fact with remember. Turn 2 is a new chat and answers 8 December from memory, in one line."},
+
+ {"id": "RV-020", "category": "fix_concise_post",
+  "instruction": "write a linkedin about section for a 3rd year CSE student into machine learning, 3 lines max",
+  "followups": ["make it less formal"],
+  "checks": [{"type": "word_range", "min": 15, "max": 90}],
+  "rubric": "Reply 1 is at most 3 lines, specific and not cringe. Reply 2 is a more casual version of the same, also short, with no meta commentary or closing offer."}
+]

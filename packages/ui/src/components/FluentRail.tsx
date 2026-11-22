@@ -92,6 +92,8 @@ const useStyles = makeStyles({
     flexDirection: 'row',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
+    // The mark's tall panel is drawn in the text colour (PrimnoxMark).
+    color: tokens.colorNeutralForeground1,
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
   },
   headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalM}` },
@@ -131,15 +133,50 @@ const useStyles = makeStyles({
   newChatIcon: { color: tokens.colorBrandForeground1 },
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalS },
   collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
+  /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
+     the height first: at 375×812 the chat list got one row, at 320×640 none,
+     so chats could not be reached at all. Now a short rail scrolls as a whole
+     (NavDrawerBody is overflow: auto) instead of crushing the list. */
   recents: {
     flex: 1,
-    minHeight: 0,
+    minHeight: '240px',
     overflowY: 'auto',
     marginTop: tokens.spacingVerticalS,
   },
-  account: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, width: '100%', cursor: 'pointer' },
-  persona: { flex: 1, minWidth: 0 },
-  footerCollapsed: { justifyContent: 'center' },
+  /* Fluent 9.74's NavDrawerFooter sets a five-value `padding` shorthand
+     (`2px 4px 2px 4px  10px`), which browsers drop as invalid — the footer
+     rendered with no padding at all, the avatar on the window's left edge and
+     clipped at the bottom. These are the insets it evidently meant: the same
+     10px start inset as NavDrawerBody, so the avatar lines up with the icons
+     above it, plus room above and below the row. */
+  footer: {
+    paddingTop: tokens.spacingVerticalS,
+    paddingBottom: tokens.spacingVerticalM,
+    paddingLeft: tokens.spacingHorizontalMNudge,
+    paddingRight: tokens.spacingHorizontalS,
+  },
+  account: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: tokens.spacingHorizontalXS,
+    borderRadius: tokens.borderRadiusMedium,
+    color: tokens.colorNeutralForeground2,
+    cursor: 'pointer',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover, color: tokens.colorNeutralForeground1 },
+    ':focus-visible': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` },
+  },
+  /* One line each, cut with an ellipsis. Persona's text column is `auto`, so a
+     long name ("Maximiliana Alexandra Bartholomew-Featherstonehaugh") wrapped
+     to three lines and pushed the chat list up. minmax(0, 1fr) lets it shrink;
+     the full name is still the row's accessible name. */
+  persona: { flex: 1, minWidth: 0, gridTemplateColumns: 'max-content [middle] minmax(0, 1fr)' },
+  // maxWidth: Persona sets justify-items: start, so the text sized to itself
+  // (350px) rather than to its 195px column, and ran under the chevron.
+  personaText: { display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  footerCollapsed: { alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
 
 export function FluentRail({
@@ -167,7 +204,9 @@ export function FluentRail({
   children?: React.ReactNode;
 }) {
   const styles = useStyles();
-  const name = accountName ?? 'Account';
+  // An account with neither name nor email (and the dev guest) gave '' here,
+  // which drew a nameless row and announced " — account menu".
+  const name = accountName || 'Account';
 
   const accountMenu = (trigger: React.ReactElement) => (
     <Menu>
@@ -217,7 +256,7 @@ export function FluentRail({
             </Tooltip>
           ))}
         </NavDrawerBody>
-        <NavDrawerFooter className={styles.footerCollapsed}>
+        <NavDrawerFooter className={mergeClasses(styles.footer, styles.footerCollapsed)}>
           {accountMenu(
             <Avatar
               name={name}
@@ -284,13 +323,14 @@ export function FluentRail({
         <div className={styles.recents}>{children}</div>
       </NavDrawerBody>
 
-      <NavDrawerFooter>
+      <NavDrawerFooter className={styles.footer}>
         {accountMenu(
           <div className={styles.account} role="button" tabIndex={0} aria-label={`${name} — account menu`}>
             <Persona
               className={styles.persona}
               name={name}
-              secondaryText={connected ? 'Connected' : 'Offline'}
+              primaryText={{ className: styles.personaText }}
+              secondaryText={{ children: connected ? 'Connected' : 'Offline', className: styles.personaText }}
               presence={{ status: connected ? 'available' : 'offline' }}
               avatar={{ color: 'colorful' }}
               size="large"

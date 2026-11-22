@@ -156,7 +156,11 @@ def _run_appcontainer(directory, runtime, manifest, on_stdout, on_stderr,
         cancelled=bool(raw.get("cancelled")),
         error=("execution exceeded its declared disk limit of "
                f"{manifest.disk_mb}MB and was stopped"
-               if raw.get("disk_exceeded") else None),
+               if raw.get("disk_exceeded") else
+               "stopped: no CPU use and no output for 60 s, so it was blocked, not "
+               "working. Inside the sandbox it cannot see your processes, services "
+               "or other apps; for windows and running programs use list_windows"
+               if raw.get("hung") else None),
         duration_ms=raw.get("duration_ms", int((time.time() - started) * 1000)),
     )
 

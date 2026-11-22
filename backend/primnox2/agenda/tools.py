@@ -75,12 +75,20 @@ def _add(args: dict, ctx: ToolContext) -> dict:
         )
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was added."}
-    return {"status": "success", "summary": f"added {event['title']}", "output": "Added to the Primnox calendar:\n" + _fmt(event)}
+    # Primnox shows no alert when an event starts (measured 2026-11-22: "remind
+    # me to submit my assignment at 9pm" became a silent calendar entry and the
+    # reply implied a reminder). Said in the result so the reply says it too.
+    return {"status": "success", "summary": f"added {event['title']}",
+            "output": "Added to the Primnox calendar:\n" + _fmt(event)
+                      + "\nPrimnox does not pop up an alert when it starts. If the user wanted a reminder, "
+                        "tell them it is on the calendar but will not alert them, so they should set a phone "
+                        "or Windows Clock alarm too."}
 
 
 register(ToolSpec(
     name="calendar_add", danger=LOW, persistent=True, handler=_add,
-    description="Add an event to the Primnox calendar. Times without an offset are the user's local time.",
+    description=("Add an event to the Primnox calendar. Times without an offset are the user's local time. "
+                 "It is a calendar entry, not an alarm: nothing alerts the user when it starts."),
     parameters={
         "title": {"type": "string", "required": True},
         "start": {"type": "string", "required": True,

@@ -23,6 +23,7 @@ import {
 import {
   Archive20Regular,
   ArchiveRegular,
+  ArrowClockwiseRegular,
   ChevronDownRegular,
   ChevronRightRegular,
   DeleteRegular,
@@ -40,6 +41,7 @@ import {
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { NameDialog } from './NameDialog';
+import { OverflowText } from './OverflowTooltip';
 
 const useStyles = makeStyles({
   /* No horizontal padding of its own: the drawer body already insets its
@@ -120,6 +122,9 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXS} 0`,
   },
   convoCell: { display: 'flex', flex: 'none', alignItems: 'center' },
+  // The chat's title is quoted in the dialog; an unbroken one ran out of it.
+  dialogText: { overflowWrap: 'anywhere' },
+  listError: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalXXS },
   empty: {
     padding: tokens.spacingHorizontalS,
     color: tokens.colorNeutralForeground3,
@@ -261,7 +266,7 @@ export function RecentsPanel({
             <button type="button" className={styles.folderToggle} onClick={() => toggleFolder(f.id)} aria-expanded={open}>
               {open ? <ChevronDownRegular fontSize={12} /> : <ChevronRightRegular fontSize={12} />}
               <FolderRegular fontSize={16} />
-              <span className={styles.folderName}>{f.name}</span>
+              <OverflowText className={styles.folderName} text={f.name} positioning="after" />
               <span className={styles.folderCount}>{rows.length}</span>
             </button>
             {open && (
@@ -294,6 +299,16 @@ export function RecentsPanel({
       ))}
 
       {loaded && filtered.length === 0 && <Text className={styles.empty}>Nothing yet</Text>}
+      {/* The list never arrived. The rail used to sit blank under "Chats",
+          indistinguishable from still loading. */}
+      {!loaded && chat.listError && (
+        <div className={styles.listError} role="alert">
+          <Text className={styles.empty}>Couldn't load your chats.</Text>
+          <Button size="small" appearance="subtle" icon={<ArrowClockwiseRegular />} onClick={() => chat.refreshList().catch(() => undefined)}>
+            Try again
+          </Button>
+        </div>
+      )}
       <ArchivedChatsDialog
         open={archivedOpen}
         onClose={() => setArchivedOpen(false)}
@@ -321,7 +336,7 @@ export function RecentsPanel({
         <DialogSurface>
           <DialogBody>
             <DialogTitle>Delete this chat?</DialogTitle>
-            <DialogContent>
+            <DialogContent className={styles.dialogText}>
               "{deleting?.title}" and its messages will be deleted permanently. Files it produced stay in the Library. To
               hide it but keep it, archive it instead.
             </DialogContent>
@@ -375,9 +390,9 @@ function ConvoList({
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
-          <span role="gridcell" className={styles.convoTitle} dir="auto">
+          <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={c.title} positioning="after">
             {c.incognito ? <EyeOffRegular fontSize={12} /> : null} {c.title}
-          </span>
+          </OverflowText>
           <span role="gridcell" className={styles.convoCell}>
             <RowMenu conversation={c} actions={actions} />
           </span>

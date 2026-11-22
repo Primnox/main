@@ -191,7 +191,29 @@ def select(element: tree.Element) -> str:
             f"{element.role} {element.name!r} can't be selected on its own — it supports "
             f"{', '.join(element.patterns) or 'no actions'}. Click it normally instead.")
     _run(element, lambda c: c.GetSelectionItemPattern().Select())
+    _confirm_selected(element)
     return f"selected {element.role} {element.name!r}"
+
+
+def _is_selected(element: tree.Element) -> "bool | None":
+    """The element's selected state read fresh, or None when it can't be read."""
+    try:
+        return bool(element.control.GetSelectionItemPattern().IsSelected)
+    except Exception:
+        return None
+
+
+def _confirm_selected(element: tree.Element) -> None:
+    """A select is a request, not proof. Firefox, for one, ignores a background
+    click on its tab strip, and the driver still reports the click as delivered —
+    which is how "selected 'Gmail'" was reported while the window kept showing
+    another tab."""
+    if _is_selected(element) is False:
+        raise ActionFailed(
+            f"The select reached {element.role} {element.name!r}, but it is still not "
+            "selected — the application ignored it. Nothing changed. For a browser "
+            "tab, use press_keys (ctrl+tab, or ctrl+<tab number>) and read the window "
+            "to confirm; otherwise click it with take_focus.")
 
 
 def invoke(element: tree.Element) -> str:
@@ -221,6 +243,7 @@ def invoke(element: tree.Element) -> str:
 
     if "select" in element.patterns:
         _run(element, lambda c: c.GetSelectionItemPattern().Select())
+        _confirm_selected(element)
         return f"selected {element.name!r}"
 
     if "expand" in element.patterns:
@@ -579,6 +602,14 @@ def press_keys(target: targets.Target, keys: list[str], *,
                 + ", ".join(sorted(VK)))
         codes.append(code)
 
+    # take_focus is a request for the foreground, not only a fallback for when
+    # the background is refused. Measured 2026-11-21 (CUA-013): ctrl+l on Arc
+    # with take_focus=true was still delivered in the background, which a
+    # Chromium window drops, and the result then said "sent ... in the
+    # background" next to a verifier saying the window was in front.
+    if take_focus:
+        return _press_focused(target, names, modifiers, codes)
+
     # A run of plain keys is typed in order — "482" or "4 8 2" into a
     # calculator, which has no text field to write into. One key per call cost
     # a model-round-trip per digit and ran turns out of steps.
@@ -613,8 +644,6 @@ def press_keys(target: targets.Target, keys: list[str], *,
         # elevated process, which an unelevated one may not share input state
         # with. Falling back to the foreground is a real interruption, so it
         # happens only when it was authorised in advance.
-        if take_focus:
-            return _press_focused(target, names, modifiers, code)
         raise
 
 
@@ -727,8 +756,12 @@ def _press_background(target: targets.Target, names: list[str],
 
 
 def _press_focused(target: targets.Target, names: list[str],
-                   modifiers: list[str], code: int) -> str:
-    """The foreground path. Announced, deliberate, and restored afterwards."""
+                   modifiers: list[str], codes: list[int]) -> str:
+    """The foreground path. Announced, deliberate, and restored afterwards.
+
+    `codes` are the non-modifier keys, pressed in order while the modifiers
+    (if any) are held.
+    """
     previous = win32gui.GetForegroundWindow()
     bring_to_front(target.hwnd)
     if win32gui.GetForegroundWindow() != target.hwnd:
@@ -737,17 +770,18 @@ def _press_focused(target: targets.Target, names: list[str],
             "sent — sending them now would have delivered them to whatever "
             "window is actually focused.")
 
-    codes = [VK[m] for m in modifiers]
+    held = [VK[m] for m in modifiers]
     try:
-        for modifier in codes:
+        for modifier in held:
             win32api.keybd_event(modifier, 0, 0, 0)
-        win32api.keybd_event(code, 0, 0, 0)
-        win32api.keybd_event(code, 0, win32con.KEYEVENTF_KEYUP, 0)
+        for code in codes:
+            win32api.keybd_event(code, 0, 0, 0)
+            win32api.keybd_event(code, 0, win32con.KEYEVENTF_KEYUP, 0)
     finally:
         # Released in reverse, and in a finally: a modifier left logically
         # down survives this process and makes the user's next click a
         # ctrl-click, which is a genuinely confusing thing to leave behind.
-        for modifier in reversed(codes):
+        for modifier in reversed(held):
             win32api.keybd_event(modifier, 0, win32con.KEYEVENTF_KEYUP, 0)
 
     time.sleep(0.1)

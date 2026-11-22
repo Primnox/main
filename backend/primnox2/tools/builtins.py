@@ -73,8 +73,13 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str) -> dict:
             # in the sandbox, so "~/Desktop/PrimnoxTest/alpha.txt" is a folder
             # named `~` in the sandbox's own directory. Measured through the
             # app: the reply told the user the folder was on their Desktop.
+            # And where the user DOES find it: sandbox files are registered as
+            # assets and shown as links on this run's card (manager.
+            # _register_artifacts). Measured 2026-11-22: a chart and a deck were
+            # reported by bare filename, which the user cannot locate.
             summary += (", created in the sandbox's own folder, not on the user's "
-                        f"computer: {', '.join(created[:5])}")
+                        f"computer: {', '.join(created[:5])}. The user opens it by clicking its "
+                        "name on this run's card in the chat; say so")
     else:
         code = result.get("exit_code")
         # Windows reports exit codes as unsigned DWORDs: -1 arrives as
@@ -123,6 +128,43 @@ register(ToolSpec(
     manifest=sandbox_permissions.manifest_for("python", sandbox_permissions.SAFE),
     persistent=True,
     handler=lambda args, ctx: _execute_code("python", args["code"], ctx, sandbox_permissions.SAFE),
+))
+
+def _run_workspace_script(args: dict, ctx: ToolContext) -> dict:
+    """Run a Python or Node file kept in a workspace. A deck or chart script
+    lives in a workspace so it can be edited and run again, instead of rebuilt
+    from memory (measured 2026-11-22: a "change slide 3" turn rewrote two other
+    slides). Node because the pptx skill builds decks with pptxgenjs."""
+    ws = workspaces.get(args.get("workspace_id") or "")
+    if ws is None:
+        return {"status": "error", "summary": "no such workspace", "output": ""}
+    files = ws.get("files") or {}
+    scripts = [p for p in files if p.endswith((".py", ".js"))]
+    path = args.get("file") or (scripts[0] if len(scripts) == 1 else "")
+    if path not in files:
+        msg = (f"Say which file to run with file; this workspace has {', '.join(files) or 'no files'}."
+               if not path else f"There is no {path!r} in this workspace; it has {', '.join(files)}.")
+        return {"status": "error", "summary": "which file?", "output": msg}
+    runtime = "node" if path.endswith(".js") else "python"
+    result = _execute_code(runtime, files[path], ctx, sandbox_permissions.SAFE)
+    result["summary"] = f"{path} (v{ws['version']}): {result['summary']}"
+    return result
+
+
+register(ToolSpec(
+    name="run_workspace_script",
+    description=("Run a Python (.py) or Node (.js) script you stored in a workspace, in the same sandbox as run_python. "
+                 "Use it for a deck or chart you may change later: keep the script in a workspace, "
+                 "run it with this, and after update_workspace edits run it again."),
+    parameters={
+        "workspace_id": {"type": "string", "required": True, "description": "The workspace holding the script."},
+        "file": {"type": "string", "required": False,
+                 "description": "Which .py or .js file; can be left out when there is only one."},
+    },
+    danger=MEDIUM,
+    manifest=sandbox_permissions.manifest_for("python", sandbox_permissions.SAFE),
+    persistent=True,
+    handler=_run_workspace_script,
 ))
 
 register(ToolSpec(
@@ -756,6 +798,12 @@ register(ToolSpec(
 
 
 # ── Asking ───────────────────────────────────────────────────────────────────
+# A question nobody answered is not licence to guess: the action that depended
+# on it must wait, or the guess is indistinguishable from an instruction.
+_NO_ANSWER = ("No answer was given. Do not perform the action that depended on "
+              "it; tell the user what you need to know and stop.")
+
+
 def _ask_user(args: dict, ctx: ToolContext) -> dict:
     """Put a question to the user and wait for the answer.
 
@@ -808,9 +856,8 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
         return {"status": "error", "summary": "cancelled",
                 "output": "The turn was cancelled while waiting."}
     if choice == ANSWER_TIMEOUT:
-        return {"status": "success", "summary": "no answer",
-                "output": "Nobody answered. Proceed with your best judgement "
-                          "and SAY which assumption you made."}
+        return {"status": "error", "summary": "no answer",
+                "output": _NO_ANSWER}
     if choice == ANSWER_UNCLEAR:
         return {"status": "success", "summary": "none of these",
                 "output": "The user rejected all the options. Do not pick one "
@@ -819,9 +866,8 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
 
     picked = next((o["label"] for o in options if o["id"] == choice), None)
     if picked is None:
-        return {"status": "success", "summary": "no usable answer",
-                "output": "No recognisable answer came back. Proceed with your "
-                          "best judgement and say what you assumed."}
+        return {"status": "error", "summary": "no usable answer",
+                "output": _NO_ANSWER}
     return {"status": "success", "summary": f"answered: {picked}",
             "output": f"The user chose: {picked}"}
 
@@ -833,7 +879,12 @@ register(ToolSpec(
                  "readings of the request is right, whether to overwrite. "
                  "Prefer this over guessing: a guess you write down is "
                  "indistinguishable from an instruction they gave you. Do NOT "
-                 "use it for things you can find out with another tool."),
+                 "use it for things you can find out with another tool. Put "
+                 "the question in a reply of its own: if one answer would "
+                 "change another question, ask separately, and any action "
+                 "that depends on the answer goes in a LATER reply, after "
+                 "you have it. Prefer deciding low-stakes questions "
+                 "yourself."),
     parameters={
         "question": {"type": "string", "required": True,
                      "description": "One specific question, in plain words."},
@@ -951,7 +1002,7 @@ register(ToolSpec(
                  "read_workspace — read_asset is for the user's own uploads."),
     parameters={
         "kind": {"type": "string", "required": True,
-                 "description": "react | python | markdown | html | notebook | doc | shell"},
+                 "description": "react | python | node | markdown | html | notebook | doc | shell"},
         "title": {"type": "string", "required": True, "description": "A short name."},
         "files": {"type": "object", "required": True,
                   "description": 'JSON object mapping path to file content.'},
@@ -982,22 +1033,72 @@ def _read_workspace(args: dict, ctx: ToolContext) -> dict:
     if not files:
         return {"status": "error", "summary": "empty",
                 "output": "This workspace has no files."}
-    body = "\n\n".join(f"--- {path} ---\n{content}" for path, content in files.items())
+    path = (args.get("path") or "").strip()
+    if path and path not in files:
+        msg = f"There is no {path!r}; this workspace has {', '.join(files)}."
+        return {"status": "error", "summary": "no such file", "output": msg}
+    # Paged like Hermes Agent's read_file, not clipped. Clipped at 2,000
+    # characters with a note pointing at an asset that was never stored, an
+    # 18,000-character slide deck could not be edited: the model saw only the
+    # top of it, searched four times for the "asset", and gave up (2026-11-22).
+    find = (args.get("find") or "").strip().lower()
+    start = max(1, int(args.get("start_line") or 1))
+    parts, used, more = [], 0, ""
+    for name in ([path] if path else list(files)):
+        lines = files[name].splitlines()
+        head = f"--- {name} --- v{ws['version']}, {len(lines)} lines (the numbers are not part of the file)"
+        if find:
+            hits = [i for i, line in enumerate(lines) if find in line.lower()]
+            if not hits:
+                parts.append(f"{head}\nno line contains {args.get('find')!r}")
+                continue
+            show = sorted({j for i in hits[:6] for j in range(max(0, i - _WS_BEFORE), min(len(lines), i + _WS_AFTER))})
+            rows, last = [], None
+            for j in show:
+                if last is not None and j != last + 1:
+                    rows.append("  …")
+                rows.append(f"{j + 1:>5}| {lines[j]}")
+                last = j
+            parts.append(head + "\n" + "\n".join(rows))
+            continue
+        first = start if path else 1
+        rows = []
+        for n in range(first, len(lines) + 1):
+            row = f"{n:>5}| {lines[n - 1]}"
+            if used + len(row) > _WS_READ_CHARS:
+                more = (f"\n… stopped at line {n - 1} of {name}; read on with path={name!r} "
+                        f"start_line={n}, or jump to a part with find.")
+                break
+            rows.append(row)
+            used += len(row) + 1
+        parts.append(head + "\n" + "\n".join(rows))
+        if more:
+            break
     return {"status": "success",
             "summary": f'v{ws["version"]}: {len(files)} file(s)',
-            "output": _clip(body)}
+            "output": "\n\n".join(parts) + more}
+
+
+_WS_READ_CHARS = 24_000
+_WS_BEFORE, _WS_AFTER = 8, 40
 
 
 register(ToolSpec(
     name="read_workspace",
     description=("Read back the current content of a workspace YOU created "
-                 "or edited, by the workspace id you were given. Use this "
-                 "to check what you wrote, or before answering a question "
-                 "about it — do not rely on remembering it. read_asset is a "
-                 "different tool, for documents the USER uploaded."),
+                 "or edited, by the workspace id you were given, as numbered "
+                 "lines. Use this to check what you wrote, or before editing "
+                 "part of it — do not rely on remembering it. For one part of "
+                 "a long file (a slide, a function), pass path and find. "
+                 "read_asset is a different tool, for documents the USER uploaded."),
     parameters={
         "workspace_id": {"type": "string", "required": True,
                          "description": "The workspace id, from create_workspace or update_workspace."},
+        "path": {"type": "string", "required": False, "description": "One file, e.g. index.html."},
+        "find": {"type": "string", "required": False,
+                 "description": "Show only the lines around this text, e.g. a slide's title."},
+        "start_line": {"type": "integer", "required": False,
+                       "description": "Line to start from, to read on in a long file."},
     },
     danger=LOW,
     handler=_read_workspace,
@@ -1005,12 +1106,46 @@ register(ToolSpec(
 
 
 def _update_workspace(args: dict, ctx: ToolContext) -> dict:
-    files = args["files"]
+    from . import patching
+
+    files = args.get("files") or {}
     if isinstance(files, str):
         try:
             files = json.loads(files)
         except json.JSONDecodeError:
             return {"status": "error", "summary": "files must be a JSON object", "output": ""}
+    edits = args.get("edits") or []
+    if isinstance(edits, str):
+        try:
+            edits = json.loads(edits)
+        except json.JSONDecodeError:
+            return {"status": "error", "summary": "edits must be a JSON array", "output": ""}
+    if isinstance(edits, dict):
+        edits = [edits]
+    if not files and not edits:
+        return {"status": "error", "summary": "nothing to change",
+                "output": "Send edits (find-and-replace on one part) or files (whole new content)."}
+    if edits:
+        # Applied to the CURRENT version, in order, so a later edit sees an
+        # earlier one; a file also sent whole in `files` is edited on top of it.
+        current = (workspaces.get(args["workspace_id"]) or {}).get("files")
+        if current is None:
+            return {"status": "error", "summary": "no such workspace", "output": ""}
+        files = dict(files)
+        for i, edit in enumerate(edits, 1):
+            if not isinstance(edit, dict):
+                return {"status": "error", "summary": f"edit {i} is not an object", "output": ""}
+            path = edit.get("path") or (next(iter(current)) if len(current) == 1 else "")
+            text = files.get(path, current.get(path))
+            if text is None:
+                msg = f"edit {i}: no file {path!r} in this workspace; it has {', '.join(current)}."
+                return {"status": "error", "summary": msg, "output": msg}
+            try:
+                files[path], _ = patching.apply(text, str(edit.get("old") or ""), str(edit.get("new") or ""),
+                                                bool(edit.get("replace_all")))
+            except patching.EditError as exc:
+                msg = f"edit {i} on {path}: {exc} Nothing was changed."
+                return {"status": "error", "summary": f"edit {i} did not apply", "output": msg}
     try:
         res = workspaces.update(
             args["workspace_id"], files, turn_id=ctx.turn_id,
@@ -1029,15 +1164,20 @@ def _update_workspace(args: dict, ctx: ToolContext) -> dict:
 register(ToolSpec(
     name="update_workspace",
     description=("Change a workspace that ALREADY exists, by the id you were "
-                 "given. Send only the files you are changing — the rest "
-                 "carry forward. If you have no workspace id, there is "
-                 "nothing to update: use create_workspace. Not sure what is "
-                 "in it right now, or don't trust your memory of the id? "
-                 "Use read_workspace first."),
+                 "given. To change one part (a slide, a paragraph, a function), "
+                 "send edits: each replaces an exact piece of the current text, "
+                 "so everything else stays as it was. Send whole files only for "
+                 "a rewrite. If you have no workspace id, there is nothing to "
+                 "update: use create_workspace. Read it first with "
+                 "read_workspace so old is copied exactly."),
     parameters={
         "workspace_id": {"type": "string", "required": True, "description": "Workspace to edit."},
-        "files": {"type": "object", "required": True,
-                  "description": "JSON object of path → new content, for changed files only."},
+        "edits": {"type": "array", "required": False,
+                  "description": ('Find-and-replace edits, in order: [{"path": "index.html", '
+                                  '"old": "exact current text", "new": "replacement"}]. old must '
+                                  'match one place; add surrounding lines if it is not unique.')},
+        "files": {"type": "object", "required": False,
+                  "description": "JSON object of path → whole new content, for rewritten files only."},
         "summary": {"type": "string", "required": False, "description": "What changed."},
     },
     danger=LOW,

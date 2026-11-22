@@ -9,6 +9,7 @@ five concurrent model streams.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import queue
@@ -392,6 +393,10 @@ class Scheduler:
             return
 
         visible_total: list[str] = []
+        # Each model call's own prose. The closing reply is the LAST step's,
+        # not the join of all of them: a step that says "Done, X" beside a tool
+        # call followed by a final step that says "Done, X" showed it twice.
+        step_prose: list[str] = []
         # The same stream BEFORE the tool-block filter ran over it. Kept
         # because "nothing to show" has two causes that need different words:
         # a provider that sent no text at all, and a model that sent only
@@ -413,6 +418,7 @@ class Scheduler:
         # identical documents) and the same run_python eight, until the step
         # limit ended a turn that had done its work on the first call.
         seen_calls: dict[str, dict] = {}
+        failing_streak: dict[str, int] = {}
         blocked_repeats = 0
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
@@ -479,6 +485,7 @@ class Scheduler:
             if stopped:
                 return
             raw_total.append(reply)
+            step_prose.append("".join(visible_total[shown_before:]))
 
             # A tool call about to be dispatched can rehydrate against exactly
             # what THIS step scrubbed — never a previous step's or a foreign
@@ -505,7 +512,14 @@ class Scheduler:
                 bus.emit("plan.proposed", {"plan": plan},
                          conversation_id=conversation_id, turn_id=turn_id)
 
-            call = tools.parse_call(reply)
+            calls = tools.parse_calls(reply)
+            # A question and an action in one reply: the action depends on the
+            # answer, so only the question runs and the rest is reported back.
+            ask = next((c for c in calls
+                        if c["name"] == "ask_user" and not c.get("malformed")), None)
+            call = ask if ask is not None else (calls[0] if calls else None)
+            skipped_for_answer = ([c["name"] for c in calls if c is not ask]
+                                  if ask is not None else [])
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -523,6 +537,7 @@ class Scheduler:
                     # to do it or to say plainly that it was not done.
                     claim_challenged = True
                     del visible_total[shown_before:]
+                    step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
                                      f'[check] You said "{claim}", but no tool did that '
@@ -591,6 +606,14 @@ class Scheduler:
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
             result = tools.execute(call["name"], call["arguments"], ctx)
+            if skipped_for_answer:
+                result = dict(result)
+                result["output"] = ((result.get("output") or "") + "\n\nskipped: "
+                                    + ", ".join(skipped_for_answer)
+                                    + " - depends on the user's answer, call again after it").strip()
+            fingerprint = _result_fingerprint(result, earlier)
+            streak = (earlier.get("streak", 1) + 1
+                      if earlier is not None and earlier.get("hash") == fingerprint else 1)
             if call["name"] in _DESKTOP_TOOLS:
                 used_desktop = True
             if call["name"] in _SCREEN_ACTIONS and result.get("status", "success") == "success":
@@ -604,7 +627,24 @@ class Scheduler:
                 if call["name"] in _AGENDA_ACTIONS:
                     changed_agenda = True
             seen_calls[key] = {"status": result.get("status", "success"),
-                               "summary": result.get("summary", "")}
+                               "summary": result.get("summary", ""),
+                               "hash": fingerprint, "streak": streak}
+            if call["name"] in _OBSERVING and streak >= _REPEAT_END_AT:
+                # The same read, with the same answer, five times over: the
+                # model is circling, not looking.
+                ended_early = "repeating"
+                break
+            # The same tool failing again and again with DIFFERENT arguments
+            # slips past the identical-call guard above. Measured 2026-11-21:
+            # list_folder refused 19 times in a row ("outside the folders I can
+            # read"), each on a new path, until the step limit.
+            if result.get("status") == "error":
+                failing_streak[call["name"]] = failing_streak.get(call["name"], 0) + 1
+            else:
+                failing_streak.pop(call["name"], None)
+            if failing_streak.get(call["name"], 0) >= _FAIL_END_AT:
+                ended_early = "repeating"
+                break
             if call["name"] in _CODE_TOOLS:
                 sandbox_made += (result.get("changes") or {}).get("created") or []
 
@@ -645,6 +685,21 @@ class Scheduler:
                     messages[0]["content"] = _splice_preamble(messages[0]["content"], preamble, new_preamble)
                     preamble = new_preamble
 
+            # An unchanged read goes back as a stub: the model already holds the
+            # full text and refs from the earlier copy, and resending a
+            # window's whole tree is what made the loop expensive.
+            sent = result
+            if call["name"] == "read_window" and streak >= 2:
+                sent = dict(result)
+                sent["output"] = _UNCHANGED_STUB
+            sent_text = tools.format_result(sent, reading=call["name"] in READING_TOOLS,
+                                            request=payload["text"])
+            if call["name"] in _OBSERVING and streak >= _REPEAT_NOTE_AT:
+                sent_text += "\n\n" + _UNCHANGED_NOTE
+            if failing_streak.get(call["name"], 0) >= _FAIL_NOTE_AT:
+                sent_text += (f"\n\n{call['name']} has now failed {failing_streak[call['name']]} "
+                              "times in a row. Trying more variations will not help: answer "
+                              "the user with what failed and why, or use a different tool.")
             messages.append({"role": "assistant", "content": reply})
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
@@ -662,10 +717,7 @@ class Scheduler:
             # that growing.
             messages.append({
                 "role": "user",
-                "content": ledger.record(
-                    tools.format_result(result, reading=call["name"] in READING_TOOLS,
-                                        request=payload["text"]),
-                    result, whole=_sent_whole(call["name"])),
+                "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"])),
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -679,19 +731,21 @@ class Scheduler:
                 visible_total.append("\n\n")
                 bus.emit("token", {"text": "\n\n"},
                          conversation_id=conversation_id, turn_id=turn_id)
+            shown_before_wrap = len(visible_total)
             reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                messages, visible_total, totals,
                                                model_profile=payload.get("model_profile"))
             if stopped:
                 return
             raw_total.append(reply)
+            step_prose.append("".join(visible_total[shown_before_wrap:]))
 
         if ledger.compacted:
             _routing_log.debug("turn %s compacted %s (%d stored but sent whole)",
                                turn_id, ", ".join(ledger.compacted),
                                ledger.stored_but_sent_whole)
 
-        final = _strip_breadcrumbs("".join(visible_total)).strip()
+        final = _final_reply(step_prose)
         if not final and ended_early:
             message = {
                 "step_limit": f"Stopped after {max_steps} tool steps without an answer. "
@@ -896,11 +950,16 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
             return not self._cancelled(job["id"])
 
+        # Later steps stay on whoever answered step 1. Passed only when set,
+        # so the first step keeps the call shape test fakes expect.
+        pinned = (totals or {}).get("model_profile")
+        pin_kwargs = {"pin_label": pinned} if pinned else {}
         try:
             for token in gateway.stream_completion(messages, usage=usage, scrub_map=scrub_map,
                                                     on_thinking=on_thinking, route=route,
                                                     override_profile=model_profile,
-                                                    on_wait=on_wait):
+                                                    on_wait=on_wait,
+                                                    **pin_kwargs):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.
@@ -954,6 +1013,9 @@ class Scheduler:
                     if route[-1].get("local") is not None:
                         totals["local"] = bool(route[-1]["local"]) and totals.get("local", True)
             if len(route) > 1:
+                notice = gateway.failover_notice(route)
+                if notice:
+                    turns.add_notice(turn_id, "model_fallback", notice)
                 # Only when something actually failed over. Logging the route
                 # on every successful turn would bury the turns that did.
                 _routing_log.warning(
@@ -1046,6 +1108,49 @@ def _repeat_is_pointless(name: str, earlier: dict) -> bool:
     repeated — the thing it reads can have changed in between.
     """
     return earlier["status"] == "error" or name not in _OBSERVING
+
+
+# Identical call, arguments AND result, counted in a row. Hermes's guard,
+# which keys on the result so re-reading a window that changed is not a repeat.
+_REPEAT_NOTE_AT = 3
+_REPEAT_END_AT = 5
+# Same tool, any arguments, failing back to back.
+_FAIL_NOTE_AT = 3
+_FAIL_END_AT = 6
+_UNCHANGED_NOTE = ("[tool note] the screen is unchanged since your last read; "
+                   "act or answer. Reading it again will show the same thing.")
+_UNCHANGED_STUB = ("[unchanged: identical to your previous read_window result for "
+                   "these arguments; the refs above are still current]")
+_SAME_AS_READ = re.compile(r"\b(?:the )?same as read \d+[^.\n]*[.\n]?", re.I)
+_READS_IN_A_ROW = re.compile(r"\u2014 that is \d+ reads in a row[^\n]*")
+
+
+def _result_fingerprint(result: dict, earlier: "dict | None") -> str:
+    """A hash of what a call returned, blind to the counters a repeat adds.
+
+    `read_window` says "the same as read 3" itself when nothing changed, and
+    that sentence (and the running count of reads) differs every time, so it
+    is cut out before hashing; when it is present the result is by definition
+    the previous one."""
+    summary = result.get("summary") or ""
+    if earlier is not None and _SAME_AS_READ.search(summary):
+        return earlier.get("hash") or ""
+    text = _READS_IN_A_ROW.sub("", summary) + "\n" + (result.get("output") or "")
+    text = _SAME_AS_READ.sub("", text)
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+def _final_reply(step_prose: list[str]) -> str:
+    """The closing reply: the last step that wrote anything.
+
+    Earlier steps' prose came out beside tool calls and is interim narration;
+    joining it onto the last step repeated whatever the last step restated."""
+    from ..tools.runtime import scrub_orphan_tags  # circular at import time
+    for prose in reversed(step_prose):
+        text = _strip_breadcrumbs(prose).strip()
+        if text:
+            return scrub_orphan_tags(text).strip()
+    return ""
 
 
 def _repeat_note(name: str, earlier: dict) -> str:

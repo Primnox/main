@@ -2,7 +2,7 @@
    Fluent redesign epic depends on this file, so a typo'd hex here should fail
    a test, not wait to be noticed by someone eyeballing the smoke view. */
 import { describe, expect, it } from 'vitest';
-import { webDarkTheme, webLightTheme } from '@fluentui/react-components';
+import { createDarkTheme, webDarkTheme, webLightTheme } from '@fluentui/react-components';
 import { primnoxBrandRamp, primnoxDarkTheme, primnoxLightTheme } from '../src/lib/fluent-theme';
 
 const RAMP_STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160] as const;
@@ -101,6 +101,29 @@ describe('primnoxDarkTheme', () => {
     const [r, g, b] = hexToRgb(primnoxDarkTheme.colorNeutralBackground3);
     expect(Math.max(r, g, b)).toBeLessThan(0x20);
     expect(primnoxDarkTheme.colorNeutralBackground3).not.toBe(webDarkTheme.colorNeutralBackground3);
+  });
+
+  it('takes Fluent\'s own hover/pressed/selected steps from our surfaces, not stock\'s absolute greys', () => {
+    // Stock dark's states are tuned for its #292929 card; left as they were, a
+    // #17171C card hovered to #3D3D3D. Each state should sit the same distance
+    // from our plane as stock's sits from its own.
+    const stock = createDarkTheme(primnoxBrandRamp);
+    for (const plane of ['colorNeutralBackground1', 'colorNeutralBackground2', 'colorNeutralBackground3', 'colorNeutralBackground4'] as const) {
+      for (const state of ['Hover', 'Pressed', 'Selected'] as const) {
+        const key = `${plane}${state}` as const;
+        const ours = hexToRgb(primnoxDarkTheme[key]).map((v, i) => v - hexToRgb(primnoxDarkTheme[plane])[i]);
+        const theirs = hexToRgb(stock[key]).map((v, i) => v - hexToRgb(stock[plane])[i]);
+        expect(ours, key).toEqual(theirs);
+      }
+    }
+  });
+
+  it('draws a disabled control above the card, not as a hole in it', () => {
+    const lum = (hex: string) => {
+      const [r, g, b] = hexToRgb(hex);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    expect(lum(primnoxDarkTheme.colorNeutralBackgroundDisabled)).toBeGreaterThan(lum(primnoxDarkTheme.colorNeutralBackground1));
   });
 
   it('uses Fluent\'s own Segoe-first font stack', () => {

@@ -1,8 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  Avatar,
   Body1,
-  Body1Strong,
   Button,
   Caption1,
   MessageBar,
@@ -12,7 +10,6 @@ import {
   Spinner,
   Tag,
   TagGroup,
-  Text,
   Textarea,
   Tooltip,
   makeStyles,
@@ -20,7 +17,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, CheckmarkRegular, CopyRegular, DocumentSearchRegular, RecordRegular, WarningRegular } from '@fluentui/react-icons';
-import { PrimnoxMark, STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
+import { STATUS_COPY, formatElapsed, useElapsed } from '@primnox/ui';
 
 import { api, type ConversationState } from '../../lib/crs';
 import { CanvasBlock } from '../CanvasBlock';
@@ -35,6 +32,7 @@ import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
 import { TopBar } from '../TopBar';
+import { useElementWidth } from '../useWidth';
 import { TraceDialog } from '../TraceDialog';
 import {
   AssetChips,
@@ -109,15 +107,21 @@ const useStyles = makeStyles({
   },
   hero: { textAlign: 'center' },
   suggestions: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', justifyContent: 'center' },
+  /* Turns are spaced well apart and the two halves of a turn closer
+     together, so each exchange reads as one unit. At 16px between turns and
+     12px within one, the transcript was an even column of text with nothing
+     to say where one question ended and the next began. */
   transcript: {
     flex: 1,
     minHeight: 0,
     overflowY: 'auto',
-    padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalXXXL}`,
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXXL}`,
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalL,
+    gap: tokens.spacingVerticalXXXL,
   },
+  // A phone-width window keeps its width for the words, not for margins.
+  transcriptNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalM}`, gap: tokens.spacingVerticalXXL },
   turn: {
     maxWidth: '680px',
     width: '100%',
@@ -125,25 +129,44 @@ const useStyles = makeStyles({
     marginRight: 'auto',
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalM,
+    gap: tokens.spacingVerticalXL,
   },
-  /* Fluent v9 has no chat-bubble primitive, so the bubble itself is the one
-     surface here still built by hand — but from Fluent's own tokens (brand
-     surface, corner radius, spacing ramp), not invented values. Everything
-     around it is a real component: Avatar for authorship, MessageBar for
-     failures, Spinner for in-flight turns, and the Body/Caption type ramp. */
-  /* Both sides of the conversation share one row shape, as in the reference:
-     avatar, name and time, then the message. A right-aligned bubble collapsed
-     the user's line breaks and forced long text into a narrow column. */
-  messageHead: { display: 'flex', alignItems: 'baseline', gap: tokens.spacingHorizontalS },
-  messageTime: { color: tokens.colorNeutralForeground3 },
-  userText: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
-  assistantRow: { display: 'flex', gap: tokens.spacingHorizontalM, alignItems: 'flex-start' },
-  assistantBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
+  /* Your words in a bubble on the right, the reply as plain text across the
+     column — the user chose this over the reference's rows (2026-11-22),
+     where an avatar, name and time headed every message on both sides, so
+     nothing told what you said apart from what came back.
+     Fluent v9 has no chat-bubble primitive; this is built from its tokens:
+     the composer's own surface (what you typed it in), a hairline, and the
+     radius ramp. pre-wrap keeps your line breaks, and the bubble may run to
+     85% of the column, so a long message is not squeezed. */
+  userRow: { display: 'flex', justifyContent: 'flex-end' },
+  userBubble: {
+    maxWidth: '85%',
+    minWidth: 0,
+    boxSizing: 'border-box',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    borderRadius: tokens.borderRadius3XLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: `inset 0 0 0 ${tokens.strokeWidthThin} ${tokens.colorNeutralStroke2}`,
+  },
+  userText: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
+  // Who said what, for a screen reader: there are no visible names any more.
+  speaker: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    margin: '-1px',
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+  },
+  messageTime: { color: tokens.colorNeutralForeground3, marginLeft: tokens.spacingHorizontalXS },
+  assistantBody: { position: 'relative', minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   assistantText: { whiteSpace: 'pre-wrap' },
   pending: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   elapsed: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
-  composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXL}` },
+  composerWrap: { padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalL}` },
+  composerWrapNarrow: { padding: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}` },
   composer: {
     position: 'relative',
     maxWidth: '680px',
@@ -155,7 +178,13 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusXLarge,
     backgroundColor: tokens.colorNeutralBackground1,
     padding: tokens.spacingHorizontalM,
+    /* Focus is the whole field's, so it shows on the card: Fluent's own focus
+       colour for inputs, around the card rather than as the Textarea's
+       underline, which drew a line across the middle of the card above the
+       buttons (and was already hidden on home). */
+    ':focus-within': { border: `1px solid ${tokens.colorCompoundBrandStroke}` },
   },
+  textarea: { '::after': { display: 'none' } },
   composerActions: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   /* The home composer is the reference's larger card: it sits under the
      greeting as the page's main object rather than docked at the bottom. */
@@ -178,18 +207,30 @@ const useStyles = makeStyles({
   },
   composerHint: {
     maxWidth: '680px',
-    margin: `${tokens.spacingVerticalXS} auto 0`,
+    margin: `${tokens.spacingVerticalS} auto 0`,
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'center',
     padding: `0 ${tokens.spacingHorizontalXS}`,
-    fontSize: tokens.fontSizeBase100,
     color: tokens.colorNeutralForeground3,
   },
-  composerHintSpacer: { flex: 1 },
+  composerError: { maxWidth: '680px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
   tagIcon: { width: '16px', height: '16px' },
-  turnFooter: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, marginTop: tokens.spacingVerticalXXS },
-  retryAll: { maxWidth: '680px', width: '100%', marginLeft: 'auto', marginRight: 'auto' },
+  /* Copy, trace and the time, in one quiet row under the reply. The copy
+     icon used to sit alone on its own line under every message. */
+  turnFooter: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXXS,
+    minHeight: '24px',
+    marginLeft: `calc(-1 * ${tokens.spacingHorizontalXS})`,
+    color: tokens.colorNeutralForeground3,
+  },
+  /* flexShrink 0: in the scrolling transcript column, MessageBar's
+     overflow: hidden let flexbox squash it to one line, and Retry all hung
+     outside the bar, on top of the first message. */
+  retryAll: { maxWidth: '680px', width: '100%', marginLeft: 'auto', marginRight: 'auto', flexShrink: 0 },
   runRow: {
     display: 'flex',
     alignItems: 'center',
@@ -262,6 +303,7 @@ export function ChatView({
   onOpenToolSettings,
   contextOverlay = false,
   onOpenDocument,
+  notice,
 }: {
   state: ConversationState;
   conversationTitle: string;
@@ -290,8 +332,19 @@ export function ChatView({
   contextOverlay?: boolean;
   /** Open a document in Notes. */
   onOpenDocument?: (id: string) => void;
+  /** A message about this window rather than this chat (another chat failed
+      to open), shown under the top bar. */
+  notice?: React.ReactNode;
 }) {
   const styles = useStyles();
+  /* Sized by the chat's own width, not the window's: the rail and the context
+     panel both take from it. */
+  const frameRef = useRef<HTMLDivElement>(null);
+  const frameWidth = useElementWidth(frameRef);
+  const narrow = frameWidth < 640;
+  // At 320px the Tools label left the model name no room at all: it shrank to
+  // a bare chevron. Tools becomes its icon first.
+  const tiny = frameWidth > 0 && frameWidth < 400;
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const paletteId = useId();
@@ -680,6 +733,19 @@ export function ChatView({
   };
 
   const isHome = !state.id || state.turns.length === 0;
+
+  /* The box grows with what is typed, up to Fluent's own cap for the size
+     (260px), and scrolls past that. Fluent's Textarea does not grow: it held
+     three lines whatever was pasted, so a long draft was edited through a
+     slot with its first line cut off at the top. Re-measured when the width
+     changes, since the same text wraps onto more lines in a narrower box. */
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [draft, frameWidth, isHome]);
+
   useEffect(() => {
     if (!isHome && refocusAfterSend.current) {
       refocusAfterSend.current = false;
@@ -702,7 +768,7 @@ export function ChatView({
   const activeCommand = paletteMatches[paletteActiveIndex];
 
   const composer = (
-    <div className={mergeClasses(styles.composerWrap, isHome && styles.composerWrapHome)}>
+    <div className={mergeClasses(styles.composerWrap, narrow && styles.composerWrapNarrow, isHome && styles.composerWrapHome)}>
       <div className={mergeClasses(styles.composer, isHome && styles.composerHome)}>
         {paletteOpen && (
           <CommandPalette
@@ -792,7 +858,7 @@ export function ChatView({
           placeholder={state.id ? (isHome ? 'Ask anything…' : 'Ask anything… (try / for commands)') : 'Start a new chat to begin…'}
           resize="none"
           appearance="filled-lighter"
-          className={isHome ? styles.textareaHome : undefined}
+          className={mergeClasses(styles.textarea, isHome && styles.textareaHome)}
           disabled={!state.id}
         />
         <ComposerActions
@@ -813,27 +879,28 @@ export function ChatView({
           onInsert={insertLeadIn}
           onOpenToolSettings={onOpenToolSettings}
           size={isHome ? 'large' : 'medium'}
+          compact={tiny}
+          /* Privacy and model sit inside the composer on both screens. In a
+             conversation they used to drop below it in 10px type beside the
+             keyboard hint, so the same control moved and shrank between home
+             and the first reply. */
           extras={
-            isHome ? (
-              <>
-                <PrivacyBadge />
-                <ModelPicker onManage={onManageModels} />
-              </>
-            ) : undefined
+            <>
+              <PrivacyBadge compact={narrow} />
+              <ModelPicker onManage={onManageModels} />
+            </>
           }
         />
       </div>
       {composerError && (
-        <MessageBar intent="error" layout="multiline" className={styles.composerHint}>
+        <MessageBar intent="error" layout="multiline" className={styles.composerError}>
           <MessageBarBody>{composerError}</MessageBarBody>
         </MessageBar>
       )}
-      {!isHome && (
+      {/* A keyboard hint is noise on a phone-width window. */}
+      {!isHome && !narrow && (
         <div className={styles.composerHint}>
-          <Text size={100}>Enter to send · Shift+Enter for new line</Text>
-          <div className={styles.composerHintSpacer} />
-          <PrivacyBadge />
-          <ModelPicker onManage={onManageModels} />
+          <Caption1>Enter to send · Shift+Enter for a new line</Caption1>
         </div>
       )}
     </div>
@@ -860,6 +927,7 @@ export function ChatView({
     isHome ? (
       <div className={styles.root}>
         {topBar}
+        {notice}
         <ChatHome
           accountName={accountName}
           resumeTitle={resumeTitle}
@@ -872,7 +940,8 @@ export function ChatView({
     ) : (
       <div className={styles.root}>
         {topBar}
-        <div className={styles.transcript} ref={transcriptRef} onScroll={onTranscriptScroll}>
+        {notice}
+        <div className={mergeClasses(styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           {retryableFailed.length > 1 && (
             <MessageBar intent="warning" layout="multiline" className={styles.retryAll}>
               <MessageBarBody>
@@ -888,13 +957,9 @@ export function ChatView({
           )}
           {state.turns.map((t) => (
             <div key={t.id} className={styles.turn}>
-              <div className={styles.assistantRow}>
-                <Avatar size={28} name={accountName ?? 'You'} color="colorful" aria-hidden="true" />
-                <div className={styles.assistantBody}>
-                  <div className={styles.messageHead}>
-                    <Body1Strong>You</Body1Strong>
-                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
-                  </div>
+              <div className={styles.userRow}>
+                <div className={styles.userBubble}>
+                  <span className={styles.speaker}>You:</span>
                   <Body1 className={styles.userText} dir="auto">
                     {t.userText}
                   </Body1>
@@ -905,13 +970,9 @@ export function ChatView({
                   is still running used to show nothing under it, so waiting
                   behind the other reply looked like being ignored. It now
                   says "Queued…" and counts, until it starts. */}
-              <div className={styles.assistantRow}>
-                <Avatar size={28} name="Primnox" icon={<PrimnoxMark size={16} />} color="brand" aria-label="Primnox" />
+              <div>
                 <div className={styles.assistantBody}>
-                  <div className={styles.messageHead}>
-                    <Body1Strong>Primnox</Body1Strong>
-                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
-                  </div>
+                  <span className={styles.speaker}>Primnox:</span>
 
                   {/* Everything the runtime reported about the turn, in the
                       order the CRT TurnBlock established: evidence and
@@ -988,6 +1049,18 @@ export function ChatView({
                     !t.error &&
                     (t.status === 'cancelled' ? (
                       <Caption1>Stopped before replying.</Caption1>
+                    ) : t.status === 'completed' ? (
+                      /* Finished, but with nothing at all to show: no text,
+                         no steps, no files. Under the question there was only
+                         a timestamp, which read as the reply failing to load.
+                         A turn that only used tools is not this. */
+                      !t.toolCalls.length &&
+                      !t.computer.length &&
+                      !t.executions.length &&
+                      !t.assets.length &&
+                      !t.workspaces.length &&
+                      !t.permissions.length &&
+                      !t.questions.length && <Caption1 className={styles.stopped}>Finished without writing a reply.</Caption1>
                     ) : (
                       !TERMINAL.includes(t.status) && (
                         <PendingStatus status={t.status} since={t.createdAt} waitingAhead={t.waitingAhead} />
@@ -1096,6 +1169,7 @@ export function ChatView({
                         </Button>
                       </Tooltip>
                     )}
+                    {t.createdAt > 0 && <Caption1 className={styles.messageTime}>{messageStamp(t.createdAt)}</Caption1>}
                   </div>
                 </div>
               </div>
@@ -1107,7 +1181,7 @@ export function ChatView({
     );
 
   return (
-    <div className={styles.frame}>
+    <div className={styles.frame} ref={frameRef}>
       {body}
       {contextOpen && !isHome && contextOverlay && (
         <div className={styles.panelScrim} onClick={onToggleContext} aria-hidden="true" />

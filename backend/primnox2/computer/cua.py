@@ -85,6 +85,7 @@ SKIP_ROLES = frozenset({"TitleBar", "ScrollBar", "Thumb", "Separator", "Image"})
 # a window read through either route comes back the same size.
 MAX_ELEMENTS = 400
 BROWSER_MAX_ELEMENTS = 800
+BROWSER_FETCH_ELEMENTS = 5000
 MAX_DEPTH = 25
 
 
@@ -323,6 +324,27 @@ class _Clickable(_Invoke):
     def Select(self):
         self.Invoke()
 
+    @property
+    def IsSelected(self):
+        # Read fresh, never from the snapshot the click was based on. Raises
+        # when the driver has no `selected` for this element, so the caller
+        # treats the state as unknown rather than as "not selected".
+        #
+        # Only for tabs. A fresh read replaces the Link's snapshot and the
+        # driver expires every token the old one handed out, so checking a
+        # list row broke the next action on a ref read before the select
+        # (Explorer: select a file, then write its Name cell, which then
+        # refused the direct write). A tab strip is what ignores a background
+        # select; a row does not, and its state stays unknown here.
+        if self._node._role != "TabItem":
+            raise LookupError("selected state is only re-read for tabs")
+        row = self._node._link.locate(self._node._index, self._node._role,
+                                      self._node._label, self._node._ordinal,
+                                      refresh=True)
+        if "selected" not in row:
+            raise LookupError("no selected state reported")
+        return bool(row["selected"])
+
     def Expand(self):
         self.Invoke()
 
@@ -398,7 +420,12 @@ def read(target: targets.Target) -> tree.Snapshot:
 
 def _snapshot(target: targets.Target, link: "Link", limit: int, *,
               refresh: bool = False) -> tree.Snapshot:
-    payload = link.snapshot(limit=limit, refresh=refresh)
+    # The driver walks depth-first and caps by count, and a browser keeps every
+    # tab's page in the tree, so the active page can sit past the cap (Nimbus,
+    # 17 tabs: 800 rows were all background pages). Browsers are fetched wide,
+    # scoped to the active page, and only then cut to `limit`.
+    wide = tree._is_browser_target(target)
+    payload = link.snapshot(limit=BROWSER_FETCH_ELEMENTS if wide else limit, refresh=refresh)
     rows = payload.get("elements") or []
 
     elements: list[tree.Element] = []
@@ -441,5 +468,10 @@ def _snapshot(target: targets.Target, link: "Link", limit: int, *,
     truncated = payload.get("elements_complete") is False and bool(
         payload.get("total_element_count", 0) > len(rows))
 
+    missed: list = []
+    elements = tree._scope_browser(target, elements, native_hint=True, missed=missed)
+    if wide and len(elements) > limit:
+        elements = elements[:limit]
+        truncated = True
     return tree.Snapshot(handle=target.handle, title=target.title,
-                         elements=elements, truncated=truncated)
+                         elements=elements, truncated=truncated, scope_missed=bool(missed))

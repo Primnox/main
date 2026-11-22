@@ -39,12 +39,10 @@ function firstName(full?: string): string | null {
   return name || null;
 }
 
-/* Decoration is suppressed below this width of the HOME SCREEN — not of the
-   window. Keyed to the window, it stayed on at 1190px with the rail open,
-   which left the home screen 894px, and the edge caption ran into the
-   greeting. Narrower than this, the edge text collides with the composer and
-   the artwork sits under the cards. */
-const DECORATED_MIN = 1100;
+/* Below this the page is a phone-width column: the 50px greeting wrapped to
+   three lines, and the two-up cards left each title a word per line with the
+   arrow on top of it. */
+const NARROW_MAX = 600;
 
 const useStyles = makeStyles({
   root: {
@@ -55,16 +53,6 @@ const useStyles = makeStyles({
     overflowX: 'hidden',
     display: 'flex',
     flexDirection: 'column',
-  },
-  /* The artwork is painted first and everything else sits above it. */
-  art: {
-    position: 'absolute',
-    right: 0,
-    bottom: 0,
-    width: '46%',
-    maxWidth: '640px',
-    height: 'auto',
-    pointerEvents: 'none',
   },
   column: {
     position: 'relative',
@@ -81,7 +69,9 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
     boxSizing: 'border-box',
   },
+  columnNarrow: { justifyContent: 'flex-start', gap: tokens.spacingVerticalXL, padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalM}` },
   hero: { textAlign: 'center', display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, marginBottom: tokens.spacingVerticalL },
+  heroNarrow: { gap: tokens.spacingVerticalXS, marginBottom: 0 },
   title: {
     margin: 0,
     fontSize: '50px',
@@ -93,7 +83,7 @@ const useStyles = makeStyles({
   // The name is the one brand-coloured element on an otherwise neutral screen,
   // so it reads as "this is yours" rather than as decoration.
   name: { color: tokens.colorBrandForeground1 },
-  tagline: { margin: 0, fontSize: '26px', lineHeight: '34px', fontWeight: tokens.fontWeightRegular, color: tokens.colorNeutralForeground3 },
+  titleNarrow: { fontSize: tokens.fontSizeHero800, lineHeight: tokens.lineHeightHero800, letterSpacing: '-0.3px' },
   composerSlot: { width: '100%' },
   suggestions: {
     display: 'grid',
@@ -102,6 +92,12 @@ const useStyles = makeStyles({
     width: '100%',
     '@media (min-width: 1100px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
   },
+  suggestionsNarrow: {
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: tokens.spacingVerticalS,
+    '@media (min-width: 1100px)': { gridTemplateColumns: 'minmax(0, 1fr)' },
+  },
+  cardNarrow: { minHeight: 0, alignItems: 'center', padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}` },
   card: {
     display: 'flex',
     alignItems: 'flex-start',
@@ -132,16 +128,11 @@ const useStyles = makeStyles({
   cardLabel: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightMedium },
   cardHint: { color: tokens.colorNeutralForeground3 },
   cardArrow: { display: 'flex', flex: 'none', color: tokens.colorNeutralForeground2, marginTop: '2px' },
-  footer: {
-    position: 'relative',
-    zIndex: 1,
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: tokens.spacingHorizontalL,
-    padding: `0 ${tokens.spacingHorizontalXXXL} ${tokens.spacingVerticalXXXL}`,
-  },
+  /* Under the cards, on the composer's left edge. It used to sit alone in the
+     bottom-left corner, 50px off the column, as part of the reference's
+     corner composition (edge captions, ridgeline) which is gone. */
   resume: {
+    alignSelf: 'flex-start',
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
@@ -169,56 +160,7 @@ const useStyles = makeStyles({
     color: tokens.colorBrandForeground1,
   },
   resumeTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  /* Letter-spaced edge captions, set like a print layout's margin notes. */
-  edge: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase200,
-    letterSpacing: '0.34em',
-    textTransform: 'uppercase',
-    color: tokens.colorNeutralForeground3,
-    userSelect: 'none',
-    '::after': {
-      content: '""',
-      display: 'block',
-      width: '28px',
-      height: '1px',
-      marginTop: tokens.spacingVerticalXL,
-      backgroundColor: tokens.colorNeutralStroke1,
-    },
-  },
-  edgeTop: { position: 'absolute', top: '84px', right: '140px', zIndex: 1 },
-  spacer: { flex: 1 },
 });
-
-/* The ridgeline in the bottom-right corner. Drawn rather than shipped as an
-   image: it is three filled paths, it takes the theme's neutral ramp so it
-   stays a faint silhouette in both themes, and it costs nothing to load. */
-function Ridgeline({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 640 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <defs>
-        <linearGradient id="primnox-ridge-far" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.10 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.02 }} />
-        </linearGradient>
-        <linearGradient id="primnox-ridge-near" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.16 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground3, stopOpacity: 0.03 }} />
-        </linearGradient>
-        <linearGradient id="primnox-ridge-snow" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style={{ stopColor: tokens.colorNeutralForeground1, stopOpacity: 0.22 }} />
-          <stop offset="1" style={{ stopColor: tokens.colorNeutralForeground1, stopOpacity: 0 }} />
-        </linearGradient>
-      </defs>
-      <path d="M0 300 L120 214 L178 236 L262 170 L330 196 L420 118 L472 150 L540 70 L596 112 L640 84 L640 300 Z" fill="url(#primnox-ridge-far)" />
-      <path d="M540 70 L556 96 L548 128 L566 110 L578 104 L596 112 L572 92 Z" fill="url(#primnox-ridge-snow)" />
-      <path d="M80 300 L210 248 L288 262 L380 206 L452 230 L520 176 L588 212 L640 190 L640 300 Z" fill="url(#primnox-ridge-near)" />
-    </svg>
-  );
-}
 
 /* The landing surface for a chat with nothing in it yet. Everything here is
  * real: the greeting comes from the clock, the name from the signed-in
@@ -248,24 +190,13 @@ export function ChatHome({
   const styles = useStyles();
   const name = firstName(accountName);
   const rootRef = useRef<HTMLDivElement>(null);
-  const decorated = useElementWidth(rootRef) >= DECORATED_MIN;
+  const narrow = useElementWidth(rootRef) < NARROW_MAX;
 
   return (
     <div className={styles.root} ref={rootRef}>
-      {decorated && <Ridgeline className={styles.art} />}
-
-      {decorated && (
-        <div className={mergeClasses(styles.edge, styles.edgeTop)} aria-hidden="true">
-          <span>Ideas</span>
-          <span>Tools</span>
-          <span>Memory</span>
-          <span>In action</span>
-        </div>
-      )}
-
-      <div className={styles.column}>
-        <div className={styles.hero}>
-          <h1 className={styles.title}>
+      <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
+        <div className={mergeClasses(styles.hero, narrow && styles.heroNarrow)}>
+          <h1 className={mergeClasses(styles.title, narrow && styles.titleNarrow)}>
             {greeting()}
             {name ? (
               <>
@@ -275,14 +206,13 @@ export function ChatHome({
               '.'
             )}
           </h1>
-          <p className={styles.tagline}>Think deeper. Do more.</p>
         </div>
 
         <div className={styles.composerSlot}>{composer}</div>
 
-        <div className={styles.suggestions}>
+        <div className={mergeClasses(styles.suggestions, narrow && styles.suggestionsNarrow)}>
           {SUGGESTIONS.map((s) => (
-            <button key={s.id} type="button" className={styles.card} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
+            <button key={s.id} type="button" className={mergeClasses(styles.card, narrow && styles.cardNarrow)} disabled={disabled} onClick={() => onPickSuggestion(s.prompt)}>
               <span className={mergeClasses(styles.cardIcon, styles[s.tone])}>{s.icon}</span>
               <span className={styles.cardText}>
                 <span className={styles.cardLabel}>{s.label}</span>
@@ -294,10 +224,8 @@ export function ChatHome({
             </button>
           ))}
         </div>
-      </div>
 
-      <div className={styles.footer}>
-        {resumeTitle ? (
+        {resumeTitle && (
           <button type="button" className={styles.resume} onClick={onResume}>
             <span className={styles.resumeIcon}>
               <Sparkle24Filled />
@@ -310,14 +238,6 @@ export function ChatHome({
               <ArrowRight20Regular />
             </span>
           </button>
-        ) : (
-          <span className={styles.spacer} />
-        )}
-        {decorated && (
-          <div className={styles.edge} aria-hidden="true">
-            <span>A smarter you</span>
-            <span>every day</span>
-          </div>
         )}
       </div>
     </div>

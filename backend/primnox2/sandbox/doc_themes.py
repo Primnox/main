@@ -16,6 +16,8 @@ matches the interface that produced it.
 """
 from __future__ import annotations
 
+import re
+
 # Lifted from frontend/src/styles/themes.css. Same names, same values — a
 # theme is a single idea in this product, not one per output format.
 THEMES: dict[str, dict] = {
@@ -35,6 +37,27 @@ THEMES: dict[str, dict] = {
     "sand":      {"bg": "ECE5D8", "text": "241D13", "muted": "6A6255", "primary": "1C6B47", "accent": "B0451A", "dark": False},
     "mono":      {"bg": "F2F1EE", "text": "121212", "muted": "6A6A6A", "primary": "121212", "accent": "3F3F3F", "dark": False},
 }
+
+# Topic palettes, from the palette table in Anthropic's pptx skill (Apache-2.0,
+# see skills/pptx/NOTICE.md).
+# A deck about forests should not be in the app's blue. Content slides are white
+# (not cream); `cover` paints the title and section slides in the palette's dark
+# colour — the "sandwich" that makes a deck read as designed. Each colour is the
+# skill's own, deepened only as far as needed to pass 4.5:1 on white.
+_INK, _MUTED = "1B1F24", "5B6370"
+for _name, _primary, _accent, _cover in (
+        ("executive",  "1E2761", "3559A8", "1E2761"),
+        ("forest",     "2C5F2D", "647C41", "2C5F2D"),
+        ("coral",      "C74E52", "2F3C7E", "C74E52"),
+        ("terracotta", "B85042", "6B7A6F", "B85042"),
+        ("ocean",      "065A82", "1C7293", "21295C"),
+        ("charcoal",   "36454F", "B04A1E", "212121"),
+        ("teal",       "028090", "008375", "02616D"),
+        ("berry",      "6D2E46", "9F6567", "6D2E46"),
+        ("sage",       "5A7B6C", "4A7683", "455E53"),
+        ("cherry",     "990011", "2F3C7E", "990011")):
+    THEMES[_name] = {"bg": "FFFFFF", "text": _INK, "muted": _MUTED, "primary": _primary,
+                     "accent": _accent, "cover": _cover, "dark": False}
 
 DEFAULT_THEME = "midnight"
 
@@ -161,7 +184,12 @@ BODY_TOP = 160                       # below the title block on a content slide
 # `mega` is furniture, not text — the ghosted numeral on a section divider. It
 # sits in the scale so that "every size on the slide came from the scale" stays
 # a checkable property rather than a rule with an exception.
-SCALE = {"mega": 160, "h1": 54, "h2": 40, "h3": 30, "body": 22, "caption": 16}
+# `stat` is a KPI's headline number. `lead`, `small` and `fine` are the steps a
+# list is fitted through, so a panel lands near what fits instead of dropping
+# from 22 straight to the 16pt floor and sitting half empty.
+SCALE = {"mega": 160, "stat": 72, "h1": 54, "h2": 40, "h3": 30, "lead": 26,
+         "body": 22, "small": 20, "fine": 18, "caption": 16}
+_LIST_STEPS = ("h3", "lead", "body", "small", "fine", "caption")
 MIN_READABLE_PT = 16                 # never shrink past this, per spec
 
 
@@ -211,6 +239,12 @@ def _balanced_columns(n: int, most: int) -> int:
     return best
 
 
+def _headline(text: str) -> str:
+    """A title is a label, not a sentence: drop one trailing full stop."""
+    text = str(text).strip()
+    return text[:-1] if text.endswith(".") and not text.endswith("..") else text
+
+
 def _card_value_size(value: str, width_pt: float, card_h: float,
                      *, lines_around: int) -> int:
     """Size for a card's headline number, given what else shares the card.
@@ -221,7 +255,13 @@ def _card_value_size(value: str, width_pt: float, card_h: float,
     surrounding lines are measured and the value gets what is actually left.
     """
     caption = SCALE["caption"] * leading(SCALE["caption"])
-    available = card_h - GRID - 48 - lines_around * caption   # rule + margins
+    available = card_h - GRID - 48 - lines_around * caption   # margins + slack
+    # A stat callout is meant to be BIG: 60-72pt over a small label is what
+    # makes a number slide read at a glance. Try those first, on one line,
+    # before the ordinary scale.
+    for size in (SCALE["stat"], SCALE["h1"]):
+        if len(value) * size * 0.56 <= width_pt and size * leading(size) <= available:
+            return size
     return _fit_size(value, width_pt, max(available, MIN_READABLE_PT), start="h2")
 
 
@@ -244,6 +284,52 @@ def _fit_size(text: str, width_pt: float, height_pt: float, start: str = "body")
         # flat 1.25 while the renderer used 1.45 would choose a size that then
         # overflowed by a fifth on any caption that wrapped.
         if lines * size * leading(size) <= height_pt:
+            return size
+    return MIN_READABLE_PT
+
+
+def _cell_borders(cell, colour: str) -> None:
+    """One hairline under each row, nothing else. python-pptx has no API for
+    borders; the default table style draws a white box around every cell, which
+    on a dark theme reads as a spreadsheet pasted onto the slide."""
+    from lxml import etree
+
+    ns = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    tcPr = cell._tc.get_or_add_tcPr()
+    for tag in ("lnL", "lnR", "lnT", "lnB"):
+        for old in tcPr.findall(f"{{{ns}}}{tag}"):
+            tcPr.remove(old)
+        ln = etree.SubElement(tcPr, f"{{{ns}}}{tag}")
+        if tag == "lnB":
+            ln.set("w", "12700")
+            fill = etree.SubElement(ln, f"{{{ns}}}solidFill")
+            etree.SubElement(fill, f"{{{ns}}}srgbClr").set("val", colour)
+        else:
+            ln.set("w", "0")
+            etree.SubElement(ln, f"{{{ns}}}noFill")
+    # Borders must precede the fill element in the schema.
+    fills = [e for e in tcPr if e.tag.endswith(("solidFill", "noFill")) and e.getparent() is tcPr]
+    for e in fills:
+        tcPr.remove(e)
+        tcPr.append(e)
+
+
+def _fit_list(items: list[str], width_pt: float, height_pt: float,
+              start: str = "body", space: int = 12, prefix_len: int = 4) -> int:
+    """Largest size at which EVERY item fits, wrapped lines and gaps included.
+
+    `_fit_size` only looks at the longest item against an equal share of the
+    height, so a card with three wrapped bullets overflowed its own panel.
+    """
+    top = SCALE.get(start, SCALE["body"])
+    for size in (SCALE[role] for role in _LIST_STEPS):
+        if size > top or size < MIN_READABLE_PT:
+            continue
+        # Words wrap whole, so a line holds fewer characters than width alone says;
+        # the 0.85 is measured against PowerPoint's own layout.
+        per_line = max(1, int(0.85 * width_pt / (size * 0.47)))
+        lines = sum(max(1, -(-(len(i) + prefix_len) // per_line)) for i in items)
+        if lines * size * leading(size) + len(items) * space <= height_pt:
             return size
     return MIN_READABLE_PT
 
@@ -311,29 +397,37 @@ class Deck:
             self.hero(title, subtitle)
 
     # ── primitives ──────────────────────────────────────────────────────────
-    def _blank(self, *, chrome: bool = True):
+    def _blank(self, *, chrome: bool = True, bg: str | None = None,
+               muted: str | None = None):
         """A painted blank slide, optionally with the master furniture."""
         from pptx.util import Pt
 
         slide = self.prs.slides.add_slide(self.prs.slide_layouts[6])
         fill = slide.background.fill
         fill.solid()
-        fill.fore_color.rgb = _rgb(self.t["bg"])
+        fill.fore_color.rgb = _rgb(bg or self.t["bg"])
 
-        # One consistent mark reads as design; a different flourish per slide
-        # reads as noise. Full height, so it bleeds and is off-grid by intent.
-        bar = slide.shapes.add_shape(1, Pt(0), Pt(0), Pt(GRID), Pt(SLIDE_H))
-        bar.fill.solid()
-        bar.fill.fore_color.rgb = _rgb(self.t["primary"])
-        bar.line.fill.background()
-        bar.shadow.inherit = False
+        # No stripe down the left edge. It was here as "one consistent mark",
+        # but an edge stripe on every slide is the single most recognisable
+        # sign of a generated deck (Anthropic's pptx skill lists it first among
+        # things never to draw). The motif is the type and the tinted panels.
 
         self._n += 1
         if chrome:
-            self._chrome(slide)
+            self._chrome(slide, muted=muted)
         return slide
 
-    def _chrome(self, slide) -> None:
+    def _cover(self) -> dict:
+        """Colours for a title or section slide. With a `cover` colour the slide
+        goes dark and its text white; without one it is an ordinary slide."""
+        cover = self.t.get("cover")
+        if not cover:
+            return {"bg": None, "text": self.t["text"], "muted": self.t["muted"],
+                    "ghost": self.t["surface"], "accent": self.t["accent"]}
+        return {"bg": cover, "text": "FFFFFF", "muted": mix("FFFFFF", cover, 0.18),
+                "ghost": mix(cover, "FFFFFF", 0.12), "accent": mix("FFFFFF", cover, 0.1)}
+
+    def _chrome(self, slide, muted: str | None = None) -> None:
         """Footer and page number, identical on every slide that has them.
 
         This is the slide master's job in PowerPoint, but a master built through
@@ -344,11 +438,12 @@ class Deck:
         # 32pt tall, not 24: a 16pt caption at 1.45 leading needs 23pt, and the
         # frame's own insets take another 7. At 24 the footer overflowed its own
         # box on every slide in the deck.
+        muted = muted or self.t["muted"]
         if self.footer_text:
             self._text(slide, MARGIN_X, SLIDE_H - 48, CONTENT_W - 80, 32,
-                       self.footer_text, SCALE["caption"], self.t["muted"])
+                       self.footer_text, SCALE["caption"], muted)
         self._text(slide, SLIDE_W - MARGIN_X - 64, SLIDE_H - 48, 64, 32,
-                   str(self._n), SCALE["caption"], self.t["muted"], align="right")
+                   str(self._n), SCALE["caption"], muted, align="right")
 
     def _text(self, slide, left, top, width, height, text, size, color,
               bold=False, font=None, align=None, mono=False):
@@ -389,35 +484,29 @@ class Deck:
         return frame
 
     def _title(self, slide, text: str) -> None:
-        size = _fit_size(text, CONTENT_W, 64, start="h2")
+        # Starts at h1: at h2 a title was barely larger than the body copy
+        # beneath it, and size contrast is what tells a reader which line is
+        # the slide's point.
+        text = _headline(text)
+        size = _fit_size(text, CONTENT_W, 64, start="h1")
         self._text(slide, MARGIN_X, MARGIN_TOP, CONTENT_W, 64, text, size,
                    self.t["primary"], bold=True, font=self.display_font)
 
-    def _card(self, slide, left, top, width, height, *, fill=None, border=None,
-              rule=None):
+    def _card(self, slide, left, top, width, height, *, fill=None, border=None):
         """A panel. Text goes INSIDE its own frame, never in a box laid on top —
         two stacked shapes are an overlap, and an overlap is a defect.
 
         Filled by default rather than outlined. A grey 1pt border around every
         element makes a deck look like a wireframe of itself; a barely-lifted
         surface says "this is an object" without drawing attention to the
-        saying. `rule` adds a short accent bar above the panel — one deliberate
-        mark of colour per card, which is what stops a filled panel reading as
-        an empty box.
+        saying. There is no accent bar along an edge: a stripe on one side of a card
+        is the other half of the generated-deck look. Headings inside the
+        panel carry the colour instead.
         """
         from pptx.enum.text import MSO_ANCHOR
         from pptx.util import Pt
 
         left, top, width, height = snap(left), snap(top), snap(width), snap(height)
-        if rule:
-            bar = slide.shapes.add_shape(1, Pt(left), Pt(top), Pt(40), Pt(GRID))
-            bar.fill.solid()
-            bar.fill.fore_color.rgb = _rgb(rule)
-            bar.line.fill.background()
-            bar.shadow.inherit = False
-            top += GRID
-            height -= GRID
-
         shape = slide.shapes.add_shape(1, Pt(left), Pt(top), Pt(width), Pt(height))
         shape.fill.solid()
         shape.fill.fore_color.rgb = _rgb(fill or self.t["surface"])
@@ -466,20 +555,24 @@ class Deck:
     # ── layouts ─────────────────────────────────────────────────────────────
     def hero(self, title: str, subtitle: str | None = None) -> "Deck":
         """Opening or full-bleed statement slide. Headline centred by design."""
-        s = self._blank(chrome=False)
+        c = self._cover()
+        s = self._blank(chrome=False, bg=c["bg"])
+        title = _headline(title)
         size = _fit_size(title, CONTENT_W, 96, start="h1")
         self._text(s, MARGIN_X, 232, CONTENT_W, 96, title, size,
-                   self.t["text"], bold=True, font=self.display_font)
+                   c["text"], bold=True, font=self.display_font)
         if subtitle:
             self._text(s, MARGIN_X, 344, CONTENT_W, 40, subtitle,
-                       SCALE["body"], self.t["muted"])
+                       SCALE["body"], c["muted"])
         return self
 
     def section(self, title: str, subtitle: str | None = None,
                 number: str | None = None) -> "Deck":
         """A divider. Distinct from `hero` so a deck can open once and still
         break into parts without reusing the cover layout."""
-        s = self._blank()
+        c = self._cover()
+        s = self._blank(bg=c["bg"], muted=c["muted"])
+        title = _headline(title)
         top = 216
         # The numeral gets its own column rather than sitting behind the title.
         # Ghosting it in the surface tint is not enough on its own: two text
@@ -489,16 +582,16 @@ class Deck:
         text_w = CONTENT_W - 352 if number else CONTENT_W
         if number:
             self._text(s, MARGIN_X + CONTENT_W - 320, 96, 320, 208, number,
-                       SCALE["mega"], self.t["surface"], bold=True,
+                       SCALE["mega"], c["ghost"], bold=True,
                        font=self.display_font, align="right")
             self._text(s, MARGIN_X, top - 64, 200, 48, number,
-                       SCALE["h3"], self.t["accent"], bold=True, font=self.display_font)
+                       SCALE["h3"], c["accent"], bold=True, font=self.display_font)
         size = _fit_size(title, text_w, 72, start="h1")
         self._text(s, MARGIN_X, top, text_w, 72, title, size,
-                   self.t["text"], bold=True, font=self.display_font)
+                   c["text"], bold=True, font=self.display_font)
         if subtitle:
             self._text(s, MARGIN_X, top + 88, text_w, 40, subtitle,
-                       SCALE["body"], self.t["muted"])
+                       SCALE["body"], c["muted"])
         return self
 
     def bullets(self, title: str, items: list[str] | None = None) -> "Deck":
@@ -514,9 +607,8 @@ class Deck:
             frame = box.text_frame
             frame.word_wrap = True
             frame.auto_size = MSO_AUTO_SIZE.NONE
-            longest = max(items, key=len)
-            size = _fit_size(longest, CONTENT_W - 40, height / max(len(items), 1))
-            self._lines(frame, items, size, self.t["text"], prefix="—   ")
+            size = _fit_list(items, CONTENT_W - 40, height, start="h3", space=16)
+            self._lines(frame, items, size, self.t["text"], prefix="—   ", space=16)
         return self
 
     def two_column(self, title: str, left: list[str], right: list[str],
@@ -542,8 +634,7 @@ class Deck:
             frame.word_wrap = True
             frame.auto_size = MSO_AUTO_SIZE.NONE
             if items:
-                size = _fit_size(max(items, key=len), col_w - 32,
-                                 height / max(len(items), 1))
+                size = _fit_list(items, col_w - 32, height, start="h3")
                 self._lines(frame, items, size, self.t["text"], prefix="—   ")
         return self
 
@@ -556,16 +647,25 @@ class Deck:
         gap = 32
         col_w = (CONTENT_W - gap) // 2
         height = SLIDE_H - BODY_TOP - 64
+        # One size for both panels: a contrast between two columns that are set
+        # in different type reads as one side being more important.
+        shared = min(_fit_list(items, col_w - 48, height - GRID - 48 - 60, start="body")
+                     for items in (left, right) if items) if (left or right) else SCALE["body"]
+        # Both panels end where the longer list ends. A panel stretched to the
+        # bottom of the slide around two short lines is a large empty area in
+        # one place, which reads as something missing.
+        per_line = max(1, int(0.85 * (col_w - 48) / (shared * 0.47)))
+        needed = max(sum(max(1, -(-(len(i) + 4) // per_line)) for i in items) * shared
+                     * leading(shared) + len(items) * 12 for items in (left, right))
+        height = min(height, max(snap(48 + 56 + needed + 32), 200))
         for x, heading, items, colour in (
                 (MARGIN_X, left_title, left, self.t["primary"]),
                 (MARGIN_X + col_w + gap, right_title, right, self.t["accent"])):
-            card = self._card(s, x, BODY_TOP, col_w, height, rule=colour)
+            card = self._card(s, x, BODY_TOP, col_w, height)
             frame = card.text_frame
             self._lines(frame, [heading], SCALE["h3"], colour, bold=True, space=16)
             if items:
-                size = _fit_size(max(items, key=len), col_w - 64,
-                                 (height - 80) / max(len(items), 1))
-                self._lines(frame, items, size, self.t["text"], first=False,
+                self._lines(frame, items, shared, self.t["text"], first=False,
                             prefix="—   ")
         return self
 
@@ -584,7 +684,7 @@ class Deck:
             note = rest[0] if rest else ""
             x = MARGIN_X + (i % cols) * (cw + gap)
             y = BODY_TOP + (i // cols) * (ch + gap)
-            shape = self._card(s, x, y, cw, ch, rule=self.t["line"])
+            shape = self._card(s, x, y, cw, ch)
             frame = shape.text_frame
             self._lines(frame, [str(label)], SCALE["caption"], self.t["muted"], space=8)
             self._lines(frame, [str(value)],
@@ -605,22 +705,29 @@ class Deck:
         rows = -(-len(metrics) // cols)
         gap = 24
         cw = (CONTENT_W - gap * (cols - 1)) // cols
-        ch = min(176, (SLIDE_H - BODY_TOP - 64 - gap * (rows - 1)) // rows)
-        for i, metric in enumerate(metrics):
+        ch = min(208 if rows == 1 else 176,
+                 (SLIDE_H - BODY_TOP - 64 - gap * (rows - 1)) // rows)
+        per_line = max(1, int((cw - 48) / (SCALE["caption"] * 0.47)))
+        parsed = []
+        for metric in metrics:
             label, value, *rest = list(metric) + [""]
-            delta = rest[0] if rest else ""
+            parsed.append((str(label), str(value), str(rest[0]) if rest and rest[0] else ""))
+        # One size for every number in the row: "31%" set larger than "861 Gt"
+        # beside it reads as the more important figure, which it is not.
+        value_size = min(_card_value_size(
+            value, cw - 64, ch,
+            lines_around=-(-len(label) // per_line) + (-(-len(delta) // per_line) if delta else 0))
+            for label, value, delta in parsed)
+        for i, (label, value, delta) in enumerate(parsed):
             x = MARGIN_X + (i % cols) * (cw + gap)
             y = BODY_TOP + (i // cols) * (ch + gap)
-            shape = self._card(s, x, y, cw, ch, rule=self.t["line"])
+            shape = self._card(s, x, y, cw, ch)
             frame = shape.text_frame
-            self._lines(frame, [str(value)],
-                        _card_value_size(str(value), cw - 64, ch,
-                                         lines_around=2 if delta else 1),
-                        self.t["text"], bold=True, space=8)
-            self._lines(frame, [str(label)], SCALE["caption"], self.t["muted"],
+            self._lines(frame, [value], value_size, self.t["text"], bold=True, space=8)
+            self._lines(frame, [label], SCALE["caption"], self.t["muted"],
                         first=False, space=4)
             if delta:
-                self._lines(frame, [str(delta)], SCALE["caption"],
+                self._lines(frame, [delta], SCALE["caption"],
                             self.t["accent"], first=False, space=0)
         return self
 
@@ -683,14 +790,18 @@ class Deck:
             return self
         gap = 24
         cw = (CONTENT_W - gap * (len(steps) - 1)) // len(steps)
+        ch = 232
+        # One size for the whole row, set by the step that needs the most room.
+        size = min(_fit_list([str(step)], cw - 48, ch - GRID - 48 - 56,
+                             start="body", space=0, prefix_len=0)
+                   for step in steps)
         for i, step in enumerate(steps):
             x = MARGIN_X + i * (cw + gap)
-            shape = self._card(s, x, 216, cw, 152, rule=self.t["primary"])
+            shape = self._card(s, x, BODY_TOP + 32, cw, ch)
             frame = shape.text_frame
-            self._lines(frame, [f"{i + 1}"], SCALE["h3"], self.t["accent"],
+            self._lines(frame, [f"{i + 1}"], SCALE["h2"], self.t["accent"],
                         bold=True, space=8)
-            self._lines(frame, [str(step)],
-                        _fit_size(str(step), cw - 64, 72), self.t["text"],
+            self._lines(frame, [str(step)], size, self.t["text"],
                         first=False, space=0)
         return self
 
@@ -720,19 +831,24 @@ class Deck:
                                        Pt(CONTENT_W), Pt(height))
             tbl = frame.table
             tbl.first_row = bool(head)
+            tbl.horz_banding = False
+            cell_size = SCALE["small"] if n_rows <= 7 else SCALE["caption"]
             for r, row in enumerate(data):
                 for c in range(n_cols):
                     cell = tbl.cell(r, c)
                     cell.text = str(row[c]) if c < len(row) else ""
                     para = cell.text_frame.paragraphs[0]
-                    para.font.size = Pt(SCALE["caption"])
+                    para.font.size = Pt(cell_size)
                     para.font.name = self.body_font
                     is_head = head is not None and r == 0
                     para.font.bold = is_head
                     para.font.color.rgb = _rgb(self.t["primary"] if is_head
                                                else self.t["text"])
                     cell.fill.solid()
-                    cell.fill.fore_color.rgb = _rgb(self.t["bg"])
+                    cell.fill.fore_color.rgb = _rgb(
+                        self.t["surface"] if is_head else self.t["bg"])
+                    cell.margin_left = cell.margin_right = Pt(12)
+                    _cell_borders(cell, self.t["line"])
         return self
 
     def chart(self, title: str, categories: list, series: dict,
@@ -765,16 +881,63 @@ class Deck:
                                    Pt(BODY_TOP), Pt(CONTENT_W), Pt(height), data)
         chart = frame.chart
         chart.has_title = False
-        if len(series) > 1:
+        palette = [self.t["primary"], self.t["accent"],
+                   mix(self.t["primary"], self.t["text"], 0.5),
+                   mix(self.t["accent"], self.t["bg"], 0.5),
+                   self.t["muted"]]
+        try:
+            if kind in ("pie", "doughnut"):
+                for i, point in enumerate(chart.plots[0].series[0].points):
+                    point.format.fill.solid()
+                    point.format.fill.fore_color.rgb = _rgb(palette[i % len(palette)])
+                    point.format.line.color.rgb = _rgb(self.t["bg"])
+            else:
+                for i, ser in enumerate(chart.plots[0].series):
+                    ser.format.fill.solid()
+                    ser.format.fill.fore_color.rgb = _rgb(palette[i % len(palette)])
+                    if kind in ("line", "scatter"):
+                        ser.format.line.color.rgb = _rgb(palette[i % len(palette)])
+        except Exception:
+            pass
+        if len(series) > 1 or kind in ("pie", "doughnut"):
             chart.has_legend = True
-            chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+            chart.legend.position = (XL_LEGEND_POSITION.RIGHT if kind in ("pie", "doughnut")
+                                     else XL_LEGEND_POSITION.BOTTOM)
             chart.legend.include_in_layout = False
-            chart.legend.font.size = Pt(SCALE["caption"])
-            chart.legend.font.color.rgb = _rgb(self.t["muted"])
+            chart.legend.font.size = Pt(SCALE["body"] if kind in ("pie", "doughnut") else SCALE["caption"])
+            chart.legend.font.color.rgb = _rgb(self.t["text"])
+        chart.font.name = self.body_font
+        # A bare chart makes the reader estimate every bar against the axis.
+        # One series (or any pie) gets its values printed on it; several
+        # series would turn that into clutter, so they keep the legend only.
+        if len(series) == 1 or kind in ("pie", "doughnut"):
+            from pptx.enum.chart import XL_LABEL_POSITION
+            plot = chart.plots[0]
+            plot.has_data_labels = True
+            labels = plot.data_labels
+            labels.show_value = True
+            labels.font.size = Pt(SCALE["caption"])
+            labels.font.bold = True
+            if kind in ("pie", "doughnut"):
+                for i, point in enumerate(plot.series[0].points):
+                    slice_colour = palette[i % len(palette)]
+                    ink = max((self.t["bg"], self.t["text"]),
+                              key=lambda c: contrast_ratio(c, slice_colour))
+                    point.data_label.font.color.rgb = _rgb(ink)
+                    point.data_label.font.size = Pt(SCALE["caption"])
+                    point.data_label.font.bold = True
+            else:
+                labels.font.color.rgb = _rgb(self.t["text"])
+                if kind in ("bar", "column", "hbar"):
+                    labels.position = XL_LABEL_POSITION.OUTSIDE_END
         try:
             for axis in (chart.category_axis, chart.value_axis):
                 axis.tick_labels.font.size = Pt(SCALE["caption"])
                 axis.tick_labels.font.color.rgb = _rgb(self.t["muted"])
+                axis.format.line.color.rgb = _rgb(self.t["line"])
+            chart.value_axis.has_major_gridlines = True
+            chart.value_axis.major_gridlines.format.line.color.rgb = _rgb(self.t["line"])
+            chart.value_axis.format.line.fill.background()
         except Exception:
             # Pie and doughnut have no axes. Styling them is optional; failing
             # the whole deck over it is not.
@@ -788,8 +951,7 @@ class Deck:
         s = self._blank()
         self._title(s, title)
         height = snap(SLIDE_H - BODY_TOP - (96 if caption else 64))
-        panel = self._card(s, MARGIN_X, BODY_TOP, CONTENT_W, height,
-                           rule=self.t["primary"])
+        panel = self._card(s, MARGIN_X, BODY_TOP, CONTENT_W, height)
         frame = panel.text_frame
         frame.word_wrap = False
         lines = source.replace("\t", "    ").split("\n")
@@ -830,7 +992,7 @@ class Deck:
             heading, items = (list(quadrant) + [[]])[:2]
             x = MARGIN_X + (i % 2) * (cw + gap)
             y = BODY_TOP + (i // 2) * (ch + gap)
-            card = self._card(s, x, y, cw, ch, rule=accents[i % 4])
+            card = self._card(s, x, y, cw, ch)
             frame = card.text_frame
             self._lines(frame, [str(heading)], SCALE["h3"], accents[i % 4],
                         bold=True, space=12)
@@ -873,10 +1035,40 @@ class Deck:
     def slide(self, title: str, bullets: list[str] | None = None) -> "Deck":
         return self.bullets(title, bullets)
 
+    def notes(self, text: str) -> "Deck":
+        """Speaker notes for the slide just added. What the presenter SAYS goes
+        here, never in a text box on the slide."""
+        slides = self.prs.slides
+        if len(slides):
+            slides[len(slides) - 1].notes_slide.notes_text_frame.text = str(text)
+        return self
+
+    def placeholders(self) -> list[str]:
+        """Text that still reads as a gap to fill: [brackets], lorem, TODO, xxx."""
+        found = []
+        for n, slide in enumerate(self.prs.slides, start=1):
+            for shape in slide.shapes:
+                text = shape.text_frame.text if shape.has_text_frame else ""
+                if getattr(shape, "has_table", False) and shape.has_table:
+                    text = " ".join(c.text for row in shape.table.rows for c in row.cells)
+                for hit in _PLACEHOLDER.findall(text):
+                    found.append(f"slide {n}: {hit}")
+        return found
+
     def save(self, filename: str | None = None) -> str:
         target = filename or self.filename
         self.prs.save(target)
+        # Printed, so the model sees it in the run output and tells the user.
+        # A deck that ships "[Amount you are raising]" as if finished is worse
+        # than one that says plainly which gaps are left.
+        gaps = self.placeholders()
+        if gaps:
+            print("primnox_docs: left for the user to fill: " + "; ".join(gaps[:12]))
         return target
+
+
+_PLACEHOLDER = re.compile(
+    r"\[[^\]\n]{1,60}\]|\blorem\b|\bipsum\b|\bTODO\b|\bTBD\b|\bx{3,}\b", re.I)
 
 
 # ── PDF ──────────────────────────────────────────────────────────────────────

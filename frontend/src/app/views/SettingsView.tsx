@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Caption1,
@@ -41,6 +41,7 @@ import { ProvidersSection } from '../settings/ProvidersSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
 import { useSettingsStyles } from '../settings/shared';
+import { useElementWidth } from '../useWidth';
 
 /* Every tab reads or writes something the backend actually has.
  *
@@ -78,6 +79,19 @@ const useStyles = makeStyles({
   tabs: { marginTop: tokens.spacingVerticalM },
   body: { flex: 1, minWidth: 0, overflowY: 'auto' },
   inner: { maxWidth: '980px', padding: tokens.spacingHorizontalXXL },
+  /* Narrow: the tab list runs across the top and scrolls sideways. Beside a
+     220px vertical list the page had ~85px left, one word to a line. */
+  rootNarrow: { flexDirection: 'column' },
+  navNarrow: {
+    width: 'auto',
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS} 0`,
+    borderRight: 'none',
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    overflowX: 'auto',
+    scrollbarWidth: 'none',
+  },
+  tabsNarrow: { marginTop: 0, flexWrap: 'nowrap', width: 'max-content' },
+  innerNarrow: { padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}` },
   themeCards: { display: 'flex', gap: tokens.spacingHorizontalM, marginTop: tokens.spacingVerticalL },
   themeCard: {
     flex: 1,
@@ -117,6 +131,8 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   const { currentVersion } = useUpdates();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const { mode, setMode } = useThemeMode();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const narrow = useElementWidth(rootRef) < 720;
 
   const [health, setHealth] = useState<Health | null>(null);
   const [healthError, setHealthError] = useState(false);
@@ -158,10 +174,16 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
   const bump = () => setModelsVersion((v) => v + 1);
 
   return (
-    <div className={styles.root}>
-      <div className={styles.nav}>
-        <Title3>Settings</Title3>
-        <TabList vertical selectedValue={tab} onTabSelect={(_, data) => setTab(data.value as SettingsTab)} className={styles.tabs}>
+    <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
+      <div className={mergeClasses(styles.nav, narrow && styles.navNarrow)}>
+        {!narrow && <Title3>Settings</Title3>}
+        <TabList
+          vertical={!narrow}
+          size={narrow ? 'small' : 'medium'}
+          selectedValue={tab}
+          onTabSelect={(_, data) => setTab(data.value as SettingsTab)}
+          className={mergeClasses(styles.tabs, narrow && styles.tabsNarrow)}
+        >
           {SETTINGS_TABS.map((t) => (
             <Tab key={t} value={t}>
               {t}
@@ -171,7 +193,7 @@ export function SettingsView({ initialTab = 'General' }: { initialTab?: Settings
       </div>
 
       <div className={styles.body}>
-        <div className={styles.inner}>
+        <div className={mergeClasses(styles.inner, narrow && styles.innerNarrow)}>
           {tab === 'Account' && <AccountTab />}
           {tab === 'General' && (
             <>

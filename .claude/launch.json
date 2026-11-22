@@ -3,9 +3,25 @@
   "configurations": [
     {
       "name": "primnox-v2-backend",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "backend/venv/Scripts/python.exe",
       "runtimeArgs": [
         "backend/run.py"
+      ],
+      "port": 4109
+    },
+    {
+      "name": "claude-code-bridge",
+      "runtimeExecutable": "backend/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "backend/claude_code_bridge.py"
+      ],
+      "port": 4119
+    },
+    {
+      "name": "primnox-v2-backend-empty-reply-fix",
+      "runtimeExecutable": "backend/venv/Scripts/python.exe",
+      "runtimeArgs": [
+        ".worktrees/empty-reply/backend/run.py"
       ],
       "port": 4109
     },
@@ -38,6 +54,14 @@
         "dev"
       ],
       "port": 5274
+    },
+    {
+      "name": "cadence-music-player",
+      "runtimeExecutable": "labs/music-player/.venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "labs/music-player/server.py"
+      ],
+      "port": 5288
     },
     {
       "name": "igloo-engine",

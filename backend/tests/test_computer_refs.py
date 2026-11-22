@@ -263,3 +263,15 @@ def test_every_route_declares_a_rung():
     for route in (actions.ROUTE_PATTERN, actions.ROUTE_MESSAGE,
                   actions.ROUTE_ATTACHED, actions.ROUTE_FOREGROUND):
         assert route in actions.RUNGS
+
+
+def test_a_ref_survives_the_reads_a_verified_batch_makes(active):
+    """Measured 2026-11-21: an 8-click Calculator batch was refused at step 5
+    because every verified click re-reads the window, and with only 4 reads
+    remembered the model's own read from seconds earlier was forgotten."""
+    first = active.read_tree()
+    chosen = first.actionable()[0]
+    ref = chosen.qualified(first.generation)
+    for _ in range(10):
+        active.read_tree()
+    assert active.element(ref).name == chosen.name

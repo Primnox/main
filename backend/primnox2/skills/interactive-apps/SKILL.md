@@ -1,7 +1,7 @@
 ---
 name: interactive-apps
 description: building a small app, page or diagram the user keeps
-triggers: build an app, web app, small app, single-file, calculator, dashboard, simulator, prototype, mockup, widget, tool that, game, workspace, react component, html page, javascript app, write a script, script that, flowchart, diagram, mermaid
+triggers: build an app, web app, small app, single-file, calculator app, build a calculator, make a calculator, dashboard, simulator, prototype, mockup, widget, a tool that, make a game, build a game, simple game, workspace, react component, html page, javascript app, flowchart, diagram, mermaid
 ---
 
 Code the user keeps goes in a workspace. It is versioned, it survives the chat,

@@ -63,7 +63,13 @@ const useStyles = makeStyles({
   },
   // A GFM task list is a checklist, not bullets with checkboxes beside them.
   taskList: { listStyleType: 'none', paddingLeft: tokens.spacingHorizontalS },
-  li: { lineHeight: tokens.lineHeightBase300, '& input[type=checkbox]': { marginRight: tokens.spacingHorizontalS, accentColor: tokens.colorBrandBackground } },
+  li: {
+    lineHeight: tokens.lineHeightBase300,
+    '& input[type=checkbox]': { marginRight: tokens.spacingHorizontalS, accentColor: tokens.colorBrandBackground },
+    // A list inside an item kept its own bottom margin, so four levels of
+    // nesting left ~50px of empty space before whatever followed the list.
+    '& ul, & ol': { marginTop: tokens.spacingVerticalXXS, marginBottom: 0 },
+  },
   quote: {
     margin: `${tokens.spacingVerticalM} 0`,
     paddingLeft: tokens.spacingHorizontalM,
@@ -78,6 +84,14 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
   },
   tableWrap: { margin: `${tokens.spacingVerticalM} 0`, overflowX: 'auto' },
+  /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
+     whatever they held, and the reply's anywhere-wrapping then split cells
+     mid-number ("$12,400,0 / 00") and mid-word ("Headcou / nt"). Sized by its
+     content instead, at least the column's width, and scrolled sideways in
+     tableWrap when it is wider. break-word still breaks a long URL in a cell,
+     but does not let the browser size columns to a single character. */
+  table: { tableLayout: 'auto', width: 'auto', minWidth: '100%' },
+  cell: { overflowWrap: 'break-word', minWidth: '64px' },
   hr: {
     border: 'none',
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
@@ -273,7 +287,7 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
           ),
           table: ({ children }) => (
             <div className={styles.tableWrap}>
-              <Table size="small">{children}</Table>
+              <Table size="small" className={styles.table}>{children}</Table>
             </div>
           ),
           thead: ({ children }) => <TableHeader>{children}</TableHeader>,
@@ -281,8 +295,16 @@ export function MarkdownMessage({ text, turnId, streaming = false }: { text: str
           tr: ({ children }) => <TableRow>{children}</TableRow>,
           // GFM column alignment (:--, :-:, --:) arrives as a style; it was
           // dropped, so every column rendered left-aligned.
-          th: ({ children, style }) => <TableHeaderCell style={{ textAlign: style?.textAlign }}>{children}</TableHeaderCell>,
-          td: ({ children, style }) => <TableCell style={{ textAlign: style?.textAlign }}>{children}</TableCell>,
+          th: ({ children, style }) => (
+            <TableHeaderCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
+              {children}
+            </TableHeaderCell>
+          ),
+          td: ({ children, style }) => (
+            <TableCell className={styles.cell} style={{ textAlign: style?.textAlign }}>
+              {children}
+            </TableCell>
+          ),
           code: ({ inline, className, children }) => {
             const code = String(children).replace(/\n$/, '');
             if (inline) return <code className={styles.inlineCode}>{children}</code>;

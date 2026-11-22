@@ -213,6 +213,9 @@ class Element:
     # points — measured: "make sure Wi-Fi is on" was unanswerable from a read,
     # and a checkbox click came back "its state stayed unknown".
     state: str = ""
+    # UIA IsOffscreen. A browser keeps every tab's Document in the tree and
+    # marks the inactive ones offscreen. False when the route can't tell.
+    offscreen: bool = False
 
     def actionable(self) -> bool:
         return self.enabled and bool(self.patterns) and self.has_area()
@@ -285,6 +288,9 @@ class Snapshot:
     # `tree.read` outside a session, where there is nothing to be stale
     # against and the qualified form would be a promise nobody can keep.
     generation: int = 0
+    # Set by the Cua route when the window is a browser whose active page was
+    # not among the driver's rows, so the read shows background tabs instead.
+    scope_missed: bool = False
 
     def by_ref(self, ref: str) -> "Element | None":
         return next((e for e in self.elements if e.ref == ref), None)
@@ -558,6 +564,7 @@ def live_toggle(element: "Element") -> "str | None":
 # number of round-trips, not in giving up the ability to act.
 
 VALUE_VALUE_PROPERTY = 30045          # UIA_ValueValuePropertyId
+IS_OFFSCREEN_PROPERTY = 30022         # UIA_IsOffscreenPropertyId
 TREE_SCOPE_ELEMENT = 1                # TreeScope_Element
 TREE_SCOPE_CHILDREN = 2               # TreeScope_Children
 
@@ -568,6 +575,7 @@ _CACHED_PROPERTIES = (
     auto.PropertyId.IsEnabledProperty,
     auto.PropertyId.NativeWindowHandleProperty,
     VALUE_VALUE_PROPERTY,
+    IS_OFFSCREEN_PROPERTY,
 )
 
 # The pattern ids behind INTERESTING_PATTERNS, in the same order, so a cached
@@ -629,6 +637,10 @@ class _Cached:
     @property
     def NativeWindowHandle(self) -> int:
         return self._element.CachedNativeWindowHandle or 0
+
+    @property
+    def IsOffscreen(self) -> bool:
+        return bool(self._element.GetCachedPropertyValue(IS_OFFSCREEN_PROPERTY))
 
     def GetChildren(self) -> list:
         """This node's children, with every property and pattern already in
@@ -761,14 +773,22 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
 
     elements: list[Element] = []
     truncated = False
+    # A browser keeps every tab's Document in the tree, offscreen when the tab
+    # is inactive. Walked in full they spend the element budget before the
+    # active page (the last one, on a window with 17 tabs) is reached — measured
+    # on Nimbus 2026-11-21: 800 elements, ten background pages, no Gmail form.
+    # So they are pruned during the walk, and the walk is repeated unpruned if
+    # that left no page at all (a minimised window reports every page offscreen).
+    prune_hidden = _is_browser_target(target)
+    pruned = 0
 
     def walk() -> None:
-        nonlocal elements, truncated
-        elements, truncated = [], False
+        nonlocal elements, truncated, pruned
+        elements, truncated, pruned = [], False, 0
         visit(root, 0)
 
     def visit(control, depth: int) -> None:
-        nonlocal truncated
+        nonlocal truncated, pruned
         if depth > max_depth or truncated:
             return
         try:
@@ -785,6 +805,9 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
             try:
                 role = child.ControlTypeName.replace("Control", "")
                 if role + "Control" in NOISE_TYPES:
+                    continue
+                if prune_hidden and role == "Document" and _is_offscreen(child):
+                    pruned += 1
                     continue
                 if isinstance(child, _Cached):
                     patterns = child.cached_patterns()
@@ -806,6 +829,7 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
                     hwnd=child.NativeWindowHandle or 0,
                     control=child,
                     state=state,
+                    offscreen=_is_offscreen(child),
                 )
             except Exception:
                 continue
@@ -813,6 +837,9 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
             visit(child, depth + 1)
 
     walk()
+    if pruned and not any(e.role == "Document" for e in elements):
+        prune_hidden = False
+        walk()
 
     # Chromium ships an accessibility STUB until a client asks for the real
     # thing, and then builds it asynchronously in the renderer. Measured on a
@@ -841,8 +868,28 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
         time.sleep(BROWSER_ACTIVATION_S)
         walk()
 
+    elements = _scope_browser(target, elements)
     return Snapshot(handle=target.handle, title=target.title,
                     elements=elements, truncated=truncated)
+
+
+def _is_browser_target(target: targets.Target) -> bool:
+    from . import browser_tabs
+    return browser_tabs.is_browser(target)
+
+
+def _is_offscreen(control) -> bool:
+    try:
+        return bool(control.IsOffscreen)
+    except Exception:
+        return False
+
+
+def _scope_browser(target: targets.Target, elements: "list[Element]", *,
+                   native_hint: bool = False, missed: "list | None" = None) -> "list[Element]":
+    from . import browser_tabs   # imported late: browser_tabs imports session, which imports this
+    hint = browser_tabs.native_active_document(target) if native_hint else None
+    return browser_tabs.scope_to_active_document(target, elements, hint=hint, missed=missed)
 
 
 def _stub_document(elements: "list[Element]") -> bool:

@@ -174,3 +174,23 @@ for p in procs:
 ''')
     spawned = int(r["stdout"].split("SPAWNED:")[1].split()[0])
     assert spawned < 200, "the active-process limit did not cap a fork bomb"
+
+
+def test_a_blocked_execution_is_stopped_as_hung_not_left_to_time_out(monkeypatch, sandbox_ready):
+    """Measured 2026-11-21: `tasklist` blocks forever in the AppContainer and
+    burned the full 300 s timeout twice in one turn. No CPU and no output for
+    IDLE_HANG_S means blocked, and the model is told so."""
+    from primnox2.sandbox import appcontainer
+    monkeypatch.setattr(appcontainer, "IDLE_HANG_S", 3)
+    started = time.time()
+    r = run("import time\ntime.sleep(40)", timeout_s=40)
+    elapsed = time.time() - started
+    assert elapsed < 15, f"hang not detected — ran {elapsed:.0f}s"
+    assert "blocked" in str(r), r
+
+
+def test_a_busy_execution_is_not_mistaken_for_a_hang(monkeypatch, sandbox_ready):
+    from primnox2.sandbox import appcontainer
+    monkeypatch.setattr(appcontainer, "IDLE_HANG_S", 3)
+    r = run("import time\nt=time.time()\nwhile time.time()-t<7: pass\nprint('done')", timeout_s=30)
+    assert "done" in str(r) and "blocked" not in str(r), r

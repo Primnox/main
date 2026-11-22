@@ -20,6 +20,7 @@ import {
   makeStyles,
   tokens,
   type TableColumnDefinition,
+  type TableColumnId,
 } from '@fluentui/react-components';
 import { ArrowClockwiseRegular, ArrowDownloadRegular, ArrowUploadRegular, DeleteRegular } from '@fluentui/react-icons';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory } from '@primnox/ui';
@@ -43,6 +44,14 @@ const useStyles = makeStyles({
   grid: { marginTop: tokens.spacingVerticalM },
   icon: { width: '20px', height: '20px' },
   name: { overflowWrap: 'anywhere' },
+  /* DataGrid gives every column an equal share, which left the file name a
+     fifth of the table (wrapping to four lines) beside three mostly empty
+     columns. The name takes what is left; the rest are sized to their content. */
+  colName: { flexGrow: 4, minWidth: '220px' },
+  colKind: { flexGrow: 0, flexShrink: 0, flexBasis: '120px' },
+  colSize: { flexGrow: 0, flexShrink: 0, flexBasis: '96px' },
+  colCreated: { flexGrow: 0, flexShrink: 0, flexBasis: '132px' },
+  colActions: { flexGrow: 0, flexShrink: 0, flexBasis: '84px', justifyContent: 'flex-end' },
   row: { cursor: 'pointer' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXXS },
   hiddenInput: { display: 'none' },
@@ -143,6 +152,15 @@ export function LibraryView() {
       setError(e instanceof Error ? e.message : 'Could not delete that file.');
     }
   };
+
+  const colClasses: Record<string, string> = {
+    name: styles.colName,
+    kind: styles.colKind,
+    size: styles.colSize,
+    created: styles.colCreated,
+    actions: styles.colActions,
+  };
+  const colClass = (id: TableColumnId): string | undefined => colClasses[String(id)];
 
   const columns: TableColumnDefinition<AssetRow>[] = useMemo(
     () => [
@@ -282,7 +300,11 @@ export function LibraryView() {
           className={styles.grid}
         >
           <DataGridHeader>
-            <DataGridRow>{({ renderHeaderCell }) => <DataGridHeaderCell>{renderHeaderCell()}</DataGridHeaderCell>}</DataGridRow>
+            <DataGridRow>
+              {({ renderHeaderCell, columnId }) => (
+                <DataGridHeaderCell className={colClass(columnId)}>{renderHeaderCell()}</DataGridHeaderCell>
+              )}
+            </DataGridRow>
           </DataGridHeader>
           <DataGridBody<AssetRow>>
             {({ item, rowId }) => (
@@ -294,7 +316,7 @@ export function LibraryView() {
                   if (e.key === 'Enter' && e.target === e.currentTarget) setPreview({ id: item.id, name: item.original_name });
                 }}
               >
-                {({ renderCell }) => <DataGridCell>{renderCell(item)}</DataGridCell>}
+                {({ renderCell, columnId }) => <DataGridCell className={colClass(columnId)}>{renderCell(item)}</DataGridCell>}
               </DataGridRow>
             )}
           </DataGridBody>

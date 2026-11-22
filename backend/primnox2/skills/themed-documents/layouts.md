@@ -59,7 +59,8 @@ rather than shrinking below 16pt. Do not pass sizes or coordinates.
 
 Kinds: `bar` `hbar` `line` `area` `pie` `doughnut` `scatter`. These are native,
 editable PowerPoint charts — never render one to PNG and paste the picture in.
-More than one series adds a legend automatically.
+One series (or any pie) gets its values printed on the chart; more than
+one series adds a legend instead.
 
 ## A brand's own colours
 
@@ -69,3 +70,14 @@ of — a theme. Keys given override the theme; the rest carry over.
     d = Deck('q4.pptx', palette={'bg': '#0B1220', 'text': '#F8FAFC',
                                  'primary': '#22D3EE', 'accent': '#A3E635',
                                  'muted': '#94A3B8'})
+
+Add `'cover': '#0B1220'` to a palette to paint the title and section slides in
+that colour with white text, as the topic palettes do.
+
+## Speaker notes
+
+    d.bullets('Why it matters', ['Farming depends on rain'])
+    d.notes('Ask the class where their tap water comes from.')
+
+`notes()` attaches to the slide added just before it. What the presenter says
+goes there, never in a text box on the slide.

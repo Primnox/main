@@ -13,6 +13,7 @@ inline), not from a spec, so they are ported rather than re-derived.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import re
 import sys
@@ -1046,6 +1047,86 @@ def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
         return True
     if label in _NUMERIC_LABELS and _is_arithmetic_expression(text, start, end):
         return True
+    if _is_false_positive_by_shape(text, start, end, label):
+        return True
+    return False
+
+
+# Measured live (a computer-use turn): window handles like win_66572_11452,
+# UI refs like [c52@1], a model id and a normalized [0.5, 0.5] coordinate were
+# tagged ACCOUNTNUMBER / AMOUNT / AGE / IPV6 / USERNAME / NEARBYGPSCOORDINATE /
+# URL, and the model got a garbled handle it could not hand back to a tool.
+# Like the checks above these are decided on SHAPE, not score: each label has a
+# real shape (an IPv6 parses, an age sits beside "years old", a GPS pair is a
+# plausible lat/lon) and the text either has it or does not.
+_IDENT_CHARS_RE = re.compile(r"[A-Za-z0-9_]")
+_IDENTIFIER_EXTRA_LABELS = {
+    "IP", "IPV4", "IPV6", "MAC", "NEARBYGPSCOORDINATE", "IBAN", "DATE", "DOB",
+}
+_AGE_CONTEXT_RE = re.compile(
+    r"\bage[ds]?\b|\byears?\s*[- ]?\s*old\b|\byrs?\s*old\b|\by/?o\b|\bborn\b"
+    r"|\bturn(?:s|ed|ing)?\b|\bbirthday\b",
+    re.IGNORECASE,
+)
+_FLOAT_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+
+
+def _enclosing_identifier(text: str, start: int, end: int) -> str:
+    s, en = start, end
+    while s > 0 and _IDENT_CHARS_RE.match(text[s - 1]):
+        s -= 1
+    while en < len(text) and _IDENT_CHARS_RE.match(text[en]):
+        en += 1
+    return text[s:en]
+
+
+def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> bool:
+    span = text[start:end]
+    stripped = span.strip()
+
+    # Anything of these labels sitting inside a larger underscore-joined token
+    # (win_123_456, call_abc_9, the tail "_23720") is part of an identifier.
+    if (label in _NUMERIC_LABELS or label in _IDENTIFIER_EXTRA_LABELS) and "_" in _enclosing_identifier(text, start, end):
+        return True
+
+    if label == "IPV6":
+        candidate = stripped.strip("[]")
+        try:
+            ipaddress.IPv6Address(candidate.split("%", 1)[0])
+        except ValueError:
+            return True
+
+    if label == "AGE":
+        window = text[max(0, start - 40):min(len(text), end + 40)]
+        if (not _AGE_CONTEXT_RE.search(window)
+                and not re.search(r"\bi(?:'m| am)\s+$", text[max(0, start - 8):start], re.IGNORECASE)):
+            return True
+
+    if label == "USERNAME":
+        # model ids: claude-sonnet-5-5, gpt-4o, gemini-2.5-flash, qwen3:8b.
+        # Underscores are left alone: john_doe_99 is a plausible real handle.
+        parts = re.split(r"[-_.:/]", stripped.lower())
+        dashed = re.split(r"[-:]", stripped.lower())
+        if len(parts) > 1 and parts[0] in _NEVER_SCRUB:
+            return True
+        if len(dashed) >= 3 and any(p.isdigit() for p in dashed[1:]):
+            return True
+
+    if label == "NEARBYGPSCOORDINATE":
+        nums = [float(n) for n in _FLOAT_RE.findall(stripped)]
+        if len(nums) < 2:
+            return True
+        lat, lon = nums[0], nums[1]
+        # A real fix is lat/lon in range and not a unit-square pair; [0.5, 0.5]
+        # is a normalized screen coordinate.
+        if abs(lat) > 90 or abs(lon) > 180 or (abs(lat) <= 1 and abs(lon) <= 1):
+            return True
+
+    if label == "URL" and re.search(r"\s", stripped):
+        # A URL has no whitespace; "_66572_11452  @user - Discord - Discord.exe"
+        # is a window title.
+        return True
+
     return False
 
 

@@ -69,9 +69,51 @@ const darkNeutrals = {
   colorNeutralStroke2: '#1A1A1F',
 } as const satisfies Partial<Theme>;
 
+const stockDark = createDarkTheme(primnoxBrandRamp);
+
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (c: number[]) => `#${c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('')}`;
+/* The step stock Fluent takes from `base` to `state`, taken from our surface instead. */
+const sameStep = (ours: string, base: string, state: string) => {
+  const [o, b, s] = [rgb(ours), rgb(base), rgb(state)];
+  return hex(o.map((v, i) => v + s[i] - b[i]));
+};
+
+/* Hover, pressed and selected for the surfaces above, and the disabled fill.
+ *
+ * Overriding the surfaces alone left these at Fluent's stock values, which are
+ * tuned for its #292929 canvas: a card hovered from #17171C straight to
+ * #3D3D3D, a jump nearly twice Fluent's own, and every hover in the app
+ * flashed grey. Each is now Fluent's own step (hover +20, pressed -10,
+ * selected +15 and so on, read from createDarkTheme) applied to our plane, so
+ * the states keep Fluent's proportions and our tint. Subtle states are
+ * stock's steps from the card surface, as in stock.
+ *
+ * The disabled fill is the one deviation. Stock puts it 21 below the card,
+ * a recessed plate on mid grey; on these near-black planes that is a hole, and
+ * the disabled Sign in button read as a missing control. It is the raised
+ * plate instead, with stock's disabled text and stroke on it. */
+const PLANES = ['colorNeutralBackground1', 'colorNeutralBackground2', 'colorNeutralBackground3', 'colorNeutralBackground4'] as const;
+const STATES = ['Hover', 'Pressed', 'Selected'] as const;
+const darkInteraction = {
+  ...Object.fromEntries(
+    PLANES.flatMap((plane) =>
+      STATES.map((st) => [`${plane}${st}`, sameStep(darkNeutrals[plane], stockDark[plane], stockDark[`${plane}${st}`])]),
+    ),
+  ),
+  ...Object.fromEntries(
+    STATES.map((st) => [
+      `colorSubtleBackground${st}`,
+      sameStep(darkNeutrals.colorNeutralBackground1, stockDark.colorNeutralBackground1, stockDark[`colorSubtleBackground${st}`]),
+    ]),
+  ),
+  colorNeutralBackgroundDisabled: darkNeutrals.colorNeutralBackground4,
+} as Partial<Theme>;
+
 export const primnoxDarkTheme: Theme = {
-  ...createDarkTheme(primnoxBrandRamp),
+  ...stockDark,
   ...darkNeutrals,
+  ...darkInteraction,
 };
 
 // Light stays on Fluent's own neutrals: the board has no light-mode palette to

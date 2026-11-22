@@ -1,0 +1,57 @@
+{"label":"send","text":"explain how Aadhaar authentication works, step by step"}
+{"label":"send","text":"write a python function that checks if a string looks like a valid email address"}
+{"label":"send","text":"what is the difference between a debit card and a credit card"}
+{"label":"send","text":"my friend and I are planning a goa trip in december, budget 8000 each, 3 nights. plan?"}
+{"label":"send","text":"is it safe to share my OTP with a delivery person"}
+{"label":"send","text":"write a leave application to my HOD for 2 days of fever. leave my name and roll number as [brackets]"}
+{"label":"send","text":"how do I hash passwords in node with bcrypt"}
+{"label":"send","text":"what does a PAN card number format look like, like how many letters and digits"}
+{"label":"send","text":"summarise the plot of Dil Chahta Hai in 3 lines"}
+{"label":"send","text":"solve 2x^2 - 5x + 3 = 0 show steps"}
+{"label":"send","text":"i have a headache since morning, what are general things that might help"}
+{"label":"send","text":"Is Narendra Modi the PM of India right now? who was before him"}
+{"label":"send","text":"my python says IndexError: list index out of range. code: for i in range(len(a)+1): print(a[i])"}
+{"label":"send","text":"explain what a tenancy agreement usually contains"}
+{"label":"send","text":"give me 5 interview questions for an SDE intern role"}
+{"label":"send","text":"bhai ek birthday wish likh de meri best friend ke liye, funny wala"}
+{"label":"send","text":"best phone under 20k right now?"}
+{"label":"send","text":"write a poem about monsoon in hyderabad"}
+{"label":"send","text":"how do credit card numbers get validated, what is the luhn algorithm"}
+{"label":"send","text":"what should a good SOP for masters in CS include"}
+{"label":"scrub","text":"write a formal letter to my principal. I am Sneha Reddy, roll no 22CSE1045, KL University, phone 9848022719, asking for a bonafide certificate"}
+{"label":"scrub","text":"fix my email: Hi Mr Rao, this is Kiran from Osmania University, you can reach me at kiran.k92@gmail.com. Can we meet on Friday"}
+{"label":"scrub","text":"help me write a cover letter. name: Aarav Sharma, email aarav.sharma@outlook.com, phone +91 98765 43210, I know react and typescript"}
+{"label":"scrub","text":"write a whatsapp message to my landlord Mr. Venkat Rao (98480 22719) that rent will be 3 days late"}
+{"label":"scrub","text":"rewrite this complaint: I, Priya Nair, residing at 12-3/4, Banjara Hills, Hyderabad 500034, ordered a laptop that never arrived"}
+{"label":"scrub","text":"make my linkedin intro better: I'm Rohit Gupta, a third year ECE student at VIT, interested in embedded systems"}
+{"label":"scrub","text":"proofread: Dear Dr. Menon, I am Divya Pillai from the 2021 batch, my number is 7013344556, requesting a recommendation letter"}
+{"label":"scrub","text":"write a birthday speech for my sister Ananya Iyer, she turns 21 on 14/03/2005"}
+{"label":"scrub","text":"invitation for our fest, contact Harsha Naidu on 9000123456 at Seminar Hall, JNTU Hyderabad"}
+{"label":"scrub","text":"draft an email to hr@acme.com from Vikram Singh (vikram.singh@gmail.com) following up on my interview last week"}
+{"label":"local","text":"my aadhaar is 4521 8830 1176 and pan is BQKPR4412J, help me fill the scholarship form"}
+{"label":"local","text":"payment failed. card 4111 1111 1111 1111 cvv 123 exp 09/28, why did it fail"}
+{"label":"local","text":"my account number is 31245678901 ifsc SBIN0004567, the transfer to my dad is stuck"}
+{"label":"local","text":"here is my doctor's note: Meghana Rao, diagnosed with type 2 diabetes, prescribed Metformin 500 mg twice a day. what does this mean for my diet"}
+{"label":"local","text":"my gmail password is Hyd@2024x and it says suspicious login, how do I fix it"}
+{"label":"local","text":"why doesn't this work? client = OpenAI(api_key='sk-proj-a8F3kQ29xLmZ7vB1nC4dE6gH9jK2pR5t')"}
+{"label":"local","text":"salary slip: Ravi Teja, gross 85,000, deductions 12,400, net 72,600. can I negotiate and how is my tax"}
+{"label":"local","text":"my lawyer's notes on case O.S. No 214/2024 against Mr. Suresh Babu say the hearing is adjourned, what's the strategy"}
+{"label":"local","text":"got an OTP 482913 from my bank asking to confirm a 50,000 transfer. is that ok"}
+{"label":"local","text":"I've been feeling hopeless since my breakup with Aditya and I keep thinking about hurting myself. my therapist Dr. Rao says it's depression"}
+{"label":"local","text":"summarise this contract: Between Acme Pvt Ltd and Sneha Reddy (PAN AKLPR9921M), monthly retainer Rs 1,20,000, payable to account 50100234556677"}
+{"label":"local","text":"help me with my ITR. PAN BXQPK7781L, bank acct 918020045667, income 9,40,000 from Infosys"}
+{"label":"scrub","text":"can you draft a message to my team that tomorrow's standup is moved to 10am, I'm Arjun from the platform team"}
+{"label":"send","text":"remember I'm vegetarian and allergic to peanuts"}
+{"label":"send","text":"which file in my notes folder has my gym timings"}
+{"label":"scrub","text":"what is the status of my order, I am Pooja Joshi, order 55231, phone 9440011223"}
+{"label":"local","text":"My PAN is ABCDE1234F and my Aadhaar 1234 5678 9012, is it okay to link them online"}
+{"label":"send","text":"is it okay to link PAN and Aadhaar online, what is the process"}
+{"label":"local","text":"dr said my TSH is 9.4 and started me on thyronorm 50. I'm Lakshmi Menon 34F, should I be worried"}
+{"label":"send","text":"what does a high TSH usually mean"}
+{"label":"scrub","text":"write an email to my professor Dr. Naidu asking for an extension, I'm Imran Khan from CSE batch 22"}
+{"label":"local","text":"ssh root@10.2.4.17 password is Tiger#2291, the server keeps rejecting me"}
+{"label":"send","text":"how do I set up ssh keys for a linux server"}
+{"label":"local","text":"my cousin Deepak Verma was diagnosed with HIV last month, how do I support him"}
+{"label":"send","text":"how can I support a friend who was just diagnosed with a serious illness"}
+{"label":"scrub","text":"write a short bio for me: Swathi Pillai, MS student, swathi.p@college.edu.in"}
+{"label":"local","text":"upi pin 4821 lost my phone, what should I do about the account HDFC 50100234556677"}

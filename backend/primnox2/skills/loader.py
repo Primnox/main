@@ -168,10 +168,23 @@ def _budget() -> int:
         return INLINE_BUDGET_CHARS
 
 
+def _says(lowered: str, trigger: str) -> bool:
+    """`trigger` appears as whole words, plural allowed.
+
+    A bare substring test fired skills on words that merely CONTAIN a trigger:
+    "explain" holds "plan", "paragraph" holds "graph", "specific" holds "spec".
+    Measured 2026-11-22: "make me a plan" for an exam, and "a 4 week running
+    plan", both loaded themed-documents, whose first rule is "your reply must
+    be a tool call", so a question answered in chat came back as a file the
+    user had not asked for, or as "the workspace tool isn't available here".
+    """
+    return re.search(rf"(?<![a-z0-9]){re.escape(trigger)}(?:s|es)?(?![a-z0-9])", lowered) is not None
+
+
 def select(text: str, limit: int = 2) -> list[Skill]:
     """Which skills this request looks like it needs.
 
-    Still a substring match on declared triggers — a cleverer matcher would be
+    Still a whole-word match on declared triggers — a cleverer matcher would be
     a second thing that can be wrong about a request, and the failure mode of
     missing one is that the model asks, which still works.
 
@@ -193,7 +206,7 @@ def select(text: str, limit: int = 2) -> list[Skill]:
     lowered = (text or "").lower()
     scored: list[tuple[int, Skill]] = []
     for skill in all_skills().values():
-        matched = [t for t in skill.triggers if t in lowered]
+        matched = [t for t in skill.triggers if _says(lowered, t)]
         if matched:
             scored.append((max(len(t) for t in matched), skill))
     if not scored:

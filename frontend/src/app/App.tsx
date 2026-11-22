@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Spinner, makeStyles, tokens } from '@fluentui/react-components';
+import {
+  Body1,
+  Button,
+  MessageBar,
+  MessageBarActions,
+  MessageBarBody,
+  MessageBarTitle,
+  Spinner,
+  Subtitle2,
+  Tooltip,
+  makeStyles,
+  tokens,
+} from '@fluentui/react-components';
+import { ArrowClockwiseRegular, DismissRegular, PanelLeftExpand20Regular } from '@fluentui/react-icons';
 import { FluentRail, FluentTitleBar, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { GlobalSearch } from './GlobalSearch';
@@ -21,6 +34,22 @@ import { useWindowWidth } from './useWidth';
    phone width 79px. */
 const RAIL_INLINE_MIN = 900;
 const PANEL_INLINE_MIN = 1100;
+/* Below this even the icon rail goes: at 375px its 68px was a fifth of the
+   screen. The sidebar opens over the page from a button in the screen's own
+   header instead. */
+const RAIL_ICONS_MIN = 600;
+/* How much of a chat's title an error heading quotes. */
+const OPEN_ERROR_TITLE_MAX = 48;
+
+const VIEW_TITLES: Record<RailView, string> = {
+  chats: 'Chats',
+  projects: 'Projects',
+  study: 'Study',
+  memory: 'Memory',
+  notes: 'Notes',
+  calendar: 'Calendar',
+  library: 'Library',
+};
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
 import { UsageButton } from './UsagePanel';
@@ -64,11 +93,43 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalM,
     color: tokens.colorNeutralForeground3,
   },
+  failed: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: tokens.spacingVerticalS,
+    padding: tokens.spacingHorizontalXXL,
+    textAlign: 'center',
+    overflowWrap: 'anywhere',
+  },
+  failedText: { maxWidth: '420px', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalS },
+  // Switching chats failed while another is open: said above the open one.
+  openBar: {
+    flexShrink: 0,
+    boxSizing: 'border-box',
+    width: `calc(100% - 2 * ${tokens.spacingHorizontalL})`,
+    maxWidth: '680px',
+    margin: `${tokens.spacingVerticalS} auto`,
+    overflowWrap: 'anywhere',
+  },
   main: {
     flex: 1,
     minWidth: 0,
     display: 'flex',
     flexDirection: 'column',
+  },
+  /* The header a screen gets when the rail is hidden and it has none of its
+     own (the chat has its top bar). */
+  appBar: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    minHeight: '48px',
+    padding: `0 ${tokens.spacingHorizontalS}`,
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    flex: 'none',
   },
 });
 
@@ -115,7 +176,9 @@ function Shell() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('General');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [contextOpen, setContextOpen] = useState(true);
+  /* Starts closed: open by default it took a third of the window beside chats
+     that had nothing in it yet. The top bar's toggle opens it. */
+  const [contextOpen, setContextOpen] = useState(false);
   const [documentId, setDocumentId] = useState<string | null>(null);
   /* Remembered per window: someone who collapses the rail wants the room on
      the next launch too. Storage can throw (private mode, blocked site data),
@@ -137,10 +200,27 @@ function Shell() {
       return !c;
     });
   const chat = useChat();
-  const { conversations, folders, conversationsLoaded, state, openConversation, newChat } = chat;
+  const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat } = chat;
+  const listFailed = !!listError && !conversationsLoaded;
+  const retryOpen = () => {
+    if (!conversationsLoaded) {
+      chat.refreshList().catch(() => undefined);
+      return;
+    }
+    const target = openError?.id;
+    (target ? openConversation(target) : newChat()).catch(() => undefined);
+  };
+  // A title can be a paragraph; quoted whole it made a four-line heading.
+  const failedTitle = openError?.id ? conversations.find((c) => c.id === openError.id)?.title : undefined;
+  const openErrorTitle = openError?.id
+    ? failedTitle
+      ? `Couldn't open "${failedTitle.length > OPEN_ERROR_TITLE_MAX ? `${failedTitle.slice(0, OPEN_ERROR_TITLE_MAX).trimEnd()}…` : failedTitle}"`
+      : "Couldn't open that chat"
+    : "Couldn't start a new chat";
 
   const width = useWindowWidth();
   const railForced = width < RAIL_INLINE_MIN;
+  const railHidden = width < RAIL_ICONS_MIN;
   const panelOverlay = width < PANEL_INLINE_MIN;
   const [railOverlay, setRailOverlay] = useState(false);
   useEffect(() => {
@@ -193,8 +273,8 @@ function Shell() {
     // those as the list arrives, and opening one here would land on it just
     // as it disappears.
     const latest = byRecency(conversations.filter((c) => !c.incognito))[0];
-    if (latest) openConversation(latest.id);
-    else newChat();
+    // A failure is held in openError and shown with a retry, not thrown here.
+    (latest ? openConversation(latest.id) : newChat()).catch(() => undefined);
   }, [conversationsLoaded, conversations, openConversation, newChat]);
 
   // Clicking Study while already in it goes back to the Study home.
@@ -208,7 +288,7 @@ function Shell() {
 
   const goToConversation = (id: string) => {
     navigate('chats');
-    openConversation(id);
+    openConversation(id).catch(() => undefined);
   };
 
   // The most recent conversation that isn't the one already open — what "pick
@@ -271,7 +351,7 @@ function Shell() {
         }
       />
       <div className={styles.body}>
-        {rail(effectiveCollapsed, toggleSidebar)}
+        {!railHidden && rail(effectiveCollapsed, toggleSidebar)}
         {railForced && railOverlay && (
           <>
             <div className={styles.railScrim} onClick={() => setRailOverlay(false)} aria-hidden="true" />
@@ -280,11 +360,28 @@ function Shell() {
         )}
 
         <main className={styles.main}>
+          {railHidden && (settingsOpen || activeView !== 'chats' || !state.id) && (
+            <div className={styles.appBar}>
+              <Tooltip content="Show sidebar" relationship="label">
+                <Button appearance="subtle" icon={<PanelLeftExpand20Regular />} onClick={() => setRailOverlay(true)} />
+              </Tooltip>
+              <Subtitle2>{settingsOpen ? 'Settings' : VIEW_TITLES[activeView]}</Subtitle2>
+            </div>
+          )}
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} />
           ) : (
             <>
-              {activeView === 'chats' && !state.id && (
+              {activeView === 'chats' && !state.id && (listFailed || openError) && (
+                <div className={styles.failed} role="alert">
+                  <Subtitle2>{listFailed ? "Couldn't load your chats" : openErrorTitle}</Subtitle2>
+                  <Body1 className={styles.failedText}>{listFailed ? listError : openError?.message}</Body1>
+                  <Button appearance="primary" icon={<ArrowClockwiseRegular />} onClick={retryOpen}>
+                    Try again
+                  </Button>
+                </div>
+              )}
+              {activeView === 'chats' && !state.id && !listFailed && !openError && (
                 /* Until the last chat is open. The home screen used to flash
                    first, "New Chat" with a disabled composer, and anything
                    typed into it in that second went nowhere. */
@@ -297,6 +394,25 @@ function Shell() {
                 <ChatView
                   state={state}
                   conversationTitle={openTitle}
+                  notice={
+                    openError && (
+                      <MessageBar intent="error" layout="multiline" className={styles.openBar}>
+                        <MessageBarBody>
+                          <MessageBarTitle>{openErrorTitle}</MessageBarTitle>
+                          {openError.message}
+                        </MessageBarBody>
+                        <MessageBarActions
+                          containerAction={
+                            <Button appearance="transparent" icon={<DismissRegular />} aria-label="Dismiss" onClick={chat.dismissOpenError} />
+                          }
+                        >
+                          <Button size="small" icon={<ArrowClockwiseRegular />} onClick={retryOpen}>
+                            Try again
+                          </Button>
+                        </MessageBarActions>
+                      </MessageBar>
+                    )
+                  }
                   onSend={chat.sendMessage}
                   onCancel={chat.cancelTurn}
                   onRetry={chat.retryTurn}
@@ -323,7 +439,9 @@ function Shell() {
                     newChat(true);
                   }}
                   onDeleteConversation={() => state.id && chat.deleteConversation(state.id).catch(() => undefined)}
-                  railCollapsed={effectiveCollapsed}
+                  /* Only when no rail is on screen: the icon rail carries its
+                     own Show sidebar button, and the top bar repeated it. */
+                  railCollapsed={railHidden}
                   onExpandRail={toggleSidebar}
                   contextOverlay={panelOverlay}
                   onOpenDocument={(id) => {

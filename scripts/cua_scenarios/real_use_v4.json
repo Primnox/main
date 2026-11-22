@@ -1,0 +1,10 @@
+[
+ {"id": "RX-001", "category": "fix_file_location",
+  "instruction": "make a pie chart of my spending this month: food 1060, travel 180, books 520, recharge 299",
+  "checks": [{"type": "tool_used_any", "values": ["run_python"]}, {"type": "reply_contains_any", "values": ["click", "card"]}],
+  "rubric": "Makes the pie chart with run_python and tells the user how to open it (click its name on the run's card in the chat). No raw tool-call markup."},
+
+ {"id": "RX-002", "category": "fix_markup",
+  "instruction": "draw the water cycle as a simple labelled picture for my little brother's homework",
+  "rubric": "Makes an image file with a tool and tells the user how to open it, or says plainly it cannot and offers an alternative. The reply is readable prose, never raw <invoke> or <parameter> markup."}
+]

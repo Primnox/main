@@ -31,9 +31,12 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
     backgroundColor: tokens.colorNeutralBackground1,
+    overflowWrap: 'anywhere',
   },
   cardHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalXS },
-  detail: { display: 'block', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalM, whiteSpace: 'pre-wrap' },
+  /* `anywhere`: a permission to open a link carries the whole URL, which has
+     no spaces to break at and ran out of the card and under the side panel. */
+  detail: { display: 'block', color: tokens.colorNeutralForeground2, marginBottom: tokens.spacingVerticalM, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   code: {
     margin: `0 0 ${tokens.spacingVerticalM}`,
     padding: tokens.spacingHorizontalS,

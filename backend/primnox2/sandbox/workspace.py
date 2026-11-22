@@ -87,22 +87,37 @@ def resolve(execution_id: str, workspace_id: str | None) -> tuple[Path, bool]:
 # not for the file it comes from.
 HELPER_NAME = "primnox_docs.py"
 _HELPER_SOURCE = Path(__file__).with_name("doc_themes.py")
+# pptxgenjs and its dependencies, for the pptx skill. Vendored because the
+# sandbox has no network to `npm install` them.
+_NODE_MODULES = Path(__file__).with_name("node_vendor") / "node_modules"
+# The pptx skill's scripts, reachable as `pptx_skill/scripts/...`.
+SKILL_DIR_NAME = "pptx_skill"
+_PPTX_SKILL = Path(__file__).parents[1] / "skills" / "pptx"
 
 
-def install_helpers(directory: Path, runtime: str) -> None:
+def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
     """Put the themed document builders where generated code can reach them.
 
     The sandbox has no network, so a helper has to arrive as a file. The
     working directory is on `sys.path`, which makes `import primnox_docs` work
     without touching site-packages — and keeps the helper as ephemeral as the
     execution that used it.
+
+    The Node library and the pptx skill's scripts are copied only when the
+    script names them: 1.7 MB and 1.3 MB on every chart or calculation that
+    never touches a deck would be waste.
     """
-    if runtime != "python":
-        return
     try:
-        shutil.copyfile(_HELPER_SOURCE, directory / HELPER_NAME)
+        if runtime == "python":
+            shutil.copyfile(_HELPER_SOURCE, directory / HELPER_NAME)
+        if runtime == "node" and ("pptxgenjs" in code or SKILL_DIR_NAME in code):
+            if not (directory / "node_modules" / "pptxgenjs").exists():
+                shutil.copytree(_NODE_MODULES, directory / "node_modules", dirs_exist_ok=True)
+        if SKILL_DIR_NAME in code and not (directory / SKILL_DIR_NAME).exists():
+            shutil.copytree(_PPTX_SKILL, directory / SKILL_DIR_NAME,
+                            ignore=shutil.ignore_patterns("__pycache__", "SKILL.md"))
     except OSError:
-        # A missing helper costs styling, never the execution.
+        # A missing helper costs the feature that needed it, never the execution.
         pass
 
 

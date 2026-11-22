@@ -111,7 +111,7 @@ def test_an_unoffered_answer_is_not_taken_as_a_choice():
 
 def test_silence_is_reported_as_silence_not_as_a_default():
     """Nobody answered is not the same as 'they chose the first one'. The model
-    must proceed on its own judgement AND say that it did."""
+    must NOT act on a guess: silence is an error that blocks the dependent action."""
     import primnox2.tools.permissions as perms
     original = perms.DEFAULT_TIMEOUT_S
     perms.DEFAULT_TIMEOUT_S = 1
@@ -120,7 +120,9 @@ def test_silence_is_reported_as_silence_not_as_a_default():
     finally:
         perms.DEFAULT_TIMEOUT_S = original
     assert r["summary"] == "no answer"
-    assert "best judgement" in r["output"].lower()
+    assert r["status"] == "error"
+    assert "do not perform the action" in r["output"].lower()
+    assert "best judgement" not in r["output"].lower()
     assert "a" != r["output"].strip()
 
 

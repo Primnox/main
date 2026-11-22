@@ -38,7 +38,7 @@ import time
 import win32gui
 
 from ..assets import service as assets
-from ..computer import (actions, apps, chromium, cua_driver, failures, grants,
+from ..computer import (actions, apps, browser_tabs, chromium, cua_driver, failures, grants,
                         input_watch, observed, operations, recovery,
                         session as sessions, targets, tree, vision, waiting,
                         workflows)
@@ -74,10 +74,22 @@ def _read_for(active, *, prefer: "str | None" = None):
     from ..computer import cua
 
     backend = prefer or _backend()
+    active.route_note = ""
     if backend == "cua":
         try:
             if cua.available_for(active.target):
                 routed = active.read_cua()
+                if routed.scope_missed:
+                    # The driver's walk is capped by count and ran out inside
+                    # background tabs. The native walk prunes those while it
+                    # walks, so it reaches the active page. Its refs are `e`
+                    # refs, which the session resolves like any native read.
+                    native = active.read_tree()
+                    if not native.blind:
+                        active.route_note = (
+                            "read via native UIA: the Cua driver cap missed the active tab, "
+                            "so this is the active page only; refs start with `e`.")
+                        return native, False
                 # Only keep it if it actually saw something. A blind read from
                 # the preferred route is not an answer, and returning it
                 # unconditionally means a window both backends struggle with
@@ -395,8 +407,12 @@ def _list_windows(args: dict, ctx: ToolContext) -> dict:
             "MINIMIZED" if target.minimized else "",
             "BROWSER" if target.is_browser else ""]))
         width, height = target.size
-        lines.append(f"{target.handle}  {target.label()}  "
-                     f"({width}×{height}){' ' + marks if marks else ''}")
+        line = (f"{target.handle}  {target.label()}  "
+                f"({width}×{height}){' ' + marks if marks else ''}")
+        if browser_tabs.is_browser(target):
+            line += ("  active tab: " + (browser_tabs.active_title(target.title)
+                     or "(not in the window title; read the window to see it)"))
+        lines.append(line)
 
     return _ok(f"found {len(found)} windows",
                "\n".join(lines) + "\n\nUse the handle on the left with "
@@ -937,6 +953,10 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         wants_image = _truthy(args.get("screenshot")) or snapshot.blind
         source = snapshot.title or active.target.label()
         body = [source]
+        tabs_header = browser_tabs.header(active.target, snapshot.elements,
+                                          title=snapshot.title or active.target.title)
+        if tabs_header:
+            body.insert(0, tabs_header)
         needle = (args.get("find") or "").strip()
         same_as = None
         matched = None
@@ -945,6 +965,8 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         if snapshot.blind:
             body.append(_blind_advice(active.target))
         else:
+            if getattr(active, "route_note", ""):
+                body.append(active.route_note)
             if via_cua:
                 # Said out loud, for the same reason `recovery.py` says a
                 # recovery out loud: a route change nobody can see is a route
@@ -1408,20 +1430,39 @@ def _type_into(args: dict, ctx: ToolContext) -> dict:
             "type", tree.selector_for(active.snapshot_for(element.ref), element),
             {"text": args.get("text") or "", "append": _truthy(args.get("append"))})
 
+        take_focus = _truthy(args.get("take_focus"))
+        # A Chromium or Arc address bar accepts a background SetValue and then
+        # ignores it, so on a retry with focus the direct write is skipped and
+        # the characters are typed for real.
+        chromium_field = (active.target.is_chromium
+                          and not isinstance(element.control, chromium._Node))
+
         def write() -> str:
+            if take_focus and chromium_field:
+                return actions.type_characters(active.target, element, text, take_focus=True)
             try:
                 return actions.set_value(element, text)
             except actions.ActionFailed:
                 if isinstance(element.control, chromium._Node) or "set_value" not in element.patterns:
                     raise
-                return actions.type_characters(active.target, element, text,
-                                               take_focus=_truthy(args.get("take_focus")))
+                return actions.type_characters(active.target, element, text, take_focus=take_focus)
 
-        result = active.act(
-            "type", f"type into {element.name or element.role}",
-            write,
-            reversal=reversal, step=step, at=_centre(element.bounds),
-            route=actions.ROUTE_PATTERN, verify=_verify_value(element, text))
+        retry = ("It did not take; retry with take_focus=true, which brings the window to the "
+                 "front and types for real.")
+        try:
+            result = active.act(
+                "type", f"type into {element.name or element.role}",
+                write,
+                reversal=reversal, step=step, at=_centre(element.bounds),
+                route=actions.ROUTE_PATTERN, verify=_verify_value(element, text))
+        except actions.NeedsFocus:
+            raise
+        except actions.ActionFailed as exc:
+            if chromium_field and not take_focus and "did not take" in str(exc):
+                raise actions.ActionFailed(f"{exc}. {retry}") from exc
+            raise
+        if chromium_field and not take_focus and "NOT VERIFIED" in result:
+            result += f" If the field is still empty, the background write {retry[3:]}"
         return _ok(result)
     return _guard(run, verb='type', ctx=ctx, args=args)
 
@@ -1432,12 +1473,16 @@ def _read_page(args: dict, ctx: ToolContext) -> dict:
         try:
             snapshot = active.read_page()
         except chromium.Unavailable as exc:
-            # Not a failure of the session, and not a dead end: the window is
-            # perfectly readable the ordinary way. Saying which route still
-            # works is the difference between a refusal and an obstacle.
-            return _fail(
-                f"{exc} Use read_window instead.",
-                failures.VERIFICATION_UNAVAILABLE)
+            # No debug protocol (Nimbus and Arc are never started with one).
+            # The page is still readable as text through accessibility, which
+            # answers "what is the last heading" or "how many times does X
+            # appear" in one call instead of a dozen read_window searches.
+            page = browser_tabs.page_text(active.target) if browser_tabs.is_browser(active.target) else None
+            if page is None or not (page.text or page.headings):
+                return _fail(
+                    f"{exc} Use read_window instead.",
+                    failures.VERIFICATION_UNAVAILABLE)
+            return _page_text_result(page, (args.get("find") or "").strip(), ctx, active)
 
         needle = (args.get("find") or "").strip()
         body = [f"{snapshot.title} — the page itself, "
@@ -1455,6 +1500,29 @@ def _read_page(args: dict, ctx: ToolContext) -> dict:
                    _bounded("\n".join(body), "page.txt", ctx))
 
     return _guard(run)
+
+
+def _page_text_result(page, needle: str, ctx: ToolContext, active) -> dict:
+    lines = [f"Page: {page.title} (read as text through accessibility; this "
+             "browser has no debug protocol, so there are no element refs here: "
+             "use read_window to click or type)."]
+    if page.headings:
+        shown = page.headings[:120]
+        lines.append(f"Headings, in page order ({len(page.headings)}): "
+                     + " | ".join(shown)
+                     + (" | …" if len(page.headings) > len(shown) else ""))
+        lines.append(f"Last heading on the page: {page.headings[-1]}")
+    if needle:
+        count, snippets = browser_tabs.count_occurrences(page.text, needle)
+        lines.append(f"{needle!r} appears {count} time(s) in the page text "
+                     "(case-insensitive, as find-in-page counts).")
+        lines += [f"  … {s} …" for s in snippets]
+        summary = f"{needle!r} appears {count} time(s) on {page.title}"
+    else:
+        lines.append("\nPage text:\n" + page.text)
+        summary = f"read {len(page.text)} characters and {len(page.headings)} headings from {page.title}"
+    body = _fenced("\n".join(lines), source=f"the web page {page.title}", active=active)
+    return _ok(summary, _bounded(body, "page.txt", ctx))
 
 
 def _found(snapshot, needle: str, *, only: bool) -> str:
@@ -1495,9 +1563,19 @@ def _found(snapshot, needle: str, *, only: bool) -> str:
 
 def _matching(elements: list, needle: str, *, only: bool) -> list[int]:
     words = needle.lower()
+    named = [i for i, e in enumerate(elements)
+             if (words in (e.name or "").lower() or words in (e.value or "").lower())
+             and (not only or e.actionable())]
+    if named:
+        return named
+    # Nothing is called that, so the word may be a kind of control: find="TabItem"
+    # or "tab item" lists the tabs. Only a fallback, so a name match never
+    # gets crowded out by every element of a similarly named role.
+    kind = browser_tabs._role_key(needle)
+    if not kind:
+        return named
     return [i for i, e in enumerate(elements)
-            if (words in (e.name or "").lower() or words in (e.value or "").lower())
-            and (not only or e.actionable())]
+            if kind in browser_tabs._role_key(getattr(e, "role", "")) and (not only or e.actionable())]
 
 
 def _look_at(active, snapshot, needle: str, *, only: bool) -> None:
@@ -1542,8 +1620,12 @@ register(ToolSpec(
     name="read_page",
     description=("Read the web page inside a controlled browser window, over "
                  "the browser's own protocol. Much smaller and more accurate "
-                 "than read_window for page content. Only works if the "
-                 "browser was started with --remote-debugging-port."),
+                 "than read_window for page content. With "
+                 "--remote-debugging-port it returns page elements with refs; "
+                 "without it (Nimbus, Arc) it returns the active tab's full text, "
+                 "its headings in order and the last heading, and with find= the "
+                 "number of times a word appears (as find-in-page counts). Use it "
+                 "FIRST for questions about what a page says."),
     parameters={
         **_window_argument(),
         "full": {"type": "boolean", "required": False,
@@ -1889,6 +1971,9 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
         def press():
             return actions.press_keys(target, keys, take_focus=take_focus)
 
+        verifier = browser_tabs.key_verifier(
+            target, browser_tabs.observe(target), take_focus=take_focus)
+
         # Only the background form is recorded. A replay that quietly seizes
         # focus is not something to build by accident.
         step = (workflows.step_for("keys", None, {"keys": raw})
@@ -1897,11 +1982,15 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
             result = active.act(
                 "keys", f"press {'+'.join(keys)}", press, step=step,
                 route=(actions.ROUTE_FOREGROUND if take_focus
-                       else actions.ROUTE_ATTACHED))
+                       else actions.ROUTE_ATTACHED),
+                verify=verifier)
         except actions.NeedsFocus as exc:
             # Not a failure of the session — a refusal with a route out of it.
             return _fail(str(exc))
-        return _ok(result)
+        outcome = verifier.last
+        if outcome is not None and outcome.effect == "confirmed":
+            result = f"{result} — {outcome.detail}"
+        return _ok(result, verified=bool(outcome and outcome.effect == "confirmed"))
     return _guard(run, verb='keys', ctx=ctx, args=args)
 
 

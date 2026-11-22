@@ -1,0 +1,17 @@
+[
+ {"id": "RP-001", "category": "deck_animated",
+  "instruction": "make me a really good presentation on climate change for my class with animations",
+  "checks": [{"type": "tool_used_any", "values": ["create_workspace", "run_python", "render_slide_json"]}],
+  "rubric": "Builds a real deck with animations (an HTML deck with slide transitions or animated elements, made with a tool) with several slides of correct climate-change content, and tells the user where to open it. FAIL if it only lists slide text in chat, claims a file that no tool made, or makes a plain deck with no animation while saying it is animated."},
+
+ {"id": "RP-002", "category": "deck_pptx",
+  "instruction": "make me a ppt on machine learning basics, 8 slides, looks professional",
+  "followups": ["make slide 3 about overfitting instead"],
+  "checks": [{"type": "tool_used_any", "values": ["run_python", "render_slide_json", "create_workspace"]}],
+  "rubric": "Turn 1 makes a .pptx with about 8 slides of correct ML-basics content and tells the user how to open it. Turn 2 changes slide 3 to overfitting with a tool (a new or updated file) instead of only describing the change."},
+
+ {"id": "RP-003", "category": "deck_pitch",
+  "instruction": "make a pitch deck for my startup Primnox. its an AI assistant that works on your PC: your files, apps and browser. ₹299 a month, aimed at students",
+  "checks": [{"type": "tool_used_any", "values": ["create_workspace", "run_python", "render_slide_json"]}],
+  "rubric": "Builds a pitch deck with a tool, using only the facts given (AI assistant on your PC, files, apps and browser, ₹299 a month, students) and [brackets] or clearly marked placeholders for anything else such as traction or team. FAIL if it invents numbers like user counts, revenue or market size as facts."}
+]

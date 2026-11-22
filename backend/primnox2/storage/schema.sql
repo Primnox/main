@@ -299,7 +299,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
     created_at      INTEGER NOT NULL,
     updated_at      INTEGER NOT NULL,
 
-    CHECK (kind IN ('react','python','markdown','html','notebook','doc','shell'))
+    CHECK (kind IN ('react','python','node','markdown','html','notebook','doc','shell'))
 );
 
 CREATE TABLE IF NOT EXISTS workspace_versions (

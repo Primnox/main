@@ -33,10 +33,11 @@ import {
 import { api } from '../lib/crs';
 
 const useStyles = makeStyles({
-  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
-  spacer: { flex: 1 },
+  row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
+  spacer: { flex: 1, minWidth: 0 },
   hiddenInput: { display: 'none' },
-  extras: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
+  // May shrink (the model name truncates); the buttons either side may not.
+  extras: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0, color: tokens.colorNeutralForeground3 },
   // The home composer's controls are the larger, rounder set from the
   // reference: 44px circles and pill-shaped outline buttons.
   circleLarge: { minWidth: '44px', width: '44px', height: '44px' },
@@ -91,6 +92,7 @@ export function ComposerActions({
   onOpenToolSettings,
   extras,
   size = 'medium',
+  compact = false,
 }: {
   canSend: boolean;
   onSend: () => void;
@@ -105,6 +107,8 @@ export function ComposerActions({
   /** Status controls shown beside Send (privacy, model). */
   extras?: React.ReactNode;
   size?: 'medium' | 'large';
+  /** Very narrow composer: Tools shows as its icon, so the model name keeps some room. */
+  compact?: boolean;
 }) {
   const styles = useStyles();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -149,15 +153,28 @@ export function ComposerActions({
 
       <Menu>
         <MenuTrigger disableButtonEnhancement>
-          <MenuButton
-            appearance="outline"
-            shape="circular"
-            icon={<Options20Regular />}
-            className={mergeClasses(styles.pill, large && styles.pillLarge)}
-            disabled={!available || offered.length === 0}
-          >
-            Tools
-          </MenuButton>
+          {compact ? (
+            <Tooltip content="Tools" relationship="label">
+              <Button
+                appearance="outline"
+                shape="circular"
+                icon={<Options20Regular />}
+                className={mergeClasses(large && styles.circleLarge)}
+                disabled={!available || offered.length === 0}
+                aria-label="Tools"
+              />
+            </Tooltip>
+          ) : (
+            <MenuButton
+              appearance="outline"
+              shape="circular"
+              icon={<Options20Regular />}
+              className={mergeClasses(styles.pill, large && styles.pillLarge)}
+              disabled={!available || offered.length === 0}
+            >
+              Tools
+            </MenuButton>
+          )}
         </MenuTrigger>
         <MenuPopover>
           <MenuList>

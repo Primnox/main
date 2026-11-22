@@ -134,7 +134,7 @@ def execute(
     session._insert()
 
     try:
-        workspace.install_helpers(directory, runtime)
+        workspace.install_helpers(directory, runtime, code)
         workspace.write_script(directory, runtime, code)
     except (OSError, ValueError) as exc:
         session._update(status="failed", error=str(exc), finished_at=now_ms())

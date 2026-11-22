@@ -149,6 +149,8 @@ async def _startup() -> None:
     bus.bind_loop(_loop)
 
     paths.configure(APPDATA)
+    from .tools import user_tools
+    user_tools.load_saved()
 
     # If the vault is LOCKED (.vault exists, no plaintext present), decrypt
     # primnox.db -> plaintext BEFORE storage.db ever opens it — the one point

@@ -423,6 +423,90 @@ def ensure_provisioned() -> bool:
 
 
 # ── Command construction ─────────────────────────────────────────────────────
+# Inside the AppContainer, a Node child process whose output is captured through
+# pipes never returns: libuv's named pipes cannot be created there, and
+# spawnSync hangs past its own `timeout` until the run is killed. Measured
+# 2026-11-22: `spawnSync('python', ['-c', 'print(2)'], {encoding: 'utf8',
+# timeout: 15000})` hung for the whole 120 s run, while the same call writing
+# to file handles returned in well under a second. `stdio: 'inherit'` did
+# return, but into std handles nothing reads, so a deck script's validator
+# report vanished and the run looked silent.
+#
+# So the synchronous calls are routed through files: captured output goes to a
+# temp file and comes back as stdout/stderr exactly as Node would return it, and
+# inherited output is copied into this process's own (captured) output. The
+# async spawn/exec are left alone; nothing generated for decks uses them.
+_NODE_CHILD_PROCESS_SHIM = r"""
+(function () {
+  const cp = require('child_process');
+  const os = require('os');
+  const path = require('path');
+  const original = cp.spawnSync;
+  let seq = 0;
+  const piped = (s) => s === undefined || s === null || s === 'pipe' || s === 'overlapped';
+  function spawnSync(file, args, options) {
+    if (!Array.isArray(args)) { options = args; args = []; }
+    options = Object.assign({}, options || {});
+    let stdio = options.stdio;
+    stdio = Array.isArray(stdio) ? stdio.slice() : [stdio, stdio, stdio];
+    const dir = os.tmpdir();
+    try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {}
+    const tag = path.join(dir, '__child_' + process.pid + '_' + (seq++));
+    const opened = [];
+    if (options.input !== undefined && options.input !== null) {
+      fs.writeFileSync(tag + '.0', options.input);
+      stdio[0] = fs.openSync(tag + '.0', 'r'); opened.push(stdio[0]);
+      delete options.input;
+    } else if (piped(stdio[0]) || stdio[0] === 'inherit') {
+      stdio[0] = 'ignore';
+    }
+    const shown = [false, false, false];
+    for (const i of [1, 2]) {
+      if (piped(stdio[i]) || stdio[i] === 'inherit') {
+        shown[i] = stdio[i] === 'inherit';
+        stdio[i] = fs.openSync(tag + '.' + i, 'w'); opened.push(stdio[i]);
+      }
+    }
+    const encoding = options.encoding && options.encoding !== 'buffer' ? options.encoding : null;
+    delete options.encoding;
+    options.stdio = stdio;
+    const result = original.call(cp, file, args, options);
+    for (const fd of opened) { try { fs.closeSync(fd); } catch (e) {} }
+    const read = (i) => { try { return fs.readFileSync(tag + '.' + i); } catch (e) { return null; } };
+    const out = read(1), err = read(2);
+    for (const i of [0, 1, 2]) { try { fs.unlinkSync(tag + '.' + i); } catch (e) {} }
+    if (shown[1] && out && out.length) process.stdout.write(out.toString());
+    if (shown[2] && err && err.length) process.stderr.write(err.toString());
+    const shape = (buf, inherited) => (inherited || buf === null) ? null
+      : (encoding ? buf.toString(encoding) : buf);
+    result.stdout = shape(out, shown[1]);
+    result.stderr = shape(err, shown[2]);
+    result.output = [null, result.stdout, result.stderr];
+    return result;
+  }
+  function execFileSync(file, args, options) {
+    if (!Array.isArray(args)) { options = args; args = []; }
+    options = Object.assign({}, options || {});
+    if (options.stdio === undefined) options.stdio = ['pipe', 'pipe', 'inherit'];
+    const r = spawnSync(file, args, options);
+    if (r.error) throw r.error;
+    if (r.status !== 0 || r.signal) {
+      const e = new Error('Command failed: ' + [file].concat(args).join(' ')
+        + (r.stderr ? '\n' + r.stderr.toString() : ''));
+      Object.assign(e, { status: r.status, signal: r.signal, stdout: r.stdout,
+                         stderr: r.stderr, output: r.output, pid: r.pid });
+      throw e;
+    }
+    return r.stdout;
+  }
+  cp.spawnSync = spawnSync;
+  cp.execFileSync = execFileSync;
+  cp.execSync = (command, options) =>
+    execFileSync(command, [], Object.assign({ shell: true }, options || {}));
+})();
+"""
+
+
 def _node_executable() -> str:
     from shutil import which
     return which("node") or "node.exe"
@@ -475,6 +559,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
             "if (typeof e === 'function') e(); else if (typeof cb === 'function') cb(); return true; };\n"
             "process.stderr.write = (c, e, cb) => { fs.writeSync(__err, c); "
             "if (typeof e === 'function') e(); else if (typeof cb === 'function') cb(); return true; };\n"
+            + _NODE_CHILD_PROCESS_SHIM +
             "try {\n"
             f"  require(String.raw`{script}`);\n"
             "} catch (e) {\n"
@@ -527,6 +612,10 @@ def _environment(session_dir: Path) -> dict:
         "NUMBER_OF_PROCESSORS": os.environ.get("NUMBER_OF_PROCESSORS", "1"),
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1",
+        # Node coloured console.log numbers ("status \x1b[33m0\x1b[39m") into
+        # the captured output the model reads.
+        "NODE_DISABLE_COLORS": "1",
+        "NO_COLOR": "1",
         # With no home at all, Path.home() raised and matplotlib could not be
         # imported, so charts were reported unavailable. The home below is set
         # but unreachable, so matplotlib's config goes in the execution's own
@@ -681,6 +770,14 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
     disk_limit_bytes = disk_mb * 1024 * 1024 if disk_mb else None
     deadline = started + timeout_s
     next_disk_check = 0.0
+    # Hang watchdog. `tasklist` in an AppContainer blocks forever (it cannot
+    # reach the services it queries) and burned the full 300 s twice in one
+    # turn before the model was told anything (2026-11-21). A job that uses
+    # no CPU and writes no output for IDLE_HANG_S is blocked, not working.
+    hung = False
+    last_activity = started
+    last_sample = (-1, -1)
+    next_idle_check = started + 1.0
     try:
         while True:
             wait = _k32.WaitForSingleObject(pi.hProcess, int(POLL_INTERVAL_S * 1000))
@@ -694,6 +791,14 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
             if now > deadline:
                 timed_out = True
                 break
+            if job and now >= next_idle_check:
+                next_idle_check = now + 1.0
+                sample = (_job_cpu_100ns(job), _output_bytes(session_dir))
+                if sample != last_sample:
+                    last_sample, last_activity = sample, now
+                elif now - last_activity >= IDLE_HANG_S:
+                    hung = True
+                    break
             if should_cancel is not None:
                 try:
                     if should_cancel():
@@ -713,7 +818,7 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
                 except OSError:
                     pass
 
-        if timed_out or cancelled or disk_exceeded:
+        if timed_out or cancelled or disk_exceeded or hung:
             if job:
                 _k32.TerminateJobObject(job, 1)
             subprocess.run(["taskkill", "/T", "/F", "/PID", str(pi.dwProcessId)],
@@ -756,5 +861,35 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
         "timed_out": timed_out,
         "cancelled": cancelled,
         "disk_exceeded": disk_exceeded,
+        "hung": hung,
         "duration_ms": int((time.time() - started) * 1000),
     }
+
+
+IDLE_HANG_S = 60
+
+
+class _JobAccounting(ctypes.Structure):
+    _fields_ = [("TotalUserTime", ctypes.c_longlong), ("TotalKernelTime", ctypes.c_longlong),
+                ("ThisPeriodTotalUserTime", ctypes.c_longlong),
+                ("ThisPeriodTotalKernelTime", ctypes.c_longlong),
+                ("TotalPageFaultCount", wt.DWORD), ("TotalProcesses", wt.DWORD),
+                ("ActiveProcesses", wt.DWORD), ("TotalTerminatedProcesses", wt.DWORD)]
+
+
+def _job_cpu_100ns(job) -> int:
+    """User + kernel CPU of every process in the job, or -1 if unreadable
+    (then the watchdog never fires on CPU alone)."""
+    info = _JobAccounting()
+    ok = _k32.QueryInformationJobObject(job, 1, ctypes.byref(info), ctypes.sizeof(info), None)
+    return info.TotalUserTime + info.TotalKernelTime if ok else -1
+
+
+def _output_bytes(session_dir: Path) -> int:
+    total = 0
+    for name in (STDOUT_NAME, STDERR_NAME):
+        try:
+            total += (session_dir / name).stat().st_size
+        except OSError:
+            pass
+    return total

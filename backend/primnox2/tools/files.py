@@ -31,6 +31,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from . import pptx_text
 from .registry import HIGH, LOW, ToolContext, ToolSpec, register
 
 # Known-folder GUIDs, from KnownFolders.h.
@@ -119,7 +120,7 @@ def resolve(text: str) -> "tuple[Path, str]":
     for name, root in known.items():
         if _within(real, root):
             return real, name
-    raise Refused(f"{text!r} is outside the folders Primnox may change. It works only "
+    raise Refused(f"{text!r} is outside the folders Primnox can reach. It works only "
                   f"inside {', '.join(DISPLAY.values())}.")
 
 
@@ -387,6 +388,153 @@ register(ToolSpec(
     danger=LOW,
     available=available,
     handler=_list_folder,
+))
+
+# ── Reading ──────────────────────────────────────────────────────────────────
+# Ported from Hermes Agent's read_file / search_files. Measured 2026-11-22 on
+# real requests: "how much did I spend on food in October? it's in
+# Documents\cua_scn\expenses.csv" ended with "none of my tools can read its
+# contents", because list_folder only lists and the sandbox cannot see the
+# user's folders. Reading is the commonest file job a person has ("summarise
+# my notes", "find the number I saved", "check my essay"), so it gets its own
+# read-only tools inside the same six folders, with no prompt: reading changes
+# nothing, exactly like list_folder.
+
+READ_LINES = 400
+READ_CHARS = 40_000
+SEARCH_FILES = 3_000
+SEARCH_HITS = 40
+SEARCH_MAX_BYTES = 2_000_000
+_TEXT_SUFFIXES = {".txt", ".md", ".csv", ".tsv", ".json", ".log", ".ini", ".cfg", ".yaml", ".yml",
+                  ".xml", ".html", ".htm", ".py", ".js", ".ts", ".tsx", ".java", ".c", ".cpp", ".h",
+                  ".cs", ".go", ".rs", ".kt", ".sql", ".sh", ".ps1", ".bat", ".srt", ".rtf", ".tex"}
+
+
+def _file_text(path: Path) -> str:
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        from pypdf import PdfReader
+        return "\n".join((page.extract_text() or "") for page in PdfReader(str(path)).pages)
+    if suffix == ".docx":
+        import docx
+        return "\n".join(p.text for p in docx.Document(str(path)).paragraphs)
+    if suffix in pptx_text.SUFFIXES:
+        try:
+            return pptx_text.deck_text(path)
+        except ValueError as e:
+            raise Refused(f"{shown(path)} cannot be read: {e}.") from e
+    raw = path.read_bytes()
+    if b"\x00" in raw[:4096]:
+        raise Refused(f"{shown(path)} is not a text file, so it cannot be read as text.")
+    return raw.decode("utf-8", errors="replace")
+
+
+def _read_file(args: dict, ctx: ToolContext) -> dict:
+    try:
+        path, _ = resolve(args.get("path") or "")
+        if not path.is_file():
+            raise Refused(f"{shown(path)} is not a file. list_folder shows what is in a folder.")
+        text = _file_text(path)
+    except Refused as exc:
+        return {"status": "error", "summary": str(exc), "output": str(exc)}
+    except Exception as exc:
+        msg = f"{shown(path)} could not be read ({type(exc).__name__})."
+        return {"status": "error", "summary": msg, "output": msg}
+    lines = text.splitlines()
+    start = max(1, int(args.get("start_line") or 1))
+    chunk, used = [], 0
+    for n in range(start, len(lines) + 1):
+        line = f"{n:>5}| {lines[n - 1]}"
+        if len(chunk) >= READ_LINES or used + len(line) > READ_CHARS:
+            break
+        chunk.append(line)
+        used += len(line) + 1
+    end = start + len(chunk) - 1
+    more = (f"\n… lines {end + 1}-{len(lines)} not shown; pass start_line={end + 1} to read on."
+            if end < len(lines) else "")
+    head = f"{shown(path)}: {len(lines)} line(s)" + (f", showing {start}-{end}" if more or start > 1 else "")
+    return {"status": "success", "summary": head,
+            "output": head + "\n" + ("\n".join(chunk) or "(empty)") + more}
+
+
+def _search_files(args: dict, ctx: ToolContext) -> dict:
+    try:
+        root, _ = resolve(args.get("path") or "Documents")
+    except Refused as exc:
+        return {"status": "error", "summary": str(exc), "output": str(exc)}
+    if not root.is_dir():
+        msg = f"{shown(root)} is not a folder."
+        return {"status": "error", "summary": msg, "output": msg}
+    needle = (args.get("text") or "").strip().lower()
+    name_part = (args.get("name") or "").strip().lower()
+    if not needle and not name_part:
+        msg = "Say what to look for: text inside files, part of a file name, or both."
+        return {"status": "error", "summary": msg, "output": msg}
+    hits: list[str] = []
+    seen = 0
+    for path in root.rglob("*"):
+        if seen >= SEARCH_FILES or len(hits) >= SEARCH_HITS:
+            break
+        if not path.is_file():
+            continue
+        seen += 1
+        if name_part and name_part not in path.name.lower():
+            continue
+        if not needle:
+            hits.append(shown(path))
+            continue
+        suffix = path.suffix.lower()
+        try:
+            if (suffix not in _TEXT_SUFFIXES | {".pdf", ".docx"} | pptx_text.SUFFIXES
+                    or path.stat().st_size > SEARCH_MAX_BYTES):
+                continue
+            text = _file_text(path)
+        except Exception:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if needle in line.lower():
+                hits.append(f"{shown(path)}:{n}: {line.strip()[:200]}")
+                if len(hits) >= SEARCH_HITS:
+                    break
+    what = " and ".join(x for x in (f"text {needle!r}" if needle else "",
+                                    f"names with {name_part!r}" if name_part else "") if x)
+    head = f"{len(hits)} match(es) for {what} in {shown(root)} ({seen} file(s) looked at)"
+    capped = "\n… stopped at the match limit; narrow the search." if len(hits) >= SEARCH_HITS else ""
+    return {"status": "success", "summary": head,
+            "output": head + "\n" + ("\n".join(hits) or "(nothing found)") + capped}
+
+
+register(ToolSpec(
+    name="read_file",
+    description=("Read a file on the user's computer (inside Desktop, Documents, Downloads, "
+                 "Pictures, Music, Videos): text, CSV, code, PDF, Word or PowerPoint. "
+                 "Returns numbered lines."),
+    parameters={
+        "path": {"type": "string", "required": True,
+                 "description": "The file, e.g. 'Documents/notes.txt'."},
+        "start_line": {"type": "integer", "required": False,
+                       "description": "Line to start from, for a long file."},
+    },
+    danger=LOW,
+    available=available,
+    handler=_read_file,
+))
+
+register(ToolSpec(
+    name="search_files",
+    description=("Search the user's files for text inside them, or for part of a file name, "
+                 "through a folder and all its subfolders. Use it to find which file holds something."),
+    parameters={
+        "path": {"type": "string", "required": False,
+                 "description": "The folder to search, e.g. 'Documents' (the default)."},
+        "text": {"type": "string", "required": False,
+                 "description": "Words to find inside files (not case-sensitive)."},
+        "name": {"type": "string", "required": False,
+                 "description": "Part of a file name to find."},
+    },
+    danger=LOW,
+    available=available,
+    handler=_search_files,
 ))
 
 register(ToolSpec(

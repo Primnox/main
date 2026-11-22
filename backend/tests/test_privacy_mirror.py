@@ -956,3 +956,66 @@ def test_a_dashed_card_number_is_not_mistaken_for_subtraction(monkeypatch):
 
     monkeypatch.setattr(mirror, "_pipeline", fake_pipeline)
     assert "1234-5678-9012" not in mirror.ScrubSession().scrub(text)
+
+
+# ── Identifier / shape false positives (computer-use turn, 2026-11) ───────────
+#
+# Measured live: window handles, UI refs, a model id and a normalized
+# coordinate were pseudonymised, so the model got "win_§X§_§Y§" back and could
+# not control the window. Decided on shape, not score.
+
+def _tag_once(monkeypatch, text, value, label, score=0.99):
+    start = text.index(value)
+    end = start + len(value)
+
+    def fake(chunk):
+        return [{"entity_group": label, "start": start, "end": end, "score": score}]
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    return mirror.ScrubSession().scrub(text)
+
+
+@pytest.mark.parametrize("text,value,label", [
+    ("model is claude-sonnet-5-5 today", "claude-sonnet-5-5", "USERNAME"),
+    ("use gemini-2.5-flash here", "gemini-2.5-flash", "USERNAME"),
+    ("you have 1 window open", "1", "AGE"),
+    ("found 19 elements", "19", "AGE"),
+    ("handle win_3147932_23720 is live", "_23720", "ACCOUNTNUMBER"),
+    ("handle win_66572_11452 is live", "_11452", "AMOUNT"),
+    ("click [c3@1] now", "[c3@1]", "IPV6"),
+    ("click [c52@1] now", "[c52@1]", "IPV6"),
+    ("click c58@1] now", "c58@1]", "IPV6"),
+    ("click at [0.5, 0.5] now", "[0.5, 0.5]", "NEARBYGPSCOORDINATE"),
+    ("title _66572_11452  @user - Discord - Discord.exe (1197x687)",
+     "_66572_11452  @user - Discord - Discord.exe", "URL"),
+])
+def test_identifier_shaped_false_positives_are_left_alone(monkeypatch, text, value, label):
+    assert _tag_once(monkeypatch, text, value, label) == text
+
+
+def test_handle_survives_a_whole_scrub_unchanged(monkeypatch):
+    text = "focus win_66572_11452 then click [c4@1]"
+    fake = _tagging_pipeline({"_11452": ("ACCOUNTNUMBER", 0.99), "[c4@1]": ("IPV6", 0.99),
+                              "66572": ("AMOUNT", 0.99)})
+    monkeypatch.setattr(mirror, "_pipeline", fake)
+    assert mirror.ScrubSession().scrub(text) == text
+
+
+@pytest.mark.parametrize("text,value,label", [
+    ("write me at priya@example.com", "priya@example.com", "EMAIL"),
+    ("call +91 98765 43210 please", "+91 98765 43210", "PHONENUMBER"),
+    ("server at 192.168.1.10 is down", "192.168.1.10", "IPV4"),
+    ("host is 2001:db8::1 today", "2001:db8::1", "IPV6"),
+    ("bracketed [2001:db8::1]:8080", "[2001:db8::1]", "IPV6"),
+    ("my name is Priya", "Priya", "FIRSTNAME"),
+    ("I am 25 years old", "25", "AGE"),
+    ("age: 31", "31", "AGE"),
+    ("I'm 42", "42", "AGE"),
+    ("he lives at 37.7749, -122.4194", "37.7749, -122.4194", "NEARBYGPSCOORDINATE"),
+    ("account 123456789012 is mine", "123456789012", "ACCOUNTNUMBER"),
+    ("username is john_doe_99", "john_doe_99", "USERNAME"),
+    ("see https://example.com/a/b now", "https://example.com/a/b", "URL"),
+])
+def test_real_pii_is_still_scrubbed(monkeypatch, text, value, label):
+    out = _tag_once(monkeypatch, text, value, label)
+    assert value not in out
+    assert "§" in out

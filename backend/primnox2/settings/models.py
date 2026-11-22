@@ -904,6 +904,16 @@ def activate(name: str) -> dict:
     # a gateway to somebody else's. `kind` can, and the gate reads it to decide
     # whether the Privacy Mirror applies — so it travels with the rest.
     os.environ["PRIMNOX_PROVIDER_KIND"] = profile.get("kind", "")
+    # How long one reply may take, when the catalogue says this provider is
+    # slower than the cloud default (the Claude Code bridge answers only when
+    # the CLI has finished the whole reply). Read from the catalogue, not the
+    # saved profile, so a profile saved before the field existed still gets it.
+    entry = next((e for e in catalogue()
+                  if e.get("name") == profile["name"] or e.get("base_url") == profile["base_url"]), {})
+    if entry.get("reply_timeout_s"):
+        os.environ["PRIMNOX_REPLY_TIMEOUT_S"] = str(entry["reply_timeout_s"])
+    else:
+        os.environ.pop("PRIMNOX_REPLY_TIMEOUT_S", None)
     key = get_key(name)
     if key:
         os.environ["PRIMNOX_API_KEY"] = key
